@@ -1,15 +1,18 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../core/api_client.dart';
 
 // ---------------------------------------------------------
-// [1] UserState: 유저의 상태(데이터)를 담는 불변 객체
+// [1] UserState: 유저 재화 및 구독 상태 불변 객체
 // ---------------------------------------------------------
 class UserState {
   final int coins;
   final int gems;
-  final bool isRewardEligible; 
-  final int adViewsToday;      
-  final bool isPro;            
+  final bool isRewardEligible;
+  final int adViewsToday;
+  final bool isPro;
 
   const UserState({
     required this.coins,
@@ -37,113 +40,69 @@ class UserState {
 }
 
 // ---------------------------------------------------------
-// [2] UserNotifier: Riverpod 2.0 최신 문법 (Notifier 상속)
-// 기존 StateNotifier 대신 Notifier를 사용하여 에러를 원천 차단합니다.
+// [2] v2.0 아키텍처: Firestore 스트림이 유일한 진실 공급원
+//   - 클라이언트에서 직접 재화를 계산하는 메서드 전부 제거
+//   - build()에서 Firestore를 구독하여 서버 변경사항을 즉시 반영
 // ---------------------------------------------------------
 class UserNotifier extends Notifier<UserState> {
-  
+
   @override
   UserState build() {
-    // ⭐️ 초기 상태를 여기서 반환합니다.
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> sub =
+          FirebaseFirestore.instance
+              .collection('users')
+              .doc(uid)
+              .snapshots()
+              .listen((snap) {
+        if (!snap.exists) return;
+        final data = snap.data()!;
+        state = UserState(
+          coins: data['coin'] as int? ?? 0,
+          gems: data['gem'] as int? ?? 0,
+          isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
+          adViewsToday: data['ad_views_today'] as int? ?? 0,
+          isPro: (data['subscription_plan'] as String?) == 'pro',
+        );
+      });
+      // 화면 이탈 또는 로그아웃 시 구독 해제
+      ref.onDispose(sub.cancel);
+    }
+
     return const UserState(
-      coins: 100, 
-      gems: 0, 
-      isRewardEligible: true,
+      coins: 0,
+      gems: 0,
+      isRewardEligible: false,
       adViewsToday: 0,
       isPro: false,
     );
   }
 
-  // ✅ 신규: 백엔드 상태를 Riverpod State로 동기화
-  Future<void> fetchMe() async {
-    try {
-      final data = await apiClient.getMe();
-      state = state.copyWith(
-        coins: data['coin'] ?? state.coins,
-        gems: data['gem'] ?? state.gems,
-        isRewardEligible: data['is_reward_eligible'] ?? state.isRewardEligible,
-        isPro: data['subscription_plan'] == 'pro',
-      );
-    } catch (e) {
-      print("[System] 프로필 동기화 실패: $e");
-    }
-  }
-
-  // 코인 잔액을 백엔드 응답(coin_balance) 기준으로 직접 갱신하는 메서드 추가
+  // API 응답으로 Firestore 반영 전 즉각적인 잔액 낙관적 업데이트
   void syncBalance(int coinBalance) {
     state = state.copyWith(coins: coinBalance);
   }
 
-  // 코인 획득
-  void addCoin(int amount) {
-    state = state.copyWith(coins: state.coins + amount);
-  }
-
-  // 보석 획득
-  void addGem(int amount) {
-    state = state.copyWith(gems: state.gems + amount);
-  }
-
-  // 코인 소비 (성공 시 true 반환)
-  bool spendCoin(int amount) {
-    if (state.coins >= amount) {
-      state = state.copyWith(coins: state.coins - amount);
-      return true; 
-    }
-    return false; 
-  }
-
-  // 보석 소비
-  bool spendGem(int amount) {
-    if (state.gems >= amount) {
-      state = state.copyWith(gems: state.gems - amount);
-      return true;
-    }
-    return false;
-  }
-
-  // 광고 시청 보상
-  bool watchAd() {
-    if (state.adViewsToday < 5) {
+  // 명시적 재조회 (당겨서 새로고침 등)
+  Future<void> fetchMe() async {
+    try {
+      final data = await apiClient.getMe();
       state = state.copyWith(
-        coins: state.coins + 20, 
-        adViewsToday: state.adViewsToday + 1, 
+        coins: data['coin'] as int? ?? state.coins,
+        gems: data['gem'] as int? ?? state.gems,
+        isRewardEligible:
+            data['is_reward_eligible'] as bool? ?? state.isRewardEligible,
+        isPro: (data['subscription_plan'] as String?) == 'pro',
       );
-      return true; 
+    } catch (e) {
+      // 조용히 실패 — Firestore 스트림이 최신 상태를 유지함
     }
-    return false; 
-  }
-
-  // 보석을 코인으로 교환
-  bool exchangeGemForCoin(int gemAmount) {
-    if (state.gems >= gemAmount) {
-      state = state.copyWith(
-        gems: state.gems - gemAmount, 
-        coins: state.coins + (gemAmount * 50)
-      );
-      return true;
-    }
-    return false;
-  }
-
-  // 서버와 데이터 동기화
-  void syncWithServer({
-    required int serverCoins, 
-    required int serverGems, 
-    required bool isRewardEligible,
-    bool isPro = false,
-  }) {
-    state = state.copyWith(
-      coins: serverCoins,
-      gems: serverGems,
-      isRewardEligible: isRewardEligible,
-      isPro: isPro,
-    );
   }
 }
 
 // ---------------------------------------------------------
-// [3] 최신 NotifierProvider 선언
+// [3] 전역 Provider
 // ---------------------------------------------------------
 final userProvider = NotifierProvider<UserNotifier, UserState>(() {
   return UserNotifier();

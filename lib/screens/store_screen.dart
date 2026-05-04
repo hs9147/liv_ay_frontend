@@ -1,9 +1,356 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
 
-class StoreScreen extends StatelessWidget {
+import '../core/api_client.dart';
+import '../providers/user_provider.dart';
+import '../services/ad_manager.dart';
+import '../services/purchase_manager.dart';
+
+class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({Key? key}) : super(key: key);
+
+  @override
+  ConsumerState<StoreScreen> createState() => _StoreScreenState();
+}
+
+class _StoreScreenState extends ConsumerState<StoreScreen> {
+  List<Map<String, dynamic>> _products = [];
+  bool _isLoadingProducts = true;
+  bool _isAdProcessing = false;
+  final _gemExchangeCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    adManager.loadAd();
+    _loadProducts();
+  }
+
+  @override
+  void dispose() {
+    _gemExchangeCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProducts() async {
+    try {
+      final res = await apiClient.getProducts();
+      setState(() {
+        _products = List<Map<String, dynamic>>.from(
+            (res['products'] as List?) ?? []);
+        _isLoadingProducts = false;
+      });
+    } catch (_) {
+      setState(() => _isLoadingProducts = false);
+    }
+  }
+
+  Future<void> _watchAd() async {
+    setState(() => _isAdProcessing = true);
+    adManager.showAd(
+      onRewardGranted: () {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('🎉 20코인이 지급되었습니다!')),
+        );
+        setState(() => _isAdProcessing = false);
+      },
+      onError: (msg) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+        setState(() => _isAdProcessing = false);
+        adManager.loadAd(); // 다음 시청을 위해 미리 로드
+      },
+    );
+  }
+
+  Future<void> _exchangeGems() async {
+    final amount = int.tryParse(_gemExchangeCtrl.text.trim());
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('올바른 보석 수량을 입력해 주세요.')),
+      );
+      return;
+    }
+
+    try {
+      final res = await apiClient.convertGemToCoin(amount);
+      _gemExchangeCtrl.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(res['message'] as String? ?? '교환 완료!')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '교환에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('상점'), backgroundColor: Colors.black), body: const Center(child: Text("인앱 결제 및 보상형 광고 연동 위치", style: TextStyle(color: Colors.white))));
+    final user = ref.watch(userProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('상점'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Row(
+              children: [
+                Text('🪙 ${user.coins}',
+                    style: const TextStyle(
+                        color: Colors.yellow, fontWeight: FontWeight.bold)),
+                const SizedBox(width: 12),
+                Text('💎 ${user.gems}',
+                    style: const TextStyle(
+                        color: Colors.cyanAccent,
+                        fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        color: Colors.purpleAccent,
+        backgroundColor: const Color(0xFF1E1E1E),
+        onRefresh: () async => _loadProducts(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle('🎬 광고 보고 무료 코인'),
+              const SizedBox(height: 12),
+              _buildAdCard(user),
+              const SizedBox(height: 28),
+              _buildSectionTitle('🔄 보석 → 코인 교환 (1보석 = 50코인)'),
+              const SizedBox(height: 12),
+              _buildExchangeCard(user),
+              const SizedBox(height: 28),
+              _buildSectionTitle('💎 보석 패키지 구매'),
+              const SizedBox(height: 12),
+              _buildProductsSection(),
+            ],
+          ),
+        ),
+      ),
+    );
   }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(title,
+        style: const TextStyle(
+            fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white));
+  }
+
+  Widget _buildAdCard(UserState user) {
+    final adViewsLeft = 5 - user.adViewsToday;
+    final canWatch = adViewsLeft > 0 && !_isAdProcessing;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2C),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.purple.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('광고 시청 시 20코인',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15)),
+              const SizedBox(height: 4),
+              Text('오늘 $adViewsLeft회 남음 (최대 5회/일)',
+                  style: const TextStyle(
+                      color: Colors.white54, fontSize: 12)),
+            ],
+          ),
+          ElevatedButton(
+            onPressed: canWatch ? _watchAd : null,
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent,
+                disabledBackgroundColor: Colors.grey.shade800),
+            child: _isAdProcessing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2))
+                : const Text('광고 보기',
+                    style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExchangeCard(UserState user) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2C),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.cyan.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('보유 보석',
+                  style: TextStyle(color: Colors.white70)),
+              Text('💎 ${user.gems}',
+                  style: const TextStyle(
+                      color: Colors.cyanAccent, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _gemExchangeCtrl,
+                  keyboardType: TextInputType.number,
+                  enabled: user.gems > 0,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: '교환할 보석 수량',
+                    hintStyle: const TextStyle(color: Colors.white38),
+                    suffixText: '보석',
+                    suffixStyle:
+                        const TextStyle(color: Colors.cyanAccent),
+                    filled: true,
+                    fillColor: Colors.white10,
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              ElevatedButton(
+                onPressed: user.gems > 0 ? _exchangeGems : null,
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.cyanAccent,
+                    disabledBackgroundColor: Colors.grey.shade800,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 14)),
+                child: const Text('교환',
+                    style: TextStyle(
+                        color: Colors.black, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductsSection() {
+    if (_isLoadingProducts) {
+      return const Center(
+          child: CircularProgressIndicator(color: Colors.purpleAccent));
+    }
+    if (_products.isEmpty) {
+      return const Center(
+          child: Text('현재 구매 가능한 상품이 없습니다.',
+              style: TextStyle(color: Colors.grey)));
+    }
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1.05,
+      ),
+      itemCount: _products.length,
+      itemBuilder: (context, i) => _buildProductCard(_products[i]),
+    );
+  }
+
+  Widget _buildProductCard(Map<String, dynamic> product) {
+    final productId = product['product_id'] as String? ?? '';
+    final gemAmount = product['gem_amount'] as int? ?? 0;
+    final priceKrw = product['price_krw'] as int? ?? 0;
+    final label = product['label'] as String? ?? '';
+    final isPopular = product['is_popular'] == true;
+
+    return GestureDetector(
+      onTap: () => purchaseManager.buyProduct(productId),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1A2E),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isPopular ? Colors.cyanAccent : Colors.white12,
+            width: isPopular ? 2 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isPopular)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.cyanAccent,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text('BEST',
+                    style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold)),
+              ),
+            Text('💎 $gemAmount',
+                style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.cyanAccent)),
+            const SizedBox(height: 4),
+            Text(label,
+                style:
+                    const TextStyle(color: Colors.white54, fontSize: 12)),
+            const SizedBox(height: 8),
+            Text(
+              '₩${_fmtPrice(priceKrw)}',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _fmtPrice(int price) => price
+      .toString()
+      .replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
 }

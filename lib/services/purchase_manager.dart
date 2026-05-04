@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../core/api_client.dart'; // 앞서 만든 통신 코어
 
@@ -49,7 +49,7 @@ class PurchaseManager {
         // ⭐️ 가장 중요한 보안 로직: 스토어 영수증을 백엔드 서버로 보냄
         try {
           String receiptData = purchaseDetails.verificationData.serverVerificationData;
-          String store = Platform.isIOS ? 'apple_store' : 'google_play';
+          String store = defaultTargetPlatform == TargetPlatform.iOS ? 'apple_store' : 'google_play';
 
           final res = await apiClient.post('/credit/purchase', data: {
             "product_id": purchaseDetails.productID,
@@ -72,3 +72,6 @@ class PurchaseManager {
 
   void dispose() => _subscription.cancel();
 }
+
+// 전역 싱글톤 (main.dart에서 initialize() 호출)
+final purchaseManager = PurchaseManager();

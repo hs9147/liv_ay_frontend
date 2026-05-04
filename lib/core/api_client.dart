@@ -1,7 +1,7 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 
 // 커스텀 예외 클래스 (UI에서 캐치하기 위함)
 class ApiException implements Exception {
@@ -11,7 +11,17 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  static const String baseUrl = 'https://api.liv-ay.com/api/v1';
+  // kDebugMode(flutter run)일 때는 로컬 서버로, 릴리즈 빌드는 프로덕션으로 자동 전환
+  // Android 에뮬레이터: 호스트 localhost = 10.0.2.2
+  // iOS 시뮬레이터 / 웹: localhost 직접 사용
+  static String get baseUrl {
+    if (kDebugMode) {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:8000/api/v1';
+      return 'http://localhost:8000/api/v1';
+    }
+    return 'https://api.liv-ay.com/api/v1';
+  }
+
   final Dio _dio;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -62,10 +72,11 @@ class ApiClient {
   }
   
   Future<String> _getSafeDeviceId() async {
+    if (kIsWeb) return 'web_device';
     try {
       final info = DeviceInfoPlugin();
-      if (Platform.isAndroid) return (await info.androidInfo).id;
-      if (Platform.isIOS) return (await info.iosInfo).identifierForVendor ?? 'unknown_device';
+      if (defaultTargetPlatform == TargetPlatform.android) return (await info.androidInfo).id;
+      if (defaultTargetPlatform == TargetPlatform.iOS) return (await info.iosInfo).identifierForVendor ?? 'unknown_device';
     } catch (_) {}
     return 'unknown_device';
   }
