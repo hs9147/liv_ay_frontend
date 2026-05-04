@@ -72,3 +72,6 @@ class PurchaseManager {
 
   void dispose() => _subscription.cancel();
 }
+
+// 전역 싱글톤 (main.dart에서 initialize() 호출)
+final purchaseManager = PurchaseManager();
