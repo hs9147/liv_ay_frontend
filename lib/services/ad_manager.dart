@@ -1,5 +1,5 @@
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import '../core/api_client.dart';
 
 class AdManager {
@@ -7,8 +7,8 @@ class AdManager {
   bool _isAdLoaded = false;
 
   // 테스트용 광고 단위 ID (출시 전 반드시 본인 AdMob ID로 교체 필요)
-  final String _adUnitId = Platform.isAndroid 
-      ? 'ca-app-pub-3940256099942544/5224354917' 
+  final String _adUnitId = defaultTargetPlatform == TargetPlatform.android
+      ? 'ca-app-pub-3940256099942544/5224354917'
       : 'ca-app-pub-3940256099942544/1712485313';
 
   // 1. 광고 미리 불러오기 (상점 진입 시 호출)

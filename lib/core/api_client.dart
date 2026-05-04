@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -17,7 +16,7 @@ class ApiClient {
   // iOS 시뮬레이터 / 웹: localhost 직접 사용
   static String get baseUrl {
     if (kDebugMode) {
-      if (!kIsWeb && Platform.isAndroid) return 'http://10.0.2.2:8000/api/v1';
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:8000/api/v1';
       return 'http://localhost:8000/api/v1';
     }
     return 'https://api.liv-ay.com/api/v1';
@@ -73,10 +72,11 @@ class ApiClient {
   }
   
   Future<String> _getSafeDeviceId() async {
+    if (kIsWeb) return 'web_device';
     try {
       final info = DeviceInfoPlugin();
-      if (Platform.isAndroid) return (await info.androidInfo).id;
-      if (Platform.isIOS) return (await info.iosInfo).identifierForVendor ?? 'unknown_device';
+      if (defaultTargetPlatform == TargetPlatform.android) return (await info.androidInfo).id;
+      if (defaultTargetPlatform == TargetPlatform.iOS) return (await info.iosInfo).identifierForVendor ?? 'unknown_device';
     } catch (_) {}
     return 'unknown_device';
   }
