@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:google_sign_in/google_sign_in.dart'
+    show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import 'main_navigation.dart';
@@ -66,17 +67,12 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _signInWithGoogle() async {
     setState(() => _isLoading = true);
     try {
-      final googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) {
-        // 유저가 로그인 팝업을 닫은 경우
-        setState(() => _isLoading = false);
-        return;
-      }
+      // v7: GoogleSignIn.instance.authenticate() — 취소 시 GoogleSignInException 발생
+      final account = await GoogleSignIn.instance.authenticate();
 
-      final googleAuth = await googleUser.authentication;
+      // v7: authentication에는 idToken만 포함 (accessToken은 별도 authorization 필요)
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
+        idToken: account.authentication.idToken,
       );
 
       final userCredential =
@@ -84,13 +80,12 @@ class _AuthScreenState extends State<AuthScreen> {
       final isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
 
       if (isNewUser) {
-        // 신규 유저: 닉네임 입력 다이얼로그 표시 후 회원가입 API 호출
         final nickname = await _showNicknameDialog();
         if (!mounted) return;
 
         if (nickname == null) {
-          // 닉네임 입력 취소 시 로그아웃하고 복귀
           await FirebaseAuth.instance.signOut();
+          await GoogleSignIn.instance.signOut();
           setState(() => _isLoading = false);
           return;
         }
@@ -99,15 +94,26 @@ class _AuthScreenState extends State<AuthScreen> {
       }
 
       _goToMain();
+    } on GoogleSignInException catch (e) {
+      // 유저가 직접 취소한 경우 조용히 복귀
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted) {
+        setState(() => _isLoading = false);
+        return;
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Google 로그인 오류: ${e.message}')),
+      );
+      setState(() => _isLoading = false);
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : '회원가입 중 서버 오류가 발생했습니다.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-      // 서버 등록 실패 시 Firebase 계정도 로그아웃 처리
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       await FirebaseAuth.instance.signOut();
+      await GoogleSignIn.instance.signOut();
       setState(() => _isLoading = false);
     } catch (e) {
       if (!mounted) return;
