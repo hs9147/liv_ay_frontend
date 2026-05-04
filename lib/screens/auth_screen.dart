@@ -103,7 +103,7 @@ class _AuthScreenState extends State<AuthScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Google 로그인 오류: ${e.message}')),
+        SnackBar(content: Text('Google 로그인 오류: ${e.description ?? e.code.name}')),
       );
       setState(() => _isLoading = false);
     } on DioException catch (e) {
