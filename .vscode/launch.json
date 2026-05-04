@@ -1,0 +1,11 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Package: liv_ay_backend",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "liv_ay_backend"
+        }
+    ]
+}
