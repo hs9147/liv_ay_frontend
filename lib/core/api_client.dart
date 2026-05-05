@@ -65,7 +65,17 @@ class ApiClient {
         }
         
         // 402(재화), 429(한도) 처리는 기존과 동일하게 ApiException으로 던짐
-        final detail = e.response?.data?['detail'] ?? '서버 오류';
+        final rawDetail = e.response?.data?['detail'];
+        // Pydantic 422 validation errors: detail이 List일 때 사람이 읽을 수 있는 문자열로 변환
+        final String detail = rawDetail is List
+            ? rawDetail
+                .map((err) {
+                  final loc = (err['loc'] as List?)?.lastOrNull ?? '';
+                  final msg = err['msg'] ?? '';
+                  return '$loc: $msg';
+                })
+                .join('\n')
+            : (rawDetail?.toString() ?? '서버 오류');
         return handler.reject(DioException(requestOptions: e.requestOptions, error: ApiException(statusCode ?? 500, detail)));
       },
     );
@@ -119,6 +129,7 @@ class ApiClient {
   Future<Map<String, dynamic>> getContentDetail(String id) async => await _get('/content/$id');
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async => await _post('/content', data: data);
   Future<Map<String, dynamic>> evaluateContent(String id) async => await _post('/content/$id/evaluate');
+  Future<Map<String, dynamic>> publishContent(String id) async => await _post('/content/$id/publish');
   Future<Map<String, dynamic>> submitRating(String id, int score) async => await _post('/content/rate', data: {'content_id': id, 'score': score});
   Future<Map<String, dynamic>> reportContent(String id, String reason) async => await _post('/content/$id/report', data: {'reason': reason});
 
