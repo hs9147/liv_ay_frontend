@@ -7,6 +7,7 @@ import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import 'gameplay_screen.dart';
+import 'report_screen.dart';
 import 'store_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -152,6 +153,73 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // 삭제 후 재시도
     if (mounted) await _startGame(contentId);
+  }
+
+  void _showContentOptions(BuildContext context, ContentSummary content) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Text(
+                content.title,
+                style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Divider(color: Colors.white12),
+            ListTile(
+              leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
+              title: const Text('게임 시작',
+                  style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(context);
+                _startGame(content.contentId);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+              title: const Text('신고하기',
+                  style: TextStyle(color: Colors.redAccent)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ReportScreen(
+                      contentId: content.contentId,
+                      contentTitle: content.title,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -339,6 +407,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
             onTap: () => _startGame(content.contentId),
+            onLongPress: () => _showContentOptions(context, content),
             child: Container(
               height: 220,
               decoration: BoxDecoration(
@@ -414,6 +483,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final content = list[index];
               return GestureDetector(
                 onTap: () => _startGame(content.contentId),
+                onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
                   decoration: BoxDecoration(

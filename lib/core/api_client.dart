@@ -120,6 +120,7 @@ class ApiClient {
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async => await _post('/content', data: data);
   Future<Map<String, dynamic>> evaluateContent(String id) async => await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> submitRating(String id, int score) async => await _post('/content/rate', data: {'content_id': id, 'score': score});
+  Future<Map<String, dynamic>> reportContent(String id, String reason) async => await _post('/content/$id/report', data: {'reason': reason});
 
   // ==========================================
   // 3. Game API (핵심)
@@ -155,7 +156,8 @@ class ApiClient {
   Future<Map<String, dynamic>> verifyPurchase(String productId, String store, String receipt) async {
     return await _post('/credit/purchase', data: {'product_id': productId, 'store': store, 'store_receipt': receipt});
   }
-  Future<Map<String, dynamic>> getTransactions(int page) async => await _get('/credit/transactions?page=$page&size=20&currency=coin');
+  Future<Map<String, dynamic>> getTransactions(int page) async =>
+      await _get('/credit/transactions', query: {'page': page, 'size': 20});
   Future<Map<String, dynamic>> getRevenue() async => await _get('/credit/revenue');
   Future<Map<String, dynamic>> requestCashout(Map<String, dynamic> data) async => await _post('/credit/cashout', data: data);
 

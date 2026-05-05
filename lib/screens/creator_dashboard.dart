@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../providers/creator_provider.dart';
+import 'pro_subscription_screen.dart';
+import 'transactions_screen.dart';
 
 class CreatorDashboard extends ConsumerStatefulWidget {
   const CreatorDashboard({super.key});
@@ -143,7 +145,19 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     final revenueAsync = ref.watch(revenueProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('크리에이터 스튜디오')),
+      appBar: AppBar(
+        title: const Text('크리에이터 스튜디오'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.receipt_long_outlined),
+            tooltip: '거래 내역',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TransactionsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(revenueProvider),
         child: SingleChildScrollView(
@@ -175,6 +189,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   const SizedBox(height: 16),
                   _buildRevenueCard(
                       cashableCoin, pendingCoin, excludedCoin, user.isPro),
+                  if (!user.isPro) ...[
+                    const SizedBox(height: 16),
+                    _buildProBanner(context),
+                  ],
                   const SizedBox(height: 24),
                   const Text('📝 수익 정산 정책 안내',
                       style: TextStyle(
@@ -288,7 +306,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: isPro && cashable > 0
+              onPressed: isPro && cashable >= 10000
                   ? () => _showCashoutDialog(cashable)
                   : null,
               style: ElevatedButton.styleFrom(
@@ -296,9 +314,13 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                 disabledBackgroundColor: Colors.grey.shade800,
               ),
               child: Text(
-                isPro ? '수익 현금화 신청' : '현금화 신청 (PRO 등급 필요)',
+                !isPro
+                    ? '현금화 신청 (PRO 등급 필요)'
+                    : cashable < 10000
+                        ? '최소 10,000코인 이상 필요 (현재 $cashable)'
+                        : '수익 현금화 신청',
                 style: TextStyle(
-                    color: isPro
+                    color: isPro && cashable >= 10000
                         ? Colors.white
                         : Colors.grey.shade500,
                     fontWeight: FontWeight.bold),
@@ -306,6 +328,39 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             ),
           )
         ],
+      ),
+    );
+  }
+
+  Widget _buildProBanner(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ProSubscriptionScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+              colors: [Colors.purple.shade900, Colors.indigo.shade900]),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+              color: Colors.purpleAccent.withValues(alpha: 0.4)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.workspace_premium,
+                color: Colors.purpleAccent, size: 22),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'PRO 구독 시 현금화 신청 및 광고 제거 혜택',
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+            ),
+            Icon(Icons.chevron_right, color: Colors.white38, size: 18),
+          ],
+        ),
       ),
     );
   }

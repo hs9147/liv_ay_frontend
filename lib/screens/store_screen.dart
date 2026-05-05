@@ -6,6 +6,8 @@ import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
+import 'transactions_screen.dart';
+import 'pro_subscription_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({Key? key}) : super(key: key);
@@ -101,6 +103,15 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
       appBar: AppBar(
         title: const Text('상점'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.receipt_long_outlined),
+            tooltip: '거래 내역',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => const TransactionsScreen()),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
             child: Row(
@@ -141,6 +152,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
               _buildSectionTitle('💎 보석 패키지 구매'),
               const SizedBox(height: 12),
               _buildProductsSection(),
+              const SizedBox(height: 28),
+              _buildSectionTitle('👑 PRO 구독'),
+              const SizedBox(height: 12),
+              _buildProSubscriptionCard(user),
             ],
           ),
         ),
@@ -345,6 +360,57 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                   fontWeight: FontWeight.bold,
                   fontSize: 16),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProSubscriptionCard(UserState user) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ProSubscriptionScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.purple.shade900, Colors.indigo.shade900],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: Colors.purpleAccent.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.workspace_premium,
+                color: Colors.purpleAccent, size: 32),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.isPro ? 'PRO 구독 중' : 'PRO 구독하기',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16),
+                  ),
+                  Text(
+                    user.isPro
+                        ? '현금화, 광고 제거 등 모든 혜택 이용 중'
+                        : '₩29,000/월 · 현금화, 광고 제거 외 다수 혜택',
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.white38),
           ],
         ),
       ),
