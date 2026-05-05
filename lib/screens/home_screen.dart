@@ -7,6 +7,7 @@ import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import 'gameplay_screen.dart';
+import 'report_screen.dart';
 import 'store_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -52,11 +53,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (e.error is ApiException) {
         final code = (e.error as ApiException).statusCode;
         if (code == 402) {
-          // 코인 부족 → 상점으로 유도
           Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const StoreScreen()),
           );
+          return;
+        }
+        if (code == 409) {
+          await _showSlotFullDialog(contentId);
           return;
         }
       }
@@ -70,6 +74,152 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       );
     }
+  }
+
+  // 슬롯이 가득 찼을 때(409): 기존 세션 목록을 보여주고 하나를 삭제 후 재시도
+  Future<void> _showSlotFullDialog(String contentId) async {
+    List<Map<String, dynamic>> sessions = [];
+    try {
+      final res = await apiClient.getGameSessions();
+      final raw = res['sessions'] ?? res['data'] ?? res;
+      if (raw is List) {
+        sessions = raw.cast<Map<String, dynamic>>();
+      } else if (raw is Map) {
+        sessions = (raw.values.toList()).cast<Map<String, dynamic>>();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('진행 중인 게임 목록을 불러오지 못했습니다.')),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    final selectedContentId = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text(
+          '게임 슬롯이 가득 찼습니다',
+          style: TextStyle(color: Colors.white, fontSize: 16),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '삭제할 게임을 선택해 주세요.',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            ...sessions.map((session) {
+              final cId = session['content_id'] as String? ?? '';
+              final title = session['title'] as String?
+                  ?? session['content_title'] as String?
+                  ?? cId;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(title,
+                    style: const TextStyle(color: Colors.white, fontSize: 14)),
+                subtitle: Text('슬롯 ${session['slot'] ?? '-'}',
+                    style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                trailing: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                onTap: () => Navigator.pop(ctx, cId),
+              );
+            }),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+        ],
+      ),
+    );
+
+    if (selectedContentId == null || !mounted) return;
+
+    try {
+      await apiClient.deleteGameSession(selectedContentId);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('게임 삭제에 실패했습니다. 다시 시도해 주세요.')),
+      );
+      return;
+    }
+
+    // 삭제 후 재시도
+    if (mounted) await _startGame(contentId);
+  }
+
+  void _showContentOptions(BuildContext context, ContentSummary content) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Text(
+                content.title,
+                style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Divider(color: Colors.white12),
+            ListTile(
+              leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
+              title: const Text('게임 시작',
+                  style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(context);
+                _startGame(content.contentId);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+              title: const Text('신고하기',
+                  style: TextStyle(color: Colors.redAccent)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ReportScreen(
+                      contentId: content.contentId,
+                      contentTitle: content.title,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -257,6 +407,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
             onTap: () => _startGame(content.contentId),
+            onLongPress: () => _showContentOptions(context, content),
             child: Container(
               height: 220,
               decoration: BoxDecoration(
@@ -332,6 +483,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final content = list[index];
               return GestureDetector(
                 onTap: () => _startGame(content.contentId),
+                onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
                   decoration: BoxDecoration(
