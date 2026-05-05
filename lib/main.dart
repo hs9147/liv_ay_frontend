@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -15,11 +16,11 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // AdMob SDK 초기화 (보상형 광고 사용 전 필수)
-  await MobileAds.instance.initialize();
-
-  // 인앱 결제 스트림 리스너 등록
-  purchaseManager.initialize();
+  // google_mobile_ads / in_app_purchase 는 웹 미지원 — 모바일에서만 초기화
+  if (!kIsWeb) {
+    await MobileAds.instance.initialize();
+    purchaseManager.initialize();
+  }
 
   runApp(const ProviderScope(child: LivAyApp()));
 }
