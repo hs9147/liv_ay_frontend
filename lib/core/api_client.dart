@@ -11,10 +11,10 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  // kDebugMode(flutter run)일 때는 로컬 서버로, 릴리즈 빌드는 프로덕션으로 자동 전환
-  // Android 에뮬레이터: 호스트 localhost = 10.0.2.2
-  // iOS 시뮬레이터 / 웹: localhost 직접 사용
+  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로컬로 폴백.
+  static const _envBase = String.fromEnvironment('API_BASE_URL');
   static String get baseUrl {
+    if (_envBase.isNotEmpty) return _envBase;
     if (kDebugMode) {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:8000/api/v1';
       return 'http://localhost:8000/api/v1';
@@ -159,9 +159,6 @@ class ApiClient {
   Future<Map<String, dynamic>> getRevenue() async => await _get('/credit/revenue');
   Future<Map<String, dynamic>> requestCashout(Map<String, dynamic> data) async => await _post('/credit/cashout', data: data);
 
-  // 범용 GET / POST 메서드
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) => _dio.get(path, queryParameters: queryParameters);
-  Future<Response> post(String path, {dynamic data}) => _dio.post(path, data: data);
 }
 
 final apiClient = ApiClient(); // 전역 싱글톤 인스턴스

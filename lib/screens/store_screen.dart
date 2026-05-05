@@ -128,10 +128,12 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionTitle('🎬 광고 보고 무료 코인'),
-              const SizedBox(height: 12),
-              _buildAdCard(user),
-              const SizedBox(height: 28),
+              if (!user.isAdDisabled) ...[
+                _buildSectionTitle('🎬 광고 보고 무료 코인'),
+                const SizedBox(height: 12),
+                _buildAdCard(user),
+                const SizedBox(height: 28),
+              ],
               _buildSectionTitle('🔄 보석 → 코인 교환 (1보석 = 50코인)'),
               const SizedBox(height: 12),
               _buildExchangeCard(user),
