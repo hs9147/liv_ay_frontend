@@ -11,7 +11,7 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로컬로 폴백.
+  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로컈로 폴백.
   static const _envBase = String.fromEnvironment('API_BASE_URL');
   static String get baseUrl {
     if (_envBase.isNotEmpty) return _envBase;
@@ -39,8 +39,8 @@ class ApiClient {
       onRequest: (options, handler) async {
         final user = _auth.currentUser;
         if (user != null) {
-          // ✅ 수정 1: 평소에는 캐시된 토큰 사용 (비용/지연 0)
-          final token = await user.getIdToken(); 
+          // 평소에는 캐시된 토큰 사용 (비용/지연 0)
+          final token = await user.getIdToken();
           options.headers['Authorization'] = 'Bearer $token';
         }
         options.headers['Content-Type'] = 'application/json';
@@ -48,29 +48,37 @@ class ApiClient {
       },
       onError: (DioException e, handler) async {
         final statusCode = e.response?.statusCode;
-        
-        // ✅ 수정 2: 401 발생 시 토큰 강제 갱신(true) 후 API 재요청(Retry)
+
+        // 401 발생 시 토큰 강제 갱신(true) 후 API 재요청(Retry)
         if (statusCode == 401 && _auth.currentUser != null) {
           try {
             final newToken = await _auth.currentUser!.getIdToken(true);
             final opts = e.requestOptions;
             opts.headers['Authorization'] = 'Bearer $newToken';
-            
-            // 동일한 요청 다시 보내기
             final cloneReq = await _dio.fetch(opts);
             return handler.resolve(cloneReq);
           } catch (refreshErr) {
-            return handler.reject(e); // 갱신 실패 시 로그아웃 처리 등
+            return handler.reject(e);
           }
         }
-        
-        // 402(재화), 429(한도) 처리는 기존과 동일하게 ApiException으로 던짐
-        final detail = e.response?.data?['detail'] ?? '서버 오류';
-        return handler.reject(DioException(requestOptions: e.requestOptions, error: ApiException(statusCode ?? 500, detail)));
+
+        final rawDetail = e.response?.data?['detail'];
+        final String detail = rawDetail is List
+            ? rawDetail
+                .map((err) {
+                  final loc = (err['loc'] as List?)?.lastOrNull ?? '';
+                  final msg = err['msg'] ?? '';
+                  return '$loc: $msg';
+                })
+                .join('\n')
+            : (rawDetail?.toString() ?? '서버 오류');
+        return handler.reject(DioException(
+            requestOptions: e.requestOptions,
+            error: ApiException(statusCode ?? 500, detail)));
       },
     );
   }
-  
+
   Future<String> _getSafeDeviceId() async {
     if (kIsWeb) return 'web_device';
     try {
@@ -99,16 +107,27 @@ class ApiClient {
   // ==========================================
   // 1. Auth API
   // ==========================================
-  Future<Map<String, dynamic>> registerUser(String nickname) async => 
+  Future<Map<String, dynamic>> registerUser(String nickname) async =>
       await _post('/auth/register', data: {'nickname': nickname, 'device_id': await _getSafeDeviceId()});
-  
+
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
   Future<Map<String, dynamic>> verifyPhone(String phone) async => await _post('/auth/phone-verify', data: {'phone_number': phone});
   Future<Map<String, dynamic>> getDailyCoin() async => await _post('/auth/daily-coin');
   Future<Map<String, dynamic>> watchAdCoin() async => await _post('/auth/ad-watch');
   Future<Map<String, dynamic>> convertGemToCoin(int amount) async => await _post('/auth/gem-to-coin?gem_amount=$amount');
+
+  Future<Map<String, dynamic>> updateNickname(String nickname) async {
+    final res = await _dio.patch('/auth/nickname', data: {'nickname': nickname});
+    return res.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> adultVerify() async {
+    final res = await _dio.post('/auth/adult-verify');
+    return res.data as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> requestWithdraw() async => await _post('/auth/withdraw');
-  Future<Map<String, dynamic>> cancelWithdraw() async => await _delete('/auth/withdraw');
+  Future<void> cancelWithdraw() async => await _delete('/auth/withdraw');
 
   // ==========================================
   // 2. Content API
@@ -119,6 +138,7 @@ class ApiClient {
   Future<Map<String, dynamic>> getContentDetail(String id) async => await _get('/content/$id');
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async => await _post('/content', data: data);
   Future<Map<String, dynamic>> evaluateContent(String id) async => await _post('/content/$id/evaluate');
+  Future<Map<String, dynamic>> publishContent(String id) async => await _post('/content/$id/publish');
   Future<Map<String, dynamic>> submitRating(String id, int score) async => await _post('/content/rate', data: {'content_id': id, 'score': score});
   Future<Map<String, dynamic>> reportContent(String id, String reason) async => await _post('/content/$id/report', data: {'reason': reason});
 
@@ -128,7 +148,6 @@ class ApiClient {
   Future<Map<String, dynamic>> startGame(String contentId, int slot, {bool forceNew=false}) async {
     return await _post('/game/start', data: {'content_id': contentId, 'slot': slot, 'force_new': forceNew});
   }
-  // ⭐️ 코인 선차감 및 AI 호출을 서버에 전적으로 위임
   Future<Map<String, dynamic>> nextTurn(String sessionId, String contentId, {int? choiceId, String? customText}) async {
     return await _post('/game/next', data: {
       'session_id': sessionId,
@@ -160,7 +179,6 @@ class ApiClient {
       await _get('/credit/transactions', query: {'page': page, 'size': 20});
   Future<Map<String, dynamic>> getRevenue() async => await _get('/credit/revenue');
   Future<Map<String, dynamic>> requestCashout(Map<String, dynamic> data) async => await _post('/credit/cashout', data: data);
-
 }
 
 final apiClient = ApiClient(); // 전역 싱글톤 인스턴스
