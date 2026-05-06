@@ -7,6 +7,7 @@ import '../core/api_client.dart';
 import '../models/game_scene.dart'; // ⭐️ 모델 임포트 필수
 import '../widgets/rating_stars.dart'; // 별점 위젯
 import 'store_screen.dart'; // 상점 팝업 대용
+import 'character_chat_screen.dart'; // 해금 캐릭터 1:1 대화
 
 class GameplayScreen extends StatefulWidget {
   final String contentId; // ✅ 신규: 어떤 콘텐츠를 플레이 중인지 식별
@@ -23,13 +24,16 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   // 1. 상태 변수 완벽 정리 (Map 삭제, 모델 객체로만 관리)
   GameScene? _firestoreScene;   // DB에서 수신한 진짜 화면
   GameScene? _optimisticScene;  // API 응답으로 0.1초만에 그릴 임시 화면
-  
+
   String _dbStatus = 'ready';   // 서버의 AI 처리 상태 (ready, processing, error)
   bool _isProcessing = false;   // 프론트 API 전송 중 상태
 
+  // 해금된 캐릭터 ID 목록 (Layer2State.unlocked_characters)
+  List<String> _unlockedCharacters = const [];
+
   // ✅ 최적화 1: Stream 객체 수동 관리 (비용 방어)
   StreamSubscription<DocumentSnapshot>? _sessionSub;
-  
+
   @override
   void initState() {
     super.initState();
@@ -69,11 +73,15 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
 
       final data = snap.data() as Map<String, dynamic>;
       final currentSceneData = data['current_scene'] ?? {};
+      final layer2 = data['layer2_state'] as Map<String, dynamic>? ?? {};
+      final unlocked =
+          (layer2['unlocked_characters'] as List?)?.cast<String>() ?? const [];
 
       setState(() {
         // Map 데이터를 안전한 GameScene 객체로 변환
         _firestoreScene = GameScene.fromJson(currentSceneData);
         _dbStatus = currentSceneData['status'] ?? 'ready';
+        _unlockedCharacters = unlocked;
 
         // 서버 DB가 내가 임시로 그린 화면(optimisticScene)을 따라잡았다면 임시 화면 삭제
         if (_optimisticScene?.sceneId == _firestoreScene?.sceneId) {
@@ -87,38 +95,40 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   // 3. API 호출 및 Optimistic UI 업데이트
   Future<void> _sendAction({int? choiceId, String? customText}) async {
     setState(() => _isProcessing = true);
-    
+
     try {
       final res = await apiClient.nextTurn(
-        widget.sessionId, 
-        widget.contentId, 
-        choiceId: choiceId, 
+        widget.sessionId,
+        widget.contentId,
+        choiceId: choiceId,
         customText: customText
       );
 
       // ✅ 성공(200) 시에만 입력창 초기화! (유저 텍스트 보존)
-      _inputController.clear(); 
-      
+      _inputController.clear();
+
       if (mounted) {
         setState(() {
           _isProcessing = false;
-          // ✅ 최적화 2: Firestore DB에 써지기 전, API 응답(JSON)으로 0.1초 만에 화면 즉시 전환
-          // ✅ 정리 2: API 응답 JSON을 즉시 GameScene 객체로 변환하여 저장
-          if (res['scene'] != null) {
-            _optimisticScene = GameScene.fromJson(res['scene']);
+          // ✅ 백엔드 next_scene 응답은 평탄형: {scene_id, situation, characters_on_scene,
+          //    dialogue, choices, ai_understood, coin_spent, coin_balance,
+          //    should_show_rating, turn_count}
+          //    → res 자체를 GameScene.fromJson에 전달 (메타 필드는 무시됨)
+          if (res['scene_id'] != null) {
+            _optimisticScene = GameScene.fromJson(res);
           }
         });
         // 팝업 제어 + 쿨타임 방어
         if (res['should_show_rating'] == true) _showRatingDialogSafe();
       }
-      
+
     } on DioException catch (e) {
       if (e.error is ApiException) {
         final apiError = e.error as ApiException;
         // 🚨 서버에서 코인 부족(402) 판정 시 상점 유도 팝업
         if (apiError.statusCode == 402) {
           _showStorePopup("코인이 부족합니다. 상점으로 이동할까요?");
-        } 
+        }
         // 🚨 한도 초과(429) 처리
         else if (apiError.statusCode == 429) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiError.message)));
@@ -128,7 +138,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
       }
       // 🚨 에러가 났으므로 _inputController.clear()는 실행되지 않음!
       // 유저가 입력하던 텍스트가 그대로 남아있어 충전 후 재시도 가능.
-      
+
     } finally {
       // ✅ 로딩 스피너는 성공/실패 여부와 관계없이 무조건 해제
       if (mounted) setState(() => _isProcessing = false);
@@ -149,11 +159,11 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     showDialog(
       context: context,
       // 2. 바깥 영역 터치로 닫기 금지 (유저의 명시적 액션 요구)
-      barrierDismissible: false, 
+      barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         title: const Text(
-          "이 이야기, 마음에 드시나요?", 
+          "이 이야기, 마음에 드시나요?",
           style: TextStyle(color: Colors.white)
         ),
         content: RatingStarsWidget(
@@ -189,7 +199,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
       }
     });
   }
-  
+
   void _showStorePopup(String message) {
     showDialog(
       context: context,
@@ -211,6 +221,55 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
+  // 해금된 캐릭터 목록을 보여주고 1:1 대화 화면 진입
+  void _openCharacterChatPicker() {
+    if (_unlockedCharacters.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('아직 해금된 캐릭터가 없습니다. 게임을 진행해 주세요.')),
+      );
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('대화할 캐릭터를 선택하세요',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+            const Divider(color: Colors.white12, height: 1),
+            ..._unlockedCharacters.map((charId) => ListTile(
+                  leading: const Icon(Icons.chat_bubble_outline,
+                      color: Colors.purpleAccent),
+                  title: Text(charId,
+                      style: const TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CharacterChatScreen(
+                          contentId: widget.contentId,
+                          characterId: charId,
+                        ),
+                      ),
+                    );
+                  },
+                )),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   // 4. 화면 렌더링
   @override
   Widget build(BuildContext context) {
@@ -223,7 +282,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         body: Center(child: CircularProgressIndicator(color: Colors.purpleAccent)),
       );
     }
-  
+
     // AI가 로딩 중인지 판단 (DB 상태가 processing이거나, 내가 API 쏜 직후 거나)
         final isWaitingAI = _dbStatus == 'processing' || _isProcessing;
 
@@ -319,9 +378,9 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                             ),
                           ),
                         )),
-                      
+
                       const SizedBox(height: 8),
-                      
+
                       // 직접 입력창 (10코인)
                       Row(
                         children: [
@@ -350,7 +409,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                             ),
                           ),
                           const SizedBox(width: 8),
-                          
+
                           // 전송 버튼
                           Container(
                             decoration: BoxDecoration(
@@ -359,7 +418,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                             ),
                             child: IconButton(
                               icon: Icon(
-                                Icons.send, 
+                                Icons.send,
                                 color: isWaitingAI ? Colors.white38 : Colors.purpleAccent
                               ),
                               onPressed: isWaitingAI ? null : () {
@@ -392,7 +451,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                       CircularProgressIndicator(color: Colors.purpleAccent),
                       SizedBox(height: 20),
                       Text(
-                        "AI가 이야기를 이어가고 있습니다...", 
+                        "AI가 이야기를 이어가고 있습니다...",
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)
                       ),
                     ],
@@ -400,11 +459,33 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                 ),
               ),
             ),
+
+          // 5층: 우상단 캐릭터 챗 진입 버튼 (해금 캐릭터가 있을 때만 활성화)
+          Positioned(
+            top: 32,
+            right: 16,
+            child: SafeArea(
+              child: Material(
+                color: Colors.black.withValues(alpha: 0.5),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: '해금된 캐릭터와 대화',
+                  icon: Icon(
+                    Icons.forum,
+                    color: _unlockedCharacters.isEmpty
+                        ? Colors.white24
+                        : Colors.purpleAccent,
+                  ),
+                  onPressed: _openCharacterChatPicker,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
-  
+
   // ⭐️ 캐릭터 연출 매니저 (위치, 기분에 따른 그래픽 처리)
   // 매개변수도 Map 대신 정규화된 모델 객체를 받음
   Widget _buildCharacterStage(CharacterOnScene char) {
@@ -437,7 +518,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     double scaleMod = 1.0;         // 감정에 의한 순간 스케일 변화 (놀람 등)
     double rotationTurns = 0.0;    // 갸우뚱 (Turns 비율: 0.0 ~ 1.0)
     double opacityVal = 1.0;       // 투명도 (페이드 아웃 등)
-    
+
     // ColorFilter.matrix용 색상 매트릭스 (기본: 원본 색상 유지)
     // 순서: [ R, G, B, Alpha, Offset ]
     List<double> colorMatrix = [
@@ -458,7 +539,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           0.0, 0.0, 0.0, 1.0, 0.0,
         ];
         break;
-        
+
       case 'sad':
       case 'gloomy':
         shakeY = 15.0; // 슬픔: 고개를 푹 숙이거나 가라앉는 느낌
@@ -470,12 +551,12 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           0.0, 0.0, 0.0, 1.0, 0.0,
         ];
         break;
-        
+
       case 'surprised':
         scaleMod = 1.15; // 놀람: 순간적으로 15% 튀어오르며 확대
         shakeY = -15.0;  // 깜짝 놀라 뛰어오름
         break;
-        
+
       case 'suspicious':
         rotationTurns = 0.02; // 의심: 살짝 갸우뚱 (약 7도 회전)
         // 약간 어둡게 (심리적 압박감)
@@ -497,7 +578,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           0.0, 0.0, 0.0, 1.0, 0.0,
         ];
         break;
-        
+
       // neutral 및 그 외 기분은 기본값(변화 없음) 유지
     }
 
@@ -525,17 +606,19 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
               opacity: opacityVal,
               child: ColorFiltered(
                 colorFilter: ColorFilter.matrix(colorMatrix),
-                child: Image.network(
-                  char.imageUrl,
-                  // 화면 높이의 약 65% 사이즈로 일관된 캐릭터 렌더링
-                  height: MediaQuery.of(context).size.height * 0.65, 
-                  fit: BoxFit.contain,
-                  errorBuilder: (ctx, err, stack) => const Icon(
-                    Icons.person_off, 
-                    size: 200, 
-                    color: Colors.white24
-                  ), // 이미지 로드 실패 시 폴백
-                ),
+                child: char.imageUrl.isEmpty
+                    ? const Icon(Icons.person, size: 200, color: Colors.white24)
+                    : Image.network(
+                        char.imageUrl,
+                        // 화면 높이의 약 65% 사이즈로 일관된 캐릭터 렌더링
+                        height: MediaQuery.of(context).size.height * 0.65,
+                        fit: BoxFit.contain,
+                        errorBuilder: (ctx, err, stack) => const Icon(
+                          Icons.person_off,
+                          size: 200,
+                          color: Colors.white24
+                        ), // 이미지 로드 실패 시 폴백
+                      ),
               ),
             ),
           ),
