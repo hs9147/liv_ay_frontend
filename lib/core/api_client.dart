@@ -128,13 +128,30 @@ class ApiClient {
 
   Future<Map<String, dynamic>> requestWithdraw() async => await _post('/auth/withdraw');
   Future<void> cancelWithdraw() async => await _delete('/auth/withdraw');
+  Future<void> registerFcmToken(String token) async =>
+      await _post('/auth/fcm-token', data: {'token': token});
 
   // ==========================================
   // 2. Content API
   // ==========================================
-  Future<Map<String, dynamic>> getContentList({int page=1, int size=20, bool featured=false, bool trending=false, bool adult=false}) async {
-    return await _get('/content/list', query: {'page': page, 'size': size, 'featured': featured, 'trending': trending, 'adult': adult});
+  Future<Map<String, dynamic>> getContentList({
+    int page = 1,
+    int size = 20,
+    bool featured = false,
+    bool trending = false,
+    bool adult = false,
+    String? q,
+  }) async {
+    return await _get('/content/list', query: {
+      'page': page,
+      'size': size,
+      'featured': featured,
+      'trending': trending,
+      'adult': adult,
+      if (q != null && q.isNotEmpty) 'q': q,
+    });
   }
+
   Future<Map<String, dynamic>> getContentDetail(String id) async => await _get('/content/$id');
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async => await _post('/content', data: data);
   Future<Map<String, dynamic>> evaluateContent(String id) async => await _post('/content/$id/evaluate');
