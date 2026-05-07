@@ -1,7 +1,9 @@
 import 'dart:async';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 
 // ---------------------------------------------------------
@@ -10,46 +12,92 @@ import '../core/api_client.dart';
 class UserState {
   final int coins;
   final int gems;
-  final bool isRewardEligible;
-  final int adViewsToday;
   final bool isPro;
+  final DateTime? subscriptionExpiresAt;
+  final bool isRewardEligible;
+  final bool isAdultVerified;
+  final int adWatchCount;
+  final DateTime? adNoExpiry;
+  final DateTime? withdrawRequestedAt;
+  final DateTime? nicknameChangedAt;
+  final String nickname;
 
   const UserState({
     required this.coins,
     required this.gems,
-    required this.isRewardEligible,
-    required this.adViewsToday,
     required this.isPro,
+    this.subscriptionExpiresAt,
+    required this.isRewardEligible,
+    required this.isAdultVerified,
+    required this.adWatchCount,
+    this.adNoExpiry,
+    this.withdrawRequestedAt,
+    this.nicknameChangedAt,
+    required this.nickname,
   });
+
+  UserState.empty()
+      : coins = 0,
+        gems = 0,
+        isPro = false,
+        subscriptionExpiresAt = null,
+        isRewardEligible = false,
+        isAdultVerified = false,
+        adWatchCount = 0,
+        adNoExpiry = null,
+        withdrawRequestedAt = null,
+        nicknameChangedAt = null,
+        nickname = '';
+
+  // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
+  bool get isAdDisabled {
+    if (isPro) return true;
+    if (adNoExpiry == null) return false;
+    return adNoExpiry!.isAfter(DateTime.now());
+  }
+
+  bool get hasPendingWithdraw => withdrawRequestedAt != null;
 
   UserState copyWith({
     int? coins,
     int? gems,
-    bool? isRewardEligible,
-    int? adViewsToday,
     bool? isPro,
-  }) {
-    return UserState(
-      coins: coins ?? this.coins,
-      gems: gems ?? this.gems,
-      isRewardEligible: isRewardEligible ?? this.isRewardEligible,
-      adViewsToday: adViewsToday ?? this.adViewsToday,
-      isPro: isPro ?? this.isPro,
-    );
-  }
+    DateTime? subscriptionExpiresAt,
+    bool? isRewardEligible,
+    bool? isAdultVerified,
+    int? adWatchCount,
+    DateTime? adNoExpiry,
+    DateTime? withdrawRequestedAt,
+    DateTime? nicknameChangedAt,
+    String? nickname,
+  }) =>
+      UserState(
+        coins: coins ?? this.coins,
+        gems: gems ?? this.gems,
+        isPro: isPro ?? this.isPro,
+        subscriptionExpiresAt:
+            subscriptionExpiresAt ?? this.subscriptionExpiresAt,
+        isRewardEligible: isRewardEligible ?? this.isRewardEligible,
+        isAdultVerified: isAdultVerified ?? this.isAdultVerified,
+        adWatchCount: adWatchCount ?? this.adWatchCount,
+        adNoExpiry: adNoExpiry ?? this.adNoExpiry,
+        withdrawRequestedAt: withdrawRequestedAt ?? this.withdrawRequestedAt,
+        nicknameChangedAt: nicknameChangedAt ?? this.nicknameChangedAt,
+        nickname: nickname ?? this.nickname,
+      );
 }
 
 // ---------------------------------------------------------
-// [2] v2.0 아키텍처: Firestore 스트림이 유일한 진실 공급원
-//   - 클라이언트에서 직접 재화를 계산하는 메서드 전부 제거
-//   - build()에서 Firestore를 구독하여 서버 변경사항을 즉시 반영
+// [2] v2.0 아키텍처: Firestore 스트림이 실시간 상태 공급원
+//     fetchMe() 는 로그인 직후 / 주요 액션 후 전체 필드 동기화
 // ---------------------------------------------------------
 class UserNotifier extends Notifier<UserState> {
-
   @override
   UserState build() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null) {
+      _registerFcmToken();
+
       final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> sub =
           FirebaseFirestore.instance
               .collection('users')
@@ -58,44 +106,74 @@ class UserNotifier extends Notifier<UserState> {
               .listen((snap) {
         if (!snap.exists) return;
         final data = snap.data()!;
+        final credits =
+            (data['credits'] as Map<String, dynamic>?) ?? {};
+        final subscription =
+            (data['subscription'] as Map<String, dynamic>?) ?? {};
+        final daily =
+            (data['daily_status'] as Map<String, dynamic>?) ?? {};
+
+        DateTime? tsToDate(dynamic ts) =>
+            ts is Timestamp ? ts.toDate() : null;
+
         state = UserState(
-          coins: data['coin'] as int? ?? 0,
-          gems: data['gem'] as int? ?? 0,
+          coins: credits['coin'] as int? ?? 0,
+          gems: credits['gem'] as int? ?? 0,
+          isPro: (subscription['plan'] as String?) == 'pro',
+          subscriptionExpiresAt: tsToDate(subscription['expires_at']),
           isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
-          adViewsToday: data['ad_views_today'] as int? ?? 0,
-          isPro: (data['subscription_plan'] as String?) == 'pro',
+          isAdultVerified: data['is_adult_verified'] as bool? ?? false,
+          adWatchCount: daily['ad_watch_count'] as int? ?? 0,
+          adNoExpiry: tsToDate(credits['ad_no_expiry']),
+          withdrawRequestedAt: tsToDate(data['withdraw_requested_at']),
+          nicknameChangedAt: tsToDate(data['nickname_changed_at']),
+          nickname: data['nickname'] as String? ?? '',
         );
       });
-      // 화면 이탈 또는 로그아웃 시 구독 해제
       ref.onDispose(sub.cancel);
     }
 
-    return const UserState(
-      coins: 0,
-      gems: 0,
-      isRewardEligible: false,
-      adViewsToday: 0,
-      isPro: false,
-    );
+    return UserState.empty();
   }
 
-  // API 응답으로 Firestore 반영 전 즉각적인 잔액 낙관적 업데이트
+  Future<void> _registerFcmToken() async {
+    if (kIsWeb) return;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      await messaging.requestPermission();
+      final token = await messaging.getToken();
+      if (token != null) {
+        await apiClient.registerFcmToken(token);
+      }
+      final sub = messaging.onTokenRefresh
+          .listen((t) => apiClient.registerFcmToken(t).ignore());
+      ref.onDispose(sub.cancel);
+    } catch (_) {}
+  }
+
   void syncBalance(int coinBalance) {
     state = state.copyWith(coins: coinBalance);
   }
 
-  // 명시적 재조회 (당겨서 새로고침 등)
   Future<void> fetchMe() async {
     try {
       final data = await apiClient.getMe();
-      state = state.copyWith(
-        coins: data['coin'] as int? ?? state.coins,
-        gems: data['gem'] as int? ?? state.gems,
-        isRewardEligible:
-            data['is_reward_eligible'] as bool? ?? state.isRewardEligible,
+      DateTime? parseDt(dynamic v) =>
+          v is String ? DateTime.tryParse(v) : null;
+      state = UserState(
+        coins: data['coin'] as int? ?? 0,
+        gems: data['gem'] as int? ?? 0,
         isPro: (data['subscription_plan'] as String?) == 'pro',
+        subscriptionExpiresAt: parseDt(data['subscription_expires_at']),
+        isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
+        isAdultVerified: data['is_adult_verified'] as bool? ?? false,
+        adWatchCount: data['ad_watch_count'] as int? ?? 0,
+        adNoExpiry: parseDt(data['ad_no_expiry']),
+        withdrawRequestedAt: parseDt(data['withdraw_requested_at']),
+        nicknameChangedAt: parseDt(data['nickname_changed_at']),
+        nickname: data['nickname'] as String? ?? '',
       );
-    } catch (e) {
+    } catch (_) {
       // 조용히 실패 — Firestore 스트림이 최신 상태를 유지함
     }
   }
