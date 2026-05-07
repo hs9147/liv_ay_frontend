@@ -196,12 +196,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       }
                     }
                   },
-                  child: const Text('50 코인 받기',
+                  child: const Text('50 코인',
                       style: TextStyle(color: Colors.white)),
                 )
               ],
             ),
           ),
+
           if (user.isRewardEligible) ...[
             const SizedBox(height: 12),
             Container(

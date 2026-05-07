@@ -59,7 +59,7 @@ class AdManager {
         onRewardGranted(); // UI 업데이트 (Riverpod 재화 증가 등)
       } catch (e) {
         // 하루 5회 초과 시 백엔드에서 에러(429) 반환
-        onError("오늘 광고 시청 한도(5회)를 초과했습니다.");
+        onError("오늘 광고 시청 한도(3회)를 초과했습니다.");
       }
     });
   }
