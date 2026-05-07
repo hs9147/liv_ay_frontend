@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 
@@ -94,6 +96,8 @@ class UserNotifier extends Notifier<UserState> {
   UserState build() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null) {
+      _registerFcmToken();
+
       final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> sub =
           FirebaseFirestore.instance
               .collection('users')
@@ -130,6 +134,21 @@ class UserNotifier extends Notifier<UserState> {
     }
 
     return UserState.empty();
+  }
+
+  Future<void> _registerFcmToken() async {
+    if (kIsWeb) return;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      await messaging.requestPermission();
+      final token = await messaging.getToken();
+      if (token != null) {
+        await apiClient.registerFcmToken(token);
+      }
+      final sub = messaging.onTokenRefresh
+          .listen((t) => apiClient.registerFcmToken(t).ignore());
+      ref.onDispose(sub.cancel);
+    } catch (_) {}
   }
 
   void syncBalance(int coinBalance) {

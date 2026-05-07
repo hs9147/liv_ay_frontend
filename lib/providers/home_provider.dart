@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/content_summary.dart';
+import '../core/api_client.dart';
 
 // 오늘의 기대작 (90점 이상, 랜덤 셔플) Provider
 final featuredContentsProvider = StreamProvider<List<ContentSummary>>((ref) {
@@ -39,4 +40,23 @@ final trendingContentsProvider = StreamProvider<List<ContentSummary>>((ref) {
       .map((snapshot) => snapshot.docs
           .map((doc) => ContentSummary.fromJson(doc.data()))
           .toList());
+});
+
+// 진행 중인 게임 세션 목록 Provider
+final gameSessionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final data = await apiClient.getGameSessions();
+  final raw = data['sessions'] ?? data['data'] ?? data;
+  if (raw is List) return raw.cast<Map<String, dynamic>>();
+  return [];
+});
+
+// 콘텐츠 키워드 검색 Provider
+final contentSearchProvider =
+    FutureProvider.family<List<ContentSummary>, String>((ref, q) async {
+  if (q.trim().isEmpty) return [];
+  final data = await apiClient.getContentList(q: q.trim());
+  final items = (data['items'] as List?) ?? [];
+  return items
+      .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
+      .toList();
 });
