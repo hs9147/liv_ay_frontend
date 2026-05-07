@@ -61,6 +61,7 @@ class AdManager {
       },
     );
 
+<<<<<<< HEAD
     // 3. 광고 재생 및 보상 로직
     _rewardedAd!.show(onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
       print("🎁 유저가 광고를 끝까지 시청함!");
@@ -75,6 +76,18 @@ class AdManager {
         onError("오늘 광고 시청 한도(3회)를 초과했습니다.");
       }
     });
+=======
+    _rewardedAd!.show(
+      onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
+        try {
+          await apiClient.watchAdCoin();
+          onRewardGranted();
+        } catch (_) {
+          onError('오늘 광고 시청 한도(5회)를 초과했습니다.');
+        }
+      },
+    );
+>>>>>>> e72a7cc7aea8218d975de585bf751c1897357770
   }
 }
 
