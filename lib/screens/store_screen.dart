@@ -170,7 +170,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
   }
 
   Widget _buildAdCard(UserState user) {
-    final adViewsLeft = 5 - user.adViewsToday;
+    final adViewsLeft = 3 - user.adWatchCount;
     final canWatch = adViewsLeft > 0 && !_isAdProcessing;
 
     return Container(
@@ -192,7 +192,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 4),
-              Text('오늘 $adViewsLeft회 남음 (최대 5회/일)',
+              Text('오늘 $adViewsLeft회 남음 (최대 3회/일)',
                   style: const TextStyle(
                       color: Colors.white54, fontSize: 12)),
             ],

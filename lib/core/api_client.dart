@@ -196,6 +196,9 @@ class ApiClient {
       await _get('/credit/transactions', query: {'page': page, 'size': 20});
   Future<Map<String, dynamic>> getRevenue() async => await _get('/credit/revenue');
   Future<Map<String, dynamic>> requestCashout(Map<String, dynamic> data) async => await _post('/credit/cashout', data: data);
+
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) => _dio.get(path, queryParameters: queryParameters);
+  Future<Response> post(String path, {dynamic data}) => _dio.post(path, data: data);
 }
 
 final apiClient = ApiClient(); // 전역 싱글톤 인스턴스
