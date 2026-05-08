@@ -194,33 +194,45 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _requestEvaluation() async {
-    setState(() => _isLoading = true);
-    try {
-      final ok = await _ensureDraftCreated();
-      if (!ok) return;
+Future<void> _requestEvaluation() async {
+  if (_isLoading) return; // [1] 중복 호출 방지 (Debounce)
 
-      final evalRes = await apiClient.evaluateContent(_draftContentId!);
-      setState(() => _evalResult = evalRes);
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final String msg;
-      if (e.error is ApiException) {
-        final apiErr = e.error as ApiException;
-        if (apiErr.statusCode == 429) {
-          msg = '60점 미만입니다. 재평가는 1시간 후에 가능합니다.';
-        } else {
-          msg = apiErr.message;
-        }
-      } else {
-        msg = '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
-      }
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+  setState(() => _isLoading = true);
+
+  try {
+    final ok = await _ensureDraftCreated();
+    if (!ok) return; // [2] return 해도 finally는 반드시 실행됨
+
+    final evalRes = await apiClient.evaluateContent(_draftContentId!);
+
+    if (!mounted) return;
+    setState(() => _evalResult = evalRes);
+
+  } on DioException catch (e) {
+    if (!mounted) return;
+
+    // [3] 에러 정보 추출 및 통합
+    final apiErr = e.error is ApiException ? e.error as ApiException : null;
+    final statusCode = apiErr?.statusCode ?? e.response?.statusCode;
+    final message = apiErr?.message ?? '네트워크 오류가 발생했습니다.';
+
+    // [4] 429 전용 메시지 처리 (계산한 statusCode 활용)
+    final displayMsg = statusCode == 429 
+        ? '재평가는 1시간 후에 가능합니다.' 
+        : message;
+
+    // [5] SnackBar 체이닝 (애니메이션 충돌 방지 및 즉각 반응)
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(displayMsg)));
+
+  } finally {
+    // [6] 어떤 경로(성공, return, catch)로든 마지막에 딱 한 번 수행
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
   }
+}
 
   Future<void> _publishContent() async {
     if (_draftContentId == null) return;
