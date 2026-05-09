@@ -27,7 +27,7 @@ void main() async {
 }
 
 class LivAyApp extends StatelessWidget {
-  const LivAyApp({Key? key}) : super(key: key);
+  const LivAyApp({super.key});
 
   @override
   Widget build(BuildContext context) {

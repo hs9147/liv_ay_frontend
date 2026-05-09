@@ -28,7 +28,7 @@ class _CharacterInput {
 }
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
-  const UGCCreationScreen({Key? key}) : super(key: key);
+  const UGCCreationScreen({super.key});
 
   @override
   ConsumerState<UGCCreationScreen> createState() => _UGCCreationScreenState();
@@ -287,7 +287,7 @@ Future<void> _requestEvaluation() async {
             _buildTextField(
               label: '세계관 및 설정 (Context)',
               hint: '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                  'AI 평가의 핵심 데이터입니다. (최소 ${_kContextMinLength}자)',
+                  'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자)',
               controller: _contextCtrl,
               maxLines: 6,
               counter: _buildCounter(contextLen, _kContextMinLength),

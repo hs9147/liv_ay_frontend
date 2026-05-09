@@ -69,12 +69,16 @@ class AdManager {
 
     // 3. 광고 재생 및 보상 로직
     _rewardedAd!.show(onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
-      print("🎁 유저가 광고를 끝까지 시청함!");
+      if (kDebugMode) {
+        print("🎁 유저가 광고를 끝까지 시청함!");
+      }
       
       try {
         // ⭐️ 백엔드에 광고 시청 완료 API(POST /auth/ad-watch) 전송
         final res = await apiClient.post('/auth/ad-watch');
-        print(res.data['message']); // "20코인이 지급되었습니다."
+        if (kDebugMode) {
+          print(res.data['message']);
+        } // "20코인이 지급되었습니다."
         onRewardGranted(); // UI 업데이트 (Riverpod 재화 증가 등)
       } catch (e) {
         // 하루 3회 초과 시 백엔드에서 에러(429) 반환

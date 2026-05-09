@@ -10,7 +10,7 @@ import 'transactions_screen.dart';
 import 'pro_subscription_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
-  const StoreScreen({Key? key}) : super(key: key);
+  const StoreScreen({super.key});
 
   @override
   ConsumerState<StoreScreen> createState() => _StoreScreenState();

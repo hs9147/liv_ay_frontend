@@ -503,7 +503,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style:
                       const TextStyle(color: Colors.white, fontSize: 14)),
               subtitle: Text(
-                content.synopsis ?? '',
+                content.synopsis,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

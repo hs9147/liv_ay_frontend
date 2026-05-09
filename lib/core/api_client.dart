@@ -194,8 +194,8 @@ class ApiClient {
     return await _post('/game/next', data: {
       'session_id': sessionId,
       'content_id': contentId,
-      if (choiceId != null) 'choice_id': choiceId,
-      if (customText != null) 'custom_text': customText,
+      'choice_id': ?choiceId,
+      'custom_text': ?customText,
     });
   }
   Future<Map<String, dynamic>> getGameSessions() async => await _get('/game/sessions');

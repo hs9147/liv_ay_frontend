@@ -66,7 +66,7 @@ class PurchaseManager {
       );
 
       final gemBalance = res['gem_balance'];
-      _showSnackBar('💎 보석이 충전되었습니다! (잔액: ${gemBalance}보석)');
+      _showSnackBar('💎 보석이 충전되었습니다! (잔액: $gemBalance 보석)');
       _refreshUserBalance();
 
       if (purchaseDetails.pendingCompletePurchase) {
