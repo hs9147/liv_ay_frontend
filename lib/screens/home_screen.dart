@@ -10,6 +10,7 @@ import '../widgets/empty_state.dart';
 import 'gameplay_screen.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
+import 'content_creation_hub.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +22,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _dailyClaimed = false;
 
   @override
   void initState() {
@@ -37,9 +39,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  // /game/start API를 호출하여 sessionId를 받아온 뒤 GameplayScreen으로 이동
-  Future<void> _startGame(String contentId) async {
-    // 로딩 다이얼로그 표시
+  Future<void> _doStartGame(String contentId, {required bool forceNew}) async {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -49,12 +49,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     try {
-      // slot 1: 이어하기(슬롯 1). 새 게임이 필요하면 force_new: true
-      final res = await apiClient.startGame(contentId, 1);
+      final res = await apiClient.startGame(contentId, 1, forceNew: forceNew);
       final sessionId = res['session_id'] as String? ?? '';
 
       if (!mounted) return;
-      Navigator.pop(context); // 로딩 닫기
+      Navigator.pop(context);
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -66,15 +65,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     } on DioException catch (e) {
       if (!mounted) return;
-      Navigator.pop(context); // 로딩 닫기
+      Navigator.pop(context);
 
       if (e.error is ApiException) {
         final code = (e.error as ApiException).statusCode;
         if (code == 402) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const StoreScreen()),
-          );
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()));
           return;
         }
         if (code == 409) {
@@ -94,7 +90,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  // 슬롯이 가득 찼을 때(409): 기존 세션 목록을 보여주고 하나를 삭제 후 재시도
+  Future<void> _resumeGame(String contentId) =>
+      _doStartGame(contentId, forceNew: false);
+
+  Future<void> _startNewGame(String contentId) =>
+      _doStartGame(contentId, forceNew: true);
+
   Future<void> _showSlotFullDialog(String contentId) async {
     List<Map<String, dynamic>> sessions = [];
     try {
@@ -169,8 +170,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
 
-    // 삭제 후 재시도
-    if (mounted) await _startGame(contentId);
+    if (mounted) await _doStartGame(contentId, forceNew: true);
+  }
+
+  Future<void> _confirmDeleteSession(String contentId, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('게임 삭제', style: TextStyle(color: Colors.white)),
+        content: Text(
+          '"$title" 게임을 삭제하시겠습니까?\n진행 내용이 모두 사라집니다.',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await apiClient.deleteGameSession(contentId);
+      if (mounted) ref.invalidate(gameSessionsProvider);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('삭제에 실패했습니다.')),
+      );
+    }
   }
 
   void _showContentOptions(BuildContext context, ContentSummary content) {
@@ -213,7 +249,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style: TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
-                _startGame(content.contentId);
+                _startNewGame(content.contentId);
               },
             ),
             ListTile(
@@ -287,7 +323,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 16),
               if (_searchQuery.isNotEmpty)
                 _buildSearchResults(_searchQuery)
-              else ...[
+              else ...[  
                 _buildBanners(context, ref, user),
                 const SizedBox(height: 24),
                 _buildResumeSection(sessionsAsync),
@@ -358,94 +394,128 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildResumeSection(
       AsyncValue<List<Map<String, dynamic>>> sessionsAsync) {
     return sessionsAsync.when(
-      loading: () => const SizedBox.shrink(),
+      loading: () => _buildResumeShell([]),
       error: (_, __) => const SizedBox.shrink(),
-      data: (sessions) {
-        if (sessions.isEmpty) return const SizedBox.shrink();
-        final visible = sessions.take(3).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      data: (sessions) => _buildResumeShell(sessions.take(3).toList()),
+    );
+  }
+
+  Widget _buildResumeShell(List<Map<String, dynamic>> sessions) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          child: Text(
+            '▶ 이어하기',
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.orangeAccent),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 90,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            scrollDirection: Axis.horizontal,
+            itemCount: 3,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, i) {
+              if (i < sessions.length) {
+                return _buildResumeCard(sessions[i]);
+              } else {
+                return _buildEmptySlotCard(i + 1);
+              }
+            },
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  Widget _buildResumeCard(Map<String, dynamic> session) {
+    final contentId = session['content_id'] as String? ?? '';
+    final title = session['title'] as String?
+        ?? session['content_title'] as String?
+        ?? contentId;
+    final turns = session['turn_count'] as int?
+        ?? session['total_turns'] as int?
+        ?? 0;
+
+    return GestureDetector(
+      onTap: () => _resumeGame(contentId),
+      child: Container(
+        width: 200,
+        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2A3E),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+              color: Colors.orangeAccent.withValues(alpha: 0.5)),
+        ),
+        child: Row(
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: Text(
-                '▶ 이어하기',
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.orangeAccent),
+            const Icon(Icons.play_circle_filled,
+                color: Colors.orangeAccent, size: 32),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$turns 턴 진행',
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 11),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 90,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                scrollDirection: Axis.horizontal,
-                itemCount: visible.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final session = visible[index];
-                  final contentId =
-                      session['content_id'] as String? ?? '';
-                  final title = session['title'] as String?
-                      ?? session['content_title'] as String?
-                      ?? contentId;
-                  final turns = session['turn_count'] as int?
-                      ?? session['total_turns'] as int?
-                      ?? 0;
-                  return GestureDetector(
-                    onTap: () => _startGame(contentId),
-                    child: Container(
-                      width: 200,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A2A3E),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: Colors.orangeAccent
-                                .withValues(alpha: 0.5)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.play_circle_filled,
-                              color: Colors.orangeAccent, size: 32),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '$turns 턴 진행',
-                                  style: const TextStyle(
-                                      color: Colors.white54, fontSize: 11),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+            GestureDetector(
+              onTap: () => _confirmDeleteSession(contentId, title),
+              child: Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: const Icon(Icons.close,
+                    color: Colors.white38, size: 18),
               ),
             ),
-            const SizedBox(height: 24),
           ],
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptySlotCard(int slotNumber) {
+    return Container(
+      width: 200,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1A2A),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.add_circle_outline, color: Colors.white24, size: 28),
+          const SizedBox(height: 4),
+          Text('빈 슬롯 $slotNumber',
+              style: const TextStyle(color: Colors.white24, fontSize: 11)),
+        ],
+      ),
     );
   }
 
@@ -511,7 +581,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               trailing: const Icon(Icons.play_arrow,
                   color: Colors.purpleAccent),
-              onTap: () => _startGame(content.contentId),
+              onTap: () => _startNewGame(content.contentId),
               onLongPress: () => _showContentOptions(context, content),
             );
           },
@@ -526,77 +596,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.purple.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.purpleAccent),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('오늘의 출석 보상',
-                    style: TextStyle(fontSize: 16, color: Colors.white)),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent),
-                  onPressed: () async {
-                    try {
-                      final res = await apiClient.getDailyCoin();
-                      if (res['coin_balance'] != null) {
-                        ref
-                            .read(userProvider.notifier)
-                            .syncBalance(res['coin_balance'] as int);
-                      }
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content:
-                                  Text(res['message'] ?? '50 코인을 받았습니다!')),
-                        );
-                      }
-                    } on DioException catch (e) {
-                      if (e.error is ApiException &&
-                          (e.error as ApiException).statusCode == 429) {
+          if (!_dailyClaimed)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.purple.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.purpleAccent),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('오늘의 출석 보상',
+                      style: TextStyle(fontSize: 16, color: Colors.white)),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent),
+                    onPressed: () async {
+                      try {
+                        final res = await apiClient.getDailyCoin();
+                        if (res['coin_balance'] != null) {
+                          ref
+                              .read(userProvider.notifier)
+                              .syncBalance(res['coin_balance'] as int);
+                        }
                         if (context.mounted) {
+                          setState(() => _dailyClaimed = true);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                                 content:
-                                    Text('이미 오늘 출석 보상을 수령하셨습니다.')),
+                                    Text(res['message'] ?? '50 코인을 받았습니다!')),
                           );
                         }
+                      } on DioException catch (e) {
+                        if (e.error is ApiException &&
+                            (e.error as ApiException).statusCode == 429) {
+                          if (context.mounted) {
+                            setState(() => _dailyClaimed = true);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content:
+                                      Text('이미 오늘 출석 보상을 수령하셨습니다.')),
+                            );
+                          }
+                        }
                       }
-                    }
-                  },
-                  child: const Text('50 코인',
-                      style: TextStyle(color: Colors.white)),
-                )
-              ],
-            ),
-          ),
-
-          if (user.isRewardEligible) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.cyan.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.cyanAccent),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.stars, color: Colors.cyanAccent),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '첫 번째 계정 환영! 첫 콘텐츠 게시 시 100코인, 90점 달성 시 200코인을 자동 지급해 드립니다.',
-                      style: TextStyle(
-                          color: Colors.white, fontSize: 12, height: 1.4),
-                    ),
-                  ),
+                    },
+                    child: const Text('50 코인 받기',
+                        style: TextStyle(color: Colors.white)),
+                  )
                 ],
+              ),
+            ),
+          if (user.isRewardEligible) ...[  
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const ContentCreationHubScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.cyan.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.cyanAccent),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.stars, color: Colors.cyanAccent),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '첫 번째 계정 환영! 쳋 콘텐츠 게시 시 100코인, 90점 달성 시 200코인을 자동 지급해 드립니다.',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 12, height: 1.4),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: Colors.cyanAccent),
+                  ],
+                ),
               ),
             ),
           ],
@@ -613,7 +693,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Center(
               child:
                   CircularProgressIndicator(color: Colors.cyanAccent))),
-      error: (err, _) => SizedBox(
+      error: (err, _) => const SizedBox(
           height: 220,
           child: ErrorState(message: '데이터를 불러오지 못했습니다.')),
       data: (list) {
@@ -631,7 +711,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
-            onTap: () => _startGame(content.contentId),
+            onTap: () => _startNewGame(content.contentId),
             onLongPress: () => _showContentOptions(context, content),
             child: Container(
               height: 220,
@@ -712,7 +792,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
-                onTap: () => _startGame(content.contentId),
+                onTap: () => _startNewGame(content.contentId),
                 onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
