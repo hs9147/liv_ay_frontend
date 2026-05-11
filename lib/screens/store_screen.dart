@@ -11,7 +11,7 @@ import 'pro_subscription_screen.dart';
 import 'media_library_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
-  const StoreScreen({Key? key}) : super(key: key);
+  const StoreScreen({super.key});
 
   @override
   ConsumerState<StoreScreen> createState() => _StoreScreenState();
@@ -250,7 +250,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
   }
 
   Widget _buildAdCard(UserState user) {
-    final adViewsLeft = 5 - user.adWatchCount; // adWatchCount = 오늘 시청한 횟수
+    final adViewsLeft = 3 - user.adWatchCount;
     final canWatch = adViewsLeft > 0 && !_isAdProcessing;
 
     return Container(
@@ -273,7 +273,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 4),
-              Text('오늘 $adViewsLeft회 남음 (최대 5회/일)',
+              Text('오늘 $adViewsLeft회 남음 (최대 3회/일)',
                   style: const TextStyle(
                       color: Colors.white54, fontSize: 12)),
             ],

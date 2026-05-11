@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 
 class TransactionsScreen extends StatefulWidget {

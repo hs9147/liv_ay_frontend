@@ -309,11 +309,8 @@ class _UGCCreationScreenState
     }
   }
 
-  Future<void> _requestEvaluation() async {
-    setState(() => _isLoading = true);
-    try {
-      final ok = await _ensureDraftCreated();
-      if (!ok) return;
+Future<void> _requestEvaluation() async {
+  if (_isLoading) return; // [1] 중복 호출 방지 (Debounce)
 
       final evalRes = await apiClient.evaluateContent(_draftContentId!);
       setState(() => _evalResult = evalRes);
@@ -336,6 +333,7 @@ class _UGCCreationScreenState
       if (mounted) setState(() => _isLoading = false);
     }
   }
+}
 
   Future<void> _publishContent() async {
     if (_draftContentId == null) return;

@@ -45,6 +45,12 @@ class AdManager {
       onError('광고 없는 이용권이 적용 중입니다.');
       return;
     }
+
+    if (kIsWeb) {
+      onError('web에서는 광고 시청이 지원되지 않습니다. 모바일 앱에서 이용해주세요.');
+      return;
+    }
+
     if (!_isAdLoaded || _rewardedAd == null) {
       onError('광고가 아직 준비되지 않았습니다. 잠시 후 다시 시도해주세요.');
       return;
@@ -61,16 +67,24 @@ class AdManager {
       },
     );
 
-    _rewardedAd!.show(
-      onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
-        try {
-          await apiClient.watchAdCoin();
-          onRewardGranted();
-        } catch (_) {
-          onError('오늘 광고 시청 한도(5회)를 초과했습니다.');
-        }
-      },
-    );
+    // 3. 광고 재생 및 보상 로직
+    _rewardedAd!.show(onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
+      if (kDebugMode) {
+        print("🎁 유저가 광고를 끝까지 시청함!");
+      }
+      
+      try {
+        // ⭐️ 백엔드에 광고 시청 완료 API(POST /auth/ad-watch) 전송
+        final res = await apiClient.post('/auth/ad-watch');
+        if (kDebugMode) {
+          print(res.data['message']);
+        } // "20코인이 지급되었습니다."
+        onRewardGranted(); // UI 업데이트 (Riverpod 재화 증가 등)
+      } catch (e) {
+        // 하루 3회 초과 시 백엔드에서 에러(429) 반환
+        onError("오늘 광고 시청 한도(3회)를 초과했습니다.");
+      }
+    });
   }
 }
 

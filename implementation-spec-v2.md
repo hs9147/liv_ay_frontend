@@ -705,7 +705,7 @@ await apiClient.createContent({
 
 ## 7. P2 백로그 (이번 Sprint 제외)
 
-- 현금화 화면 (`/credit/cashout`): 프로 등급 + 10,000코인 이상 진입 가능
+- 현금화 화면 (`/credit/cashout`): 프로 등급 + 10,000 크레딧 이상 진입 가능
 - 거래 내역 화면 (`/credit/transactions`)
 - 신고 화면 (`/content/{id}/report`)
 - 캐릭터 채팅 화면 (`/game/chat/{character_id}`)

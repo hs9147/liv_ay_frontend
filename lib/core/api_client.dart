@@ -27,8 +27,8 @@ class ApiClient {
 
   ApiClient() : _dio = Dio(BaseOptions(
     baseUrl: baseUrl,
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 30),
+    connectTimeout: const Duration(seconds: 60),
+    receiveTimeout: const Duration(seconds: 120),
     responseType: ResponseType.json,
   )) {
     _dio.interceptors.add(_buildInterceptor());
@@ -47,32 +47,58 @@ class ApiClient {
       },
       onError: (DioException e, handler) async {
         final statusCode = e.response?.statusCode;
+        final requestOptions = e.requestOptions;
 
-        if (statusCode == 401 && _auth.currentUser != null) {
+        // 1. 서버 응답 자체가 없는 경우 (타임아웃, 네트워크 단절 등)
+        if (e.response == null) {
+          String message = '서버와 연결할 수 없습니다.';
+          if (e.type == DioExceptionType.connectionTimeout ||
+              e.type == DioExceptionType.receiveTimeout) {
+            message = '연결 시간이 초과되었습니다.';
+          }
+          return handler.reject(DioException(
+            requestOptions: requestOptions,
+            error: ApiException(0, message), // 0 또는 특정 코드로 네트워크 에러 구분
+          ));
+        }
+
+        // 2. 401 인증 에러 처리 (기존 로직 유지 + 무한 루프 방지 마커)
+        final alreadyRetried = requestOptions.extra['retried'] == true;
+        if (statusCode == 401 && _auth.currentUser != null && !alreadyRetried) {
           try {
+            requestOptions.extra['retried'] = true;
             final newToken = await _auth.currentUser!.getIdToken(true);
-            final opts = e.requestOptions;
-            opts.headers['Authorization'] = 'Bearer $newToken';
-            final cloneReq = await _dio.fetch(opts);
-            return handler.resolve(cloneReq);
-          } catch (refreshErr) {
+            
+            // Shallow copy로 헤더 교체
+            final newHeaders = Map<String, dynamic>.from(requestOptions.headers);
+            newHeaders['Authorization'] = 'Bearer $newToken';
+            requestOptions.headers = newHeaders;
+
+            final response = await _dio.fetch(requestOptions);
+            return handler.resolve(response);
+          } catch (_) {
             return handler.reject(e);
           }
         }
 
-        final rawDetail = e.response?.data?['detail'];
+        // 3. 서버 응답이 있는 경우 데이터 파싱
+        final data = e.response?.data;
+        final rawDetail = data is Map ? data['detail'] : null;
+
         final String detail = rawDetail is List
-            ? rawDetail
-                .map((err) {
-                  final loc = (err['loc'] as List?)?.lastOrNull ?? '';
-                  final msg = err['msg'] ?? '';
-                  return '$loc: $msg';
-                })
-                .join('\n')
+            ? rawDetail.map((err) {
+                if (err is! Map) return err.toString();
+                final loc = (err['loc'] as List?)?.lastOrNull ?? '';
+                final msg = err['msg'] ?? '';
+                return loc.isNotEmpty ? '$loc: $msg' : msg;
+              }).join('\n')
             : (rawDetail?.toString() ?? '서버 오류');
+
         return handler.reject(DioException(
-            requestOptions: e.requestOptions,
-            error: ApiException(statusCode ?? 500, detail)));
+          requestOptions: requestOptions,
+          response: e.response,
+          error: ApiException(statusCode ?? 500, detail),
+        ));
       },
     );
   }
@@ -177,8 +203,8 @@ class ApiClient {
     return await _post('/game/next', data: {
       'session_id': sessionId,
       'content_id': contentId,
-      if (choiceId != null) 'choice_id': choiceId,
-      if (customText != null) 'custom_text': customText,
+      'choice_id': ?choiceId,
+      'custom_text': ?customText,
     });
   }
   Future<Map<String, dynamic>> getGameSessions() async => await _get('/game/sessions');
@@ -241,6 +267,9 @@ class ApiClient {
     final res = await _delete('/media/$id');
     return res as Map<String, dynamic>? ?? {};
   }
+
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) => _dio.get(path, queryParameters: queryParameters);
+  Future<Response> post(String path, {dynamic data}) => _dio.post(path, data: data);
 }
 
 final apiClient = ApiClient(); // 전역 싱글턴 인스턴스
