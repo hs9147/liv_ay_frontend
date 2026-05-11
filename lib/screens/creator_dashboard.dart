@@ -17,7 +17,7 @@ class CreatorDashboard extends ConsumerStatefulWidget {
 
 class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
 
-  Future<void> _showCashoutDialog(int cashableCoin) async {
+  Future<void> _showCashoutDialog(int cashableAmount) async {
     final bankCodeCtrl = TextEditingController();
     final accountCtrl = TextEditingController();
 
@@ -34,7 +34,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '현금화 신청 금액: $cashableCoin 🪙',
+                '현금화 신청 금액: $cashableAmount 캐시',
                 style: const TextStyle(
                     color: Colors.purpleAccent,
                     fontWeight: FontWeight.bold,
@@ -42,7 +42,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
               ),
               const SizedBox(height: 4),
               const Text(
-                '지급은 익월 10일에 처리됩니다.',
+                '지급은 익월 10일에 수리됩니다.',
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
               const SizedBox(height: 20),
@@ -67,8 +67,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             child: const Text('취소', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
-            style:
-                ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('신청하기',
                 style: TextStyle(color: Colors.white)),
@@ -81,14 +81,15 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
 
     if (bankCodeCtrl.text.trim().isEmpty || accountCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('은행 코드와 계좌번호를 모두 입력해 주세요.')),
+        const SnackBar(
+            content: Text('은행 코드와 계좌번호를 모두 입력해 주세요.')),
       );
       return;
     }
 
     try {
       await apiClient.requestCashout({
-        'coin_amount': cashableCoin,
+        'coin_amount': cashableAmount,
         'bank_code': bankCodeCtrl.text.trim(),
         'account_number': accountCtrl.text.trim(),
       });
@@ -118,7 +119,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 13)),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -126,7 +128,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+            hintStyle:
+                const TextStyle(color: Colors.white38, fontSize: 12),
             filled: true,
             fillColor: const Color(0xFF2A2A2A),
             border: OutlineInputBorder(
@@ -154,7 +157,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             tooltip: '거래 내역',
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const TransactionsScreen()),
+              MaterialPageRoute(
+                  builder: (_) => const TransactionsScreen()),
             ),
           ),
           IconButton(
@@ -174,20 +178,21 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           padding: const EdgeInsets.all(16.0),
           child: revenueAsync.when(
             loading: () => const Center(
-                child:
-                    CircularProgressIndicator(color: Colors.purpleAccent)),
+                child: CircularProgressIndicator(
+                    color: Colors.purpleAccent)),
             error: (err, _) => Center(
                 child: Text('데이터를 불러올 수 없습니다.\n$err',
                     style: const TextStyle(color: Colors.red))),
             data: (revenue) {
-              final int cashableCoin =
+              final int cashableAmount =
                   revenue['cashable_coin'] as int? ?? 0;
-              final int pendingCoin =
+              final int pendingAmount =
                   revenue['pending_coin'] as int? ?? 0;
-              final int excludedCoin =
+              final int excludedAmount =
                   revenue['excluded_coin'] as int? ?? 0;
               final int rank = revenue['rank'] as int? ?? 0;
-              final int rate = revenue['revenue_rate'] as int? ?? 0;
+              final int rate =
+                  revenue['revenue_rate'] as int? ?? 0;
               final int nextRankThreshold =
                   revenue['next_rank_threshold'] as int? ?? 0;
 
@@ -197,23 +202,26 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   _buildRankCard(rank, rate, nextRankThreshold),
                   const SizedBox(height: 16),
                   _buildRevenueCard(
-                      cashableCoin, pendingCoin, excludedCoin, user.isPro),
+                      cashableAmount,
+                      pendingAmount,
+                      excludedAmount,
+                      user.isPro),
                   if (!user.isPro) ...[  
                     const SizedBox(height: 16),
                     _buildProBanner(context),
                   ],
                   const SizedBox(height: 24),
-                  const Text('📝 수익 정산 정책 안내',
+                  const Text('📝 수익 정산 정송 안내',
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.white)),
                   const SizedBox(height: 12),
                   _buildRuleBullet(
-                      '내 콘텐츠에서 발생한 코인 소비량의 $rate%가 수익으로 정산됩니다.'),
+                      '내 콘텐츠에서 발생한 코인 소비량의 $rate%가 캐시로 정산됩니다.'),
                   _buildRuleBullet('정산 신청된 금액은 익월 10일에 일괄 지급됩니다.'),
                   _buildRuleBullet(
-                      '비정상적인 소비(어비징) 내역은 정산 정책 기준에 따라 제외됩니다.',
+                      '비정상적인 소비(어비징) 내역은 정산 정송 기준에 따라 제외됩니다.',
                       color: Colors.redAccent),
                 ],
               );
@@ -228,10 +236,11 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient:
-            const LinearGradient(colors: [Color(0xFF2A1A3E), Color(0xFF1A1A2E)]),
+        gradient: const LinearGradient(
+            colors: [Color(0xFF2A1A3E), Color(0xFF1A1A2E)]),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.5)),
+        border: Border.all(
+            color: Colors.purpleAccent.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -239,7 +248,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('현재 크리에이터 랝킹',
+              Text('현재 크리에이터 랜킹',
                   style: TextStyle(color: Colors.purple.shade200)),
               const SizedBox(height: 4),
               Text('Top $rank 위',
@@ -254,10 +263,12 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             children: [
               Text('적용 수익률: $rate%',
                   style: const TextStyle(
-                      color: Colors.cyanAccent, fontWeight: FontWeight.bold)),
+                      color: Colors.cyanAccent,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text('다음 등급까지 ${nextRankThreshold - rank}계단',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  style:
+                      const TextStyle(color: Colors.grey, fontSize: 12)),
             ],
           )
         ],
@@ -275,10 +286,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('현금화 가능 코인',
+          const Text('현금화 가능 캐시',
               style: TextStyle(color: Colors.white54)),
           const SizedBox(height: 8),
-          Text('$cashable 🪙',
+          Text('$cashable 캐시',
               style: const TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
@@ -289,7 +300,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             children: [
               const Text('정산 대기 내역',
                   style: TextStyle(color: Colors.white70)),
-              Text('+$pending 🪙',
+              Text('+$pending 캐시',
                   style: const TextStyle(color: Colors.white)),
             ],
           ),
@@ -299,15 +310,17 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.info_outline, color: Colors.redAccent, size: 16),
+                  Icon(Icons.info_outline,
+                      color: Colors.redAccent, size: 16),
                   SizedBox(width: 4),
                   Text('정산 제외 내역',
                       style: TextStyle(color: Colors.redAccent)),
                 ],
               ),
-              Text('-$excluded 🪙',
+              Text('-$excluded 캐시',
                   style: const TextStyle(
-                      color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 24),
@@ -326,7 +339,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                 !isPro
                     ? '현금화 신청 (PRO 등급 필요)'
                     : cashable < 10000
-                        ? '최소 10,000코인 이상 필요 (현재 $cashable)'
+                        ? '최소 10,000캐시 이상 필요 (현재 $cashable)'
                         : '수익 현금화 신청',
                 style: TextStyle(
                     color: isPro && cashable >= 10000
@@ -345,10 +358,12 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const ProSubscriptionScreen()),
+        MaterialPageRoute(
+            builder: (_) => const ProSubscriptionScreen()),
       ),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
               colors: [Colors.purple.shade900, Colors.indigo.shade900]),
@@ -363,7 +378,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             SizedBox(width: 10),
             Expanded(
               child: Text(
-                'PRO 구독 시 현금화 신청 및 광고 제거 혜택',
+                'PRO 구독 시 현금화 신청 및 광고 제거 혼택',
                 style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
             ),
@@ -382,7 +397,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
         children: [
           Text('• ', style: TextStyle(color: color, fontSize: 16)),
           Expanded(
-              child: Text(text, style: TextStyle(color: color, height: 1.4))),
+              child:
+                  Text(text, style: TextStyle(color: color, height: 1.4))),
         ],
       ),
     );
