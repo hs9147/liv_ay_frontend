@@ -250,7 +250,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
   }
 
   Widget _buildAdCard(UserState user) {
-    final adViewsLeft = 5 - user.adViewsToday;
+    final adViewsLeft = 5 - user.adWatchCount; // adWatchCount = 오늘 시청한 횟수
     final canWatch = adViewsLeft > 0 && !_isAdProcessing;
 
     return Container(
@@ -273,7 +273,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 4),
-              Text('오늘 ${adViewsLeft}회 남음 (최대 5회/일)',
+              Text('오늘 $adViewsLeft회 남음 (최대 5회/일)',
                   style: const TextStyle(
                       color: Colors.white54, fontSize: 12)),
             ],
@@ -488,8 +488,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                   ),
                   Text(
                     user.isPro
-                        ? '현금화, 광고 제거 등 모든 혼택 이용 중'
-                        : '₩29,000/월 · 현금화, 광고 제거 외 다수 혼택',
+                        ? '현금화, 광고 제거 등 모든 혜택 이용 중'
+                        : '₩29,000/월 · 현금화, 광고 제거 외 다수 혜택',
                     style: const TextStyle(
                         color: Colors.white54, fontSize: 12),
                   ),
