@@ -123,7 +123,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     }
   }
 
-  // ── 게임 종료 ──────────────────────────────────────
+  // ── 게임 종료 ──────────────────────────────────
 
   Future<void> _confirmEndGame() async {
     final confirmed = await showDialog<bool>(
@@ -204,7 +204,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
-  // ── 선택지 카드 ────────────────────────────────────
+  // ── 선택지 카드 ──────────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
@@ -300,7 +300,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     }
   }
 
-  // ── 이미지/영상 생성 ──────────────────────────────────────
+  // ── 이미지/영상 생성 ──────────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
     return showDialog<String>(
@@ -699,6 +699,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                   ),
 
+                // 대화 전체 렌더링 (복수 캐릭터 대사 모두 표시)
                 if (activeScene.dialogue.isNotEmpty)
                   Container(
                     width: double.infinity,
@@ -714,23 +715,34 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          activeScene.dialogue.first.characterId,
-                          style: const TextStyle(
-                              color: Colors.purpleAccent,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          activeScene.dialogue.first.text,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              height: 1.5),
-                        ),
-                      ],
+                      children: activeScene.dialogue
+                          .map(
+                            (line) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    line.characterId,
+                                    style: const TextStyle(
+                                        color: Colors.purpleAccent,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    line.text,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        height: 1.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ),
 
@@ -741,8 +753,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (activeScene.choices != null && !isWaitingAI)
-                        ...activeScene.choices!.map(
+                      if (activeScene.choices.isNotEmpty && !isWaitingAI)
+                        ...activeScene.choices.map(
                           (choice) => _buildChoiceCard(choice, isWaitingAI),
                         ),
 
@@ -867,7 +879,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[
+                  if (_isGeneratingMedia) ...[   
                     const SizedBox(width: 8),
                     const SizedBox(
                       width: 16,
