@@ -33,6 +33,21 @@ class _CharacterInput {
   });
 }
 
+class _RelationshipInput {
+  String charA = '';
+  String charB = '';
+  String relationType = '';
+  String description = '';
+}
+
+class _EventInput {
+  String name = '';
+  String description = '';
+  String triggerHint = '';
+  int progressMax = 3;
+  bool isKeyEvent = false;
+}
+
 class UGCCreationScreen extends ConsumerStatefulWidget {
   final String? contentId;
 
@@ -50,6 +65,8 @@ class _UGCCreationScreenState
   final _contextCtrl = TextEditingController();
 
   final List<_CharacterInput> _characters = [_CharacterInput()];
+  final List<_RelationshipInput> _relationships = [];
+  final List<_EventInput> _events = [];
 
   bool _isLoading = false;
   String? _draftContentId;
@@ -85,10 +102,10 @@ class _UGCCreationScreenState
     super.dispose();
   }
 
-  // ── 임시저장 ──────────────────────────────────────────────
+  // ── 임시저장 ────────────────────────────────────────────────
 
   void _scheduleSave() {
-    if (widget.contentId != null) return; // 이미 저장된 콘텐츠 편집 시는 자동저장 미사용
+    if (widget.contentId != null) return;
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
   }
@@ -176,11 +193,11 @@ class _UGCCreationScreenState
       }
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
-      return '시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
+      return '시녹프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
           '(현재 ${_synopsisCtrl.text.trim().length}자)';
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
-      return '세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요. '
+      return '세계란 설정은 최소 $_kContextMinLength자 이상 입력해 주세요. '
           '(현재 ${_contextCtrl.text.trim().length}자)';
     }
     return null;
@@ -219,6 +236,26 @@ class _UGCCreationScreenState
     });
   }
 
+  List<Map<String, dynamic>> _buildRelationshipsPayload() {
+    return _relationships.map((r) => {
+      'char_a': r.charA.trim(),
+      'char_b': r.charB.trim(),
+      'relation_type': r.relationType.trim(),
+      'description': r.description.trim(),
+    }).toList();
+  }
+
+  List<Map<String, dynamic>> _buildEventsPayload() {
+    return _events.asMap().entries.map((e) => {
+      'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
+      'name': e.value.name.trim(),
+      'description': e.value.description.trim(),
+      'trigger_hint': e.value.triggerHint.trim(),
+      'progress_max': e.value.progressMax,
+      'is_key_event': e.value.isKeyEvent,
+    }).toList();
+  }
+
   Future<bool> _ensureDraftCreated() async {
     if (_draftContentId != null) return true;
 
@@ -241,10 +278,11 @@ class _UGCCreationScreenState
           'description': '기본 배경',
         },
         'characters': _buildCharactersPayload(),
+        'character_relationships': _buildRelationshipsPayload(),
+        'events': _buildEventsPayload(),
       });
       _draftContentId = createRes['content_id'] as String?;
 
-      // Sync character IDs from backend
       try {
         final detail =
             await apiClient.getContentDetail(_draftContentId!);
@@ -260,7 +298,6 @@ class _UGCCreationScreenState
         }
       } catch (_) {}
 
-      // Save draft ID to preferences
       if (_draftContentId != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kPrefContentId, _draftContentId!);
@@ -309,11 +346,14 @@ class _UGCCreationScreenState
     }
   }
 
-Future<void> _requestEvaluation() async {
-  if (_isLoading) return; // [1] 중복 호출 방지 (Debounce)
-
+  Future<void> _requestEvaluation() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      final ok = await _ensureDraftCreated();
+      if (!ok || !mounted) return;
       final evalRes = await apiClient.evaluateContent(_draftContentId!);
-      setState(() => _evalResult = evalRes);
+      if (mounted) setState(() => _evalResult = evalRes);
     } on DioException catch (e) {
       if (!mounted) return;
       final String msg;
@@ -333,7 +373,6 @@ Future<void> _requestEvaluation() async {
       if (mounted) setState(() => _isLoading = false);
     }
   }
-}
 
   Future<void> _publishContent() async {
     if (_draftContentId == null) return;
@@ -444,7 +483,7 @@ Future<void> _requestEvaluation() async {
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시놉시스 (한 줄 요약)',
+                    label: '시녹프시스 (한 줄 요약)',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
                     counter: _buildCounter(
@@ -462,23 +501,15 @@ Future<void> _requestEvaluation() async {
                   ),
                   const SizedBox(height: 24),
 
-                  Row(
-                    children: [
-                      const Text('캐릭터',
-                          style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold)),
-                      const Spacer(),
-                      Text(
-                          '${_characters.length}/$_kMaxCharacters명',
-                          style: const TextStyle(
-                              color: Colors.white38,
-                              fontSize: 12)),
-                    ],
+                  // 캐릭터 섹션
+                  _buildSectionHeader(
+                    '캐릭터',
+                    '${_characters.length}/$_kMaxCharacters명',
+                    _characters.length < _kMaxCharacters
+                        ? () => setState(() => _characters.add(_CharacterInput()))
+                        : null,
                   ),
                   const SizedBox(height: 8),
-
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -486,21 +517,31 @@ Future<void> _requestEvaluation() async {
                     itemBuilder: (ctx, i) => _buildCharacterCard(i),
                   ),
 
-                  if (_characters.length < _kMaxCharacters)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.add,
-                            color: Colors.purpleAccent),
-                        label: Text(
-                          '캐릭터 추가 (${_characters.length}/$_kMaxCharacters)',
-                          style: const TextStyle(
-                              color: Colors.purpleAccent),
-                        ),
-                        onPressed: () => setState(
-                            () => _characters.add(_CharacterInput())),
-                      ),
-                    ),
+                  const SizedBox(height: 24),
+
+                  // 인물관계 섹션
+                  _buildSectionHeader(
+                    '인물관계',
+                    '${_relationships.length}개',
+                    () => setState(() => _relationships.add(_RelationshipInput())),
+                  ),
+                  const SizedBox(height: 8),
+                  ..._relationships.asMap().entries.map(
+                    (e) => _buildRelationshipCard(e.key),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // 사건 섹션
+                  _buildSectionHeader(
+                    '사건',
+                    '${_events.length}개',
+                    () => setState(() => _events.add(_EventInput())),
+                  ),
+                  const SizedBox(height: 8),
+                  ..._events.asMap().entries.map(
+                    (e) => _buildEventCard(e.key),
+                  ),
 
                   const SizedBox(height: 32),
                   if (_evalResult == null)
@@ -531,6 +572,172 @@ Future<void> _requestEvaluation() async {
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, String count, VoidCallback? onAdd) {
+    return Row(
+      children: [
+        Text(title,
+            style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 14,
+                fontWeight: FontWeight.bold)),
+        const Spacer(),
+        Text(count,
+            style: const TextStyle(
+                color: Colors.white38, fontSize: 12)),
+        if (onAdd != null)
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline,
+                color: Colors.purpleAccent, size: 20),
+            onPressed: onAdd,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildRelationshipCard(int i) {
+    final r = _relationships[i];
+    return Card(
+      color: const Color(0xFF1E1E2C),
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _buildInlineField(
+                    label: '캐릭터A',
+                    hint: '이름',
+                    initialValue: r.charA,
+                    onChanged: (v) => r.charA = v,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildInlineField(
+                    label: '캐릭터B',
+                    hint: '이름',
+                    initialValue: r.charB,
+                    onChanged: (v) => r.charB = v,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close,
+                      color: Colors.redAccent, size: 18),
+                  onPressed: () =>
+                      setState(() => _relationships.removeAt(i)),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '관계 유형',
+              hint: '예: 연인, 라이벌, 가족',
+              initialValue: r.relationType,
+              onChanged: (v) => r.relationType = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '설명',
+              hint: '관계를 간략히 설명',
+              initialValue: r.description,
+              onChanged: (v) => r.description = v,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEventCard(int i) {
+    final ev = _events[i];
+    return Card(
+      color: const Color(0xFF1E1E2C),
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _buildInlineField(
+                    label: '사건명',
+                    hint: '예: 첫 문담',
+                    initialValue: ev.name,
+                    onChanged: (v) => ev.name = v,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close,
+                      color: Colors.redAccent, size: 18),
+                  onPressed: () =>
+                      setState(() => _events.removeAt(i)),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '설명',
+              hint: '사건 내용',
+              initialValue: ev.description,
+              onChanged: (v) => ev.description = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '트리거',
+              hint: '발생 조건 힌트 (AI에게 전달)',
+              initialValue: ev.triggerHint,
+              onChanged: (v) => ev.triggerHint = v,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 80,
+                  child: Text('진행 단계',
+                      style: TextStyle(
+                          color: Colors.white54, fontSize: 12)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: ev.progressMax.toDouble(),
+                    min: 1,
+                    max: 10,
+                    divisions: 9,
+                    label: '${ev.progressMax}',
+                    onChanged: (v) =>
+                        setState(() => ev.progressMax = v.round()),
+                  ),
+                ),
+                Text('${ev.progressMax}',
+                    style: const TextStyle(
+                        color: Colors.white70, fontSize: 12)),
+              ],
+            ),
+            SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('핵심 사건 (일치율 계산 포함)',
+                  style: TextStyle(color: Colors.white70, fontSize: 13)),
+              value: ev.isKeyEvent,
+              onChanged: (v) => setState(() => ev.isKeyEvent = v),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -647,7 +854,7 @@ Future<void> _requestEvaluation() async {
             ),
             const SizedBox(height: 8),
             _buildInlineField(
-              label: '외형 뮸사 (선택)',
+              label: '외형 묵사 (선택)',
               hint: '예: 빨간 머리카락, 큰 키, 검은 눈동자',
               initialValue: c.imageDescription ?? '',
               onChanged: (v) =>
@@ -787,7 +994,7 @@ Future<void> _requestEvaluation() async {
                   color: Colors.white)),
           const SizedBox(height: 24),
           _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('뫰입도', _evalResult!['immersion'] as int?),
+          _buildScoreRow('며입도', _evalResult!['immersion'] as int?),
           _buildScoreRow('캐릭터 매력',
               _evalResult!['character_appeal'] as int?),
           _buildScoreRow('상호작용성',
