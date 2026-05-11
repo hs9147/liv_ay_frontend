@@ -102,7 +102,7 @@ class _UGCCreationScreenState
     super.dispose();
   }
 
-  // ── 임시저장 ────────────────────────────────────────────────
+  // ── 임시저장 ────────────────────────────────────────────
 
   void _scheduleSave() {
     if (widget.contentId != null) return;
@@ -170,6 +170,38 @@ class _UGCCreationScreenState
           ));
         }
       }
+
+      final rels =
+          (data['character_relationships'] as List?)
+                  ?.cast<Map<String, dynamic>>() ??
+              [];
+      if (rels.isNotEmpty) {
+        _relationships.clear();
+        for (final r in rels) {
+          final rel = _RelationshipInput();
+          rel.charA = r['char_a'] as String? ?? '';
+          rel.charB = r['char_b'] as String? ?? '';
+          rel.relationType = r['relation_type'] as String? ?? '';
+          rel.description = r['description'] as String? ?? '';
+          _relationships.add(rel);
+        }
+      }
+
+      final evts =
+          (data['events'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (evts.isNotEmpty) {
+        _events.clear();
+        for (final ev in evts) {
+          final evt = _EventInput();
+          evt.name = ev['name'] as String? ?? '';
+          evt.description = ev['description'] as String? ?? '';
+          evt.triggerHint = ev['trigger_hint'] as String? ?? '';
+          evt.progressMax = ev['progress_max'] as int? ?? 3;
+          evt.isKeyEvent = ev['is_key_event'] as bool? ?? false;
+          _events.add(evt);
+        }
+      }
+
       setState(() {});
     } catch (_) {
       if (mounted) {
@@ -183,7 +215,7 @@ class _UGCCreationScreenState
     }
   }
 
-  // ── 유효성 검사 ──────────────────────────────────────────────
+  // ── 유효성 검사 ──────────────────────────────────────────
 
   String? _validate() {
     if (_titleCtrl.text.trim().isEmpty) return '콘텐츠 제목을 입력해 주세요.';
@@ -193,7 +225,7 @@ class _UGCCreationScreenState
       }
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
-      return '시녹프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
+      return '시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
           '(현재 ${_synopsisCtrl.text.trim().length}자)';
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
@@ -483,7 +515,7 @@ class _UGCCreationScreenState
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시녹프시스 (한 줄 요약)',
+                    label: '시놉시스 (한 줄 요약)',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
                     counter: _buildCounter(
@@ -854,7 +886,7 @@ class _UGCCreationScreenState
             ),
             const SizedBox(height: 8),
             _buildInlineField(
-              label: '외형 묵사 (선택)',
+              label: '외형 묘사 (선택)',
               hint: '예: 빨간 머리카락, 큰 키, 검은 눈동자',
               initialValue: c.imageDescription ?? '',
               onChanged: (v) =>
@@ -994,7 +1026,7 @@ class _UGCCreationScreenState
                   color: Colors.white)),
           const SizedBox(height: 24),
           _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('며입도', _evalResult!['immersion'] as int?),
+          _buildScoreRow('몰입도', _evalResult!['immersion'] as int?),
           _buildScoreRow('캐릭터 매력',
               _evalResult!['character_appeal'] as int?),
           _buildScoreRow('상호작용성',
