@@ -11,7 +11,7 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로컼ef로 폴백.
+  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로콼로 폴백.
   static const _envBase = String.fromEnvironment('API_BASE_URL');
   static String get baseUrl {
     if (_envBase.isNotEmpty) return _envBase;
@@ -226,6 +226,8 @@ class ApiClient {
       await _get('/credit/transactions', query: {'page': page, 'size': 20});
   Future<Map<String, dynamic>> getRevenue() async => await _get('/credit/revenue');
   Future<Map<String, dynamic>> requestCashout(Map<String, dynamic> data) async => await _post('/credit/cashout', data: data);
+  Future<Map<String, dynamic>> cashPurchase(String type, int quantity) async =>
+      await _post('/credit/cash-purchase', data: {'purchase_type': type, 'quantity': quantity});
 
   // ==========================================
   // 6. Media API

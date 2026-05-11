@@ -131,10 +131,24 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('서버 연동 중입니다. 잠시 후 다시 시도해 주세요.')),
-    );
+    try {
+      final res = await apiClient.cashPurchase(type, 1);
+      if (!mounted) return;
+      ref.invalidate(userProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res['message'] as String? ?? '구매 완료!'),
+          backgroundColor: Colors.green.shade700,
+        ),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '구매에 실패했습니다.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   @override
@@ -191,7 +205,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!user.isAdDisabled) ...[  
+              if (!user.isAdDisabled) ...[
                 _buildSectionTitle('🎥 광고 보고 무료 코인'),
                 const SizedBox(height: 12),
                 _buildAdCard(user),
@@ -208,7 +222,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
               _buildSectionTitle('👑 PRO 구독'),
               const SizedBox(height: 12),
               _buildProSubscriptionCard(user),
-              if (user.isPro) ...[  
+              if (user.isPro) ...[
                 const SizedBox(height: 28),
                 _buildSectionTitle('💰 PRO 크리에이터 전용 캐시 상점'),
                 const SizedBox(height: 4),
@@ -259,7 +273,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 4),
-              Text('오늘 $adViewsLeft회 남음 (최대 5회/일)',
+              Text('오늘 ${adViewsLeft}회 남음 (최대 5회/일)',
                   style: const TextStyle(
                       color: Colors.white54, fontSize: 12)),
             ],
