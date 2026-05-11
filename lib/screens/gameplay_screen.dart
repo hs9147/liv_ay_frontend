@@ -28,6 +28,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   String _dbStatus = 'ready';
   bool _isProcessing = false;
   bool _isGeneratingMedia = false;
+  bool _isEndingGame = false;
 
   List<String> _unlockedCharacters = const [];
   StreamSubscription<DocumentSnapshot>? _sessionSub;
@@ -122,7 +123,184 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     }
   }
 
-  // ── 이미지/영상 생성 ──────────────────────────────────────────
+  // ── 게임 종료 ──────────────────────────────────────
+
+  Future<void> _confirmEndGame() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('게임 종료', style: TextStyle(color: Colors.white)),
+        content: const Text(
+          '지금 종료하면 원작 일치율을 확인할 수 있습니다.\n정말 종료하시겠습니까?',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('계속 플레이', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('종료'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isEndingGame = true);
+    try {
+      final result = await apiClient.endGame(widget.sessionId, widget.contentId);
+      if (!mounted) return;
+      _showMatchResultDialog(result);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '오류가 발생했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isEndingGame = false);
+    }
+  }
+
+  void _showMatchResultDialog(Map<String, dynamic> result) {
+    final rate = (result['match_rate'] as num?)?.toStringAsFixed(1) ?? '—';
+    final msg = result['message'] as String? ?? '';
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('원작 일치율', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$rate%',
+              style: const TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.bold,
+                color: Colors.purpleAccent,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(msg,
+                style: const TextStyle(color: Colors.white70),
+                textAlign: TextAlign.center),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pop(context);
+            },
+            child: const Text('확인'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 선택지 카드 ────────────────────────────────────
+
+  Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
+    Color badgeColor;
+    String badgeLabel;
+    if (choice.isCustom) {
+      badgeColor = Colors.grey;
+      badgeLabel = '✏️ 직접입력';
+    } else if (choice.choiceType == 'conservative') {
+      badgeColor = Colors.blue;
+      badgeLabel = '🔵 안정';
+    } else {
+      badgeColor = Colors.red;
+      badgeLabel = '🔴 모험';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: isWaitingAI ? null : () => _sendAction(choiceId: choice.id),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white10,
+                  side: const BorderSide(color: Colors.white24),
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: badgeColor.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        badgeLabel,
+                        style: const TextStyle(fontSize: 11, color: Colors.white),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        choice.text,
+                        style: const TextStyle(color: Colors.white, fontSize: 15),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (!choice.isCustom)
+            IconButton(
+              tooltip: '힌트 (5코인)',
+              icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
+              onPressed: isWaitingAI ? null : () => _showHint(choice),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showHint(Choice choice) async {
+    try {
+      final res = await apiClient.getChoiceHint(
+          widget.sessionId, widget.contentId, choice.id);
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E1E),
+          title: const Text('💡 힌트', style: TextStyle(color: Colors.white)),
+          content: Text(
+            res['hint'] as String? ?? '',
+            style: const TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('확인'),
+            ),
+          ],
+        ),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final code = e.response?.statusCode;
+      final msg = code == 402 ? '코인이 부족합니다.' : '힌트를 가져올 수 없습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  // ── 이미지/영상 생성 ──────────────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
     return showDialog<String>(
@@ -136,7 +314,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           children: [
             for (final entry in [
               ('anime', '애니메이션'),
-              ('watercolor', '수채화'),
+              ('watercolor', '수체화'),
               ('sketch', '스케치'),
               ('realistic', '실사'),
             ])
@@ -325,7 +503,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
-  // ── 비자 헬퍼스 ─────────────────────────────────────────────
+  // ── 헬퍼스 ─────────────────────────────────────────
 
   bool _isRatingPopupOpen = false;
 
@@ -498,6 +676,29 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                   ),
 
+                if (activeScene.outcomeDescription != null &&
+                    activeScene.outcomeDescription!.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(
+                      activeScene.outcomeDescription!,
+                      style: const TextStyle(
+                          color: Colors.amber,
+                          fontSize: 13,
+                          fontStyle: FontStyle.italic),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+
                 if (activeScene.dialogue.isNotEmpty)
                   Container(
                     width: double.infinity,
@@ -541,54 +742,9 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (activeScene.choices != null && !isWaitingAI)
-                        ...activeScene.choices!.map((choice) => Padding(
-                              padding:
-                                  const EdgeInsets.only(bottom: 8.0),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: () =>
-                                      _sendAction(choiceId: choice.id),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white10,
-                                    side: const BorderSide(
-                                        color: Colors.white24),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 14, horizontal: 16),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(choice.text,
-                                            style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 15)),
-                                      ),
-                                      Container(
-                                        padding:
-                                            const EdgeInsets.symmetric(
-                                                horizontal: 6,
-                                                vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: Colors.yellow
-                                              .withValues(alpha: 0.15),
-                                          borderRadius:
-                                              BorderRadius.circular(4),
-                                          border: Border.all(
-                                              color: Colors.yellow
-                                                  .withValues(
-                                                      alpha: 0.3)),
-                                        ),
-                                        child: const Text('2🪙',
-                                            style: TextStyle(
-                                                color: Colors.yellow,
-                                                fontSize: 11)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            )),
+                        ...activeScene.choices!.map(
+                          (choice) => _buildChoiceCard(choice, isWaitingAI),
+                        ),
 
                       const SizedBox(height: 8),
 
@@ -711,7 +867,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[  
+                  if (_isGeneratingMedia) ...[
                     const SizedBox(width: 8),
                     const SizedBox(
                       width: 16,
@@ -721,6 +877,50 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                   ],
                 ],
+              ),
+            ),
+          ),
+
+          // 6층: 게임 종료 버튼 (우상단)
+          Positioned(
+            top: 32,
+            right: 16,
+            child: SafeArea(
+              child: Material(
+                color: Colors.black.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: (_isEndingGame || isWaitingAI)
+                      ? null
+                      : _confirmEndGame,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 7),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.flag_outlined,
+                          color: (_isEndingGame || isWaitingAI)
+                              ? Colors.white24
+                              : Colors.redAccent,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '종료',
+                          style: TextStyle(
+                            color: (_isEndingGame || isWaitingAI)
+                                ? Colors.white24
+                                : Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
