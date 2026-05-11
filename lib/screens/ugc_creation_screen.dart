@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import 'image_generation_screen.dart';
 
@@ -8,14 +10,18 @@ const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
 const _kMaxCharacters = 5;
 
-// 캐릭터 입력 데이터 모델
+const _kPrefTitle = 'ugc_draft_title';
+const _kPrefSynopsis = 'ugc_draft_synopsis';
+const _kPrefContext = 'ugc_draft_context';
+const _kPrefContentId = 'ugc_draft_content_id';
+
 class _CharacterInput {
   String name;
   String personality;
   String speechStyle;
   String? imageDescription;
-  String? imageUrl;       // 이미지 생성 결과
-  String? characterId;    // 콘텐츠 생성 후 부여되는 ID
+  String? imageUrl;
+  String? characterId;
 
   _CharacterInput({
     this.name = '',
@@ -28,13 +34,17 @@ class _CharacterInput {
 }
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
-  const UGCCreationScreen({Key? key}) : super(key: key);
+  final String? contentId;
+
+  const UGCCreationScreen({super.key, this.contentId});
 
   @override
-  ConsumerState<UGCCreationScreen> createState() => _UGCCreationScreenState();
+  ConsumerState<UGCCreationScreen> createState() =>
+      _UGCCreationScreenState();
 }
 
-class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
+class _UGCCreationScreenState
+    extends ConsumerState<UGCCreationScreen> {
   final _titleCtrl = TextEditingController();
   final _synopsisCtrl = TextEditingController();
   final _contextCtrl = TextEditingController();
@@ -44,21 +54,119 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isLoading = false;
   String? _draftContentId;
   Map<String, dynamic>? _evalResult;
+  Timer? _saveTimer;
 
   @override
   void initState() {
     super.initState();
-    _contextCtrl.addListener(() => setState(() {}));
-    _synopsisCtrl.addListener(() => setState(() {}));
+    _contextCtrl.addListener(() {
+      setState(() {});
+      _scheduleSave();
+    });
+    _synopsisCtrl.addListener(() {
+      setState(() {});
+      _scheduleSave();
+    });
+    _titleCtrl.addListener(_scheduleSave);
+
+    if (widget.contentId != null) {
+      _loadExistingContent();
+    } else {
+      _loadDraft();
+    }
   }
 
   @override
   void dispose() {
+    _saveTimer?.cancel();
     _titleCtrl.dispose();
     _synopsisCtrl.dispose();
     _contextCtrl.dispose();
     super.dispose();
   }
+
+  // ── 임시저장 ──────────────────────────────────────────────
+
+  void _scheduleSave() {
+    if (widget.contentId != null) return; // 이미 저장된 콘텐츠 편집 시는 자동저장 미사용
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
+  }
+
+  Future<void> _saveDraft() async {
+    if (_titleCtrl.text.trim().isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kPrefTitle, _titleCtrl.text);
+    await prefs.setString(_kPrefSynopsis, _synopsisCtrl.text);
+    await prefs.setString(_kPrefContext, _contextCtrl.text);
+    if (_draftContentId != null) {
+      await prefs.setString(_kPrefContentId, _draftContentId!);
+    }
+  }
+
+  Future<void> _loadDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    final title = prefs.getString(_kPrefTitle);
+    if (title == null || title.isEmpty) return;
+    if (!mounted) return;
+    _titleCtrl.text = title;
+    _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
+    _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';
+    _draftContentId = prefs.getString(_kPrefContentId);
+  }
+
+  Future<void> _clearDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kPrefTitle);
+    await prefs.remove(_kPrefSynopsis);
+    await prefs.remove(_kPrefContext);
+    await prefs.remove(_kPrefContentId);
+  }
+
+  Future<void> _loadExistingContent() async {
+    setState(() => _isLoading = true);
+    try {
+      final data = await apiClient.getContentDetail(widget.contentId!);
+      if (!mounted) return;
+      _titleCtrl.text = data['title'] as String? ?? '';
+      _synopsisCtrl.text = data['synopsis'] as String? ?? '';
+      _contextCtrl.text = data['context'] as String? ?? '';
+      _draftContentId = widget.contentId;
+
+      final chars =
+          (data['characters'] as List?)?.cast<Map<String, dynamic>>() ??
+              [];
+      if (chars.isNotEmpty) {
+        _characters.clear();
+        for (final c in chars) {
+          final ext =
+              c['external'] as Map<String, dynamic>? ?? {};
+          final intl =
+              c['internal'] as Map<String, dynamic>? ?? {};
+          _characters.add(_CharacterInput(
+            name: ext['name'] as String? ?? '',
+            personality: intl['mood'] as String? ?? '',
+            speechStyle: intl['speech_style'] as String? ?? '',
+            imageDescription: ext['image_description'] as String?,
+            imageUrl: ext['image_url'] as String?,
+            characterId: c['character_id'] as String?,
+          ));
+        }
+      }
+      setState(() {});
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('콘텐츠를 불러오지 못했습니다.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  // ── 유효성 검사 ──────────────────────────────────────────────
 
   String? _validate() {
     if (_titleCtrl.text.trim().isEmpty) return '콘텐츠 제목을 입력해 주세요.';
@@ -99,7 +207,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'body_type': '보통',
           'hair': '기본',
           'outfit': '기본',
-          'mood': c.personality.trim().isNotEmpty ? c.personality.trim() : 'neutral',
+          'mood': c.personality.trim().isNotEmpty
+              ? c.personality.trim()
+              : 'neutral',
           'physical_condition': 'healthy',
           'speech_style': c.speechStyle.trim(),
           'relationships': {},
@@ -109,7 +219,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     });
   }
 
-  /// 콘텐츠 초안을 생성하고 캐릭터 ID를 매핑
   Future<bool> _ensureDraftCreated() async {
     if (_draftContentId != null) return true;
 
@@ -135,19 +244,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       });
       _draftContentId = createRes['content_id'] as String?;
 
-      // 백엔드가 부여한 character_id를 클라이언트 입력 객체에 동기화
-      // create_content 응답에 character_ids 배열이 없다면 detail 재조회
+      // Sync character IDs from backend
       try {
         final detail =
             await apiClient.getContentDetail(_draftContentId!);
         final chars =
-            (detail['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-        for (int i = 0; i < chars.length && i < _characters.length; i++) {
+            (detail['characters'] as List?)
+                    ?.cast<Map<String, dynamic>>() ??
+                [];
+        for (int i = 0;
+            i < chars.length && i < _characters.length;
+            i++) {
           _characters[i].characterId =
               chars[i]['character_id'] as String?;
         }
-      } catch (_) {
-        // detail 조회 실패해도 평가/퍼블리시는 가능. 이미지 생성만 영향 받음.
+      } catch (_) {}
+
+      // Save draft ID to preferences
+      if (_draftContentId != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kPrefContentId, _draftContentId!);
       }
       return true;
     } on DioException catch (e) {
@@ -164,8 +280,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
-
-    // 이미지 생성을 위해서는 콘텐츠 초안과 character_id가 필요
     setState(() => _isLoading = true);
     final ok = await _ensureDraftCreated();
     setState(() => _isLoading = false);
@@ -174,7 +288,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final charId = c.characterId;
     if (charId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.')),
+        const SnackBar(
+            content: Text('캐릭터 ID를 가져오지 못했습니다.')),
       );
       return;
     }
@@ -213,7 +328,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           msg = apiErr.message;
         }
       } else {
-        msg = '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+        msg = '네트워크 오류가 발생했습니다.';
       }
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
@@ -227,9 +342,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = true);
     try {
       await apiClient.publishContent(_draftContentId!);
+      await _clearDraft();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('축하합니다! 작품이 정식으로 퍼블리시되었습니다.')),
+          const SnackBar(
+              content: Text('축하드립니다! 작품이 정식으로 퍼블리시되었습니다.')),
         );
         Navigator.pop(context);
       }
@@ -237,7 +354,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '퍼블리시에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+          : '퍼블리시에 실패했습니다.';
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -245,109 +362,177 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _confirmDeleteContent() async {
+    if (_draftContentId == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('작품 삭제',
+            style: TextStyle(color: Colors.white)),
+        content: const Text(
+            '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소',
+                style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제',
+                style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await apiClient.deleteContent(_draftContentId!);
+      await _clearDraft();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('작품이 삭제되었습니다.')),
+        );
+        Navigator.pop(context);
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '삭제에 실패했습니다.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
+    final isEditing = widget.contentId != null;
 
     return Scaffold(
       appBar: AppBar(
-          title: const Text('새로운 이야기 창조'),
-          backgroundColor: Colors.black),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTextField(
-              label: '콘텐츠 제목',
-              hint: '예: 달빛 아래 검사',
-              controller: _titleCtrl,
+        title: Text(isEditing ? '작품 편집' : '새로운 이야기 생성'),
+        backgroundColor: Colors.black,
+        actions: [
+          if (_draftContentId != null)
+            IconButton(
+              icon:
+                  const Icon(Icons.delete_outline, color: Colors.redAccent),
+              tooltip: '작품 삭제',
+              onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
-            const SizedBox(height: 16),
-            _buildTextField(
-              label: '시놉시스 (한 줄 요약)',
-              hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
-              controller: _synopsisCtrl,
-              counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
-            ),
-            const SizedBox(height: 16),
-            _buildTextField(
-              label: '세계관 및 설정 (Context)',
-              hint: '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                  'AI 평가의 핵심 데이터입니다. (최소 ${_kContextMinLength}자)',
-              controller: _contextCtrl,
-              maxLines: 6,
-              counter: _buildCounter(contextLen, _kContextMinLength),
-            ),
-            const SizedBox(height: 24),
-
-            // 캐릭터 섹션
-            Row(
-              children: [
-                const Text('캐릭터',
-                    style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold)),
-                const Spacer(),
-                Text('${_characters.length}/$_kMaxCharacters명',
-                    style: const TextStyle(
-                        color: Colors.white38, fontSize: 12)),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // 캐릭터 카드 목록
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _characters.length,
-              itemBuilder: (ctx, i) => _buildCharacterCard(i),
-            ),
-
-            // 캐릭터 추가 버튼
-            if (_characters.length < _kMaxCharacters)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: TextButton.icon(
-                  icon: const Icon(Icons.add, color: Colors.purpleAccent),
-                  label: Text(
-                    '캐릭터 추가 (${_characters.length}/$_kMaxCharacters)',
-                    style: const TextStyle(color: Colors.purpleAccent),
-                  ),
-                  onPressed: () =>
-                      setState(() => _characters.add(_CharacterInput())),
-                ),
-              ),
-
-            const SizedBox(height: 32),
-            if (_evalResult == null)
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _requestEvaluation,
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent),
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2))
-                      : const Text('AI 흥행 기대치 평가받기',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16)),
-                ),
-              )
-            else
-              _buildResultCard(),
-          ],
-        ),
+        ],
       ),
+      body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
+          ? const Center(
+              child:
+                  CircularProgressIndicator(color: Colors.purpleAccent))
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTextField(
+                    label: '콘텐츠 제목',
+                    hint: '예: 달빛 아래 검사',
+                    controller: _titleCtrl,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTextField(
+                    label: '시놉시스 (한 줄 요약)',
+                    hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
+                    controller: _synopsisCtrl,
+                    counter: _buildCounter(
+                        synopsisLen, _kSynopsisMinLength),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTextField(
+                    label: '세계관 및 설정 (Context)',
+                    hint:
+                        '전체 이야기와 배경 설정을 자세히 적어주세요. '
+                        'AI 평가의 핵심 데이터입니다. (최소 ${_kContextMinLength}자)',
+                    controller: _contextCtrl,
+                    maxLines: 6,
+                    counter: _buildCounter(contextLen, _kContextMinLength),
+                  ),
+                  const SizedBox(height: 24),
+
+                  Row(
+                    children: [
+                      const Text('캐릭터',
+                          style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold)),
+                      const Spacer(),
+                      Text(
+                          '${_characters.length}/$_kMaxCharacters명',
+                          style: const TextStyle(
+                              color: Colors.white38,
+                              fontSize: 12)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _characters.length,
+                    itemBuilder: (ctx, i) => _buildCharacterCard(i),
+                  ),
+
+                  if (_characters.length < _kMaxCharacters)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.add,
+                            color: Colors.purpleAccent),
+                        label: Text(
+                          '캐릭터 추가 (${_characters.length}/$_kMaxCharacters)',
+                          style: const TextStyle(
+                              color: Colors.purpleAccent),
+                        ),
+                        onPressed: () => setState(
+                            () => _characters.add(_CharacterInput())),
+                      ),
+                    ),
+
+                  const SizedBox(height: 32),
+                  if (_evalResult == null)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed:
+                            _isLoading ? null : _requestEvaluation,
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purpleAccent),
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2))
+                            : const Text('AI 흥행 기대치 평가받기',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16)),
+                      ),
+                    )
+                  else
+                    _buildResultCard(),
+                ],
+              ),
+            ),
     );
   }
 
@@ -356,7 +541,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return Card(
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -379,12 +565,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     tooltip: '캐릭터 삭제',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () => setState(() => _characters.removeAt(i)),
+                    onPressed: () =>
+                        setState(() => _characters.removeAt(i)),
                   ),
               ],
             ),
             const SizedBox(height: 8),
-            // 이미지 미리보기 + 생성 버튼
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -415,7 +601,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   child: Column(
                     children: [
                       OutlinedButton.icon(
-                        onPressed: _isLoading ? null : () => _openImageGen(i),
+                        onPressed:
+                            _isLoading ? null : () => _openImageGen(i),
                         icon: const Icon(Icons.auto_awesome,
                             color: Colors.cyanAccent, size: 16),
                         label: Text(
@@ -423,10 +610,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ? 'AI로 캐릭터 이미지 생성 (💎 1)'
                               : '이미지 다시 생성',
                           style: const TextStyle(
-                              color: Colors.cyanAccent, fontSize: 12),
+                              color: Colors.cyanAccent,
+                              fontSize: 12),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.cyanAccent),
+                          side: const BorderSide(
+                              color: Colors.cyanAccent),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
                           minimumSize: const Size(0, 32),
@@ -460,7 +649,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 8),
             _buildInlineField(
-              label: '외형 묘사 (선택)',
+              label: '외형 뮸사 (선택)',
               hint: '예: 빨간 머리카락, 큰 키, 검은 눈동자',
               initialValue: c.imageDescription ?? '',
               onChanged: (v) =>
@@ -484,12 +673,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         SizedBox(
           width: 80,
           child: Text(label,
-              style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              style: const TextStyle(
+                  color: Colors.white54, fontSize: 12)),
         ),
         Expanded(
           child: TextFormField(
             initialValue: initialValue,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style:
+                const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle:
@@ -598,9 +789,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   color: Colors.white)),
           const SizedBox(height: 24),
           _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('몰입도', _evalResult!['immersion'] as int?),
-          _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
-          _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
+          _buildScoreRow('뫰입도', _evalResult!['immersion'] as int?),
+          _buildScoreRow('캐릭터 매력',
+              _evalResult!['character_appeal'] as int?),
+          _buildScoreRow('상호작용성',
+              _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
           if (isPass)
             SizedBox(
@@ -636,10 +829,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white70)),
+          Text(label,
+              style: const TextStyle(color: Colors.white70)),
           Text('${score ?? 0}점',
               style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold)),
         ],
       ),
     );
