@@ -235,6 +235,21 @@ class ApiClient {
         'style': style,
       });
 
+  Future<Map<String, dynamic>> getChoiceHint(
+      String sessionId, String contentId, int choiceId) async =>
+      await _post('/game/hint', data: {
+        'session_id': sessionId,
+        'content_id': contentId,
+        'choice_id': choiceId,
+      });
+
+  Future<Map<String, dynamic>> endGame(
+      String sessionId, String contentId) async =>
+      await _post('/game/end', data: {
+        'session_id': sessionId,
+        'content_id': contentId,
+      });
+
   // ==========================================
   // 4. Image API
   // ==========================================

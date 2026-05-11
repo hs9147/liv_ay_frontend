@@ -2,6 +2,7 @@ class GameScene {
   final String sceneId;
   final String sessionId;
   final String situation;
+  final String? outcomeDescription;
   final String backgroundImageUrl;
   final List<CharacterOnScene> charactersOnScene;
   final List<DialogueText> dialogue;
@@ -9,6 +10,7 @@ class GameScene {
 
   GameScene({
     required this.sceneId, required this.sessionId, required this.situation,
+    this.outcomeDescription,
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
   });
@@ -18,6 +20,7 @@ class GameScene {
       sceneId: json['scene_id'] ?? '',
       sessionId: json['session_id'] ?? '',
       situation: json['situation'] ?? '',
+      outcomeDescription: json['outcome_description'] as String?,
       backgroundImageUrl: json['background_image_url'] ?? '',
       charactersOnScene: (json['characters_on_scene'] as List?)
           ?.map((e) => CharacterOnScene.fromJson(e))
@@ -35,10 +38,10 @@ class GameScene {
 // 무대 위 캐릭터의 상세 상태 (연출용 데이터)
 class CharacterOnScene {
   final String characterId;
-  final String mood;        // "angry", "happy", "gloomy" 등
-  final String outfit;      // 의상
-  final String position;    // "left", "center", "right"
-  final String imageUrl;    // 캐릭터 투명 PNG (CDN 주소)
+  final String mood;
+  final String outfit;
+  final String position;
+  final String imageUrl;
 
   CharacterOnScene({
     required this.characterId, required this.mood, required this.outfit,
@@ -76,13 +79,29 @@ class DialogueText {
 class Choice {
   final int id;
   final String text;
+  final bool isCustom;
+  final String? choiceType;       // "conservative" | "progressive" | "custom"
+  final int? estimatedChange;
+  final double? estimatedRisk;
 
-  Choice({required this.id, required this.text});
+  Choice({
+    required this.id,
+    required this.text,
+    required this.isCustom,
+    this.choiceType,
+    this.estimatedChange,
+    this.estimatedRisk,
+  });
 
   factory Choice.fromJson(Map<String, dynamic> json) {
+    final isCustom = json['is_custom'] as bool? ?? false;
     return Choice(
       id: json['id'] ?? 0,
       text: json['text'] ?? '',
+      isCustom: isCustom,
+      choiceType: isCustom ? 'custom' : json['choice_type'] as String?,
+      estimatedChange: (json['estimated_change'] as num?)?.toInt(),
+      estimatedRisk: (json['estimated_risk'] as num?)?.toDouble(),
     );
   }
 }
