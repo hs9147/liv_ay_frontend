@@ -31,6 +31,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   bool _isEndingGame = false;
 
   List<String> _unlockedCharacters = const [];
+  Map<String, String> _charIdToName = {};
   StreamSubscription<DocumentSnapshot>? _sessionSub;
 
   @override
@@ -38,6 +39,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _initStream();
+    _loadCharacterNames();
   }
 
   @override
@@ -55,6 +57,20 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     } else if (state == AppLifecycleState.resumed) {
       _sessionSub?.resume();
     }
+  }
+
+  Future<void> _loadCharacterNames() async {
+    try {
+      final detail = await apiClient.getContentDetail(widget.contentId);
+      final characters = (detail['characters'] as List?) ?? [];
+      final map = <String, String>{};
+      for (final char in characters) {
+        final id = char['character_id'] as String? ?? '';
+        final name = (char['external'] as Map?)?['name'] as String? ?? id;
+        if (id.isNotEmpty) map[id] = name;
+      }
+      if (mounted) setState(() => _charIdToName = map);
+    } catch (_) {}
   }
 
   void _initStream() {
@@ -598,24 +614,28 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                       fontWeight: FontWeight.bold)),
             ),
             const Divider(color: Colors.white12, height: 1),
-            ..._unlockedCharacters.map((charId) => ListTile(
-                  leading: const Icon(Icons.chat_bubble_outline,
-                      color: Colors.purpleAccent),
-                  title: Text(charId,
-                      style: const TextStyle(color: Colors.white)),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CharacterChatScreen(
-                          contentId: widget.contentId,
-                          characterId: charId,
-                        ),
+            ..._unlockedCharacters.map((charId) {
+              final name = _charIdToName[charId] ?? charId;
+              return ListTile(
+                leading: const Icon(Icons.chat_bubble_outline,
+                    color: Colors.purpleAccent),
+                title: Text(name,
+                    style: const TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CharacterChatScreen(
+                        contentId: widget.contentId,
+                        characterId: charId,
+                        characterName: name,
                       ),
-                    );
-                  },
-                )),
+                    ),
+                  );
+                },
+              );
+            }),
             const SizedBox(height: 8),
           ],
         ),
@@ -879,7 +899,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[   
+                  if (_isGeneratingMedia) ...[
                     const SizedBox(width: 8),
                     const SizedBox(
                       width: 16,
