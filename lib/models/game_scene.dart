@@ -79,27 +79,23 @@ class DialogueText {
 class Choice {
   final int id;
   final String text;
-  final bool isCustom;
-  final String? choiceType;       // "conservative" | "progressive" | "custom"
+  final String? choiceType;       // "conservative" | "progressive"
   final int? estimatedChange;
   final double? estimatedRisk;
 
   Choice({
     required this.id,
     required this.text,
-    required this.isCustom,
     this.choiceType,
     this.estimatedChange,
     this.estimatedRisk,
   });
 
   factory Choice.fromJson(Map<String, dynamic> json) {
-    final isCustom = json['is_custom'] as bool? ?? false;
     return Choice(
       id: json['id'] ?? 0,
       text: json['text'] ?? '',
-      isCustom: isCustom,
-      choiceType: isCustom ? 'custom' : json['choice_type'] as String?,
+      choiceType: (json['choice_type'] as String?),
       estimatedChange: (json['estimated_change'] as num?)?.toInt(),
       estimatedRisk: (json['estimated_risk'] as num?)?.toDouble(),
     );

@@ -209,15 +209,15 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
     String badgeLabel;
-    if (choice.isCustom) {
-      badgeColor = Colors.grey;
-      badgeLabel = '✏️ 직접입력';
+    if (choice.choiceType == 'progressive') {
+      badgeColor = Colors.red;
+      badgeLabel = '🔴 모험';
     } else if (choice.choiceType == 'conservative') {
       badgeColor = Colors.blue;
       badgeLabel = '🔵 안정';
     } else {
-      badgeColor = Colors.red;
-      badgeLabel = '🔴 모험';
+      badgeColor = Colors.grey;
+      badgeLabel = '✏️ 직접입력';
     }
 
     return Padding(
@@ -259,12 +259,11 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
               ),
             ),
           ),
-          if (!choice.isCustom)
-            IconButton(
-              tooltip: '힌트 (5코인)',
-              icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
-              onPressed: isWaitingAI ? null : () => _showHint(choice),
-            ),
+          IconButton(
+            tooltip: '힌트 (5코인)',
+            icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
+            onPressed: isWaitingAI ? null : () => _showHint(choice),
+          ),
         ],
       ),
     );
@@ -753,8 +752,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (activeScene.choices.isNotEmpty && !isWaitingAI)
-                        ...activeScene.choices.map(
+                      if ((activeScene.choices?.isNotEmpty ?? false) && !isWaitingAI)
+                        ...activeScene.choices!.map(
                           (choice) => _buildChoiceCard(choice, isWaitingAI),
                         ),
 

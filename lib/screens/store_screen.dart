@@ -222,7 +222,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
               _buildSectionTitle('👑 PRO 구독'),
               const SizedBox(height: 12),
               _buildProSubscriptionCard(user),
-              if (user.isPro) ...[
+              if (user.isProCreator) ...[
                 const SizedBox(height: 28),
                 _buildSectionTitle('💰 PRO 크리에이터 전용 캐시 상점'),
                 const SizedBox(height: 4),
@@ -488,8 +488,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                   ),
                   Text(
                     user.isPro
-                        ? '현금화, 광고 제거 등 모든 혜택 이용 중'
-                        : '₩29,000/월 · 현금화, 광고 제거 외 다수 혜택',
+                        ? '광고 제거 등 모든 혜택 이용 중'
+                        : '₩29,000/월 · 광고 제거 외 다수 혜택',
                     style: const TextStyle(
                         color: Colors.white54, fontSize: 12),
                   ),

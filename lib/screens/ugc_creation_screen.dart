@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
@@ -9,11 +10,15 @@ import 'image_generation_screen.dart';
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
 const _kMaxCharacters = 5;
+const _kMaxEventsForExtraction = 8;
 
 const _kPrefTitle = 'ugc_draft_title';
 const _kPrefSynopsis = 'ugc_draft_synopsis';
 const _kPrefContext = 'ugc_draft_context';
 const _kPrefContentId = 'ugc_draft_content_id';
+const _kPrefCharacters = 'ugc_draft_characters';
+const _kPrefRelationships = 'ugc_draft_relationships';
+const _kPrefEvents = 'ugc_draft_events';
 
 class _CharacterInput {
   String name;
@@ -36,8 +41,8 @@ class _CharacterInput {
 class _RelationshipInput {
   String charA = '';
   String charB = '';
-  String relationType = '';
-  String description = '';
+  int favor = 50;
+  int hostility = 0;
 }
 
 class _EventInput {
@@ -54,12 +59,10 @@ class UGCCreationScreen extends ConsumerStatefulWidget {
   const UGCCreationScreen({super.key, this.contentId});
 
   @override
-  ConsumerState<UGCCreationScreen> createState() =>
-      _UGCCreationScreenState();
+  ConsumerState<UGCCreationScreen> createState() => _UGCCreationScreenState();
 }
 
-class _UGCCreationScreenState
-    extends ConsumerState<UGCCreationScreen> {
+class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final _titleCtrl = TextEditingController();
   final _synopsisCtrl = TextEditingController();
   final _contextCtrl = TextEditingController();
@@ -69,9 +72,11 @@ class _UGCCreationScreenState
   final List<_EventInput> _events = [];
 
   bool _isLoading = false;
+  bool _isExtractingStructure = false;
   String? _draftContentId;
   Map<String, dynamic>? _evalResult;
   Timer? _saveTimer;
+  int _structureRevision = 0;
 
   @override
   void initState() {
@@ -116,6 +121,15 @@ class _UGCCreationScreenState
     await prefs.setString(_kPrefTitle, _titleCtrl.text);
     await prefs.setString(_kPrefSynopsis, _synopsisCtrl.text);
     await prefs.setString(_kPrefContext, _contextCtrl.text);
+    await prefs.setString(
+      _kPrefCharacters,
+      jsonEncode(_buildCharactersDraftPayload()),
+    );
+    await prefs.setString(
+      _kPrefRelationships,
+      jsonEncode(_buildRelationshipsPayload()),
+    );
+    await prefs.setString(_kPrefEvents, jsonEncode(_buildEventsPayload()));
     if (_draftContentId != null) {
       await prefs.setString(_kPrefContentId, _draftContentId!);
     }
@@ -130,6 +144,11 @@ class _UGCCreationScreenState
     _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
     _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';
     _draftContentId = prefs.getString(_kPrefContentId);
+    _restoreDraftStructure(
+      charactersJson: prefs.getString(_kPrefCharacters),
+      relationshipsJson: prefs.getString(_kPrefRelationships),
+      eventsJson: prefs.getString(_kPrefEvents),
+    );
   }
 
   Future<void> _clearDraft() async {
@@ -138,6 +157,37 @@ class _UGCCreationScreenState
     await prefs.remove(_kPrefSynopsis);
     await prefs.remove(_kPrefContext);
     await prefs.remove(_kPrefContentId);
+    await prefs.remove(_kPrefCharacters);
+    await prefs.remove(_kPrefRelationships);
+    await prefs.remove(_kPrefEvents);
+  }
+
+  void _restoreDraftStructure({
+    String? charactersJson,
+    String? relationshipsJson,
+    String? eventsJson,
+  }) {
+    try {
+      final charactersRaw = jsonDecode(charactersJson ?? '[]');
+      final characters = _parseExtractedCharacters(charactersRaw);
+      if (characters.isNotEmpty) {
+        _characters
+          ..clear()
+          ..addAll(characters);
+      }
+
+      final relationshipsRaw = jsonDecode(relationshipsJson ?? '[]');
+      _relationships
+        ..clear()
+        ..addAll(_parseExtractedRelationships(relationshipsRaw));
+
+      final eventsRaw = jsonDecode(eventsJson ?? '[]');
+      _events
+        ..clear()
+        ..addAll(_parseExtractedEvents(eventsRaw));
+    } catch (_) {
+      // 오래된 임시저장 형식이면 텍스트 draft만 복원합니다.
+    }
   }
 
   Future<void> _loadExistingContent() async {
@@ -151,32 +201,46 @@ class _UGCCreationScreenState
       _draftContentId = widget.contentId;
 
       final chars =
-          (data['characters'] as List?)?.cast<Map<String, dynamic>>() ??
-              [];
+          (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       if (chars.isNotEmpty) {
         _characters.clear();
         for (final c in chars) {
-          final ext =
-              c['external'] as Map<String, dynamic>? ?? {};
-          final intl =
-              c['internal'] as Map<String, dynamic>? ?? {};
-          _characters.add(_CharacterInput(
-            name: ext['name'] as String? ?? '',
-            personality: intl['mood'] as String? ?? '',
-            speechStyle: intl['speech_style'] as String? ?? '',
-            imageDescription: ext['image_description'] as String?,
-            imageUrl: ext['image_url'] as String?,
-            characterId: c['character_id'] as String?,
-          ));
+          final ext = c['external'] as Map<String, dynamic>? ?? {};
+          final intl = c['internal'] as Map<String, dynamic>? ?? {};
+          _characters.add(
+            _CharacterInput(
+              name: ext['name'] as String? ?? '',
+              personality:
+                  intl['personality'] as String? ??
+                  intl['mood'] as String? ??
+                  '',
+              speechStyle: intl['speech_style'] as String? ?? '',
+              imageDescription: intl['appearance'] as String?,
+              imageUrl: intl['base_image_url'] as String?,
+              characterId: c['character_id'] as String?,
+            ),
+          );
         }
       }
+      final relationships =
+          (data['character_relationships'] as List?)
+              ?.cast<Map<String, dynamic>>() ??
+          [];
+      _relationships
+        ..clear()
+        ..addAll(_parseExtractedRelationships(relationships));
+
+      final events =
+          (data['events'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      _events
+        ..clear()
+        ..addAll(_parseExtractedEvents(events));
       setState(() {});
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('콘텐츠를 불러오지 못했습니다.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('콘텐츠를 불러오지 못했습니다.')));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -213,47 +277,70 @@ class _UGCCreationScreenState
           'age': 20,
           'height': 170,
           'weight': 60,
-          if (c.imageDescription != null &&
-              c.imageDescription!.trim().isNotEmpty)
-            'image_description': c.imageDescription!.trim(),
-          if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
-            'image_url': c.imageUrl,
         },
         'internal': {
           'appearance': c.imageDescription?.trim() ?? '평범함',
+          'personality': c.personality.trim(),
           'body_type': '보통',
           'hair': '기본',
           'outfit': '기본',
-          'mood': c.personality.trim().isNotEmpty
-              ? c.personality.trim()
-              : 'neutral',
+          'mood': 'neutral',
           'physical_condition': 'healthy',
           'speech_style': c.speechStyle.trim(),
           'relationships': {},
+          if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
+            'base_image_url': c.imageUrl,
         },
         'is_protagonist': i == 0,
       };
     });
   }
 
+  List<Map<String, dynamic>> _buildCharactersDraftPayload() {
+    return _characters
+        .map(
+          (c) => {
+            'external': {'name': c.name.trim()},
+            'internal': {
+              'personality': c.personality.trim(),
+              'speech_style': c.speechStyle.trim(),
+              'appearance': c.imageDescription?.trim() ?? '',
+              if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
+                'base_image_url': c.imageUrl,
+            },
+          },
+        )
+        .toList();
+  }
+
   List<Map<String, dynamic>> _buildRelationshipsPayload() {
-    return _relationships.map((r) => {
-      'char_a': r.charA.trim(),
-      'char_b': r.charB.trim(),
-      'relation_type': r.relationType.trim(),
-      'description': r.description.trim(),
-    }).toList();
+    return _relationships
+        .map(
+          (r) => {
+            'char_a': r.charA.trim(),
+            'char_b': r.charB.trim(),
+            'favor': r.favor,
+            'hostility': r.hostility,
+          },
+        )
+        .toList();
   }
 
   List<Map<String, dynamic>> _buildEventsPayload() {
-    return _events.asMap().entries.map((e) => {
-      'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
-      'name': e.value.name.trim(),
-      'description': e.value.description.trim(),
-      'trigger_hint': e.value.triggerHint.trim(),
-      'progress_max': e.value.progressMax,
-      'is_key_event': e.value.isKeyEvent,
-    }).toList();
+    return _events
+        .asMap()
+        .entries
+        .map(
+          (e) => {
+            'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
+            'name': e.value.name.trim(),
+            'description': e.value.description.trim(),
+            'trigger_hint': e.value.triggerHint.trim(),
+            'progress_max': e.value.progressMax,
+            'is_key_event': e.value.isKeyEvent,
+          },
+        )
+        .toList();
   }
 
   Future<bool> _ensureDraftCreated() async {
@@ -261,8 +348,9 @@ class _UGCCreationScreenState
 
     final validationError = _validate();
     if (validationError != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(validationError)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(validationError)));
       return false;
     }
 
@@ -284,17 +372,11 @@ class _UGCCreationScreenState
       _draftContentId = createRes['content_id'] as String?;
 
       try {
-        final detail =
-            await apiClient.getContentDetail(_draftContentId!);
+        final detail = await apiClient.getContentDetail(_draftContentId!);
         final chars =
-            (detail['characters'] as List?)
-                    ?.cast<Map<String, dynamic>>() ??
-                [];
-        for (int i = 0;
-            i < chars.length && i < _characters.length;
-            i++) {
-          _characters[i].characterId =
-              chars[i]['character_id'] as String?;
+            (detail['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+        for (int i = 0; i < chars.length && i < _characters.length; i++) {
+          _characters[i].characterId = chars[i]['character_id'] as String?;
         }
       } catch (_) {}
 
@@ -308,8 +390,9 @@ class _UGCCreationScreenState
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
             : '콘텐츠 생성에 실패했습니다.';
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
       }
       return false;
     }
@@ -324,10 +407,9 @@ class _UGCCreationScreenState
 
     final charId = c.characterId;
     if (charId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('캐릭터 ID를 가져오지 못했습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다.')));
       return;
     }
 
@@ -367,8 +449,7 @@ class _UGCCreationScreenState
       } else {
         msg = '네트워크 오류가 발생했습니다.';
       }
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -382,8 +463,7 @@ class _UGCCreationScreenState
       await _clearDraft();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('축하드립니다! 작품이 정식으로 퍼블리시되었습니다.')),
+          const SnackBar(content: Text('축하드립니다! 작품이 정식으로 퍼블리시되었습니다.')),
         );
         Navigator.pop(context);
       }
@@ -392,8 +472,7 @@ class _UGCCreationScreenState
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : '퍼블리시에 실패했습니다.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -406,21 +485,19 @@ class _UGCCreationScreenState
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('작품 삭제',
-            style: TextStyle(color: Colors.white)),
+        title: const Text('작품 삭제', style: TextStyle(color: Colors.white)),
         content: const Text(
-            '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
-            style: TextStyle(color: Colors.white70)),
+          '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
+          style: TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소',
-                style: TextStyle(color: Colors.white54)),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제',
-                style: TextStyle(color: Colors.redAccent)),
+            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -432,9 +509,9 @@ class _UGCCreationScreenState
       await apiClient.deleteContent(_draftContentId!);
       await _clearDraft();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('작품이 삭제되었습니다.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('작품이 삭제되었습니다.')));
         Navigator.pop(context);
       }
     } on DioException catch (e) {
@@ -442,9 +519,282 @@ class _UGCCreationScreenState
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : '삭제에 실패했습니다.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
+  }
+
+  bool get _hasStructureInput {
+    final hasCharacters = _characters.any(
+      (c) =>
+          c.name.trim().isNotEmpty ||
+          c.personality.trim().isNotEmpty ||
+          c.speechStyle.trim().isNotEmpty ||
+          (c.imageDescription?.trim().isNotEmpty ?? false),
+    );
+    return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
+  }
+
+  Future<void> _extractStructureFromContext() async {
+    if (_isLoading || _isExtractingStructure) return;
+
+    if (widget.contentId != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
+        ),
+      );
+      return;
+    }
+
+    if (_titleCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('콘텐츠 제목을 먼저 입력해 주세요.')));
+      return;
+    }
+    if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+      );
+      return;
+    }
+    if (_contextCtrl.text.trim().length < _kContextMinLength) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요.')),
+      );
+      return;
+    }
+
+    if (_hasStructureInput) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          title: const Text(
+            '구조 정보 덮어쓰기',
+            style: TextStyle(color: Colors.white),
+          ),
+          content: const Text(
+            '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.',
+            style: TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text(
+                '추출하기',
+                style: TextStyle(color: Colors.purpleAccent),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+
+    setState(() => _isExtractingStructure = true);
+    try {
+      final res = await apiClient.extractContentStructure({
+        'title': _titleCtrl.text.trim(),
+        'synopsis': _synopsisCtrl.text.trim(),
+        'context': _contextCtrl.text.trim(),
+        'max_characters': _kMaxCharacters,
+        'max_events': _kMaxEventsForExtraction,
+      });
+      if (!mounted) return;
+
+      final extractedCharacters = _parseExtractedCharacters(res['characters']);
+      final extractedRelationships = _parseExtractedRelationships(
+        res['character_relationships'],
+      );
+      final extractedEvents = _parseExtractedEvents(res['events']);
+
+      setState(() {
+        _characters
+          ..clear()
+          ..addAll(
+            extractedCharacters.isNotEmpty
+                ? extractedCharacters
+                : [_CharacterInput()],
+          );
+        _relationships
+          ..clear()
+          ..addAll(extractedRelationships);
+        _events
+          ..clear()
+          ..addAll(extractedEvents);
+        _draftContentId = null;
+        _structureRevision++;
+        _evalResult = null;
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kPrefContentId);
+      if (!mounted) return;
+      _scheduleSave();
+
+      final warnings =
+          (res['warnings'] as List?)
+              ?.map((w) => w.toString())
+              .where((w) => w.trim().isNotEmpty)
+              .toList() ??
+          [];
+      if (warnings.isNotEmpty) {
+        await _showExtractionWarnings(warnings);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('AI 추출 결과를 입력 폼에 반영했습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '구조 추출에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isExtractingStructure = false);
+    }
+  }
+
+  List<_CharacterInput> _parseExtractedCharacters(dynamic raw) {
+    final list = raw is List ? raw : const [];
+    return list
+        .take(_kMaxCharacters)
+        .map((item) {
+          final c = item is Map ? item : const {};
+          final external = c['external'] is Map
+              ? c['external'] as Map
+              : const {};
+          final internal = c['internal'] is Map
+              ? c['internal'] as Map
+              : const {};
+          return _CharacterInput(
+            name: _asString(external['name'], fallback: _asString(c['name'])),
+            personality: _asString(
+              internal['personality'],
+              fallback: _asString(c['personality']),
+            ),
+            speechStyle: _asString(
+              internal['speech_style'],
+              fallback: _asString(c['speech_style']),
+            ),
+            imageDescription: _nullableString(
+              external['image_description'] ??
+                  c['image_description'] ??
+                  internal['appearance'],
+            ),
+            imageUrl: _nullableString(
+              internal['base_image_url'] ??
+                  external['image_url'] ??
+                  c['image_url'],
+            ),
+          );
+        })
+        .where((c) => c.name.trim().isNotEmpty)
+        .toList();
+  }
+
+  List<_RelationshipInput> _parseExtractedRelationships(dynamic raw) {
+    final list = raw is List ? raw : const [];
+    return list
+        .map((item) {
+          final data = item is Map ? item : const {};
+          return _RelationshipInput()
+            ..charA = _asString(data['char_a'])
+            ..charB = _asString(data['char_b'])
+            ..favor = _asInt(data['favor'], fallback: 50).clamp(0, 100)
+            ..hostility = _asInt(data['hostility'], fallback: 0).clamp(0, 100);
+        })
+        .where(
+          (r) =>
+              r.charA.trim().isNotEmpty &&
+              r.charB.trim().isNotEmpty &&
+              r.charA.trim() != r.charB.trim(),
+        )
+        .toList();
+  }
+
+  List<_EventInput> _parseExtractedEvents(dynamic raw) {
+    final list = raw is List ? raw : const [];
+    return list
+        .take(_kMaxEventsForExtraction)
+        .map((item) {
+          final data = item is Map ? item : const {};
+          return _EventInput()
+            ..name = _asString(data['name'])
+            ..description = _asString(data['description'])
+            ..triggerHint = _asString(data['trigger_hint'])
+            ..progressMax = _asInt(
+              data['progress_max'],
+              fallback: 3,
+            ).clamp(1, 10)
+            ..isKeyEvent = data['is_key_event'] == true;
+        })
+        .where((e) => e.name.trim().isNotEmpty)
+        .toList();
+  }
+
+  String _asString(dynamic value, {String fallback = ''}) {
+    if (value == null) return fallback;
+    final text = value.toString().trim();
+    return text.isEmpty ? fallback : text;
+  }
+
+  String? _nullableString(dynamic value) {
+    final text = _asString(value);
+    return text.isEmpty ? null : text;
+  }
+
+  int _asInt(dynamic value, {required int fallback}) {
+    if (value is int) return value;
+    if (value is num) return value.round();
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+
+  Future<void> _showExtractionWarnings(List<String> warnings) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('추출 완료', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'AI 추출 결과를 입력 폼에 반영했습니다.',
+              style: TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 12),
+            ...warnings.map(
+              (w) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  '- $w',
+                  style: const TextStyle(
+                    color: Colors.amberAccent,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              '확인',
+              style: TextStyle(color: Colors.purpleAccent),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -460,8 +810,7 @@ class _UGCCreationScreenState
         actions: [
           if (_draftContentId != null)
             IconButton(
-              icon:
-                  const Icon(Icons.delete_outline, color: Colors.redAccent),
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               tooltip: '작품 삭제',
               onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
@@ -469,8 +818,8 @@ class _UGCCreationScreenState
       ),
       body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
           ? const Center(
-              child:
-                  CircularProgressIndicator(color: Colors.purpleAccent))
+              child: CircularProgressIndicator(color: Colors.purpleAccent),
+            )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -486,18 +835,54 @@ class _UGCCreationScreenState
                     label: '시녹프시스 (한 줄 요약)',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
-                    counter: _buildCounter(
-                        synopsisLen, _kSynopsisMinLength),
+                    counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
                     label: '세계관 및 설정 (Context)',
                     hint:
                         '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                        'AI 평가의 핵심 데이터입니다. (최소 ${_kContextMinLength}자)',
+                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자)',
                     controller: _contextCtrl,
                     maxLines: 6,
                     counter: _buildCounter(contextLen, _kContextMinLength),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: OutlinedButton.icon(
+                      onPressed: (_isLoading || _isExtractingStructure)
+                          ? null
+                          : _extractStructureFromContext,
+                      icon: _isExtractingStructure
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                color: Colors.cyanAccent,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.auto_fix_high,
+                              color: Colors.cyanAccent,
+                              size: 18,
+                            ),
+                      label: Text(
+                        _isExtractingStructure
+                            ? 'AI가 구조를 추출하는 중...'
+                            : 'AI로 캐릭터/관계/사건 추출',
+                        style: const TextStyle(
+                          color: Colors.cyanAccent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.cyanAccent),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -506,7 +891,8 @@ class _UGCCreationScreenState
                     '캐릭터',
                     '${_characters.length}/$_kMaxCharacters명',
                     _characters.length < _kMaxCharacters
-                        ? () => setState(() => _characters.add(_CharacterInput()))
+                        ? () =>
+                              setState(() => _characters.add(_CharacterInput()))
                         : null,
                   ),
                   const SizedBox(height: 8),
@@ -523,7 +909,9 @@ class _UGCCreationScreenState
                   _buildSectionHeader(
                     '인물관계',
                     '${_relationships.length}개',
-                    () => setState(() => _relationships.add(_RelationshipInput())),
+                    () => setState(
+                      () => _relationships.add(_RelationshipInput()),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   ..._relationships.asMap().entries.map(
@@ -539,9 +927,7 @@ class _UGCCreationScreenState
                     () => setState(() => _events.add(_EventInput())),
                   ),
                   const SizedBox(height: 8),
-                  ..._events.asMap().entries.map(
-                    (e) => _buildEventCard(e.key),
-                  ),
+                  ..._events.asMap().entries.map((e) => _buildEventCard(e.key)),
 
                   const SizedBox(height: 32),
                   if (_evalResult == null)
@@ -549,22 +935,27 @@ class _UGCCreationScreenState
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed:
-                            _isLoading ? null : _requestEvaluation,
+                        onPressed: _isLoading ? null : _requestEvaluation,
                         style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.purpleAccent),
+                          backgroundColor: Colors.purpleAccent,
+                        ),
                         child: _isLoading
                             ? const SizedBox(
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2))
-                            : const Text('AI 흥행 기대치 평가받기',
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'AI 흥행 기대치 평가받기',
                                 style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16)),
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
                       ),
                     )
                   else
@@ -578,19 +969,26 @@ class _UGCCreationScreenState
   Widget _buildSectionHeader(String title, String count, VoidCallback? onAdd) {
     return Row(
       children: [
-        Text(title,
-            style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-                fontWeight: FontWeight.bold)),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Colors.grey,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const Spacer(),
-        Text(count,
-            style: const TextStyle(
-                color: Colors.white38, fontSize: 12)),
+        Text(
+          count,
+          style: const TextStyle(color: Colors.white38, fontSize: 12),
+        ),
         if (onAdd != null)
           IconButton(
-            icon: const Icon(Icons.add_circle_outline,
-                color: Colors.purpleAccent, size: 20),
+            icon: const Icon(
+              Icons.add_circle_outline,
+              color: Colors.purpleAccent,
+              size: 20,
+            ),
             onPressed: onAdd,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -602,6 +1000,7 @@ class _UGCCreationScreenState
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
     return Card(
+      key: ValueKey('relationship_${_structureRevision}_$i'),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -629,28 +1028,29 @@ class _UGCCreationScreenState
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close,
-                      color: Colors.redAccent, size: 18),
-                  onPressed: () =>
-                      setState(() => _relationships.removeAt(i)),
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.redAccent,
+                    size: 18,
+                  ),
+                  onPressed: () => setState(() => _relationships.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            _buildInlineField(
-              label: '관계 유형',
-              hint: '예: 연인, 라이벌, 가족',
-              initialValue: r.relationType,
-              onChanged: (v) => r.relationType = v,
+            _buildRelationshipSlider(
+              label: '호의',
+              value: r.favor,
+              activeColor: Colors.greenAccent,
+              onChanged: (v) => setState(() => r.favor = v),
             ),
-            const SizedBox(height: 8),
-            _buildInlineField(
-              label: '설명',
-              hint: '관계를 간략히 설명',
-              initialValue: r.description,
-              onChanged: (v) => r.description = v,
+            _buildRelationshipSlider(
+              label: '악의',
+              value: r.hostility,
+              activeColor: Colors.redAccent,
+              onChanged: (v) => setState(() => r.hostility = v),
             ),
           ],
         ),
@@ -658,9 +1058,51 @@ class _UGCCreationScreenState
     );
   }
 
+  Widget _buildRelationshipSlider({
+    required String label,
+    required int value,
+    required Color activeColor,
+    required ValueChanged<int> onChanged,
+  }) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 80,
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
+        ),
+        Expanded(
+          child: Slider(
+            value: value.toDouble(),
+            min: 0,
+            max: 100,
+            divisions: 10,
+            activeColor: activeColor,
+            label: '$value',
+            onChanged: (v) {
+              onChanged(v.round());
+              _scheduleSave();
+            },
+          ),
+        ),
+        SizedBox(
+          width: 32,
+          child: Text(
+            '$value',
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildEventCard(int i) {
     final ev = _events[i];
     return Card(
+      key: ValueKey('event_${_structureRevision}_$i'),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -679,10 +1121,12 @@ class _UGCCreationScreenState
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close,
-                      color: Colors.redAccent, size: 18),
-                  onPressed: () =>
-                      setState(() => _events.removeAt(i)),
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.redAccent,
+                    size: 18,
+                  ),
+                  onPressed: () => setState(() => _events.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -707,9 +1151,10 @@ class _UGCCreationScreenState
               children: [
                 const SizedBox(
                   width: 80,
-                  child: Text('진행 단계',
-                      style: TextStyle(
-                          color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    '진행 단계',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 Expanded(
                   child: Slider(
@@ -718,22 +1163,30 @@ class _UGCCreationScreenState
                     max: 10,
                     divisions: 9,
                     label: '${ev.progressMax}',
-                    onChanged: (v) =>
-                        setState(() => ev.progressMax = v.round()),
+                    onChanged: (v) {
+                      setState(() => ev.progressMax = v.round());
+                      _scheduleSave();
+                    },
                   ),
                 ),
-                Text('${ev.progressMax}',
-                    style: const TextStyle(
-                        color: Colors.white70, fontSize: 12)),
+                Text(
+                  '${ev.progressMax}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
               ],
             ),
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              title: const Text('핵심 사건 (일치율 계산 포함)',
-                  style: TextStyle(color: Colors.white70, fontSize: 13)),
+              title: const Text(
+                '핵심 사건 (일치율 계산 포함)',
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
               value: ev.isKeyEvent,
-              onChanged: (v) => setState(() => ev.isKeyEvent = v),
+              onChanged: (v) {
+                setState(() => ev.isKeyEvent = v);
+                _scheduleSave();
+              },
             ),
           ],
         ),
@@ -744,10 +1197,10 @@ class _UGCCreationScreenState
   Widget _buildCharacterCard(int i) {
     final c = _characters[i];
     return Card(
+      key: ValueKey('character_${_structureRevision}_$i'),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -758,20 +1211,23 @@ class _UGCCreationScreenState
                 Text(
                   '캐릭터 ${i + 1}${i == 0 ? " (주인공)" : ""}',
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
                 const Spacer(),
                 if (_characters.length > 1)
                   IconButton(
-                    icon: const Icon(Icons.delete_outline,
-                        color: Colors.redAccent, size: 20),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.redAccent,
+                      size: 20,
+                    ),
                     tooltip: '캐릭터 삭제',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () =>
-                        setState(() => _characters.removeAt(i)),
+                    onPressed: () => setState(() => _characters.removeAt(i)),
                   ),
               ],
             ),
@@ -790,15 +1246,20 @@ class _UGCCreationScreenState
                   clipBehavior: Clip.antiAlias,
                   child: c.imageUrl == null || c.imageUrl!.isEmpty
                       ? const Center(
-                          child: Icon(Icons.person,
-                              color: Colors.white24, size: 36))
+                          child: Icon(
+                            Icons.person,
+                            color: Colors.white24,
+                            size: 36,
+                          ),
+                        )
                       : Image.network(
                           c.imageUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
-                              Icons.broken_image,
-                              color: Colors.white24,
-                              size: 36),
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.broken_image,
+                            color: Colors.white24,
+                            size: 36,
+                          ),
                         ),
                 ),
                 const SizedBox(width: 12),
@@ -806,23 +1267,27 @@ class _UGCCreationScreenState
                   child: Column(
                     children: [
                       OutlinedButton.icon(
-                        onPressed:
-                            _isLoading ? null : () => _openImageGen(i),
-                        icon: const Icon(Icons.auto_awesome,
-                            color: Colors.cyanAccent, size: 16),
+                        onPressed: _isLoading ? null : () => _openImageGen(i),
+                        icon: const Icon(
+                          Icons.auto_awesome,
+                          color: Colors.cyanAccent,
+                          size: 16,
+                        ),
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
                               ? 'AI로 캐릭터 이미지 생성 (💎 1)'
                               : '이미지 다시 생성',
                           style: const TextStyle(
-                              color: Colors.cyanAccent,
-                              fontSize: 12),
+                            color: Colors.cyanAccent,
+                            fontSize: 12,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                              color: Colors.cyanAccent),
+                          side: const BorderSide(color: Colors.cyanAccent),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           minimumSize: const Size(0, 32),
                         ),
                       ),
@@ -877,30 +1342,34 @@ class _UGCCreationScreenState
       children: [
         SizedBox(
           width: 80,
-          child: Text(label,
-              style: const TextStyle(
-                  color: Colors.white54, fontSize: 12)),
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
         ),
         Expanded(
           child: TextFormField(
             initialValue: initialValue,
-            style:
-                const TextStyle(color: Colors.white, fontSize: 13),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle:
-                  const TextStyle(color: Colors.white24, fontSize: 12),
+              hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
               filled: true,
               fillColor: const Color(0xFF2A2A2A),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 8),
+                horizontal: 10,
+                vertical: 8,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide.none,
               ),
             ),
-            onChanged: onChanged,
+            onChanged: (value) {
+              onChanged(value);
+              _scheduleSave();
+            },
           ),
         ),
       ],
@@ -931,8 +1400,7 @@ class _UGCCreationScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(color: Colors.grey, fontSize: 14)),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
@@ -940,8 +1408,7 @@ class _UGCCreationScreenState
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle:
-                const TextStyle(color: Colors.white24, fontSize: 13),
+            hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
             filled: true,
             fillColor: const Color(0xFF1E1E1E),
             border: OutlineInputBorder(
@@ -987,18 +1454,19 @@ class _UGCCreationScreenState
             ),
           ),
           const SizedBox(height: 16),
-          Text('$total / 100',
-              style: const TextStyle(
-                  fontSize: 48,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white)),
+          Text(
+            '$total / 100',
+            style: const TextStyle(
+              fontSize: 48,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(height: 24),
           _buildScoreRow('독창성', _evalResult!['originality'] as int?),
           _buildScoreRow('며입도', _evalResult!['immersion'] as int?),
-          _buildScoreRow('캐릭터 매력',
-              _evalResult!['character_appeal'] as int?),
-          _buildScoreRow('상호작용성',
-              _evalResult!['interactivity'] as int?),
+          _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
+          _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
           if (isPass)
             SizedBox(
@@ -1007,22 +1475,31 @@ class _UGCCreationScreenState
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _publishContent,
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purpleAccent),
+                  backgroundColor: Colors.purpleAccent,
+                ),
                 child: _isLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2))
-                    : const Text('이 작품 퍼블리시 하기',
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text(
+                        '이 작품 퍼블리시 하기',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold)),
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             )
           else
-            const Text('재평가는 1시간 이후에 가능합니다.',
-                style: TextStyle(color: Colors.redAccent)),
+            const Text(
+              '재평가는 1시간 이후에 가능합니다.',
+              style: TextStyle(color: Colors.redAccent),
+            ),
         ],
       ),
     );
@@ -1034,12 +1511,14 @@ class _UGCCreationScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(color: Colors.white70)),
-          Text('${score ?? 0}점',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold)),
+          Text(label, style: const TextStyle(color: Colors.white70)),
+          Text(
+            '${score ?? 0}점',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
