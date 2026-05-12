@@ -36,8 +36,8 @@ class _CharacterInput {
 class _RelationshipInput {
   String charA = '';
   String charB = '';
-  String relationType = '';
-  String description = '';
+  int favor = 50;      // 호의 0-100
+  int hostility = 0;   // 악의 0-100
 }
 
 class _EventInput {
@@ -156,10 +156,8 @@ class _UGCCreationScreenState
       if (chars.isNotEmpty) {
         _characters.clear();
         for (final c in chars) {
-          final ext =
-              c['external'] as Map<String, dynamic>? ?? {};
-          final intl =
-              c['internal'] as Map<String, dynamic>? ?? {};
+          final ext = c['external'] as Map<String, dynamic>? ?? {};
+          final intl = c['internal'] as Map<String, dynamic>? ?? {};
           _characters.add(_CharacterInput(
             name: ext['name'] as String? ?? '',
             personality: intl['mood'] as String? ?? '',
@@ -181,8 +179,8 @@ class _UGCCreationScreenState
           final rel = _RelationshipInput();
           rel.charA = r['char_a'] as String? ?? '';
           rel.charB = r['char_b'] as String? ?? '';
-          rel.relationType = r['relation_type'] as String? ?? '';
-          rel.description = r['description'] as String? ?? '';
+          rel.favor = r['favor'] as int? ?? 50;
+          rel.hostility = r['hostility'] as int? ?? 0;
           _relationships.add(rel);
         }
       }
@@ -206,8 +204,7 @@ class _UGCCreationScreenState
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('콘텐츠를 불러오지 못했습니다.')),
+          const SnackBar(content: Text('콘텐츠를 불러오지 못했습니다.')),
         );
       }
     } finally {
@@ -272,8 +269,8 @@ class _UGCCreationScreenState
     return _relationships.map((r) => {
       'char_a': r.charA.trim(),
       'char_b': r.charB.trim(),
-      'relation_type': r.relationType.trim(),
-      'description': r.description.trim(),
+      'favor': r.favor,
+      'hostility': r.hostility,
     }).toList();
   }
 
@@ -316,8 +313,7 @@ class _UGCCreationScreenState
       _draftContentId = createRes['content_id'] as String?;
 
       try {
-        final detail =
-            await apiClient.getContentDetail(_draftContentId!);
+        final detail = await apiClient.getContentDetail(_draftContentId!);
         final chars =
             (detail['characters'] as List?)
                     ?.cast<Map<String, dynamic>>() ??
@@ -357,8 +353,7 @@ class _UGCCreationScreenState
     final charId = c.characterId;
     if (charId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('캐릭터 ID를 가져오지 못했습니다.')),
+        const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다.')),
       );
       return;
     }
@@ -492,8 +487,7 @@ class _UGCCreationScreenState
         actions: [
           if (_draftContentId != null)
             IconButton(
-              icon:
-                  const Icon(Icons.delete_outline, color: Colors.redAccent),
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               tooltip: '작품 삭제',
               onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
@@ -501,8 +495,7 @@ class _UGCCreationScreenState
       ),
       body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
           ? const Center(
-              child:
-                  CircularProgressIndicator(color: Colors.purpleAccent))
+              child: CircularProgressIndicator(color: Colors.purpleAccent))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -518,8 +511,7 @@ class _UGCCreationScreenState
                     label: '시놉시스 (한 줄 요약)',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
-                    counter: _buildCounter(
-                        synopsisLen, _kSynopsisMinLength),
+                    counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
@@ -538,7 +530,8 @@ class _UGCCreationScreenState
                     '캐릭터',
                     '${_characters.length}/$_kMaxCharacters명',
                     _characters.length < _kMaxCharacters
-                        ? () => setState(() => _characters.add(_CharacterInput()))
+                        ? () => setState(
+                            () => _characters.add(_CharacterInput()))
                         : null,
                   ),
                   const SizedBox(height: 8),
@@ -555,12 +548,12 @@ class _UGCCreationScreenState
                   _buildSectionHeader(
                     '인물관계',
                     '${_relationships.length}개',
-                    () => setState(() => _relationships.add(_RelationshipInput())),
+                    () => setState(
+                        () => _relationships.add(_RelationshipInput())),
                   ),
                   const SizedBox(height: 8),
-                  ..._relationships.asMap().entries.map(
-                    (e) => _buildRelationshipCard(e.key),
-                  ),
+                  ..._relationships.asMap().entries
+                      .map((e) => _buildRelationshipCard(e.key)),
 
                   const SizedBox(height: 24),
 
@@ -571,9 +564,8 @@ class _UGCCreationScreenState
                     () => setState(() => _events.add(_EventInput())),
                   ),
                   const SizedBox(height: 8),
-                  ..._events.asMap().entries.map(
-                    (e) => _buildEventCard(e.key),
-                  ),
+                  ..._events.asMap().entries
+                      .map((e) => _buildEventCard(e.key)),
 
                   const SizedBox(height: 32),
                   if (_evalResult == null)
@@ -581,8 +573,7 @@ class _UGCCreationScreenState
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed:
-                            _isLoading ? null : _requestEvaluation,
+                        onPressed: _isLoading ? null : _requestEvaluation,
                         style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.purpleAccent),
                         child: _isLoading
@@ -590,8 +581,7 @@ class _UGCCreationScreenState
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2))
+                                    color: Colors.white, strokeWidth: 2))
                             : const Text('AI 흥행 기대치 평가받기',
                                 style: TextStyle(
                                     color: Colors.white,
@@ -607,7 +597,8 @@ class _UGCCreationScreenState
     );
   }
 
-  Widget _buildSectionHeader(String title, String count, VoidCallback? onAdd) {
+  Widget _buildSectionHeader(
+      String title, String count, VoidCallback? onAdd) {
     return Row(
       children: [
         Text(title,
@@ -617,8 +608,7 @@ class _UGCCreationScreenState
                 fontWeight: FontWeight.bold)),
         const Spacer(),
         Text(count,
-            style: const TextStyle(
-                color: Colors.white38, fontSize: 12)),
+            style: const TextStyle(color: Colors.white38, fontSize: 12)),
         if (onAdd != null)
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
@@ -636,7 +626,8 @@ class _UGCCreationScreenState
     return Card(
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -670,19 +661,70 @@ class _UGCCreationScreenState
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            _buildInlineField(
-              label: '관계 유형',
-              hint: '예: 연인, 라이벌, 가족',
-              initialValue: r.relationType,
-              onChanged: (v) => r.relationType = v,
+            const SizedBox(height: 12),
+            // 호의 슬라이더
+            Row(
+              children: [
+                const SizedBox(
+                  width: 44,
+                  child: Text('호의',
+                      style: TextStyle(
+                          color: Colors.purpleAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: r.favor.toDouble(),
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    label: '${r.favor}',
+                    activeColor: Colors.purpleAccent,
+                    onChanged: (v) =>
+                        setState(() => r.favor = v.round()),
+                  ),
+                ),
+                SizedBox(
+                  width: 28,
+                  child: Text('${r.favor}',
+                      style: const TextStyle(
+                          color: Colors.white70, fontSize: 12),
+                      textAlign: TextAlign.right),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            _buildInlineField(
-              label: '설명',
-              hint: '관계를 간략히 설명',
-              initialValue: r.description,
-              onChanged: (v) => r.description = v,
+            // 악의 슬라이더
+            Row(
+              children: [
+                const SizedBox(
+                  width: 44,
+                  child: Text('악의',
+                      style: TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: r.hostility.toDouble(),
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    label: '${r.hostility}',
+                    activeColor: Colors.redAccent,
+                    onChanged: (v) =>
+                        setState(() => r.hostility = v.round()),
+                  ),
+                ),
+                SizedBox(
+                  width: 28,
+                  child: Text('${r.hostility}',
+                      style: const TextStyle(
+                          color: Colors.white70, fontSize: 12),
+                      textAlign: TextAlign.right),
+                ),
+              ],
             ),
           ],
         ),
@@ -695,7 +737,8 @@ class _UGCCreationScreenState
     return Card(
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -713,8 +756,7 @@ class _UGCCreationScreenState
                 IconButton(
                   icon: const Icon(Icons.close,
                       color: Colors.redAccent, size: 18),
-                  onPressed: () =>
-                      setState(() => _events.removeAt(i)),
+                  onPressed: () => setState(() => _events.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -763,7 +805,8 @@ class _UGCCreationScreenState
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: const Text('핵심 사건 (일치율 계산 포함)',
-                  style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  style:
+                      TextStyle(color: Colors.white70, fontSize: 13)),
               value: ev.isKeyEvent,
               onChanged: (v) => setState(() => ev.isKeyEvent = v),
             ),
@@ -847,8 +890,7 @@ class _UGCCreationScreenState
                               ? 'AI로 캐릭터 이미지 생성 (💎 1)'
                               : '이미지 다시 생성',
                           style: const TextStyle(
-                              color: Colors.cyanAccent,
-                              fontSize: 12),
+                              color: Colors.cyanAccent, fontSize: 12),
                         ),
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(
@@ -916,8 +958,7 @@ class _UGCCreationScreenState
         Expanded(
           child: TextFormField(
             initialValue: initialValue,
-            style:
-                const TextStyle(color: Colors.white, fontSize: 13),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle:
@@ -1070,8 +1111,7 @@ class _UGCCreationScreenState
               style: const TextStyle(color: Colors.white70)),
           Text('${score ?? 0}점',
               style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold)),
+                  color: Colors.white, fontWeight: FontWeight.bold)),
         ],
       ),
     );
