@@ -9,11 +9,13 @@ import '../core/api_client.dart';
 class CharacterChatScreen extends StatefulWidget {
   final String contentId;
   final String characterId;
+  final String? characterName;
 
   const CharacterChatScreen({
     super.key,
     required this.contentId,
     required this.characterId,
+    this.characterName,
   });
 
   @override
@@ -69,7 +71,6 @@ class _CharacterChatScreenState extends State<CharacterChatScreen> {
       }
       if (mounted) {
         if (code == 403) {
-          // 해금되지 않은 캐릭터 → 화면 종료
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('아직 해금되지 않은 캐릭터입니다.')),
           );
@@ -97,11 +98,12 @@ class _CharacterChatScreenState extends State<CharacterChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final displayName = widget.characterName ?? widget.characterId;
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
         backgroundColor: Colors.black,
-        title: Text(widget.characterId,
+        title: Text(displayName,
             style: const TextStyle(color: Colors.white)),
       ),
       body: Column(
