@@ -5,7 +5,7 @@ class GameScene {
   final String? outcomeDescription;
   final String backgroundImageUrl;
   final List<CharacterOnScene> charactersOnScene;
-  final List<DialogueText> dialogue;
+  final String dialogue;
   final List<Choice>? choices;
 
   GameScene({
@@ -25,9 +25,7 @@ class GameScene {
       charactersOnScene: (json['characters_on_scene'] as List?)
           ?.map((e) => CharacterOnScene.fromJson(e))
           .toList() ?? [],
-      dialogue: (json['dialogue'] as List?)
-          ?.map((e) => DialogueText.fromJson(e))
-          .toList() ?? [],
+      dialogue: json['dialogue'] ?? '',
       choices: (json['choices'] as List?)
           ?.map((e) => Choice.fromJson(e))
           .toList(),
@@ -60,46 +58,27 @@ class CharacterOnScene {
   }
 }
 
-// 대사 정보
-class DialogueText {
-  final String characterId;
-  final String text;
-
-  DialogueText({required this.characterId, required this.text});
-
-  factory DialogueText.fromJson(Map<String, dynamic> json) {
-    return DialogueText(
-      characterId: json['character_id'] ?? '',
-      text: json['text'] ?? '',
-    );
-  }
-}
-
 // 선택지 정보
 class Choice {
   final int id;
   final String text;
-  final bool isCustom;
-  final String? choiceType;       // "conservative" | "progressive" | "custom"
+  final String? choiceType;       // "conservative" | "progressive" | move
   final int? estimatedChange;
   final double? estimatedRisk;
 
   Choice({
     required this.id,
     required this.text,
-    required this.isCustom,
     this.choiceType,
     this.estimatedChange,
     this.estimatedRisk,
   });
 
   factory Choice.fromJson(Map<String, dynamic> json) {
-    final isCustom = json['is_custom'] as bool? ?? false;
     return Choice(
       id: json['id'] ?? 0,
       text: json['text'] ?? '',
-      isCustom: isCustom,
-      choiceType: isCustom ? 'custom' : json['choice_type'] as String?,
+      choiceType: (json['choice_type'] as String?),
       estimatedChange: (json['estimated_change'] as num?)?.toInt(),
       estimatedRisk: (json['estimated_risk'] as num?)?.toDouble(),
     );

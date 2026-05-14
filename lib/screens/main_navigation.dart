@@ -35,7 +35,7 @@ class _MainNavigationState extends State<MainNavigation> {
           BottomNavigationBarItem(
               icon: Icon(Icons.home), label: '홈'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.edit), label: '산작'),
+              icon: Icon(Icons.edit), label: '창작'),
           BottomNavigationBarItem(
               icon: Icon(Icons.store), label: '상점'),
           BottomNavigationBarItem(

@@ -10,7 +10,6 @@ import '../widgets/empty_state.dart';
 import 'gameplay_screen.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
-import 'content_creation_hub.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -648,38 +647,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
-          if (user.isRewardEligible) ...[  
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const ContentCreationHubScreen()),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.cyan.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.cyanAccent),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.stars, color: Colors.cyanAccent),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '첫 번째 계정 환영! 쳋 콘텐츠 게시 시 100코인, 90점 달성 시 200코인을 자동 지급해 드립니다.',
-                        style: TextStyle(
-                            color: Colors.white, fontSize: 12, height: 1.4),
-                      ),
-                    ),
-                    Icon(Icons.chevron_right, color: Colors.cyanAccent),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

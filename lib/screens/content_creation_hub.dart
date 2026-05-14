@@ -13,7 +13,7 @@ class ContentCreationHubScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('산작 스튜디오'),
+        title: const Text('창작 스튜디오'),
         backgroundColor: Colors.black,
       ),
       body: Column(
@@ -80,23 +80,66 @@ class ContentCreationHubScreen extends StatelessWidget {
                 });
 
                 if (docs.isEmpty) {
-                  return const Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.create, size: 64, color: Colors.white24),
-                        SizedBox(height: 12),
-                        Text('아직 작성한 작품이 없습니다.',
-                            style: TextStyle(color: Colors.white54)),
-                        SizedBox(height: 4),
-                        Text('새로 작성하기로 첫 번째 작품을 만들어 보세요!',
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.cyan.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.cyanAccent),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.stars, color: Colors.cyanAccent),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '첫 콘텐츠 게시 시 100코인,\n90점 달성 시 추가 200코인을 지급합니다.',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          const Icon(
+                            Icons.create,
+                            size: 64,
+                            color: Colors.white24,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          const Text(
+                            '아직 작성한 작품이 없습니다.',
+                            style: TextStyle(color: Colors.white54),
+                          ),
+
+                          const SizedBox(height: 4),
+
+                          const Text(
+                            '새로 작성하기로 첫 번째 작품을 만들어 보세요!',
                             style: TextStyle(
-                                color: Colors.white38, fontSize: 12)),
-                      ],
+                              color: Colors.white38,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
-
                 return ListView.separated(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 8),

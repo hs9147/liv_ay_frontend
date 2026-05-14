@@ -225,15 +225,15 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
     String badgeLabel;
-    if (choice.isCustom) {
-      badgeColor = Colors.grey;
-      badgeLabel = '✏️ 직접입력';
-    } else if (choice.choiceType == 'conservative') {
-      badgeColor = Colors.blue;
-      badgeLabel = '🔵 안정';
-    } else {
+    if (choice.choiceType == 'conservative') {
+      badgeColor = Colors.green;
+      badgeLabel = '🟢 안정';
+    } else if (choice.choiceType == 'progressive') {
       badgeColor = Colors.red;
       badgeLabel = '🔴 모험';
+    } else {
+      badgeColor = Colors.blue;
+      badgeLabel = '➡️ 이동';
     }
 
     return Padding(
@@ -275,12 +275,11 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
               ),
             ),
           ),
-          if (!choice.isCustom)
-            IconButton(
-              tooltip: '힌트 (5코인)',
-              icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
-              onPressed: isWaitingAI ? null : () => _showHint(choice),
-            ),
+          IconButton(
+            tooltip: '힌트 (5코인)',
+            icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
+            onPressed: isWaitingAI ? null : () => _showHint(choice),
+          ),
         ],
       ),
     );
@@ -719,7 +718,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                   ),
 
-                // 대화 전체 렌더링 (복수 캐릭터 대사 모두 표시)
+                // 대화
                 if (activeScene.dialogue.isNotEmpty)
                   Container(
                     width: double.infinity,
@@ -733,36 +732,12 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                           color: Colors.purpleAccent
                               .withValues(alpha: 0.5)),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: activeScene.dialogue
-                          .map(
-                            (line) => Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    line.characterId,
-                                    style: const TextStyle(
-                                        color: Colors.purpleAccent,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    line.text,
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        height: 1.5),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                          .toList(),
+                    child: Text(
+                      activeScene.dialogue,
+                      style: const TextStyle(
+                          color: Colors.white70,
+                          fontStyle: FontStyle.italic),
+                      textAlign: TextAlign.center,
                     ),
                   ),
 
@@ -773,8 +748,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (activeScene.choices.isNotEmpty && !isWaitingAI)
-                        ...activeScene.choices.map(
+                      if ((activeScene.choices?.isNotEmpty ?? false) && !isWaitingAI)
+                        ...activeScene.choices!.map(
                           (choice) => _buildChoiceCard(choice, isWaitingAI),
                         ),
 
@@ -789,7 +764,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                               style:
                                   const TextStyle(color: Colors.white),
                               decoration: InputDecoration(
-                                hintText: '직접 입력 (10코인 차감)',
+                                hintText: '직접 입력 (🪙 10)',
                                 hintStyle: const TextStyle(
                                     color: Colors.white38),
                                 filled: true,
