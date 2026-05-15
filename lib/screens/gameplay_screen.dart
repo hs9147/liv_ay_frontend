@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../models/game_scene.dart';
@@ -23,7 +22,6 @@ class GameplayScreen extends StatefulWidget {
 class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObserver {
   final TextEditingController _inputController = TextEditingController();
 
-  GameScene? _firestoreScene;
   GameScene? _optimisticScene;
   String _dbStatus = 'ready';
   bool _isProcessing = false;

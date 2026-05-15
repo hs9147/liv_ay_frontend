@@ -103,6 +103,8 @@ class UserNotifier extends Notifier<UserState> {
       _registerFcmToken();
 
       final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>
+      
+      // 프론트엔드는 Firestore 직접 접근 제거, 백엔드 API로 변경 필요
       sub = FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
