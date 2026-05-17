@@ -807,23 +807,71 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
+  Map<String, dynamic> _buildUpdatePayload() => {
+    'title': _titleCtrl.text.trim(),
+    'synopsis': _synopsisCtrl.text.trim(),
+    'context': _contextCtrl.text.trim(),
+    'characters': _buildCharactersPayload(),
+    'character_relationships': _buildRelationshipsPayload(),
+    'events': _buildEventsPayload(),
+  };
+
+  Future<void> _saveDraftToApi() async {
+    if (_draftContentId == null || _isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('임시저장되었습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, _) async {
+        if (didPop) return;
+        if (_draftContentId != null) {
+          try {
+            await apiClient.updateContent(
+                _draftContentId!, _buildUpdatePayload());
+          } catch (_) {}
+        }
+        if (context.mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? '작품 편집' : '새로운 이야기 생성'),
         backgroundColor: Colors.black,
         actions: [
-          if (_draftContentId != null)
+          if (_draftContentId != null) ...[
+            IconButton(
+              icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
+              tooltip: '임시저장',
+              onPressed: _isLoading ? null : _saveDraftToApi,
+            ),
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               tooltip: '작품 삭제',
               onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
+          ],
         ],
       ),
       body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
@@ -1552,6 +1600,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               style: TextStyle(color: Colors.redAccent),
             ),
         ],
+      ),
       ),
     );
   }
