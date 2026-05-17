@@ -3,15 +3,21 @@ import '../models/content_summary.dart';
 import '../core/api_client.dart';
 
 // 오늘의 기대작 (90점 이상, 랜덤 셔플) Provider
-final featuredContentsProvider = StreamProvider<List<ContentSummary>>((ref) {
-  /// 백엔드 API로 구현
-  return [];
+final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
+  final data = await apiClient.getContentList(featured: true);
+  final items = (data['items'] as List?) ?? [];
+  return items
+      .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
+      .toList();
 });
 
 // 최신 인기작 (최대 7일 연장) Provider
-final trendingContentsProvider = StreamProvider<List<ContentSummary>>((ref) {
-  /// 백엔드 API로 구현
-  return [];
+final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
+  final data = await apiClient.getContentList(trending: true);
+  final items = (data['items'] as List?) ?? [];
+  return items
+      .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
+      .toList();
 });
 
 // 진행 중인 게임 세션 목록 Provider

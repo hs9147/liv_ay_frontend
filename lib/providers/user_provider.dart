@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -91,53 +89,18 @@ class UserState {
 }
 
 // ---------------------------------------------------------
-// [2] v2.0 아키텍처: Firestore 스트림이 실시간 상태 공급원
-//     fetchMe() 는 로그인 직후 / 주요 액션 후 전체 필드 동기화
+// [2] v1.4 아키텍처: 백엔드 API가 유일한 상태 공급원
+//     fetchMe() 로그인 직후 / 주요 액션 후 전체 필드 동기화
 // ---------------------------------------------------------
 class UserNotifier extends Notifier<UserState> {
-  
+
   @override
   UserState build() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null) {
       _registerFcmToken();
-
-      final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>
-      
-      // 프론트엔드는 Firestore 직접 접근 제거, 백엔드 API로 변경 필요
-      sub = FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .snapshots()
-          .listen((snap) {
-            if (!snap.exists) return;
-            final data = snap.data()!;
-            final credits = (data['credits'] as Map<String, dynamic>?) ?? {};
-            final subscription = (data['subscription'] as Map<String, dynamic>?) ?? {};
-            final creatorgrade = (data['creator_grade'] as Map<String, dynamic>?) ?? {};
-            final daily = (data['daily_status'] as Map<String, dynamic>?) ?? {};
-
-            DateTime? tsToDate(dynamic ts) =>
-                ts is Timestamp ? ts.toDate() : null;
-
-            state = UserState(
-              coins: credits['coin'] as int? ?? 0,
-              gems: credits['gem'] as int? ?? 0,
-              isPro: (subscription['plan'] as String?) == 'pro',
-              isProCreator: (creatorgrade['grade'] as String?) == 'pro_creator',
-              subscriptionExpiresAt: tsToDate(subscription['expires_at']),
-              isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
-              isAdultVerified: data['is_adult_verified'] as bool? ?? false,
-              adWatchCount: daily['ad_watch_count'] as int? ?? 0,
-              adNoExpiry: tsToDate(credits['ad_no_expiry']),
-              withdrawRequestedAt: tsToDate(data['withdraw_requested_at']),
-              nicknameChangedAt: tsToDate(data['nickname_changed_at']),
-              nickname: data['nickname'] as String? ?? '',
-            );
-          });
-      ref.onDispose(sub.cancel);
+      Future.microtask(fetchMe);
     }
-
     return UserState.empty();
   }
 
@@ -161,6 +124,13 @@ class UserNotifier extends Notifier<UserState> {
     state = state.copyWith(coins: coinBalance);
   }
 
+  void updateBalance({int? coin, int? gem}) {
+    state = state.copyWith(
+      coins: coin ?? state.coins,
+      gems: gem ?? state.gems,
+    );
+  }
+
   Future<void> fetchMe() async {
     try {
       final data = await apiClient.getMe();
@@ -179,9 +149,7 @@ class UserNotifier extends Notifier<UserState> {
         nicknameChangedAt: parseDt(data['nickname_changed_at']),
         nickname: data['nickname'] as String? ?? '',
       );
-    } catch (_) {
-      // 조용히 실패 — Firestore 스트림이 최신 상태를 유지함
-    }
+    } catch (_) {}
   }
 }
 

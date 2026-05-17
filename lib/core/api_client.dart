@@ -225,6 +225,12 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  Future<Map<String, dynamic>> updateContent(
+      String contentId, Map<String, dynamic> data) async {
+    final res = await _dio.patch('/content/$contentId', data: data);
+    return res.data as Map<String, dynamic>;
+  }
+
   // ==========================================
   // 3. Game API (핵심)
   // ==========================================
