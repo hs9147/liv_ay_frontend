@@ -36,6 +36,7 @@ class _GameplayScreenState extends State<GameplayScreen>
 
   List<String> _unlockedCharacters = [];
   Map<String, String> _charIdToName = {};
+  Map<String, dynamic> _debugState = {};
 
   @override
   void initState() {
@@ -45,6 +46,7 @@ class _GameplayScreenState extends State<GameplayScreen>
         ? GameScene.fromJson(widget.initialScene!)
         : null;
     _unlockedCharacters = List<String>.from(widget.initialUnlockedCharacters);
+    _debugState = Map<String, dynamic>.from(widget.initialScene?['debug'] as Map? ?? {});
     _loadCharacterNames();
   }
 
@@ -89,6 +91,9 @@ class _GameplayScreenState extends State<GameplayScreen>
           if (res['unlocked_characters'] != null) {
             _unlockedCharacters =
                 List<String>.from(res['unlocked_characters']);
+          }
+          if (res['debug'] != null) {
+            _debugState = Map<String, dynamic>.from(res['debug'] as Map);
           }
         });
         if (res['should_show_rating'] == true) _showRatingDialogSafe();
@@ -628,6 +633,124 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
+  void _showDebugSheet() {
+    final worldState = _debugState['world_state'] as Map? ?? {};
+    final charStates = _debugState['char_states'] as Map? ?? {};
+
+    final ct = worldState['current_time'];
+    String timeStr;
+    if (ct is Map) {
+      timeStr = [ct['year'], ct['date'], ct['day_of_week'], ct['time_period']]
+          .where((v) => v != null && v.toString().isNotEmpty)
+          .join(' ');
+    } else {
+      timeStr = ct?.toString() ?? '';
+    }
+    final place = worldState['current_place']?.toString() ?? '';
+
+    final eventsState = (worldState['events'] as Map?) ?? {};
+    final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
+    final finishedIds = List<String>.from(worldState['finished_event_ids'] ?? []);
+    final possibleIds = List<String>.from(worldState['possible_event_ids'] ?? []);
+
+    const stageNames = ['미시작', '도입', '전개', '위기', '절정', '결말', '종료'];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => DraggableScrollableSheet(
+        initialChildSize: 0.65,
+        maxChildSize: 0.92,
+        minChildSize: 0.35,
+        expand: false,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Center(
+              child: Text('🛠 디버그 정보',
+                  style: TextStyle(color: Colors.cyanAccent,
+                      fontWeight: FontWeight.bold, fontSize: 16)),
+            ),
+            const SizedBox(height: 12),
+
+            // 시간/장소
+            _debugSection('시간/장소', [
+              '시간: ${timeStr.isEmpty ? "미설정" : timeStr}',
+              '장소: ${place.isEmpty ? "미설정" : place}',
+            ]),
+            const SizedBox(height: 10),
+
+            // 사건 현황
+            _debugSection('사건 현황', [
+              for (final entry in eventsState.entries)
+                () {
+                  final ev = entry.value as Map? ?? {};
+                  final stage = (ev['stage'] as int?) ?? 0;
+                  final stageName = stage < stageNames.length ? stageNames[stage] : '$stage';
+                  final summariesCount = (ev['stage_summaries'] as List?)?.length ?? 0;
+                  final flag = activeIds.contains(entry.key) ? '🟡 활성'
+                      : finishedIds.contains(entry.key) ? '✅ 완료'
+                      : possibleIds.contains(entry.key) ? '🔵 가능'
+                      : '⚪ 미시작';
+                  return '$flag [${entry.key}] $stageName(단계$stage) 요약${summariesCount}개';
+                }(),
+              if (possibleIds.isNotEmpty) '발생가능: ${possibleIds.join(", ")}',
+            ]),
+            const SizedBox(height: 10),
+
+            // 캐릭터 상태
+            _debugSection('캐릭터 상태', [
+              for (final entry in charStates.entries)
+                () {
+                  final cs = entry.value as Map? ?? {};
+                  final emotion = cs['emotion'] as Map? ?? {};
+                  final emoStr = emotion.entries.map((e) => '${e.key}:${e.value}').join('/');
+                  final purpose = cs['purpose']?.toString() ?? '';
+                  return '${entry.key}: 감정($emoStr)${purpose.isNotEmpty ? " / 목적: $purpose" : ""}';
+                }(),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _debugSection(String title, List<String> lines) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+            style: const TextStyle(
+                color: Colors.white70,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
+        const SizedBox(height: 4),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: lines
+                .map((l) => Text(l,
+                    style: const TextStyle(
+                        color: Colors.white60, fontSize: 12, height: 1.6)))
+                .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final activeScene = _currentScene;
@@ -873,46 +996,73 @@ class _GameplayScreenState extends State<GameplayScreen>
             ),
           ),
 
-          // 6층: 게임 종료 버튼 (우상단)
+          // 6층: 게임 종료 + 디버그 버튼 (우상단)
           Positioned(
             top: 32,
             right: 16,
             child: SafeArea(
-              child: Material(
-                color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(20),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: (_isEndingGame || isWaitingAI)
-                      ? null
-                      : _confirmEndGame,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 7),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.flag_outlined,
-                          color: (_isEndingGame || isWaitingAI)
-                              ? Colors.white24
-                              : Colors.redAccent,
-                          size: 18,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Material(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: _showDebugSheet,
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.bug_report_outlined,
+                                color: Colors.cyanAccent, size: 18),
+                            SizedBox(width: 4),
+                            Text('디버그',
+                                style: TextStyle(color: Colors.cyanAccent, fontSize: 11)),
+                          ],
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '종료',
-                          style: TextStyle(
-                            color: (_isEndingGame || isWaitingAI)
-                                ? Colors.white24
-                                : Colors.white70,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Material(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: (_isEndingGame || isWaitingAI)
+                          ? null
+                          : _confirmEndGame,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.flag_outlined,
+                              color: (_isEndingGame || isWaitingAI)
+                                  ? Colors.white24
+                                  : Colors.redAccent,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '종료',
+                              style: TextStyle(
+                                color: (_isEndingGame || isWaitingAI)
+                                    ? Colors.white24
+                                    : Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
