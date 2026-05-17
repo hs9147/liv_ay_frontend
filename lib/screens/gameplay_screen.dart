@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,6 +24,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   final TextEditingController _inputController = TextEditingController();
 
   GameScene? _optimisticScene;
+  GameScene? _firestoreScene;
   String _dbStatus = 'ready';
   bool _isProcessing = false;
   bool _isGeneratingMedia = false;
@@ -137,7 +139,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     }
   }
 
-  // ── 게임 종료 ──────────────────────────────────
+  // ── 게임 종료 ──────────────────────────────
 
   Future<void> _confirmEndGame() async {
     final confirmed = await showDialog<bool>(
@@ -218,7 +220,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
-  // ── 선택지 카드 ──────────────────────────────────
+  // ── 선택지 카드 ──────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
@@ -313,7 +315,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     }
   }
 
-  // ── 이미지/영상 생성 ──────────────────────────────────
+  // ── 이미지/영상 생성 ──────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
     return showDialog<String>(
@@ -716,7 +718,6 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                   ),
 
-                // 대화
                 if (activeScene.dialogue.isNotEmpty)
                   Container(
                     width: double.infinity,
@@ -867,12 +868,12 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                   const SizedBox(width: 8),
                   _buildMediaGenButton(
                     icon: Icons.videocam_outlined,
-                    cost: '7💎',
+                    cost: '10💎',
                     onTap: (_isGeneratingMedia || isWaitingAI)
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[
+                  if (_isGeneratingMedia) ...[{
                     const SizedBox(width: 8),
                     const SizedBox(
                       width: 16,
@@ -880,7 +881,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                       child: CircularProgressIndicator(
                           color: Colors.cyanAccent, strokeWidth: 2),
                     ),
-                  ],
+                  }],
                 ],
               ),
             ),
@@ -961,7 +962,6 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     double shakeY = 0.0;
     double scaleMod = 1.0;
     double rotationTurns = 0.0;
-    double opacityVal = 1.0;
 
     List<double> colorMatrix = [
       1, 0, 0, 0, 0,
@@ -1033,7 +1033,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
             turns: rotationTurns,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
-              opacity: opacityVal,
+              opacity: 1.0,
               child: ColorFiltered(
                 colorFilter: ColorFilter.matrix(colorMatrix),
                 child: char.imageUrl.isEmpty
