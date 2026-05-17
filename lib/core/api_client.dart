@@ -11,7 +11,7 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로콼로 폴백.
+  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로쿤로 폴백.
   static const _envBase = String.fromEnvironment('API_BASE_URL');
   static String get baseUrl {
     if (_envBase.isNotEmpty) return _envBase;
@@ -54,7 +54,6 @@ class ApiClient {
         final statusCode = e.response?.statusCode;
         final requestOptions = e.requestOptions;
 
-        // 1. 서버 응답 자체가 없는 경우 (타임아웃, 네트워크 단절 등)
         if (e.response == null) {
           String message = '서버와 연결할 수 없습니다.';
           if (e.type == DioExceptionType.connectionTimeout ||
@@ -64,25 +63,19 @@ class ApiClient {
           return handler.reject(
             DioException(
               requestOptions: requestOptions,
-              error: ApiException(0, message), // 0 또는 특정 코드로 네트워크 에러 구분
+              error: ApiException(0, message),
             ),
           );
         }
 
-        // 2. 401 인증 에러 처리 (기존 로직 유지 + 무한 루프 방지 마커)
         final alreadyRetried = requestOptions.extra['retried'] == true;
         if (statusCode == 401 && _auth.currentUser != null && !alreadyRetried) {
           try {
             requestOptions.extra['retried'] = true;
             final newToken = await _auth.currentUser!.getIdToken(true);
-
-            // Shallow copy로 헤더 교체
-            final newHeaders = Map<String, dynamic>.from(
-              requestOptions.headers,
-            );
+            final newHeaders = Map<String, dynamic>.from(requestOptions.headers);
             newHeaders['Authorization'] = 'Bearer $newToken';
             requestOptions.headers = newHeaders;
-
             final response = await _dio.fetch(requestOptions);
             return handler.resolve(response);
           } catch (_) {
@@ -90,7 +83,6 @@ class ApiClient {
           }
         }
 
-        // 3. 서버 응답이 있는 경우 데이터 파싱
         final data = e.response?.data;
         final rawDetail = data is Map ? data['detail'] : null;
 
@@ -233,6 +225,12 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  Future<Map<String, dynamic>> updateContent(
+      String contentId, Map<String, dynamic> data) async {
+    final res = await _dio.patch('/content/$contentId', data: data);
+    return res.data as Map<String, dynamic>;
+  }
+
   // ==========================================
   // 3. Game API (핵심)
   // ==========================================
@@ -284,7 +282,7 @@ class ApiClient {
     required String sceneId,
     String style = 'anime',
   }) async => await _post(
-    '/game/scene/generate-image',
+    '/game/generate/image',
     data: {'content_id': contentId, 'scene_id': sceneId, 'style': style},
   );
 
@@ -293,7 +291,7 @@ class ApiClient {
     required String sceneId,
     String style = 'anime',
   }) async => await _post(
-    '/game/scene/generate-video',
+    '/game/generate/video',
     data: {'content_id': contentId, 'scene_id': sceneId, 'style': style},
   );
 

@@ -59,6 +59,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           builder: (_) => GameplayScreen(
             contentId: contentId,
             sessionId: sessionId,
+            initialScene: res['first_scene'] as Map<String, dynamic>?,
+            initialUnlockedCharacters:
+                List<String>.from(res['unlocked_characters'] ?? []),
           ),
         ),
       );
@@ -69,7 +72,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (e.error is ApiException) {
         final code = (e.error as ApiException).statusCode;
         if (code == 402) {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()));
+          Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const StoreScreen()));
           return;
         }
         if (code == 409) {
@@ -82,7 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(
             (e.error is ApiException)
                 ? (e.error as ApiException).message
-                : '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+                : '게임 시작에 실패했습니다. 잊시 후 다시 시도해 주세요.',
           ),
         ),
       );
@@ -133,16 +137,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 12),
             ...sessions.map((session) {
               final cId = session['content_id'] as String? ?? '';
-              final title = session['title'] as String?
-                  ?? session['content_title'] as String?
-                  ?? cId;
+              final title = session['title'] as String? ??
+                  session['content_title'] as String? ??
+                  cId;
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(title,
-                    style: const TextStyle(color: Colors.white, fontSize: 14)),
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 14)),
                 subtitle: Text('슬롯 ${session['slot'] ?? '-'}',
-                    style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                trailing: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 12)),
+                trailing: const Icon(Icons.delete_outline,
+                    color: Colors.redAccent),
                 onTap: () => Navigator.pop(ctx, cId),
               );
             }),
@@ -151,7 +158,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child:
+                const Text('취소', style: TextStyle(color: Colors.white54)),
           ),
         ],
       ),
@@ -164,7 +172,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('게임 삭제에 실패했습니다. 다시 시도해 주세요.')),
+        const SnackBar(
+            content: Text('게임 삭제에 실패했습니다. 다시 시도해 주세요.')),
       );
       return;
     }
@@ -172,12 +181,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (mounted) await _doStartGame(contentId, forceNew: true);
   }
 
-  Future<void> _confirmDeleteSession(String contentId, String title) async {
+  Future<void> _confirmDeleteSession(
+      String contentId, String title) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('게임 삭제', style: TextStyle(color: Colors.white)),
+        title: const Text('게임 삭제',
+            style: TextStyle(color: Colors.white)),
         content: Text(
           '"$title" 게임을 삭제하시겠습니까?\n진행 내용이 모두 사라집니다.',
           style: const TextStyle(color: Colors.white70),
@@ -185,11 +196,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: const Text('취소',
+                style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+            child: const Text('삭제',
+                style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -208,7 +221,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  void _showContentOptions(BuildContext context, ContentSummary content) {
+  void _showContentOptions(
+      BuildContext context, ContentSummary content) {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1E1E2C),
@@ -230,7 +244,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
                 content.title,
                 style: const TextStyle(
@@ -243,7 +258,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const Divider(color: Colors.white12),
             ListTile(
-              leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
+              leading:
+                  const Icon(Icons.play_arrow, color: Colors.purpleAccent),
               title: const Text('게임 시작',
                   style: TextStyle(color: Colors.white)),
               onTap: () {
@@ -252,7 +268,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+              leading: const Icon(Icons.flag_outlined,
+                  color: Colors.redAccent),
               title: const Text('신고하기',
                   style: TextStyle(color: Colors.redAccent)),
               onTap: () {
@@ -322,7 +339,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 16),
               if (_searchQuery.isNotEmpty)
                 _buildSearchResults(_searchQuery)
-              else ...[  
+              else ...[
                 _buildBanners(context, ref, user),
                 const SizedBox(height: 24),
                 _buildResumeSection(sessionsAsync),
@@ -437,12 +454,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildResumeCard(Map<String, dynamic> session) {
     final contentId = session['content_id'] as String? ?? '';
-    final title = session['title'] as String?
-        ?? session['content_title'] as String?
-        ?? contentId;
-    final turns = session['turn_count'] as int?
-        ?? session['total_turns'] as int?
-        ?? 0;
+    final title = session['title'] as String? ??
+        session['content_title'] as String? ??
+        contentId;
+    final turns = session['turn_count'] as int? ??
+        session['total_turns'] as int? ??
+        0;
 
     return GestureDetector(
       onTap: () => _resumeGame(contentId),
@@ -452,8 +469,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF2A2A3E),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-              color: Colors.orangeAccent.withValues(alpha: 0.5)),
+          border:
+              Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
@@ -485,10 +502,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             GestureDetector(
               onTap: () => _confirmDeleteSession(contentId, title),
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: const Icon(Icons.close,
-                    color: Colors.white38, size: 18),
+              child: const Padding(
+                padding: EdgeInsets.all(4.0),
+                child: Icon(Icons.close, color: Colors.white38, size: 18),
               ),
             ),
           ],
@@ -509,10 +525,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.add_circle_outline, color: Colors.white24, size: 28),
+          const Icon(Icons.add_circle_outline,
+              color: Colors.white24, size: 28),
           const SizedBox(height: 4),
           Text('빈 슬롯 $slotNumber',
-              style: const TextStyle(color: Colors.white24, fontSize: 11)),
+              style:
+                  const TextStyle(color: Colors.white24, fontSize: 11)),
         ],
       ),
     );
@@ -524,8 +542,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       loading: () => const SizedBox(
           height: 200,
           child: Center(
-              child:
-                  CircularProgressIndicator(color: Colors.purpleAccent))),
+              child: CircularProgressIndicator(
+                  color: Colors.purpleAccent))),
       error: (_, __) => SizedBox(
           height: 200,
           child: ErrorState(
@@ -569,8 +587,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : const Icon(Icons.image,
                       color: Colors.white24, size: 48),
               title: Text(content.title,
-                  style:
-                      const TextStyle(color: Colors.white, fontSize: 14)),
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 14)),
               subtitle: Text(
                 content.synopsis,
                 maxLines: 1,
@@ -607,7 +625,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('오늘의 출석 보상',
-                      style: TextStyle(fontSize: 16, color: Colors.white)),
+                      style:
+                          TextStyle(fontSize: 16, color: Colors.white)),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.purpleAccent),
@@ -623,8 +642,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           setState(() => _dailyClaimed = true);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content:
-                                    Text(res['message'] ?? '50 코인을 받았습니다!')),
+                                content: Text(
+                                    res['message'] ?? '50 코인을 받았습니다!')),
                           );
                         }
                       } on DioException catch (e) {
@@ -634,8 +653,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             setState(() => _dailyClaimed = true);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content:
-                                      Text('이미 오늘 출석 보상을 수령하셨습니다.')),
+                                  content: Text(
+                                      '이미 오늘 출석 보상을 수령하셨습니다.')),
                             );
                           }
                         }
@@ -653,13 +672,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildFeaturedSection(
-      BuildContext context, AsyncValue<List<ContentSummary>> asyncValue) {
+      BuildContext context,
+      AsyncValue<List<ContentSummary>> asyncValue) {
     return asyncValue.when(
       loading: () => const SizedBox(
           height: 220,
           child: Center(
-              child:
-                  CircularProgressIndicator(color: Colors.cyanAccent))),
+              child: CircularProgressIndicator(
+                  color: Colors.cyanAccent))),
       error: (err, _) => const SizedBox(
           height: 220,
           child: ErrorState(message: '데이터를 불러오지 못했습니다.')),
@@ -685,7 +705,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF2A2A3E),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.cyanAccent, width: 2),
+                border:
+                    Border.all(color: Colors.cyanAccent, width: 2),
                 image: DecorationImage(
                   image: NetworkImage(content.thumbnailUrl ??
                       'https://via.placeholder.com/800x400/1E1E2C/FFFFFF?text=No+Image'),
@@ -705,7 +726,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                         shadows: [
-                          Shadow(color: Colors.black, blurRadius: 10)
+                          Shadow(
+                              color: Colors.black, blurRadius: 10)
                         ]),
                   ),
                   const SizedBox(height: 4),
@@ -715,7 +737,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         color: Colors.cyanAccent,
                         fontWeight: FontWeight.bold,
                         shadows: [
-                          Shadow(color: Colors.black, blurRadius: 5)
+                          Shadow(
+                              color: Colors.black, blurRadius: 5)
                         ]),
                   ),
                 ],
@@ -728,13 +751,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildTrendingSection(
-      BuildContext context, AsyncValue<List<ContentSummary>> asyncValue) {
+      BuildContext context,
+      AsyncValue<List<ContentSummary>> asyncValue) {
     return asyncValue.when(
       loading: () => const SizedBox(
           height: 160,
           child: Center(
-              child:
-                  CircularProgressIndicator(color: Colors.purpleAccent))),
+              child: CircularProgressIndicator(
+                  color: Colors.purpleAccent))),
       error: (_, __) => const SizedBox(
           height: 160,
           child: ErrorState(message: '인기작을 불러오지 못했습니다.')),
@@ -760,7 +784,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final content = list[index];
               return GestureDetector(
                 onTap: () => _startNewGame(content.contentId),
-                onLongPress: () => _showContentOptions(context, content),
+                onLongPress: () =>
+                    _showContentOptions(context, content),
                 child: Container(
                   width: 140,
                   decoration: BoxDecoration(
@@ -802,7 +827,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Row(
                               children: [
                                 const Icon(Icons.play_arrow,
-                                    color: Colors.purpleAccent, size: 14),
+                                    color: Colors.purpleAccent,
+                                    size: 14),
                                 const SizedBox(width: 4),
                                 Text('${content.playCount}회',
                                     style: const TextStyle(

@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../models/game_scene.dart';
@@ -12,49 +10,49 @@ import 'character_chat_screen.dart';
 class GameplayScreen extends StatefulWidget {
   final String contentId;
   final String sessionId;
+  final Map<String, dynamic>? initialScene;
+  final List<String> initialUnlockedCharacters;
 
-  const GameplayScreen({super.key, required this.contentId, required this.sessionId});
+  const GameplayScreen({
+    super.key,
+    required this.contentId,
+    required this.sessionId,
+    this.initialScene,
+    this.initialUnlockedCharacters = const [],
+  });
 
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
 }
 
-class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObserver {
+class _GameplayScreenState extends State<GameplayScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _inputController = TextEditingController();
 
-  GameScene? _optimisticScene;
-  String _dbStatus = 'ready';
+  GameScene? _currentScene;
   bool _isProcessing = false;
   bool _isGeneratingMedia = false;
   bool _isEndingGame = false;
 
-  List<String> _unlockedCharacters = const [];
+  List<String> _unlockedCharacters = [];
   Map<String, String> _charIdToName = {};
-  StreamSubscription<DocumentSnapshot>? _sessionSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _initStream();
+    _currentScene = widget.initialScene != null
+        ? GameScene.fromJson(widget.initialScene!)
+        : null;
+    _unlockedCharacters = List<String>.from(widget.initialUnlockedCharacters);
     _loadCharacterNames();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _sessionSub?.cancel();
     _inputController.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      _sessionSub?.pause();
-    } else if (state == AppLifecycleState.resumed) {
-      _sessionSub?.resume();
-    }
   }
 
   Future<void> _loadCharacterNames() async {
@@ -71,51 +69,26 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     } catch (_) {}
   }
 
-  void _initStream() {
-    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-    final docId = '${uid}_${widget.contentId}';
-
-    _sessionSub = FirebaseFirestore.instance
-        .collection('gameSessions')
-        .doc(docId)
-        .snapshots()
-        .listen((snap) {
-      if (!snap.exists || !mounted) return;
-
-      final data = snap.data() as Map<String, dynamic>;
-      final currentSceneData = data['current_scene'] ?? {};
-      final layer2 = data['layer2_state'] as Map<String, dynamic>? ?? {};
-      final unlocked =
-          (layer2['unlocked_characters'] as List?)?.cast<String>() ?? const [];
-
-      setState(() {
-        _firestoreScene = GameScene.fromJson(currentSceneData);
-        _dbStatus = currentSceneData['status'] ?? 'ready';
-        _unlockedCharacters = unlocked;
-        if (_optimisticScene?.sceneId == _firestoreScene?.sceneId) {
-          _optimisticScene = null;
-        }
-      });
-    });
-  }
-
   Future<void> _sendAction({int? choiceId, String? customText}) async {
     setState(() => _isProcessing = true);
 
     try {
       final res = await apiClient.nextTurn(
-          widget.sessionId,
-          widget.contentId,
-          choiceId: choiceId,
-          customText: customText);
+          widget.sessionId, widget.contentId,
+          choiceId: choiceId, customText: customText);
 
       _inputController.clear();
 
       if (mounted) {
         setState(() {
           _isProcessing = false;
-          if (res['scene_id'] != null) {
-            _optimisticScene = GameScene.fromJson(res);
+          if (res['scene_id'] != null || res['situation'] != null) {
+            _currentScene =
+                GameScene.fromJson(Map<String, dynamic>.from(res));
+          }
+          if (res['unlocked_characters'] != null) {
+            _unlockedCharacters =
+                List<String>.from(res['unlocked_characters']);
           }
         });
         if (res['should_show_rating'] == true) _showRatingDialogSafe();
@@ -126,7 +99,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         if (apiError.statusCode == 402) {
           _showStorePopup('코인이 부족합니다. 상점으로 이동할까요?');
         } else if (apiError.statusCode == 429) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiError.message)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(apiError.message)));
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -137,14 +111,15 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     }
   }
 
-  // ── 게임 종료 ──────────────────────────────────
+  // ── 게임 종료 ──────────────────────────────
 
   Future<void> _confirmEndGame() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('게임 종료', style: TextStyle(color: Colors.white)),
+        title: const Text('게임 종료',
+            style: TextStyle(color: Colors.white)),
         content: const Text(
           '지금 종료하면 원작 일치율을 확인할 수 있습니다.\n정말 종료하시겠습니까?',
           style: TextStyle(color: Colors.white70),
@@ -152,7 +127,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('계속 플레이', style: TextStyle(color: Colors.white54)),
+            child: const Text('계속 플레이',
+                style: TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -165,7 +141,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
 
     setState(() => _isEndingGame = true);
     try {
-      final result = await apiClient.endGame(widget.sessionId, widget.contentId);
+      final result =
+          await apiClient.endGame(widget.sessionId, widget.contentId);
       if (!mounted) return;
       _showMatchResultDialog(result);
     } on DioException catch (e) {
@@ -173,21 +150,24 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : '오류가 발생했습니다.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isEndingGame = false);
     }
   }
 
   void _showMatchResultDialog(Map<String, dynamic> result) {
-    final rate = (result['match_rate'] as num?)?.toStringAsFixed(1) ?? '—';
+    final rate =
+        (result['match_rate'] as num?)?.toStringAsFixed(1) ?? '—';
     final msg = result['message'] as String? ?? '';
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('원작 일치율', style: TextStyle(color: Colors.white)),
+        title: const Text('원작 일치율',
+            style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -218,7 +198,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
-  // ── 선택지 카드 ──────────────────────────────────
+  // ── 선택지 카드 ──────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
@@ -242,30 +222,35 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: isWaitingAI ? null : () => _sendAction(choiceId: choice.id),
+                onPressed:
+                    isWaitingAI ? null : () => _sendAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white10,
                   side: const BorderSide(color: Colors.white24),
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 14, horizontal: 16),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         badgeLabel,
-                        style: const TextStyle(fontSize: 11, color: Colors.white),
+                        style: const TextStyle(
+                            fontSize: 11, color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         choice.text,
-                        style: const TextStyle(color: Colors.white, fontSize: 15),
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 15),
                       ),
                     ),
                   ],
@@ -274,7 +259,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
             ),
           ),
           IconButton(
-            tooltip: '힌트 (5코인)',
+            tooltip: '힙트 (5코인)',
             icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
             onPressed: isWaitingAI ? null : () => _showHint(choice),
           ),
@@ -292,7 +277,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E1E),
-          title: const Text('💡 힌트', style: TextStyle(color: Colors.white)),
+          title:
+              const Text('💡 힙트', style: TextStyle(color: Colors.white)),
           content: Text(
             res['hint'] as String? ?? '',
             style: const TextStyle(color: Colors.white70),
@@ -308,12 +294,14 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     } on DioException catch (e) {
       if (!mounted) return;
       final code = e.response?.statusCode;
-      final msg = code == 402 ? '코인이 부족합니다.' : '힌트를 가져올 수 없습니다.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      final msg =
+          code == 402 ? '코인이 부족합니다.' : '힙트를 가져올 수 없습니다.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
-  // ── 이미지/영상 생성 ──────────────────────────────────
+  // ── 이미지/영상 생성 ──────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
     return showDialog<String>(
@@ -434,7 +422,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     try {
       final res = await apiClient.generateSceneImage(
         contentId: widget.contentId,
-        sceneId: _firestoreScene?.sceneId ?? 'scene',
+        sceneId: _currentScene?.sceneId ?? 'scene',
         style: style,
       );
       if (!mounted) return;
@@ -463,7 +451,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     try {
       final res = await apiClient.generateSceneVideo(
         contentId: widget.contentId,
-        sceneId: _firestoreScene?.sceneId ?? 'scene',
+        sceneId: _currentScene?.sceneId ?? 'scene',
         style: style,
       );
       if (!mounted) return;
@@ -516,7 +504,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
-  // ── 헬퍼스 ─────────────────────────────────────────
+  // ── 헬퍼스 ─────────────────────────────────────────────────────
 
   bool _isRatingPopupOpen = false;
 
@@ -536,7 +524,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           contentId: widget.contentId,
           onRated: () {
             Future.delayed(const Duration(milliseconds: 500), () {
-              if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+              if (dialogContext.mounted &&
+                  Navigator.canPop(dialogContext)) {
                 Navigator.pop(dialogContext);
               }
             });
@@ -545,11 +534,13 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         actions: [
           TextButton(
             onPressed: () {
-              if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+              if (dialogContext.mounted &&
+                  Navigator.canPop(dialogContext)) {
                 Navigator.pop(dialogContext);
               }
             },
-            child: const Text('나중에', style: TextStyle(color: Colors.grey)),
+            child:
+                const Text('나중에', style: TextStyle(color: Colors.grey)),
           ),
         ],
       ),
@@ -573,10 +564,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const StoreScreen()));
+              Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const StoreScreen()));
             },
             child: const Text('충전하기'),
           )
@@ -607,8 +596,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
               padding: EdgeInsets.all(16),
               child: Text('대화할 캐릭터를 선택하세요',
                   style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold)),
+                      color: Colors.white, fontWeight: FontWeight.bold)),
             ),
             const Divider(color: Colors.white12, height: 1),
             ..._unlockedCharacters.map((charId) {
@@ -642,7 +630,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
-    final activeScene = _optimisticScene ?? _firestoreScene;
+    final activeScene = _currentScene;
 
     if (activeScene == null) {
       return const Scaffold(
@@ -652,7 +640,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
       );
     }
 
-    final isWaitingAI = _dbStatus == 'processing' || _isProcessing;
+    final isWaitingAI = _isProcessing;
 
     return Scaffold(
       body: Stack(
@@ -660,8 +648,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           // 1층: 배경 이미지
           if (activeScene.backgroundImageUrl.isNotEmpty)
             Positioned.fill(
-              child: Image.network(
-                  activeScene.backgroundImageUrl,
+              child: Image.network(activeScene.backgroundImageUrl,
                   fit: BoxFit.cover),
             ),
 
@@ -716,7 +703,6 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                     ),
                   ),
 
-                // 대화
                 if (activeScene.dialogue.isNotEmpty)
                   Container(
                     width: double.infinity,
@@ -727,8 +713,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                       color: Colors.black.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: Colors.purpleAccent
-                              .withValues(alpha: 0.5)),
+                          color: Colors.purpleAccent.withValues(alpha: 0.5)),
                     ),
                     child: Text(
                       activeScene.dialogue,
@@ -741,14 +726,16 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
 
                 Container(
                   color: Colors.black87,
-                  padding: const EdgeInsets.all(16)
-                      .copyWith(bottom: 32),
+                  padding:
+                      const EdgeInsets.all(16).copyWith(bottom: 32),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if ((activeScene.choices?.isNotEmpty ?? false) && !isWaitingAI)
+                      if ((activeScene.choices?.isNotEmpty ?? false) &&
+                          !isWaitingAI)
                         ...activeScene.choices!.map(
-                          (choice) => _buildChoiceCard(choice, isWaitingAI),
+                          (choice) =>
+                              _buildChoiceCard(choice, isWaitingAI),
                         ),
 
                       const SizedBox(height: 8),
@@ -867,12 +854,12 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                   const SizedBox(width: 8),
                   _buildMediaGenButton(
                     icon: Icons.videocam_outlined,
-                    cost: '7💎',
+                    cost: '10💎',
                     onTap: (_isGeneratingMedia || isWaitingAI)
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[
+                  if (_isGeneratingMedia) ...[  
                     const SizedBox(width: 8),
                     const SizedBox(
                       width: 16,
@@ -961,7 +948,6 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     double shakeY = 0.0;
     double scaleMod = 1.0;
     double rotationTurns = 0.0;
-    double opacityVal = 1.0;
 
     List<double> colorMatrix = [
       1, 0, 0, 0, 0,
@@ -1033,7 +1019,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
             turns: rotationTurns,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
-              opacity: opacityVal,
+              opacity: 1.0,
               child: ColorFiltered(
                 colorFilter: ColorFilter.matrix(colorMatrix),
                 child: char.imageUrl.isEmpty

@@ -1,6 +1,11 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
+import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
@@ -24,15 +29,24 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
     setState(() => _isLoading = true);
     try {
       final res = await apiClient.getMediaLibrary();
+      final now = DateTime.now().toUtc();
+      final allItems = List<Map<String, dynamic>>.from(
+          (res['items'] as List?) ?? []);
       setState(() {
-        _items = List<Map<String, dynamic>>.from(
-            (res['items'] as List?) ?? []);
+        _items = allItems.where((item) {
+          final expiresAtStr = item['expires_at'] as String? ?? '';
+          if (expiresAtStr.isEmpty) return true;
+          try {
+            return DateTime.parse(expiresAtStr).isAfter(now);
+          } catch (_) {
+            return true;
+          }
+        }).toList();
       });
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('미디어를 불러오지 못했습니다.')),
+          const SnackBar(content: Text('미디어를 불러오지 못했습니다.')),
         );
       }
     } finally {
@@ -40,10 +54,66 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
     }
   }
 
+  String _formatExpiry(Map<String, dynamic> item) {
+    final expiresAtStr = item['expires_at'] as String? ?? '';
+    if (expiresAtStr.isEmpty) return '';
+    try {
+      final expiresAt = DateTime.parse(expiresAtStr);
+      final diff = expiresAt.difference(DateTime.now().toUtc());
+      if (diff.isNegative) return '만료됨';
+      if (diff.inHours > 0) return '${diff.inHours}h 남음';
+      return '${diff.inMinutes}m 남음';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<void> _downloadMedia(Map<String, dynamic> item) async {
+    final url = item['url'] as String? ?? '';
+    if (url.isEmpty) return;
+    final isVideo = item['type'] == 'video';
+
+    if (kIsWeb) {
+      final uri = Uri.tryParse(url);
+      if (uri != null && await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+      return;
+    }
+
+    try {
+      final dir = await getTemporaryDirectory();
+      final ext = isVideo ? 'mp4' : 'webp';
+      final filePath = '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+      await Dio().download(url, filePath);
+
+      final result = await ImageGallerySaver.saveFile(filePath);
+      final success = result is Map
+          ? result['isSuccess'] == true
+          : result == true;
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text(success ? '갤러리에 저장되었습니다.' : '저장에 실패했습니다.')),
+        );
+      }
+      try {
+        File(filePath).deleteSync();
+      } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('다운로드에 실패했습니다.')),
+        );
+      }
+    }
+  }
+
   Future<void> _deleteMedia(Map<String, dynamic> item) async {
     final id = item['id'] as String? ?? '';
     final isVideo = item['type'] == 'video';
-    final refundGems = isVideo ? 2 : 1;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -52,7 +122,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
         title: const Text('미디어 삭제',
             style: TextStyle(color: Colors.white)),
         content: Text(
-          '이 ${isVideo ? '영상' : '이미지'}를 삭제하시겠습니까?\n$refundGems보석이 환불됩니다.',
+          '이 ${isVideo ? '영상' : '이미지'}를 삭제하시겠습니까?',
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -63,8 +133,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('삭제 (+${refundGems}💎)',
-                style: const TextStyle(color: Colors.cyanAccent)),
+            child: const Text('삭제',
+                style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -147,6 +217,16 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                     }
                   },
                 ),
+                TextButton.icon(
+                  icon: const Icon(Icons.download, size: 16),
+                  label: const Text('저장'),
+                  style: TextButton.styleFrom(
+                      foregroundColor: Colors.greenAccent),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _downloadMedia(item);
+                  },
+                ),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: const Text('닫기',
@@ -213,6 +293,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
   Widget _buildMediaCard(Map<String, dynamic> item) {
     final url = item['url'] as String? ?? '';
     final isVideo = item['type'] == 'video';
+    final expiry = _formatExpiry(item);
 
     return GestureDetector(
       onTap: () => _showMediaDetail(item),
@@ -244,7 +325,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
             Positioned(
               top: 6,
-              right: 6,
+              left: 6,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 6, vertical: 2),
@@ -258,20 +339,56 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                 ),
               ),
             ),
-            Positioned(
-              bottom: 6,
-              right: 6,
-              child: GestureDetector(
-                onTap: () => _deleteMedia(item),
+            if (expiry.isNotEmpty)
+              Positioned(
+                top: 6,
+                right: 6,
                 child: Container(
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Icon(Icons.delete_outline,
-                      color: Colors.redAccent, size: 16),
+                  child: Text(
+                    expiry,
+                    style: const TextStyle(
+                        color: Colors.amber, fontSize: 9),
+                  ),
                 ),
+              ),
+            Positioned(
+              bottom: 6,
+              right: 6,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => _downloadMedia(item),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Icon(Icons.download,
+                          color: Colors.greenAccent, size: 16),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () => _deleteMedia(item),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Icon(Icons.delete_outline,
+                          color: Colors.redAccent, size: 16),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
