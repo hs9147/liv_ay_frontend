@@ -59,6 +59,13 @@ class UserState {
 
   bool get hasPendingWithdraw => withdrawRequestedAt != null;
 
+  // Tier-based limits
+  int get writingSlotLimit => isProCreator ? 10 : 3;
+  int get saveSlotLimit => (isPro || isProCreator) ? 10 : 3;
+  int get contextMaxLength => isProCreator ? 100000 : 9000;
+  int get maxCharacters => isProCreator ? 10 : 3;
+  int get maxEvents => isProCreator ? 100 : 9;
+
   UserState copyWith({
     int? coins,
     int? gems,
@@ -131,6 +138,11 @@ class UserNotifier extends Notifier<UserState> {
     );
   }
 
+  static bool _parseIsProCreator(dynamic grade) {
+    if (grade is Map) return grade['grade'] == 'pro_creator';
+    return grade?.toString() == 'pro_creator';
+  }
+
   Future<void> fetchMe() async {
     try {
       final data = await apiClient.getMe();
@@ -139,7 +151,7 @@ class UserNotifier extends Notifier<UserState> {
         coins: data['coin'] as int? ?? 0,
         gems: data['gem'] as int? ?? 0,
         isPro: (data['subscription_plan'] as String?) == 'pro',
-        isProCreator: (data['creator_grade'] as String?) == 'pro_creator',
+        isProCreator: _parseIsProCreator(data['creator_grade']),
         subscriptionExpiresAt: parseDt(data['subscription_expires_at']),
         isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
         isAdultVerified: data['is_adult_verified'] as bool? ?? false,

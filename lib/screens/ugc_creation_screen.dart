@@ -5,12 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
+import '../providers/user_provider.dart';
 import 'image_generation_screen.dart';
 
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
-const _kMaxCharacters = 5;
-const _kMaxEventsForExtraction = 8;
 
 const _kPrefTitle = 'ugc_draft_title';
 const _kPrefSynopsis = 'ugc_draft_synopsis';
@@ -21,28 +20,60 @@ const _kPrefRelationships = 'ugc_draft_relationships';
 const _kPrefEvents = 'ugc_draft_events';
 
 class _CharacterInput {
+  // Static fields
   String name;
   String personality;
   String speechStyle;
-  String? imageDescription;
+  String appearance;
+  String face;
+  String bodyType;
+  String skinTone;
+  String atmosphere;
+  String hidden;
+  String forbidden;
   String? imageUrl;
   String? characterId;
+  // Behavioral fields
+  String background;
+  String goals;
+  String plans;
+  String tasks;
+  String values;
+  String restrictions;
+  String desires;
+  String trauma;
 
   _CharacterInput({
     this.name = '',
     this.personality = '',
     this.speechStyle = '',
-    this.imageDescription,
+    this.appearance = '',
+    this.face = '',
+    this.bodyType = '',
+    this.skinTone = '',
+    this.atmosphere = '',
+    this.hidden = '',
+    this.forbidden = '',
     this.imageUrl,
     this.characterId,
+    this.background = '',
+    this.goals = '',
+    this.plans = '',
+    this.tasks = '',
+    this.values = '',
+    this.restrictions = '',
+    this.desires = '',
+    this.trauma = '',
   });
 }
 
 class _RelationshipInput {
   String charA = '';
   String charB = '';
-  int favor = 50;      // 호의 0-100
+  int affection = 50;  // 호의 0-100
   int hostility = 0;   // 악의 0-100
+  int trust = 0;       // 신뢰 0-100
+  int fear = 0;        // 두려움 0-100
 }
 
 class _EventInput {
@@ -205,15 +236,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (chars.isNotEmpty) {
         _characters.clear();
         for (final c in chars) {
-          final ext = c['external'] as Map<String, dynamic>? ?? {};
-          final intl = c['internal'] as Map<String, dynamic>? ?? {};
+          final st = (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
+          final beh = (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
+          final dyn = (c['dynamic'] ?? c['internal']) as Map<String, dynamic>? ?? {};
           _characters.add(_CharacterInput(
-            name: ext['name'] as String? ?? '',
-            personality: intl['mood'] as String? ?? '',
-            speechStyle: intl['speech_style'] as String? ?? '',
-            imageDescription: ext['image_description'] as String?,
-            imageUrl: ext['image_url'] as String?,
+            name: _asString(st['name']),
+            personality: _asString(st['personality']),
+            speechStyle: _asString(st['speech_style']),
+            appearance: _asString(st['appearance']),
+            face: _asString(st['face']),
+            bodyType: _asString(st['body_type']),
+            skinTone: _asString(st['skin_tone']),
+            atmosphere: _asString(st['atmosphere']),
+            hidden: _asString(st['hidden']),
+            forbidden: _asString(st['forbidden']),
+            imageUrl: st['base_image_url'] as String?,
             characterId: c['character_id'] as String?,
+            background: _asString(beh['background']),
+            goals: _asString(beh['goals'] ?? beh['purpose']),
+            plans: _asString(beh['plans']),
+            tasks: _asString(beh['tasks']),
+            values: _asString(beh['values'] ?? dyn['values']),
+            restrictions: _asString(beh['restrictions']),
+            desires: _asString(beh['desires']),
+            trauma: _asString(beh['trauma']),
           ));
         }
       }
@@ -228,8 +274,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final rel = _RelationshipInput();
           rel.charA = r['char_a'] as String? ?? '';
           rel.charB = r['char_b'] as String? ?? '';
-          rel.favor = r['favor'] as int? ?? 50;
+          rel.affection = (r['affection'] ?? r['favor']) as int? ?? 50;
           rel.hostility = r['hostility'] as int? ?? 0;
+          rel.trust = (r['trust'] ?? r['credity']) as int? ?? 0;
+          rel.fear = r['fear'] as int? ?? 0;
           _relationships.add(rel);
         }
       }
@@ -285,54 +333,86 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return List.generate(_characters.length, (i) {
       final c = _characters[i];
       return {
-        'external': {
+        'static': {
           'name': c.name.trim(),
           'gender': 'other',
-          'age': 20,
-          'height': 170,
-          'weight': 60,
-        },
-        'internal': {
-          'appearance': c.imageDescription?.trim() ?? '평범함',
+          'age': null,
+          'height': null,
+          'weight': null,
+          'race': 'human',
           'personality': c.personality.trim(),
-          'body_type': '보통',
-          'hair': '기본',
-          'outfit': '기본',
-          'mood': 'neutral',
-          'physical_condition': 'healthy',
+          'hidden': c.hidden.trim(),
+          'forbidden': c.forbidden.trim(),
+          'appearance': c.appearance.trim(),
+          'face': c.face.trim(),
+          'body_type': c.bodyType.trim(),
+          'skin_tone': c.skinTone.trim(),
+          'atmosphere': c.atmosphere.trim(),
           'speech_style': c.speechStyle.trim(),
-          'relationships': {},
           if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
             'base_image_url': c.imageUrl,
         },
+        'behavioral': {
+          'background': c.background.trim(),
+          'goals': c.goals.trim(),
+          'plans': c.plans.trim(),
+          'tasks': c.tasks.trim(),
+          'values': c.values.trim(),
+          'restrictions': c.restrictions.trim(),
+          'desires': c.desires.trim(),
+          'trauma': c.trauma.trim(),
+        },
+        'dynamic': {
+          'region': '',
+          'place': '',
+          'outfit': '',
+          'hair': '',
+          'joy': 50, 'anger': 0, 'sadness': 0, 'pleasure': 50,
+          'stress': 0, 'madness': 0, 'lethargy': 0,
+          'stamina': 100, 'fatigue': 0, 'injury': 0,
+        },
+        'relationships': {},
         'is_protagonist': i == 0,
       };
     });
   }
 
   List<Map<String, dynamic>> _buildCharactersDraftPayload() {
-    return _characters
-        .map(
-          (c) => {
-            'external': {'name': c.name.trim()},
-            'internal': {
-              'personality': c.personality.trim(),
-              'speech_style': c.speechStyle.trim(),
-              'appearance': c.imageDescription?.trim() ?? '',
-              if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
-                'base_image_url': c.imageUrl,
-            },
-          },
-        )
-        .toList();
+    return _characters.map((c) => {
+      'static': {
+        'name': c.name.trim(),
+        'personality': c.personality.trim(),
+        'speech_style': c.speechStyle.trim(),
+        'appearance': c.appearance.trim(),
+        'face': c.face.trim(),
+        'body_type': c.bodyType.trim(),
+        'skin_tone': c.skinTone.trim(),
+        'atmosphere': c.atmosphere.trim(),
+        'hidden': c.hidden.trim(),
+        'forbidden': c.forbidden.trim(),
+        if (c.imageUrl != null && c.imageUrl!.isNotEmpty) 'base_image_url': c.imageUrl,
+      },
+      'behavioral': {
+        'background': c.background.trim(),
+        'goals': c.goals.trim(),
+        'plans': c.plans.trim(),
+        'tasks': c.tasks.trim(),
+        'values': c.values.trim(),
+        'restrictions': c.restrictions.trim(),
+        'desires': c.desires.trim(),
+        'trauma': c.trauma.trim(),
+      },
+    }).toList();
   }
 
   List<Map<String, dynamic>> _buildRelationshipsPayload() {
     return _relationships.map((r) => {
       'char_a': r.charA.trim(),
       'char_b': r.charB.trim(),
-      'favor': r.favor,
+      'affection': r.affection,
       'hostility': r.hostility,
+      'trust': r.trust,
+      'fear': r.fear,
     }).toList();
   }
 
@@ -429,7 +509,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         builder: (_) => ImageGenerationScreen(
           contentId: _draftContentId!,
           characterId: charId,
-          defaultPrompt: c.imageDescription,
+          defaultPrompt: c.appearance.isNotEmpty ? c.appearance : null,
         ),
       ),
     );
@@ -539,7 +619,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           c.name.trim().isNotEmpty ||
           c.personality.trim().isNotEmpty ||
           c.speechStyle.trim().isNotEmpty ||
-          (c.imageDescription?.trim().isNotEmpty ?? false),
+          c.appearance.trim().isNotEmpty,
     );
     return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
   }
@@ -608,20 +688,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     setState(() => _isExtractingStructure = true);
     try {
+      final user = ref.read(userProvider);
+      final maxChars = user.maxCharacters;
+      final maxEvts = user.maxEvents;
       final res = await apiClient.extractContentStructure({
         'title': _titleCtrl.text.trim(),
         'synopsis': _synopsisCtrl.text.trim(),
         'context': _contextCtrl.text.trim(),
-        'max_characters': _kMaxCharacters,
-        'max_events': _kMaxEventsForExtraction,
+        'max_characters': maxChars,
+        'max_events': maxEvts,
       });
       if (!mounted) return;
 
-      final extractedCharacters = _parseExtractedCharacters(res['characters']);
+      final extractedCharacters = _parseExtractedCharacters(res['characters'], maxChars: maxChars);
       final extractedRelationships = _parseExtractedRelationships(
         res['character_relationships'],
       );
-      final extractedEvents = _parseExtractedEvents(res['events']);
+      final extractedEvents = _parseExtractedEvents(res['events'], maxEvents: maxEvts);
 
       setState(() {
         _characters
@@ -670,38 +753,35 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  List<_CharacterInput> _parseExtractedCharacters(dynamic raw) {
+  List<_CharacterInput> _parseExtractedCharacters(dynamic raw, {int maxChars = 3}) {
     final list = raw is List ? raw : const [];
     return list
-        .take(_kMaxCharacters)
+        .take(maxChars)
         .map((item) {
           final c = item is Map ? item : const {};
-          final external = c['external'] is Map
-              ? c['external'] as Map
-              : const {};
-          final internal = c['internal'] is Map
-              ? c['internal'] as Map
-              : const {};
+          final st = (c['static'] ?? c['external']) is Map ? (c['static'] ?? c['external']) as Map : const {};
+          final beh = (c['behavioral'] ?? c['internal']) is Map ? (c['behavioral'] ?? c['internal']) as Map : const {};
+          final dyn = c['dynamic'] is Map ? c['dynamic'] as Map : const {};
           return _CharacterInput(
-            name: _asString(external['name'], fallback: _asString(c['name'])),
-            personality: _asString(
-              internal['personality'],
-              fallback: _asString(c['personality']),
-            ),
-            speechStyle: _asString(
-              internal['speech_style'],
-              fallback: _asString(c['speech_style']),
-            ),
-            imageDescription: _nullableString(
-              external['image_description'] ??
-                  c['image_description'] ??
-                  internal['appearance'],
-            ),
-            imageUrl: _nullableString(
-              internal['base_image_url'] ??
-                  external['image_url'] ??
-                  c['image_url'],
-            ),
+            name: _asString(st['name'], fallback: _asString(c['name'])),
+            personality: _asString(st['personality'], fallback: _asString(c['personality'])),
+            speechStyle: _asString(st['speech_style']),
+            appearance: _asString(st['appearance']),
+            face: _asString(st['face']),
+            bodyType: _asString(st['body_type']),
+            skinTone: _asString(st['skin_tone']),
+            atmosphere: _asString(st['atmosphere']),
+            hidden: _asString(st['hidden']),
+            forbidden: _asString(st['forbidden']),
+            imageUrl: _nullableString(st['base_image_url']),
+            background: _asString(beh['background']),
+            goals: _asString(beh['goals'] ?? beh['purpose']),
+            plans: _asString(beh['plans']),
+            tasks: _asString(beh['tasks']),
+            values: _asString(beh['values'] ?? dyn['values']),
+            restrictions: _asString(beh['restrictions']),
+            desires: _asString(beh['desires']),
+            trauma: _asString(beh['trauma']),
           );
         })
         .where((c) => c.name.trim().isNotEmpty)
@@ -716,8 +796,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           return _RelationshipInput()
             ..charA = _asString(data['char_a'])
             ..charB = _asString(data['char_b'])
-            ..favor = _asInt(data['favor'], fallback: 50).clamp(0, 100)
-            ..hostility = _asInt(data['hostility'], fallback: 0).clamp(0, 100);
+            ..affection = _asInt(data['affection'] ?? data['favor'], fallback: 50).clamp(0, 100)
+            ..hostility = _asInt(data['hostility'], fallback: 0).clamp(0, 100)
+            ..trust = _asInt(data['trust'] ?? data['credity'], fallback: 0).clamp(0, 100)
+            ..fear = _asInt(data['fear'], fallback: 0).clamp(0, 100);
         })
         .where(
           (r) =>
@@ -728,10 +810,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
   }
 
-  List<_EventInput> _parseExtractedEvents(dynamic raw) {
+  List<_EventInput> _parseExtractedEvents(dynamic raw, {int maxEvents = 9}) {
     final list = raw is List ? raw : const [];
     return list
-        .take(_kMaxEventsForExtraction)
+        .take(maxEvents)
         .map((item) {
           final data = item is Map ? item : const {};
           return _EventInput()
@@ -807,23 +889,75 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
+  Map<String, dynamic> _buildUpdatePayload() => {
+    'title': _titleCtrl.text.trim(),
+    'synopsis': _synopsisCtrl.text.trim(),
+    'context': _contextCtrl.text.trim(),
+    'characters': _buildCharactersPayload(),
+    'character_relationships': _buildRelationshipsPayload(),
+    'events': _buildEventsPayload(),
+  };
+
+  Future<void> _saveDraftToApi() async {
+    if (_draftContentId == null || _isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('임시저장되었습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(userProvider);
+    final maxChars = user.maxCharacters;
+    final maxEvts = user.maxEvents;
+    final contextMaxLen = user.contextMaxLength;
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, _) async {
+        if (didPop) return;
+        if (_draftContentId != null) {
+          try {
+            await apiClient.updateContent(
+                _draftContentId!, _buildUpdatePayload());
+          } catch (_) {}
+        }
+        if (context.mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? '작품 편집' : '새로운 이야기 생성'),
         backgroundColor: Colors.black,
         actions: [
-          if (_draftContentId != null)
+          if (_draftContentId != null) ...[
+            IconButton(
+              icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
+              tooltip: '임시저장',
+              onPressed: _isLoading ? null : _saveDraftToApi,
+            ),
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               tooltip: '작품 삭제',
               onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
+          ],
         ],
       ),
       body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
@@ -851,7 +985,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     label: '세계관 및 설정 (Context)',
                     hint:
                         '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자)',
+                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자 / 최대 ${contextMaxLen}자)',
                     controller: _contextCtrl,
                     maxLines: 6,
                     counter: _buildCounter(contextLen, _kContextMinLength),
@@ -898,8 +1032,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 캐릭터 섹션
                   _buildSectionHeader(
                     '캐릭터',
-                    '${_characters.length}/$_kMaxCharacters명',
-                    _characters.length < _kMaxCharacters
+                    '${_characters.length}/$maxChars명',
+                    _characters.length < maxChars
                         ? () =>
                               setState(() => _characters.add(_CharacterInput()))
                         : null,
@@ -1044,69 +1178,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            // 호의 슬라이더
-            Row(
-              children: [
-                const SizedBox(
-                  width: 44,
-                  child: Text('호의',
-                      style: TextStyle(
-                          color: Colors.purpleAccent,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold)),
-                ),
-                Expanded(
-                  child: Slider(
-                    value: r.favor.toDouble(),
-                    min: 0,
-                    max: 100,
-                    divisions: 20,
-                    label: '${r.favor}',
-                    activeColor: Colors.purpleAccent,
-                    onChanged: (v) =>
-                        setState(() => r.favor = v.round()),
-                  ),
-                ),
-                SizedBox(
-                  width: 28,
-                  child: Text('${r.favor}',
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 12),
-                      textAlign: TextAlign.right),
-                ),
-              ],
+            _buildRelationshipSlider(
+              label: '호의',
+              value: r.affection,
+              activeColor: Colors.purpleAccent,
+              onChanged: (v) => setState(() => r.affection = v),
             ),
-            // 악의 슬라이더
-            Row(
-              children: [
-                const SizedBox(
-                  width: 44,
-                  child: Text('악의',
-                      style: TextStyle(
-                          color: Colors.redAccent,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold)),
-                ),
-                Expanded(
-                  child: Slider(
-                    value: r.hostility.toDouble(),
-                    min: 0,
-                    max: 100,
-                    divisions: 20,
-                    label: '${r.hostility}',
-                    activeColor: Colors.redAccent,
-                    onChanged: (v) =>
-                        setState(() => r.hostility = v.round()),
-                  ),
-                ),
-                SizedBox(
-                  width: 28,
-                  child: Text('${r.hostility}',
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 12),
-                      textAlign: TextAlign.right),
-                ),
-              ],
+            _buildRelationshipSlider(
+              label: '악의',
+              value: r.hostility,
+              activeColor: Colors.redAccent,
+              onChanged: (v) => setState(() => r.hostility = v),
+            ),
+            _buildRelationshipSlider(
+              label: '신뢰',
+              value: r.trust,
+              activeColor: Colors.cyanAccent,
+              onChanged: (v) => setState(() => r.trust = v),
+            ),
+            _buildRelationshipSlider(
+              label: '두려움',
+              value: r.fear,
+              activeColor: Colors.orangeAccent,
+              onChanged: (v) => setState(() => r.fear = v),
             ),
           ],
         ),
@@ -1348,6 +1442,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ],
             ),
             const SizedBox(height: 12),
+            // ── Static fields ──
             _buildInlineField(
               label: '이름 *',
               hint: '캐릭터 이름',
@@ -1370,11 +1465,93 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 8),
             _buildInlineField(
-              label: '외형 묘사 (선택)',
+              label: '외형',
               hint: '예: 빨간 머리카락, 큰 키, 검은 눈동자',
-              initialValue: c.imageDescription ?? '',
-              onChanged: (v) =>
-                  c.imageDescription = v.trim().isEmpty ? null : v,
+              initialValue: c.appearance,
+              onChanged: (v) => c.appearance = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '얼굴',
+              hint: '예: 날카로운 눈매, 부드러운 인상',
+              initialValue: c.face,
+              onChanged: (v) => c.face = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '체형',
+              hint: '예: 날씬하고 키가 큰 편',
+              initialValue: c.bodyType,
+              onChanged: (v) => c.bodyType = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '피부톤',
+              hint: '예: 밝은 살구색, 다크 브라운',
+              initialValue: c.skinTone,
+              onChanged: (v) => c.skinTone = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '분위기',
+              hint: '예: 차갑고 귀족적인 인상',
+              initialValue: c.atmosphere,
+              onChanged: (v) => c.atmosphere = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '비밀 (AI)',
+              hint: 'AI만 인지하는 숨겨진 사실',
+              initialValue: c.hidden,
+              onChanged: (v) => c.hidden = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '절대금지',
+              hint: 'AI가 절대 시키지 않을 행동/발언',
+              initialValue: c.forbidden,
+              onChanged: (v) => c.forbidden = v,
+            ),
+            const SizedBox(height: 16),
+            // ── Behavioral fields ──
+            const Text(
+              '행동 설정',
+              style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '배경',
+              hint: '캐릭터의 과거와 출신',
+              initialValue: c.background,
+              onChanged: (v) => c.background = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '목표',
+              hint: '현재 추구하는 목적',
+              initialValue: c.goals,
+              onChanged: (v) => c.goals = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '가치관',
+              hint: '중요하게 여기는 가치',
+              initialValue: c.values,
+              onChanged: (v) => c.values = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '욕망',
+              hint: '깊은 욕구 또는 집착',
+              initialValue: c.desires,
+              onChanged: (v) => c.desires = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '트라우마',
+              hint: '마음의 상처 또는 트라우마',
+              initialValue: c.trauma,
+              onChanged: (v) => c.trauma = v,
             ),
           ],
         ),
@@ -1552,6 +1729,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               style: TextStyle(color: Colors.redAccent),
             ),
         ],
+      ),
       ),
     );
   }
