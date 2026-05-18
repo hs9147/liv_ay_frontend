@@ -259,15 +259,31 @@ class _GameplayScreenState extends State<GameplayScreen>
                             color: Colors.white, fontSize: 15),
                       ),
                     ),
+                    const Text('🪙 2',
+                        style: TextStyle(
+                            color: Colors.white38, fontSize: 11)),
                   ],
                 ),
               ),
             ),
           ),
-          IconButton(
-            tooltip: '힙트 (5코인)',
-            icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
-            onPressed: isWaitingAI ? null : () => _showHint(choice),
+          GestureDetector(
+            onTap: isWaitingAI ? null : () => _showHint(choice),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lightbulb_outline,
+                      color: isWaitingAI ? Colors.grey : Colors.amber,
+                      size: 20),
+                  Text('🪙 1',
+                      style: TextStyle(
+                          color: isWaitingAI ? Colors.grey : Colors.white54,
+                          fontSize: 10)),
+                ],
+              ),
+            ),
           ),
         ],
       ),
