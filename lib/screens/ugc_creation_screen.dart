@@ -20,6 +20,12 @@ const _kPrefCharacters = 'ugc_draft_characters';
 const _kPrefRelationships = 'ugc_draft_relationships';
 const _kPrefEvents = 'ugc_draft_events';
 
+class _VoiceSettings {
+  String tone = 'energetic'; // energetic | cold | frail
+  double pitch = 1.0;
+  double speed = 1.0;
+}
+
 class _CharacterInput {
   // Static fields
   String name;
@@ -43,6 +49,8 @@ class _CharacterInput {
   String restrictions;
   String desires;
   String trauma;
+  // Audio
+  final _VoiceSettings voiceSettings = _VoiceSettings();
 
   _CharacterInput({
     this.name = '',
@@ -112,6 +120,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String? _coverImageUrl;
   bool _isGeneratingCover = false;
 
+  // 오디오 설정
+  List<Map<String, dynamic>> _audioCatalog = [];
+  String? _themeBgmUrl;
+  final Map<String, String?> _situationBgm = {
+    'opening': null, 'develop': null, 'crisis': null, 'ending': null,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -130,6 +145,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadDraft());
     }
+    _loadAudioCatalog();
+  }
+
+  Future<void> _loadAudioCatalog() async {
+    try {
+      final items = await apiClient.getAudioCatalog();
+      if (mounted) {
+        setState(() {
+          _audioCatalog = items.cast<Map<String, dynamic>>();
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -384,6 +411,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'speech_style': c.speechStyle.trim(),
           if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
             'base_image_url': c.imageUrl,
+          'voice_profile': {
+            'tone': c.voiceSettings.tone,
+            'pitch': c.voiceSettings.pitch,
+            'speed': c.voiceSettings.speed,
+          },
         },
         'behavioral': {
           'background': c.background.trim(),
@@ -466,6 +498,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
   }
 
+  Map<String, dynamic> _buildAudioSettingsPayload() {
+    return {
+      if (_themeBgmUrl != null) 'theme_bgm': {'url': _themeBgmUrl},
+      'situation_bgm': {
+        for (final entry in _situationBgm.entries)
+          if (entry.value != null) entry.key: {'url': entry.value},
+      },
+    };
+  }
+
   Future<bool> _ensureDraftCreated() async {
     if (_draftContentId != null) return true;
 
@@ -491,6 +533,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'characters': _buildCharactersPayload(),
         'character_relationships': _buildRelationshipsPayload(),
         'events': _buildEventsPayload(),
+        'audio_settings': _buildAudioSettingsPayload(),
       });
       _draftContentId = createRes['content_id'] as String?;
 
@@ -990,6 +1033,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'characters': _buildCharactersPayload(),
     'character_relationships': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
+    'audio_settings': _buildAudioSettingsPayload(),
   };
 
   Future<void> _saveDraftToApi() async {
@@ -1207,6 +1251,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ..._events.asMap().entries
                       .map((e) => _buildEventCard(e.key)),
 
+                  const SizedBox(height: 24),
+
+                  // 오디오 설정 섹션
+                  _buildAudioSettingsSection(),
+
                   const SizedBox(height: 32),
                   if (_evalResult == null)
                     SizedBox(
@@ -1237,6 +1286,95 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildAudioSettingsSection() {
+    final catalogItems = _audioCatalog;
+    Widget bgmDropdown(String? value, ValueChanged<String?> onChanged) {
+      return DropdownButton<String?>(
+        value: value,
+        isExpanded: true,
+        dropdownColor: const Color(0xFF2A2A3C),
+        style: const TextStyle(color: Colors.white70, fontSize: 13),
+        underline: const SizedBox(),
+        hint: const Text('없음', style: TextStyle(color: Colors.white38, fontSize: 13)),
+        items: [
+          const DropdownMenuItem<String?>(value: null, child: Text('없음')),
+          for (final item in catalogItems)
+            DropdownMenuItem<String?>(
+              value: item['url'] as String?,
+              child: Text(item['name'] as String? ?? item['url'] as String? ?? '',
+                  overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (v) {
+          setState(() => onChanged(v));
+          _scheduleSave();
+        },
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '🎵 오디오 설정',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E1E2C),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('메인 테마 BGM',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              const SizedBox(height: 4),
+              bgmDropdown(_themeBgmUrl, (v) => _themeBgmUrl = v),
+              const SizedBox(height: 12),
+              const Text('상황별 BGM',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              const SizedBox(height: 6),
+              for (final entry in [
+                ('opening', '오프닝'),
+                ('develop', '전개'),
+                ('crisis', '위기'),
+                ('ending', '엔딩'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 52,
+                        child: Text(entry.$2,
+                            style: const TextStyle(
+                                color: Colors.white38, fontSize: 12)),
+                      ),
+                      Expanded(
+                          child: bgmDropdown(_situationBgm[entry.$1],
+                              (v) => _situationBgm[entry.$1] = v)),
+                    ],
+                  ),
+                ),
+              if (catalogItems.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text(
+                    '상점에서 BGM 세트를 구매하면 선택할 수 있습니다.',
+                    style: TextStyle(color: Colors.white24, fontSize: 11),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -1715,6 +1853,88 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               hint: '마음의 상처 또는 트라우마',
               initialValue: c.trauma,
               onChanged: (v) => c.trauma = v,
+            ),
+            const SizedBox(height: 16),
+            // 음성 설정
+            const Text(
+              '음성 설정 (TTS)',
+              style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                DropdownButton<String>(
+                  value: c.voiceSettings.tone,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: 'energetic', child: Text('활발')),
+                    DropdownMenuItem(value: 'cold', child: Text('냉정')),
+                    DropdownMenuItem(value: 'frail', child: Text('병약')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => c.voiceSettings.tone = v!);
+                    _scheduleSave();
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('피치', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: c.voiceSettings.pitch,
+                    min: 0.5, max: 2.0, divisions: 15,
+                    label: c.voiceSettings.pitch.toStringAsFixed(1),
+                    activeColor: Colors.purpleAccent,
+                    inactiveColor: Colors.white24,
+                    onChanged: (v) {
+                      setState(() => c.voiceSettings.pitch = v);
+                      _scheduleSave();
+                    },
+                  ),
+                ),
+                SizedBox(
+                  width: 32,
+                  child: Text(c.voiceSettings.pitch.toStringAsFixed(1),
+                      style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('속도', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: c.voiceSettings.speed,
+                    min: 0.5, max: 2.0, divisions: 15,
+                    label: c.voiceSettings.speed.toStringAsFixed(1),
+                    activeColor: Colors.cyanAccent,
+                    inactiveColor: Colors.white24,
+                    onChanged: (v) {
+                      setState(() => c.voiceSettings.speed = v);
+                      _scheduleSave();
+                    },
+                  ),
+                ),
+                SizedBox(
+                  width: 32,
+                  child: Text(c.voiceSettings.speed.toStringAsFixed(1),
+                      style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+              ],
             ),
           ],
         ),
