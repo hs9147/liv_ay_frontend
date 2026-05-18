@@ -80,8 +80,7 @@ class _EventInput {
   String name = '';
   String description = '';
   String triggerHint = '';
-  int progressMax = 3;
-  bool isKeyEvent = false;
+  int priority = 1; // 0=선택, 1=보통, 2=중요, 3=핵심
 }
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
@@ -138,7 +137,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     super.dispose();
   }
 
-  // ── 임시저장 ────────────────────────────────────────────
+  // ── 임시저장 ──────────────────────────────────────────────
 
   void _scheduleSave() {
     if (widget.contentId != null) return;
@@ -291,8 +290,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
           evt.triggerHint = ev['trigger_hint'] as String? ?? '';
-          evt.progressMax = ev['progress_max'] as int? ?? 3;
-          evt.isKeyEvent = ev['is_key_event'] as bool? ?? false;
+          final rawPriority = ev['priority'];
+          final isKey = ev['is_key_event'] == true;
+          evt.priority = rawPriority != null
+              ? (rawPriority as int).clamp(0, 3)
+              : (isKey ? 2 : 1);
           _events.add(evt);
         }
       }
@@ -309,7 +311,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  // ── 유효성 검사 ──────────────────────────────────────────
+  // ── 유효성 검사 ──────────────────────────────────────────────
 
   String? _validate() {
     if (_titleCtrl.text.trim().isEmpty) return '콘텐츠 제목을 입력해 주세요.';
@@ -319,7 +321,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
-      return '시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
+      return '시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
           '(현재 ${_synopsisCtrl.text.trim().length}자)';
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
@@ -426,8 +428,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
             'trigger_hint': e.value.triggerHint.trim(),
-            'progress_max': e.value.progressMax,
-            'is_key_event': e.value.isKeyEvent,
+            'priority': e.value.priority,
+            'required_characters': <String>[],
           },
         )
         .toList();
@@ -644,7 +646,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
       );
       return;
     }
@@ -816,15 +818,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .take(maxEvents)
         .map((item) {
           final data = item is Map ? item : const {};
+          final rawPriority = data['priority'];
+          final isKey = data['is_key_event'] == true;
+          final priority = rawPriority != null
+              ? _asInt(rawPriority, fallback: 1).clamp(0, 3)
+              : (isKey ? 2 : 1);
           return _EventInput()
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
             ..triggerHint = _asString(data['trigger_hint'])
-            ..progressMax = _asInt(
-              data['progress_max'],
-              fallback: 3,
-            ).clamp(1, 10)
-            ..isKeyEvent = data['is_key_event'] == true;
+            ..priority = priority;
         })
         .where((e) => e.name.trim().isNotEmpty)
         .toList();
@@ -975,7 +978,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시놉시스 (한 줄 요약)',
+                    label: '시노프시스 (한 줄 요약)',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
                     counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
@@ -1300,40 +1303,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const SizedBox(
                   width: 80,
                   child: Text(
-                    '진행 단계',
+                    '우선도',
                     style: TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                 ),
                 Expanded(
                   child: Slider(
-                    value: ev.progressMax.toDouble(),
-                    min: 1,
-                    max: 10,
-                    divisions: 9,
-                    label: '${ev.progressMax}',
+                    value: ev.priority.toDouble(),
+                    min: 0,
+                    max: 3,
+                    divisions: 3,
+                    label: ['선택', '보통', '중요', '핵심'][ev.priority],
                     onChanged: (v) {
-                      setState(() => ev.progressMax = v.round());
+                      setState(() => ev.priority = v.round());
                       _scheduleSave();
                     },
                   ),
                 ),
                 Text(
-                  '${ev.progressMax}',
+                  ['선택', '보통', '중요', '핵심'][ev.priority],
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
               ],
-            ),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('핵심 사건 (일치율 계산 포함)',
-                  style:
-                      TextStyle(color: Colors.white70, fontSize: 13)),
-              value: ev.isKeyEvent,
-              onChanged: (v) {
-                setState(() => ev.isKeyEvent = v);
-                _scheduleSave();
-              },
             ),
           ],
         ),
@@ -1402,7 +1393,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       : Image.network(
                           c.imageUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(
+                          errorBuilder: (_, __, ___) => const Icon(
                             Icons.broken_image,
                             color: Colors.white24,
                             size: 36,
@@ -1480,7 +1471,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             _buildInlineField(
               label: '체형',
-              hint: '예: 날씬하고 키가 큰 편',
+              hint: '예: 날씨하고 키가 큰 편',
               initialValue: c.bodyType,
               onChanged: (v) => c.bodyType = v,
             ),
@@ -1542,7 +1533,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             _buildInlineField(
               label: '욕망',
-              hint: '깊은 욕구 또는 집착',
+              hint: '깊은 욕구 또는 집쉾',
               initialValue: c.desires,
               onChanged: (v) => c.desires = v,
             ),
@@ -1692,7 +1683,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
           const SizedBox(height: 24),
           _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('며입도', _evalResult!['immersion'] as int?),
+          _buildScoreRow('몰입도', _evalResult!['immersion'] as int?),
           _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
           _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
@@ -1730,8 +1721,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
         ],
       ),
-      ),
-    );
+      );
   }
 
   Widget _buildScoreRow(String label, int? score) {
