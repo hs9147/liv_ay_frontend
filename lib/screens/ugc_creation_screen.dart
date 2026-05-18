@@ -80,8 +80,8 @@ class _EventInput {
   String name = '';
   String description = '';
   String triggerHint = '';
-  int progressMax = 3;
-  bool isKeyEvent = false;
+  int priority = 1;  // 0=선택 1=보통 2=중요 3=핵심
+  List<String> requiredCharacters = [];
 }
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
@@ -108,6 +108,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Map<String, dynamic>? _evalResult;
   Timer? _saveTimer;
   int _structureRevision = 0;
+  String? _coverImageUrl;
+  bool _isGeneratingCover = false;
 
   @override
   void initState() {
@@ -291,11 +293,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
           evt.triggerHint = ev['trigger_hint'] as String? ?? '';
-          evt.progressMax = ev['progress_max'] as int? ?? 3;
-          evt.isKeyEvent = ev['is_key_event'] as bool? ?? false;
+          evt.priority = (ev['priority'] as int?)?.clamp(0, 3) ??
+              (ev['is_key_event'] == true ? 2 : 1);
+          evt.requiredCharacters =
+              (ev['required_characters'] as List?)?.map((e) => e.toString()).toList() ?? [];
           _events.add(evt);
         }
       }
+      _coverImageUrl = data['thumbnail_url'] as String?;
 
       setState(() {});
     } catch (_) {
@@ -426,8 +431,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
             'trigger_hint': e.value.triggerHint.trim(),
-            'progress_max': e.value.progressMax,
-            'is_key_event': e.value.isKeyEvent,
+            'priority': e.value.priority,
+            'required_characters': e.value.requiredCharacters,
           },
         )
         .toList();
@@ -622,6 +627,59 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           c.appearance.trim().isNotEmpty,
     );
     return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
+  }
+
+  Future<void> _generateCoverImage() async {
+    if (_isGeneratingCover || _draftContentId == null) return;
+
+    final charsWithImages = _characters
+        .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
+        .toList();
+    final hasNamedChars = _characters.any((c) => c.name.trim().isNotEmpty);
+
+    if (hasNamedChars && charsWithImages.isEmpty) {
+      final goBack = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          title: const Text('캐릭터 이미지 없음', style: TextStyle(color: Colors.white)),
+          content: const Text(
+            '캐릭터 이미지가 없어 인물 없이 표지를 생성합니다.\n캐릭터를 먼저 생성하시겠습니까?',
+            style: TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('인물 없이 생성', style: TextStyle(color: Colors.white54)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('취소', style: TextStyle(color: Colors.purpleAccent)),
+            ),
+          ],
+        ),
+      );
+      if (goBack == true || !mounted) return;
+    }
+
+    setState(() => _isGeneratingCover = true);
+    try {
+      final charIds = charsWithImages.map((c) => c.characterId!).toList();
+      final res = await apiClient.generateCoverImage(_draftContentId!, characterIds: charIds);
+      if (!mounted) return;
+      setState(() => _coverImageUrl = res['thumbnail_url'] as String?);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('표지 이미지가 생성되었습니다. 잔여 💎${res['gem_balance']}')),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '표지 이미지 생성에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isGeneratingCover = false);
+    }
   }
 
   Future<void> _extractStructureFromContext() async {
@@ -820,11 +878,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
             ..triggerHint = _asString(data['trigger_hint'])
-            ..progressMax = _asInt(
-              data['progress_max'],
-              fallback: 3,
-            ).clamp(1, 10)
-            ..isKeyEvent = data['is_key_event'] == true;
+            ..priority = _asInt(
+              data['priority'] ?? (data['is_key_event'] == true ? 2 : null),
+              fallback: 1,
+            ).clamp(0, 3)
+            ..requiredCharacters = (data['required_characters'] as List?)
+                ?.map((e) => e.toString())
+                .toList() ?? [];
         })
         .where((e) => e.name.trim().isNotEmpty)
         .toList();
@@ -989,6 +1049,48 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     controller: _contextCtrl,
                     maxLines: 6,
                     counter: _buildCounter(contextLen, _kContextMinLength),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      if (_coverImageUrl != null) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.network(
+                            _coverImageUrl!,
+                            width: 56,
+                            height: 84,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: (_isLoading || _isGeneratingCover || _draftContentId == null)
+                              ? null
+                              : _generateCoverImage,
+                          icon: _isGeneratingCover
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.amberAccent,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
+                          label: Text(
+                            _isGeneratingCover ? '표지 생성 중...' : '표지 이미지 생성 (1💎)',
+                            style: const TextStyle(color: Colors.amberAccent),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.amberAccent),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -1298,43 +1400,70 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 const SizedBox(
-                  width: 80,
-                  child: Text(
-                    '진행 단계',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
-                  ),
+                  width: 56,
+                  child: Text('중요도', style: TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
-                Expanded(
-                  child: Slider(
-                    value: ev.progressMax.toDouble(),
-                    min: 1,
-                    max: 10,
-                    divisions: 9,
-                    label: '${ev.progressMax}',
-                    onChanged: (v) {
-                      setState(() => ev.progressMax = v.round());
-                      _scheduleSave();
-                    },
-                  ),
-                ),
-                Text(
-                  '${ev.progressMax}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                DropdownButton<int>(
+                  value: ev.priority,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: 0, child: Text('0 선택')),
+                    DropdownMenuItem(value: 1, child: Text('1 보통')),
+                    DropdownMenuItem(value: 2, child: Text('2 중요')),
+                    DropdownMenuItem(value: 3, child: Text('3 핵심')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => ev.priority = v!);
+                    _scheduleSave();
+                  },
                 ),
               ],
             ),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('핵심 사건 (일치율 계산 포함)',
-                  style:
-                      TextStyle(color: Colors.white70, fontSize: 13)),
-              value: ev.isKeyEvent,
-              onChanged: (v) {
-                setState(() => ev.isKeyEvent = v);
-                _scheduleSave();
-              },
-            ),
+            Builder(builder: (context) {
+              final charNames = _characters
+                  .map((c) => c.name.trim())
+                  .where((n) => n.isNotEmpty)
+                  .toList();
+              if (charNames.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 6),
+                  const Text('필수 등장인물', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    children: charNames.map((name) {
+                      final selected = ev.requiredCharacters.contains(name);
+                      return FilterChip(
+                        label: Text(name, style: const TextStyle(fontSize: 12)),
+                        selected: selected,
+                        onSelected: (on) {
+                          setState(() {
+                            if (on) {
+                              ev.requiredCharacters.add(name);
+                            } else {
+                              ev.requiredCharacters.remove(name);
+                            }
+                          });
+                          _scheduleSave();
+                        },
+                        selectedColor: Colors.purpleAccent.withOpacity(0.3),
+                        backgroundColor: const Color(0xFF2A2A3C),
+                        labelStyle: TextStyle(
+                          color: selected ? Colors.purpleAccent : Colors.white54,
+                        ),
+                        side: BorderSide(
+                          color: selected ? Colors.purpleAccent : Colors.white24,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              );
+            }),
           ],
         ),
       ),
