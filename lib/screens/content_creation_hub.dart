@@ -45,7 +45,7 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('산착 스튜디오'),
+        title: const Text('창작 스튜디오'),
         backgroundColor: Colors.black,
       ),
       body: Column(

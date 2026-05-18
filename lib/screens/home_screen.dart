@@ -87,7 +87,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(
             (e.error is ApiException)
                 ? (e.error as ApiException).message
-                : '게임 시작에 실패했습니다. 잊시 후 다시 시도해 주세요.',
+                : '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
           ),
         ),
       );

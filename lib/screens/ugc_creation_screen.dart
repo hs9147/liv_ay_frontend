@@ -141,7 +141,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     super.dispose();
   }
 
-  // ── 임시저장 ────────────────────────────────────────────
+  // ── 임시저장 ──────────────────────────────────────────────
 
   void _scheduleSave() {
     if (widget.contentId != null) return;
@@ -342,7 +342,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  // ── 유효성 검사 ──────────────────────────────────────────
+  // ── 유효성 검사 ──────────────────────────────────────────────
 
   String? _validate() {
     if (_titleCtrl.text.trim().isEmpty) return '콘텐츠 제목을 입력해 주세요.';
@@ -352,7 +352,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
-      return '시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
+      return '시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
           '(현재 ${_synopsisCtrl.text.trim().length}자)';
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
@@ -730,7 +730,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('시놉시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
       );
       return;
     }
@@ -902,6 +902,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .take(maxEvents)
         .map((item) {
           final data = item is Map ? item : const {};
+          final rawPriority = data['priority'];
+          final isKey = data['is_key_event'] == true;
+          final priority = rawPriority != null
+              ? _asInt(rawPriority, fallback: 1).clamp(0, 3)
+              : (isKey ? 2 : 1);
           return _EventInput()
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
@@ -1064,7 +1069,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시놉시스 (한 줄 요약)',
+                    label: '시노프시스 (한 줄 요약)',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
                     counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
@@ -1560,7 +1565,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       : Image.network(
                           c.imageUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(
+                          errorBuilder: (_, __, ___) => const Icon(
                             Icons.broken_image,
                             color: Colors.white24,
                             size: 36,
@@ -1638,7 +1643,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             _buildInlineField(
               label: '체형',
-              hint: '예: 날씬하고 키가 큰 편',
+              hint: '예: 날씨하고 키가 큰 편',
               initialValue: c.bodyType,
               onChanged: (v) => c.bodyType = v,
             ),
@@ -1700,7 +1705,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             _buildInlineField(
               label: '욕망',
-              hint: '깊은 욕구 또는 집착',
+              hint: '깊은 욕구 또는 집쉾',
               initialValue: c.desires,
               onChanged: (v) => c.desires = v,
             ),
@@ -1850,7 +1855,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
           const SizedBox(height: 24),
           _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('며입도', _evalResult!['immersion'] as int?),
+          _buildScoreRow('몰입도', _evalResult!['immersion'] as int?),
           _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
           _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
@@ -1888,8 +1893,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
         ],
       ),
-      ),
-    );
+      );
   }
 
   Widget _buildScoreRow(String label, int? score) {
