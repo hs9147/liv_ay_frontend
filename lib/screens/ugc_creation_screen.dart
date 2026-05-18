@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
+import '../models/event_enums.dart';
 import '../providers/user_provider.dart';
 import 'image_generation_screen.dart';
 
@@ -80,7 +81,7 @@ class _EventInput {
   String name = '';
   String description = '';
   String triggerHint = '';
-  int priority = 1;  // 0=선택 1=보통 2=중요 3=핵심
+  EventPriority priority = EventPriority.main;  // 0=긴급 1=메인 2=서브 3=일상
   List<String> requiredCharacters = [];
 }
 
@@ -319,8 +320,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
           evt.triggerHint = ev['trigger_hint'] as String? ?? '';
-          evt.priority = (ev['priority'] as int?)?.clamp(0, 3) ??
+          final rawPriority = (ev['priority'] as int?)?.clamp(0, 3) ??
               (ev['is_key_event'] == true ? 2 : 1);
+          evt.priority = EventPriority.values[rawPriority];
           evt.requiredCharacters =
               (ev['required_characters'] as List?)?.map((e) => e.toString()).toList() ?? [];
           _events.add(evt);
@@ -457,7 +459,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
             'trigger_hint': e.value.triggerHint.trim(),
-            'priority': e.value.priority,
+            'priority': e.value.priority.index,
             'required_characters': e.value.requiredCharacters,
           },
         )
@@ -904,10 +906,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
             ..triggerHint = _asString(data['trigger_hint'])
-            ..priority = _asInt(
-              data['priority'] ?? (data['is_key_event'] == true ? 2 : null),
-              fallback: 1,
-            ).clamp(0, 3)
+            ..priority = EventPriority.values[
+              _asInt(
+                data['priority'] ?? (data['is_key_event'] == true ? 2 : null),
+                fallback: 1,
+              ).clamp(0, 3)]
             ..requiredCharacters = (data['required_characters'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ?? [];
@@ -1429,17 +1432,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   width: 56,
                   child: Text('중요도', style: TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
-                DropdownButton<int>(
+                DropdownButton<EventPriority>(
                   value: ev.priority,
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: 0, child: Text('0 선택')),
-                    DropdownMenuItem(value: 1, child: Text('1 보통')),
-                    DropdownMenuItem(value: 2, child: Text('2 중요')),
-                    DropdownMenuItem(value: 3, child: Text('3 핵심')),
-                  ],
+                  items: EventPriority.values
+                      .map((p) => DropdownMenuItem(
+                            value: p,
+                            child: Text('${p.index} ${p.label}'),
+                          ))
+                      .toList(),
                   onChanged: (v) {
                     setState(() => ev.priority = v!);
                     _scheduleSave();

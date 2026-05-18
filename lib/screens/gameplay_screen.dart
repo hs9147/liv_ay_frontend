@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
@@ -653,7 +654,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     final finishedIds = List<String>.from(worldState['finished_event_ids'] ?? []);
     final possibleIds = List<String>.from(worldState['possible_event_ids'] ?? []);
 
-    const stageNames = ['미시작', '도입', '전개', '위기', '절정', '결말', '종료'];
+    final stageNames = EventStage.values.map((s) => s.label).toList();
 
     showModalBottomSheet(
       context: context,
