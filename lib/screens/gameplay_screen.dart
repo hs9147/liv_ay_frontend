@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
@@ -258,15 +259,31 @@ class _GameplayScreenState extends State<GameplayScreen>
                             color: Colors.white, fontSize: 15),
                       ),
                     ),
+                    const Text('🪙 2',
+                        style: TextStyle(
+                            color: Colors.white38, fontSize: 11)),
                   ],
                 ),
               ),
             ),
           ),
-          IconButton(
-            tooltip: '힙트 (5코인)',
-            icon: const Icon(Icons.lightbulb_outline, color: Colors.amber),
-            onPressed: isWaitingAI ? null : () => _showHint(choice),
+          GestureDetector(
+            onTap: isWaitingAI ? null : () => _showHint(choice),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lightbulb_outline,
+                      color: isWaitingAI ? Colors.grey : Colors.amber,
+                      size: 20),
+                  Text('🪙 1',
+                      style: TextStyle(
+                          color: isWaitingAI ? Colors.grey : Colors.white54,
+                          fontSize: 10)),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -653,7 +670,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     final finishedIds = List<String>.from(worldState['finished_event_ids'] ?? []);
     final possibleIds = List<String>.from(worldState['possible_event_ids'] ?? []);
 
-    const stageNames = ['미시작', '도입', '전개', '위기', '절정', '결말', '종료'];
+    final stageNames = EventStage.values.map((s) => s.label).toList();
 
     showModalBottomSheet(
       context: context,

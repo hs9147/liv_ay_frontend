@@ -20,6 +20,7 @@ class UserState {
   final DateTime? withdrawRequestedAt;
   final DateTime? nicknameChangedAt;
   final String nickname;
+  final bool firstContentPosted;
 
   const UserState({
     required this.coins,
@@ -34,6 +35,7 @@ class UserState {
     this.withdrawRequestedAt,
     this.nicknameChangedAt,
     required this.nickname,
+    required this.firstContentPosted,
   });
 
   UserState.empty()
@@ -48,7 +50,8 @@ class UserState {
       adNoExpiry = null,
       withdrawRequestedAt = null,
       nicknameChangedAt = null,
-      nickname = '';
+      nickname = '',
+      firstContentPosted = false;
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -79,6 +82,7 @@ class UserState {
     DateTime? withdrawRequestedAt,
     DateTime? nicknameChangedAt,
     String? nickname,
+    bool? firstContentPosted,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -92,6 +96,7 @@ class UserState {
     withdrawRequestedAt: withdrawRequestedAt ?? this.withdrawRequestedAt,
     nicknameChangedAt: nicknameChangedAt ?? this.nicknameChangedAt,
     nickname: nickname ?? this.nickname,
+    firstContentPosted: firstContentPosted ?? this.firstContentPosted,
   );
 }
 
@@ -160,6 +165,7 @@ class UserNotifier extends Notifier<UserState> {
         withdrawRequestedAt: parseDt(data['withdraw_requested_at']),
         nicknameChangedAt: parseDt(data['nickname_changed_at']),
         nickname: data['nickname'] as String? ?? '',
+        firstContentPosted: data['first_content_posted'] as bool? ?? false,
       );
     } catch (_) {}
   }

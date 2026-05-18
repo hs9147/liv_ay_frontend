@@ -10,6 +10,7 @@ import '../widgets/empty_state.dart';
 import 'gameplay_screen.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
+import 'content_creation_hub.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -666,6 +667,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
+          if (!user.firstContentPosted) ...[
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const ContentCreationHubScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.teal.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.tealAccent),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.edit_note, color: Colors.tealAccent),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
+                        style: TextStyle(fontSize: 14, color: Colors.white),
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_ios,
+                        size: 14, color: Colors.tealAccent),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

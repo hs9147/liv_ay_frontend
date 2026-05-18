@@ -367,6 +367,18 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  Future<Map<String, dynamic>> generateCoverImage(
+    String contentId, {
+    List<String> characterIds = const [],
+    String style = 'anime',
+  }) async {
+    final res = await _dio.post('/content/$contentId/generate-cover', data: {
+      'character_ids': characterIds,
+      'style': style,
+    });
+    return res.data as Map<String, dynamic>;
+  }
+
   Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) =>
       _dio.get(path, queryParameters: queryParameters);
   Future<Response> post(String path, {dynamic data}) =>

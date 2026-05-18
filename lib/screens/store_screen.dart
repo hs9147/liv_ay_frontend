@@ -101,7 +101,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
   Future<void> _buyCashProduct(
       String type, int amount, int cashCost) async {
     final label =
-        type == 'gem' ? '보석 ${amount}개' : '코인 ${amount}개';
+        type.startsWith('gem') ? '보석 ${amount}개' : '코인 ${amount}개';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -509,18 +509,27 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         Expanded(
           child: _buildCashProductCard(
             icon: '💎',
-            title: '보석 1개',
-            cost: '50 캐시',
-            onTap: () => _buyCashProduct('gem', 1, 50),
+            title: '보석 11개',
+            cost: '500 캐시',
+            onTap: () => _buyCashProduct('gem_small', 11, 500),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildCashProductCard(
+            icon: '💎',
+            title: '보석 120개',
+            cost: '5000 캐시',
+            onTap: () => _buyCashProduct('gem_large', 120, 5000),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildCashProductCard(
             icon: '🪙',
-            title: '코인 10개',
-            cost: '10 캐시',
-            onTap: () => _buyCashProduct('coin', 10, 10),
+            title: '코인 1200개',
+            cost: '500 캐시',
+            onTap: () => _buyCashProduct('coin_small', 1200, 500),
           ),
         ),
       ],
