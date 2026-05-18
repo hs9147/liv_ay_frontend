@@ -1250,7 +1250,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     label: '세계관 및 설정 (Context)',
                     hint:
                         '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자 / 최대 ${contextMaxLen}자)',
+                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자 / 최대 $contextMaxLen자)',
                     controller: _contextCtrl,
                     maxLines: 6,
                     counter: _buildCounter(contextLen, _kContextMinLength),
@@ -1413,6 +1413,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 

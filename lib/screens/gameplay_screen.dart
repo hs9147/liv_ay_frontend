@@ -66,7 +66,7 @@ class _GameplayScreenState extends State<GameplayScreen>
       final map = <String, String>{};
       for (final char in characters) {
         final id = char['character_id'] as String? ?? '';
-        final name = (char['external'] as Map?)?['name'] as String? ?? id;
+        final name = ((char['static'] ?? char['external']) as Map?)?['name'] as String? ?? id;
         if (id.isNotEmpty) map[id] = name;
       }
       if (mounted) setState(() => _charIdToName = map);
@@ -119,7 +119,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     }
   }
 
-  // ── 게임 종료 ──────────────────────────────
+  // ── 게임 종료 ──────────────────────────────────────────
 
   Future<void> _confirmEndGame() async {
     final confirmed = await showDialog<bool>(
@@ -206,7 +206,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
-  // ── 선택지 카드 ──────────────────────────────
+  // ── 선택지 카드 ──────────────────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
@@ -340,7 +340,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     }
   }
 
-  // ── 이미지/영상 생성 ──────────────────────────────
+  // ── 이미지/영상 생성 ──────────────────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
     return showDialog<String>(
@@ -543,7 +543,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
-  // ── 헬퍼스 ─────────────────────────────────────────────────────
+  // ── 헬퍼스 ───────────────────────────────────────────────────────────────────
 
   bool _isRatingPopupOpen = false;
 
@@ -1062,7 +1062,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[  
+                  if (_isGeneratingMedia) ...[
                     const SizedBox(width: 8),
                     const SizedBox(
                       width: 16,

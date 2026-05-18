@@ -190,7 +190,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                     _buildProBanner(context),
                   ],
                   const SizedBox(height: 24),
-                  const Text('📝 수익 정산 정산 안내',
+                  const Text('📝 수익 정산 안내',
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -200,7 +200,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                       '내 콘텐츠에서 발생한 코인 소비량의 $rate%가 캐시로 정산됩니다.'),
                   _buildRuleBullet('정산 신청된 금액은 익월 10일에 일괄 지급됩니다.'),
                   _buildRuleBullet(
-                      '비정상적인 소비(어뷰징) 내역은 정산 정송 기준에 따라 제외됩니다.',
+                      '비정상적인 소비(어비징) 내역은 정산 기준에 따라 제외됩니다.',
                       color: Colors.redAccent),
                 ],
               );
@@ -227,7 +227,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('현재 크리에이터 랭킹',
+              Text('현재 크리에이터 랝킹',
                   style: TextStyle(color: Colors.purple.shade200)),
               const SizedBox(height: 4),
               Text('Top $rank 위',

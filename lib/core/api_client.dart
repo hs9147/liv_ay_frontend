@@ -256,8 +256,8 @@ class ApiClient {
       data: {
         'session_id': sessionId,
         'content_id': contentId,
-        if (choiceId != null) 'choice_id': choiceId,
-        if (customText != null) 'custom_text': customText,
+        'choice_id': ?choiceId,
+        'custom_text': ?customText,
       },
     );
   }
