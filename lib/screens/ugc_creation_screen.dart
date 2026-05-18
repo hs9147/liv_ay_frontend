@@ -120,10 +120,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String? _coverImageUrl;
   bool _isGeneratingCover = false;
 
-  // 오디오 설정
+  // 오디오 설정 (전체 카탈로그 아이템 맵 저장 — 소유 여부 확인 포함)
   List<Map<String, dynamic>> _audioCatalog = [];
-  String? _themeBgmUrl;
-  final Map<String, String?> _situationBgm = {
+  Map<String, dynamic>? _themeBgmItem;
+  final Map<String, Map<String, dynamic>?> _situationBgmItems = {
     'opening': null, 'develop': null, 'crisis': null, 'ending': null,
   };
 
@@ -151,12 +151,95 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _loadAudioCatalog() async {
     try {
       final items = await apiClient.getAudioCatalog();
-      if (mounted) {
-        setState(() {
-          _audioCatalog = items.cast<Map<String, dynamic>>();
-        });
-      }
+      if (mounted) setState(() => _audioCatalog = items);
     } catch (_) {}
+  }
+
+  void _applyAudioRecommendations(Map<String, dynamic> recs) {
+    final themeItemId = recs['theme_bgm_item_id'] as String?;
+    if (themeItemId != null) {
+      final item = _audioCatalog.where(
+          (i) => (i['shop_item_id'] as String?) == themeItemId).firstOrNull;
+      if (item != null) _themeBgmItem = item;
+    }
+    // character voice tones
+    final voices = recs['character_voices'] as Map? ?? {};
+    for (final entry in voices.entries) {
+      final idx = _characters.indexWhere((c) => c.name == entry.key);
+      if (idx >= 0) {
+        final tone = entry.value as String? ?? 'energetic';
+        const valid = ['energetic', 'cold', 'frail'];
+        _characters[idx].voiceSettings.tone = valid.contains(tone) ? tone : 'energetic';
+      }
+    }
+  }
+
+  /// 미구입 선택 항목 존재 시 사용자에게 확인. true → 계속 진행, false → 취소
+  Future<bool> _confirmUnownedItems() async {
+    final unowned = _selectedUnownedItems();
+    if (unowned.isEmpty) return true;
+
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('미구입 상품 포함', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            ...unowned.map((item) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.lock_outline, color: Colors.orangeAccent, size: 14),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${item['_label']}: ${item['name'] ?? ''}',
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            )),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('제외하고 진행', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (proceed == true) {
+      // 미구입 항목 제거
+      setState(() {
+        if (_themeBgmItem != null && _themeBgmItem!['owned'] != true) {
+          _themeBgmItem = null;
+        }
+        for (final key in _situationBgmItems.keys) {
+          final item = _situationBgmItems[key];
+          if (item != null && item['owned'] != true) {
+            _situationBgmItems[key] = null;
+          }
+        }
+      });
+      return true;
+    }
+    return false;
   }
 
   @override
@@ -499,13 +582,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Map<String, dynamic> _buildAudioSettingsPayload() {
+    final themeUrl = _themeBgmItem?['url'] as String?;
     return {
-      if (_themeBgmUrl != null) 'theme_bgm': {'url': _themeBgmUrl},
+      if (themeUrl != null && themeUrl.isNotEmpty) 'theme_bgm': {'url': themeUrl},
       'situation_bgm': {
-        for (final entry in _situationBgm.entries)
-          if (entry.value != null) entry.key: {'url': entry.value},
+        for (final entry in _situationBgmItems.entries)
+          if (entry.value?['url'] != null)
+            entry.key: {'url': entry.value!['url'] as String},
       },
     };
+  }
+
+  /// 선택된 오디오 항목 중 미구입 항목 반환
+  List<Map<String, dynamic>> _selectedUnownedItems() {
+    final unowned = <Map<String, dynamic>>[];
+    if (_themeBgmItem != null && _themeBgmItem!['owned'] != true) {
+      unowned.add({..._themeBgmItem!, '_label': '메인 테마 BGM'});
+    }
+    for (final entry in _situationBgmItems.entries) {
+      final item = entry.value;
+      if (item != null && item['owned'] != true) {
+        final label = {'opening': '오프닝', 'develop': '전개', 'crisis': '위기', 'ending': '엔딩'}[entry.key] ?? entry.key;
+        unowned.add({...item, '_label': '$label BGM'});
+      }
+    }
+    return unowned;
   }
 
   Future<bool> _ensureDraftCreated() async {
@@ -596,6 +697,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _requestEvaluation() async {
     if (_isLoading) return;
+    // 미구입 항목 확인
+    final canProceed = await _confirmUnownedItems();
+    if (!canProceed || !mounted) return;
     setState(() => _isLoading = true);
     try {
       final ok = await _ensureDraftCreated();
@@ -853,6 +957,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _structureRevision++;
         _evalResult = null;
       });
+
+      // 오디오 추천 적용
+      final recs = res['audio_recommendations'] as Map<String, dynamic>?;
+      if (recs != null) _applyAudioRecommendations(recs);
+
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_kPrefContentId);
       if (!mounted) return;
@@ -1290,10 +1399,95 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Widget _buildAudioSettingsSection() {
-    final catalogItems = _audioCatalog;
-    Widget bgmDropdown(String? value, ValueChanged<String?> onChanged) {
+    // 카탈로그 아이템 선택 시 미구입이면 구매 팝업
+    Future<void> onSelectItem(
+      Map<String, dynamic>? item,
+      void Function(Map<String, dynamic>?) onConfirm,
+    ) async {
+      if (item == null) {
+        setState(() => onConfirm(null));
+        _scheduleSave();
+        return;
+      }
+      if (item['owned'] == true) {
+        setState(() => onConfirm(item));
+        _scheduleSave();
+        return;
+      }
+      // 미구입 항목 — 구매 팝업
+      final shopItemId = item['shop_item_id'] as String?;
+      final purchase = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          title: const Text('미구입 상품', style: TextStyle(color: Colors.white)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '"${item['name'] ?? ''}"은(는) 구매가 필요한 상품입니다.',
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              if (item['gem_cost'] != null) ...[
+                const SizedBox(height: 8),
+                Text('가격: 💎 ${item['gem_cost']}',
+                    style: const TextStyle(color: Colors.cyanAccent, fontSize: 13)),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            ),
+            if (shopItemId != null)
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('구매하기', style: TextStyle(color: Colors.black)),
+              ),
+          ],
+        ),
+      );
+      if (purchase == true && shopItemId != null && mounted) {
+        try {
+          await apiClient.purchaseShopItem(shopItemId);
+          if (!mounted) return;
+          ref.invalidate(userProvider);
+          // 구매 후 owned 상태 갱신 및 선택 적용
+          final updatedItem = {...item, 'owned': true};
+          setState(() {
+            final idx = _audioCatalog.indexWhere(
+                (i) => i['item_id'] == item['item_id']);
+            if (idx >= 0) _audioCatalog[idx] = updatedItem;
+            onConfirm(updatedItem);
+          });
+          _scheduleSave();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('"${item['name']}" 구매 완료!'),
+              backgroundColor: Colors.green.shade700,
+            ),
+          );
+        } on DioException catch (e) {
+          if (!mounted) return;
+          final msg = (e.error is ApiException)
+              ? (e.error as ApiException).message
+              : '구매에 실패했습니다.';
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(msg)));
+        }
+      }
+    }
+
+    Widget bgmDropdown(
+      Map<String, dynamic>? selected,
+      void Function(Map<String, dynamic>?) onSelect,
+    ) {
+      final currentId = selected?['item_id'] as String?;
       return DropdownButton<String?>(
-        value: value,
+        value: currentId,
         isExpanded: true,
         dropdownColor: const Color(0xFF2A2A3C),
         style: const TextStyle(color: Colors.white70, fontSize: 13),
@@ -1301,16 +1495,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         hint: const Text('없음', style: TextStyle(color: Colors.white38, fontSize: 13)),
         items: [
           const DropdownMenuItem<String?>(value: null, child: Text('없음')),
-          for (final item in catalogItems)
+          for (final item in _audioCatalog)
             DropdownMenuItem<String?>(
-              value: item['url'] as String?,
-              child: Text(item['name'] as String? ?? item['url'] as String? ?? '',
-                  overflow: TextOverflow.ellipsis),
+              value: item['item_id'] as String?,
+              child: Row(
+                children: [
+                  if (item['owned'] != true)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 4),
+                      child: Icon(Icons.lock_outline, size: 12, color: Colors.orangeAccent),
+                    ),
+                  Expanded(
+                    child: Text(
+                      item['name'] as String? ?? '',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: item['owned'] == true ? Colors.white70 : Colors.white38,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
-        onChanged: (v) {
-          setState(() => onChanged(v));
-          _scheduleSave();
+        onChanged: (selectedId) {
+          final item = selectedId == null
+              ? null
+              : _audioCatalog.firstWhere(
+                  (i) => i['item_id'] == selectedId,
+                  orElse: () => <String, dynamic>{},
+                );
+          onSelectItem(item?.isEmpty == true ? null : item, onSelect);
         },
       );
     }
@@ -1336,7 +1551,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               const Text('메인 테마 BGM',
                   style: TextStyle(color: Colors.white54, fontSize: 12)),
               const SizedBox(height: 4),
-              bgmDropdown(_themeBgmUrl, (v) => _themeBgmUrl = v),
+              bgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
               const SizedBox(height: 12),
               const Text('상황별 BGM',
                   style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -1358,12 +1573,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 color: Colors.white38, fontSize: 12)),
                       ),
                       Expanded(
-                          child: bgmDropdown(_situationBgm[entry.$1],
-                              (v) => _situationBgm[entry.$1] = v)),
+                        child: bgmDropdown(
+                          _situationBgmItems[entry.$1],
+                          (v) => _situationBgmItems[entry.$1] = v,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              if (catalogItems.isEmpty)
+              if (_audioCatalog.isEmpty)
                 const Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(

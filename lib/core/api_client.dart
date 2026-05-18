@@ -382,19 +382,24 @@ class ApiClient {
   // ==========================================
   // 7. Audio API
   // ==========================================
-  Future<List<dynamic>> getAudioCatalog({String? category}) async {
+  Future<List<Map<String, dynamic>>> getAudioCatalog({String? category}) async {
     final res = await _get('/audio/catalog',
         query: {if (category != null) 'category': category});
-    return (res as List?) ?? [];
+    final items = (res as Map?)?['items'] as List? ?? res as List? ?? [];
+    return items.cast<Map<String, dynamic>>();
   }
+
+  Future<Map<String, dynamic>> getShopItemById(String itemId) async =>
+      await _get('/shop/items/$itemId');
 
   // ==========================================
   // 8. Shop API
   // ==========================================
-  Future<List<dynamic>> getShopItems({String? category}) async {
+  Future<List<Map<String, dynamic>>> getShopItems({String? category}) async {
     final res = await _get('/shop/items',
         query: {if (category != null) 'category': category});
-    return (res as List?) ?? [];
+    final items = (res as Map?)?['items'] as List? ?? res as List? ?? [];
+    return items.cast<Map<String, dynamic>>();
   }
 
   Future<Map<String, dynamic>> purchaseShopItem(String itemId) async =>
