@@ -349,6 +349,10 @@ class _AuthScreenState extends State<AuthScreen> {
                       setState(() => _loadingMethod = null);
                       return;
                     }
+                    // 전화번호 인증 보상 지급 (50코인)
+                    try {
+                      await apiClient.verifyPhone(phone);
+                    } catch (_) {}
                   }
                   _goToMain();
                 } catch (_) {
@@ -395,6 +399,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   setState(() => _loadingMethod = null);
                   return;
                 }
+                // 전화번호 인증 보상 지급 (50코인)
+                try {
+                  await apiClient.verifyPhone(phoneCtrl.text.trim());
+                } catch (_) {}
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {
@@ -424,9 +432,14 @@ class _AuthScreenState extends State<AuthScreen> {
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
                 if (!otpSent) ...[
-                  _sheetField('+82 10-0000-0000',
+                  _sheetField('+821012345678 (E.164 형식)',
                       controller: phoneCtrl,
                       keyboardType: TextInputType.phone),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '국가코드 포함 입력 예: +821012345678',
+                    style: TextStyle(color: Colors.white38, fontSize: 11),
+                  ),
                 ] else ...[
                   Text('${phoneCtrl.text}으로 인증 코드를 발송했습니다.',
                       style: const TextStyle(
