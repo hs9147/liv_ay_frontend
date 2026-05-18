@@ -25,7 +25,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     setState(() => _isLoading = true);
     try {
       final res = await apiClient.getTransactions(_page);
-      final list = (res['transactions'] as List?)
+      final list = (res['items'] as List?)
               ?.cast<Map<String, dynamic>>() ??
           [];
       setState(() {
