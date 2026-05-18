@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 
 // ---------------------------------------------------------
-// [1] UserState: 유저 재화 및 구독 상태 불변 객체
+// [1] UserState: 유저 재화 상 구독 상태 불변 객체
 // ---------------------------------------------------------
 class UserState {
   final int coins;
@@ -20,6 +20,7 @@ class UserState {
   final DateTime? withdrawRequestedAt;
   final DateTime? nicknameChangedAt;
   final String nickname;
+  final bool firstContentPosted;
 
   const UserState({
     required this.coins,
@@ -34,6 +35,7 @@ class UserState {
     this.withdrawRequestedAt,
     this.nicknameChangedAt,
     required this.nickname,
+    required this.firstContentPosted,
   });
 
   UserState.empty()
@@ -48,7 +50,8 @@ class UserState {
       adNoExpiry = null,
       withdrawRequestedAt = null,
       nicknameChangedAt = null,
-      nickname = '';
+      nickname = '',
+      firstContentPosted = false;
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -79,6 +82,7 @@ class UserState {
     DateTime? withdrawRequestedAt,
     DateTime? nicknameChangedAt,
     String? nickname,
+    bool? firstContentPosted,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -92,22 +96,28 @@ class UserState {
     withdrawRequestedAt: withdrawRequestedAt ?? this.withdrawRequestedAt,
     nicknameChangedAt: nicknameChangedAt ?? this.nicknameChangedAt,
     nickname: nickname ?? this.nickname,
+    firstContentPosted: firstContentPosted ?? this.firstContentPosted,
   );
 }
 
 // ---------------------------------------------------------
-// [2] v1.4 아키텍처: 백엔드 API가 유일한 상태 공급원
+// [2] v1.4 아키텍쳍: 백엔드 API가 유일한 상태 공급원
 //     fetchMe() 로그인 직후 / 주요 액션 후 전체 필드 동기화
 // ---------------------------------------------------------
 class UserNotifier extends Notifier<UserState> {
 
   @override
   UserState build() {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid != null) {
-      _registerFcmToken();
-      Future.microtask(fetchMe);
-    }
+    // Firebase는 세션 복원을 비동기로 처리한다.
+    // currentUser를 스냅샷으로 읽으면 앱 시작 시점에 uid가 없어 fetchMe가 호출되지 않는다.
+    // authStateChanges 스트림을 구독해 로그인/세션 복원 시 자동으로 동기화한다.
+    final sub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) {
+        _registerFcmToken();
+        fetchMe();
+      }
+    });
+    ref.onDispose(sub.cancel);
     return UserState.empty();
   }
 
@@ -160,6 +170,7 @@ class UserNotifier extends Notifier<UserState> {
         withdrawRequestedAt: parseDt(data['withdraw_requested_at']),
         nicknameChangedAt: parseDt(data['nickname_changed_at']),
         nickname: data['nickname'] as String? ?? '',
+        firstContentPosted: data['first_content_posted'] as bool? ?? false,
       );
     } catch (_) {}
   }

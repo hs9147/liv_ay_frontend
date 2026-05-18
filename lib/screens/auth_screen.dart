@@ -50,9 +50,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // 공통: 신규 유저 닉네임 입력 후 서버 등록
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Future<bool> _handleNewUser({String? suggestedName}) async {
     final nickname = await _showNicknameDialog(suggested: suggestedName);
     if (!mounted) return false;
@@ -75,15 +75,16 @@ class _AuthScreenState extends State<AuthScreen> {
     return true;
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // Google 로그인
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Future<void> _signInWithGoogle() async {
     setState(() => _loadingMethod = 'google');
     try {
       final account = await GoogleSignIn.instance.authenticate();
       final credential = GoogleAuthProvider.credential(
         idToken: account.authentication.idToken,
+        accessToken: account.authentication.accessToken,
       );
       final uc = await FirebaseAuth.instance.signInWithCredential(credential);
       if (uc.additionalUserInfo?.isNewUser == true) {
@@ -112,9 +113,9 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // Apple 로그인 (iOS / macOS)
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   String _generateNonce([int length = 32]) {
     const chars =
         '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
@@ -171,9 +172,9 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // 이메일 로그인 / 회원가입
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Future<void> _showEmailAuthSheet() async {
     final emailCtrl = TextEditingController();
     final pwCtrl = TextEditingController();
@@ -308,9 +309,9 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // 전화번호 로그인
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Future<void> _showPhoneAuthSheet() async {
     final phoneCtrl = TextEditingController();
     final otpCtrl = TextEditingController();
@@ -483,9 +484,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // 익명 로그인 (개발용, kDebugMode only)
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Future<void> _signInAnonymously() async {
     setState(() => _loadingMethod = 'anonymous');
     try {
@@ -502,9 +503,9 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // 닉네임 다이얼로그
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Future<String?> _showNicknameDialog({String? suggested}) {
     _nicknameCtrl.text = suggested ?? '';
     return showDialog<String>(
@@ -558,9 +559,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // 공통 bottom sheet 텍스트 필드
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   Widget _sheetField(
     String label, {
     required TextEditingController controller,
@@ -584,9 +585,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // UI
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final showApple = !kIsWeb &&
@@ -602,7 +603,7 @@ class _AuthScreenState extends State<AuthScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // ── 로고 ─────────────────────────────────────────────────
+                // ── 로고 ───────────────────────────────────────────────────────────
                 const Text(
                   'Liv_ay',
                   style: TextStyle(
@@ -618,7 +619,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 const SizedBox(height: 56),
 
-                // ── 소셜 로그인 ───────────────────────────────────────────
+                // ── 소셜 로그인 ───────────────────────────────────────────────
                 _buildBtn(
                   method: 'google',
                   label: 'Google로 계속하기',
@@ -642,7 +643,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ],
 
-                // ── 구분선 ────────────────────────────────────────────────
+                // ── 구분선 ──────────────────────────────────────────────────
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Row(
@@ -658,7 +659,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
 
-                // ── 이메일 ────────────────────────────────────────────────
+                // ── 이메일 ─────────────────────────────────────────────────────
                 _buildBtn(
                   method: 'email',
                   label: '이메일로 로그인',
@@ -671,7 +672,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // ── 전화번호 ──────────────────────────────────────────────
+                // ── 전화번호 ──────────────────────────────────────────────────
                 _buildBtn(
                   method: 'phone',
                   label: '전화번호로 로그인',
@@ -683,7 +684,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   onTap: _showPhoneAuthSheet,
                 ),
 
-                // ── 익명 (개발용) ─────────────────────────────────────────
+                // ── 익명 (개발용) ─────────────────────────────────────────────
                 if (kDebugMode) ...[
                   const SizedBox(height: 24),
                   OutlinedButton(
@@ -700,7 +701,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             height: 18,
                             child: CircularProgressIndicator(
                                 color: Colors.orange, strokeWidth: 2))
-                        : const Text('🛠 로컬 테스트 (익명 로그인)',
+                        : const Text('🛠 로컈 테스트 (익명 로그인)',
                             style: TextStyle(
                                 color: Colors.orange, fontSize: 14)),
                   ),
@@ -714,7 +715,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ],
 
-                // ── 약관 ──────────────────────────────────────────────────
+                // ── 약관 ──────────────────────────────────────────────────────
                 const SizedBox(height: 28),
                 const Text(
                   '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
