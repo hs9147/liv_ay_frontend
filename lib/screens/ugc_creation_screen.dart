@@ -20,10 +20,22 @@ const _kPrefCharacters = 'ugc_draft_characters';
 const _kPrefRelationships = 'ugc_draft_relationships';
 const _kPrefEvents = 'ugc_draft_events';
 
+class _EmotionVoice {
+  double pitchOffset = 0.0; // -3 ~ +3 (기본 pitch에서 가감)
+  double speed = 1.0;       // 0.85 ~ 1.15
+}
+
 class _VoiceSettings {
-  String tone = 'energetic'; // energetic | cold | frail
-  double pitch = 1.0;
-  double speed = 1.0;
+  String tone = '활발'; // 활발|냉정|다정|병약|차분|거침|고상|신비
+  String ageGroup = '성인'; // 소년|청년|성인|노인
+  double pitch = 0.0;   // -3 ~ +3
+  double speed = 1.0;   // 0.85 ~ 1.15
+  final Map<String, _EmotionVoice> emotionVariants = {
+    '희': _EmotionVoice(),
+    '노': _EmotionVoice(),
+    '애': _EmotionVoice(),
+    '락': _EmotionVoice(),
+  };
 }
 
 class _CharacterInput {
@@ -162,14 +174,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           (i) => (i['shop_item_id'] as String?) == themeItemId).firstOrNull;
       if (item != null) _themeBgmItem = item;
     }
-    // character voice tones
+    // character voice settings
+    const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
+    const validAges = ['소년', '청년', '성인', '노인'];
     final voices = recs['character_voices'] as Map? ?? {};
     for (final entry in voices.entries) {
       final idx = _characters.indexWhere((c) => c.name == entry.key);
       if (idx >= 0) {
-        final tone = entry.value as String? ?? 'energetic';
-        const valid = ['energetic', 'cold', 'frail'];
-        _characters[idx].voiceSettings.tone = valid.contains(tone) ? tone : 'energetic';
+        final v = entry.value;
+        final tone = v is Map ? (v['tone'] as String? ?? '활발') : (v as String? ?? '활발');
+        final age = v is Map ? (v['age_group'] as String? ?? '성인') : '성인';
+        _characters[idx].voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
+        _characters[idx].voiceSettings.ageGroup = validAges.contains(age) ? age : '성인';
       }
     }
   }
@@ -496,8 +512,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'base_image_url': c.imageUrl,
           'voice_profile': {
             'tone': c.voiceSettings.tone,
+            'age_group': c.voiceSettings.ageGroup,
             'pitch': c.voiceSettings.pitch,
             'speed': c.voiceSettings.speed,
+            'emotion_variants': {
+              for (final e in c.voiceSettings.emotionVariants.entries)
+                e.key: {
+                  'pitch_offset': e.value.pitchOffset,
+                  'speed': e.value.speed,
+                },
+            },
           },
         },
         'behavioral': {
@@ -2079,21 +2103,46 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
+            // 연령대 + 톤 (같은 행)
             Row(
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text('연령대', style: TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
+                DropdownButton<String>(
+                  value: c.voiceSettings.ageGroup,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: '소년', child: Text('소년')),
+                    DropdownMenuItem(value: '청년', child: Text('청년')),
+                    DropdownMenuItem(value: '성인', child: Text('성인')),
+                    DropdownMenuItem(value: '노인', child: Text('노인')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => c.voiceSettings.ageGroup = v!);
+                    _scheduleSave();
+                  },
+                ),
+                const SizedBox(width: 16),
+                const Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                const SizedBox(width: 8),
                 DropdownButton<String>(
                   value: c.voiceSettings.tone,
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
                   items: const [
-                    DropdownMenuItem(value: 'energetic', child: Text('활발')),
-                    DropdownMenuItem(value: 'cold', child: Text('냉정')),
-                    DropdownMenuItem(value: 'frail', child: Text('병약')),
+                    DropdownMenuItem(value: '활발', child: Text('활발')),
+                    DropdownMenuItem(value: '냉정', child: Text('냉정')),
+                    DropdownMenuItem(value: '다정', child: Text('다정')),
+                    DropdownMenuItem(value: '병약', child: Text('병약')),
+                    DropdownMenuItem(value: '차분', child: Text('차분')),
+                    DropdownMenuItem(value: '거침', child: Text('거침')),
+                    DropdownMenuItem(value: '고상', child: Text('고상')),
+                    DropdownMenuItem(value: '신비', child: Text('신비')),
                   ],
                   onChanged: (v) {
                     setState(() => c.voiceSettings.tone = v!);
@@ -2102,6 +2151,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ],
             ),
+            // 피치 슬라이더 (-3 ~ +3)
             Row(
               children: [
                 const SizedBox(
@@ -2111,23 +2161,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 Expanded(
                   child: Slider(
                     value: c.voiceSettings.pitch,
-                    min: 0.5, max: 2.0, divisions: 15,
-                    label: c.voiceSettings.pitch.toStringAsFixed(1),
+                    min: -3.0, max: 3.0, divisions: 60,
+                    label: c.voiceSettings.pitch > 0
+                        ? '+${c.voiceSettings.pitch.toStringAsFixed(1)}'
+                        : c.voiceSettings.pitch.toStringAsFixed(1),
                     activeColor: Colors.purpleAccent,
                     inactiveColor: Colors.white24,
                     onChanged: (v) {
-                      setState(() => c.voiceSettings.pitch = v);
+                      setState(() => c.voiceSettings.pitch = double.parse(v.toStringAsFixed(1)));
                       _scheduleSave();
                     },
                   ),
                 ),
                 SizedBox(
-                  width: 32,
-                  child: Text(c.voiceSettings.pitch.toStringAsFixed(1),
-                      style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  width: 36,
+                  child: Text(
+                    c.voiceSettings.pitch > 0
+                        ? '+${c.voiceSettings.pitch.toStringAsFixed(1)}'
+                        : c.voiceSettings.pitch.toStringAsFixed(1),
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    textAlign: TextAlign.right,
+                  ),
                 ),
               ],
             ),
+            // 속도 슬라이더 (0.85 ~ 1.15)
             Row(
               children: [
                 const SizedBox(
@@ -2137,23 +2195,82 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 Expanded(
                   child: Slider(
                     value: c.voiceSettings.speed,
-                    min: 0.5, max: 2.0, divisions: 15,
-                    label: c.voiceSettings.speed.toStringAsFixed(1),
+                    min: 0.85, max: 1.15, divisions: 30,
+                    label: c.voiceSettings.speed.toStringAsFixed(2),
                     activeColor: Colors.cyanAccent,
                     inactiveColor: Colors.white24,
                     onChanged: (v) {
-                      setState(() => c.voiceSettings.speed = v);
+                      setState(() => c.voiceSettings.speed = double.parse(v.toStringAsFixed(2)));
                       _scheduleSave();
                     },
                   ),
                 ),
                 SizedBox(
-                  width: 32,
-                  child: Text(c.voiceSettings.speed.toStringAsFixed(1),
-                      style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  width: 36,
+                  child: Text(c.voiceSettings.speed.toStringAsFixed(2),
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      textAlign: TextAlign.right),
                 ),
               ],
             ),
+            // 감정별 음성 변주 (희/노/애/락)
+            const SizedBox(height: 8),
+            const Text(
+              '감정별 변주',
+              style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            for (final emotion in ['희', '노', '애', '락'])
+              Builder(builder: (_) {
+                final ev = c.voiceSettings.emotionVariants[emotion]!;
+                final labels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 56,
+                        child: Text(
+                          '${labels[emotion]}($emotion)',
+                          style: const TextStyle(color: Colors.white38, fontSize: 11),
+                        ),
+                      ),
+                      // pitch offset
+                      const Text('P', style: TextStyle(color: Colors.white24, fontSize: 10)),
+                      Expanded(
+                        child: Slider(
+                          value: ev.pitchOffset,
+                          min: -3.0, max: 3.0, divisions: 60,
+                          label: ev.pitchOffset > 0
+                              ? '+${ev.pitchOffset.toStringAsFixed(1)}'
+                              : ev.pitchOffset.toStringAsFixed(1),
+                          activeColor: Colors.purpleAccent.withValues(alpha: 0.7),
+                          inactiveColor: Colors.white12,
+                          onChanged: (v) {
+                            setState(() => ev.pitchOffset = double.parse(v.toStringAsFixed(1)));
+                            _scheduleSave();
+                          },
+                        ),
+                      ),
+                      // speed
+                      const Text('S', style: TextStyle(color: Colors.white24, fontSize: 10)),
+                      Expanded(
+                        child: Slider(
+                          value: ev.speed,
+                          min: 0.85, max: 1.15, divisions: 30,
+                          label: ev.speed.toStringAsFixed(2),
+                          activeColor: Colors.cyanAccent.withValues(alpha: 0.7),
+                          inactiveColor: Colors.white12,
+                          onChanged: (v) {
+                            setState(() => ev.speed = double.parse(v.toStringAsFixed(2)));
+                            _scheduleSave();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
           ],
         ),
       ),
