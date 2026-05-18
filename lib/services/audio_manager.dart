@@ -21,11 +21,17 @@ class AudioManager {
   }
 
   void playSfx(String event) {
-    // SFX 에셋이 존재할 때만 재생. 파일이 없으면 무시.
     final player = AudioPlayer();
-    player.setAsset('assets/audio/sfx/$event.mp3').then((_) {
-      player.play().then((_) => player.dispose());
-    }).catchError((_) => player.dispose());
+    player.setAsset('assets/audio/sfx/$event.mp3').then((_) async {
+      // BGM 볼륨 덕킹 후 SFX 재생, 완료 시 복원
+      await _bgmPlayer.setVolume(0.2);
+      await player.play();
+      await _bgmPlayer.setVolume(1.0);
+      player.dispose();
+    }).catchError((_) {
+      _bgmPlayer.setVolume(1.0);
+      player.dispose();
+    });
   }
 
   String? get currentBgmUrl => _currentBgmUrl;
