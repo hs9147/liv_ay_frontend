@@ -7,12 +7,16 @@ class GameScene {
   final List<CharacterOnScene> charactersOnScene;
   final String dialogue;
   final List<Choice>? choices;
+  final Map<String, dynamic>? bgmHint;
+  final List<String> sfxHints;
+  final List<Map<String, dynamic>> ttsConfigs;
 
   GameScene({
     required this.sceneId, required this.sessionId, required this.situation,
     this.outcomeDescription,
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
+    this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
   });
 
   factory GameScene.fromJson(Map<String, dynamic> json) {
@@ -29,6 +33,11 @@ class GameScene {
       choices: (json['choices'] as List?)
           ?.map((e) => Choice.fromJson(e))
           .toList(),
+      bgmHint: json['bgm_hint'] as Map<String, dynamic>?,
+      sfxHints: List<String>.from(json['sfx_hints'] ?? []),
+      ttsConfigs: (json['tts_configs'] as List?)
+          ?.map((e) => Map<String, dynamic>.from(e as Map))
+          .toList() ?? [],
     );
   }
 }

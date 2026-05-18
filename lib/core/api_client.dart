@@ -379,6 +379,32 @@ class ApiClient {
     return res.data as Map<String, dynamic>;
   }
 
+  // ==========================================
+  // 7. Audio API
+  // ==========================================
+  Future<List<Map<String, dynamic>>> getAudioCatalog({String? category}) async {
+    final res = await _get('/audio/catalog',
+        query: {if (category != null) 'category': category});
+    final items = (res as Map?)?['items'] as List? ?? res as List? ?? [];
+    return items.cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> getShopItemById(String itemId) async =>
+      await _get('/shop/items/$itemId');
+
+  // ==========================================
+  // 8. Shop API
+  // ==========================================
+  Future<List<Map<String, dynamic>>> getShopItems({String? category}) async {
+    final res = await _get('/shop/items',
+        query: {if (category != null) 'category': category});
+    final items = (res as Map?)?['items'] as List? ?? res as List? ?? [];
+    return items.cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> purchaseShopItem(String itemId) async =>
+      await _post('/shop/purchase', data: {'item_id': itemId});
+
   Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) =>
       _dio.get(path, queryParameters: queryParameters);
   Future<Response> post(String path, {dynamic data}) =>

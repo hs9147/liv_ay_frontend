@@ -20,6 +20,13 @@ const _kPrefCharacters = 'ugc_draft_characters';
 const _kPrefRelationships = 'ugc_draft_relationships';
 const _kPrefEvents = 'ugc_draft_events';
 
+class _VoiceSettings {
+  String tone = '활발'; // 활발|냉정|다정|병약|차분|거침|고상|신비
+  String ageGroup = '성인'; // 소년|청년|성인|노인
+  double pitch = 0.0;   // -3 ~ +3
+  double speed = 1.0;   // 0.85 ~ 1.15
+}
+
 class _CharacterInput {
   // Static fields
   String name;
@@ -43,6 +50,11 @@ class _CharacterInput {
   String restrictions;
   String desires;
   String trauma;
+  // Audio
+  final _VoiceSettings voiceSettings = _VoiceSettings();
+  final Map<String, Map<String, dynamic>?> emotionBgmItems = {
+    '희': null, '노': null, '애': null, '락': null,
+  };
 
   _CharacterInput({
     this.name = '',
@@ -112,6 +124,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String? _coverImageUrl;
   bool _isGeneratingCover = false;
 
+  // 오디오 설정 (전체 카탈로그 아이템 맵 저장 — 소유 여부 확인 포함)
+  List<Map<String, dynamic>> _audioCatalog = [];
+  Map<String, dynamic>? _themeBgmItem;
+
   @override
   void initState() {
     super.initState();
@@ -130,6 +146,107 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadDraft());
     }
+    _loadAudioCatalog();
+  }
+
+  Future<void> _loadAudioCatalog() async {
+    try {
+      final items = await apiClient.getAudioCatalog();
+      if (mounted) setState(() => _audioCatalog = items);
+    } catch (_) {}
+  }
+
+  void _applyAudioRecommendations(Map<String, dynamic> recs) {
+    final themeItemId = recs['theme_bgm_item_id'] as String?;
+    if (themeItemId != null) {
+      final item = _audioCatalog.where(
+          (i) => (i['shop_item_id'] as String?) == themeItemId).firstOrNull;
+      if (item != null) _themeBgmItem = item;
+    }
+    // character voice settings
+    const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
+    const validAges = ['소년', '청년', '성인', '노인'];
+    final voices = recs['character_voices'] as Map? ?? {};
+    for (final entry in voices.entries) {
+      final idx = _characters.indexWhere((c) => c.name == entry.key);
+      if (idx >= 0) {
+        final v = entry.value;
+        final tone = v is Map ? (v['tone'] as String? ?? '활발') : (v as String? ?? '활발');
+        final age = v is Map ? (v['age_group'] as String? ?? '성인') : '성인';
+        _characters[idx].voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
+        _characters[idx].voiceSettings.ageGroup = validAges.contains(age) ? age : '성인';
+      }
+    }
+  }
+
+  /// 미구입 선택 항목 존재 시 사용자에게 확인. true → 계속 진행, false → 취소
+  Future<bool> _confirmUnownedItems() async {
+    final unowned = _selectedUnownedItems();
+    if (unowned.isEmpty) return true;
+
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('미구입 상품 포함', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            ...unowned.map((item) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.lock_outline, color: Colors.orangeAccent, size: 14),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${item['_label']}: ${item['name'] ?? ''}',
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            )),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('제외하고 진행', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (proceed == true) {
+      // 미구입 항목 제거
+      setState(() {
+        if (_themeBgmItem != null && _themeBgmItem!['owned'] != true) {
+          _themeBgmItem = null;
+        }
+        for (final c in _characters) {
+          for (final key in c.emotionBgmItems.keys.toList()) {
+            final item = c.emotionBgmItems[key];
+            if (item != null && item['owned'] != true) {
+              c.emotionBgmItems[key] = null;
+            }
+          }
+        }
+      });
+      return true;
+    }
+    return false;
   }
 
   @override
@@ -384,6 +501,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'speech_style': c.speechStyle.trim(),
           if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
             'base_image_url': c.imageUrl,
+          'voice_profile': {
+            'tone': c.voiceSettings.tone,
+            'age_group': c.voiceSettings.ageGroup,
+            'pitch': c.voiceSettings.pitch,
+            'speed': c.voiceSettings.speed,
+          },
         },
         'behavioral': {
           'background': c.background.trim(),
@@ -466,6 +589,44 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
   }
 
+  Map<String, dynamic> _buildAudioSettingsPayload() {
+    final themeUrl = _themeBgmItem?['url'] as String?;
+    // character_bgm: char_id → {희|노|애|락 → {url}}
+    final charBgm = <String, Map<String, dynamic>>{};
+    for (final c in _characters) {
+      final key = c.characterId ?? c.name.trim();
+      if (key.isEmpty) continue;
+      final emotions = <String, dynamic>{};
+      for (final e in c.emotionBgmItems.entries) {
+        final url = e.value?['url'] as String?;
+        if (url != null && url.isNotEmpty) emotions[e.key] = {'url': url};
+      }
+      if (emotions.isNotEmpty) charBgm[key] = emotions;
+    }
+    return {
+      if (themeUrl != null && themeUrl.isNotEmpty) 'theme_bgm': {'url': themeUrl},
+      if (charBgm.isNotEmpty) 'character_bgm': charBgm,
+    };
+  }
+
+  /// 선택된 오디오 항목 중 미구입 항목 반환
+  List<Map<String, dynamic>> _selectedUnownedItems() {
+    final unowned = <Map<String, dynamic>>[];
+    if (_themeBgmItem != null && _themeBgmItem!['owned'] != true) {
+      unowned.add({..._themeBgmItem!, '_label': '메인 테마 BGM'});
+    }
+    for (final c in _characters) {
+      for (final e in c.emotionBgmItems.entries) {
+        final item = e.value;
+        if (item != null && item['owned'] != true) {
+          final labels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
+          unowned.add({...item, '_label': '${c.name} ${labels[e.key] ?? e.key} BGM'});
+        }
+      }
+    }
+    return unowned;
+  }
+
   Future<bool> _ensureDraftCreated() async {
     if (_draftContentId != null) return true;
 
@@ -491,6 +652,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'characters': _buildCharactersPayload(),
         'character_relationships': _buildRelationshipsPayload(),
         'events': _buildEventsPayload(),
+        'audio_settings': _buildAudioSettingsPayload(),
       });
       _draftContentId = createRes['content_id'] as String?;
 
@@ -553,6 +715,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _requestEvaluation() async {
     if (_isLoading) return;
+    // 미구입 항목 확인
+    final canProceed = await _confirmUnownedItems();
+    if (!canProceed || !mounted) return;
     setState(() => _isLoading = true);
     try {
       final ok = await _ensureDraftCreated();
@@ -810,6 +975,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _structureRevision++;
         _evalResult = null;
       });
+
+      // 오디오 추천 적용
+      final recs = res['audio_recommendations'] as Map<String, dynamic>?;
+      if (recs != null) _applyAudioRecommendations(recs);
+
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_kPrefContentId);
       if (!mounted) return;
@@ -990,6 +1160,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'characters': _buildCharactersPayload(),
     'character_relationships': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
+    'audio_settings': _buildAudioSettingsPayload(),
   };
 
   Future<void> _saveDraftToApi() async {
@@ -1207,6 +1378,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ..._events.asMap().entries
                       .map((e) => _buildEventCard(e.key)),
 
+                  const SizedBox(height: 24),
+
+                  // 오디오 설정 섹션
+                  _buildAudioSettingsSection(),
+
                   const SizedBox(height: 32),
                   if (_evalResult == null)
                     SizedBox(
@@ -1237,6 +1413,173 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ],
               ),
             ),
+    );
+  }
+
+  Future<void> _onSelectCatalogItem(
+    Map<String, dynamic>? item,
+    void Function(Map<String, dynamic>?) onConfirm,
+  ) async {
+    if (item == null) {
+      setState(() => onConfirm(null));
+      _scheduleSave();
+      return;
+    }
+    if (item['owned'] == true) {
+      setState(() => onConfirm(item));
+      _scheduleSave();
+      return;
+    }
+    // 미구입 항목 — 구매 팝업
+    final shopItemId = item['shop_item_id'] as String?;
+    final purchase = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('미구입 상품', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '"${item['name'] ?? ''}"은(는) 구매가 필요한 상품입니다.',
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            if (item['gem_cost'] != null) ...[
+              const SizedBox(height: 8),
+              Text('가격: 💎 ${item['gem_cost']}',
+                  style: const TextStyle(color: Colors.cyanAccent, fontSize: 13)),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          if (shopItemId != null)
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('구매하기', style: TextStyle(color: Colors.black)),
+            ),
+        ],
+      ),
+    );
+    if (purchase == true && shopItemId != null && mounted) {
+      try {
+        await apiClient.purchaseShopItem(shopItemId);
+        if (!mounted) return;
+        ref.invalidate(userProvider);
+        final updatedItem = {...item, 'owned': true};
+        setState(() {
+          final idx = _audioCatalog.indexWhere(
+              (i) => i['item_id'] == item['item_id']);
+          if (idx >= 0) _audioCatalog[idx] = updatedItem;
+          onConfirm(updatedItem);
+        });
+        _scheduleSave();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"${item['name']}" 구매 완료!'),
+            backgroundColor: Colors.green.shade700,
+          ),
+        );
+      } on DioException catch (e) {
+        if (!mounted) return;
+        final msg = (e.error is ApiException)
+            ? (e.error as ApiException).message
+            : '구매에 실패했습니다.';
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
+  }
+
+  Widget _buildBgmDropdown(
+    Map<String, dynamic>? selected,
+    void Function(Map<String, dynamic>?) onSelect,
+  ) {
+    final currentId = selected?['item_id'] as String?;
+    return DropdownButton<String?>(
+      value: currentId,
+      isExpanded: true,
+      dropdownColor: const Color(0xFF2A2A3C),
+      style: const TextStyle(color: Colors.white70, fontSize: 13),
+      underline: const SizedBox(),
+      hint: const Text('없음', style: TextStyle(color: Colors.white38, fontSize: 13)),
+      items: [
+        const DropdownMenuItem<String?>(value: null, child: Text('없음')),
+        for (final item in _audioCatalog)
+          DropdownMenuItem<String?>(
+            value: item['item_id'] as String?,
+            child: Row(
+              children: [
+                if (item['owned'] != true)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 4),
+                    child: Icon(Icons.lock_outline, size: 12, color: Colors.orangeAccent),
+                  ),
+                Expanded(
+                  child: Text(
+                    item['name'] as String? ?? '',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: item['owned'] == true ? Colors.white70 : Colors.white38,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+      onChanged: (selectedId) {
+        final item = selectedId == null
+            ? null
+            : _audioCatalog.firstWhere(
+                (i) => i['item_id'] == selectedId,
+                orElse: () => <String, dynamic>{},
+              );
+        _onSelectCatalogItem(item?.isEmpty == true ? null : item, onSelect);
+      },
+    );
+  }
+
+  Widget _buildAudioSettingsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '🎵 오디오 설정',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E1E2C),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('메인 테마 BGM',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              const SizedBox(height: 4),
+              _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
+              if (_audioCatalog.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text(
+                    '상점에서 BGM 세트를 구매하면 선택할 수 있습니다.',
+                    style: TextStyle(color: Colors.white24, fontSize: 11),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -1716,6 +2059,151 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               initialValue: c.trauma,
               onChanged: (v) => c.trauma = v,
             ),
+            const SizedBox(height: 16),
+            // 음성 설정
+            const Text(
+              '음성 설정 (TTS)',
+              style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            // 연령대 + 톤 (같은 행)
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('연령대', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                DropdownButton<String>(
+                  value: c.voiceSettings.ageGroup,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: '소년', child: Text('소년')),
+                    DropdownMenuItem(value: '청년', child: Text('청년')),
+                    DropdownMenuItem(value: '성인', child: Text('성인')),
+                    DropdownMenuItem(value: '노인', child: Text('노인')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => c.voiceSettings.ageGroup = v!);
+                    _scheduleSave();
+                  },
+                ),
+                const SizedBox(width: 16),
+                const Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                const SizedBox(width: 8),
+                DropdownButton<String>(
+                  value: c.voiceSettings.tone,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: '활발', child: Text('활발')),
+                    DropdownMenuItem(value: '냉정', child: Text('냉정')),
+                    DropdownMenuItem(value: '다정', child: Text('다정')),
+                    DropdownMenuItem(value: '병약', child: Text('병약')),
+                    DropdownMenuItem(value: '차분', child: Text('차분')),
+                    DropdownMenuItem(value: '거침', child: Text('거침')),
+                    DropdownMenuItem(value: '고상', child: Text('고상')),
+                    DropdownMenuItem(value: '신비', child: Text('신비')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => c.voiceSettings.tone = v!);
+                    _scheduleSave();
+                  },
+                ),
+              ],
+            ),
+            // 피치 슬라이더 (-3 ~ +3)
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('피치', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: c.voiceSettings.pitch,
+                    min: -3.0, max: 3.0, divisions: 60,
+                    label: c.voiceSettings.pitch > 0
+                        ? '+${c.voiceSettings.pitch.toStringAsFixed(1)}'
+                        : c.voiceSettings.pitch.toStringAsFixed(1),
+                    activeColor: Colors.purpleAccent,
+                    inactiveColor: Colors.white24,
+                    onChanged: (v) {
+                      setState(() => c.voiceSettings.pitch = double.parse(v.toStringAsFixed(1)));
+                      _scheduleSave();
+                    },
+                  ),
+                ),
+                SizedBox(
+                  width: 36,
+                  child: Text(
+                    c.voiceSettings.pitch > 0
+                        ? '+${c.voiceSettings.pitch.toStringAsFixed(1)}'
+                        : c.voiceSettings.pitch.toStringAsFixed(1),
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              ],
+            ),
+            // 속도 슬라이더 (0.85 ~ 1.15)
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('속도', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: c.voiceSettings.speed,
+                    min: 0.85, max: 1.15, divisions: 30,
+                    label: c.voiceSettings.speed.toStringAsFixed(2),
+                    activeColor: Colors.cyanAccent,
+                    inactiveColor: Colors.white24,
+                    onChanged: (v) {
+                      setState(() => c.voiceSettings.speed = double.parse(v.toStringAsFixed(2)));
+                      _scheduleSave();
+                    },
+                  ),
+                ),
+                SizedBox(
+                  width: 36,
+                  child: Text(c.voiceSettings.speed.toStringAsFixed(2),
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      textAlign: TextAlign.right),
+                ),
+              ],
+            ),
+            // 감정별 BGM
+            const SizedBox(height: 8),
+            const Text(
+              '감정별 BGM',
+              style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            for (final emotion in ['희', '노', '애', '락'])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 56,
+                      child: Text(
+                        {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'}[emotion]!,
+                        style: const TextStyle(color: Colors.white38, fontSize: 11),
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildBgmDropdown(
+                        c.emotionBgmItems[emotion],
+                        (v) { c.emotionBgmItems[emotion] = v; },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

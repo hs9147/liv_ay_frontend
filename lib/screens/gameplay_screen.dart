@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
+import '../services/audio_manager.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
 import 'character_chat_screen.dart';
@@ -97,6 +98,7 @@ class _GameplayScreenState extends State<GameplayScreen>
             _debugState = Map<String, dynamic>.from(res['debug'] as Map);
           }
         });
+        _handleAudio(res);
         if (res['should_show_rating'] == true) _showRatingDialogSafe();
       }
     } on DioException catch (e) {
@@ -288,6 +290,21 @@ class _GameplayScreenState extends State<GameplayScreen>
         ],
       ),
     );
+  }
+
+  void _handleAudio(Map<String, dynamic> res) {
+    final audio = ref.read(audioManagerProvider);
+    final bgm = res['bgm_hint'] as Map<String, dynamic>?;
+    if (bgm != null) {
+      if (bgm['action'] == 'stop') {
+        audio.stopBgm();
+      } else {
+        final url = bgm['url'] as String?;
+        if (url != null && url.isNotEmpty) audio.playBgm(url);
+      }
+    }
+    final sfxList = res['sfx_hints'] as List? ?? [];
+    for (final e in sfxList) audio.playSfx(e.toString());
   }
 
   Future<void> _showHint(Choice choice) async {
@@ -731,6 +748,34 @@ class _GameplayScreenState extends State<GameplayScreen>
                   return '${entry.key}: 감정($emoStr)${purpose.isNotEmpty ? " / 목적: $purpose" : ""}';
                 }(),
             ]),
+            const SizedBox(height: 10),
+
+            // 오디오 상태
+            _debugSection('오디오', [
+              () {
+                final bgm = _debugState['bgm_hint'] as Map?;
+                if (bgm == null) return '🎵 BGM: 없음';
+                final trackType = bgm['track_type'] ?? 'unknown';
+                final url = bgm['url'] as String? ?? '';
+                final shortUrl = url.length > 30 ? '...${url.substring(url.length - 30)}' : url;
+                final action = bgm['action'] ?? 'play';
+                return '🎵 BGM: [$trackType] $shortUrl ($action)';
+              }(),
+              () {
+                final sfx = (_debugState['sfx_hints'] as List? ?? []);
+                return '🔊 SFX: ${sfx.isEmpty ? "없음" : sfx.join(", ")}';
+              }(),
+              () {
+                final tts = (_debugState['tts_configs'] as List? ?? []);
+                if (tts.isEmpty) return '🗣 TTS: 없음';
+                return tts.map((t) {
+                  final charId = t['character_id'] ?? '';
+                  final vp = t['voice_profile'] as Map?;
+                  if (vp == null) return '🗣 TTS: $charId (기본)';
+                  return '🗣 TTS: $charId tone=${vp['tone']} pitch=${vp['pitch']} speed=${vp['speed']}';
+                }).join('\n');
+              }(),
+            ]),
           ],
         ),
       ),
@@ -855,12 +900,30 @@ class _GameplayScreenState extends State<GameplayScreen>
                       border: Border.all(
                           color: Colors.purpleAccent.withValues(alpha: 0.5)),
                     ),
-                    child: Text(
-                      activeScene.dialogue,
-                      style: const TextStyle(
-                          color: Colors.white70,
-                          fontStyle: FontStyle.italic),
-                      textAlign: TextAlign.center,
+                    child: Stack(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 32),
+                          child: Text(
+                            activeScene.dialogue,
+                            style: const TextStyle(
+                                color: Colors.white70,
+                                fontStyle: FontStyle.italic),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: GestureDetector(
+                            onTap: () => ScaffoldMessenger.of(context)
+                                .showSnackBar(const SnackBar(
+                                    content: Text('음성 지원 준비 중입니다.'))),
+                            child: const Icon(Icons.volume_up_outlined,
+                                color: Colors.white38, size: 18),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
