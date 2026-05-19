@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../core/api_client.dart';
 import '../models/game_scene.dart';
 import '../services/audio_manager.dart';
