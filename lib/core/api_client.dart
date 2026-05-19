@@ -231,6 +231,16 @@ class ApiClient {
     return res.data as Map<String, dynamic>;
   }
 
+  // 임시저장 슬롯 API
+  Future<Map<String, dynamic>> saveDraftSlot(Map<String, dynamic> data) async =>
+      await _post('/content/save-slot', data: data);
+
+  Future<Map<String, dynamic>> getDraftSlots() async =>
+      await _get('/content/save-slots');
+
+  Future<Map<String, dynamic>> deleteDraftSlot(String slotId) async =>
+      await _delete('/content/save-slot/$slotId');
+
   // ==========================================
   // 3. Game API (핵심)
   // ==========================================
