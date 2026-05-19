@@ -1416,11 +1416,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       const Spacer(),
                       SegmentedButton<String>(
                         segments: const [
-                          ButtonSegment(value: 'sync', label: Text('동기식', style: TextStyle(fontSize: 12))),
-                          ButtonSegment(value: 'async', label: Text('비동기식', style: TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'sync', label: Text('실시간', style: TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'async', label: Text('턴제', style: TextStyle(fontSize: 12))),
                         ],
                         selected: {_gameMode},
-                        onSelectionChanged: (s) => setState(() { _gameMode = s.first; _scheduleSave(); }),
+                        onSelectionChanged: (s) {
+                          final newMode = s.first;
+                          setState(() {
+                            _gameMode = newMode;
+                            if (newMode == 'async' && _turnTimeLimit == 0) _turnTimeLimit = 1;
+                            _scheduleSave();
+                          });
+                        },
                         style: ButtonStyle(
                           visualDensity: VisualDensity.compact,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1437,9 +1444,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         width: 180,
                         child: Slider(
                           value: _turnTimeLimit.toDouble(),
-                          min: 0,
+                          min: _gameMode == 'async' ? 1.0 : 0.0,
                           max: 60,
-                          divisions: 12,
+                          divisions: _gameMode == 'async' ? 59 : 12,
                           label: _turnTimeLimit == 0 ? '제한 없음' : '$_turnTimeLimit분',
                           onChanged: (v) => setState(() { _turnTimeLimit = v.round(); _scheduleSave(); }),
                         ),
