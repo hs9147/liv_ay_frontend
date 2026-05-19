@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
+import '../providers/game_state_provider.dart';
 import '../services/audio_manager.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
 import 'character_chat_screen.dart';
 
-class GameplayScreen extends StatefulWidget {
+class GameplayScreen extends ConsumerStatefulWidget {
   final String contentId;
   final String sessionId;
   final Map<String, dynamic>? initialScene;
@@ -24,32 +26,28 @@ class GameplayScreen extends StatefulWidget {
   });
 
   @override
-  State<GameplayScreen> createState() => _GameplayScreenState();
+  ConsumerState<GameplayScreen> createState() => _GameplayScreenState();
 }
 
-class _GameplayScreenState extends State<GameplayScreen>
+class _GameplayScreenState extends ConsumerState<GameplayScreen>
     with WidgetsBindingObserver {
   final TextEditingController _inputController = TextEditingController();
 
-  GameScene? _currentScene;
-  bool _isProcessing = false;
+  // Local UI-only state (not in notifier)
   bool _isGeneratingMedia = false;
-  bool _isEndingGame = false;
-
-  List<String> _unlockedCharacters = [];
-  Map<String, String> _charIdToName = {};
-  Map<String, dynamic> _debugState = {};
+  bool _isRatingPopupOpen = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _currentScene = widget.initialScene != null
-        ? GameScene.fromJson(widget.initialScene!)
-        : null;
-    _unlockedCharacters = List<String>.from(widget.initialUnlockedCharacters);
-    _debugState = Map<String, dynamic>.from(widget.initialScene?['debug'] as Map? ?? {});
-    _loadCharacterNames();
+    ref.read(gameStateProvider.notifier).initFromWidgetProps(
+          widget.sessionId,
+          widget.contentId,
+          widget.initialScene,
+          widget.initialUnlockedCharacters,
+        );
+    ref.read(gameStateProvider.notifier).loadCharacterNames(widget.contentId);
   }
 
   @override
@@ -59,67 +57,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     super.dispose();
   }
 
-  Future<void> _loadCharacterNames() async {
-    try {
-      final detail = await apiClient.getContentDetail(widget.contentId);
-      final characters = (detail['characters'] as List?) ?? [];
-      final map = <String, String>{};
-      for (final char in characters) {
-        final id = char['character_id'] as String? ?? '';
-        final name = ((char['static'] ?? char['external']) as Map?)?['name'] as String? ?? id;
-        if (id.isNotEmpty) map[id] = name;
-      }
-      if (mounted) setState(() => _charIdToName = map);
-    } catch (_) {}
-  }
-
-  Future<void> _sendAction({int? choiceId, String? customText}) async {
-    setState(() => _isProcessing = true);
-
-    try {
-      final res = await apiClient.nextTurn(
-          widget.sessionId, widget.contentId,
-          choiceId: choiceId, customText: customText);
-
-      _inputController.clear();
-
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-          if (res['scene_id'] != null || res['situation'] != null) {
-            _currentScene =
-                GameScene.fromJson(Map<String, dynamic>.from(res));
-          }
-          if (res['unlocked_characters'] != null) {
-            _unlockedCharacters =
-                List<String>.from(res['unlocked_characters']);
-          }
-          if (res['debug'] != null) {
-            _debugState = Map<String, dynamic>.from(res['debug'] as Map);
-          }
-        });
-        _handleAudio(res);
-        if (res['should_show_rating'] == true) _showRatingDialogSafe();
-      }
-    } on DioException catch (e) {
-      if (e.error is ApiException) {
-        final apiError = e.error as ApiException;
-        if (apiError.statusCode == 402) {
-          _showStorePopup('코인이 부족합니다. 상점으로 이동할까요?');
-        } else if (apiError.statusCode == 429) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(apiError.message)));
-        }
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('네트워크 오류가 발생했습니다.')));
-      }
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
-  }
-
-  // ── 게임 종료 ──────────────────────────────────────────
+  // ── 게임 종료 ────────────────────────────────────────────
 
   Future<void> _confirmEndGame() async {
     final confirmed = await showDialog<bool>(
@@ -147,12 +85,10 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
     if (confirmed != true || !mounted) return;
 
-    setState(() => _isEndingGame = true);
     try {
-      final result =
-          await apiClient.endGame(widget.sessionId, widget.contentId);
+      final result = await ref.read(gameStateProvider.notifier).endGame();
       if (!mounted) return;
-      _showMatchResultDialog(result);
+      if (result != null) _showMatchResultDialog(result);
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
@@ -160,8 +96,6 @@ class _GameplayScreenState extends State<GameplayScreen>
           : '오류가 발생했습니다.';
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
-    } finally {
-      if (mounted) setState(() => _isEndingGame = false);
     }
   }
 
@@ -206,7 +140,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
-  // ── 선택지 카드 ──────────────────────────────────────────
+  // ── 선택지 카드 ────────────────────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
@@ -230,8 +164,11 @@ class _GameplayScreenState extends State<GameplayScreen>
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed:
-                    isWaitingAI ? null : () => _sendAction(choiceId: choice.id),
+                onPressed: isWaitingAI
+                    ? null
+                    : () => ref
+                        .read(gameStateProvider.notifier)
+                        .applyAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white10,
                   side: const BorderSide(color: Colors.white24),
@@ -292,21 +229,6 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
-  void _handleAudio(Map<String, dynamic> res) {
-    final audio = ref.read(audioManagerProvider);
-    final bgm = res['bgm_hint'] as Map<String, dynamic>?;
-    if (bgm != null) {
-      if (bgm['action'] == 'stop') {
-        audio.stopBgm();
-      } else {
-        final url = bgm['url'] as String?;
-        if (url != null && url.isNotEmpty) audio.playBgm(url);
-      }
-    }
-    final sfxList = res['sfx_hints'] as List? ?? [];
-    for (final e in sfxList) audio.playSfx(e.toString());
-  }
-
   Future<void> _showHint(Choice choice) async {
     try {
       final res = await apiClient.getChoiceHint(
@@ -317,7 +239,7 @@ class _GameplayScreenState extends State<GameplayScreen>
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E1E),
           title:
-              const Text('💡 힙트', style: TextStyle(color: Colors.white)),
+              const Text('💡 히트', style: TextStyle(color: Colors.white)),
           content: Text(
             res['hint'] as String? ?? '',
             style: const TextStyle(color: Colors.white70),
@@ -334,13 +256,13 @@ class _GameplayScreenState extends State<GameplayScreen>
       if (!mounted) return;
       final code = e.response?.statusCode;
       final msg =
-          code == 402 ? '코인이 부족합니다.' : '힙트를 가져올 수 없습니다.';
+          code == 402 ? '코인이 부족합니다.' : '힌트를 가져올 수 없습니다.';
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
-  // ── 이미지/영상 생성 ──────────────────────────────────────────
+  // ── 이미지/영상 생성 ────────────────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
     return showDialog<String>(
@@ -459,9 +381,11 @@ class _GameplayScreenState extends State<GameplayScreen>
 
     setState(() => _isGeneratingMedia = true);
     try {
+      final sceneId =
+          ref.read(gameStateProvider).currentScene?.sceneId ?? 'scene';
       final res = await apiClient.generateSceneImage(
         contentId: widget.contentId,
-        sceneId: _currentScene?.sceneId ?? 'scene',
+        sceneId: sceneId,
         style: style,
       );
       if (!mounted) return;
@@ -488,9 +412,11 @@ class _GameplayScreenState extends State<GameplayScreen>
 
     setState(() => _isGeneratingMedia = true);
     try {
+      final sceneId =
+          ref.read(gameStateProvider).currentScene?.sceneId ?? 'scene';
       final res = await apiClient.generateSceneVideo(
         contentId: widget.contentId,
-        sceneId: _currentScene?.sceneId ?? 'scene',
+        sceneId: sceneId,
         style: style,
       );
       if (!mounted) return;
@@ -543,9 +469,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
-  // ── 헬퍼스 ───────────────────────────────────────────────────────────────────
-
-  bool _isRatingPopupOpen = false;
+  // ── 헬퍼 다이얼로그들 ────────────────────────────────────────
 
   void _showRatingDialogSafe() {
     if (_isRatingPopupOpen) return;
@@ -614,7 +538,11 @@ class _GameplayScreenState extends State<GameplayScreen>
   }
 
   void _openCharacterChatPicker() {
-    if (_unlockedCharacters.isEmpty) {
+    final gameState = ref.read(gameStateProvider);
+    final unlockedCharacters = gameState.unlockedCharacters;
+    final charIdToName = gameState.charIdToName;
+
+    if (unlockedCharacters.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('아직 해금된 캐릭터가 없습니다. 게임을 진행해 주세요.')),
@@ -638,8 +566,8 @@ class _GameplayScreenState extends State<GameplayScreen>
                       color: Colors.white, fontWeight: FontWeight.bold)),
             ),
             const Divider(color: Colors.white12, height: 1),
-            ..._unlockedCharacters.map((charId) {
-              final name = _charIdToName[charId] ?? charId;
+            ...unlockedCharacters.map((charId) {
+              final name = charIdToName[charId] ?? charId;
               return ListTile(
                 leading: const Icon(Icons.chat_bubble_outline,
                     color: Colors.purpleAccent),
@@ -668,8 +596,9 @@ class _GameplayScreenState extends State<GameplayScreen>
   }
 
   void _showDebugSheet() {
-    final worldState = _debugState['world_state'] as Map? ?? {};
-    final charStates = _debugState['char_states'] as Map? ?? {};
+    final debugState = ref.read(gameStateProvider).debugState;
+    final worldState = debugState['world_state'] as Map? ?? {};
+    final charStates = debugState['char_states'] as Map? ?? {};
 
     final ct = worldState['current_time'];
     String timeStr;
@@ -711,62 +640,65 @@ class _GameplayScreenState extends State<GameplayScreen>
                       fontWeight: FontWeight.bold, fontSize: 16)),
             ),
             const SizedBox(height: 12),
-
-            // 시간/장소
             _debugSection('시간/장소', [
               '시간: ${timeStr.isEmpty ? "미설정" : timeStr}',
               '장소: ${place.isEmpty ? "미설정" : place}',
             ]),
             const SizedBox(height: 10),
-
-            // 사건 현황
             _debugSection('사건 현황', [
               for (final entry in eventsState.entries)
                 () {
                   final ev = entry.value as Map? ?? {};
                   final stage = (ev['stage'] as int?) ?? 0;
-                  final stageName = stage < stageNames.length ? stageNames[stage] : '$stage';
-                  final summariesCount = (ev['stage_summaries'] as List?)?.length ?? 0;
-                  final flag = activeIds.contains(entry.key) ? '🟡 활성'
-                      : finishedIds.contains(entry.key) ? '✅ 완료'
-                      : possibleIds.contains(entry.key) ? '🔵 가능'
-                      : '⚪ 미시작';
+                  final stageName = stage < stageNames.length
+                      ? stageNames[stage]
+                      : '$stage';
+                  final summariesCount =
+                      (ev['stage_summaries'] as List?)?.length ?? 0;
+                  final flag = activeIds.contains(entry.key)
+                      ? '🟡 활성'
+                      : finishedIds.contains(entry.key)
+                          ? '✅ 완료'
+                          : possibleIds.contains(entry.key)
+                              ? '🔵 가능'
+                              : '⚪ 미시작';
                   return '$flag [${entry.key}] $stageName(단계$stage) 요약${summariesCount}개';
                 }(),
-              if (possibleIds.isNotEmpty) '발생가능: ${possibleIds.join(", ")}',
+              if (possibleIds.isNotEmpty)
+                '발생가능: ${possibleIds.join(", ")}',
             ]),
             const SizedBox(height: 10),
-
-            // 캐릭터 상태
             _debugSection('캐릭터 상태', [
               for (final entry in charStates.entries)
                 () {
                   final cs = entry.value as Map? ?? {};
                   final emotion = cs['emotion'] as Map? ?? {};
-                  final emoStr = emotion.entries.map((e) => '${e.key}:${e.value}').join('/');
+                  final emoStr = emotion.entries
+                      .map((e) => '${e.key}:${e.value}')
+                      .join('/');
                   final purpose = cs['purpose']?.toString() ?? '';
                   return '${entry.key}: 감정($emoStr)${purpose.isNotEmpty ? " / 목적: $purpose" : ""}';
                 }(),
             ]),
             const SizedBox(height: 10),
-
-            // 오디오 상태
             _debugSection('오디오', [
               () {
-                final bgm = _debugState['bgm_hint'] as Map?;
+                final bgm = debugState['bgm_hint'] as Map?;
                 if (bgm == null) return '🎵 BGM: 없음';
                 final trackType = bgm['track_type'] ?? 'unknown';
                 final url = bgm['url'] as String? ?? '';
-                final shortUrl = url.length > 30 ? '...${url.substring(url.length - 30)}' : url;
+                final shortUrl = url.length > 30
+                    ? '...${url.substring(url.length - 30)}'
+                    : url;
                 final action = bgm['action'] ?? 'play';
                 return '🎵 BGM: [$trackType] $shortUrl ($action)';
               }(),
               () {
-                final sfx = (_debugState['sfx_hints'] as List? ?? []);
+                final sfx = (debugState['sfx_hints'] as List? ?? []);
                 return '🔊 SFX: ${sfx.isEmpty ? "없음" : sfx.join(", ")}';
               }(),
               () {
-                final tts = (_debugState['tts_configs'] as List? ?? []);
+                final tts = (debugState['tts_configs'] as List? ?? []);
                 if (tts.isEmpty) return '🗣 TTS: 없음';
                 return tts.map((t) {
                   final charId = t['character_id'] ?? '';
@@ -813,9 +745,37 @@ class _GameplayScreenState extends State<GameplayScreen>
     );
   }
 
+  // ── build ────────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
-    final activeScene = _currentScene;
+    final gameState = ref.watch(gameStateProvider);
+    final activeScene = gameState.currentScene;
+    final isWaitingAI = gameState.isProcessing;
+
+    // 에러/레이팅 리스너 — build에서 호출해야 ref.listen이 정상 작동함
+    ref.listen<GameState>(gameStateProvider, (prev, next) {
+      final error = next.fatalError;
+      if (error != null && error != prev?.fatalError) {
+        switch (error) {
+          case GameErrorType.insufficientCoin:
+            _showStorePopup('코인이 부족합니다. 상점으로 이동할까요?');
+          case GameErrorType.insufficientGem:
+            _showStorePopup('보석이 부족합니다. 상점으로 이동할까요?');
+          case GameErrorType.rateLimit:
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.')),
+            );
+          case GameErrorType.network:
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('네트워크 오류가 발생했습니다.')),
+            );
+        }
+      }
+      if (next.shouldShowRating && !(prev?.shouldShowRating ?? false)) {
+        _showRatingDialogSafe();
+      }
+    });
 
     if (activeScene == null) {
       return const Scaffold(
@@ -824,8 +784,6 @@ class _GameplayScreenState extends State<GameplayScreen>
                 color: Colors.purpleAccent)),
       );
     }
-
-    final isWaitingAI = _isProcessing;
 
     return Scaffold(
       body: Stack(
@@ -969,8 +927,11 @@ class _GameplayScreenState extends State<GameplayScreen>
                               onSubmitted: (text) {
                                 if (text.trim().isNotEmpty &&
                                     !isWaitingAI) {
-                                  _sendAction(
-                                      customText: text.trim());
+                                  _inputController.clear();
+                                  ref
+                                      .read(gameStateProvider.notifier)
+                                      .applyAction(
+                                          customText: text.trim());
                                 }
                               },
                             ),
@@ -994,13 +955,15 @@ class _GameplayScreenState extends State<GameplayScreen>
                               onPressed: isWaitingAI
                                   ? null
                                   : () {
-                                      if (_inputController.text
-                                          .trim()
-                                          .isNotEmpty) {
-                                        _sendAction(
-                                            customText: _inputController
-                                                .text
-                                                .trim());
+                                      final text =
+                                          _inputController.text.trim();
+                                      if (text.isNotEmpty) {
+                                        _inputController.clear();
+                                        ref
+                                            .read(gameStateProvider
+                                                .notifier)
+                                            .applyAction(
+                                                customText: text);
                                       }
                                     },
                             ),
@@ -1062,15 +1025,16 @@ class _GameplayScreenState extends State<GameplayScreen>
                         ? null
                         : _generateSceneVideo,
                   ),
-                  if (_isGeneratingMedia) ...[
-                    const SizedBox(width: 8),
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                          color: Colors.cyanAccent, strokeWidth: 2),
-                    ),
-                  ],
+                  if (_isGeneratingMedia) ...
+                    [
+                      const SizedBox(width: 8),
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                            color: Colors.cyanAccent, strokeWidth: 2),
+                      ),
+                    ],
                 ],
               ),
             ),
@@ -1091,7 +1055,8 @@ class _GameplayScreenState extends State<GameplayScreen>
                       borderRadius: BorderRadius.circular(20),
                       onTap: _showDebugSheet,
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1099,7 +1064,9 @@ class _GameplayScreenState extends State<GameplayScreen>
                                 color: Colors.cyanAccent, size: 18),
                             SizedBox(width: 4),
                             Text('디버그',
-                                style: TextStyle(color: Colors.cyanAccent, fontSize: 11)),
+                                style: TextStyle(
+                                    color: Colors.cyanAccent,
+                                    fontSize: 11)),
                           ],
                         ),
                       ),
@@ -1111,7 +1078,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
-                      onTap: (_isEndingGame || isWaitingAI)
+                      onTap: (gameState.isEndingGame || isWaitingAI)
                           ? null
                           : _confirmEndGame,
                       child: Padding(
@@ -1122,7 +1089,8 @@ class _GameplayScreenState extends State<GameplayScreen>
                           children: [
                             Icon(
                               Icons.flag_outlined,
-                              color: (_isEndingGame || isWaitingAI)
+                              color: (gameState.isEndingGame ||
+                                      isWaitingAI)
                                   ? Colors.white24
                                   : Colors.redAccent,
                               size: 18,
@@ -1131,7 +1099,8 @@ class _GameplayScreenState extends State<GameplayScreen>
                             Text(
                               '종료',
                               style: TextStyle(
-                                color: (_isEndingGame || isWaitingAI)
+                                color: (gameState.isEndingGame ||
+                                        isWaitingAI)
                                     ? Colors.white24
                                     : Colors.white70,
                                 fontSize: 11,
