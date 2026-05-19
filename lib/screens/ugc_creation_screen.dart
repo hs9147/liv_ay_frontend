@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +18,7 @@ const _kPrefContentId = 'ugc_draft_content_id';
 const _kPrefCharacters = 'ugc_draft_characters';
 const _kPrefRelationships = 'ugc_draft_relationships';
 const _kPrefEvents = 'ugc_draft_events';
+const _kPrefSaveSlotId = 'ugc_draft_save_slot_id';
 
 class _VoiceSettings {
   String tone = '활발'; // 활발|냉정|다정|병약|차분|거침|고상|신비
@@ -121,6 +121,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Map<String, dynamic>? _evalResult;
   Timer? _saveTimer;
   int _structureRevision = 0;
+  int _maxPlayers = 1;
+  String _gameMode = 'sync';
+  int _turnTimeLimit = 0;
+  String _timeoutChange = 'none';
   String? _coverImageUrl;
   bool _isGeneratingCover = false;
 
@@ -337,6 +341,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     await prefs.remove(_kPrefCharacters);
     await prefs.remove(_kPrefRelationships);
     await prefs.remove(_kPrefEvents);
+    await prefs.remove(_kPrefSaveSlotId);
   }
 
   void _restoreDraftStructure({
@@ -362,6 +367,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _events
         ..clear()
         ..addAll(_parseExtractedEvents(eventsRaw));
+      setState(() => _structureRevision++);
     } catch (_) {
       // 오래된 임시저장 형식이면 텍스트 draft만 복원합니다.
     }
@@ -446,6 +452,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
       _coverImageUrl = data['thumbnail_url'] as String?;
+      _maxPlayers = (data['max_players'] as int?) ?? 1;
+      _gameMode = (data['game_mode'] as String?) ?? 'sync';
+      _turnTimeLimit = (data['turn_time_limit'] as int?) ?? 0;
+      _timeoutChange = (data['timeout_change'] as String?) ?? 'none';
 
       setState(() {});
     } catch (_) {
@@ -485,7 +495,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return {
         'static': {
           'name': c.name.trim(),
-          'gender': 'other',
+          'gender': 'unknown',
           'age': null,
           'height': null,
           'weight': null,
@@ -535,6 +545,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   List<Map<String, dynamic>> _buildCharactersDraftPayload() {
     return _characters.map((c) => {
+      if (c.characterId != null) 'character_id': c.characterId,
       'static': {
         'name': c.name.trim(),
         'personality': c.personality.trim(),
@@ -653,6 +664,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'character_relationships': _buildRelationshipsPayload(),
         'events': _buildEventsPayload(),
         'audio_settings': _buildAudioSettingsPayload(),
+        'max_players': _maxPlayers,
+        'game_mode': _gameMode,
+        'turn_time_limit': _turnTimeLimit,
+        'timeout_change': _timeoutChange,
       });
       _draftContentId = createRes['content_id'] as String?;
 
@@ -1030,6 +1045,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             hidden: _asString(st['hidden']),
             forbidden: _asString(st['forbidden']),
             imageUrl: _nullableString(st['base_image_url']),
+            characterId: c['character_id'] as String?,
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -1161,13 +1177,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'character_relationships': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
     'audio_settings': _buildAudioSettingsPayload(),
+    'max_players': _maxPlayers,
+    'game_mode': _gameMode,
+    'turn_time_limit': _turnTimeLimit,
+    'timeout_change': _timeoutChange,
   };
 
   Future<void> _saveDraftToApi() async {
-    if (_draftContentId == null || _isLoading) return;
+    if (_isLoading) return;
     setState(() => _isLoading = true);
     try {
-      await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      if (_draftContentId != null) {
+        await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final existingSlotId = prefs.getString(_kPrefSaveSlotId);
+        final payload = {
+          'slot_id': existingSlotId,
+          'title': _titleCtrl.text.trim(),
+          'synopsis': _synopsisCtrl.text.trim(),
+          'context': _contextCtrl.text.trim(),
+          'characters': _buildCharactersDraftPayload(),
+          'character_relationships': _buildRelationshipsPayload(),
+          'events': _buildEventsPayload(),
+          'is_adult': false,
+        };
+        final res = await apiClient.saveDraftSlot(payload);
+        final slotId = res['slot_id'] as String?;
+        if (slotId != null) {
+          await prefs.setString(_kPrefSaveSlotId, slotId);
+        }
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('임시저장되었습니다.')),
@@ -1334,6 +1374,106 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 24),
+
+                // ── 참가자 설정 ──
+                const SizedBox(height: 20),
+                const Text(
+                  '참가자 설정',
+                  style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Text('참가자 수', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.remove_circle_outline, color: Colors.white54, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: _maxPlayers > 1
+                          ? () => setState(() { _maxPlayers--; _scheduleSave(); })
+                          : null,
+                    ),
+                    const SizedBox(width: 8),
+                    Text('$_maxPlayers명', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.add_circle_outline, color: Colors.white54, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: _maxPlayers < 8
+                          ? () => setState(() { _maxPlayers++; _scheduleSave(); })
+                          : null,
+                    ),
+                  ],
+                ),
+                if (_maxPlayers >= 2) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      const Text('게임방식', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'sync', label: Text('동기식', style: TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'async', label: Text('비동기식', style: TextStyle(fontSize: 12))),
+                        ],
+                        selected: {_gameMode},
+                        onSelectionChanged: (s) => setState(() { _gameMode = s.first; _scheduleSave(); }),
+                        style: ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      const Text('턴 제한시간', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      SizedBox(
+                        width: 180,
+                        child: Slider(
+                          value: _turnTimeLimit.toDouble(),
+                          min: 0,
+                          max: 60,
+                          divisions: 12,
+                          label: _turnTimeLimit == 0 ? '제한 없음' : '$_turnTimeLimit분',
+                          onChanged: (v) => setState(() { _turnTimeLimit = v.round(); _scheduleSave(); }),
+                        ),
+                      ),
+                      Text(
+                        _turnTimeLimit == 0 ? '없음' : '$_turnTimeLimit분',
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  if (_turnTimeLimit > 0) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Text('제한시간 초과시 변화', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                        const Spacer(),
+                        DropdownButton<String>(
+                          value: _timeoutChange,
+                          dropdownColor: const Color(0xFF1E1E2C),
+                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          underline: const SizedBox(),
+                          items: const [
+                            DropdownMenuItem(value: 'none', child: Text('없음')),
+                            DropdownMenuItem(value: 'minor', child: Text('경미')),
+                            DropdownMenuItem(value: 'moderate', child: Text('일반')),
+                            DropdownMenuItem(value: 'drastic', child: Text('급격')),
+                          ],
+                          onChanged: (v) { if (v != null) setState(() { _timeoutChange = v; _scheduleSave(); }); },
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+
                   const SizedBox(height: 24),
 
                   // 캐릭터 섹션
@@ -1950,6 +2090,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 12),
             // ── Static fields ──
+            const Text(
+              '고유정보',
+              style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
             _buildInlineField(
               label: '이름 *',
               hint: '캐릭터 이름',
@@ -2022,7 +2167,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 16),
             // ── Behavioral fields ──
             const Text(
-              '행동 설정',
+              '행동정보',
               style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
