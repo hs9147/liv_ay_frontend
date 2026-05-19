@@ -219,6 +219,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               // guard: sheet may have been swiped away before the error arrived
               if (ctx.mounted) setSheet(() => sheetError = _emailError(e.code));
               if (mounted) setState(() => _loadingMethod = null);
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => sheetError = '오류가 발생했습니다.');
+              if (mounted) setState(() => _loadingMethod = null);
             }
           }
 
@@ -289,6 +292,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         },
       ),
     );
+    emailCtrl.dispose();
+    pwCtrl.dispose();
   }
 
   String _emailError(String code) {
@@ -411,6 +416,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     : '오류: ${e.message}';
                 sheetLoading = false;
               });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() {
+                sheetError = '오류가 발생했습니다.';
+                sheetLoading = false;
+              });
             }
           }
 
@@ -494,6 +504,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         },
       ),
     );
+    phoneCtrl.dispose();
+    otpCtrl.dispose();
   }
 
   // ───────────────────────────────────────────────────────────────────────────
