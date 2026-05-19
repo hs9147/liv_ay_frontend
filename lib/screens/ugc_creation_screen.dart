@@ -110,6 +110,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final _titleCtrl = TextEditingController();
   final _synopsisCtrl = TextEditingController();
   final _contextCtrl = TextEditingController();
+  final _gameRulesCtrl = TextEditingController();
 
   final List<_CharacterInput> _characters = [_CharacterInput()];
   final List<_RelationshipInput> _relationships = [];
@@ -259,6 +260,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _titleCtrl.dispose();
     _synopsisCtrl.dispose();
     _contextCtrl.dispose();
+    _gameRulesCtrl.dispose();
     super.dispose();
   }
 
@@ -456,6 +458,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _gameMode = (data['game_mode'] as String?) ?? 'sync';
       _turnTimeLimit = (data['turn_time_limit'] as int?) ?? 0;
       _timeoutChange = (data['timeout_change'] as String?) ?? 'none';
+      _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
 
       setState(() {});
     } catch (_) {
@@ -1181,6 +1184,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'game_mode': _gameMode,
     'turn_time_limit': _turnTimeLimit,
     'timeout_change': _timeoutChange,
+    'game_rules': _gameRulesCtrl.text.trim(),
   };
 
   Future<void> _saveDraftToApi() async {
@@ -1479,6 +1483,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ],
                     ),
                   ],
+                  const SizedBox(height: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text('진행규칙', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${_gameRulesCtrl.text.length}/300자',
+                            style: const TextStyle(color: Colors.white38, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _gameRulesCtrl,
+                        maxLength: 300,
+                        maxLines: 3,
+                        onChanged: (_) => setState(() { _scheduleSave(); }),
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: '멀티플레이 진행 방식, 금지 행동, 특별 규칙 등을 입력하세요.',
+                          hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                          counterText: '',
+                          filled: true,
+                          fillColor: const Color(0xFF1E1E2C),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
 
                   const SizedBox(height: 24),
