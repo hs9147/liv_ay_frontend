@@ -341,46 +341,53 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               sheetError = null;
               sheetLoading = true;
             });
-            await FirebaseAuth.instance.verifyPhoneNumber(
-              phoneNumber: phone,
-              verificationCompleted: (PhoneAuthCredential cred) async {
-                if (ctx.mounted) Navigator.pop(ctx);
-                setState(() => _loadingMethod = 'phone');
-                try {
-                  final uc =
-                      await FirebaseAuth.instance.signInWithCredential(cred);
-                  if (uc.additionalUserInfo?.isNewUser == true) {
-                    final ok = await _handleNewUser();
-                    if (!ok) {
-                      setState(() => _loadingMethod = null);
-                      return;
+            try {
+              await FirebaseAuth.instance.verifyPhoneNumber(
+                phoneNumber: phone,
+                verificationCompleted: (PhoneAuthCredential cred) async {
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  setState(() => _loadingMethod = 'phone');
+                  try {
+                    final uc =
+                        await FirebaseAuth.instance.signInWithCredential(cred);
+                    if (uc.additionalUserInfo?.isNewUser == true) {
+                      final ok = await _handleNewUser();
+                      if (!ok) {
+                        setState(() => _loadingMethod = null);
+                        return;
+                      }
+                      try {
+                        await apiClient.verifyPhone(phone);
+                      } catch (_) {}
                     }
-                    try {
-                      await apiClient.verifyPhone(phone);
-                    } catch (_) {}
+                    _goToMain();
+                  } catch (_) {
+                    setState(() => _loadingMethod = null);
                   }
-                  _goToMain();
-                } catch (_) {
-                  setState(() => _loadingMethod = null);
-                }
-              },
-              verificationFailed: (FirebaseAuthException e) {
-                if (ctx.mounted) setSheet(() {
-                  sheetError = '인증 실패: ${e.message}';
-                  sheetLoading = false;
-                });
-              },
-              codeSent: (String verificationId, int? resendToken) {
-                _verificationId = verificationId;
-                if (ctx.mounted) setSheet(() {
-                  otpSent = true;
-                  sheetLoading = false;
-                });
-              },
-              codeAutoRetrievalTimeout: (String verificationId) {
-                _verificationId = verificationId;
-              },
-            );
+                },
+                verificationFailed: (FirebaseAuthException e) {
+                  if (ctx.mounted) setSheet(() {
+                    sheetError = '인증 실패: ${e.message}';
+                    sheetLoading = false;
+                  });
+                },
+                codeSent: (String verificationId, int? resendToken) {
+                  _verificationId = verificationId;
+                  if (ctx.mounted) setSheet(() {
+                    otpSent = true;
+                    sheetLoading = false;
+                  });
+                },
+                codeAutoRetrievalTimeout: (String verificationId) {
+                  _verificationId = verificationId;
+                },
+              );
+            } catch (_) {
+              if (ctx.mounted) setSheet(() {
+                sheetError = '인증 요청에 실패했습니다.';
+                sheetLoading = false;
+              });
+            }
           }
 
           Future<void> confirmOtp() async {
