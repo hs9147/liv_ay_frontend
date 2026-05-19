@@ -8,20 +8,21 @@ import 'package:google_sign_in/google_sign_in.dart'
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../providers/user_provider.dart';
 import 'main_navigation.dart';
 
-class AuthScreen extends StatefulWidget {
+class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
-  // 어떤 버튼이 로딩 중인지 추적 (null = 로딩 없음)
+class _AuthScreenState extends ConsumerState<AuthScreen> {
   String? _loadingMethod;
-  String? _verificationId; // 전화 인증 ID
+  String? _verificationId;
 
   final _nicknameCtrl = TextEditingController();
 
@@ -30,7 +31,6 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   void initState() {
     super.initState();
-    // 이미 로그인된 세션이 있으면 바로 메인으로
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (FirebaseAuth.instance.currentUser != null) _goToMain();
     });
@@ -193,7 +193,7 @@ class _AuthScreenState extends State<AuthScreen> {
             final email = emailCtrl.text.trim();
             final pw = pwCtrl.text;
             if (email.isEmpty || pw.isEmpty) return;
-            setSheet(() => sheetError = null);
+            if (ctx.mounted) setSheet(() => sheetError = null);
             setState(() => _loadingMethod = 'email');
             try {
               final UserCredential uc;
@@ -205,7 +205,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     .signInWithEmailAndPassword(email: email, password: pw);
               }
               if (!mounted) return;
-              Navigator.pop(ctx);
+              // guard: user may have swiped the sheet away while Firebase processed
+              if (ctx.mounted) Navigator.pop(ctx);
               if (uc.additionalUserInfo?.isNewUser == true) {
                 final ok = await _handleNewUser();
                 if (!ok) {
@@ -215,8 +216,9 @@ class _AuthScreenState extends State<AuthScreen> {
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {
-              setSheet(() => sheetError = _emailError(e.code));
-              setState(() => _loadingMethod = null);
+              // guard: sheet may have been swiped away before the error arrived
+              if (ctx.mounted) setSheet(() => sheetError = _emailError(e.code));
+              if (mounted) setState(() => _loadingMethod = null);
             }
           }
 
@@ -336,9 +338,8 @@ class _AuthScreenState extends State<AuthScreen> {
             });
             await FirebaseAuth.instance.verifyPhoneNumber(
               phoneNumber: phone,
-              // Android 자동 인증
               verificationCompleted: (PhoneAuthCredential cred) async {
-                Navigator.pop(ctx);
+                if (ctx.mounted) Navigator.pop(ctx);
                 setState(() => _loadingMethod = 'phone');
                 try {
                   final uc =
@@ -349,7 +350,6 @@ class _AuthScreenState extends State<AuthScreen> {
                       setState(() => _loadingMethod = null);
                       return;
                     }
-                    // 전화번호 인증 보상 지급 (50코인)
                     try {
                       await apiClient.verifyPhone(phone);
                     } catch (_) {}
@@ -360,14 +360,14 @@ class _AuthScreenState extends State<AuthScreen> {
                 }
               },
               verificationFailed: (FirebaseAuthException e) {
-                setSheet(() {
+                if (ctx.mounted) setSheet(() {
                   sheetError = '인증 실패: ${e.message}';
                   sheetLoading = false;
                 });
               },
               codeSent: (String verificationId, int? resendToken) {
                 _verificationId = verificationId;
-                setSheet(() {
+                if (ctx.mounted) setSheet(() {
                   otpSent = true;
                   sheetLoading = false;
                 });
@@ -391,7 +391,7 @@ class _AuthScreenState extends State<AuthScreen> {
               final uc =
                   await FirebaseAuth.instance.signInWithCredential(cred);
               if (!mounted) return;
-              Navigator.pop(ctx);
+              if (ctx.mounted) Navigator.pop(ctx);
               if (uc.additionalUserInfo?.isNewUser == true) {
                 setState(() => _loadingMethod = 'phone');
                 final ok = await _handleNewUser();
@@ -399,14 +399,13 @@ class _AuthScreenState extends State<AuthScreen> {
                   setState(() => _loadingMethod = null);
                   return;
                 }
-                // 전화번호 인증 보상 지급 (50코인)
                 try {
                   await apiClient.verifyPhone(phoneCtrl.text.trim());
                 } catch (_) {}
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {
-              setSheet(() {
+              if (ctx.mounted) setSheet(() {
                 sheetError = e.code == 'invalid-verification-code'
                     ? '인증 코드가 올바르지 않습니다.'
                     : '오류: ${e.message}';
@@ -504,8 +503,13 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _loadingMethod = 'anonymous');
     try {
       await FirebaseAuth.instance.signInAnonymously();
+      // authStateChanges fires immediately above and calls fetchMe(), but the
+      // Firestore profile does not exist yet so GET /auth/me returns 404 and
+      // UserState stays empty. Create the profile first, then explicitly
+      // refresh state so MainNavigation receives a populated UserState.
       try {
         await apiClient.registerUser('테스터');
+        await ref.read(userProvider.notifier).fetchMe();
       } catch (_) {}
       _goToMain();
     } catch (e) {
@@ -616,7 +620,6 @@ class _AuthScreenState extends State<AuthScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // ── 로고 ───────────────────────────────────────────────────────────
                 const Text(
                   'Liv_ay',
                   style: TextStyle(
@@ -632,7 +635,6 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 const SizedBox(height: 56),
 
-                // ── 소셜 로그인 ───────────────────────────────────────────────
                 _buildBtn(
                   method: 'google',
                   label: 'Google로 계속하기',
@@ -656,7 +658,6 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ],
 
-                // ── 구분선 ──────────────────────────────────────────────────
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Row(
@@ -672,7 +673,6 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
 
-                // ── 이메일 ─────────────────────────────────────────────────────
                 _buildBtn(
                   method: 'email',
                   label: '이메일로 로그인',
@@ -685,7 +685,6 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // ── 전화번호 ──────────────────────────────────────────────────
                 _buildBtn(
                   method: 'phone',
                   label: '전화번호로 로그인',
@@ -697,7 +696,6 @@ class _AuthScreenState extends State<AuthScreen> {
                   onTap: _showPhoneAuthSheet,
                 ),
 
-                // ── 익명 (개발용) ─────────────────────────────────────────────
                 if (kDebugMode) ...[
                   const SizedBox(height: 24),
                   OutlinedButton(
@@ -728,7 +726,6 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ],
 
-                // ── 약관 ──────────────────────────────────────────────────────
                 const SizedBox(height: 28),
                 const Text(
                   '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
