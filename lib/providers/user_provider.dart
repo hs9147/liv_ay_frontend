@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 
 // ---------------------------------------------------------
-// [1] UserState: 유저 재화 및 구독 상태 불변 객체
+// [1] UserState: 유저 재화 상 구독 상태 불변 객체
 // ---------------------------------------------------------
 class UserState {
   final int coins;
@@ -101,18 +101,23 @@ class UserState {
 }
 
 // ---------------------------------------------------------
-// [2] v1.4 아키텍처: 백엔드 API가 유일한 상태 공급원
+// [2] v1.4 아키텍쳍: 백엔드 API가 유일한 상태 공급원
 //     fetchMe() 로그인 직후 / 주요 액션 후 전체 필드 동기화
 // ---------------------------------------------------------
 class UserNotifier extends Notifier<UserState> {
 
   @override
   UserState build() {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid != null) {
-      _registerFcmToken();
-      Future.microtask(fetchMe);
-    }
+    // Firebase는 세션 복원을 비동기로 처리한다.
+    // currentUser를 스냅샷으로 읽으면 앱 시작 시점에 uid가 없어 fetchMe가 호출되지 않는다.
+    // authStateChanges 스트림을 구독해 로그인/세션 복원 시 자동으로 동기화한다.
+    final sub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) {
+        _registerFcmToken();
+        fetchMe();
+      }
+    });
+    ref.onDispose(sub.cancel);
     return UserState.empty();
   }
 
