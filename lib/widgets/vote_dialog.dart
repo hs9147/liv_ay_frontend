@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import '../models/multi_instance.dart';
+
+class VoteDialog extends StatelessWidget {
+  final PartyVote vote;
+  final String myUid;
+  final void Function(String response) onRespond;
+
+  const VoteDialog({
+    super.key,
+    required this.vote,
+    required this.myUid,
+    required this.onRespond,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isExpel = vote.type == VoteType.expel;
+    final title = isExpel ? '방출 투표' : '파티 합류 신청';
+    final message = isExpel
+        ? '${vote.targetUid.substring(0, 8)}... 님을 파티에서 방출하시겠습니까?'
+        : '${vote.targetUid.substring(0, 8)}... 님의 파티 합류를 승인하시겠습니까?';
+
+    final pending = vote.responses.values
+        .where((r) => r == VoteResponseValue.pending)
+        .length;
+    final agree = vote.responses.values
+        .where((r) => r == VoteResponseValue.agree)
+        .length;
+    final reject = vote.responses.values
+        .where((r) => r == VoteResponseValue.reject)
+        .length;
+
+    final myResponse = vote.responses[myUid];
+    final alreadyVoted = myResponse != null && myResponse != VoteResponseValue.pending;
+
+    return Dialog(
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: const TextStyle(color: Colors.white70, height: 1.5),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            // 투표 현황
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _VoteCount(icon: Icons.check, color: Colors.greenAccent, count: agree),
+                const SizedBox(width: 16),
+                _VoteCount(icon: Icons.close, color: Colors.redAccent, count: reject),
+                const SizedBox(width: 16),
+                _VoteCount(icon: Icons.hourglass_empty, color: Colors.white38, count: pending),
+              ],
+            ),
+            const SizedBox(height: 20),
+            if (alreadyVoted)
+              Text(
+                '투표 완료: ${_responseLabel(myResponse!)}',
+                style: const TextStyle(color: Colors.white54),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => onRespond('reject'),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.redAccent),
+                        foregroundColor: Colors.redAccent,
+                      ),
+                      child: const Text('반대'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => onRespond('agree'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF7B2FBE),
+                      ),
+                      child: const Text('찬성'),
+                    ),
+                  ),
+                ],
+              ),
+            const SizedBox(height: 8),
+            if (!alreadyVoted)
+              TextButton(
+                onPressed: () => onRespond('abstain'),
+                child: const Text('기권', style: TextStyle(color: Colors.white38)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _responseLabel(VoteResponseValue r) {
+    return switch (r) {
+      VoteResponseValue.agree => '찬성',
+      VoteResponseValue.reject => '반대',
+      VoteResponseValue.abstain => '기권',
+      VoteResponseValue.pending => '미결',
+    };
+  }
+}
+
+class _VoteCount extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final int count;
+
+  const _VoteCount({required this.icon, required this.color, required this.count});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Icon(icon, color: color, size: 16),
+          const SizedBox(width: 4),
+          Text('$count', style: TextStyle(color: color)),
+        ],
+      );
+}
