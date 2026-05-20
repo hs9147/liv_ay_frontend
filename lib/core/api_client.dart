@@ -210,6 +210,10 @@ class ApiClient {
       await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> publishContent(String id) async =>
       await _post('/content/$id/publish');
+  Future<Map<String, dynamic>> unpublishContent(String contentId) async {
+    final resp = await _dio.post('/content/$contentId/unpublish');
+    return resp.data as Map<String, dynamic>;
+  }
   Future<Map<String, dynamic>> submitRating(String id, int score) async =>
       await _post('/content/rate', data: {'content_id': id, 'score': score});
   Future<Map<String, dynamic>> reportContent(String id, String reason) async =>

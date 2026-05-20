@@ -122,6 +122,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   bool _isLoading = false;
   bool _isExtractingStructure = false;
+  bool _isPublished = false;
+  bool _hasChanges = false;
   String? _draftContentId;
   Map<String, dynamic>? _evalResult;
   Timer? _saveTimer;
@@ -154,6 +156,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _scheduleSave();
     });
     _titleCtrl.addListener(_scheduleSave);
+    _titleCtrl.addListener(_onContentChanged);
+    _synopsisCtrl.addListener(_onContentChanged);
+    _contextCtrl.addListener(_onContentChanged);
 
     if (widget.contentId != null) {
       _loadExistingContent();
@@ -277,8 +282,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   void _scheduleSave() {
     if (widget.contentId != null) return;
+    _hasChanges = true;
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
+  }
+
+  void _onContentChanged() {
+    if (!_hasChanges) {
+      setState(() => _hasChanges = true);
+    }
   }
 
   Future<void> _saveDraft() async {
@@ -393,6 +405,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
       _contextCtrl.text = data['context'] as String? ?? '';
       _draftContentId = widget.contentId;
+      _isPublished = data['is_published'] as bool? ?? false;
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -790,6 +803,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = true);
     try {
       await apiClient.publishContent(_draftContentId!);
+      setState(() {
+        _isPublished = true;
+        _hasChanges = false;
+      });
       await _clearDraft();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1257,6 +1274,58 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _savePublishedAsDraft() async {
+    if (_draftContentId == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('임시저장으로 변경', style: TextStyle(color: Colors.white)),
+        content: const Text(
+          '임시저장 상태로 변경됩니다. 저장하시겠습니까?',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('저장', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.unpublishContent(_draftContentId!);
+      await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      if (mounted) {
+        setState(() {
+          _isPublished = false;
+          _hasChanges = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('임시저장 상태로 변경되었습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
@@ -1284,18 +1353,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         title: Text(isEditing ? '작품 편집' : '새로운 이야기 생성'),
         backgroundColor: Colors.black,
         actions: [
-          if (_draftContentId != null) ...[
+          if (_isPublished && _hasChanges) ...[
+            IconButton(
+              icon: const Icon(Icons.save_outlined, color: Colors.orangeAccent),
+              tooltip: '임시저장으로 변경',
+              onPressed: _isLoading ? null : _savePublishedAsDraft,
+            ),
+          ] else if (!_isPublished && _draftContentId != null) ...[
             IconButton(
               icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
               tooltip: '임시저장',
               onPressed: _isLoading ? null : _saveDraftToApi,
             ),
+          ],
+          if (_draftContentId != null)
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               tooltip: '작품 삭제',
               onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
-          ],
         ],
       ),
       body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
