@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/api_client.dart';
@@ -59,7 +59,7 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
   // ── Room 관리 ────────────────────────────────────────────────
 
   Future<String?> createRoom(Map<String, dynamic> config) async {
-    state = state.copyWith(isLoading: () => true, error: () => null);
+    state = state.copyWith(isLoading: true, error: () => null);
     try {
       final res = await _api.createRoom(config);
       final instanceId = res['instance_id'] as String;
@@ -67,13 +67,13 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return instanceId;
     } catch (e) {
-      state = state.copyWith(isLoading: () => false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => e.toString());
       return null;
     }
   }
 
   Future<bool> joinRoomByCode(String roomCode) async {
-    state = state.copyWith(isLoading: () => true, error: () => null);
+    state = state.copyWith(isLoading: true, error: () => null);
     try {
       final res = await _api.joinRoomByCode(roomCode);
       final instanceId = res['instance_id'] as String;
@@ -81,20 +81,20 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: () => false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => e.toString());
       return false;
     }
   }
 
   Future<bool> joinRoomById(String instanceId) async {
-    state = state.copyWith(isLoading: () => true, error: () => null);
+    state = state.copyWith(isLoading: true, error: () => null);
     try {
       await _api.joinRoomById(instanceId);
       await _loadRoom(instanceId);
       _subscribeRoomStream(instanceId);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: () => false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => e.toString());
       return false;
     }
   }
@@ -102,11 +102,11 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
   Future<void> startGame() async {
     final instanceId = state.room?.instanceId;
     if (instanceId == null) return;
-    state = state.copyWith(isLoading: () => true, error: () => null);
+    state = state.copyWith(isLoading: true, error: () => null);
     try {
       await _api.startMultiGame(instanceId);
     } catch (e) {
-      state = state.copyWith(isLoading: () => false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => e.toString());
     }
     // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
   }
@@ -177,7 +177,7 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return false;
 
-    state = state.copyWith(isLoading: () => true, error: () => null);
+    state = state.copyWith(isLoading: true, error: () => null);
     try {
       final res = await _api.submitMultiAction(
         instanceId,
@@ -186,12 +186,12 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
         customText: customText,
       );
       final waiting = res['waiting'] as bool? ?? false;
-      state = state.copyWith(isLoading: () => false, isWaiting: () => waiting);
+      state = state.copyWith(isLoading: false, isWaiting: waiting);
 
       // 비동기 모드에서 즉시 scene 응답이 올 때는 SSE로 공유 장면이 자동 갱신됨
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: () => false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => e.toString());
       return false;
     }
   }
@@ -269,8 +269,8 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
                 final room = MultiInstance.fromJson(data);
                 state = state.copyWith(
                   room: () => room,
-                  isLoading: () => false,
-                  isWaiting: () => _shouldKeepWaiting(room),
+                  isLoading: false,
+                  isWaiting: _shouldKeepWaiting(room),
                 );
               } catch (e) {
                 debugPrint('SSE parse error: $e');
@@ -321,7 +321,7 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
   Future<void> _loadRoom(String instanceId) async {
     final data = await _api.getRoom(instanceId);
     final room = MultiInstance.fromJson(data);
-    state = state.copyWith(room: () => room, isLoading: () => false);
+    state = state.copyWith(room: () => room, isLoading: false);
   }
 
   void clearError() => state = state.copyWith(error: () => null);
