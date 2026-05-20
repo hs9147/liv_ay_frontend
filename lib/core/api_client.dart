@@ -419,6 +419,142 @@ class ApiClient {
       _dio.get(path, queryParameters: queryParameters);
   Future<Response> post(String path, {dynamic data}) =>
       _dio.post(path, data: data);
+
+  // ==========================================
+  // 9. Multi-play API
+  // ==========================================
+
+  // ── Room ──────────────────────────────────────────
+  Future<Map<String, dynamic>> createRoom(Map<String, dynamic> data) async =>
+      await _post('/multi/room/create', data: data);
+
+  Future<List<dynamic>> getPublicRooms(String contentId) async {
+    final res = await _get('/multi/room/content/$contentId');
+    return (res as Map?)?['rooms'] as List? ?? [];
+  }
+
+  Future<Map<String, dynamic>> getRoom(String instanceId) async =>
+      await _get('/multi/room/$instanceId');
+
+  Future<Map<String, dynamic>> joinRoomByCode(String roomCode) async =>
+      await _post('/multi/room/join/code/$roomCode');
+
+  Future<Map<String, dynamic>> joinRoomById(String instanceId) async =>
+      await _post('/multi/room/$instanceId/join');
+
+  Future<Map<String, dynamic>> startMultiGame(String instanceId) async =>
+      await _post('/multi/room/$instanceId/start');
+
+  // ── Party ──────────────────────────────────────────
+  Future<Map<String, dynamic>> createParty(String instanceId) async =>
+      await _post('/multi/$instanceId/party/create');
+
+  Future<Map<String, dynamic>> requestJoinParty(
+    String instanceId,
+    String partyId,
+  ) async => await _post('/multi/$instanceId/party/$partyId/join');
+
+  Future<Map<String, dynamic>> leaveParty(
+    String instanceId,
+    String partyId,
+  ) async => await _post('/multi/$instanceId/party/$partyId/leave');
+
+  Future<Map<String, dynamic>> toggleSoloMode(
+    String instanceId,
+    String partyId,
+  ) async => await _post('/multi/$instanceId/party/$partyId/solo');
+
+  Future<Map<String, dynamic>> selectMultiCharacter(
+    String instanceId,
+    String partyId,
+    String characterId,
+  ) async => await _post(
+    '/multi/$instanceId/party/$partyId/character',
+    data: {'character_id': characterId},
+  );
+
+  // ── Vote ──────────────────────────────────────────
+  Future<Map<String, dynamic>> proposeExpel(
+    String instanceId,
+    String partyId,
+    String targetUid,
+  ) async => await _post(
+    '/multi/$instanceId/party/$partyId/vote/expel/$targetUid',
+  );
+
+  Future<Map<String, dynamic>> respondToVote(
+    String instanceId,
+    String partyId,
+    String voteId,
+    String response,
+  ) async => await _post(
+    '/multi/$instanceId/party/$partyId/vote/$voteId',
+    data: {'response': response},
+  );
+
+  // ── Game Action ──────────────────────────────────
+  Future<Map<String, dynamic>> submitMultiAction(
+    String instanceId,
+    String partyId, {
+    int? choiceId,
+    String? customText,
+  }) async => await _post(
+    '/multi/$instanceId/party/$partyId/next',
+    data: {'choice_id': choiceId, 'custom_text': customText},
+  );
+
+  Future<Map<String, dynamic>> processMultiTimeout(
+    String instanceId,
+    String partyId,
+  ) async => await _post('/multi/$instanceId/party/$partyId/timeout');
+
+  // ── Chat ──────────────────────────────────────────
+  Future<Map<String, dynamic>> sendPartyChat(
+    String instanceId,
+    String partyId,
+    String content,
+  ) async => await _post(
+    '/multi/$instanceId/party/$partyId/chat',
+    data: {'content': content},
+  );
+
+  Future<List<dynamic>> getPartyChat(
+    String instanceId,
+    String partyId, {
+    int limit = 50,
+    String? beforeId,
+  }) async {
+    final res = await _get(
+      '/multi/$instanceId/party/$partyId/chat',
+      query: {'limit': limit, if (beforeId != null) 'before_id': beforeId},
+    );
+    return (res as Map?)?['messages'] as List? ?? [];
+  }
+
+  Future<Map<String, dynamic>> sendDm(
+    String instanceId,
+    String targetUid,
+    String content,
+  ) async => await _post(
+    '/multi/$instanceId/dm',
+    data: {'target_uid': targetUid, 'content': content},
+  );
+
+  Future<List<dynamic>> getDm(
+    String instanceId,
+    String targetUid, {
+    int limit = 50,
+  }) async {
+    final res = await _get(
+      '/multi/$instanceId/dm/$targetUid',
+      query: {'limit': limit},
+    );
+    return (res as Map?)?['messages'] as List? ?? [];
+  }
+
+  // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
+  String roomStreamUrl(String instanceId) =>
+      '$baseUrl/multi/room/$instanceId/stream';
 }
 
 final apiClient = ApiClient(); // 전역 싱글턴 인스턴스
