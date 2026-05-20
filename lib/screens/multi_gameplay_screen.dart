@@ -32,6 +32,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _chatOpen = false;
   String? _myUid;
   Timer? _timeoutTimer;
+  int _lastTurnCount = -1;
 
   @override
   void initState() {
@@ -99,19 +100,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     }
 
     final timeLimitSec = room.turnTimeLimit;
-    if (timeLimitSec > 0) {
-      _startTimeoutTimer(party, timeLimitSec);
-    }
 
-    // 투표 팝업 감지
+    // 상태 변화 감지 (build 외부 side-effect)
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
       final p = next.room?.parties[widget.partyId];
       final prevP = prev?.room?.parties[widget.partyId];
       if (p == null) return;
+
+      // 투표 팝업 감지
       final vote = p.pendingVote;
       final prevVote = prevP?.pendingVote;
       if (vote != null && vote.voteId != prevVote?.voteId && mounted) {
         _showVoteDialog(vote, uid);
+      }
+
+      // 턴 변경 시에만 타이머 재시작 (build 내 호출 방지)
+      if (timeLimitSec > 0 && p.turnCount != _lastTurnCount) {
+        _lastTurnCount = p.turnCount;
+        _startTimeoutTimer(p, timeLimitSec);
       }
     });
 

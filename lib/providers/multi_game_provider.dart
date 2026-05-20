@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/api_client.dart';
 import '../models/multi_instance.dart';
+import '../models/game_scene.dart';
 
 // ── State ─────────────────────────────────────────────────────
 
@@ -49,6 +50,7 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
   final ApiClient _api;
   StreamSubscription<String>? _sseSub;
   http.Client? _sseClient;
+  bool _disposed = false;
 
   MultiGameNotifier(this._api) : super(const MultiGameState());
 
@@ -280,13 +282,13 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
           debugPrint('SSE error: $e');
           // 재연결: 5초 후 재시도
           Future.delayed(const Duration(seconds: 5), () {
-            if (mounted) _listenSse(instanceId);
+            if (!_disposed) _listenSse(instanceId);
           });
         },
         onDone: () {
           // 스트림 종료 시 재연결
           Future.delayed(const Duration(seconds: 3), () {
-            if (mounted) _listenSse(instanceId);
+            if (!_disposed) _listenSse(instanceId);
           });
         },
       );
@@ -331,6 +333,7 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
 
   @override
   void dispose() {
+    _disposed = true;
     _cancelSse();
     super.dispose();
   }
