@@ -55,6 +55,9 @@ class _CharacterInput {
   final Map<String, Map<String, dynamic>?> emotionBgmItems = {
     '희': null, '노': null, '애': null, '락': null,
   };
+  // Multiplayer fields
+  bool requiredAppearance = false;
+  bool isPlayable = true;
 
   _CharacterInput({
     this.name = '',
@@ -126,6 +129,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _gameMode = 'sync';
   int _turnTimeLimit = 0;
   String _timeoutChange = 'none';
+  bool _allowLateJoin = false;
+  int _partySizeLimit = 1;
+  bool _allowPartyChange = false;
+  String _characterSelection = 'player';
+  bool _characterSelectionPublic = true;
   String? _coverImageUrl;
   bool _isGeneratingCover = false;
 
@@ -459,6 +467,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _turnTimeLimit = (data['turn_time_limit'] as int?) ?? 0;
       _timeoutChange = (data['timeout_change'] as String?) ?? 'none';
       _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
+      _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
+      _partySizeLimit = (data['party_size_limit'] as int?) ?? 1;
+      _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
+      _characterSelection = (data['character_selection'] as String?) ?? 'player';
+      _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
 
       setState(() {});
     } catch (_) {
@@ -492,6 +505,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return null;
   }
 
+  String _formatTimeLimit(int minutes) {
+    if (minutes == 0) return '제한 없음';
+    if (minutes < 60) return '$minutes분';
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    return m == 0 ? '$h시간' : '$h시간 $m분';
+  }
+
   List<Map<String, dynamic>> _buildCharactersPayload() {
     return List.generate(_characters.length, (i) {
       final c = _characters[i];
@@ -520,6 +541,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'pitch': c.voiceSettings.pitch,
             'speed': c.voiceSettings.speed,
           },
+          'required_appearance': c.requiredAppearance,
+          'is_playable': c.isPlayable,
         },
         'behavioral': {
           'background': c.background.trim(),
@@ -541,7 +564,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'stamina': 100, 'fatigue': 0, 'injury': 0,
         },
         'relationships': {},
-        'is_protagonist': i == 0,
+        'is_protagonist': _maxPlayers == 1 && i == 0,
       };
     });
   }
@@ -1185,6 +1208,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'turn_time_limit': _turnTimeLimit,
     'timeout_change': _timeoutChange,
     'game_rules': _gameRulesCtrl.text.trim(),
+    'allow_late_join': _allowLateJoin,
+    'party_size_limit': _partySizeLimit,
+    'allow_party_change': _allowPartyChange,
+    'character_selection': _characterSelection,
+    'character_selection_public': _characterSelectionPublic,
   };
 
   Future<void> _saveDraftToApi() async {
@@ -1406,7 +1434,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       icon: const Icon(Icons.add_circle_outline, color: Colors.white54, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      onPressed: _maxPlayers < 8
+                      onPressed: _maxPlayers < 10
                           ? () => setState(() { _maxPlayers++; _scheduleSave(); })
                           : null,
                     ),
@@ -1428,7 +1456,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           final newMode = s.first;
                           setState(() {
                             _gameMode = newMode;
-                            if (newMode == 'async' && _turnTimeLimit == 0) _turnTimeLimit = 1;
+                            if (newMode == 'async') {
+                              if (_turnTimeLimit == 0) _turnTimeLimit = 1;
+                              else if (_turnTimeLimit > 60) _turnTimeLimit = 60;
+                            } else if (_turnTimeLimit > 1440) {
+                              _turnTimeLimit = 1440;
+                            }
                             _scheduleSave();
                           });
                         },
@@ -1449,14 +1482,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         child: Slider(
                           value: _turnTimeLimit.toDouble(),
                           min: _gameMode == 'async' ? 1.0 : 0.0,
-                          max: 60,
-                          divisions: _gameMode == 'async' ? 59 : 12,
-                          label: _turnTimeLimit == 0 ? '제한 없음' : '$_turnTimeLimit분',
+                          max: _gameMode == 'async' ? 60.0 : 1440.0,
+                          divisions: _gameMode == 'async' ? 59 : 48,
+                          label: _formatTimeLimit(_turnTimeLimit),
                           onChanged: (v) => setState(() { _turnTimeLimit = v.round(); _scheduleSave(); }),
                         ),
                       ),
                       Text(
-                        _turnTimeLimit == 0 ? '없음' : '$_turnTimeLimit분',
+                        _formatTimeLimit(_turnTimeLimit),
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
@@ -1492,7 +1525,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           const Text('진행규칙', style: TextStyle(color: Colors.white54, fontSize: 13)),
                           const SizedBox(width: 8),
                           Text(
-                            '${_gameRulesCtrl.text.length}/300자',
+                            '\${_gameRulesCtrl.text.length}/300자',
                             style: const TextStyle(color: Colors.white38, fontSize: 11),
                           ),
                         ],
@@ -1516,6 +1549,99 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           ),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 게임 개시 후 입장 가능여부
+                  Row(
+                    children: [
+                      const Text('게임 개시 후 입장', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      Switch(
+                        value: _allowLateJoin,
+                        onChanged: (v) => setState(() { _allowLateJoin = v; _scheduleSave(); }),
+                        activeColor: Colors.cyanAccent,
+                      ),
+                      Text(
+                        _allowLateJoin ? '가능' : '불가',
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 파티제한
+                  Row(
+                    children: [
+                      const Text('파티제한', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      DropdownButton<int>(
+                        value: _partySizeLimit,
+                        dropdownColor: const Color(0xFF1E1E2C),
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        underline: const SizedBox(),
+                        items: [
+                          const DropdownMenuItem(value: 1, child: Text('개인플레이')),
+                          ...List.generate(4, (i) => DropdownMenuItem(
+                            value: i + 2,
+                            child: Text('${i + 2}명'),
+                          )),
+                        ],
+                        onChanged: (v) { if (v != null) setState(() { _partySizeLimit = v; _scheduleSave(); }); },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 게임중 파티변경 가능여부
+                  Row(
+                    children: [
+                      const Text('게임중 파티변경', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      Switch(
+                        value: _allowPartyChange,
+                        onChanged: (v) => setState(() { _allowPartyChange = v; _scheduleSave(); }),
+                        activeColor: Colors.cyanAccent,
+                      ),
+                      Text(
+                        _allowPartyChange ? '가능' : '불가',
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 캐릭터 선택방식
+                  Row(
+                    children: [
+                      const Text('캐릭터 선택', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'player', label: Text('플레이어', style: TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'random', label: Text('랜덤', style: TextStyle(fontSize: 12))),
+                        ],
+                        selected: {_characterSelection},
+                        onSelectionChanged: (s) => setState(() { _characterSelection = s.first; _scheduleSave(); }),
+                        style: ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 캐릭터 선택 공개여부
+                  Row(
+                    children: [
+                      const Text('캐릭터 선택 공개', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      const Spacer(),
+                      Switch(
+                        value: _characterSelectionPublic,
+                        onChanged: (v) => setState(() { _characterSelectionPublic = v; _scheduleSave(); }),
+                        activeColor: Colors.cyanAccent,
+                      ),
+                      Text(
+                        _characterSelectionPublic ? '공개' : '비공개',
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
                   ),
@@ -2050,7 +2176,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Text(
-                  '캐릭터 ${i + 1}${i == 0 ? " (주인공)" : ""}',
+                  '캐릭터 ${i + 1}${(_maxPlayers == 1 && i == 0) ? " (주인공)" : ""}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -2397,6 +2523,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ],
                 ),
               ),
+          if (_maxPlayers >= 2) ...[
+            const Divider(color: Colors.white12, height: 20),
+            Row(
+              children: [
+                const Text('등장 필수', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                const Spacer(),
+                Switch(
+                  value: c.requiredAppearance,
+                  onChanged: (v) => setState(() { c.requiredAppearance = v; }),
+                  activeColor: Colors.orangeAccent,
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('플레이 가능', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                const Spacer(),
+                Switch(
+                  value: c.isPlayable,
+                  onChanged: (v) => setState(() { c.isPlayable = v; }),
+                  activeColor: Colors.cyanAccent,
+                ),
+              ],
+            ),
+          ],
           ],
         ),
       ),
