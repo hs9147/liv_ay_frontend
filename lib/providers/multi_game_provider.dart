@@ -1,0 +1,347 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:http/http.dart' as http;
+
+import '../core/api_client.dart';
+import '../models/multi_instance.dart';
+import '../models/game_scene.dart';
+
+// ── State ─────────────────────────────────────────────────────
+
+class MultiGameState {
+  final MultiInstance? room;
+  final bool isLoading;
+  final String? error;
+  final bool isWaiting;        // sync 모드: 다른 파티원 제출 대기 중
+  final GameScene? soloScene;  // 개인행동 중 별도 장면
+
+  const MultiGameState({
+    this.room,
+    this.isLoading = false,
+    this.error,
+    this.isWaiting = false,
+    this.soloScene,
+  });
+
+  MultiGameState copyWith({
+    MultiInstance? Function()? room,
+    bool? isLoading,
+    String? Function()? error,
+    bool? isWaiting,
+    GameScene? Function()? soloScene,
+  }) => MultiGameState(
+    room: room != null ? room() : this.room,
+    isLoading: isLoading ?? this.isLoading,
+    error: error != null ? error() : this.error,
+    isWaiting: isWaiting ?? this.isWaiting,
+    soloScene: soloScene != null ? soloScene() : this.soloScene,
+  );
+
+  Party? myParty(String uid) => room?.myParty(uid);
+  String? myPartyId(String uid) => room?.myPartyId(uid);
+}
+
+// ── Notifier ──────────────────────────────────────────────────
+
+class MultiGameNotifier extends StateNotifier<MultiGameState> {
+  final ApiClient _api;
+  StreamSubscription<String>? _sseSub;
+  http.Client? _sseClient;
+  bool _disposed = false;
+
+  MultiGameNotifier(this._api) : super(const MultiGameState());
+
+  String get _currentUid => FirebaseAuth.instance.currentUser?.uid ?? '';
+
+  // ── Room 관리 ────────────────────────────────────────────────
+
+  Future<String?> createRoom(Map<String, dynamic> config) async {
+    state = state.copyWith(isLoading: true, error: () => null);
+    try {
+      final res = await _api.createRoom(config);
+      final instanceId = res['instance_id'] as String;
+      await _loadRoom(instanceId);
+      _subscribeRoomStream(instanceId);
+      return instanceId;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: () => e.toString());
+      return null;
+    }
+  }
+
+  Future<bool> joinRoomByCode(String roomCode) async {
+    state = state.copyWith(isLoading: true, error: () => null);
+    try {
+      final res = await _api.joinRoomByCode(roomCode);
+      final instanceId = res['instance_id'] as String;
+      await _loadRoom(instanceId);
+      _subscribeRoomStream(instanceId);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: () => e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> joinRoomById(String instanceId) async {
+    state = state.copyWith(isLoading: true, error: () => null);
+    try {
+      await _api.joinRoomById(instanceId);
+      await _loadRoom(instanceId);
+      _subscribeRoomStream(instanceId);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: () => e.toString());
+      return false;
+    }
+  }
+
+  Future<void> startGame() async {
+    final instanceId = state.room?.instanceId;
+    if (instanceId == null) return;
+    state = state.copyWith(isLoading: true, error: () => null);
+    try {
+      await _api.startMultiGame(instanceId);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: () => e.toString());
+    }
+    // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
+  }
+
+  // ── Party 관리 ────────────────────────────────────────────────
+
+  Future<String?> createParty() async {
+    final instanceId = state.room?.instanceId;
+    if (instanceId == null) return null;
+    try {
+      final res = await _api.createParty(instanceId);
+      return res['party_id'] as String?;
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+      return null;
+    }
+  }
+
+  Future<bool> requestJoinParty(String partyId) async {
+    final instanceId = state.room?.instanceId;
+    if (instanceId == null) return false;
+    try {
+      await _api.requestJoinParty(instanceId, partyId);
+      return true;
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+      return false;
+    }
+  }
+
+  Future<void> leaveParty() async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return;
+    try {
+      await _api.leaveParty(instanceId, partyId);
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+    }
+  }
+
+  Future<void> toggleSolo() async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return;
+    try {
+      await _api.toggleSoloMode(instanceId, partyId);
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+    }
+  }
+
+  Future<void> selectCharacter(String characterId) async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return;
+    try {
+      await _api.selectMultiCharacter(instanceId, partyId, characterId);
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+    }
+  }
+
+  // ── 행동 제출 ─────────────────────────────────────────────────
+
+  Future<bool> submitAction({int? choiceId, String? customText}) async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return false;
+
+    state = state.copyWith(isLoading: true, error: () => null);
+    try {
+      final res = await _api.submitMultiAction(
+        instanceId,
+        partyId,
+        choiceId: choiceId,
+        customText: customText,
+      );
+      final waiting = res['waiting'] as bool? ?? false;
+      state = state.copyWith(isLoading: false, isWaiting: waiting);
+
+      // 비동기 모드에서 즉시 scene 응답이 올 때는 SSE로 공유 장면이 자동 갱신됨
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: () => e.toString());
+      return false;
+    }
+  }
+
+  Future<void> processTimeout() async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return;
+    try {
+      await _api.processMultiTimeout(instanceId, partyId);
+    } catch (_) {}
+  }
+
+  // ── 투표 ─────────────────────────────────────────────────────
+
+  Future<void> proposeExpel(String targetUid) async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return;
+    try {
+      await _api.proposeExpel(instanceId, partyId, targetUid);
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+    }
+  }
+
+  Future<void> respondToVote(String voteId, String response) async {
+    final instanceId = state.room?.instanceId;
+    final partyId = state.myPartyId(_currentUid);
+    if (instanceId == null || partyId == null) return;
+    try {
+      await _api.respondToVote(instanceId, partyId, voteId, response);
+    } catch (e) {
+      state = state.copyWith(error: () => e.toString());
+    }
+  }
+
+  // ── SSE 스트림 ────────────────────────────────────────────────
+
+  void _subscribeRoomStream(String instanceId) {
+    _cancelSse();
+    _listenSse(instanceId);
+  }
+
+  void _listenSse(String instanceId) async {
+    final url = _api.roomStreamUrl(instanceId);
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final token = await user.getIdToken();
+    _sseClient = http.Client();
+
+    final request = http.Request('GET', Uri.parse(url));
+    request.headers['Authorization'] = 'Bearer $token';
+    request.headers['Accept'] = 'text/event-stream';
+    request.headers['Cache-Control'] = 'no-cache';
+
+    try {
+      final response = await _sseClient!.send(request);
+      String buffer = '';
+
+      _sseSub = response.stream
+          .transform(const Utf8Decoder())
+          .listen(
+        (chunk) {
+          buffer += chunk;
+          while (buffer.contains('\n\n')) {
+            final idx = buffer.indexOf('\n\n');
+            final event = buffer.substring(0, idx).trim();
+            buffer = buffer.substring(idx + 2);
+            if (event.startsWith('data: ')) {
+              final jsonStr = event.substring(6);
+              try {
+                final data = jsonDecode(jsonStr) as Map<String, dynamic>;
+                final room = MultiInstance.fromJson(data);
+                state = state.copyWith(
+                  room: () => room,
+                  isLoading: false,
+                  isWaiting: _shouldKeepWaiting(room),
+                );
+              } catch (e) {
+                debugPrint('SSE parse error: $e');
+              }
+            }
+          }
+        },
+        onError: (e) {
+          debugPrint('SSE error: $e');
+          // 재연결: 5초 후 재시도
+          Future.delayed(const Duration(seconds: 5), () {
+            if (!_disposed) _listenSse(instanceId);
+          });
+        },
+        onDone: () {
+          // 스트림 종료 시 재연결
+          Future.delayed(const Duration(seconds: 3), () {
+            if (!_disposed) _listenSse(instanceId);
+          });
+        },
+      );
+    } catch (e) {
+      debugPrint('SSE connection failed: $e');
+    }
+  }
+
+  bool _shouldKeepWaiting(MultiInstance room) {
+    if (!state.isWaiting) return false;
+    final partyId = room.myPartyId(_currentUid);
+    if (partyId == null) return false;
+    final party = room.parties[partyId];
+    if (party == null) return false;
+    final me = party.members[_currentUid];
+    // 내가 제출했고 파티 장면이 PROCESSING 중이면 대기 유지
+    return me?.actionSubmitted == true &&
+        party.currentSceneStatus == 'processing';
+  }
+
+  void _cancelSse() {
+    _sseSub?.cancel();
+    _sseSub = null;
+    _sseClient?.close();
+    _sseClient = null;
+  }
+
+  // ── 내부 헬퍼 ─────────────────────────────────────────────────
+
+  Future<void> _loadRoom(String instanceId) async {
+    final data = await _api.getRoom(instanceId);
+    final room = MultiInstance.fromJson(data);
+    state = state.copyWith(room: () => room, isLoading: false);
+  }
+
+  void clearError() => state = state.copyWith(error: () => null);
+
+  void reset() {
+    _cancelSse();
+    state = const MultiGameState();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _cancelSse();
+    super.dispose();
+  }
+}
+
+// ── Provider ──────────────────────────────────────────────────
+
+final multiGameProvider =
+    StateNotifierProvider<MultiGameNotifier, MultiGameState>(
+  (ref) => MultiGameNotifier(apiClient),
+);

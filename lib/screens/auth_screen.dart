@@ -732,7 +732,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             height: 18,
                             child: CircularProgressIndicator(
                                 color: Colors.orange, strokeWidth: 2))
-                        : const Text('🛠 로컈 테스트 (익명 로그인)',
+                        : const Text('🛠 로컬 테스트 (익명 로그인)',
                             style: TextStyle(
                                 color: Colors.orange, fontSize: 14)),
                   ),
