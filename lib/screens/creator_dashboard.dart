@@ -185,7 +185,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                       pendingAmount,
                       excludedAmount,
                       user.isProCreator),
-                  if (!user.isProCreator) ...[  
+                  if (!user.isProCreator) ...[
                     const SizedBox(height: 16),
                     _buildProBanner(context),
                   ],
@@ -198,6 +198,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   const SizedBox(height: 12),
                   _buildRuleBullet(
                       '내 콘텐츠에서 발생한 코인 소비량의 $rate%가 캐시로 정산됩니다.'),
+                  _buildRuleBullet('수익 적립 시점 기준 14일 후부터 정산 신청이 가능합니다.'),
                   _buildRuleBullet('정산 신청된 금액은 익월 10일에 일괄 지급됩니다.'),
                   _buildRuleBullet(
                       '비정상적인 소비(어비징) 내역은 정산 기준에 따라 제외됩니다.',
