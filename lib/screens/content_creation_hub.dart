@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
@@ -15,6 +16,7 @@ class ContentCreationHubScreen extends ConsumerStatefulWidget {
 class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScreen> {
   List<Map<String, dynamic>> _myWorks = [];
   bool _isLoading = false;
+  String? _localDraftTitle;  // SharedPreferences 로컬 임시저장 제목 (backend 미업로드)
 
   @override
   void initState() {
@@ -25,14 +27,33 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
   Future<void> _loadMyWorks() async {
     setState(() => _isLoading = true);
     try {
-      final res = await apiClient.getMyContents();
+      final results = await Future.wait([
+        apiClient.getMyContents(),
+        SharedPreferences.getInstance(),
+      ]);
+      final res = results[0] as Map<String, dynamic>;
+      final prefs = results[1] as SharedPreferences;
+
       final items = List<Map<String, dynamic>>.from(res['items'] ?? []);
       items.sort((a, b) {
-        final at = a['created_at']?.toString() ?? '';
-        final bt = b['created_at']?.toString() ?? '';
+        final at = a['updated_at']?.toString() ?? a['created_at']?.toString() ?? '';
+        final bt = b['updated_at']?.toString() ?? b['created_at']?.toString() ?? '';
         return bt.compareTo(at);
       });
-      if (mounted) setState(() => _myWorks = items);
+
+      // 백엔드에 올라가지 않은 순수 로컬 임시저장만 표시
+      // (content_id 또는 save_slot_id가 있으면 이미 목록에 포함됨)
+      final draftTitle = prefs.getString('ugc_draft_title') ?? '';
+      final draftContentId = prefs.getString('ugc_draft_content_id') ?? '';
+      final draftSlotId = prefs.getString('ugc_draft_save_slot_id') ?? '';
+      final localDraft = draftTitle.isNotEmpty && draftContentId.isEmpty && draftSlotId.isEmpty
+          ? draftTitle
+          : null;
+
+      if (mounted) setState(() {
+        _myWorks = items;
+        _localDraftTitle = localDraft;
+      });
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -42,6 +63,38 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _deleteLocalDraft() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('임시저장 삭제', style: TextStyle(color: Colors.white)),
+        content: Text('"$_localDraftTitle" 임시저장을 삭제하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in [
+      'ugc_draft_title', 'ugc_draft_synopsis', 'ugc_draft_context',
+      'ugc_draft_content_id', 'ugc_draft_characters', 'ugc_draft_relationships',
+      'ugc_draft_events', 'ugc_draft_save_slot_id',
+    ]) {
+      await prefs.remove(key);
+    }
+    if (mounted) setState(() => _localDraftTitle = null);
   }
 
   @override
@@ -95,7 +148,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                   ? const Center(
                       child: CircularProgressIndicator(
                           color: Colors.purpleAccent))
-                  : _myWorks.isEmpty
+                  : (_myWorks.isEmpty && _localDraftTitle == null)
                       ? ListView(
                           children: [
                             Padding(
@@ -153,24 +206,55 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                       : ListView.separated(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
-                          itemCount: _myWorks.length,
+                          itemCount: _myWorks.length + (_localDraftTitle != null ? 1 : 0),
                           separatorBuilder: (_, __) =>
                               const Divider(color: Colors.white12),
                           itemBuilder: (ctx, i) {
-                            final item = _myWorks[i];
-                            final id = item['content_id'] as String? ??
-                                item['id'] as String? ??
-                                '';
-                            final title =
-                                item['title'] as String? ?? id;
-                            final isPublished =
-                                item['is_published'] as bool? ?? false;
-                            final isLinkShareable =
-                                item['is_link_shareable'] as bool? ?? false;
-                            final evalScore =
-                                item['eval_score'] as int? ?? 0;
-                            final isCreator =
-                                ref.read(userProvider).isCreator;
+                            // 로컬 임시저장 항목 (최상단)
+                            if (_localDraftTitle != null && i == 0) {
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: Colors.amber.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: Colors.amberAccent.withValues(alpha: 0.4)),
+                                  ),
+                                  child: const Icon(Icons.drive_file_rename_outline,
+                                      color: Colors.amberAccent),
+                                ),
+                                title: Text(_localDraftTitle!,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold)),
+                                subtitle: const Text('기기 임시저장',
+                                    style: TextStyle(
+                                        color: Colors.amberAccent, fontSize: 12)),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.delete_outline,
+                                      color: Colors.redAccent),
+                                  onPressed: _deleteLocalDraft,
+                                ),
+                                onTap: () => Navigator.push(
+                                  ctx,
+                                  MaterialPageRoute(
+                                      builder: (_) => const UGCCreationScreen()),
+                                ).then((_) => _loadMyWorks()),
+                              );
+                            }
+
+                            final idx = _localDraftTitle != null ? i - 1 : i;
+                            final item = _myWorks[idx];
+                            final itemType = item['item_type'] as String? ?? 'content';
+                            final id = item['id'] as String? ??
+                                item['content_id'] as String? ?? '';
+                            final title = item['title'] as String? ?? id;
+                            final isPublished = item['is_published'] as bool? ?? false;
+                            final evalScore = item['eval_score'] as int? ?? 0;
+                            final isDraftSlot = itemType == 'draft_slot';
 
                             return ListTile(
                               contentPadding: EdgeInsets.zero,
@@ -178,16 +262,27 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF2A2A3E),
+                                  color: isDraftSlot
+                                      ? Colors.amber.withValues(alpha: 0.12)
+                                      : const Color(0xFF2A2A3E),
                                   borderRadius: BorderRadius.circular(8),
+                                  border: isDraftSlot
+                                      ? Border.all(
+                                          color: Colors.amberAccent
+                                              .withValues(alpha: 0.35))
+                                      : null,
                                 ),
                                 child: Icon(
-                                  isPublished
-                                      ? Icons.check_circle_outline
-                                      : Icons.edit_outlined,
-                                  color: isPublished
-                                      ? Colors.greenAccent
-                                      : Colors.white38,
+                                  isDraftSlot
+                                      ? Icons.drive_file_rename_outline
+                                      : isPublished
+                                          ? Icons.check_circle_outline
+                                          : Icons.edit_outlined,
+                                  color: isDraftSlot
+                                      ? Colors.amberAccent
+                                      : isPublished
+                                          ? Colors.greenAccent
+                                          : Colors.white38,
                                 ),
                               ),
                               title: Text(title,
@@ -195,17 +290,21 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold)),
                               subtitle: Text(
-                                isPublished
-                                    ? '게시됨 • 평가 $evalScore점'
-                                    : isLinkShareable
-                                        ? '비공개 • 평가 $evalScore점'
-                                        : '초안',
+                                isDraftSlot
+                                    ? '임시저장'
+                                    : isPublished
+                                        ? '게시됨 • 평가 $evalScore점'
+                                        : isLinkShareable
+                                            ? '비공개 • 평가 $evalScore점'
+                                            : '초안',
                                 style: TextStyle(
-                                  color: isPublished
-                                      ? Colors.greenAccent
-                                      : isLinkShareable
-                                          ? Colors.white54
-                                          : Colors.orangeAccent,
+                                  color: isDraftSlot
+                                      ? Colors.amberAccent
+                                      : isPublished
+                                        ? Colors.greenAccent
+                                        : isLinkShareable
+                                            ? Colors.white54
+                                            : Colors.orangeAccent,
                                   fontSize: 12,
                                 ),
                               ),
@@ -256,8 +355,9 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                               onTap: () => Navigator.push(
                                 ctx,
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      UGCCreationScreen(contentId: id),
+                                  builder: (_) => isDraftSlot
+                                      ? UGCCreationScreen(saveSlotId: id)
+                                      : UGCCreationScreen(contentId: id),
                                 ),
                               ).then((_) => _loadMyWorks()),
                             );
@@ -268,6 +368,48 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
         ],
       ),
     );
+  }
+
+  void _confirmDeleteSlot(
+      BuildContext context, String id, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('임시저장 삭제',
+            style: TextStyle(color: Colors.white)),
+        content: Text('"$title" 임시저장을 삭제하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child:
+                const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제',
+                style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await apiClient.deleteDraftSlot(id);
+      if (mounted) {
+        setState(() => _myWorks.removeWhere((w) => w['id'] == id));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('삭제되었습니다.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('삭제에 실패했습니다.')),
+        );
+      }
+    }
   }
 
   void _confirmDelete(

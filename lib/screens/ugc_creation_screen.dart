@@ -151,8 +151,9 @@ class _EventInput {
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
   final String? contentId;
+  final String? saveSlotId;
 
-  const UGCCreationScreen({super.key, this.contentId});
+  const UGCCreationScreen({super.key, this.contentId, this.saveSlotId});
 
   @override
   ConsumerState<UGCCreationScreen> createState() => _UGCCreationScreenState();
@@ -210,6 +211,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (widget.contentId != null) {
       _loadExistingContent();
+    } else if (widget.saveSlotId != null) {
+      _loadDraftSlot();
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadDraft());
     }
@@ -441,6 +444,99 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       setState(() => _structureRevision++);
     } catch (_) {
       // 오래된 임시저장 형식이면 텍스트 draft만 복원합니다.
+    }
+  }
+
+  Future<void> _loadDraftSlot() async {
+    setState(() => _isLoading = true);
+    try {
+      final data = await apiClient.getDraftSlot(widget.saveSlotId!);
+      if (!mounted) return;
+      _titleCtrl.text = data['title'] as String? ?? '';
+      _synopsisCtrl.text = data['synopsis'] as String? ?? '';
+      _contextCtrl.text = data['context'] as String? ?? '';
+
+      final chars = (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (chars.isNotEmpty) {
+        _characters.clear();
+        for (final c in chars) {
+          final st = (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
+          final beh = (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
+          _characters.add(_CharacterInput(
+            name: _asString(st['name']),
+            gender: st['gender'] as String? ?? 'unknown',
+            personality: _asString(st['personality']),
+            speechStyle: _asString(st['speech_style']),
+            ageGroup: st['age_group'] as String? ?? '성인',
+            appearance: _asString(st['appearance']),
+            face: _asString(st['face']),
+            bodyType: _asString(st['body_type']),
+            skinTone: _asString(st['skin_tone']),
+            atmosphere: _asString(st['atmosphere']),
+            hidden: _asString(st['hidden']),
+            forbidden: _asString(st['forbidden']),
+            imageUrl: st['base_image_url'] as String?,
+            characterId: c['character_id'] as String?,
+            background: _asString(beh['background']),
+            goals: _asString(beh['goals'] ?? beh['purpose']),
+            plans: _asString(beh['plans']),
+            tasks: _asString(beh['tasks']),
+            values: _asString(beh['values']),
+            restrictions: _asString(beh['restrictions']),
+            desires: _asString(beh['desires']),
+            trauma: _asString(beh['trauma']),
+          ));
+        }
+      }
+
+      final rels = (data['character_relationships'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (rels.isNotEmpty) {
+        _relationships.clear();
+        for (final r in rels) {
+          final rel = _RelationshipInput();
+          rel.charA = r['char_a'] as String? ?? '';
+          rel.charB = r['char_b'] as String? ?? '';
+          rel.affection = r['favor'] as int? ?? r['affection'] as int? ?? 50;
+          rel.hostility = r['hostility'] as int? ?? 0;
+          rel.trust = r['trust'] as int? ?? 0;
+          rel.fear = r['fear'] as int? ?? 0;
+          _relationships.add(rel);
+        }
+      }
+
+      final evts = (data['events'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (evts.isNotEmpty) {
+        _events.clear();
+        for (final ev in evts) {
+          final evt = _EventInput();
+          evt.name = ev['name'] as String? ?? '';
+          evt.description = ev['description'] as String? ?? '';
+          final triggersData = ev['triggers'] as Map<String, dynamic>?;
+          if (triggersData != null) {
+            evt.triggers = _parseTriggers(triggersData);
+          }
+          final rawPriority = (ev['priority'] as int?)?.clamp(0, 3) ??
+              (ev['is_key_event'] == true ? 2 : 1);
+          evt.priority = EventPriority.values[rawPriority];
+          evt.requiredCharacters =
+              (ev['required_characters'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          _events.add(evt);
+        }
+      }
+
+      // 슬롯 ID를 SharedPreferences에 저장해 이후 _saveDraftToApi()가 올바른 슬롯을 갱신하도록 함
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kPrefSaveSlotId, widget.saveSlotId!);
+
+      setState(() => _structureRevision++);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('임시저장 슬롯을 불러오지 못했습니다.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
