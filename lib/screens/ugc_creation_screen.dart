@@ -32,6 +32,7 @@ class _CharacterInput {
   String name;
   String personality;
   String speechStyle;
+  String gender;
   String ageGroup;
   String appearance;
   String face;
@@ -64,6 +65,7 @@ class _CharacterInput {
     this.name = '',
     this.personality = '',
     this.speechStyle = '',
+    this.gender = 'unknown',
     this.ageGroup = '성인',
     this.appearance = '',
     this.face = '',
@@ -418,6 +420,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final dyn = (c['dynamic'] ?? c['internal']) as Map<String, dynamic>? ?? {};
           _characters.add(_CharacterInput(
             name: _asString(st['name']),
+            gender: st['gender'] as String? ?? 'unknown',
             personality: _asString(st['personality']),
             speechStyle: _asString(st['speech_style']),
             appearance: _asString(st['appearance']),
@@ -535,7 +538,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return {
         'static': {
           'name': c.name.trim(),
-          'gender': 'unknown',
+          'gender': c.gender,
           'age': null,
           'height': null,
           'weight': null,
@@ -590,6 +593,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (c.characterId != null) 'character_id': c.characterId,
       'static': {
         'name': c.name.trim(),
+        'gender': c.gender,
         'personality': c.personality.trim(),
         'speech_style': c.speechStyle.trim(),
         'age_group': c.ageGroup,
@@ -1082,6 +1086,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final dyn = c['dynamic'] is Map ? c['dynamic'] as Map : const {};
           return _CharacterInput(
             name: _asString(st['name'], fallback: _asString(c['name'])),
+            gender: _asString(st['gender'], fallback: 'unknown'),
             personality: _asString(st['personality'], fallback: _asString(c['personality'])),
             speechStyle: _asString(st['speech_style']),
             appearance: _asString(st['appearance']),
@@ -2354,6 +2359,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               hint: '캐릭터 이름',
               initialValue: c.name,
               onChanged: (v) => c.name = v,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('성별', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                DropdownButton<String>(
+                  value: c.gender,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: 'unknown', child: Text('미지정')),
+                    DropdownMenuItem(value: 'male', child: Text('남성')),
+                    DropdownMenuItem(value: 'female', child: Text('여성')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => c.gender = v!);
+                    _scheduleSave();
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             _buildInlineField(
