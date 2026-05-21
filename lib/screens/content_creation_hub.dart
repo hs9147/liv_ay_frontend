@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import 'ugc_creation_screen.dart';
 
@@ -12,6 +13,7 @@ class ContentCreationHubScreen extends StatefulWidget {
 class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
   List<Map<String, dynamic>> _myWorks = [];
   bool _isLoading = false;
+  String? _localDraftTitle;  // SharedPreferences 로컬 임시저장 제목 (backend 미업로드)
 
   @override
   void initState() {
@@ -22,14 +24,31 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
   Future<void> _loadMyWorks() async {
     setState(() => _isLoading = true);
     try {
-      final res = await apiClient.getMyContents();
+      final results = await Future.wait([
+        apiClient.getMyContents(),
+        SharedPreferences.getInstance(),
+      ]);
+      final res = results[0] as Map<String, dynamic>;
+      final prefs = results[1] as SharedPreferences;
+
       final items = List<Map<String, dynamic>>.from(res['items'] ?? []);
       items.sort((a, b) {
         final at = a['created_at']?.toString() ?? '';
         final bt = b['created_at']?.toString() ?? '';
         return bt.compareTo(at);
       });
-      if (mounted) setState(() => _myWorks = items);
+
+      // content_id 없는 순수 로컬 임시저장만 표시 (content_id 있으면 이미 목록에 존재)
+      final draftTitle = prefs.getString('ugc_draft_title') ?? '';
+      final draftContentId = prefs.getString('ugc_draft_content_id') ?? '';
+      final localDraft = draftTitle.isNotEmpty && draftContentId.isEmpty
+          ? draftTitle
+          : null;
+
+      if (mounted) setState(() {
+        _myWorks = items;
+        _localDraftTitle = localDraft;
+      });
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -39,6 +58,38 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _deleteLocalDraft() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('임시저장 삭제', style: TextStyle(color: Colors.white)),
+        content: Text('"$_localDraftTitle" 임시저장을 삭제하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in [
+      'ugc_draft_title', 'ugc_draft_synopsis', 'ugc_draft_context',
+      'ugc_draft_content_id', 'ugc_draft_characters', 'ugc_draft_relationships',
+      'ugc_draft_events', 'ugc_draft_save_slot_id',
+    ]) {
+      await prefs.remove(key);
+    }
+    if (mounted) setState(() => _localDraftTitle = null);
   }
 
   @override
@@ -92,7 +143,7 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
                   ? const Center(
                       child: CircularProgressIndicator(
                           color: Colors.purpleAccent))
-                  : _myWorks.isEmpty
+                  : (_myWorks.isEmpty && _localDraftTitle == null)
                       ? ListView(
                           children: [
                             Padding(
@@ -150,11 +201,48 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
                       : ListView.separated(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
-                          itemCount: _myWorks.length,
+                          itemCount: _myWorks.length + (_localDraftTitle != null ? 1 : 0),
                           separatorBuilder: (_, __) =>
                               const Divider(color: Colors.white12),
                           itemBuilder: (ctx, i) {
-                            final item = _myWorks[i];
+                            // 로컬 임시저장 항목 (최상단)
+                            if (_localDraftTitle != null && i == 0) {
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: Colors.amber.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: Colors.amberAccent.withValues(alpha: 0.4)),
+                                  ),
+                                  child: const Icon(Icons.drive_file_rename_outline,
+                                      color: Colors.amberAccent),
+                                ),
+                                title: Text(_localDraftTitle!,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold)),
+                                subtitle: const Text('기기 임시저장',
+                                    style: TextStyle(
+                                        color: Colors.amberAccent, fontSize: 12)),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.delete_outline,
+                                      color: Colors.redAccent),
+                                  onPressed: _deleteLocalDraft,
+                                ),
+                                onTap: () => Navigator.push(
+                                  ctx,
+                                  MaterialPageRoute(
+                                      builder: (_) => const UGCCreationScreen()),
+                                ).then((_) => _loadMyWorks()),
+                              );
+                            }
+
+                            final idx = _localDraftTitle != null ? i - 1 : i;
+                            final item = _myWorks[idx];
                             final id = item['content_id'] as String? ??
                                 item['id'] as String? ??
                                 '';
