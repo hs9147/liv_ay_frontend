@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -126,6 +127,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isLoading = false;
   bool _isExtractingStructure = false;
   bool _isPublished = false;
+  bool _isLinkShared = false;
   bool _hasChanges = false;
   String? _draftContentId;
   Map<String, dynamic>? _evalResult;
@@ -409,6 +411,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _contextCtrl.text = data['context'] as String? ?? '';
       _draftContentId = widget.contentId;
       _isPublished = data['is_published'] as bool? ?? false;
+      _isLinkShared = data['is_link_shareable'] as bool? ?? false;
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -826,6 +829,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : '퍼블리시에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _shareContentLink() async {
+    if (_draftContentId == null) return;
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.shareContent(_draftContentId!);
+      setState(() => _isLinkShared = true);
+      final link = 'https://liv-ay.com/play/$_draftContentId';
+      await Clipboard.setData(ClipboardData(text: link));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('링크가 클립보드에 복사되었습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '링크 공유에 실패했습니다.';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -2767,6 +2794,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final int total = _evalResult!['total'] as int? ?? 0;
     final bool isPass = total >= 60;
     final bool isMasterpiece = total >= 90;
+    final bool isCreator = ref.read(userProvider).isCreator;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -2809,14 +2837,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
           _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
-          if (isPass)
+          if (isPass) ...[
             SizedBox(
               width: double.infinity,
               height: 45,
               child: ElevatedButton(
-                onPressed: _isLoading ? null : _publishContent,
+                onPressed: _isLoading
+                    ? null
+                    : (isCreator ? _publishContent : _shareContentLink),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purpleAccent,
+                  backgroundColor: isCreator
+                      ? Colors.purpleAccent
+                      : Colors.blueAccent,
                 ),
                 child: _isLoading
                     ? const SizedBox(
@@ -2827,16 +2859,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(
-                        '이 작품 퍼블리시 하기',
-                        style: TextStyle(
+                    : Text(
+                        isCreator
+                            ? '이 작품 퍼블리시 하기'
+                            : (_isLinkShared ? '링크 다시 복사하기' : '링크로 공유하기'),
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
               ),
-            )
-          else
+            ),
+            if (!isCreator)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '크리에이터 등급부터 공개 게시가 가능합니다.',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ),
+          ] else
             const Text(
               '재평가는 1시간 이후에 가능합니다.',
               style: TextStyle(color: Colors.redAccent),
