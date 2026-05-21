@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
+import 'auth_screen.dart';
 
 class MyPageScreen extends ConsumerWidget {
   const MyPageScreen({super.key});
@@ -73,6 +75,16 @@ class MyPageScreen extends ConsumerWidget {
           const Divider(color: Colors.white12),
           const SizedBox(height: 8),
 
+          // 로그아웃
+          ListTile(
+            leading: const Icon(Icons.logout, color: Colors.white70),
+            title: const Text('로그아웃', style: TextStyle(color: Colors.white)),
+            onTap: () => _confirmLogout(context, ref),
+          ),
+
+          const Divider(color: Colors.white12),
+          const SizedBox(height: 8),
+
           // 탈퇴
           if (!user.hasPendingWithdraw)
             ListTile(
@@ -100,6 +112,38 @@ class MyPageScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('로그아웃', style: TextStyle(color: Colors.white)),
+        content: const Text('로그아웃 하시겠습니까?',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('로그아웃',
+                style: TextStyle(color: Colors.white70)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await FirebaseAuth.instance.signOut();
+    if (context.mounted) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const AuthScreen()),
+        (route) => false,
+      );
+    }
   }
 
   Future<void> _showNicknameDialog(
