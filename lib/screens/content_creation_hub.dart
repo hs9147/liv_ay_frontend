@@ -342,12 +342,13 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                                           style: TextStyle(
                                               color: Colors.white)),
                                     ),
-                                  const PopupMenuItem(
-                                    value: 'copy',
-                                    child: Text('링크 복사',
-                                        style: TextStyle(
-                                            color: Colors.white)),
-                                  ),
+                                  if (isPublished)
+                                    const PopupMenuItem(
+                                      value: 'copy',
+                                      child: Text('링크 복사',
+                                          style: TextStyle(
+                                              color: Colors.white)),
+                                    ),
                                   const PopupMenuItem(
                                     value: 'delete',
                                     child: Text('삭제하기',
