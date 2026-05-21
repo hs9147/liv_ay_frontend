@@ -23,7 +23,6 @@ const _kPrefSaveSlotId = 'ugc_draft_save_slot_id';
 
 class _VoiceSettings {
   String tone = '활발'; // 활발|냉정|다정|병약|차분|거침|고상|신비
-  String ageGroup = '성인'; // 소년|청년|성인|노인
   double pitch = 0.0;   // -3 ~ +3
   double speed = 1.0;   // 0.85 ~ 1.15
 }
@@ -33,6 +32,7 @@ class _CharacterInput {
   String name;
   String personality;
   String speechStyle;
+  String ageGroup;
   String appearance;
   String face;
   String bodyType;
@@ -64,6 +64,7 @@ class _CharacterInput {
     this.name = '',
     this.personality = '',
     this.speechStyle = '',
+    this.ageGroup = '성인',
     this.appearance = '',
     this.face = '',
     this.bodyType = '',
@@ -193,7 +194,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final tone = v is Map ? (v['tone'] as String? ?? '활발') : (v as String? ?? '활발');
         final age = v is Map ? (v['age_group'] as String? ?? '성인') : '성인';
         _characters[idx].voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
-        _characters[idx].voiceSettings.ageGroup = validAges.contains(age) ? age : '성인';
+        _characters[idx].ageGroup = validAges.contains(age) ? age : '성인';
       }
     }
   }
@@ -428,6 +429,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             forbidden: _asString(st['forbidden']),
             imageUrl: st['base_image_url'] as String?,
             characterId: c['character_id'] as String?,
+            ageGroup: st['age_group'] as String? ?? '성인',
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -547,11 +549,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'skin_tone': c.skinTone.trim(),
           'atmosphere': c.atmosphere.trim(),
           'speech_style': c.speechStyle.trim(),
+          'age_group': c.ageGroup,
           if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
             'base_image_url': c.imageUrl,
           'voice_profile': {
             'tone': c.voiceSettings.tone,
-            'age_group': c.voiceSettings.ageGroup,
             'pitch': c.voiceSettings.pitch,
             'speed': c.voiceSettings.speed,
           },
@@ -590,6 +592,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'name': c.name.trim(),
         'personality': c.personality.trim(),
         'speech_style': c.speechStyle.trim(),
+        'age_group': c.ageGroup,
         'appearance': c.appearance.trim(),
         'face': c.face.trim(),
         'body_type': c.bodyType.trim(),
@@ -1090,6 +1093,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             forbidden: _asString(st['forbidden']),
             imageUrl: _nullableString(st['base_image_url']),
             characterId: c['character_id'] as String?,
+            ageGroup: _asString(st['age_group'], fallback: '성인'),
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -1359,7 +1363,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               tooltip: '임시저장으로 변경',
               onPressed: _isLoading ? null : _savePublishedAsDraft,
             ),
-          ] else if (!_isPublished && _draftContentId != null) ...[
+          ] else if (!_isPublished) ...[
             IconButton(
               icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
               tooltip: '임시저장',
@@ -2366,6 +2370,33 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               onChanged: (v) => c.speechStyle = v,
             ),
             const SizedBox(height: 8),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 56,
+                  child: Text('연령대', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ),
+                DropdownButton<String>(
+                  value: c.ageGroup,
+                  dropdownColor: const Color(0xFF2A2A3C),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: '아동', child: Text('아동')),
+                    DropdownMenuItem(value: '청소년', child: Text('청소년')),
+                    DropdownMenuItem(value: '청년', child: Text('청년')),
+                    DropdownMenuItem(value: '성인', child: Text('성인')),
+                    DropdownMenuItem(value: '중년', child: Text('중년')),
+                    DropdownMenuItem(value: '노인', child: Text('노인')),
+                  ],
+                  onChanged: (v) {
+                    setState(() => c.ageGroup = v!);
+                    _scheduleSave();
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             _buildInlineField(
               label: '외형',
               hint: '예: 빨간 머리카락, 큰 키, 검은 눈동자',
@@ -2462,32 +2493,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            // 연령대 + 톤 (같은 행)
+            // 톤
             Row(
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('연령대', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
-                DropdownButton<String>(
-                  value: c.voiceSettings.ageGroup,
-                  dropdownColor: const Color(0xFF2A2A3C),
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-                  underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: '소년', child: Text('소년')),
-                    DropdownMenuItem(value: '청년', child: Text('청년')),
-                    DropdownMenuItem(value: '성인', child: Text('성인')),
-                    DropdownMenuItem(value: '노인', child: Text('노인')),
-                  ],
-                  onChanged: (v) {
-                    setState(() => c.voiceSettings.ageGroup = v!);
-                    _scheduleSave();
-                  },
-                ),
-                const SizedBox(width: 16),
-                const Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                const SizedBox(width: 8),
                 DropdownButton<String>(
                   value: c.voiceSettings.tone,
                   dropdownColor: const Color(0xFF2A2A3C),
