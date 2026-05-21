@@ -242,6 +242,9 @@ class ApiClient {
   Future<Map<String, dynamic>> getDraftSlots() async =>
       await _get('/content/save-slots');
 
+  Future<Map<String, dynamic>> getDraftSlot(String slotId) async =>
+      await _get('/content/save-slot/$slotId');
+
   Future<Map<String, dynamic>> deleteDraftSlot(String slotId) async =>
       await _delete('/content/save-slot/$slotId');
 

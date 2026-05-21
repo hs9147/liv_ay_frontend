@@ -33,15 +33,17 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
 
       final items = List<Map<String, dynamic>>.from(res['items'] ?? []);
       items.sort((a, b) {
-        final at = a['created_at']?.toString() ?? '';
-        final bt = b['created_at']?.toString() ?? '';
+        final at = a['updated_at']?.toString() ?? a['created_at']?.toString() ?? '';
+        final bt = b['updated_at']?.toString() ?? b['created_at']?.toString() ?? '';
         return bt.compareTo(at);
       });
 
-      // content_id 없는 순수 로컬 임시저장만 표시 (content_id 있으면 이미 목록에 존재)
+      // 백엔드에 올라가지 않은 순수 로컬 임시저장만 표시
+      // (content_id 또는 save_slot_id가 있으면 이미 목록에 포함됨)
       final draftTitle = prefs.getString('ugc_draft_title') ?? '';
       final draftContentId = prefs.getString('ugc_draft_content_id') ?? '';
-      final localDraft = draftTitle.isNotEmpty && draftContentId.isEmpty
+      final draftSlotId = prefs.getString('ugc_draft_save_slot_id') ?? '';
+      final localDraft = draftTitle.isNotEmpty && draftContentId.isEmpty && draftSlotId.isEmpty
           ? draftTitle
           : null;
 
@@ -243,15 +245,13 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
 
                             final idx = _localDraftTitle != null ? i - 1 : i;
                             final item = _myWorks[idx];
-                            final id = item['content_id'] as String? ??
-                                item['id'] as String? ??
-                                '';
-                            final title =
-                                item['title'] as String? ?? id;
-                            final isPublished =
-                                item['is_published'] as bool? ?? false;
-                            final evalScore =
-                                item['eval_score'] as int? ?? 0;
+                            final itemType = item['item_type'] as String? ?? 'content';
+                            final id = item['id'] as String? ??
+                                item['content_id'] as String? ?? '';
+                            final title = item['title'] as String? ?? id;
+                            final isPublished = item['is_published'] as bool? ?? false;
+                            final evalScore = item['eval_score'] as int? ?? 0;
+                            final isDraftSlot = itemType == 'draft_slot';
 
                             return ListTile(
                               contentPadding: EdgeInsets.zero,
@@ -259,16 +259,27 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF2A2A3E),
+                                  color: isDraftSlot
+                                      ? Colors.amber.withValues(alpha: 0.12)
+                                      : const Color(0xFF2A2A3E),
                                   borderRadius: BorderRadius.circular(8),
+                                  border: isDraftSlot
+                                      ? Border.all(
+                                          color: Colors.amberAccent
+                                              .withValues(alpha: 0.35))
+                                      : null,
                                 ),
                                 child: Icon(
-                                  isPublished
-                                      ? Icons.check_circle_outline
-                                      : Icons.edit_outlined,
-                                  color: isPublished
-                                      ? Colors.greenAccent
-                                      : Colors.white38,
+                                  isDraftSlot
+                                      ? Icons.drive_file_rename_outline
+                                      : isPublished
+                                          ? Icons.check_circle_outline
+                                          : Icons.edit_outlined,
+                                  color: isDraftSlot
+                                      ? Colors.amberAccent
+                                      : isPublished
+                                          ? Colors.greenAccent
+                                          : Colors.white38,
                                 ),
                               ),
                               title: Text(title,
@@ -276,27 +287,33 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold)),
                               subtitle: Text(
-                                isPublished
-                                    ? '게시됨 • 평가 $evalScore점'
-                                    : '초안',
+                                isDraftSlot
+                                    ? '임시저장'
+                                    : isPublished
+                                        ? '게시됨 • 평가 $evalScore점'
+                                        : '초안',
                                 style: TextStyle(
-                                  color: isPublished
-                                      ? Colors.greenAccent
-                                      : Colors.orangeAccent,
+                                  color: isDraftSlot
+                                      ? Colors.amberAccent
+                                      : isPublished
+                                          ? Colors.greenAccent
+                                          : Colors.orangeAccent,
                                   fontSize: 12,
                                 ),
                               ),
                               trailing: IconButton(
                                 icon: const Icon(Icons.delete_outline,
                                     color: Colors.redAccent),
-                                onPressed: () =>
-                                    _confirmDelete(ctx, id, title),
+                                onPressed: () => isDraftSlot
+                                    ? _confirmDeleteSlot(ctx, id, title)
+                                    : _confirmDelete(ctx, id, title),
                               ),
                               onTap: () => Navigator.push(
                                 ctx,
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      UGCCreationScreen(contentId: id),
+                                  builder: (_) => isDraftSlot
+                                      ? UGCCreationScreen(saveSlotId: id)
+                                      : UGCCreationScreen(contentId: id),
                                 ),
                               ).then((_) => _loadMyWorks()),
                             );
@@ -307,6 +324,48 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
         ],
       ),
     );
+  }
+
+  void _confirmDeleteSlot(
+      BuildContext context, String id, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('임시저장 삭제',
+            style: TextStyle(color: Colors.white)),
+        content: Text('"$title" 임시저장을 삭제하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child:
+                const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제',
+                style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await apiClient.deleteDraftSlot(id);
+      if (mounted) {
+        setState(() => _myWorks.removeWhere((w) => w['id'] == id));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('삭제되었습니다.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('삭제에 실패했습니다.')),
+        );
+      }
+    }
   }
 
   void _confirmDelete(
