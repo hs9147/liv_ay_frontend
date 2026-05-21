@@ -1,0 +1,539 @@
+# Liv-ay 프론트엔드 현재 상태 명세서
+
+> **작성일:** 2026-05-21
+> **기준 브랜치:** `claude/refactor-event-triggers-vxq8O` (main 기준 최신)
+> **Flutter SDK:** `^3.11.5` (Dart 3.x)
+> **최종 적용 변경:** v2.31 Event.triggers 리팩토링, v2.32 성별/연령대 UI 개선
+
+---
+
+## 1. 프로젝트 개요
+
+Liv-ay는 **AI 기반 인터랙티브 내러티브 게임 플랫폼**이다.
+- 사용자(크리에이터)가 캐릭터·사건·시노프시스를 작성하고 콘텐츠를 퍼블리시
+- 다른 사용자가 해당 콘텐츠를 싱글/멀티플레이로 플레이
+- AI가 씬을 생성하고 선택지를 제공
+
+---
+
+## 2. 기술 스택
+
+| 항목 | 내용 |
+|------|------|
+| 프레임워크 | Flutter (크로스플랫폼: iOS, Android, Web) |
+| 상태관리 | Riverpod v3 (`StateNotifierProvider`, `NotifierProvider`, `FutureProvider`) |
+| HTTP 클라이언트 | Dio v5 (인터셉터로 Firebase 토큰 자동 주입) |
+| 인증 | Firebase Auth (Google, Apple, 이메일) |
+| 실시간 | SSE (Server-Sent Events) — 멀티플레이 룸 상태 스트리밍 |
+| 오디오 | just_audio |
+| 결제 | in_app_purchase (iOS App Store / Google Play) |
+| 광고 | google_mobile_ads |
+| 로컬저장 | shared_preferences (임시저장 드래프트) |
+
+---
+
+## 3. API 클라이언트 (`lib/core/api_client.dart`)
+
+### Base URL 결정 로직
+
+```dart
+static const _envBase = String.fromEnvironment('API_BASE_URL');
+static String get baseUrl {
+  if (_envBase.isNotEmpty) return _envBase;   // --dart-define 주입 최우선
+  if (kDebugMode) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+      return 'http://10.0.2.2:8000/api/v1';  // Android 에뮬레이터
+    return 'http://localhost:8000/api/v1';    // iOS/Web 개발
+  }
+  return 'https://api.liv-ay.com/api/v1';    // 프로덕션
+}
+```
+
+빌드 시: `flutter build apk --dart-define=API_BASE_URL=https://...`
+
+### 인터셉터 규칙
+
+- 모든 요청에 `Authorization: Bearer <Firebase ID Token>` 자동 추가
+- 토큰 캐시 우선, **401 발생 시에만** force refresh (`forceRefresh: true`)
+  → Firebase 할당량 보호 — 변경 금지
+- 에러 응답 → `ApiException(statusCode, message)` 로 래핑
+
+### API 엔드포인트 전체 목록
+
+#### Auth
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/auth/register` | 회원가입 (닉네임) |
+| GET | `/auth/me` | 내 프로필 조회 |
+| POST | `/auth/daily-coin` | 일일 코인 수령 |
+| POST | `/auth/watch-ad-coin` | 광고 시청 코인 |
+| POST | `/auth/adult-verify` | 성인 인증 |
+| PATCH | `/auth/nickname` | 닉네임 변경 |
+| POST | `/auth/withdraw` | 탈퇴 요청 |
+| DELETE | `/auth/withdraw` | 탈퇴 취소 |
+
+#### Content
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/content` | 목록 조회 (featured, trending, 검색) |
+| GET | `/content/{id}` | 상세 조회 |
+| POST | `/content` | 콘텐츠 생성 |
+| PATCH | `/content/{id}` | 콘텐츠 수정 |
+| DELETE | `/content/{id}` | 콘텐츠 삭제 |
+| POST | `/content/{id}/publish` | 퍼블리시 |
+| POST | `/content/{id}/unpublish` | 퍼블리시 취소 |
+| POST | `/content/{id}/evaluate` | AI 평가 (흥행 기대치) |
+| POST | `/content/extract-structure` | AI 구조 추출 |
+| GET | `/content/mine` | 내 콘텐츠 목록 |
+
+#### Game (싱글플레이)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/game/start` | 게임 시작 |
+| POST | `/game/next` | 다음 턴 (선택지 제출) |
+| POST | `/game/end` | 게임 종료 |
+| GET | `/game/sessions` | 세션 목록 |
+| POST | `/game/chat/{charId}` | 캐릭터 채팅 |
+
+#### Multi (멀티플레이)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/multi/room` | 방 생성 |
+| GET | `/multi/room/{id}` | 방 상태 조회 |
+| GET | `/multi/room/{id}/stream` | SSE 실시간 스트림 |
+| POST | `/multi/room/join-by-code` | 코드로 입장 |
+| POST | `/multi/room/{id}/join` | ID로 입장 |
+| POST | `/multi/room/{id}/start` | 게임 시작 (호스트) |
+| POST | `/multi/room/{id}/party` | 파티 생성 |
+| POST | `/multi/room/{id}/party/{pid}/join` | 파티 합류 신청 |
+| DELETE | `/multi/room/{id}/party/{pid}/leave` | 파티 탈퇴 |
+| POST | `/multi/room/{id}/party/{pid}/solo` | 솔로 모드 토글 |
+| POST | `/multi/room/{id}/party/{pid}/character` | 캐릭터 선택 |
+| POST | `/multi/room/{id}/party/{pid}/action` | 행동 제출 |
+| POST | `/multi/room/{id}/party/{pid}/timeout` | 타임아웃 처리 |
+| POST | `/multi/room/{id}/party/{pid}/expel` | 방출 투표 제안 |
+| POST | `/multi/room/{id}/party/{pid}/vote/{vid}` | 투표 응답 |
+| POST/GET | `/multi/room/{id}/party/{pid}/chat` | 파티 채팅 |
+| POST/GET | `/multi/room/{id}/dm/{uid}` | 1:1 DM |
+
+#### Image
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/image/generate` | 이미지 생성 |
+| POST | `/image/generate-scene/{cid}` | 씬 이미지 생성 |
+| POST | `/image/cover/{cid}` | 커버 이미지 생성 |
+| GET | `/image/media-library` | 미디어 라이브러리 |
+| DELETE | `/image/media/{id}` | 미디어 삭제 |
+
+#### Credit/Shop
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/credit/products` | 상품 목록 |
+| POST | `/credit/verify-purchase` | 결제 영수증 검증 |
+| POST | `/credit/cash-purchase` | 현금 결제 |
+| GET | `/credit/transactions` | 거래 내역 |
+| GET | `/credit/revenue` | 크리에이터 수익 |
+| POST | `/credit/cashout` | 정산 요청 |
+
+---
+
+## 4. 상태관리 (`lib/providers/`)
+
+### UserState (`user_provider.dart`)
+
+```dart
+class UserState {
+  final int coins, gems;
+  final bool isPro;             // subscription_plan == 'pro'
+  final bool isProCreator;      // is_pro_creator
+  final DateTime? subscriptionExpiresAt;
+  final bool isRewardEligible;
+  final bool isAdultVerified;
+  final int adWatchCount;
+  final DateTime? adNoExpiry;
+  final DateTime? withdrawRequestedAt;
+  final DateTime? nicknameChangedAt;
+  final String nickname;
+  final String? uid;
+
+  // 계산 게터
+  bool get adsDisabled => isPro || (adNoExpiry?.isAfter(DateTime.now()) ?? false);
+  bool get hasPendingWithdraw => withdrawRequestedAt != null;
+  int get maxCharacters => isProCreator ? 10 : 3;
+  int get maxEvents => isProCreator ? 100 : 9;
+  int get contextMaxLength => isProCreator ? 100000 : 9000;
+}
+```
+
+`/auth/me` 응답 매핑: `coin → coins`, `gem → gems`, `subscription_plan == 'pro' → isPro`
+
+### GameState (`game_state_provider.dart`) — 싱글플레이
+
+```dart
+class GameState {
+  final String sessionId, contentId;
+  final GameScene? currentScene;
+  final bool isProcessing, isEndingGame;
+  final List<String> unlockedCharacters;
+  final Map<String, String> charIdToName;
+  final Map<String, dynamic> debugState;  // debug 패널용
+  final bool shouldShowRating;
+  final GameErrorType? fatalError;
+}
+```
+
+### MultiGameState (`multi_game_provider.dart`) — 멀티플레이
+
+```dart
+class MultiGameState {
+  final MultiInstance? room;
+  final bool isLoading;
+  final String? error;
+  final bool isWaiting;      // sync 모드: 파티원 대기
+  final GameScene? soloScene; // 솔로 행동 씬
+}
+```
+
+SSE 구독 흐름:
+1. `createRoom()` / `joinRoom()` → `_listenSse(instanceId)` 호출
+2. `GET /multi/room/{id}/stream` → newline-delimited JSON
+3. 각 이벤트 → `MultiInstance.fromJson()` → state 갱신
+4. 에러/완료 → 5초/3초 후 재연결 (`_disposed` 플래그 체크)
+
+### Home/Content Providers (`home_provider.dart`)
+
+```dart
+final featuredContentsProvider = FutureProvider<List<ContentSummary>>(...)
+final trendingContentsProvider = FutureProvider<List<ContentSummary>>(...)
+final gameSessionsProvider = FutureProvider<List<Map<String, dynamic>>>(...)
+final contentSearchProvider = FutureProvider.family<List<ContentSummary>, String>(...)
+```
+
+---
+
+## 5. 모델 (`lib/models/`)
+
+### ContentSummary
+
+```dart
+class ContentSummary {
+  final String contentId, authorUid, title, synopsis;
+  final int evalScore;    // 흥행 기대치 0-100
+  final bool isAdult, isFeatured;
+  final int playCount;
+  final String? thumbnailUrl;
+}
+```
+
+### GameScene
+
+```dart
+class GameScene {
+  final String sceneId, sessionId, situation, dialogue, backgroundImageUrl;
+  final String? outcomeDescription;
+  final List<CharacterOnScene> charactersOnScene;
+  final List<Choice>? choices;
+  final Map<String, dynamic>? bgmHint;
+  final List<String> sfxHints;
+  final List<Map<String, dynamic>> ttsConfigs;
+}
+
+class Choice {
+  final int id;
+  final String text;
+  final String? choiceType;    // 'conservative' | 'progressive'
+  final int? estimatedChange;
+  final double? estimatedRisk;
+}
+```
+
+### MultiInstance (멀티플레이)
+
+```dart
+class MultiInstance {
+  final String instanceId, roomCode, contentId, hostUid;
+  final InstanceStatus status;   // waiting | active | paused | ended
+  final String gameMode;          // 'sync' | 'async'
+  final int turnTimeLimit;        // 0 = 무제한
+  final int maxPlayers, partySizeLimit;
+  final bool allowLateJoin, allowPartyChange;
+  final Map<String, RoomPlayer> roomPlayers;
+  final Map<String, Party> parties;
+
+  Party? myParty(String uid) => ...
+}
+
+class Party {
+  final String partyId, status;
+  final int turnCount;
+  final GameScene? currentScene;
+  final String? currentSceneStatus;  // ready | processing | error
+  final TimerState timerState;
+  final Map<String, PartyMember> members;
+  final Map<String, PartyVote> activeVotes;
+
+  PartyVote? get pendingVote => ...  // status == "pending" 첫 번째
+}
+```
+
+### EventEnums (`event_enums.dart`)
+
+```dart
+enum EventPriority { urgent(0), main(1), sub(2), daily(3) }
+// labels: 긴급, 메인, 서브, 일상
+
+enum EventStage { none(0), intro(1), develop(2), crisis(3), climax(4), conclusion(5), end(6) }
+// labels: 미발생, 도입, 전개, 위기, 절정, 결론, 종료
+```
+
+---
+
+## 6. 화면 목록 (`lib/screens/`)
+
+| 파일 | 역할 |
+|------|------|
+| `auth_screen.dart` | 로그인 / 회원가입 |
+| `home_screen.dart` | 홈 (추천/트렌딩 콘텐츠, 일일 코인, 게임 시작) |
+| `main_navigation.dart` | 하단 탭 내비게이션 |
+| `gameplay_screen.dart` | 싱글 게임플레이 (씬, 선택지, 디버그 패널) |
+| `ugc_creation_screen.dart` | 콘텐츠 제작 (캐릭터·관계·사건·오디오 폼, AI 추출) |
+| `content_creation_hub.dart` | 내 콘텐츠 목록 (크리에이터용) |
+| `creator_dashboard.dart` | 크리에이터 대시보드 (수익, 퍼블리시 현황) |
+| `multi_lobby_screen.dart` | 멀티 로비 (방 생성/입장, 파티 구성, 캐릭터 선택) |
+| `multi_gameplay_screen.dart` | 멀티 게임플레이 (씬, 타이머, 투표, 채팅) |
+| `my_page_screen.dart` | 마이페이지 (닉네임, 성인 인증, 탈퇴) |
+| `profile_menu_screen.dart` | 프로필 메뉴 (구독, PRO 크리에이터 스튜디오) |
+| `store_screen.dart` | 상점 (보석 구매) |
+| `pro_subscription_screen.dart` | PRO 구독 |
+| `character_chat_screen.dart` | 캐릭터 채팅 |
+| `image_generation_screen.dart` | 이미지 생성 |
+| `media_library_screen.dart` | 미디어 라이브러리 |
+| `transactions_screen.dart` | 거래 내역 |
+| `report_screen.dart` | 신고 |
+
+---
+
+## 7. 위젯 (`lib/widgets/`)
+
+| 파일 | 역할 |
+|------|------|
+| `party_status_bar.dart` | 파티 멤버 아바타 + 상태 아이콘 |
+| `turn_timer_widget.dart` | 턴 타이머 (LinearProgressIndicator) |
+| `vote_dialog.dart` | 방출/합류 투표 다이얼로그 |
+| `party_chat_panel.dart` | 파티 채팅 + 1:1 DM 탭 패널 |
+| `rating_stars.dart` | 별점 위젯 (`should_show_rating` 서버 플래그 의존) |
+| `empty_state.dart` | 빈 상태 표시 위젯 |
+
+---
+
+## 8. 콘텐츠 제작 화면 상세 (`ugc_creation_screen.dart`)
+
+### 데이터 클래스
+
+```dart
+class _CharacterInput {
+  String name, personality, speechStyle, gender, ageGroup;
+  String appearance, face, bodyType, skinTone, atmosphere;
+  String hidden, forbidden, background, goals, plans, tasks;
+  String values, restrictions, desires, trauma;
+  String? imageUrl, characterId;
+  final _VoiceSettings voiceSettings;
+  final Map<String, Map<String, dynamic>?> emotionBgmItems;  // 희/노/애/락
+  bool requiredAppearance, isPlayable;
+}
+
+class _RelationshipInput {
+  String charA, charB;
+  int affection;   // 호의 0-100
+  int hostility;   // 악의 0-100
+  int trust;       // 신뢰 0-100
+  int fear;        // 두려움 0-100
+}
+
+// v2.31에서 trigger_hint 제거 후 구조화된 triggers로 교체
+class _EventInput {
+  String name, description;
+  _EventTriggers triggers;      // v2.31 신규
+  EventPriority priority;
+  List<String> requiredCharacters;
+}
+
+class _EventTriggers {
+  List<_TriggerEventStage> eventStages;
+  List<_TriggerEventResult> eventResults;
+  List<_TriggerCharacterState> characterStates;
+  List<_TriggerCharacterRelation> characterRelations;
+  List<_TriggerCharacterLocation> characterLocations;
+  String currentTime;
+  List<String> requiredCharacters;   // 발생 필요 캐릭터 (trigger용)
+  List<String> forbiddenCharacters;  // 발생 불가 캐릭터 (trigger용)
+}
+```
+
+### API 페이로드 구조
+
+**이벤트 페이로드 (`_buildEventsPayload`)**:
+```json
+{
+  "event_id": "evt_0_<timestamp>",
+  "name": "...",
+  "description": "...",
+  "triggers": {
+    "event_stages": [{"event_id": "...", "event_name": "...", "stage": 2}],
+    "event_results": [{"event_id": "...", "event_name": "...", "stage": 5, "result": "..."}],
+    "character_states": [{"character_name": "...", "stat": "joy", "min_value": 70}],
+    "character_relations": [{"char_a": "...", "char_b": "...", "relation": "호의", "min_value": 60}],
+    "character_locations": [{"character_name": "...", "location_keyword": "숲"}],
+    "current_time": "밤",
+    "required_characters": ["이름A"],
+    "forbidden_characters": ["이름B"]
+  },
+  "priority": 1,
+  "required_characters": ["이름A"]
+}
+```
+
+**stat 선택지:** `joy | anger | sadness | pleasure | stress | madness | lethargy | stamina | fatigue | injury`
+**relation 선택지:** `호의 | 악의 | 신뢰 | 두려움`
+
+### 임시저장 흐름
+
+1. `_titleCtrl`, `_synopsisCtrl`, `_contextCtrl` 변경 → 2초 후 `_saveDraft()` 자동 호출
+2. `_saveDraft()` → `jsonEncode(_buildEventsPayload())` → SharedPreferences 저장
+3. `_loadDraft()` → `_parseExtractedEvents(eventsRaw)` → `_parseTriggers()` 로 복원
+
+### 퍼블리시 규칙
+
+- 퍼블리시된 콘텐츠 편집 시 AI 재추출 불가 (캐릭터 변경 불가 제약)
+- 퍼블리시 전: `POST /content`(신규) 또는 `PATCH /content/{id}`(기존) → 저장 후 `POST /content/{id}/publish`
+- 퍼블리시 후: 수정 후 다시 퍼블리시 (자동 재평가는 없음)
+
+---
+
+## 9. 게임플레이 화면 상세 (`gameplay_screen.dart`)
+
+### 디버그 패널 (`_showDebugSheet`)
+
+- `debugState` 읽기: `ref.read(gameStateProvider).debugState`
+- `worldState = debugState['world_state']`에서:
+  - `active_event_ids`, `finished_event_ids`, `possible_event_ids` (debug 전용)
+  - `current_time`, `current_place`
+  - `events` (단계별 요약 수)
+- `charStates = debugState['char_states']`에서 감정/목적 표시
+
+> `possible_event_ids`는 `debug.world_state`에서만 읽음.
+> `state_changes.possible_event_ids`는 v2.31에서 백엔드 제거 — 프론트는 영향 없음 (`?? []` 폴백).
+
+### Optimistic UI 패턴
+
+선택지 탭 → 즉시 UI 응답 → 백엔드 응답 대기 → 씬 교체
+`WidgetsBindingObserver` 기반 pause/resume 으로 백그라운드 시 SSE 일시정지 (DB 비용 방어)
+
+---
+
+## 10. 멀티플레이 화면 상세
+
+### 타이머 패턴 (버그 방지 필수)
+
+```dart
+int _lastTurnCount = -1;
+
+// ref.listen 콜백 안에서만 호출 — build() 내 호출 금지
+if (timeLimitSec > 0 && party.turnCount != _lastTurnCount) {
+  _lastTurnCount = party.turnCount;
+  _startTimeoutTimer(party, timeLimitSec);
+}
+```
+
+### 투표 팝업
+
+`ref.listen`으로 `pendingVote` 변경 감지 → `VoteDialog` 표시.
+`Party.activeVotes` 중 `status == "pending"` 첫 번째 항목.
+
+### SSE 재연결
+
+```dart
+bool _disposed = false;
+
+void _listenSse(String instanceId) async {
+  // 에러 시 5초 후 재연결
+  // 완료 시 3초 후 재연결
+  // _disposed 체크로 dispose 후 재연결 방지
+}
+```
+
+---
+
+## 11. 서비스 레이어
+
+### AdManager (`lib/services/ad_manager.dart`)
+
+- `userState.adsDisabled` 체크 후 광고 노출 결정
+- PRO 구독자 또는 `adNoExpiry` 미래 날짜인 경우 광고 제거
+- `showRewardedAd()` — adsDisabled 시 SnackBar "광고 제거 구독 사용자..." 표시 후 return
+
+### PurchaseManager (`lib/services/purchase_manager.dart`)
+
+- `navigatorKey` + `ProviderContainer` 주입으로 GlobalContext 접근
+- 결제 성공 → SnackBar "N보석이 충전되었습니다!" + `userProvider.fetchMe()`
+- 결제 실패 → SnackBar "결제 검증에 실패했습니다..." (6초)
+- 스토어 ID: `gem_1_1100`, `gem_6_5500`, `gem_30_22000`
+
+### AudioManager (`lib/services/audio_manager.dart`)
+
+- `just_audio` 기반
+- 씬 BGM, 감정 BGM(캐릭터별 희/노/애/락), SFX 재생
+
+---
+
+## 12. 변경 이력 요약
+
+| 버전 | 주요 변경 |
+|------|----------|
+| v1.x | 초기 싱글플레이, UGC 기본 폼 |
+| v2.0 | 멀티플레이 Room/Party 시스템 (SSE, MultiInstance) |
+| v2.1 | 퍼블리시 콘텐츠 저장 흐름, unpublish API, 14일 정산 UI |
+| v2.32 | 성별(gender) UI 추가, 연령대 '고령'으로 수정, 탈퇴대기 화면 제한, 임시저장 버튼 개선 |
+| v2.31 | `trigger_hint` → `EventTriggers` 구조화 (현재 브랜치) |
+
+---
+
+## 13. 절대 변경 금지 항목 (헌법 조항)
+
+1. **`gameplay_screen.dart`** — `WidgetsBindingObserver` + `_sessionSub.pause()/resume()` (DB 비용 방어)
+2. **`rating_stars.dart`** — `should_show_rating` 서버 플래그 의존 구조
+3. **`api_client.dart` 인터셉터** — `getIdToken()` 캐시 우선, 401 시에만 force refresh (Firebase 할당량 보호)
+4. **클라이언트 코인/턴 직접 계산 금지** (어뷰징 방어 — 모든 수치는 서버 응답 기준)
+
+---
+
+## 14. P2 백로그 (미구현)
+
+- [ ] 현금화 화면 (`/credit/cashout`) — PRO 크리에이터 + 10,000 크레딧 이상 진입
+- [ ] 거래 내역 화면 개선 (`transactions_screen.dart`)
+- [ ] 캐릭터 채팅 화면 완성 (`character_chat_screen.dart`)
+- [ ] 게임 세션 목록/이어하기 화면
+- [ ] AdMob 광고 단위 ID 운영값 교체 (`ad_manager.dart`)
+- [ ] IAP 상품 ID 양 스토어 등록 + Sandbox E2E 테스트
+- [ ] Firebase 운영 키 파일 반영 (`flutterfire configure`)
+- [ ] 외부 PASS/NICE SDK 연동 (성인 인증)
+- [ ] 위젯/통합 테스트: gameplay_screen Optimistic UI, lifecycle pause 동작
+
+---
+
+## 15. 로컬 개발 환경
+
+```bash
+# iOS 시뮬레이터
+flutter run --dart-define=API_BASE_URL=http://localhost:8000/api/v1
+
+# Android 에뮬레이터
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+
+# 정적 분석
+flutter analyze --no-fatal-infos
+
+# 빌드
+flutter build apk --dart-define=API_BASE_URL=https://api.liv-ay.com/api/v1
+flutter build ipa --dart-define=API_BASE_URL=https://api.liv-ay.com/api/v1
+```
