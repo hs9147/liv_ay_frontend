@@ -185,7 +185,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
     // character voice settings
     const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
-    const validAges = ['소년', '청년', '성인', '노인'];
+    const validAges = ['소년', '청년', '성인', '고령'];
     final voices = recs['character_voices'] as Map? ?? {};
     for (final entry in voices.entries) {
       final idx = _characters.indexWhere((c) => c.name == entry.key);
@@ -2387,7 +2387,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     DropdownMenuItem(value: '청년', child: Text('청년')),
                     DropdownMenuItem(value: '성인', child: Text('성인')),
                     DropdownMenuItem(value: '중년', child: Text('중년')),
-                    DropdownMenuItem(value: '노인', child: Text('노인')),
+                    DropdownMenuItem(value: '고령', child: Text('고령')),
                   ],
                   onChanged: (v) {
                     setState(() => c.ageGroup = v!);
