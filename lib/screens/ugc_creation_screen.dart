@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -948,27 +949,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _publishContent() async {
+  Future<void> _registerContent() async {
     if (_draftContentId == null) return;
     setState(() => _isLoading = true);
     try {
-      await apiClient.publishContent(_draftContentId!);
-      setState(() {
-        _isPublished = true;
-        _hasChanges = false;
-      });
-      await _clearDraft();
+      await apiClient.shareContent(_draftContentId!);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('축하드립니다! 작품이 정식으로 퍼블리시되었습니다.')),
+          const SnackBar(content: Text('비공개로 등록되었습니다.')),
         );
-        Navigator.pop(context);
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '퍼블리시에 실패했습니다.';
+          : '등록에 실패했습니다.';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -3476,12 +3471,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
           _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
-          if (isPass)
+          if (isPass) ...[
             SizedBox(
               width: double.infinity,
               height: 45,
               child: ElevatedButton(
-                onPressed: _isLoading ? null : _publishContent,
+                onPressed: _isLoading ? null : _registerContent,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.purpleAccent,
                 ),
@@ -3502,8 +3497,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                       ),
               ),
-            )
-          else
+            ),
+          ] else
             const Text(
               '재평가는 1시간 이후에 가능합니다.',
               style: TextStyle(color: Colors.redAccent),

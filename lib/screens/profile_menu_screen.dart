@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import 'my_page_screen.dart';
 import 'creator_dashboard.dart';
@@ -45,6 +46,10 @@ class ProfileMenuScreen extends ConsumerWidget {
             ),
             const Divider(color: Colors.white12, height: 1),
           ],
+          if (!user.isProCreator) ...[
+            _CreatorStatusCard(grade: user.creatorGrade),
+            const Divider(color: Colors.white12, height: 1),
+          ],
           _buildMenuItem(
             context,
             icon: Icons.receipt_long_outlined,
@@ -84,6 +89,185 @@ class ProfileMenuScreen extends ConsumerWidget {
       trailing: const Icon(Icons.chevron_right, color: Colors.white38),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       onTap: onTap,
+    );
+  }
+}
+
+class _CreatorStatusCard extends StatefulWidget {
+  final String grade;
+  const _CreatorStatusCard({required this.grade});
+
+  @override
+  State<_CreatorStatusCard> createState() => _CreatorStatusCardState();
+}
+
+class _CreatorStatusCardState extends State<_CreatorStatusCard> {
+  Map<String, dynamic>? _status;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final data = await apiClient.getCreatorStatus();
+      if (mounted) setState(() { _status = data; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gradeName = _gradeLabel(widget.grade);
+    final nextGradeName = widget.grade == 'player' ? '크리에이터' : 'PRO 크리에이터';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.star_outline, color: Colors.amber, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                '크리에이터 현황: $gradeName',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$nextGradeName 승급 조건',
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
+          const SizedBox(height: 10),
+          if (_loading)
+            const Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else if (_status != null)
+            ..._buildConditions(_status!['conditions'] as Map<String, dynamic>? ?? {}),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildConditions(Map<String, dynamic> conditions) {
+    bool allMet = conditions.values.every((c) => c['met'] == true);
+    final rows = conditions.entries.map((e) {
+      final label = _conditionLabel(e.key);
+      final current = e.value['current'];
+      final required = e.value['required'];
+      final met = e.value['met'] == true;
+      return _ConditionRow(
+        label: label,
+        current: current?.toString() ?? '0',
+        required: required?.toString() ?? '-',
+        met: met,
+      );
+    }).toList();
+
+    return [
+      ...rows,
+      if (allMet) ...[
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.purpleAccent.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.purpleAccent),
+          ),
+          child: const Text(
+            '크리에이터 자격 달성! 자동 승급됩니다.',
+            style: TextStyle(
+              color: Colors.purpleAccent,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ],
+    ];
+  }
+
+  String _gradeLabel(String grade) {
+    switch (grade) {
+      case 'creator': return '크리에이터';
+      case 'pro_creator': return 'PRO 크리에이터';
+      default: return '일반 유저';
+    }
+  }
+
+  String _conditionLabel(String key) {
+    switch (key) {
+      case 'attendance_days': return '출석 일수';
+      case 'eval_score_90': return '흥행 기대치 90점+';
+      case 'unique_users_10': return '고유 플레이어 10명+';
+      case 'play_count_100': return '플레이수 100회+';
+      case 'unique_users_30': return '고유 플레이어 30명+';
+      case 'rating_15_3_5': return '평가 15건 + 별점 3.5+';
+      default: return key;
+    }
+  }
+}
+
+class _ConditionRow extends StatelessWidget {
+  final String label;
+  final String current;
+  final String required;
+  final bool met;
+
+  const _ConditionRow({
+    required this.label,
+    required this.current,
+    required this.required,
+    required this.met,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(
+            met ? Icons.check_circle : Icons.radio_button_unchecked,
+            color: met ? Colors.greenAccent : Colors.white38,
+            size: 16,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: met ? Colors.white : Colors.white70,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          Text(
+            '$current / $required',
+            style: TextStyle(
+              color: met ? Colors.greenAccent : Colors.white38,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

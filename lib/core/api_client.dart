@@ -174,6 +174,10 @@ class ApiClient {
   Future<void> cancelWithdraw() async => await _delete('/auth/withdraw');
   Future<void> registerFcmToken(String token) async =>
       await _post('/auth/fcm-token', data: {'token': token});
+  Future<Map<String, dynamic>> getCreatorStatus() async =>
+      await _get('/auth/creator-status');
+  Future<Map<String, dynamic>> claimMonthlyGem() async =>
+      await _post('/auth/claim-monthly-gem');
 
   // ==========================================
   // 2. Content API
@@ -210,6 +214,8 @@ class ApiClient {
       await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> publishContent(String id) async =>
       await _post('/content/$id/publish');
+  Future<Map<String, dynamic>> shareContent(String id) async =>
+      await _post('/content/$id/share');
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;

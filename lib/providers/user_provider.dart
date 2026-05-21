@@ -12,7 +12,9 @@ class UserState {
   final int gems;
   final bool isPro;
   final bool isProCreator;
+  final String creatorGrade;
   final DateTime? subscriptionExpiresAt;
+  final DateTime? nextGemGrant;
   final bool isRewardEligible;
   final bool isAdultVerified;
   final int adWatchCount;
@@ -27,7 +29,9 @@ class UserState {
     required this.gems,
     required this.isPro,
     required this.isProCreator,
+    this.creatorGrade = 'player',
     this.subscriptionExpiresAt,
+    this.nextGemGrant,
     required this.isRewardEligible,
     required this.isAdultVerified,
     required this.adWatchCount,
@@ -43,7 +47,9 @@ class UserState {
       gems = 0,
       isPro = false,
       isProCreator = false,
+      creatorGrade = 'player',
       subscriptionExpiresAt = null,
+      nextGemGrant = null,
       isRewardEligible = false,
       isAdultVerified = false,
       adWatchCount = 0,
@@ -60,7 +66,15 @@ class UserState {
     return adNoExpiry!.isAfter(DateTime.now());
   }
 
+  bool get isCreator => creatorGrade == 'creator' || creatorGrade == 'pro_creator';
+
   bool get hasPendingWithdraw => withdrawRequestedAt != null;
+
+  bool get canClaimMonthlyGem {
+    if (!isPro) return false;
+    if (nextGemGrant == null) return true;
+    return DateTime.now().isAfter(nextGemGrant!);
+  }
 
   // Tier-based limits
   int get writingSlotLimit => isProCreator ? 10 : 3;
@@ -74,7 +88,9 @@ class UserState {
     int? gems,
     bool? isPro,
     bool? isProCreator,
+    String? creatorGrade,
     DateTime? subscriptionExpiresAt,
+    DateTime? nextGemGrant,
     bool? isRewardEligible,
     bool? isAdultVerified,
     int? adWatchCount,
@@ -88,7 +104,9 @@ class UserState {
     gems: gems ?? this.gems,
     isPro: isPro ?? this.isPro,
     isProCreator: isProCreator ?? this.isProCreator,
+    creatorGrade: creatorGrade ?? this.creatorGrade,
     subscriptionExpiresAt: subscriptionExpiresAt ?? this.subscriptionExpiresAt,
+    nextGemGrant: nextGemGrant ?? this.nextGemGrant,
     isRewardEligible: isRewardEligible ?? this.isRewardEligible,
     isAdultVerified: isAdultVerified ?? this.isAdultVerified,
     adWatchCount: adWatchCount ?? this.adWatchCount,
@@ -153,6 +171,11 @@ class UserNotifier extends Notifier<UserState> {
     return grade?.toString() == 'pro_creator';
   }
 
+  static String _parseCreatorGrade(dynamic grade) {
+    if (grade is Map) return grade['grade'] as String? ?? 'player';
+    return grade?.toString() ?? 'player';
+  }
+
   Future<void> fetchMe() async {
     try {
       final data = await apiClient.getMe();
@@ -162,7 +185,9 @@ class UserNotifier extends Notifier<UserState> {
         gems: data['gem'] as int? ?? 0,
         isPro: (data['subscription_plan'] as String?) == 'pro',
         isProCreator: _parseIsProCreator(data['creator_grade']),
+        creatorGrade: _parseCreatorGrade(data['creator_grade']),
         subscriptionExpiresAt: parseDt(data['subscription_expires_at']),
+        nextGemGrant: parseDt(data['next_gem_grant']),
         isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
         isAdultVerified: data['is_adult_verified'] as bool? ?? false,
         adWatchCount: data['ad_watch_count'] as int? ?? 0,

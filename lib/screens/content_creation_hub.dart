@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../providers/user_provider.dart';
 import 'ugc_creation_screen.dart';
 
-class ContentCreationHubScreen extends StatefulWidget {
+class ContentCreationHubScreen extends ConsumerStatefulWidget {
   const ContentCreationHubScreen({super.key});
 
   @override
-  State<ContentCreationHubScreen> createState() => _ContentCreationHubScreenState();
+  ConsumerState<ContentCreationHubScreen> createState() => _ContentCreationHubScreenState();
 }
 
-class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
+class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScreen> {
   List<Map<String, dynamic>> _myWorks = [];
   bool _isLoading = false;
   String? _localDraftTitle;  // SharedPreferences 로컬 임시저장 제목 (backend 미업로드)
@@ -291,22 +294,63 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
                                     ? '임시저장'
                                     : isPublished
                                         ? '게시됨 • 평가 $evalScore점'
-                                        : '초안',
+                                        : isLinkShareable
+                                            ? '비공개 • 평가 $evalScore점'
+                                            : '초안',
                                 style: TextStyle(
                                   color: isDraftSlot
                                       ? Colors.amberAccent
                                       : isPublished
-                                          ? Colors.greenAccent
-                                          : Colors.orangeAccent,
+                                        ? Colors.greenAccent
+                                        : isLinkShareable
+                                            ? Colors.white54
+                                            : Colors.orangeAccent,
                                   fontSize: 12,
                                 ),
                               ),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.delete_outline,
-                                    color: Colors.redAccent),
-                                onPressed: () => isDraftSlot
-                                    ? _confirmDeleteSlot(ctx, id, title)
-                                    : _confirmDelete(ctx, id, title),
+                              trailing: PopupMenuButton<String>(
+                                icon: const Icon(Icons.more_vert,
+                                    color: Colors.white54),
+                                color: const Color(0xFF2A2A3E),
+                                onSelected: (action) {
+                                  if (action == 'unpublish') {
+                                    _confirmUnpublish(context, id, title);
+                                  } else if (action == 'publish') {
+                                    _confirmPublish(context, id, title);
+                                  } else if (action == 'copy') {
+                                    _copyLink(context, id);
+                                  } else if (action == 'delete') {
+                                    _confirmDelete(context, id, title);
+                                  }
+                                },
+                                itemBuilder: (_) => [
+                                  if (isPublished)
+                                    const PopupMenuItem(
+                                      value: 'unpublish',
+                                      child: Text('비공개하기',
+                                          style: TextStyle(
+                                              color: Colors.white)),
+                                    ),
+                                  if (!isPublished && isCreator)
+                                    const PopupMenuItem(
+                                      value: 'publish',
+                                      child: Text('공개하기',
+                                          style: TextStyle(
+                                              color: Colors.white)),
+                                    ),
+                                  const PopupMenuItem(
+                                    value: 'copy',
+                                    child: Text('링크 복사',
+                                        style: TextStyle(
+                                            color: Colors.white)),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text('삭제하기',
+                                        style: TextStyle(
+                                            color: Colors.redAccent)),
+                                  ),
+                                ],
                               ),
                               onTap: () => Navigator.push(
                                 ctx,
@@ -411,5 +455,102 @@ class _ContentCreationHubScreenState extends State<ContentCreationHubScreen> {
         );
       }
     }
+  }
+
+  Future<void> _confirmPublish(
+      BuildContext context, String id, String title) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('공개하기', style: TextStyle(color: Colors.white)),
+        content: Text('"$title"을 공개하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child:
+                const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('공개',
+                style: TextStyle(color: Colors.purpleAccent)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await apiClient.publishContent(id);
+      if (mounted) {
+        setState(() {
+          final idx =
+              _myWorks.indexWhere((w) => (w['content_id'] ?? w['id']) == id);
+          if (idx != -1) _myWorks[idx]['is_published'] = true;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('공개되었습니다.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('공개에 실패했습니다.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmUnpublish(
+      BuildContext context, String id, String title) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('비공개하기', style: TextStyle(color: Colors.white)),
+        content: Text('"$title"을 비공개로 전환하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child:
+                const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('비공개',
+                style: TextStyle(color: Colors.orangeAccent)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await apiClient.unpublishContent(id);
+      if (mounted) {
+        setState(() {
+          final idx =
+              _myWorks.indexWhere((w) => (w['content_id'] ?? w['id']) == id);
+          if (idx != -1) _myWorks[idx]['is_published'] = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('비공개로 전환되었습니다.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('비공개 전환에 실패했습니다.')),
+        );
+      }
+    }
+  }
+
+  void _copyLink(BuildContext context, String id) {
+    Clipboard.setData(ClipboardData(text: 'https://liv-ay.com/play/$id'));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('복사되었습니다.')),
+    );
   }
 }
