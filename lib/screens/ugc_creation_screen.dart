@@ -96,10 +96,54 @@ class _RelationshipInput {
   int fear = 0;        // 두려움 0-100
 }
 
+class _TriggerEventStage {
+  String eventId = '';
+  String eventName = '';
+  int stage = 0;
+}
+
+class _TriggerEventResult {
+  String eventId = '';
+  String eventName = '';
+  int stage = 0;
+  String result = '';
+}
+
+class _TriggerCharacterState {
+  String characterName = '';
+  String stat = 'joy';
+  int? minValue;
+  int? maxValue;
+}
+
+class _TriggerCharacterRelation {
+  String charA = '';
+  String charB = '';
+  String relation = '호의';
+  int? minValue;
+  int? maxValue;
+}
+
+class _TriggerCharacterLocation {
+  String characterName = '';
+  String locationKeyword = '';
+}
+
+class _EventTriggers {
+  List<_TriggerEventStage> eventStages = [];
+  List<_TriggerEventResult> eventResults = [];
+  List<_TriggerCharacterState> characterStates = [];
+  List<_TriggerCharacterRelation> characterRelations = [];
+  List<_TriggerCharacterLocation> characterLocations = [];
+  String currentTime = '';
+  List<String> requiredCharacters = [];
+  List<String> forbiddenCharacters = [];
+}
+
 class _EventInput {
   String name = '';
   String description = '';
-  String triggerHint = '';
+  _EventTriggers triggers = _EventTriggers();
   EventPriority priority = EventPriority.main;  // 0=긴급 1=메인 2=서브 3=일상
   List<String> requiredCharacters = [];
 }
@@ -471,7 +515,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final evt = _EventInput();
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
-          evt.triggerHint = ev['trigger_hint'] as String? ?? '';
+          final triggersData = ev['triggers'] as Map<String, dynamic>?;
+          if (triggersData != null) {
+            evt.triggers = _parseTriggers(triggersData);
+          }
           final rawPriority = (ev['priority'] as int?)?.clamp(0, 3) ??
               (ev['is_key_event'] == true ? 2 : 1);
           evt.priority = EventPriority.values[rawPriority];
@@ -639,7 +686,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
-            'trigger_hint': e.value.triggerHint.trim(),
+            'triggers': _buildTriggersMap(e.value.triggers),
             'priority': e.value.priority.index,
             'required_characters': e.value.requiredCharacters,
           },
@@ -1149,7 +1196,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           return _EventInput()
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
-            ..triggerHint = _asString(data['trigger_hint'])
+            ..triggers = _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
             ..priority = EventPriority.values[
               _asInt(
                 data['priority'] ?? (data['is_key_event'] == true ? 2 : null),
@@ -1178,6 +1225,89 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (value is int) return value;
     if (value is num) return value.round();
     return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+
+  _EventTriggers _parseTriggers(Map<String, dynamic> data) {
+    return _EventTriggers()
+      ..eventStages = ((data['event_stages'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerEventStage()
+            ..eventId = m['event_id']?.toString() ?? ''
+            ..eventName = m['event_name']?.toString() ?? ''
+            ..stage = (m['stage'] as int?) ?? 0;
+        }).toList()
+      ..eventResults = ((data['event_results'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerEventResult()
+            ..eventId = m['event_id']?.toString() ?? ''
+            ..eventName = m['event_name']?.toString() ?? ''
+            ..stage = (m['stage'] as int?) ?? 0
+            ..result = m['result']?.toString() ?? '';
+        }).toList()
+      ..characterStates = ((data['character_states'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerCharacterState()
+            ..characterName = m['character_name']?.toString() ?? ''
+            ..stat = m['stat']?.toString() ?? 'joy'
+            ..minValue = m['min_value'] as int?
+            ..maxValue = m['max_value'] as int?;
+        }).toList()
+      ..characterRelations = ((data['character_relations'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerCharacterRelation()
+            ..charA = m['char_a']?.toString() ?? ''
+            ..charB = m['char_b']?.toString() ?? ''
+            ..relation = m['relation']?.toString() ?? '호의'
+            ..minValue = m['min_value'] as int?
+            ..maxValue = m['max_value'] as int?;
+        }).toList()
+      ..characterLocations = ((data['character_locations'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerCharacterLocation()
+            ..characterName = m['character_name']?.toString() ?? ''
+            ..locationKeyword = m['location_keyword']?.toString() ?? '';
+        }).toList()
+      ..currentTime = data['current_time']?.toString() ?? ''
+      ..requiredCharacters = ((data['required_characters'] as List?) ?? [])
+          .map((e) => e.toString()).toList()
+      ..forbiddenCharacters = ((data['forbidden_characters'] as List?) ?? [])
+          .map((e) => e.toString()).toList();
+  }
+
+  Map<String, dynamic> _buildTriggersMap(_EventTriggers t) {
+    return {
+      'event_stages': t.eventStages.map((s) => {
+          'event_id': s.eventId,
+          'event_name': s.eventName,
+          'stage': s.stage,
+        }).toList(),
+      'event_results': t.eventResults.map((r) => {
+          'event_id': r.eventId,
+          'event_name': r.eventName,
+          'stage': r.stage,
+          'result': r.result,
+        }).toList(),
+      'character_states': t.characterStates.map((s) => {
+          'character_name': s.characterName,
+          'stat': s.stat,
+          if (s.minValue != null) 'min_value': s.minValue,
+          if (s.maxValue != null) 'max_value': s.maxValue,
+        }).toList(),
+      'character_relations': t.characterRelations.map((r) => {
+          'char_a': r.charA,
+          'char_b': r.charB,
+          'relation': r.relation,
+          if (r.minValue != null) 'min_value': r.minValue,
+          if (r.maxValue != null) 'max_value': r.maxValue,
+        }).toList(),
+      'character_locations': t.characterLocations.map((l) => {
+          'character_name': l.characterName,
+          'location_keyword': l.locationKeyword,
+        }).toList(),
+      'current_time': t.currentTime,
+      'required_characters': t.requiredCharacters,
+      'forbidden_characters': t.forbiddenCharacters,
+    };
   }
 
   Future<void> _showExtractionWarnings(List<String> warnings) async {
@@ -2167,12 +2297,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               onChanged: (v) => ev.description = v,
             ),
             const SizedBox(height: 8),
-            _buildInlineField(
-              label: '트리거',
-              hint: '발생 조건 힌트 (AI에게 전달)',
-              initialValue: ev.triggerHint,
-              onChanged: (v) => ev.triggerHint = v,
-            ),
+            _buildTriggersSection(i, ev),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -2243,6 +2368,452 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             }),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildTriggersSection(int eventIndex, _EventInput ev) {
+    final charNames = _characters
+        .map((c) => c.name.trim())
+        .where((n) => n.isNotEmpty)
+        .toList();
+    final otherEvents = _events.asMap().entries
+        .where((e) => e.key != eventIndex && e.value.name.trim().isNotEmpty)
+        .toList();
+
+    const statOptions = [
+      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('pleasure', '즐거움'),
+      ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
+      ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
+    ];
+    const relationOptions = ['호의', '악의', '신뢰', '두려움'];
+
+    final stageItems = EventStage.values
+        .map((s) => DropdownMenuItem<int>(value: s.index, child: Text('${s.index} ${s.label}')))
+        .toList();
+
+    Widget subHeader(String title, VoidCallback onAdd) => Row(
+          children: [
+            Text(title, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+            const Spacer(),
+            GestureDetector(
+              onTap: onAdd,
+              child: const Icon(Icons.add_circle_outline, color: Colors.purpleAccent, size: 16),
+            ),
+          ],
+        );
+
+    Widget noCondition() => const Padding(
+          padding: EdgeInsets.symmetric(vertical: 2),
+          child: Text('조건 없음', style: TextStyle(color: Colors.white24, fontSize: 11)),
+        );
+
+    Widget deleteBtn(VoidCallback onDelete) => GestureDetector(
+          onTap: onDelete,
+          child: const Icon(Icons.close, color: Colors.redAccent, size: 14),
+        );
+
+    DropdownButton<String> charDropdown(String value, ValueChanged<String?> onChanged) =>
+        DropdownButton<String>(
+          value: charNames.contains(value) ? value : null,
+          hint: const Text('캐릭터', style: TextStyle(color: Colors.white24, fontSize: 12)),
+          dropdownColor: const Color(0xFF2A2A3C),
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
+          underline: const SizedBox(),
+          isDense: true,
+          items: charNames
+              .map((n) => DropdownMenuItem(value: n, child: Text(n)))
+              .toList(),
+          onChanged: (v) { onChanged(v); setState(() {}); _scheduleSave(); },
+        );
+
+    DropdownButton<String> eventDropdown(String value, ValueChanged<String?> onChanged) =>
+        DropdownButton<String>(
+          value: otherEvents.any((e) => e.value.name.trim() == value) ? value : null,
+          hint: const Text('사건 선택', style: TextStyle(color: Colors.white24, fontSize: 12)),
+          dropdownColor: const Color(0xFF2A2A3C),
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
+          underline: const SizedBox(),
+          isDense: true,
+          items: otherEvents
+              .map((e) => DropdownMenuItem(
+                    value: e.value.name.trim(),
+                    child: Text(e.value.name.trim()),
+                  ))
+              .toList(),
+          onChanged: (v) { onChanged(v); setState(() {}); _scheduleSave(); },
+        );
+
+    Widget numField(int? val, String hint, ValueChanged<int?> onChanged) => SizedBox(
+          width: 48,
+          child: TextFormField(
+            initialValue: val?.toString() ?? '',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: const TextStyle(color: Colors.white24, fontSize: 11),
+              filled: true,
+              fillColor: const Color(0xFF2A2A2A),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
+            ),
+            onChanged: (v) {
+              onChanged(v.isEmpty ? null : int.tryParse(v));
+              _scheduleSave();
+            },
+          ),
+        );
+
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(left: 4),
+        iconColor: Colors.white38,
+        collapsedIconColor: Colors.white38,
+        collapsedBackgroundColor: Colors.transparent,
+        backgroundColor: Colors.transparent,
+        title: const Text('발생조건', style: TextStyle(color: Colors.white54, fontSize: 12)),
+        children: [
+          // 1. event_stages
+          subHeader('사건 진행단계 조건', () => setState(() {
+            ev.triggers.eventStages.add(_TriggerEventStage());
+            _scheduleSave();
+          })),
+          if (ev.triggers.eventStages.isEmpty) noCondition()
+          else ...ev.triggers.eventStages.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final item = entry.value;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Expanded(child: eventDropdown(item.eventName, (v) {
+                    item.eventName = v ?? '';
+                    final match = otherEvents.firstWhere(
+                      (e) => e.value.name.trim() == v,
+                      orElse: () => MapEntry(-1, _EventInput()),
+                    );
+                    item.eventId = match.key >= 0 ? 'evt_${match.key}' : '';
+                  })),
+                  const SizedBox(width: 4),
+                  DropdownButton<int>(
+                    value: item.stage,
+                    dropdownColor: const Color(0xFF2A2A3C),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    underline: const SizedBox(),
+                    isDense: true,
+                    items: stageItems,
+                    onChanged: (v) {
+                      setState(() => item.stage = v ?? 0);
+                      _scheduleSave();
+                    },
+                  ),
+                  const SizedBox(width: 4),
+                  deleteBtn(() => setState(() {
+                    ev.triggers.eventStages.removeAt(idx);
+                    _scheduleSave();
+                  })),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+
+          // 2. event_results
+          subHeader('사건 진행결과 조건', () => setState(() {
+            ev.triggers.eventResults.add(_TriggerEventResult());
+            _scheduleSave();
+          })),
+          if (ev.triggers.eventResults.isEmpty) noCondition()
+          else ...ev.triggers.eventResults.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final item = entry.value;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: eventDropdown(item.eventName, (v) {
+                        item.eventName = v ?? '';
+                        final match = otherEvents.firstWhere(
+                          (e) => e.value.name.trim() == v,
+                          orElse: () => MapEntry(-1, _EventInput()),
+                        );
+                        item.eventId = match.key >= 0 ? 'evt_${match.key}' : '';
+                      })),
+                      const SizedBox(width: 4),
+                      DropdownButton<int>(
+                        value: item.stage,
+                        dropdownColor: const Color(0xFF2A2A3C),
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        underline: const SizedBox(),
+                        isDense: true,
+                        items: stageItems,
+                        onChanged: (v) {
+                          setState(() => item.stage = v ?? 0);
+                          _scheduleSave();
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      deleteBtn(() => setState(() {
+                        ev.triggers.eventResults.removeAt(idx);
+                        _scheduleSave();
+                      })),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  TextFormField(
+                    initialValue: item.result,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    maxLength: 200,
+                    maxLines: 1,
+                    decoration: const InputDecoration(
+                      hintText: '결과 내용 (200자)',
+                      hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
+                      filled: true,
+                      fillColor: Color(0xFF2A2A2A),
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(6)),
+                          borderSide: BorderSide.none),
+                      counterText: '',
+                    ),
+                    onChanged: (v) { item.result = v; _scheduleSave(); },
+                  ),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+
+          // 3. character_states
+          subHeader('캐릭터 상태 조건', () => setState(() {
+            ev.triggers.characterStates.add(_TriggerCharacterState());
+            _scheduleSave();
+          })),
+          if (ev.triggers.characterStates.isEmpty) noCondition()
+          else ...ev.triggers.characterStates.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final item = entry.value;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  charDropdown(item.characterName, (v) => item.characterName = v ?? ''),
+                  const SizedBox(width: 4),
+                  DropdownButton<String>(
+                    value: item.stat,
+                    dropdownColor: const Color(0xFF2A2A3C),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    underline: const SizedBox(),
+                    isDense: true,
+                    items: statOptions
+                        .map((s) => DropdownMenuItem(value: s.$1, child: Text(s.$2)))
+                        .toList(),
+                    onChanged: (v) {
+                      setState(() => item.stat = v ?? 'joy');
+                      _scheduleSave();
+                    },
+                  ),
+                  const SizedBox(width: 4),
+                  numField(item.minValue, '최소', (v) => setState(() => item.minValue = v)),
+                  const SizedBox(width: 2),
+                  numField(item.maxValue, '최대', (v) => setState(() => item.maxValue = v)),
+                  const SizedBox(width: 4),
+                  deleteBtn(() => setState(() {
+                    ev.triggers.characterStates.removeAt(idx);
+                    _scheduleSave();
+                  })),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+
+          // 4. character_relations
+          subHeader('캐릭터 관계 조건', () => setState(() {
+            ev.triggers.characterRelations.add(_TriggerCharacterRelation());
+            _scheduleSave();
+          })),
+          if (ev.triggers.characterRelations.isEmpty) noCondition()
+          else ...ev.triggers.characterRelations.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final item = entry.value;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  charDropdown(item.charA, (v) => item.charA = v ?? ''),
+                  const SizedBox(width: 2),
+                  charDropdown(item.charB, (v) => item.charB = v ?? ''),
+                  const SizedBox(width: 4),
+                  DropdownButton<String>(
+                    value: item.relation,
+                    dropdownColor: const Color(0xFF2A2A3C),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    underline: const SizedBox(),
+                    isDense: true,
+                    items: relationOptions
+                        .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                        .toList(),
+                    onChanged: (v) {
+                      setState(() => item.relation = v ?? '호의');
+                      _scheduleSave();
+                    },
+                  ),
+                  const SizedBox(width: 4),
+                  numField(item.minValue, '최소', (v) => setState(() => item.minValue = v)),
+                  const SizedBox(width: 2),
+                  numField(item.maxValue, '최대', (v) => setState(() => item.maxValue = v)),
+                  const SizedBox(width: 4),
+                  deleteBtn(() => setState(() {
+                    ev.triggers.characterRelations.removeAt(idx);
+                    _scheduleSave();
+                  })),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+
+          // 5. character_locations
+          subHeader('캐릭터 위치 조건', () => setState(() {
+            ev.triggers.characterLocations.add(_TriggerCharacterLocation());
+            _scheduleSave();
+          })),
+          if (ev.triggers.characterLocations.isEmpty) noCondition()
+          else ...ev.triggers.characterLocations.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final item = entry.value;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  charDropdown(item.characterName, (v) => item.characterName = v ?? ''),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: TextFormField(
+                      initialValue: item.locationKeyword,
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      decoration: const InputDecoration(
+                        hintText: '위치 키워드',
+                        hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
+                        filled: true,
+                        fillColor: Color(0xFF2A2A2A),
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(6)),
+                            borderSide: BorderSide.none),
+                      ),
+                      onChanged: (v) { item.locationKeyword = v; _scheduleSave(); },
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  deleteBtn(() => setState(() {
+                    ev.triggers.characterLocations.removeAt(idx);
+                    _scheduleSave();
+                  })),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+
+          // 6. current_time
+          Row(
+            children: [
+              const Text('시간 조건', style: TextStyle(color: Colors.white38, fontSize: 11)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextFormField(
+                  initialValue: ev.triggers.currentTime,
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  decoration: const InputDecoration(
+                    hintText: '예: 밤, 아침, 여름',
+                    hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
+                    filled: true,
+                    fillColor: Color(0xFF2A2A2A),
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(6)),
+                        borderSide: BorderSide.none),
+                  ),
+                  onChanged: (v) { ev.triggers.currentTime = v; _scheduleSave(); },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+
+          // 7. required_characters / forbidden_characters (trigger)
+          if (charNames.isNotEmpty) ...[
+            const Text('등장 필요 캐릭터', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            const SizedBox(height: 2),
+            Wrap(
+              spacing: 4,
+              children: charNames.map((name) {
+                final selected = ev.triggers.requiredCharacters.contains(name);
+                return FilterChip(
+                  label: Text(name, style: const TextStyle(fontSize: 11)),
+                  selected: selected,
+                  onSelected: (on) {
+                    setState(() {
+                      if (on) ev.triggers.requiredCharacters.add(name);
+                      else ev.triggers.requiredCharacters.remove(name);
+                    });
+                    _scheduleSave();
+                  },
+                  selectedColor: Colors.greenAccent.withOpacity(0.2),
+                  backgroundColor: const Color(0xFF2A2A3C),
+                  labelStyle: TextStyle(
+                      color: selected ? Colors.greenAccent : Colors.white54),
+                  side: BorderSide(
+                      color: selected ? Colors.greenAccent : Colors.white24),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  visualDensity: VisualDensity.compact,
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 4),
+            const Text('등장 불가 캐릭터', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            const SizedBox(height: 2),
+            Wrap(
+              spacing: 4,
+              children: charNames.map((name) {
+                final selected = ev.triggers.forbiddenCharacters.contains(name);
+                return FilterChip(
+                  label: Text(name, style: const TextStyle(fontSize: 11)),
+                  selected: selected,
+                  onSelected: (on) {
+                    setState(() {
+                      if (on) ev.triggers.forbiddenCharacters.add(name);
+                      else ev.triggers.forbiddenCharacters.remove(name);
+                    });
+                    _scheduleSave();
+                  },
+                  selectedColor: Colors.redAccent.withOpacity(0.2),
+                  backgroundColor: const Color(0xFF2A2A3C),
+                  labelStyle: TextStyle(
+                      color: selected ? Colors.redAccent : Colors.white54),
+                  side: BorderSide(
+                      color: selected ? Colors.redAccent : Colors.white24),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  visualDensity: VisualDensity.compact,
+                );
+              }).toList(),
+            ),
+          ],
+          const SizedBox(height: 4),
+        ],
       ),
     );
   }
