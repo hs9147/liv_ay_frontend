@@ -17,7 +17,9 @@ class ContentCreationHubScreen extends ConsumerStatefulWidget {
 class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScreen> {
   List<Map<String, dynamic>> _myWorks = [];
   bool _isLoading = false;
-  String? _localDraftTitle;
+  bool _canCreateNew = true;
+  int _slotUsed = 0;
+  int _slotMax = 3;
   SharedPreferences? _prefs;
 
   @override
@@ -44,16 +46,16 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
         return bt.compareTo(at);
       });
 
-      final draftTitle = prefs.getString(kPrefUgcTitle) ?? '';
-      final draftContentId = prefs.getString(kPrefUgcContentId) ?? '';
-      final draftSlotId = prefs.getString(kPrefUgcSaveSlotId) ?? '';
-      final localDraft = draftTitle.isNotEmpty && draftContentId.isEmpty && draftSlotId.isEmpty
-          ? draftTitle
-          : null;
+      final slotLimits = res['slot_limits'] as Map<String, dynamic>?;
+      final canCreateNew = slotLimits?['can_create_new'] as bool? ?? true;
+      final slotUsed = slotLimits?['used'] as int? ?? 0;
+      final slotMax = slotLimits?['max'] as int? ?? 3;
 
       if (mounted) setState(() {
         _myWorks = items;
-        _localDraftTitle = localDraft;
+        _canCreateNew = canCreateNew;
+        _slotUsed = slotUsed;
+        _slotMax = slotMax;
       });
     } catch (_) {
       if (mounted) {
@@ -66,34 +68,40 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
     }
   }
 
-  Future<void> _deleteLocalDraft() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('임시저장 삭제', style: TextStyle(color: Colors.white)),
-        content: Text('"$_localDraftTitle" 임시저장을 삭제하시겠습니까?',
-            style: const TextStyle(color: Colors.white70)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
-          ),
-        ],
-      ),
+  Future<void> _onNewContent() async {
+    // Check if there's an existing draft slot
+    final hasDraft = _myWorks.any(
+      (w) => w['item_type'] == 'draft_slot' && w['slot_type'] == 'draft',
     );
-    if (confirmed != true) return;
-    final prefs = _prefs ?? await SharedPreferences.getInstance();
-    await Future.wait([
-      kPrefUgcTitle, kPrefUgcSynopsis, kPrefUgcContext,
-      kPrefUgcContentId, kPrefUgcCharacters, kPrefUgcRelationships,
-      kPrefUgcEvents, kPrefUgcSaveSlotId,
-    ].map((k) => prefs.remove(k)));
-    if (mounted) setState(() => _localDraftTitle = null);
+    if (hasDraft) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          title: const Text('이전 초안이 있습니다', style: TextStyle(color: Colors.white)),
+          content: const Text(
+            '이전에 작성하던 초안이 있습니다.\n새로 작성하면 기존 임시저장 내용과 별개로 새 슬롯이 만들어집니다.',
+            style: TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('새로 작성', style: TextStyle(color: Colors.purpleAccent)),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
+    ).then((_) => _loadMyWorks());
   }
 
   @override
@@ -121,14 +129,19 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const UGCCreationScreen()),
-                ).then((_) => _loadMyWorks()),
+                onPressed: _canCreateNew ? _onNewContent : null,
               ),
             ),
           ),
+          if (!_canCreateNew)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                '슬롯 한도 $_slotUsed/$_slotMax개 사용 중. 기존 초안을 삭제하면 새로 작성할 수 있습니다.',
+                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                textAlign: TextAlign.center,
+              ),
+            ),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Align(
@@ -149,7 +162,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                   ? const Center(
                       child: CircularProgressIndicator(
                           color: Colors.purpleAccent))
-                  : (_myWorks.isEmpty && _localDraftTitle == null)
+                  : _myWorks.isEmpty
                       ? ListView(
                           children: [
                             Padding(
@@ -207,47 +220,11 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                       : ListView.separated(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
-                          itemCount: _myWorks.length + (_localDraftTitle != null ? 1 : 0),
+                          itemCount: _myWorks.length,
                           separatorBuilder: (_, __) =>
                               const Divider(color: Colors.white12),
                           itemBuilder: (ctx, i) {
-                            if (_localDraftTitle != null && i == 0) {
-                              return ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: Colors.amber.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                        color: Colors.amberAccent.withValues(alpha: 0.4)),
-                                  ),
-                                  child: const Icon(Icons.drive_file_rename_outline,
-                                      color: Colors.amberAccent),
-                                ),
-                                title: Text(_localDraftTitle!,
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold)),
-                                subtitle: const Text('기기 임시저장',
-                                    style: TextStyle(
-                                        color: Colors.amberAccent, fontSize: 12)),
-                                trailing: IconButton(
-                                  icon: const Icon(Icons.delete_outline,
-                                      color: Colors.redAccent),
-                                  onPressed: _deleteLocalDraft,
-                                ),
-                                onTap: () => Navigator.push(
-                                  ctx,
-                                  MaterialPageRoute(
-                                      builder: (_) => const UGCCreationScreen()),
-                                ).then((_) => _loadMyWorks()),
-                              );
-                            }
-
-                            final idx = _localDraftTitle != null ? i - 1 : i;
-                            final item = _myWorks[idx];
+                            final item = _myWorks[i];
                             final itemType = item['item_type'] as String? ?? 'content';
                             final id = item['id'] as String? ??
                                 item['content_id'] as String? ?? '';
@@ -255,32 +232,29 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                             final isPublished = item['is_published'] as bool? ?? false;
                             final evalScore = item['eval_score'] as int? ?? 0;
                             final isDraftSlot = itemType == 'draft_slot';
-                            final isLinkShareable = item['is_link_shareable'] as bool? ?? false;
+                            final slotType = item['slot_type'] as String? ?? 'saved';
+
+                            final subtitleText = isDraftSlot
+                                ? (slotType == 'draft' ? '임시저장' : '초안')
+                                : isPublished
+                                    ? '공개 • 평가 $evalScore점'
+                                    : '비공개 • 평가 $evalScore점';
+                            final subtitleColor = isDraftSlot
+                                ? (slotType == 'draft' ? Colors.amberAccent : Colors.orangeAccent)
+                                : isPublished
+                                    ? Colors.greenAccent
+                                    : Colors.white54;
 
                             final leadingIcon = isDraftSlot
                                 ? Icons.drive_file_rename_outline
                                 : isPublished
-                                    ? Icons.check_circle_outline
-                                    : Icons.edit_outlined;
+                                    ? Icons.public
+                                    : Icons.lock_outline;
                             final leadingColor = isDraftSlot
-                                ? Colors.amberAccent
+                                ? (slotType == 'draft' ? Colors.amberAccent : Colors.orangeAccent)
                                 : isPublished
                                     ? Colors.greenAccent
-                                    : Colors.white38;
-                            final subtitleText = isDraftSlot
-                                ? '임시저장'
-                                : isPublished
-                                    ? '게시됨 • 평가 $evalScore점'
-                                    : isLinkShareable
-                                        ? '비공개 • 평가 $evalScore점'
-                                        : '초안';
-                            final subtitleColor = isDraftSlot
-                                ? Colors.amberAccent
-                                : isPublished
-                                    ? Colors.greenAccent
-                                    : isLinkShareable
-                                        ? Colors.white54
-                                        : Colors.orangeAccent;
+                                    : Colors.white54;
 
                             return ListTile(
                               contentPadding: EdgeInsets.zero,
