@@ -214,8 +214,8 @@ class ApiClient {
       await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> publishContent(String id) async =>
       await _post('/content/$id/publish');
-  Future<Map<String, dynamic>> shareContent(String id) async =>
-      await _post('/content/$id/share');
+  Future<Map<String, dynamic>> registerContent(String id) async =>
+      await _post('/content/$id/register');
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;
@@ -242,16 +242,16 @@ class ApiClient {
   }
 
   // 임시저장 슬롯 API
-  Future<Map<String, dynamic>> saveDraftSlot(Map<String, dynamic> data) async =>
+  Future<Map<String, dynamic>> saveContentSlot(Map<String, dynamic> data) async =>
       await _post('/content/save-slot', data: data);
 
-  Future<Map<String, dynamic>> getDraftSlots() async =>
+  Future<Map<String, dynamic>> getContentSlots() async =>
       await _get('/content/save-slots');
 
-  Future<Map<String, dynamic>> getDraftSlot(String slotId) async =>
+  Future<Map<String, dynamic>> getContentSlot(String slotId) async =>
       await _get('/content/save-slot/$slotId');
 
-  Future<Map<String, dynamic>> deleteDraftSlot(String slotId) async =>
+  Future<Map<String, dynamic>> deleteContentSlot(String slotId) async =>
       await _delete('/content/save-slot/$slotId');
 
   // ==========================================

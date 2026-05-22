@@ -451,7 +451,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _loadDraftSlot() async {
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getDraftSlot(widget.saveSlotId!);
+      final data = await apiClient.getContentSlot(widget.saveSlotId!);
       if (!mounted) return;
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
@@ -954,7 +954,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (_draftContentId == null) return;
     setState(() => _isLoading = true);
     try {
-      await apiClient.shareContent(_draftContentId!);
+      await apiClient.registerContent(_draftContentId!);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('비공개로 등록되었습니다.')),
@@ -1483,7 +1483,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'events': _buildEventsPayload(),
           'is_adult': false,
         };
-        final res = await apiClient.saveDraftSlot(payload);
+        final res = await apiClient.saveContentSlot(payload);
         final slotId = res['slot_id'] as String?;
         if (slotId != null) {
           await prefs.setString(_kPrefSaveSlotId, slotId);
@@ -3491,7 +3491,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                       )
                     : const Text(
-                        '이 작품 퍼블리시 하기',
+                        '작품 등록하기',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,

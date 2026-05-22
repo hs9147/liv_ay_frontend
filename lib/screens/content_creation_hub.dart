@@ -408,7 +408,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
     if (confirmed != true) return;
     try {
       if (isDraftSlot) {
-        await apiClient.deleteDraftSlot(id);
+        await apiClient.deleteContentSlot(id);
         if (mounted) setState(() => _myWorks.removeWhere((w) => w['id'] == id));
       } else {
         await apiClient.deleteContent(id);
