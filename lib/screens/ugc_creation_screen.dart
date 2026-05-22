@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1204,11 +1203,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
             ..triggers = _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
-            ..priority = EventPriority.values[
-              _asInt(
-                data['priority'] ?? (data['is_key_event'] == true ? 2 : null),
-                fallback: 1,
-              ).clamp(0, 3)]
+            ..priority = EventPriority.values[priority]
             ..requiredCharacters = (data['required_characters'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ?? [];
