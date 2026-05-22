@@ -221,16 +221,17 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                                 item['id'] as String? ?? '';
                             final title = item['title'] as String? ?? id;
                             final isPublished = item['is_published'] as bool? ?? false;
+                            final isRegistered = item['is_registered'] as bool? ?? false;
                             final evalScore = item['eval_score'] as int? ?? 0;
                             final status = item['status'] as String? ??
-                                (isPublished ? 'published' : 'saved');
+                                (isPublished ? 'published' : isRegistered ? 'registered' : 'saved');
 
                             final statusLabel = switch (status) {
                               'draft' => '임시저장',
                               'saved' => '저장됨',
                               'registered' => '작품등록',
                               'published' => '공개중',
-                              _ => '저장됨',
+                              _ => '확인필요',
                             };
                             final subtitleText = status == 'draft'
                                 ? statusLabel
@@ -299,7 +300,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                                   if (status == 'published')
                                     const PopupMenuItem(
                                       value: 'unpublish',
-                                      child: Text('공개취소',
+                                      child: Text('비공개 전환',
                                           style: TextStyle(
                                               color: Colors.white)),
                                     ),
@@ -310,7 +311,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
                                           style: TextStyle(
                                               color: Colors.white)),
                                     ),
-                                  if (status == 'published')
+                                  if (status == 'registered')
                                     const PopupMenuItem(
                                       value: 'copy',
                                       child: Text('링크 복사',

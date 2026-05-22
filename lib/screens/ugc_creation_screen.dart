@@ -1502,7 +1502,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           try {
             if (_contentStatus == 'draft') {
               await apiClient.saveContentDraft(_buildContentPayload(draft: true));
-            } else {
+            } else if (_contentStatus == 'saved') {
               await apiClient.updateContent(
                   _draftContentId!, _buildUpdatePayload());
             }

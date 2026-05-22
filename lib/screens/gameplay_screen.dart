@@ -41,13 +41,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    ref.read(gameStateProvider.notifier).initFromWidgetProps(
-          widget.sessionId,
-          widget.contentId,
-          widget.initialScene,
-          widget.initialUnlockedCharacters,
-        );
-    ref.read(gameStateProvider.notifier).loadCharacterNames(widget.contentId);
+
+    Future.microtask(() {
+      ref.read(gameStateProvider.notifier).initFromWidgetProps(
+            widget.sessionId,
+            widget.contentId,
+            widget.initialScene,
+            widget.initialUnlockedCharacters,
+          );
+      ref.read(gameStateProvider.notifier).loadCharacterNames(widget.contentId);
+    });
   }
 
   @override
