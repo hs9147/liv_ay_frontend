@@ -21,7 +21,6 @@ const _kPrefContentId = kPrefUgcContentId;
 const _kPrefCharacters = kPrefUgcCharacters;
 const _kPrefRelationships = kPrefUgcRelationships;
 const _kPrefEvents = kPrefUgcEvents;
-const _kPrefSaveSlotId = kPrefUgcSaveSlotId;
 
 class _VoiceSettings {
   String tone = '활발'; // 활발|냉정|다정|병약|차분|거침|고상|신비
@@ -152,9 +151,8 @@ class _EventInput {
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
   final String? contentId;
-  final String? saveSlotId;
 
-  const UGCCreationScreen({super.key, this.contentId, this.saveSlotId});
+  const UGCCreationScreen({super.key, this.contentId});
 
   @override
   ConsumerState<UGCCreationScreen> createState() => _UGCCreationScreenState();
@@ -175,6 +173,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isPublished = false;
   bool _hasChanges = false;
   String? _draftContentId;
+  String _contentStatus = 'draft';
   Map<String, dynamic>? _evalResult;
   Timer? _saveTimer;
   int _structureRevision = 0;
@@ -212,8 +211,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (widget.contentId != null) {
       _loadExistingContent();
-    } else if (widget.saveSlotId != null) {
-      _loadDraftSlot();
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadDraft());
     }
@@ -416,7 +413,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     await prefs.remove(_kPrefCharacters);
     await prefs.remove(_kPrefRelationships);
     await prefs.remove(_kPrefEvents);
-    await prefs.remove(_kPrefSaveSlotId);
   }
 
   void _restoreDraftStructure({
@@ -448,109 +444,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _loadDraftSlot() async {
-    setState(() => _isLoading = true);
-    try {
-      final data = await apiClient.getContentSlot(widget.saveSlotId!);
-      if (!mounted) return;
-      _titleCtrl.text = data['title'] as String? ?? '';
-      _synopsisCtrl.text = data['synopsis'] as String? ?? '';
-      _contextCtrl.text = data['context'] as String? ?? '';
-
-      final chars = (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-      if (chars.isNotEmpty) {
-        _characters.clear();
-        for (final c in chars) {
-          final st = (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
-          final beh = (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
-          _characters.add(_CharacterInput(
-            name: _asString(st['name']),
-            gender: st['gender'] as String? ?? 'unknown',
-            personality: _asString(st['personality']),
-            speechStyle: _asString(st['speech_style']),
-            ageGroup: st['age_group'] as String? ?? '성인',
-            appearance: _asString(st['appearance']),
-            face: _asString(st['face']),
-            bodyType: _asString(st['body_type']),
-            skinTone: _asString(st['skin_tone']),
-            atmosphere: _asString(st['atmosphere']),
-            hidden: _asString(st['hidden']),
-            forbidden: _asString(st['forbidden']),
-            imageUrl: st['base_image_url'] as String?,
-            characterId: c['character_id'] as String?,
-            background: _asString(beh['background']),
-            goals: _asString(beh['goals'] ?? beh['purpose']),
-            plans: _asString(beh['plans']),
-            tasks: _asString(beh['tasks']),
-            values: _asString(beh['values']),
-            restrictions: _asString(beh['restrictions']),
-            desires: _asString(beh['desires']),
-            trauma: _asString(beh['trauma']),
-          ));
-        }
-      }
-
-      final rels = (data['character_relationships'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-      if (rels.isNotEmpty) {
-        _relationships.clear();
-        for (final r in rels) {
-          final rel = _RelationshipInput();
-          rel.charA = r['char_a'] as String? ?? '';
-          rel.charB = r['char_b'] as String? ?? '';
-          rel.affection = r['favor'] as int? ?? r['affection'] as int? ?? 50;
-          rel.hostility = r['hostility'] as int? ?? 0;
-          rel.trust = r['trust'] as int? ?? 0;
-          rel.fear = r['fear'] as int? ?? 0;
-          _relationships.add(rel);
-        }
-      }
-
-      final evts = (data['events'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-      if (evts.isNotEmpty) {
-        _events.clear();
-        for (final ev in evts) {
-          final evt = _EventInput();
-          evt.name = ev['name'] as String? ?? '';
-          evt.description = ev['description'] as String? ?? '';
-          final triggersData = ev['triggers'] as Map<String, dynamic>?;
-          if (triggersData != null) {
-            evt.triggers = _parseTriggers(triggersData);
-          }
-          final rawPriority = (ev['priority'] as int?)?.clamp(0, 3) ??
-              (ev['is_key_event'] == true ? 2 : 1);
-          evt.priority = EventPriority.values[rawPriority];
-          evt.requiredCharacters =
-              (ev['required_characters'] as List?)?.map((e) => e.toString()).toList() ?? [];
-          _events.add(evt);
-        }
-      }
-
-      // 슬롯 ID를 SharedPreferences에 저장해 이후 _saveDraftToApi()가 올바른 슬롯을 갱신하도록 함
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kPrefSaveSlotId, widget.saveSlotId!);
-
-      setState(() => _structureRevision++);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('임시저장 슬롯을 불러오지 못했습니다.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
   Future<void> _loadExistingContent() async {
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getContentDetail(widget.contentId!);
+      final data = await apiClient.getMyContentDetail(widget.contentId!);
       if (!mounted) return;
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
       _contextCtrl.text = data['context'] as String? ?? '';
       _draftContentId = widget.contentId;
-      _isPublished = data['is_published'] as bool? ?? false;
+      _contentStatus = data['status'] as String? ??
+          ((data['is_published'] as bool? ?? false) ? 'published' : 'saved');
+      _isPublished = _contentStatus == 'published';
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -831,46 +736,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<bool> _ensureDraftCreated() async {
-    if (_draftContentId != null) return true;
-
-    final validationError = _validate();
-    if (validationError != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(validationError)));
-      return false;
-    }
-
     try {
-      final createRes = await apiClient.createContent({
-        'title': _titleCtrl.text.trim(),
-        'synopsis': _synopsisCtrl.text.trim(),
-        'context': _contextCtrl.text.trim(),
-        'background': {
-          'era': 'modern',
-          'time_of_day': 'midnight',
-          'special': 'none',
-          'description': '기본 배경',
-        },
-        'characters': _buildCharactersPayload(),
-        'character_relationships': _buildRelationshipsPayload(),
-        'events': _buildEventsPayload(),
-        'audio_settings': _buildAudioSettingsPayload(),
-        'max_players': _maxPlayers,
-        'game_mode': _gameMode,
-        'turn_time_limit': _turnTimeLimit,
-        'timeout_change': _timeoutChange,
-      });
-      _draftContentId = createRes['content_id'] as String?;
+      if (_draftContentId != null && _contentStatus != 'draft') return true;
 
-      try {
-        final detail = await apiClient.getContentDetail(_draftContentId!);
-        final chars =
-            (detail['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-        for (int i = 0; i < chars.length && i < _characters.length; i++) {
-          _characters[i].characterId = chars[i]['character_id'] as String?;
-        }
-      } catch (_) {}
+      final createRes = await apiClient.saveContentDraft(
+        _buildContentPayload(draft: true),
+      );
+      _draftContentId = createRes['content_id'] as String?;
+      _contentStatus = createRes['status'] as String? ?? 'draft';
+      _applyCharacterIdsFromResponse(createRes);
 
       if (_draftContentId != null) {
         final prefs = await SharedPreferences.getInstance();
@@ -881,11 +755,45 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '콘텐츠 생성에 실패했습니다.';
+            : '임시저장 생성에 실패했습니다.';
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(msg)));
       }
+      return false;
+    }
+  }
+
+  Future<bool> _saveForEvaluation() async {
+    final validationError = _validate();
+    if (validationError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(validationError)),
+      );
+      return false;
+    }
+
+    try {
+      final Map<String, dynamic> res;
+      if (_draftContentId == null || _contentStatus == 'draft') {
+        res = await apiClient.createContent(_buildContentPayload());
+      } else {
+        res = await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      }
+      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      _contentStatus = res['status'] as String? ?? 'saved';
+      _applyCharacterIdsFromResponse(res);
+      if (_draftContentId != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kPrefContentId, _draftContentId!);
+      }
+      return true;
+    } on DioException catch (e) {
+      if (!mounted) return false;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '콘텐츠 저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return false;
     }
   }
@@ -927,10 +835,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!canProceed || !mounted) return;
     setState(() => _isLoading = true);
     try {
-      final ok = await _ensureDraftCreated();
+      final ok = await _saveForEvaluation();
       if (!ok || !mounted) return;
       final evalRes = await apiClient.evaluateContent(_draftContentId!);
-      if (mounted) setState(() => _evalResult = evalRes);
+      if (mounted) {
+        setState(() {
+          _evalResult = evalRes;
+          final total = evalRes['total'] as int? ?? 0;
+          if (total >= 60) _contentStatus = 'registered';
+        });
+      }
     } on DioException catch (e) {
       if (!mounted) return;
       final String msg;
@@ -956,6 +870,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     try {
       await apiClient.registerContent(_draftContentId!);
       if (mounted) {
+        setState(() => _contentStatus = 'registered');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('비공개로 등록되었습니다.')),
         );
@@ -1083,7 +998,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _extractStructureFromContext() async {
     if (_isLoading || _isExtractingStructure) return;
 
-    if (widget.contentId != null) {
+    if (widget.contentId != null && _contentStatus != 'draft') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
@@ -1444,13 +1359,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
-  Map<String, dynamic> _buildUpdatePayload() => {
+  Map<String, dynamic> _buildContentPayload({
+    bool draft = false,
+    bool includeContentId = true,
+  }) => {
+    if (includeContentId && _draftContentId != null) 'content_id': _draftContentId,
     'title': _titleCtrl.text.trim(),
     'synopsis': _synopsisCtrl.text.trim(),
     'context': _contextCtrl.text.trim(),
-    'characters': _buildCharactersPayload(),
+    'background': {
+      'era': 'modern',
+      'time_of_day': 'midnight',
+      'special': 'none',
+      'description': '기본 배경',
+    },
+    'characters': draft ? _buildCharactersDraftPayload() : _buildCharactersPayload(),
     'character_relationships': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
+    'is_adult': false,
     'audio_settings': _buildAudioSettingsPayload(),
     'max_players': _maxPlayers,
     'game_mode': _gameMode,
@@ -1464,30 +1390,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'character_selection_public': _characterSelectionPublic,
   };
 
+  Map<String, dynamic> _buildUpdatePayload() =>
+      _buildContentPayload(includeContentId: false);
+
+  void _applyCharacterIdsFromResponse(Map<String, dynamic> data) {
+    final chars = (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    if (chars.isNotEmpty) {
+      for (int i = 0; i < chars.length && i < _characters.length; i++) {
+        _characters[i].characterId = chars[i]['character_id'] as String?;
+      }
+      return;
+    }
+
+    final ids = (data['character_ids'] as List?)?.map((e) => e.toString()).toList() ?? [];
+    for (int i = 0; i < ids.length && i < _characters.length; i++) {
+      _characters[i].characterId = ids[i];
+    }
+  }
+
   Future<void> _saveDraftToApi() async {
     if (_isLoading) return;
     setState(() => _isLoading = true);
     try {
+      final res = await apiClient.saveContentDraft(
+        _buildContentPayload(draft: true),
+      );
+      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      _contentStatus = res['status'] as String? ?? 'draft';
+      _applyCharacterIdsFromResponse(res);
       if (_draftContentId != null) {
-        await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
-      } else {
         final prefs = await SharedPreferences.getInstance();
-        final existingSlotId = prefs.getString(_kPrefSaveSlotId);
-        final payload = {
-          'slot_id': existingSlotId,
-          'title': _titleCtrl.text.trim(),
-          'synopsis': _synopsisCtrl.text.trim(),
-          'context': _contextCtrl.text.trim(),
-          'characters': _buildCharactersDraftPayload(),
-          'character_relationships': _buildRelationshipsPayload(),
-          'events': _buildEventsPayload(),
-          'is_adult': false,
-        };
-        final res = await apiClient.saveContentSlot(payload);
-        final slotId = res['slot_id'] as String?;
-        if (slotId != null) {
-          await prefs.setString(_kPrefSaveSlotId, slotId);
-        }
+        await prefs.setString(_kPrefContentId, _draftContentId!);
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1512,9 +1445,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('임시저장으로 변경', style: TextStyle(color: Colors.white)),
+        title: const Text('수정본 저장', style: TextStyle(color: Colors.white)),
         content: const Text(
-          '임시저장 상태로 변경됩니다. 저장하시겠습니까?',
+          '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -1535,15 +1468,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await apiClient.unpublishContent(_draftContentId!);
       await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
       if (mounted) {
         setState(() {
           _isPublished = false;
+          _contentStatus = 'saved';
           _hasChanges = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('임시저장 상태로 변경되었습니다.')),
+          const SnackBar(content: Text('저장되었습니다. 공개가 취소되었습니다.')),
         );
       }
     } on DioException catch (e) {
@@ -1561,7 +1494,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final maxChars = user.maxCharacters;
-    final maxEvts = user.maxEvents;
     final contextMaxLen = user.contextMaxLength;
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
@@ -1573,8 +1505,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (didPop) return;
         if (_draftContentId != null) {
           try {
-            await apiClient.updateContent(
-                _draftContentId!, _buildUpdatePayload());
+            if (_contentStatus == 'draft') {
+              await apiClient.saveContentDraft(_buildContentPayload(draft: true));
+            } else {
+              await apiClient.updateContent(
+                  _draftContentId!, _buildUpdatePayload());
+            }
           } catch (_) {}
         }
         if (context.mounted) Navigator.of(context).pop();
@@ -1587,7 +1523,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           if (_isPublished && _hasChanges) ...[
             IconButton(
               icon: const Icon(Icons.save_outlined, color: Colors.orangeAccent),
-              tooltip: '임시저장으로 변경',
+              tooltip: '수정본 저장',
               onPressed: _isLoading ? null : _savePublishedAsDraft,
             ),
           ] else if (!_isPublished) ...[
