@@ -205,6 +205,10 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getContentDetail(String id) async =>
       await _get('/content/$id');
+  Future<Map<String, dynamic>> getMyContentDetail(String id) async =>
+      await _get('/content/me/$id');
+  Future<Map<String, dynamic>> saveContentDraft(Map<String, dynamic> data) async =>
+      await _post('/content/draft', data: data);
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async =>
       await _post('/content', data: data);
   Future<Map<String, dynamic>> extractContentStructure(
@@ -240,19 +244,6 @@ class ApiClient {
     final res = await _dio.patch('/content/$contentId', data: data);
     return res.data as Map<String, dynamic>;
   }
-
-  // 임시저장 슬롯 API
-  Future<Map<String, dynamic>> saveContentSlot(Map<String, dynamic> data) async =>
-      await _post('/content/save-slot', data: data);
-
-  Future<Map<String, dynamic>> getContentSlots() async =>
-      await _get('/content/save-slots');
-
-  Future<Map<String, dynamic>> getContentSlot(String slotId) async =>
-      await _get('/content/save-slot/$slotId');
-
-  Future<Map<String, dynamic>> deleteContentSlot(String slotId) async =>
-      await _delete('/content/save-slot/$slotId');
 
   // ==========================================
   // 3. Game API (핵심)

@@ -78,7 +78,6 @@ class UserState {
 
   // Tier-based limits
   int get writingSlotLimit => isProCreator ? 10 : 3;
-  int get saveSlotLimit => (isPro || isProCreator) ? 10 : 3;
   int get contextMaxLength => isProCreator ? 100000 : 9000;
   int get maxCharacters => isProCreator ? 10 : 3;
   int get maxEvents => isProCreator ? 100 : 9;
