@@ -242,7 +242,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E1E),
           title:
-              const Text('💡 히트', style: TextStyle(color: Colors.white)),
+              const Text('💡 힌트', style: TextStyle(color: Colors.white)),
           content: Text(
             res['hint'] as String? ?? '',
             style: const TextStyle(color: Colors.white70),

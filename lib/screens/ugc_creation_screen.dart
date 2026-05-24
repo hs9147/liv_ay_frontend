@@ -367,31 +367,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (title == null || title.isEmpty) return;
     if (!mounted) return;
 
-    final continueEditing = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('임시저장된 내용이 있습니다'),
-        content: const Text('이전에 작성하던 초안이 있습니다.\n이어서 작성하시겠습니까?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('삭제하고 새로 시작'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('이어서 작성하기'),
-          ),
-        ],
-      ),
-    );
-
-    if (!mounted) return;
-    if (continueEditing != true) {
-      await _clearDraft();
-      return;
-    }
-
     _titleCtrl.text = title;
     _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
     _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';

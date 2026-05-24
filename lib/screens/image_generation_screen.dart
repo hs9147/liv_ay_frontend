@@ -273,7 +273,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isCached ? '✨ 캐시 히트 (보석 차감 없음)' : '✅ 새로 생성됨 (1💎 차감)',
+          isCached ? '✨ 캐시 힌트 (보석 차감 없음)' : '✅ 새로 생성됨 (1💎 차감)',
           style: TextStyle(
             color: isCached ? Colors.cyanAccent : Colors.greenAccent,
             fontSize: 13,

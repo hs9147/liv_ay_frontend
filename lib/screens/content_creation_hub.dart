@@ -61,35 +61,31 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
     }
   }
 
-  Future<void> _onNewContent() async {
-    final hasDraft = _myWorks.any(
-      (w) => (w['status'] as String? ?? '') == 'draft',
-    );
-    if (hasDraft) {
-      final ok = await showDialog<bool>(
+Future<void> _onNewContent() async {
+    // 1. 작성 가능한 슬롯이 가득 찼는지 검사
+    if (_slotUsed >= _slotMax) {
+      await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text('이전 초안이 있습니다', style: TextStyle(color: Colors.white)),
+          title: const Text('작성 제한', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           content: const Text(
-            '이전에 작성하던 초안이 있습니다.\n새로 작성하면 작성 가능 콘텐츠 수에 새 항목이 추가됩니다.',
+            '가능한 작성 슬롯이 가득 찼습니다.\n새로운 콘텐츠를 작성하려면 기존 콘텐츠를 삭제해주세요.',
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('새로 작성', style: TextStyle(color: Colors.purpleAccent)),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('확인', style: TextStyle(color: Colors.purpleAccent)),
             ),
           ],
         ),
       );
-      if (ok != true) return;
+      return; // 슬롯이 꽉 찼으므로 진입 차단
     }
+
     if (!mounted) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
@@ -342,7 +338,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
     );
   }
 
-  void _confirmAndDelete(
+void _confirmAndDelete(
     BuildContext context, {
     required String id,
     required String title,
@@ -367,11 +363,16 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
       ),
     );
     if (confirmed != true) return;
+    
     try {
       await apiClient.deleteContent(id);
       if (!context.mounted) return;
+      
+      // 1. 목록에서 즉시 제거하여 UI 갱신
       setState(() => _myWorks.removeWhere((w) => (w['content_id'] ?? w['id']) == id));
+      
       if (mounted) {
+        // 2. 화면 이동 없이 스낵바 알림만 표시
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('삭제되었습니다.')),
         );
@@ -384,7 +385,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
       }
     }
   }
-
+    
   Future<void> _confirmPublish(
       BuildContext context, String id, String title) async {
     final ok = await showDialog<bool>(
