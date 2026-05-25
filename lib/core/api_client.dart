@@ -178,6 +178,8 @@ class ApiClient {
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>
       await _post('/auth/claim-monthly-gem');
+  Future<Map<String, dynamic>> getUsage() async =>
+      await _get('/auth/usage');
 
   // ==========================================
   // 2. Content API

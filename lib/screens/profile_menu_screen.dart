@@ -5,6 +5,7 @@ import '../providers/user_provider.dart';
 import 'my_page_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
+import 'usage_screen.dart';
 
 class ProfileMenuScreen extends ConsumerWidget {
   const ProfileMenuScreen({super.key});
@@ -50,6 +51,17 @@ class ProfileMenuScreen extends ConsumerWidget {
             _CreatorStatusCard(grade: user.creatorGrade),
             const Divider(color: Colors.white12, height: 1),
           ],
+          _buildMenuItem(
+            context,
+            icon: Icons.bar_chart_outlined,
+            title: '사용량',
+            subtitle: 'AI 기능 일일 한도 현황',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const UsageScreen()),
+            ),
+          ),
+          const Divider(color: Colors.white12, height: 1),
           _buildMenuItem(
             context,
             icon: Icons.receipt_long_outlined,
