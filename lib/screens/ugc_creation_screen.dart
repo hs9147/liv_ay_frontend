@@ -1851,7 +1851,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       Switch(
                         value: _characterSelectionPublic,
                         onChanged: (v) => setState(() { _characterSelectionPublic = v; _scheduleSave(); }),
-                        activeColor: Colors.cyanAccent,
+                        activeThumbColor: Colors.cyanAccent,
                       ),
                       Text(
                         _characterSelectionPublic ? '공개' : '비공개',

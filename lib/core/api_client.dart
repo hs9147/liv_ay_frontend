@@ -337,7 +337,7 @@ class ApiClient {
       await _get('/image/styles');
   Future<Map<String, dynamic>> generateImage(
     Map<String, dynamic> request,
-  ) async => await _post('/image/generate', data: request);
+  ) async => await _post('/image/generate/character', data: request);
 
   // ==========================================
   // 5. Credit API

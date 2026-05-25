@@ -7,7 +7,7 @@ import 'store_screen.dart';
 
 /// AI 이미지 생성 화면
 /// - UGC 작가가 캐릭터/배경 이미지를 1보석으로 생성
-/// - 백엔드: POST /image/generate
+/// - 백엔드: POST /image/generate/character
 /// - 응답: {image_url, gem_spent, gem_balance, style, is_cached}
 class ImageGenerationScreen extends ConsumerStatefulWidget {
   final String contentId;
