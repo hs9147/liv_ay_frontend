@@ -7,10 +7,11 @@ import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/common_app_bar_actions.dart';
 import 'gameplay_screen.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
-import 'content_creation_hub.dart';
+import 'ugc_creation_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -22,7 +23,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  bool _dailyClaimed = false;
+  List<Map<String, dynamic>> _myRegisteredWorks = [];
 
   @override
   void initState() {
@@ -31,6 +32,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final q = _searchController.text.trim();
       if (q != _searchQuery) setState(() => _searchQuery = q);
     });
+    _loadRegisteredWorks();
+  }
+
+  Future<void> _loadRegisteredWorks() async {
+    try {
+      final res = await apiClient.getMyContents();
+      final items = List<Map<String, dynamic>>.from(res['items'] ?? []);
+      final registered = items.where((item) {
+        final status = item['status'] as String? ?? '';
+        final isPublished = item['is_published'] as bool? ?? false;
+        final isRegistered = item['is_registered'] as bool? ?? false;
+        return status == 'registered' ||
+            status == 'published' ||
+            isPublished ||
+            isRegistered;
+      }).toList();
+      if (mounted) setState(() => _myRegisteredWorks = registered);
+    } catch (_) {}
   }
 
   @override
@@ -295,7 +314,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(userProvider);
     final featuredAsync = ref.watch(featuredContentsProvider);
     final trendingAsync = ref.watch(trendingContentsProvider);
     final sessionsAsync = ref.watch(gameSessionsProvider);
@@ -303,20 +321,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Liv_ay 로비'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16.0),
-              child: Text(
-                '🪙 ${user.coins}',
-                style: const TextStyle(
-                    color: Colors.yellow,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16),
-              ),
-            ),
-          )
-        ],
+        actions: const [CommonAppBarActions()],
       ),
       body: RefreshIndicator(
         color: Colors.purpleAccent,
@@ -325,7 +330,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ref.invalidate(featuredContentsProvider);
           ref.invalidate(trendingContentsProvider);
           ref.invalidate(gameSessionsProvider);
-          await ref.read(userProvider.notifier).fetchMe();
+          await Future.wait([
+            ref.read(userProvider.notifier).fetchMe(),
+            _loadRegisteredWorks(),
+          ]);
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -341,9 +349,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (_searchQuery.isNotEmpty)
                 _buildSearchResults(_searchQuery)
               else ...[
-                _buildBanners(context, ref, user),
-                const SizedBox(height: 24),
                 _buildResumeSection(sessionsAsync),
+                _buildMyWorksSection(),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
@@ -608,97 +615,126 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildBanners(
-      BuildContext context, WidgetRef ref, UserState user) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+  Widget _buildMyWorksSection() {
+    if (_myRegisteredWorks.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          child: Text(
+            '✏️ 나의 작품',
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.tealAccent),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 170,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            scrollDirection: Axis.horizontal,
+            itemCount: _myRegisteredWorks.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, i) =>
+                _buildMyWorkCard(_myRegisteredWorks[i]),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  Widget _buildMyWorkCard(Map<String, dynamic> work) {
+    final contentId =
+        work['content_id'] as String? ?? work['id'] as String? ?? '';
+    final title = work['title'] as String? ?? '';
+    final thumbnailUrl = work['thumbnail_url'] as String?;
+
+    return Container(
+      width: 140,
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2C),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.tealAccent.withValues(alpha: 0.4)),
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!_dailyClaimed)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.purple.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.purpleAccent),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('오늘의 출석 보상',
-                      style:
-                          TextStyle(fontSize: 16, color: Colors.white)),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
-                    onPressed: () async {
-                      try {
-                        final res = await apiClient.getDailyCoin();
-                        if (res['coin_balance'] != null) {
-                          ref
-                              .read(userProvider.notifier)
-                              .syncBalance(res['coin_balance'] as int);
-                        }
-                        if (context.mounted) {
-                          setState(() => _dailyClaimed = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                                content: Text(
-                                    res['message'] ?? '50 코인을 받았습니다!')),
-                          );
-                        }
-                      } on DioException catch (e) {
-                        if (e.error is ApiException &&
-                            (e.error as ApiException).statusCode == 429) {
-                          if (context.mounted) {
-                            setState(() => _dailyClaimed = true);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text(
-                                      '이미 오늘 출석 보상을 수령하셨습니다.')),
-                            );
-                          }
-                        }
-                      }
-                    },
-                    child: const Text('50 코인 받기',
-                        style: TextStyle(color: Colors.white)),
-                  )
-                ],
-              ),
-            ),
-          if (!user.firstContentPosted) ...[
-            const SizedBox(height: 10),
-            GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const ContentCreationHubScreen()),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.teal.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.tealAccent),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.edit_note, color: Colors.tealAccent),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
-                        style: TextStyle(fontSize: 14, color: Colors.white),
+          Expanded(
+            child: ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(11)),
+              child: thumbnailUrl != null
+                  ? Image.network(
+                      thumbnailUrl,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: const Color(0xFF2A2A3E),
+                        child: const Icon(Icons.image,
+                            color: Colors.white24, size: 40),
                       ),
+                    )
+                  : Container(
+                      color: const Color(0xFF2A2A3E),
+                      child: const Icon(Icons.auto_stories,
+                          color: Colors.white24, size: 40),
                     ),
-                    Icon(Icons.arrow_forward_ios,
-                        size: 14, color: Colors.tealAccent),
-                  ],
-                ),
-              ),
             ),
-          ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          UGCCreationScreen(contentId: contentId),
+                    ),
+                  ).then((_) => _loadRegisteredWorks()),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.tealAccent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Icon(Icons.edit_outlined,
+                        color: Colors.tealAccent, size: 18),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => _startNewGame(contentId),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.purpleAccent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Icon(Icons.play_arrow,
+                        color: Colors.purpleAccent, size: 18),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

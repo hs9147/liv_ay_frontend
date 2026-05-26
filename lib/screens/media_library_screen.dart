@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,11 +19,23 @@ class MediaLibraryScreen extends StatefulWidget {
 class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
   List<Map<String, dynamic>> _items = [];
   bool _isLoading = true;
+  String? _authToken;
 
   @override
   void initState() {
     super.initState();
     _loadMedia();
+    _fetchAuthToken();
+  }
+
+  Future<void> _fetchAuthToken() async {
+    try {
+      final token =
+          await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (mounted && token != null) {
+        setState(() => _authToken = token);
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadMedia() async {
@@ -179,6 +192,9 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                 url,
                 height: 300,
                 fit: BoxFit.contain,
+                headers: _authToken != null
+                    ? {'Authorization': 'Bearer $_authToken'}
+                    : const {},
                 errorBuilder: (_, __, ___) => const Icon(
                     Icons.broken_image,
                     size: 64,
@@ -317,6 +333,9 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   : Image.network(
                       url,
                       fit: BoxFit.cover,
+                      headers: _authToken != null
+                          ? {'Authorization': 'Bearer $_authToken'}
+                          : const {},
                       errorBuilder: (_, __, ___) => const Icon(
                           Icons.broken_image,
                           color: Colors.white24,

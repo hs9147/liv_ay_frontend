@@ -6,9 +6,9 @@ import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
+import '../widgets/common_app_bar_actions.dart';
 import 'transactions_screen.dart';
 import 'pro_subscription_screen.dart';
-import 'media_library_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({super.key});
@@ -22,6 +22,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   List<Map<String, dynamic>> _products = [];
   bool _isLoadingProducts = true;
   bool _isAdProcessing = false;
+  bool _dailyClaimed = false;
   final _gemExchangeCtrl = TextEditingController();
 
   late final TabController _tabController;
@@ -241,42 +242,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('상점'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.photo_library_outlined),
-            tooltip: '미디어 보관함',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const MediaLibraryScreen()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.receipt_long_outlined),
-            tooltip: '거래 내역',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const TransactionsScreen()),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Row(
-              children: [
-                Text('🪙 ${user.coins}',
-                    style: const TextStyle(
-                        color: Colors.yellow,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(width: 12),
-                Text('💎 ${user.gems}',
-                    style: const TextStyle(
-                        color: Colors.cyanAccent,
-                        fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        ],
+        actions: const [CommonAppBarActions()],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -308,6 +274,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (!_dailyClaimed) ...[
+                    _buildAttendanceBanner(),
+                    const SizedBox(height: 20),
+                  ],
                   if (!user.isAdDisabled) ...[
                     _buildSectionTitle('🎥 광고 보고 무료 코인'),
                     const SizedBox(height: 12),
@@ -453,6 +423,59 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 ),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAttendanceBanner() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.purple.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.purpleAccent),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text('오늘의 출석 보상',
+              style: TextStyle(fontSize: 16, color: Colors.white)),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent),
+            onPressed: () async {
+              try {
+                final res = await apiClient.getDailyCoin();
+                if (res['coin_balance'] != null) {
+                  ref
+                      .read(userProvider.notifier)
+                      .syncBalance(res['coin_balance'] as int);
+                }
+                if (mounted) {
+                  setState(() => _dailyClaimed = true);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                        content:
+                            Text(res['message'] ?? '50 코인을 받았습니다!')),
+                  );
+                }
+              } on DioException catch (e) {
+                if (e.error is ApiException &&
+                    (e.error as ApiException).statusCode == 429) {
+                  if (mounted) {
+                    setState(() => _dailyClaimed = true);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('이미 오늘 출석 보상을 수령하셨습니다.')),
+                    );
+                  }
+                }
+              }
+            },
+            child: const Text('50 코인 받기',
+                style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

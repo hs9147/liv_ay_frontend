@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
+import '../widgets/common_app_bar_actions.dart';
 import 'my_page_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
@@ -19,6 +20,7 @@ class ProfileMenuScreen extends ConsumerWidget {
         title: const Text('프로필'),
         backgroundColor: Colors.black,
         automaticallyImplyLeading: false,
+        actions: const [CommonAppBarActions()],
       ),
       body: ListView(
         children: [

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
+import '../widgets/common_app_bar_actions.dart';
 import 'ugc_creation_screen.dart';
 
 class ContentCreationHubScreen extends ConsumerStatefulWidget {
@@ -94,15 +95,41 @@ Future<void> _onNewContent() async {
 
   @override
   Widget build(BuildContext context) {
-    final isCreator = ref.watch(userProvider).isCreator;
+    final user = ref.watch(userProvider);
+    final isCreator = user.isCreator;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('창작 스튜디오'),
         backgroundColor: Colors.black,
+        actions: const [CommonAppBarActions()],
       ),
       body: Column(
         children: [
+          if (!user.firstContentPosted)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.teal.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.tealAccent),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.edit_note, color: Colors.tealAccent),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
+                        style: TextStyle(fontSize: 14, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: SizedBox(
