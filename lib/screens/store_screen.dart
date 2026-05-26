@@ -22,7 +22,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   List<Map<String, dynamic>> _products = [];
   bool _isLoadingProducts = true;
   bool _isAdProcessing = false;
-  bool _dailyClaimed = false;
   final _gemExchangeCtrl = TextEditingController();
 
   late final TabController _tabController;
@@ -274,10 +273,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!_dailyClaimed) ...[
-                    _buildAttendanceBanner(),
-                    const SizedBox(height: 20),
-                  ],
                   if (!user.isAdDisabled) ...[
                     _buildSectionTitle('🎥 광고 보고 무료 코인'),
                     const SizedBox(height: 12),
@@ -423,59 +418,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAttendanceBanner() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.purple.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.purpleAccent),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Text('오늘의 출석 보상',
-              style: TextStyle(fontSize: 16, color: Colors.white)),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent),
-            onPressed: () async {
-              try {
-                final res = await apiClient.getDailyCoin();
-                if (res['coin_balance'] != null) {
-                  ref
-                      .read(userProvider.notifier)
-                      .syncBalance(res['coin_balance'] as int);
-                }
-                if (mounted) {
-                  setState(() => _dailyClaimed = true);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content:
-                            Text(res['message'] ?? '50 코인을 받았습니다!')),
-                  );
-                }
-              } on DioException catch (e) {
-                if (e.error is ApiException &&
-                    (e.error as ApiException).statusCode == 429) {
-                  if (mounted) {
-                    setState(() => _dailyClaimed = true);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('이미 오늘 출석 보상을 수령하셨습니다.')),
-                    );
-                  }
-                }
-              }
-            },
-            child: const Text('50 코인 받기',
-                style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

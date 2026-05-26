@@ -23,6 +23,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _dailyClaimed = false;
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
   @override
@@ -314,6 +315,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(userProvider);
     final featuredAsync = ref.watch(featuredContentsProvider);
     final trendingAsync = ref.watch(trendingContentsProvider);
     final sessionsAsync = ref.watch(gameSessionsProvider);
@@ -349,6 +351,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (_searchQuery.isNotEmpty)
                 _buildSearchResults(_searchQuery)
               else ...[
+                _buildBanners(context, ref, user),
+                const SizedBox(height: 16),
                 _buildResumeSection(sessionsAsync),
                 _buildMyWorksSection(),
                 const Padding(
@@ -612,6 +616,101 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildBanners(
+      BuildContext context, WidgetRef ref, UserState user) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        children: [
+          if (!_dailyClaimed)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.purple.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.purpleAccent),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('오늘의 출석 보상',
+                      style: TextStyle(fontSize: 16, color: Colors.white)),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent),
+                    onPressed: () async {
+                      try {
+                        final res = await apiClient.getDailyCoin();
+                        if (res['coin_balance'] != null) {
+                          ref
+                              .read(userProvider.notifier)
+                              .syncBalance(res['coin_balance'] as int);
+                        }
+                        if (context.mounted) {
+                          setState(() => _dailyClaimed = true);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                                content: Text(
+                                    res['message'] ?? '50 코인을 받았습니다!')),
+                          );
+                        }
+                      } on DioException catch (e) {
+                        if (e.error is ApiException &&
+                            (e.error as ApiException).statusCode == 429) {
+                          if (context.mounted) {
+                            setState(() => _dailyClaimed = true);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content:
+                                      Text('이미 오늘 출석 보상을 수령하셨습니다.')),
+                            );
+                          }
+                        }
+                      }
+                    },
+                    child: const Text('50 코인 받기',
+                        style: TextStyle(color: Colors.white)),
+                  ),
+                ],
+              ),
+            ),
+          if (!user.firstContentPosted) ...[
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const UGCCreationScreen()),
+              ).then((_) => _loadRegisteredWorks()),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.teal.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.tealAccent),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.edit_note, color: Colors.tealAccent),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
+                        style: TextStyle(fontSize: 14, color: Colors.white),
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_ios,
+                        size: 14, color: Colors.tealAccent),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 

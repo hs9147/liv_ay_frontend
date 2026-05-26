@@ -106,30 +106,6 @@ Future<void> _onNewContent() async {
       ),
       body: Column(
         children: [
-          if (!user.firstContentPosted)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.teal.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.tealAccent),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.edit_note, color: Colors.tealAccent),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
-                        style: TextStyle(fontSize: 14, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: SizedBox(
