@@ -174,6 +174,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   bool _isLoading = false;
   bool _isExtractingStructure = false;
+  bool _isPaidExtracting = false;
+  String _paidExtractStage = '';   // '' | 'scene_extraction' | 'event_determination' | 'event_relationship'
+  int _paidExtractProcessed = 0;
+  int _paidExtractTotal = 0;
   bool _isPublished = false;
   bool _hasChanges = false;
   String? _draftContentId;
@@ -1186,6 +1190,290 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _extractStructurePaid() async {
+    if (_isLoading || _isExtractingStructure || _isPaidExtracting) return;
+
+    if (widget.contentId != null && _contentStatus != 'draft') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
+        ),
+      );
+      return;
+    }
+
+    if (_titleCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('콘텐츠 제목을 먼저 입력해 주세요.')),
+      );
+      return;
+    }
+    if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+      );
+      return;
+    }
+    if (_contextCtrl.text.trim().length < _kContextMinLength) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요.')),
+      );
+      return;
+    }
+
+    final user = ref.read(userProvider);
+    if (user.gems < 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('보석이 부족합니다. (1보석 필요)')),
+      );
+      return;
+    }
+
+    final confirmMsg = _hasStructureInput
+        ? '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n정밀 추출 시 보석 1개가 소모됩니다.'
+        : '씬 단위 정밀 분석을 실행합니다.\n보석 1개가 소모됩니다. 계속하시겠습니까?';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('정밀 추출', style: TextStyle(color: Colors.white)),
+        content: Text(confirmMsg, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('추출하기 (◆ 1보석)',
+                style: TextStyle(color: Colors.amberAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _isPaidExtracting = true;
+      _paidExtractStage = 'scene_extraction';
+      _paidExtractProcessed = 0;
+      _paidExtractTotal = 0;
+    });
+
+    try {
+      final maxChars = user.maxCharacters;
+      final maxEvts = user.maxEvents;
+      Map<String, dynamic>? resultData;
+
+      await for (final event in apiClient.extractContentStructureStream({
+        'title': _titleCtrl.text.trim(),
+        'synopsis': _synopsisCtrl.text.trim(),
+        'context': _contextCtrl.text.trim(),
+        'max_characters': maxChars,
+        'max_events': maxEvts,
+      })) {
+        if (!mounted) break;
+        final type = event['type'] as String?;
+
+        if (type == 'progress') {
+          final stage = event['stage'] as String? ?? '';
+          if (stage == 'scene_extraction') {
+            setState(() {
+              _paidExtractStage = stage;
+              _paidExtractProcessed =
+                  (event['accumulated_chars'] as num?)?.toInt() ?? 0;
+              _paidExtractTotal =
+                  (event['total_chars'] as num?)?.toInt() ?? 0;
+            });
+          } else if (stage == 'event_determination') {
+            setState(() {
+              _paidExtractStage = stage;
+              _paidExtractProcessed =
+                  (event['processed_scenes'] as num?)?.toInt() ?? 0;
+              _paidExtractTotal =
+                  (event['total_scenes'] as num?)?.toInt() ?? 0;
+            });
+          } else if (stage == 'event_relationship') {
+            setState(() {
+              _paidExtractStage = stage;
+              _paidExtractProcessed = 0;
+              _paidExtractTotal = 0;
+            });
+          }
+        } else if (type == 'result') {
+          resultData = event;
+        } else if (type == 'error') {
+          throw ApiException(
+              500, event['detail']?.toString() ?? '추출 중 오류가 발생했습니다.');
+        }
+      }
+
+      if (!mounted) return;
+      if (resultData == null) {
+        throw ApiException(500, '추출 결과를 받지 못했습니다.');
+      }
+
+      final extractedCharacters = _parsePaidExtractedCharacters(
+        resultData['characters'],
+        maxChars: maxChars,
+      );
+      final extractedEvents = _parsePaidExtractedEvents(
+        resultData['events'],
+        maxEvents: maxEvts,
+      );
+
+      setState(() {
+        _characters
+          ..clear()
+          ..addAll(
+              extractedCharacters.isNotEmpty ? extractedCharacters : [_CharacterInput()]);
+        _relationships.clear();
+        _events
+          ..clear()
+          ..addAll(extractedEvents);
+        _draftContentId = null;
+        _structureRevision++;
+        _evalResult = null;
+      });
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kPrefContentId);
+      if (!mounted) return;
+      _scheduleSave();
+
+      final warnings = (resultData['warnings'] as List?)
+              ?.map((w) => w.toString())
+              .where((w) => w.trim().isNotEmpty)
+              .toList() ??
+          [];
+      if (warnings.isNotEmpty) {
+        await _showExtractionWarnings(warnings);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('정밀 추출 결과를 입력 폼에 반영했습니다.')),
+        );
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '정밀 추출에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPaidExtracting = false;
+          _paidExtractStage = '';
+          _paidExtractProcessed = 0;
+          _paidExtractTotal = 0;
+        });
+      }
+    }
+  }
+
+  // SceneExtractedCharacter → _CharacterInput 매핑 (유료 추출 전용)
+  List<_CharacterInput> _parsePaidExtractedCharacters(dynamic raw,
+      {int maxChars = 3}) {
+    final list = raw is List ? raw : const [];
+    return list
+        .take(maxChars)
+        .map((item) {
+          final c = item is Map ? item : const {};
+          final actions =
+              c['actions'] is Map ? c['actions'] as Map : const {};
+          final staticInfo = c['static_info']?.toString() ?? '';
+          return _CharacterInput(
+            name: _asString(c['name']),
+            appearance: staticInfo.length > 500
+                ? staticInfo.substring(0, 500)
+                : staticInfo,
+            background: _asString(actions['background']),
+            values: _asString(actions['values']),
+            restrictions: _asString(actions['restrictions']),
+            desires: _asString(actions['desires']),
+            abilities: _asString(actions['abilities']),
+            trauma: _asString(actions['trauma']),
+          );
+        })
+        .where((c) => c.name.trim().isNotEmpty)
+        .toList();
+  }
+
+  // SceneExtractedEvent → _EventInput 매핑 (유료 추출 전용)
+  List<_EventInput> _parsePaidExtractedEvents(dynamic raw,
+      {int maxEvents = 9}) {
+    final list = raw is List ? raw : const [];
+    return list
+        .take(maxEvents)
+        .map((item) {
+          final data = item is Map ? item : const {};
+          final priority = _asInt(data['priority'], fallback: 1).clamp(0, 3);
+
+          final firstCond = data['first_occurrence_condition'] is Map
+              ? data['first_occurrence_condition'] as Map
+              : const {};
+          final secondCond = data['second_occurrence_condition'] is Map
+              ? data['second_occurrence_condition'] as Map
+              : const {};
+
+          // event_stages: stage는 number[] → 유효 단계마다 별도 트리거로 확장
+          final eventStages = <_TriggerEventStage>[];
+          for (final e in (secondCond['event_stages'] as List?) ?? []) {
+            if (e is! Map) continue;
+            final stages = e['stage'] is List ? e['stage'] as List : const [];
+            if (stages.isEmpty) {
+              eventStages.add(_TriggerEventStage()
+                ..eventId = e['event_id']?.toString() ?? ''
+                ..eventName = e['event_name']?.toString() ?? ''
+                ..stage = 0);
+            } else {
+              for (final s in stages) {
+                eventStages.add(_TriggerEventStage()
+                  ..eventId = e['event_id']?.toString() ?? ''
+                  ..eventName = e['event_name']?.toString() ?? ''
+                  ..stage = _asInt(s, fallback: 0));
+              }
+            }
+          }
+
+          final eventResults = ((secondCond['event_results'] as List?) ?? [])
+              .whereType<Map>()
+              .map((e) => _TriggerEventResult()
+                ..eventId = e['event_id']?.toString() ?? ''
+                ..eventName = e['event_name']?.toString() ?? ''
+                ..stage = _asInt(e['stage'], fallback: 0)
+                ..result = e['result']?.toString() ?? '')
+              .toList();
+
+          final triggers = _EventTriggers()
+            ..currentTime = _asString(firstCond['time'])
+            ..eventStages = eventStages
+            ..eventResults = eventResults;
+
+          return _EventInput()
+            ..name = _asString(data['name'])
+            ..description = _asString(data['summary'])
+            ..priority = EventPriority.values[priority]
+            ..triggers = triggers
+            ..requiredCharacters = (data['character_actions'] as Map?)
+                    ?.keys
+                    .map((k) => k.toString())
+                    .toList() ??
+                [];
+        })
+        .where((e) => e.name.trim().isNotEmpty)
+        .toList();
+  }
+
   List<_CharacterInput> _parseExtractedCharacters(dynamic raw, {int maxChars = 3}) {
     final list = raw is List ? raw : const [];
     return list
@@ -1370,6 +1658,135 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       'required_characters': t.requiredCharacters,
       'forbidden_characters': t.forbiddenCharacters,
     };
+  }
+
+  Widget _buildPaidExtractionProgress() {
+    const stages = [
+      ('scene_extraction', '장면을 분석하는 중…'),
+      ('event_determination', '이야기 흐름을 파악하는 중…'),
+      ('event_relationship', '사건 관계를 정리하는 중…'),
+    ];
+    const stageOrder = ['scene_extraction', 'event_determination', 'event_relationship'];
+    final currentIdx = stageOrder.indexOf(_paidExtractStage);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2C),
+        border: Border.all(color: Colors.amberAccent.withOpacity(0.4)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Context 정밀 분석 중',
+            style: TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+          ),
+          const SizedBox(height: 16),
+          ...stages.indexed.map((entry) {
+            final idx = entry.$1;
+            final (stageId, label) = entry.$2;
+            final isCurrent = _paidExtractStage == stageId;
+            final isDone = currentIdx > idx;
+
+            final hasProgress = isCurrent && _paidExtractTotal > 0;
+            final progress =
+                hasProgress ? _paidExtractProcessed / _paidExtractTotal : null;
+            final progressText = hasProgress
+                ? (stageId == 'scene_extraction'
+                    ? '$_paidExtractProcessed / ${_paidExtractTotal}자'
+                    : '$_paidExtractProcessed / ${_paidExtractTotal}씬')
+                : '';
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isDone
+                            ? Icons.check_circle
+                            : (isCurrent
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_off),
+                        color: isDone
+                            ? Colors.greenAccent
+                            : (isCurrent
+                                ? Colors.amberAccent
+                                : Colors.white30),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: isDone
+                              ? Colors.white54
+                              : (isCurrent ? Colors.white : Colors.white30),
+                          fontSize: 13,
+                          fontWeight: isCurrent
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                      if (isCurrent && _paidExtractTotal == 0) ...[
+                        const SizedBox(width: 8),
+                        const SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(
+                              color: Colors.amberAccent, strokeWidth: 2),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (progress != null) ...[
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 26),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LinearProgressIndicator(
+                            value: progress,
+                            backgroundColor: Colors.white12,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.amberAccent),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${(progress * 100).toStringAsFixed(0)}%  $progressText',
+                            style: const TextStyle(
+                                color: Colors.white54, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (isCurrent &&
+                      _paidExtractTotal == 0 &&
+                      stageId == 'event_relationship') ...[
+                    const SizedBox(height: 6),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 26),
+                      child: LinearProgressIndicator(
+                        backgroundColor: Colors.white12,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.amberAccent),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
   }
 
   Future<void> _showExtractionWarnings(List<String> warnings) async {
@@ -1660,42 +2077,105 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: OutlinedButton.icon(
-                      onPressed: (_isLoading || _isExtractingStructure)
-                          ? null
-                          : _extractStructureFromContext,
-                      icon: _isExtractingStructure
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                color: Colors.cyanAccent,
-                                strokeWidth: 2,
+                  if (_isPaidExtracting)
+                    _buildPaidExtractionProgress()
+                  else
+                    Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 44,
+                                child: OutlinedButton.icon(
+                                  onPressed: (_isLoading ||
+                                          _isExtractingStructure ||
+                                          _isPaidExtracting)
+                                      ? null
+                                      : _extractStructureFromContext,
+                                  icon: _isExtractingStructure
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            color: Colors.cyanAccent,
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(Icons.auto_fix_high,
+                                          color: Colors.cyanAccent, size: 18),
+                                  label: Text(
+                                    _isExtractingStructure
+                                        ? '분석 중...'
+                                        : '무료 추출',
+                                    style: const TextStyle(
+                                      color: Colors.cyanAccent,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                        color: Colors.cyanAccent),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8),
+                                  ),
+                                ),
                               ),
-                            )
-                          : const Icon(
-                              Icons.auto_fix_high,
-                              color: Colors.cyanAccent,
-                              size: 18,
                             ),
-                      label: Text(
-                        _isExtractingStructure
-                            ? 'AI가 구조를 추출하는 중...'
-                            : 'AI로 캐릭터/관계/사건 추출',
-                        style: const TextStyle(
-                          color: Colors.cyanAccent,
-                          fontWeight: FontWeight.bold,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: SizedBox(
+                                height: 44,
+                                child: OutlinedButton.icon(
+                                  onPressed: (_isLoading ||
+                                          _isExtractingStructure ||
+                                          _isPaidExtracting)
+                                      ? null
+                                      : _extractStructurePaid,
+                                  icon: const Icon(Icons.diamond_outlined,
+                                      color: Colors.amberAccent, size: 18),
+                                  label: const Text(
+                                    '정밀 추출  ◆ 1보석',
+                                    style: TextStyle(
+                                      color: Colors.amberAccent,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                        color: Colors.amberAccent),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.cyanAccent),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '빠른 분석, 보석 불필요',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    color: Colors.white38, fontSize: 11),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '씬 단위 정밀 분석, 긴 소설에 권장',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    color: Colors.white38, fontSize: 11),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
                   const SizedBox(height: 24),
 
                 // ── 참가자 설정 ──
