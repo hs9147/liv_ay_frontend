@@ -6,19 +6,23 @@ import '../providers/user_provider.dart';
 import 'store_screen.dart';
 
 /// AI 이미지 생성 화면
-/// - UGC 작가가 캐릭터/배경 이미지를 1보석으로 생성
-/// - 백엔드: POST /image/generate/character
-/// - 응답: {image_url, gem_spent, gem_balance, style, is_cached}
+/// - 캐릭터 이미지: 1보석 (character_id != null)
+/// - 커버 이미지: 1보석 (isCover == true)
+/// - 배경 이미지: 1보석 (characterId == null, isCover == false)
 class ImageGenerationScreen extends ConsumerStatefulWidget {
   final String contentId;
-  final String? characterId; // null이면 배경 이미지
+  final String? characterId;
   final String? defaultPrompt;
+  final bool isCover;
+  final List<String> coverCharacterIds;
 
   const ImageGenerationScreen({
     super.key,
     required this.contentId,
     this.characterId,
     this.defaultPrompt,
+    this.isCover = false,
+    this.coverCharacterIds = const [],
   });
 
   @override
@@ -56,7 +60,6 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
         });
       }
     } catch (_) {
-      // 실패 시 기본 4종만 표시
       _styles = const [
         {'id': 'anime', 'label': '애니메이션'},
         {'id': 'watercolor', 'label': '수채화'},
@@ -74,18 +77,27 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
     });
 
     try {
-      final payload = <String, dynamic>{
-        'content_id': widget.contentId,
-        'target': widget.characterId != null ? 'character' : 'background',
-        'style': _style,
-        if (widget.characterId != null) 'character_id': widget.characterId,
-        if (_promptCtrl.text.trim().isNotEmpty)
-          'prompt_override': _promptCtrl.text.trim(),
-      };
+      Map<String, dynamic> res;
+      if (widget.isCover) {
+        res = await apiClient.generateCoverImage(
+          widget.contentId,
+          characterIds: widget.coverCharacterIds,
+          style: _style,
+        );
+        final url = res['thumbnail_url'] as String? ?? res['image_url'] as String? ?? '';
+        res = {...res, 'image_url': url};
+      } else {
+        final payload = <String, dynamic>{
+          'content_id': widget.contentId,
+          'target': widget.characterId != null ? 'character' : 'background',
+          'style': _style,
+          if (widget.characterId != null) 'character_id': widget.characterId,
+          if (_promptCtrl.text.trim().isNotEmpty)
+            'prompt_override': _promptCtrl.text.trim(),
+        };
+        res = await apiClient.generateImage(payload);
+      }
 
-      final res = await apiClient.generateImage(payload);
-
-      // 보석 잔액 즉시 반영
       ref.read(userProvider.notifier).fetchMe();
 
       if (mounted) {
@@ -101,7 +113,6 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
         code = apiErr.statusCode;
       }
       if (code == 402) {
-        // 보석 부족 → 상점 안내
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -144,15 +155,20 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final isCharacter = widget.characterId != null;
+    final String title;
+    if (widget.isCover) {
+      title = '커버 이미지 생성';
+    } else if (isCharacter) {
+      title = '캐릭터 이미지 생성';
+    } else {
+      title = '배경 이미지 생성';
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
         backgroundColor: Colors.black,
-        title: Text(
-          isCharacter ? '캐릭터 이미지 생성' : '배경 이미지 생성',
-          style: const TextStyle(color: Colors.white),
-        ),
+        title: Text(title, style: const TextStyle(color: Colors.white)),
         actions: [
           Center(
             child: Padding(
@@ -198,37 +214,39 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 24),
-            const Text('프롬프트 (선택)',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text(
-              '비워두면 캐릭터 정보를 기반으로 자동 생성됩니다.',
-              style: TextStyle(color: Colors.white38, fontSize: 11),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _promptCtrl,
-              maxLength: 500,
-              maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              decoration: InputDecoration(
-                hintText: isCharacter
-                    ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
-                    : '예: 황량한 사막, 일몰',
-                hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                filled: true,
-                fillColor: const Color(0xFF1E1E1E),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+            if (!widget.isCover) ...[
+              const SizedBox(height: 24),
+              const Text('프롬프트 (선택)',
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              const Text(
+                '비워두면 캐릭터 정보를 기반으로 자동 생성됩니다.',
+                style: TextStyle(color: Colors.white38, fontSize: 11),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _promptCtrl,
+                maxLength: 500,
+                maxLines: 3,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: isCharacter
+                      ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
+                      : '예: 황량한 사막, 일몰',
+                  hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                  filled: true,
+                  fillColor: const Color(0xFF1E1E1E),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
+            ] else
+              const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -268,6 +286,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
     final imageUrl = _result?['image_url'] as String? ?? '';
     final isCached = _result?['is_cached'] == true;
     final gemBalance = _result?['gem_balance'] as int?;
+    final aspectRatio = widget.characterId != null ? 832.0 / 1216.0 : 1216.0 / 832.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +309,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: AspectRatio(
-            aspectRatio: widget.characterId != null ? 832 / 1216 : 1216 / 832,
+            aspectRatio: aspectRatio,
             child: imageUrl.isEmpty
                 ? Container(
                     color: Colors.black26,

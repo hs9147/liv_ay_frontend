@@ -277,7 +277,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${item['_label']}: ${item['name'] ?? ''}',
+                      '${item[\'_label\']}: ${item[\'name\'] ?? \'\'}',
                       style: const TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ),
@@ -956,7 +956,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final charsWithImages = _characters
         .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
         .toList();
-    final hasNamedChars = _characters.any((c) => c.name.trim().isNotEmpty);
+    final charIds = charsWithImages.map((c) => c.characterId!).toList();
 
     if (hasNamedChars && charsWithImages.isEmpty) {
       final proceed = await showDialog<bool>(
