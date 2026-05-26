@@ -280,8 +280,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   const Icon(Icons.lock_outline, color: Colors.orangeAccent, size: 14),
                   const SizedBox(width: 6),
                   Expanded(
+                    // 수정 후 (큰따옴표 활용)
                     child: Text(
-                      '${item[\'_label\']}: ${item[\'name\'] ?? \'\'}',
+                      "${item['_label']}: ${item['name'] ?? ''}",
                       style: const TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ),
@@ -962,7 +963,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
     final charIds = charsWithImages.map((c) => c.characterId!).toList();
 
-    if (hasNamedChars && charsWithImages.isEmpty) {
+    if (charsWithImages.isEmpty) {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -987,8 +988,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       );
       if (proceed != true || !mounted) return;
     }
-
-    final charIds = charsWithImages.map((c) => c.characterId!).toList();
 
     final url = await Navigator.push<String>(
       context,
