@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 // 커스텀 예외 클래스 (UI에서 캐치하기 위함)
 class ApiException implements Exception {
@@ -216,6 +218,88 @@ class ApiClient {
   Future<Map<String, dynamic>> extractContentStructure(
     Map<String, dynamic> data,
   ) async => await _post('/content/extract-structure', data: data);
+
+  /// 유료 추출 (SSE 스트리밍) — 보석 1개 소모
+  /// 반환 스트림: progress / result / error 이벤트 Map
+  Stream<Map<String, dynamic>> extractContentStructureStream(
+    Map<String, dynamic> data,
+  ) async* {
+    final user = _auth.currentUser;
+    final token = user != null ? await user.getIdToken() : null;
+
+    final url = Uri.parse('$baseUrl/content/extract-structure-stream');
+    final request = http.Request('POST', url);
+    request.headers['Content-Type'] = 'application/json';
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    request.body = jsonEncode(data);
+
+    final client = http.Client();
+    try {
+      final streamedResponse = await client.send(request);
+      if (streamedResponse.statusCode != 200) {
+        final body = await streamedResponse.stream.bytesToString();
+        throw ApiException(
+          streamedResponse.statusCode,
+          _parseSseErrorDetail(body, streamedResponse.statusCode),
+        );
+      }
+
+      final buffer = StringBuffer();
+      await for (final chunk
+          in streamedResponse.stream.transform(utf8.decoder)) {
+        buffer.write(chunk);
+        var text = buffer.toString();
+
+        while (text.contains('\n\n')) {
+          final idx = text.indexOf('\n\n');
+          final block = text.substring(0, idx);
+          text = text.substring(idx + 2);
+          for (final line in block.split('\n')) {
+            if (line.startsWith('data: ')) {
+              final jsonStr = line.substring(6).trim();
+              if (jsonStr.isNotEmpty) {
+                try {
+                  yield jsonDecode(jsonStr) as Map<String, dynamic>;
+                } catch (_) {}
+              }
+            }
+          }
+        }
+        buffer.clear();
+        buffer.write(text);
+      }
+
+      // 스트림 종료 후 버퍼 잔여분 처리
+      final remaining = buffer.toString().trim();
+      if (remaining.isNotEmpty) {
+        for (final line in remaining.split('\n')) {
+          if (line.startsWith('data: ')) {
+            final jsonStr = line.substring(6).trim();
+            if (jsonStr.isNotEmpty) {
+              try {
+                yield jsonDecode(jsonStr) as Map<String, dynamic>;
+              } catch (_) {}
+            }
+          }
+        }
+      }
+    } finally {
+      client.close();
+    }
+  }
+
+  String _parseSseErrorDetail(String body, int statusCode) {
+    try {
+      final data = jsonDecode(body);
+      if (data is Map && data['detail'] != null) {
+        return data['detail'].toString();
+      }
+    } catch (_) {}
+    if (statusCode == 400) return '보석이 부족합니다. (1보석 필요)';
+    if (statusCode == 429) return '오늘 추출 횟수를 초과했습니다.';
+    if (statusCode == 403) return '권한이 없습니다.';
+    return '추출에 실패했습니다.';
+  }
   Future<Map<String, dynamic>> evaluateContent(String id) async =>
       await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> publishContent(String id) async =>
