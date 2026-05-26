@@ -178,6 +178,8 @@ class ApiClient {
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>
       await _post('/auth/claim-monthly-gem');
+  Future<Map<String, dynamic>> getUsage() async =>
+      await _get('/auth/usage');
 
   // ==========================================
   // 2. Content API
@@ -218,8 +220,8 @@ class ApiClient {
       await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> publishContent(String id) async =>
       await _post('/content/$id/publish');
-  Future<Map<String, dynamic>> registerContent(String id) async =>
-      await _post('/content/$id/register');
+  Future<Map<String, dynamic>> registerContent(String id, {bool useGem = false}) async =>
+      await _post('/content/$id/register${useGem ? '?use_gem=true' : ''}');
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;

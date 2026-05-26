@@ -12,6 +12,7 @@ import 'image_generation_screen.dart';
 
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
+const _kContextGemThreshold = 5000;
 
 const _kPrefTitle = kPrefUgcTitle;
 const _kPrefSynopsis = kPrefUgcSynopsis;
@@ -41,6 +42,7 @@ class _CharacterInput {
   String atmosphere;
   String hidden;
   String forbidden;
+  String talent;
   String? imageUrl;
   String? characterId;
   // Behavioral fields
@@ -51,6 +53,7 @@ class _CharacterInput {
   String values;
   String restrictions;
   String desires;
+  String abilities;
   String trauma;
   // Audio
   final _VoiceSettings voiceSettings = _VoiceSettings();
@@ -74,6 +77,7 @@ class _CharacterInput {
     this.atmosphere = '',
     this.hidden = '',
     this.forbidden = '',
+    this.talent = '',
     this.imageUrl,
     this.characterId,
     this.background = '',
@@ -83,6 +87,7 @@ class _CharacterInput {
     this.values = '',
     this.restrictions = '',
     this.desires = '',
+    this.abilities = '',
     this.trauma = '',
   });
 }
@@ -186,7 +191,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
-  bool _isGeneratingCover = false;
 
   // 오디오 설정 (전체 카탈로그 아이템 맵 저장 — 소유 여부 확인 포함)
   List<Map<String, dynamic>> _audioCatalog = [];
@@ -451,6 +455,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             atmosphere: _asString(st['atmosphere']),
             hidden: _asString(st['hidden']),
             forbidden: _asString(st['forbidden']),
+            talent: _asString(st['talent']),
             imageUrl: st['base_image_url'] as String?,
             characterId: c['character_id'] as String?,
             ageGroup: st['age_group'] as String? ?? '성인',
@@ -461,6 +466,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             values: _asString(beh['values'] ?? dyn['values']),
             restrictions: _asString(beh['restrictions']),
             desires: _asString(beh['desires']),
+            abilities: _asString(beh['abilities']),
             trauma: _asString(beh['trauma']),
           ));
         }
@@ -570,6 +576,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'personality': c.personality.trim(),
           'hidden': c.hidden.trim(),
           'forbidden': c.forbidden.trim(),
+          'talent': c.talent.trim(),
           'appearance': c.appearance.trim(),
           'face': c.face.trim(),
           'body_type': c.bodyType.trim(),
@@ -595,6 +602,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'values': c.values.trim(),
           'restrictions': c.restrictions.trim(),
           'desires': c.desires.trim(),
+          'abilities': c.abilities.trim(),
           'trauma': c.trauma.trim(),
         },
         'dynamic': {
@@ -628,6 +636,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'atmosphere': c.atmosphere.trim(),
         'hidden': c.hidden.trim(),
         'forbidden': c.forbidden.trim(),
+        'talent': c.talent.trim(),
         if (c.imageUrl != null && c.imageUrl!.isNotEmpty) 'base_image_url': c.imageUrl,
       },
       'behavioral': {
@@ -638,6 +647,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'values': c.values.trim(),
         'restrictions': c.restrictions.trim(),
         'desires': c.desires.trim(),
+        'abilities': c.abilities.trim(),
         'trauma': c.trauma.trim(),
       },
     }).toList();
@@ -838,6 +848,27 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _registerContentWithGem() async {
+    setState(() => _isLoading = true);
+    try {
+      await _saveForEvaluation();
+      await apiClient.registerContent(_draftContentId!, useGem: true);
+      if (!mounted) return;
+      setState(() => _contentStatus = 'registered');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('보석 1개를 사용하여 등록되었습니다.')),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '작품 등록에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _registerContent() async {
     if (_draftContentId == null) return;
     setState(() => _isLoading = true);
@@ -916,8 +947,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
   }
 
-  Future<void> _generateCoverImage() async {
-    if (_isGeneratingCover || _draftContentId == null) return;
+  Future<void> _openCoverImageGen() async {
+    setState(() => _isLoading = true);
+    final ok = await _ensureDraftCreated();
+    setState(() => _isLoading = false);
+    if (!ok || !mounted) return;
 
     final charsWithImages = _characters
         .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
@@ -925,47 +959,96 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final hasNamedChars = _characters.any((c) => c.name.trim().isNotEmpty);
 
     if (hasNamedChars && charsWithImages.isEmpty) {
-      final goBack = await showDialog<bool>(
+      final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E2C),
           title: const Text('캐릭터 이미지 없음', style: TextStyle(color: Colors.white)),
           content: const Text(
-            '캐릭터 이미지가 없어 인물 없이 표지를 생성합니다.\n캐릭터를 먼저 생성하시겠습니까?',
+            '캐릭터 이미지가 없어 인물 없이 표지를 생성합니다.\n계속하시겠습니까?',
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('인물 없이 생성', style: TextStyle(color: Colors.white54)),
+              child: const Text('취소', style: TextStyle(color: Colors.white54)),
             ),
-            TextButton(
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('취소', style: TextStyle(color: Colors.purpleAccent)),
+              child: const Text('인물 없이 생성', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
       );
-      if (goBack == true || !mounted) return;
+      if (proceed != true || !mounted) return;
     }
 
-    setState(() => _isGeneratingCover = true);
+    final charIds = charsWithImages.map((c) => c.characterId!).toList();
+
+    final url = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ImageGenerationScreen(
+          contentId: _draftContentId!,
+          isCover: true,
+          coverCharacterIds: charIds,
+        ),
+      ),
+    );
+    if (url != null && url.isNotEmpty && mounted) {
+      setState(() => _coverImageUrl = url);
+    }
+  }
+
+  Future<void> _openMediaLibraryForCharacter(int charIndex) async {
+    final c = _characters[charIndex];
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('캐릭터 이미지 수정', style: TextStyle(color: Colors.white)),
+        content: const Text('캐릭터 이미지를 수정하시겠습니까?',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('수정하기', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isLoading = true);
     try {
-      final charIds = charsWithImages.map((c) => c.characterId!).toList();
-      final res = await apiClient.generateCoverImage(_draftContentId!, characterIds: charIds);
+      final data = await apiClient.getMediaLibrary();
       if (!mounted) return;
-      setState(() => _coverImageUrl = res['thumbnail_url'] as String?);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('표지 이미지가 생성되었습니다. 잔여 💎${res['gem_balance']}')),
+      final items = (data['items'] as List? ?? []).cast<Map<String, dynamic>>();
+      final charImages = items
+          .where((item) => (item['type'] as String? ?? '') == 'character')
+          .toList();
+      if (!mounted) return;
+      final selectedUrl = await showDialog<String>(
+        context: context,
+        builder: (ctx) => _MediaPickerDialog(images: charImages),
       );
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
-          : '표지 이미지 생성에 실패했습니다.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      if (selectedUrl != null && selectedUrl.isNotEmpty && mounted) {
+        setState(() => c.imageUrl = selectedUrl);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('미디어 보관함을 불러오지 못했습니다.')),
+        );
+      }
     } finally {
-      if (mounted) setState(() => _isGeneratingCover = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -1124,6 +1207,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             atmosphere: _asString(st['atmosphere']),
             hidden: _asString(st['hidden']),
             forbidden: _asString(st['forbidden']),
+            talent: _asString(st['talent']),
             imageUrl: _nullableString(st['base_image_url']),
             characterId: c['character_id'] as String?,
             ageGroup: _asString(st['age_group'], fallback: '성인'),
@@ -1134,6 +1218,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             values: _asString(beh['values'] ?? dyn['values']),
             restrictions: _asString(beh['restrictions']),
             desires: _asString(beh['desires']),
+            abilities: _asString(beh['abilities']),
             trauma: _asString(beh['trauma']),
           );
         })
@@ -1558,21 +1643,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ],
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: (_isLoading || _isGeneratingCover || _draftContentId == null)
+                          onPressed: (_isLoading || _draftContentId == null)
                               ? null
-                              : _generateCoverImage,
-                          icon: _isGeneratingCover
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.amberAccent,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
+                              : _openCoverImageGen,
+                          icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
                           label: Text(
-                            _isGeneratingCover ? '표지 생성 중...' : '표지 이미지 생성 (1💎)',
+                            _coverImageUrl != null ? '커버 이미지 다시 생성하기' : '커버 이미지 생성 (1💎)',
                             style: const TextStyle(color: Colors.amberAccent),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -1911,32 +1987,58 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   _buildAudioSettingsSection(),
 
                   const SizedBox(height: 32),
-                  if (_evalResult == null)
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _requestEvaluation,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purpleAccent,
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                    color: Colors.white, strokeWidth: 2))
-                            : const Text('AI 흥행 기대치 평가받기',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _registerContentWithGem,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent,
                       ),
-                    )
-                  else
-                    _buildResultCard(),
+                      child: _isLoading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                  color: Colors.white, strokeWidth: 2))
+                          : const Text('1보석으로 등록하기',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                    ),
+                  ),
+                  if (contextLen <= _kContextGemThreshold) ...[
+                    const SizedBox(height: 12),
+                    if (_evalResult == null)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: _isLoading ? null : _requestEvaluation,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purpleAccent.withOpacity(0.6),
+                          ),
+                          child: _isLoading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                      color: Colors.white, strokeWidth: 2))
+                              : const Text('무료 흥행 기대치 평가받기',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                        ),
+                      )
+                    else
+                      _buildResultCard(),
+                  ],
                 ],
               ),
             ),
@@ -2857,32 +2959,48 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 72,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A2A),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.white12),
+                GestureDetector(
+                  onTap: (c.imageUrl != null && c.imageUrl!.isNotEmpty && !_isLoading)
+                      ? () => _openMediaLibraryForCharacter(i)
+                      : null,
+                  child: Container(
+                    width: 72,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2A2A2A),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: (c.imageUrl != null && c.imageUrl!.isNotEmpty)
+                            ? Colors.cyanAccent.withOpacity(0.4)
+                            : Colors.white12,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: c.imageUrl == null || c.imageUrl!.isEmpty
+                        ? const Center(
+                            child: Icon(Icons.person, color: Colors.white24, size: 36),
+                          )
+                        : Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.network(
+                                c.imageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.broken_image, color: Colors.white24, size: 36,
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 0, left: 0, right: 0,
+                                child: Container(
+                                  color: Colors.black45,
+                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                  child: const Icon(Icons.edit, color: Colors.white70, size: 12),
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: c.imageUrl == null || c.imageUrl!.isEmpty
-                      ? const Center(
-                          child: Icon(
-                            Icons.person,
-                            color: Colors.white24,
-                            size: 36,
-                          ),
-                        )
-                      : Image.network(
-                          c.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.broken_image,
-                            color: Colors.white24,
-                            size: 36,
-                          ),
-                        ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -3043,6 +3161,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               initialValue: c.forbidden,
               onChanged: (v) => c.forbidden = v,
             ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '재능',
+              hint: '특기, 재능, 특수한 능력',
+              initialValue: c.talent,
+              onChanged: (v) => c.talent = v,
+            ),
             const SizedBox(height: 16),
             // ── Behavioral fields ──
             const Text(
@@ -3076,6 +3201,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               hint: '깊은 욕구 또는 집쉾',
               initialValue: c.desires,
               onChanged: (v) => c.desires = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '능력',
+              hint: '스킬, 능력, 특수 기술',
+              initialValue: c.abilities,
+              onChanged: (v) => c.abilities = v,
             ),
             const SizedBox(height: 8),
             _buildInlineField(
@@ -3426,6 +3558,79 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           Text('${score ?? 0}점',
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+}
+
+class _MediaPickerDialog extends StatelessWidget {
+  final List<Map<String, dynamic>> images;
+  const _MediaPickerDialog({required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF1E1E2C),
+      insetPadding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('캐릭터 이미지 선택',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold)),
+          ),
+          if (images.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Text('저장된 캐릭터 이미지가 없습니다.',
+                  style: TextStyle(color: Colors.white54)),
+            )
+          else
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.5),
+              child: GridView.builder(
+                padding: const EdgeInsets.all(12),
+                shrinkWrap: true,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: 0.75,
+                ),
+                itemCount: images.length,
+                itemBuilder: (ctx, idx) {
+                  final url = images[idx]['url'] as String? ?? '';
+                  return GestureDetector(
+                    onTap: () => Navigator.pop(ctx, url),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        url,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Colors.black26,
+                          child: const Icon(Icons.broken_image,
+                              color: Colors.white24),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            ),
+          ),
         ],
       ),
     );
