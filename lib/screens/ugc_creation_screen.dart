@@ -853,27 +853,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _registerContentWithGem() async {
-    setState(() => _isLoading = true);
-    try {
-      await _saveForEvaluation();
-      await apiClient.registerContent(_draftContentId!, useGem: true);
-      if (!mounted) return;
-      setState(() => _contentStatus = 'registered');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('보석 1개를 사용하여 등록되었습니다.')),
-      );
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
-          : '작품 등록에 실패했습니다.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
   Future<void> _registerContent() async {
     if (_draftContentId == null) return;
     setState(() => _isLoading = true);
@@ -2466,31 +2445,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   _buildAudioSettingsSection(),
 
                   const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _registerContentWithGem,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent,
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                  color: Colors.white, strokeWidth: 2))
-                          : const Text('1보석으로 등록하기',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                    ),
-                  ),
                   if (contextLen <= _kContextGemThreshold) ...[
-                    const SizedBox(height: 12),
                     if (_evalResult == null)
                       SizedBox(
                         width: double.infinity,
