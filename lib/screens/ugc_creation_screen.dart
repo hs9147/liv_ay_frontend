@@ -12,7 +12,6 @@ import 'image_generation_screen.dart';
 
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
-const _kContextGemThreshold = 5000;
 
 const _kPrefTitle = kPrefUgcTitle;
 const _kPrefSynopsis = kPrefUgcSynopsis;
@@ -2302,34 +2301,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   _buildAudioSettingsSection(),
 
                   const SizedBox(height: 32),
-                  if (contextLen <= _kContextGemThreshold) ...[
-                    if (_evalResult == null)
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _requestEvaluation,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.purpleAccent.withOpacity(0.6),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                      color: Colors.white, strokeWidth: 2))
-                              : const Text('무료 흥행 기대치 평가받기',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
+                  if (_evalResult == null)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _requestEvaluation,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.purpleAccent.withOpacity(0.6),
                         ),
-                      )
-                    else
-                      _buildResultCard(),
-                  ],
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2))
+                            : const Text('무료 흥행 기대치 평가받기',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                      ),
+                    )
+                  else
+                    _buildResultCard(),
                 ],
               ),
             ),
