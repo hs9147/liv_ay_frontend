@@ -6,9 +6,9 @@ import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
+import '../widgets/common_app_bar_actions.dart';
 import 'transactions_screen.dart';
 import 'pro_subscription_screen.dart';
-import 'media_library_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({super.key});
@@ -241,42 +241,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('상점'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.photo_library_outlined),
-            tooltip: '미디어 보관함',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const MediaLibraryScreen()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.receipt_long_outlined),
-            tooltip: '거래 내역',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const TransactionsScreen()),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Row(
-              children: [
-                Text('🪙 ${user.coins}',
-                    style: const TextStyle(
-                        color: Colors.yellow,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(width: 12),
-                Text('💎 ${user.gems}',
-                    style: const TextStyle(
-                        color: Colors.cyanAccent,
-                        fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        ],
+        actions: const [CommonAppBarActions()],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,

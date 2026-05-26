@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
+import '../widgets/common_app_bar_actions.dart';
 import 'ugc_creation_screen.dart';
 
 class ContentCreationHubScreen extends ConsumerStatefulWidget {
@@ -94,12 +95,14 @@ Future<void> _onNewContent() async {
 
   @override
   Widget build(BuildContext context) {
-    final isCreator = ref.watch(userProvider).isCreator;
+    final user = ref.watch(userProvider);
+    final isCreator = user.isCreator;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('창작 스튜디오'),
         backgroundColor: Colors.black,
+        actions: const [CommonAppBarActions()],
       ),
       body: Column(
         children: [

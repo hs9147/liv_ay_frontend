@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/user_provider.dart';
+import '../providers/creator_provider.dart';
+import '../screens/media_library_screen.dart';
+
+/// 홈·창작·상점·프로필 공통 AppBar 우측 영역:
+/// 미디어 보관함 아이콘 + 🪙 코인 + 💎 젬 + 💰 캐시(PRO 크리에이터만)
+class CommonAppBarActions extends ConsumerWidget {
+  const CommonAppBarActions({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(userProvider);
+    final cash = user.isProCreator
+        ? (ref.watch(cashBalanceProvider).valueOrNull ?? 0)
+        : 0;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.photo_library_outlined),
+          tooltip: '미디어 보관함',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const MediaLibraryScreen()),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 12.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '🪙 ${user.coins}',
+                style: const TextStyle(
+                    color: Colors.yellow,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '💎 ${user.gems}',
+                style: const TextStyle(
+                    color: Colors.cyanAccent,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13),
+              ),
+              if (user.isProCreator) ...[
+                const SizedBox(width: 8),
+                Text(
+                  '💰 $cash',
+                  style: const TextStyle(
+                      color: Colors.amber,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
