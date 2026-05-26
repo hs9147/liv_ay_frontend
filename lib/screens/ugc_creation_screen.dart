@@ -853,27 +853,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _registerContentWithGem() async {
-    setState(() => _isLoading = true);
-    try {
-      await _saveForEvaluation();
-      await apiClient.registerContent(_draftContentId!, useGem: true);
-      if (!mounted) return;
-      setState(() => _contentStatus = 'registered');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('보석 1개를 사용하여 등록되었습니다.')),
-      );
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
-          : '작품 등록에 실패했습니다.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
   Future<void> _registerContent() async {
     if (_draftContentId == null) return;
     setState(() => _isLoading = true);
@@ -1261,16 +1240,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     });
 
     try {
-      final maxChars = user.maxCharacters;
-      final maxEvts = user.maxEvents;
-      Map<String, dynamic>? resultData;
-
       await for (final event in apiClient.extractContentStructureStream({
         'title': _titleCtrl.text.trim(),
         'synopsis': _synopsisCtrl.text.trim(),
         'context': _contextCtrl.text.trim(),
-        'max_characters': maxChars,
-        'max_events': maxEvts,
       })) {
         if (!mounted) break;
         final type = event['type'] as String?;
@@ -1300,8 +1273,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractTotal = 0;
             });
           }
-        } else if (type == 'result') {
-          resultData = event;
         } else if (type == 'error') {
           throw ApiException(
               500, event['detail']?.toString() ?? '추출 중 오류가 발생했습니다.');
@@ -1309,50 +1280,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
 
       if (!mounted) return;
-      if (resultData == null) {
-        throw ApiException(500, '추출 결과를 받지 못했습니다.');
-      }
-
-      final extractedCharacters = _parsePaidExtractedCharacters(
-        resultData['characters'],
-        maxChars: maxChars,
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('정밀 분석이 완료되었습니다.')),
       );
-      final extractedEvents = _parsePaidExtractedEvents(
-        resultData['events'],
-        maxEvents: maxEvts,
-      );
-
-      setState(() {
-        _characters
-          ..clear()
-          ..addAll(
-              extractedCharacters.isNotEmpty ? extractedCharacters : [_CharacterInput()]);
-        _relationships.clear();
-        _events
-          ..clear()
-          ..addAll(extractedEvents);
-        _draftContentId = null;
-        _structureRevision++;
-        _evalResult = null;
-      });
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kPrefContentId);
-      if (!mounted) return;
-      _scheduleSave();
-
-      final warnings = (resultData['warnings'] as List?)
-              ?.map((w) => w.toString())
-              .where((w) => w.trim().isNotEmpty)
-              .toList() ??
-          [];
-      if (warnings.isNotEmpty) {
-        await _showExtractionWarnings(warnings);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('정밀 추출 결과를 입력 폼에 반영했습니다.')),
-        );
-      }
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -1377,100 +1307,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         });
       }
     }
-  }
-
-  // SceneExtractedCharacter → _CharacterInput 매핑 (유료 추출 전용)
-  List<_CharacterInput> _parsePaidExtractedCharacters(dynamic raw,
-      {int maxChars = 3}) {
-    final list = raw is List ? raw : const [];
-    return list
-        .take(maxChars)
-        .map((item) {
-          final c = item is Map ? item : const {};
-          final actions =
-              c['actions'] is Map ? c['actions'] as Map : const {};
-          final staticInfo = c['static_info']?.toString() ?? '';
-          return _CharacterInput(
-            name: _asString(c['name']),
-            appearance: staticInfo.length > 500
-                ? staticInfo.substring(0, 500)
-                : staticInfo,
-            background: _asString(actions['background']),
-            values: _asString(actions['values']),
-            restrictions: _asString(actions['restrictions']),
-            desires: _asString(actions['desires']),
-            abilities: _asString(actions['abilities']),
-            trauma: _asString(actions['trauma']),
-          );
-        })
-        .where((c) => c.name.trim().isNotEmpty)
-        .toList();
-  }
-
-  // SceneExtractedEvent → _EventInput 매핑 (유료 추출 전용)
-  List<_EventInput> _parsePaidExtractedEvents(dynamic raw,
-      {int maxEvents = 9}) {
-    final list = raw is List ? raw : const [];
-    return list
-        .take(maxEvents)
-        .map((item) {
-          final data = item is Map ? item : const {};
-          final priority = _asInt(data['priority'], fallback: 1).clamp(0, 3);
-
-          final firstCond = data['first_occurrence_condition'] is Map
-              ? data['first_occurrence_condition'] as Map
-              : const {};
-          final secondCond = data['second_occurrence_condition'] is Map
-              ? data['second_occurrence_condition'] as Map
-              : const {};
-
-          // event_stages: stage는 number[] → 유효 단계마다 별도 트리거로 확장
-          final eventStages = <_TriggerEventStage>[];
-          for (final e in (secondCond['event_stages'] as List?) ?? []) {
-            if (e is! Map) continue;
-            final stages = e['stage'] is List ? e['stage'] as List : const [];
-            if (stages.isEmpty) {
-              eventStages.add(_TriggerEventStage()
-                ..eventId = e['event_id']?.toString() ?? ''
-                ..eventName = e['event_name']?.toString() ?? ''
-                ..stage = 0);
-            } else {
-              for (final s in stages) {
-                eventStages.add(_TriggerEventStage()
-                  ..eventId = e['event_id']?.toString() ?? ''
-                  ..eventName = e['event_name']?.toString() ?? ''
-                  ..stage = _asInt(s, fallback: 0));
-              }
-            }
-          }
-
-          final eventResults = ((secondCond['event_results'] as List?) ?? [])
-              .whereType<Map>()
-              .map((e) => _TriggerEventResult()
-                ..eventId = e['event_id']?.toString() ?? ''
-                ..eventName = e['event_name']?.toString() ?? ''
-                ..stage = _asInt(e['stage'], fallback: 0)
-                ..result = e['result']?.toString() ?? '')
-              .toList();
-
-          final triggers = _EventTriggers()
-            ..currentTime = _asString(firstCond['time'])
-            ..eventStages = eventStages
-            ..eventResults = eventResults;
-
-          return _EventInput()
-            ..name = _asString(data['name'])
-            ..description = _asString(data['summary'])
-            ..priority = EventPriority.values[priority]
-            ..triggers = triggers
-            ..requiredCharacters = (data['character_actions'] as Map?)
-                    ?.keys
-                    .map((k) => k.toString())
-                    .toList() ??
-                [];
-        })
-        .where((e) => e.name.trim().isNotEmpty)
-        .toList();
   }
 
   List<_CharacterInput> _parseExtractedCharacters(dynamic raw, {int maxChars = 3}) {
@@ -2466,31 +2302,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   _buildAudioSettingsSection(),
 
                   const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _registerContentWithGem,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent,
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                  color: Colors.white, strokeWidth: 2))
-                          : const Text('1보석으로 등록하기',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                    ),
-                  ),
                   if (contextLen <= _kContextGemThreshold) ...[
-                    const SizedBox(height: 12),
                     if (_evalResult == null)
                       SizedBox(
                         width: double.infinity,
