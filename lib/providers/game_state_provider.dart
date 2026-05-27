@@ -121,9 +121,15 @@ class GameStateNotifier extends StateNotifier<GameState> {
         unlockedCharacters: res['unlocked_characters'] != null
             ? List<String>.from(res['unlocked_characters'] as List)
             : state.unlockedCharacters,
-        debugState: res['debug'] != null
-            ? Map<String, dynamic>.from(res['debug'] as Map)
-            : state.debugState,
+        debugState: () {
+          final base = res['debug'] != null
+              ? Map<String, dynamic>.from(res['debug'] as Map)
+              : Map<String, dynamic>.from(state.debugState);
+          if (res['char_states'] != null) {
+            base['char_states'] = res['char_states'];
+          }
+          return base;
+        }(),
         shouldShowRating: res['should_show_rating'] == true,
       );
     } on DioException catch (e) {
