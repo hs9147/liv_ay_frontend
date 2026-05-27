@@ -612,7 +612,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     } else {
       timeStr = ct?.toString() ?? '';
     }
-    final place = worldState['current_place']?.toString() ?? '';
+    final site = worldState['current_site'] as Map?;
+    final region = site?['region']?.toString() ?? '';
+    final place = site?['place']?.toString() ?? '';
 
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
@@ -645,7 +647,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             const SizedBox(height: 12),
             _debugSection('시간/장소', [
               '시간: ${timeStr.isEmpty ? "미설정" : timeStr}',
-              '장소: ${place.isEmpty ? "미설정" : place}',
+              '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? "미설정" : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
             ]),
             const SizedBox(height: 10),
             _debugSection('사건 현황', [

@@ -10,6 +10,8 @@ class GameScene {
   final Map<String, dynamic>? bgmHint;
   final List<String> sfxHints;
   final List<Map<String, dynamic>> ttsConfigs;
+  final int coinBalance;
+  final int turnCount;
 
   GameScene({
     required this.sceneId, required this.sessionId, required this.situation,
@@ -17,6 +19,7 @@ class GameScene {
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
+    this.coinBalance = 0, this.turnCount = 0,
   });
 
   factory GameScene.fromJson(Map<String, dynamic> json) {
@@ -38,6 +41,8 @@ class GameScene {
       ttsConfigs: (json['tts_configs'] as List?)
           ?.map((e) => Map<String, dynamic>.from(e as Map))
           .toList() ?? [],
+      coinBalance: (json['coin_balance'] as num?)?.toInt() ?? 0,
+      turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -45,24 +50,33 @@ class GameScene {
 // 무대 위 캐릭터의 상세 상태 (연출용 데이터)
 class CharacterOnScene {
   final String characterId;
+  final int index;
   final String mood;
   final String outfit;
   final String position;
+  final int positionIndex;
   final String imageUrl;
 
   CharacterOnScene({
-    required this.characterId, required this.mood, required this.outfit,
-    required this.position, required this.imageUrl,
+    required this.characterId,
+    required this.index,
+    required this.mood,
+    required this.outfit,
+    required this.position,
+    required this.positionIndex,
+    required this.imageUrl,
   });
 
   factory CharacterOnScene.fromJson(Map<String, dynamic> json) {
-    final state = json['current_state'] ?? {};
+    final state = json['current_state'] as Map? ?? {};
     return CharacterOnScene(
-      characterId: json['character_id'] ?? '',
-      mood: state['mood'] ?? 'neutral',
-      outfit: state['outfit'] ?? 'default',
-      position: state['position'] ?? 'center',
-      imageUrl: json['image_url'] ?? '',
+      characterId: json['character_id']?.toString() ?? '',
+      index: (json['index'] as num?)?.toInt() ?? 0,
+      mood: state['mood']?.toString() ?? 'neutral',
+      outfit: state['outfit']?.toString() ?? 'default',
+      position: state['position']?.toString() ?? 'center',
+      positionIndex: (state['position_index'] as num?)?.toInt() ?? 0,
+      imageUrl: json['image_url']?.toString() ?? '',
     );
   }
 }
@@ -71,7 +85,7 @@ class CharacterOnScene {
 class Choice {
   final int id;
   final String text;
-  final String? choiceType;       // "conservative" | "progressive" | move
+  final String? choiceType;       // "conservative" | "progressive" | "move"
   final int? estimatedChange;
   final double? estimatedRisk;
 
