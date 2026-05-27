@@ -29,6 +29,7 @@ class _VoiceSettings {
 
 class _CharacterInput {
   // Static fields
+  List<String> titles = [];   // 호칭 목록 (예: ["공주님", "전하"])
   String name;
   String personality;
   String speechStyle;
@@ -147,6 +148,8 @@ class _EventTriggers {
 class _EventInput {
   String name = '';
   String description = '';
+  String summary = '';
+  List<String> stageRange = [];   // 예) ['도입', '결말']
   _EventTriggers triggers = _EventTriggers();
   EventPriority priority = EventPriority.main;  // 0=긴급 1=메인 2=서브 3=일상
   List<String> requiredCharacters = [];
@@ -165,6 +168,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final _titleCtrl = TextEditingController();
   final _synopsisCtrl = TextEditingController();
   final _contextCtrl = TextEditingController();
+  final _eraCtrl = TextEditingController();
   final _gameRulesCtrl = TextEditingController();
 
   final List<_CharacterInput> _characters = [_CharacterInput()];
@@ -215,6 +219,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _scheduleSave();
     });
     _titleCtrl.addListener(_scheduleSave);
+    _eraCtrl.addListener(_scheduleSave);
     _titleCtrl.addListener(_onContentChanged);
     _synopsisCtrl.addListener(_onContentChanged);
     _contextCtrl.addListener(_onContentChanged);
@@ -334,6 +339,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _titleCtrl.dispose();
     _synopsisCtrl.dispose();
     _contextCtrl.dispose();
+    _eraCtrl.dispose();
     _gameRulesCtrl.dispose();
     super.dispose();
   }
@@ -476,7 +482,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             desires: _asString(beh['desires']),
             abilities: _asString(beh['abilities']),
             trauma: _asString(beh['trauma']),
-          ));
+          )
+            ..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []);
         }
       }
 
@@ -506,6 +513,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final evt = _EventInput();
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
+          evt.summary = ev['summary'] as String? ?? '';
+          evt.stageRange = (ev['stage_range'] as List?)?.map((e) => e.toString()).toList() ?? [];
           final triggersData = ev['triggers'] as Map<String, dynamic>?;
           if (triggersData != null) {
             evt.triggers = _parseTriggers(triggersData);
@@ -529,6 +538,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
       _characterSelection = (data['character_selection'] as String?) ?? 'player';
       _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
+      _eraCtrl.text = ((data['background'] as Map?)?['era'] as String?) ?? '';
 
       setState(() {});
     } catch (_) {
@@ -592,6 +602,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'atmosphere': c.atmosphere.trim(),
           'speech_style': c.speechStyle.trim(),
           'age_group': c.ageGroup,
+          if (c.titles.isNotEmpty) 'titles': c.titles,
           if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
             'base_image_url': c.imageUrl,
           'voice_profile': {
@@ -645,6 +656,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'hidden': c.hidden.trim(),
         'forbidden': c.forbidden.trim(),
         'talent': c.talent.trim(),
+        if (c.titles.isNotEmpty) 'titles': c.titles,
         if (c.imageUrl != null && c.imageUrl!.isNotEmpty) 'base_image_url': c.imageUrl,
       },
       'behavioral': {
@@ -681,6 +693,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
+            if (e.value.summary.trim().isNotEmpty) 'summary': e.value.summary.trim(),
+            if (e.value.stageRange.isNotEmpty) 'stage_range': e.value.stageRange,
             'triggers': _buildTriggersMap(e.value.triggers),
             'priority': e.value.priority.index,
             'required_characters': e.value.requiredCharacters,
@@ -1336,7 +1350,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final st = (c['static'] ?? c['external']) is Map ? (c['static'] ?? c['external']) as Map : const {};
           final beh = (c['behavioral'] ?? c['internal']) is Map ? (c['behavioral'] ?? c['internal']) as Map : const {};
           final dyn = c['dynamic'] is Map ? c['dynamic'] as Map : const {};
-          return _CharacterInput(
+          final parsed = _CharacterInput(
             name: _asString(st['name'], fallback: _asString(c['name'])),
             gender: _asString(st['gender'], fallback: 'unknown'),
             personality: _asString(st['personality'], fallback: _asString(c['personality'])),
@@ -1362,6 +1376,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             abilities: _asString(beh['abilities']),
             trauma: _asString(beh['trauma']),
           );
+          parsed.titles = (c['titles'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          return parsed;
         })
         .where((c) => c.name.trim().isNotEmpty)
         .toList();
@@ -1403,6 +1419,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           return _EventInput()
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
+            ..summary = _asString(data['summary'])
+            ..stageRange = (data['stage_range'] as List?)?.map((e) => e.toString()).toList() ?? []
             ..triggers = _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
             ..priority = EventPriority.values[priority]
             ..requiredCharacters = (data['required_characters'] as List?)
@@ -1751,7 +1769,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'synopsis': _synopsisCtrl.text.trim(),
     'context': _contextCtrl.text.trim(),
     'background': {
-      'era': 'modern',
+      'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
       'time_of_day': 'midnight',
       'special': 'none',
       'description': '기본 배경',
@@ -1953,6 +1971,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     controller: _contextCtrl,
                     maxLines: 6,
                     counter: _buildCounter(contextLen, _kContextMinLength),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTextField(
+                    label: '시대 배경 (era)',
+                    hint: '예: 조선시대 중기, 근미래 디스토피아, 현대 한국 (미입력 시 "현대")',
+                    controller: _eraCtrl,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -2764,6 +2788,33 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               onChanged: (v) => ev.description = v,
             ),
             const SizedBox(height: 8),
+            _buildInlineField(
+              label: '요약 (100자 이내)',
+              hint: '간결한 사건 요약',
+              initialValue: ev.summary,
+              onChanged: (v) => ev.summary = v,
+            ),
+            if (ev.stageRange.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 56,
+                    child: Text('발생 구간', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  ),
+                  Chip(
+                    label: Text(
+                      ev.stageRange.join(' → '),
+                      style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    ),
+                    backgroundColor: Colors.white10,
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
             _buildTriggersSection(i, ev),
             const SizedBox(height: 8),
             Row(
@@ -3414,6 +3465,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               initialValue: c.name,
               onChanged: (v) => c.name = v,
             ),
+            if (c.titles.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: c.titles.map((t) => Chip(
+                  label: Text(t, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                  backgroundColor: Colors.white10,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                )).toList(),
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               children: [
