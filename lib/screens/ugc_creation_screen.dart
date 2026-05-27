@@ -177,6 +177,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _paidExtractStage = '';   // '' | 'scene_extraction' | 'event_determination' | 'event_relationship'
   int _paidExtractProcessed = 0;
   int _paidExtractTotal = 0;
+  bool _paidExtractionComplete = false;
+  String? _paidExtractContentId;
+  int _paidExtractEventCount = 0;
+  int _paidExtractCharCount = 0;
   bool _isPublished = false;
   bool _hasChanges = false;
   String? _draftContentId;
@@ -1243,6 +1247,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'title': _titleCtrl.text.trim(),
         'synopsis': _synopsisCtrl.text.trim(),
         'context': _contextCtrl.text.trim(),
+        'max_characters': user.maxCharacters,
+        'max_events': user.maxEvents,
       })) {
         if (!mounted) break;
         final type = event['type'] as String?;
@@ -1272,16 +1278,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractTotal = 0;
             });
           }
+        } else if (type == 'result') {
+          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
+          final chars = event['characters'];
+          final charCount = chars is List ? chars.length : 0;
+          final resultContentId = event['content_id'] as String?;
+          if (resultContentId != null) {
+            _draftContentId = resultContentId;
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(_kPrefContentId, resultContentId);
+          }
+          if (mounted) {
+            setState(() {
+              _paidExtractionComplete = true;
+              _paidExtractContentId = resultContentId ?? _draftContentId;
+              _paidExtractEventCount = eventCount;
+              _paidExtractCharCount = charCount;
+            });
+          }
         } else if (type == 'error') {
           throw ApiException(
               500, event['detail']?.toString() ?? '추출 중 오류가 발생했습니다.');
         }
       }
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('정밀 분석이 완료되었습니다.')),
-      );
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -1492,6 +1511,64 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       'required_characters': t.requiredCharacters,
       'forbidden_characters': t.forbiddenCharacters,
     };
+  }
+
+  Widget _buildPaidExtractionComplete() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A2C1A),
+        border: Border.all(color: Colors.greenAccent.withOpacity(0.4)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
+              SizedBox(width: 8),
+              Text(
+                '분석 완료',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '사건 $_paidExtractEventCount개, 캐릭터 $_paidExtractCharCount명이 저장되었습니다.',
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+          if (_paidExtractContentId != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          UGCCreationScreen(contentId: _paidExtractContentId),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('콘텐츠 편집으로 이동'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.greenAccent.withOpacity(0.15),
+                  foregroundColor: Colors.greenAccent,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _buildPaidExtractionProgress() {
@@ -1916,6 +1993,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   else
                     Column(
                       children: [
+                        if (_paidExtractionComplete)
+                          _buildPaidExtractionComplete(),
                         Row(
                           children: [
                             Expanded(
