@@ -27,7 +27,14 @@ class _ReportScreenState extends State<ReportScreen> {
   ];
 
   String? _selectedReason;
+  final TextEditingController _descriptionCtrl = TextEditingController();
   bool _isSubmitting = false;
+
+  @override
+  void dispose() {
+    _descriptionCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
     if (_selectedReason == null) {
@@ -36,9 +43,16 @@ class _ReportScreenState extends State<ReportScreen> {
       );
       return;
     }
+    final description = _descriptionCtrl.text.trim();
+    if (description.length < 10) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('신고 내용을 10자 이상 입력해 주세요.')),
+      );
+      return;
+    }
     setState(() => _isSubmitting = true);
     try {
-      await apiClient.reportContent(widget.contentId, _selectedReason!);
+      await apiClient.reportContent(widget.contentId, _selectedReason!, description);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('신고가 접수되었습니다. 검토 후 조치됩니다.')),
@@ -59,13 +73,12 @@ class _ReportScreenState extends State<ReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('콘텐츠 신고')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.contentTitle.isNotEmpty) ...[
-              Container(
+            if (widget.contentTitle.isNotEmpty) ...[              Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -98,12 +111,41 @@ class _ReportScreenState extends State<ReportScreen> {
                   activeColor: Colors.purpleAccent,
                   onChanged: (v) => setState(() => _selectedReason = v),
                 )),
-            const Spacer(),
+            const SizedBox(height: 20),
+            const Text(
+              '상세 내용을 입력해 주세요. (10자 이상)',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _descriptionCtrl,
+              enabled: !_isSubmitting,
+              maxLength: 500,
+              maxLines: 4,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: '신고 내용을 자세히 설명해 주세요.',
+                hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                filled: true,
+                fillColor: Colors.white10,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                counterStyle: const TextStyle(color: Colors.white38),
+              ),
+            ),
+            const SizedBox(height: 12),
             const Text(
               '허위 신고는 서비스 이용에 제한이 생길 수 있습니다.',
               style: TextStyle(color: Colors.white38, fontSize: 12),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               height: 50,
