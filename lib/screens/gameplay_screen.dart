@@ -654,10 +654,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               for (final entry in eventsState.entries)
                 () {
                   final ev = entry.value as Map? ?? {};
-                  final stage = (ev['stage'] as int?) ?? 0;
-                  final stageName = stage < stageNames.length
-                      ? stageNames[stage]
-                      : '$stage';
+                  final stageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
+                  final stageIdx = stageRaw.floor().clamp(0, stageNames.length - 1);
+                  final stageName = stageNames[stageIdx];
                   final summariesCount =
                       (ev['stage_summaries'] as List?)?.length ?? 0;
                   final flag = activeIds.contains(entry.key)
@@ -667,7 +666,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           : possibleIds.contains(entry.key)
                               ? '🔵 가능'
                               : '⚪ 미시작';
-                  return '$flag [${entry.key}] $stageName(단계$stage) 요약${summariesCount}개';
+                  return '$flag [${entry.key}] $stageName(${stageRaw.toStringAsFixed(1)}) 요약${summariesCount}개';
                 }(),
               if (possibleIds.isNotEmpty)
                 '발생가능: ${possibleIds.join(", ")}',
@@ -678,11 +677,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 () {
                   final cs = entry.value as Map? ?? {};
                   final emotion = cs['emotion'] as Map? ?? {};
-                  final emoStr = emotion.entries
-                      .map((e) => '${e.key}:${e.value}')
-                      .join('/');
-                  final purpose = cs['purpose']?.toString() ?? '';
-                  return '${entry.key}: 감정($emoStr)${purpose.isNotEmpty ? " / 목적: $purpose" : ""}';
+                  final mental = cs['mental'] as Map? ?? {};
+                  final physical = cs['physical'] as Map? ?? {};
+                  final location = cs['location'] as Map?;
+                  final emoStr = emotion.entries.map((e) => '${e.key}:${e.value}').join('/');
+                  final menStr = mental.entries.map((e) => '${e.key}:${e.value}').join('/');
+                  final phyStr = physical.entries.map((e) => '${e.key}:${e.value}').join('/');
+                  final locStr = location != null
+                      ? [location['region'], location['place']]
+                          .where((v) => v != null && v.toString().isNotEmpty)
+                          .join(' > ')
+                      : '';
+                  final parts = [
+                    if (emoStr.isNotEmpty) '감정($emoStr)',
+                    if (menStr.isNotEmpty) '정신($menStr)',
+                    if (phyStr.isNotEmpty) '신체($phyStr)',
+                    if (locStr.isNotEmpty) '위치($locStr)',
+                  ];
+                  return '${entry.key}: ${parts.join(' / ')}';
                 }(),
             ]),
             const SizedBox(height: 10),
