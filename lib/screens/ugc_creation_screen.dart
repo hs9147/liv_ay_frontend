@@ -40,6 +40,8 @@ class _CharacterInput {
   String bodyType;
   String skinTone;
   String atmosphere;
+  String job;
+  String secret;
   String hidden;
   String forbidden;
   String talent;
@@ -75,6 +77,8 @@ class _CharacterInput {
     this.bodyType = '',
     this.skinTone = '',
     this.atmosphere = '',
+    this.job = '',
+    this.secret = '',
     this.hidden = '',
     this.forbidden = '',
     this.talent = '',
@@ -104,7 +108,8 @@ class _RelationshipInput {
 class _TriggerEventStage {
   String eventId = '';
   String eventName = '';
-  int stage = 0;
+  int minStage = 0;
+  int maxStage = 6;
 }
 
 class _TriggerEventResult {
@@ -124,7 +129,7 @@ class _TriggerCharacterState {
 class _TriggerCharacterRelation {
   String charA = '';
   String charB = '';
-  String relation = '호의';
+  String relation = 'affection'; // affection|hostility|trust|fear
   int? minValue;
   int? maxValue;
 }
@@ -467,6 +472,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             bodyType: _asString(st['body_type']),
             skinTone: _asString(st['skin_tone']),
             atmosphere: _asString(st['atmosphere']),
+            job: _asString(st['job']),
+            secret: _asString(st['secret']),
             hidden: _asString(st['hidden']),
             forbidden: _asString(st['forbidden']),
             talent: _asString(st['talent']),
@@ -592,6 +599,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'weight': null,
           'race': 'human',
           'personality': c.personality.trim(),
+          if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
+          if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
           'hidden': c.hidden.trim(),
           'forbidden': c.forbidden.trim(),
           'talent': c.talent.trim(),
@@ -653,6 +662,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'body_type': c.bodyType.trim(),
         'skin_tone': c.skinTone.trim(),
         'atmosphere': c.atmosphere.trim(),
+        if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
+        if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
         'hidden': c.hidden.trim(),
         'forbidden': c.forbidden.trim(),
         'talent': c.talent.trim(),
@@ -1128,9 +1139,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (!mounted) return;
 
       final extractedCharacters = _parseExtractedCharacters(res['characters'], maxChars: maxChars);
-      final extractedRelationships = _parseExtractedRelationships(
-        res['character_relationships'],
-      );
       final extractedEvents = _parseExtractedEvents(res['events'], maxEvents: maxEvts);
 
       setState(() {
@@ -1141,9 +1149,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ? extractedCharacters
                 : [_CharacterInput()],
           );
-        _relationships
-          ..clear()
-          ..addAll(extractedRelationships);
+        _relationships.clear(); // v2.6: character_relationships 응답에서 제거됨
         _events
           ..clear()
           ..addAll(extractedEvents);
@@ -1151,10 +1157,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _structureRevision++;
         _evalResult = null;
       });
-
-      // 오디오 추천 적용
-      final recs = res['audio_recommendations'] as Map<String, dynamic>?;
-      if (recs != null) _applyAudioRecommendations(recs);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_kPrefContentId);
@@ -1360,6 +1362,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             bodyType: _asString(st['body_type']),
             skinTone: _asString(st['skin_tone']),
             atmosphere: _asString(st['atmosphere']),
+            job: _asString(st['job']),
+            secret: _asString(st['secret']),
             hidden: _asString(st['hidden']),
             forbidden: _asString(st['forbidden']),
             talent: _asString(st['talent']),
@@ -1421,7 +1425,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ..description = _asString(data['description'])
             ..summary = _asString(data['summary'])
             ..stageRange = (data['stage_range'] as List?)?.map((e) => e.toString()).toList() ?? []
-            ..triggers = _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
+            ..triggers = data.containsKey('second_occurrence_condition')
+                ? _parseExtractedEventTriggers(data)
+                : _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
             ..priority = EventPriority.values[priority]
             ..requiredCharacters = (data['required_characters'] as List?)
                 ?.map((e) => e.toString())
@@ -1448,6 +1454,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
+  // 저장된 콘텐츠(Firestore)에서 로드 시 사용 — triggers 키 기준
   _EventTriggers _parseTriggers(Map<String, dynamic> data) {
     return _EventTriggers()
       ..eventStages = ((data['event_stages'] as List?) ?? []).map((item) {
@@ -1455,7 +1462,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           return _TriggerEventStage()
             ..eventId = m['event_id']?.toString() ?? ''
             ..eventName = m['event_name']?.toString() ?? ''
-            ..stage = (m['stage'] as int?) ?? 0;
+            ..minStage = (m['min_stage'] as num?)?.toInt() ?? (m['stage'] as num?)?.toInt() ?? 0
+            ..maxStage = (m['max_stage'] as num?)?.toInt() ?? (m['stage'] as num?)?.toInt() ?? 6;
         }).toList()
       ..eventResults = ((data['event_results'] as List?) ?? []).map((item) {
           final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
@@ -1478,7 +1486,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           return _TriggerCharacterRelation()
             ..charA = m['char_a']?.toString() ?? ''
             ..charB = m['char_b']?.toString() ?? ''
-            ..relation = m['relation']?.toString() ?? '호의'
+            ..relation = m['relation']?.toString() ?? 'affection'
             ..minValue = m['min_value'] as int?
             ..maxValue = m['max_value'] as int?;
         }).toList()
@@ -1495,12 +1503,64 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           .map((e) => e.toString()).toList();
   }
 
+  // 추출 결과(SceneExtractedEvent) 파싱 — v2.6 신 형식, triggers 키 없이 직접 필드
+  _EventTriggers _parseExtractedEventTriggers(Map<String, dynamic> data) {
+    final soc = data['second_occurrence_condition'] as Map? ?? {};
+    final foc = data['first_occurrence_condition'] as Map? ?? {};
+    return _EventTriggers()
+      ..eventStages = ((soc['event_stages'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerEventStage()
+            ..eventId = m['event_id']?.toString() ?? ''
+            ..eventName = m['event_name']?.toString() ?? ''
+            ..minStage = (m['min_stage'] as num?)?.toInt() ?? 0
+            ..maxStage = (m['max_stage'] as num?)?.toInt() ?? 6;
+        }).toList()
+      ..eventResults = ((soc['event_results'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerEventResult()
+            ..eventId = m['event_id']?.toString() ?? ''
+            ..eventName = m['event_name']?.toString() ?? ''
+            ..stage = (m['stage'] as num?)?.toInt() ?? 0
+            ..result = m['result']?.toString() ?? '';
+        }).toList()
+      ..characterStates = ((data['character_states'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerCharacterState()
+            ..characterName = m['character_name']?.toString() ?? ''
+            ..stat = m['stat']?.toString() ?? 'joy'
+            ..minValue = (m['min_value'] as num?)?.toInt()
+            ..maxValue = (m['max_value'] as num?)?.toInt();
+        }).toList()
+      ..characterRelations = ((data['character_relations'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerCharacterRelation()
+            ..charA = m['char_a']?.toString() ?? ''
+            ..charB = m['char_b']?.toString() ?? ''
+            ..relation = m['relation']?.toString() ?? 'affection'
+            ..minValue = (m['min_value'] as num?)?.toInt()
+            ..maxValue = (m['max_value'] as num?)?.toInt();
+        }).toList()
+      ..characterLocations = ((data['character_locations'] as List?) ?? []).map((item) {
+          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+          return _TriggerCharacterLocation()
+            ..characterName = m['character_name']?.toString() ?? ''
+            ..locationKeyword = m['location_keyword']?.toString() ?? '';
+        }).toList()
+      ..currentTime = (foc['time'] as String?) ?? ''
+      ..requiredCharacters = ((data['required_characters'] as List?) ?? [])
+          .map((e) => e.toString()).toList()
+      ..forbiddenCharacters = ((data['forbidden_characters'] as List?) ?? [])
+          .map((e) => e.toString()).toList();
+  }
+
   Map<String, dynamic> _buildTriggersMap(_EventTriggers t) {
     return {
       'event_stages': t.eventStages.map((s) => {
           'event_id': s.eventId,
           'event_name': s.eventName,
-          'stage': s.stage,
+          'min_stage': s.minStage,
+          'max_stage': s.maxStage,
         }).toList(),
       'event_results': t.eventResults.map((r) => {
           'event_id': r.eventId,
@@ -2904,7 +2964,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
       ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
     ];
-    const relationOptions = ['호의', '악의', '신뢰', '두려움'];
+    const relationOptions = [
+      ('affection', '호의'), ('hostility', '악의'),
+      ('trust', '신뢰'), ('fear', '두려움'),
+    ];
 
     final stageItems = EventStage.values
         .map((s) => DropdownMenuItem<int>(value: s.index, child: Text('${s.index} ${s.label}')))
@@ -3019,14 +3082,27 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   })),
                   const SizedBox(width: 4),
                   DropdownButton<int>(
-                    value: item.stage,
+                    value: item.minStage,
                     dropdownColor: const Color(0xFF2A2A3C),
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
                     isDense: true,
                     items: stageItems,
                     onChanged: (v) {
-                      setState(() => item.stage = v ?? 0);
+                      setState(() => item.minStage = v ?? 0);
+                      _scheduleSave();
+                    },
+                  ),
+                  const Text('~', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                  DropdownButton<int>(
+                    value: item.maxStage,
+                    dropdownColor: const Color(0xFF2A2A3C),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    underline: const SizedBox(),
+                    isDense: true,
+                    items: stageItems,
+                    onChanged: (v) {
+                      setState(() => item.maxStage = v ?? 6);
                       _scheduleSave();
                     },
                   ),
@@ -3179,10 +3255,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     underline: const SizedBox(),
                     isDense: true,
                     items: relationOptions
-                        .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                        .map((r) => DropdownMenuItem(value: r.$1, child: Text(r.$2)))
                         .toList(),
                     onChanged: (v) {
-                      setState(() => item.relation = v ?? '호의');
+                      setState(() => item.relation = v ?? 'affection');
                       _scheduleSave();
                     },
                   ),
@@ -3578,6 +3654,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               hint: '예: 차갑고 귀족적인 인상',
               initialValue: c.atmosphere,
               onChanged: (v) => c.atmosphere = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '직업',
+              hint: '예: 형사, 의사, 학생',
+              initialValue: c.job,
+              onChanged: (v) => c.job = v,
+            ),
+            const SizedBox(height: 8),
+            _buildInlineField(
+              label: '비밀 (서사)',
+              hint: '스토리 속 숨겨진 비밀',
+              initialValue: c.secret,
+              onChanged: (v) => c.secret = v,
             ),
             const SizedBox(height: 8),
             _buildInlineField(

@@ -12,6 +12,7 @@ class GameScene {
   final List<Map<String, dynamic>> ttsConfigs;
   final int coinBalance;
   final int turnCount;
+  final String? aiUnderstood;
 
   GameScene({
     required this.sceneId, required this.sessionId, required this.situation,
@@ -19,7 +20,7 @@ class GameScene {
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
-    this.coinBalance = 0, this.turnCount = 0,
+    this.coinBalance = 0, this.turnCount = 0, this.aiUnderstood,
   });
 
   factory GameScene.fromJson(Map<String, dynamic> json) {
@@ -43,6 +44,7 @@ class GameScene {
           .toList() ?? [],
       coinBalance: (json['coin_balance'] as num?)?.toInt() ?? 0,
       turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
+      aiUnderstood: json['ai_understood'] as String?,
     );
   }
 }
@@ -88,6 +90,7 @@ class Choice {
   final String? choiceType;       // "conservative" | "progressive" | "move"
   final int? estimatedChange;
   final double? estimatedRisk;
+  final bool isCustom;
 
   Choice({
     required this.id,
@@ -95,6 +98,7 @@ class Choice {
     this.choiceType,
     this.estimatedChange,
     this.estimatedRisk,
+    this.isCustom = false,
   });
 
   factory Choice.fromJson(Map<String, dynamic> json) {
@@ -104,6 +108,7 @@ class Choice {
       choiceType: (json['choice_type'] as String?),
       estimatedChange: (json['estimated_change'] as num?)?.toInt(),
       estimatedRisk: (json['estimated_risk'] as num?)?.toDouble(),
+      isCustom: json['is_custom'] == true,
     );
   }
 }
