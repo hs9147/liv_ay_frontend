@@ -944,9 +944,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: const Text('작품 삭제', style: TextStyle(color: Colors.white)),
-        content: const Text(
-          '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
-          style: TextStyle(color: Colors.white70),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
+              style: TextStyle(color: Colors.white70),
+            ),
+            SizedBox(height: 12),
+            Text(
+              '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
+              style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
+            ),
+          ],
         ),
         actions: [
           TextButton(
