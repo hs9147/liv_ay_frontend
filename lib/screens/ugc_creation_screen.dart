@@ -2196,7 +2196,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               : _openCoverImageGen,
                           icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
                           label: Text(
-                            _coverImageUrl != null ? '커버 이미지 다시 생성하기' : '커버 이미지 생성 (1💎)',
+                            _coverImageUrl != null ? '커버 이미지 다시 생성하기 (💎 1)' : '커버 이미지 생성 (💎 1)',
                             style: const TextStyle(color: Colors.amberAccent),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -3869,7 +3869,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
                               ? 'AI로 캐릭터 이미지 생성 (💎 1)'
-                              : '이미지 다시 생성',
+                              : '이미지 다시 생성 (💎 1)',
                           style: const TextStyle(
                               color: Colors.cyanAccent, fontSize: 12),
                         ),
