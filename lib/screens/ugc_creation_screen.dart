@@ -1013,6 +1013,95 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
   }
 
+  Future<void> _openCoverImagePicker() async {
+    final future = apiClient.getMediaLibrary();
+    if (!mounted) return;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        builder: (_, controller) => Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                '표지 이미지 선택',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<Map<String, dynamic>>(
+                future: future,
+                builder: (_, snap) {
+                  if (snap.connectionState != ConnectionState.done) {
+                    return const Center(
+                        child: CircularProgressIndicator(
+                            color: Colors.amberAccent));
+                  }
+                  final allItems = List<Map<String, dynamic>>.from(
+                      (snap.data?['items'] as List?) ?? []);
+                  final imageItems = allItems
+                      .where((item) => item['type'] != 'video')
+                      .toList();
+                  if (imageItems.isEmpty) {
+                    return const Center(
+                      child: Text('생성된 이미지가 없습니다.',
+                          style: TextStyle(color: Colors.white54)),
+                    );
+                  }
+                  return GridView.builder(
+                    controller: controller,
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 6,
+                      mainAxisSpacing: 6,
+                      childAspectRatio: 2 / 3,
+                    ),
+                    itemCount: imageItems.length,
+                    itemBuilder: (_, i) {
+                      final item = imageItems[i];
+                      final url = item['url'] as String? ?? '';
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() => _coverImageUrl = url);
+                          Navigator.pop(ctx);
+                        },
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: CachedNetworkImage(
+                            imageUrl: url,
+                            cacheKey: item['id'] as String?,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => const Icon(
+                                Icons.broken_image,
+                                color: Colors.white24),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _openCoverImageGen() async {
     setState(() => _isLoading = true);
     final ok = await _ensureDraftCreated();
@@ -2082,13 +2171,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   Row(
                     children: [
                       if (_coverImageUrl != null) ...[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: Image.network(
-                            _coverImageUrl!,
-                            width: 56,
-                            height: 84,
-                            fit: BoxFit.cover,
+                        GestureDetector(
+                          onTap: _openCoverImagePicker,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: CachedNetworkImage(
+                              imageUrl: _coverImageUrl!,
+                              cacheKey: _coverImageUrl.hashCode.toString(),
+                              width: 56,
+                              height: 84,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, __, ___) => const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.white24),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
