@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
@@ -318,20 +319,17 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                           color: Colors.white38, size: 64),
                     ),
                   )
-                : Image.network(
-                    imageUrl,
+                : CachedNetworkImage(
+                    imageUrl: imageUrl,
                     fit: BoxFit.cover,
-                    loadingBuilder: (ctx, child, prog) {
-                      if (prog == null) return child;
-                      return Container(
-                        color: Colors.black26,
-                        child: const Center(
-                          child: CircularProgressIndicator(
-                              color: Colors.purpleAccent),
-                        ),
-                      );
-                    },
-                    errorBuilder: (ctx, err, stack) => Container(
+                    placeholder: (_, __) => Container(
+                      color: Colors.black26,
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                            color: Colors.purpleAccent),
+                      ),
+                    ),
+                    errorWidget: (_, __, ___) => Container(
                       color: Colors.black26,
                       child: const Center(
                         child: Icon(Icons.error_outline,
