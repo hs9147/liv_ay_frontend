@@ -10,7 +10,6 @@ import '../providers/game_state_provider.dart';
 import '../services/audio_manager.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
-import 'character_chat_screen.dart';
 
 class GameplayScreen extends ConsumerStatefulWidget {
   final String contentId;
@@ -537,64 +536,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             child: const Text('충전하기'),
           )
         ],
-      ),
-    );
-  }
-
-  void _openCharacterChatPicker() {
-    final gameState = ref.read(gameStateProvider);
-    final unlockedCharacters = gameState.unlockedCharacters;
-    final charIdToName = gameState.charIdToName;
-
-    if (unlockedCharacters.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('아직 해금된 캐릭터가 없습니다. 게임을 진행해 주세요.')),
-      );
-      return;
-    }
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF1E1E2C),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('대화할 캐릭터를 선택하세요',
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
-            ),
-            const Divider(color: Colors.white12, height: 1),
-            ...unlockedCharacters.map((charId) {
-              final name = charIdToName[charId] ?? charId;
-              return ListTile(
-                leading: const Icon(Icons.chat_bubble_outline,
-                    color: Colors.purpleAccent),
-                title: Text(name,
-                    style: const TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CharacterChatScreen(
-                        contentId: widget.contentId,
-                        characterId: charId,
-                        characterName: name,
-                      ),
-                    ),
-                  );
-                },
-              );
-            }),
-            const SizedBox(height: 8),
-          ],
-        ),
       ),
     );
   }

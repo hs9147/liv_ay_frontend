@@ -13,7 +13,7 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로쿤로 폴백.
+  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로컈로 폴백.
   static const _envBase = String.fromEnvironment('API_BASE_URL');
   static String get baseUrl {
     if (_envBase.isNotEmpty) return _envBase;
@@ -269,7 +269,6 @@ class ApiClient {
         buffer.write(text);
       }
 
-      // 스트림 종료 후 버퍼 잔여분 처리
       final remaining = buffer.toString().trim();
       if (remaining.isNotEmpty) {
         for (final line in remaining.split('\n')) {
@@ -300,6 +299,7 @@ class ApiClient {
     if (statusCode == 403) return '권한이 없습니다.';
     return '추출에 실패했습니다.';
   }
+
   Future<Map<String, dynamic>> evaluateContent(String id) async =>
       await _post('/content/$id/evaluate');
   Future<Map<String, dynamic>> publishContent(String id) async =>
@@ -312,8 +312,15 @@ class ApiClient {
   }
   Future<Map<String, dynamic>> submitRating(String id, int score) async =>
       await _post('/content/rate', data: {'content_id': id, 'score': score});
-  Future<Map<String, dynamic>> reportContent(String id, String reason) async =>
-      await _post('/content/$id/report', data: {'reason': reason});
+  Future<Map<String, dynamic>> reportContent(
+    String id,
+    String reason,
+    String description,
+  ) async =>
+      await _post('/content/$id/report', data: {
+        'reason': reason,
+        'description': description,
+      });
 
   Future<Map<String, dynamic>> getMyContents() async {
     final res = await _get('/content/me/list');
@@ -366,16 +373,6 @@ class ApiClient {
       await _get('/game/sessions');
   Future<Map<String, dynamic>> deleteGameSession(String contentId) async =>
       await _delete('/game/sessions/$contentId');
-  Future<Map<String, dynamic>> chatWithCharacter(
-    String charId,
-    String contentId,
-    String message,
-  ) async {
-    return await _post(
-      '/game/chat/$charId',
-      data: {'content_id': contentId, 'message': message},
-    );
-  }
 
   Future<Map<String, dynamic>> generateSceneImage({
     required String contentId,
