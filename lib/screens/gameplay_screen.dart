@@ -36,6 +36,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // Local UI-only state (not in notifier)
   bool _isGeneratingMedia = false;
   bool _isRatingPopupOpen = false;
+  // 씬별 최근 생성 이미지 (sceneId → url) — 배경 오버라이드
+  final Map<String, String> _sceneImageOverrides = {};
 
   @override
   void initState() {
@@ -393,6 +395,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       );
       if (!mounted) return;
       final url = res['image_url'] as String? ?? '';
+      if (url.isNotEmpty) {
+        setState(() => _sceneImageOverrides[sceneId] = url);
+      }
       _showGeneratedMediaDialog(url: url, isVideo: false);
     } on DioException catch (e) {
       if (!mounted) return;
@@ -747,16 +752,22 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // 1층: 배경 이미지
-          if (activeScene.backgroundImageUrl.isNotEmpty)
-            Positioned.fill(
+          // 1층: 배경 이미지 (최근 생성 이미지 우선)
+          Builder(builder: (_) {
+            final bgUrl = _sceneImageOverrides[activeScene.sceneId]
+                    ?.isNotEmpty == true
+                ? _sceneImageOverrides[activeScene.sceneId]!
+                : activeScene.backgroundImageUrl;
+            if (bgUrl.isEmpty) return const SizedBox.shrink();
+            return Positioned.fill(
               child: CachedNetworkImage(
-                imageUrl: activeScene.backgroundImageUrl,
-                cacheKey: '${activeScene.sceneId}_bg',
+                imageUrl: bgUrl,
+                cacheKey: '${activeScene.sceneId}_bg_${bgUrl.hashCode}',
                 fit: BoxFit.cover,
                 errorWidget: (_, __, ___) => const SizedBox.shrink(),
               ),
-            ),
+            );
+          }),
 
           // 2층: 캐릭터
           ...activeScene.charactersOnScene
