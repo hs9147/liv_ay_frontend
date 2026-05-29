@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
 import 'package:path_provider/path_provider.dart';
@@ -175,11 +176,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isVideo && url.isNotEmpty)
-              Image.network(
-                url,
+              CachedNetworkImage(
+                imageUrl: url,
+                cacheKey: item['id'] as String?,
                 height: 300,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(
+                placeholder: (_, __) => const SizedBox(
+                  height: 300,
+                  child: Center(
+                    child: CircularProgressIndicator(color: Colors.white38),
+                  ),
+                ),
+                errorWidget: (_, __, ___) => const Icon(
                     Icons.broken_image,
                     size: 64,
                     color: Colors.white24),
@@ -314,10 +322,15 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                       child: const Icon(Icons.play_circle_outline,
                           color: Colors.cyanAccent, size: 48),
                     )
-                  : Image.network(
-                      url,
+                  : CachedNetworkImage(
+                      imageUrl: url,
+                      cacheKey: item['id'] as String?,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      placeholder: (_, __) => const Center(
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white24),
+                      ),
+                      errorWidget: (_, __, ___) => const Icon(
                           Icons.broken_image,
                           color: Colors.white24,
                           size: 48),
