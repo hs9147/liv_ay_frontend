@@ -1052,11 +1052,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   final allItems = List<Map<String, dynamic>>.from(
                       (snap.data?['items'] as List?) ?? []);
                   final imageItems = allItems
-                      .where((item) => item['type'] != 'video')
+                      .where((item) =>
+                          (item['type'] as String? ?? '') == 'cover')
                       .toList();
                   if (imageItems.isEmpty) {
                     return const Center(
-                      child: Text('생성된 이미지가 없습니다.',
+                      child: Text('생성된 표지 이미지가 없습니다.',
                           style: TextStyle(color: Colors.white54)),
                     );
                   }
