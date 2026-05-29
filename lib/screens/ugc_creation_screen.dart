@@ -2946,7 +2946,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     color: Colors.redAccent,
                     size: 18,
                   ),
-                  onPressed: () => setState(() => _relationships.removeAt(i)),
+                  onPressed: () => setState(() {
+                      _relationships.removeAt(i);
+                      _structureRevision++;
+                    }),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -3076,7 +3079,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 IconButton(
                   icon: const Icon(Icons.close,
                       color: Colors.redAccent, size: 18),
-                  onPressed: () => setState(() => _events.removeAt(i)),
+                  onPressed: () => setState(() {
+                      _events.removeAt(i);
+                      _structureRevision++;
+                    }),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -3798,7 +3804,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     tooltip: '캐릭터 삭제',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () => setState(() => _characters.removeAt(i)),
+                    onPressed: () => setState(() {
+                      _characters.removeAt(i);
+                      _structureRevision++;
+                    }),
                   ),
               ],
             ),
