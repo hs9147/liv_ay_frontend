@@ -219,6 +219,22 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
               }).toList(),
             ),
             const SizedBox(height: 24),
+            // 커버 모드: 선택된 캐릭터 수 표시
+            if (widget.isCover) ...[
+              Row(
+                children: [
+                  const Icon(Icons.people_outline, color: Colors.white38, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    widget.coverCharacterIds.isEmpty
+                        ? '캐릭터 없이 생성'
+                        : '선택된 캐릭터: ${widget.coverCharacterIds.length}명',
+                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             const Text('프롬프트 (선택)',
                 style: TextStyle(
                     color: Colors.white70,
@@ -227,10 +243,17 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
             const SizedBox(height: 8),
             Text(
               widget.isCover
-                  ? '비워두면 콘텐츠 설정을 기반으로 자동 생성됩니다.'
+                  ? '비워두면 콘텐츠 설정과 캐릭터 외형을 기반으로 자동 생성됩니다.'
                   : '비워두면 캐릭터 정보를 기반으로 자동 생성됩니다.',
               style: const TextStyle(color: Colors.white38, fontSize: 11),
             ),
+            if (widget.isCover) ...[
+              const SizedBox(height: 4),
+              const Text(
+                '⚠️ 프롬프트를 입력하면 캐릭터 선택이 무시됩니다.',
+                style: TextStyle(color: Colors.orangeAccent, fontSize: 11),
+              ),
+            ],
             const SizedBox(height: 8),
             TextField(
               controller: _promptCtrl,
