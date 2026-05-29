@@ -73,7 +73,7 @@ class _CharacterInput {
     this.personality = '',
     this.speechStyle = '',
     this.gender = 'unknown',
-    this.ageGroup = '성인',
+    this.ageGroup = '불명',
     this.appearance = '',
     this.face = '',
     this.bodyType = '',
@@ -298,7 +298,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final tone = v is Map ? (v['tone'] as String? ?? '활발') : (v as String? ?? '활발');
         final age = v is Map ? (v['age_group'] as String? ?? '성인') : '성인';
         _characters[idx].voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
-        _characters[idx].ageGroup = validAges.contains(age) ? age : '성인';
+        _characters[idx].ageGroup = validAges.contains(age) ? age : '불명';
       }
     }
   }
@@ -1498,11 +1498,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return text.isEmpty ? fallback : text;
   }
 
-  static const _kValidAgeGroups = {'아동', '청소년', '청년', '성인', '중년', '고령'};
+  static const _kValidAgeGroups = {'불명', '아동', '청소년', '청년', '성인', '중년', '고령'};
 
   String _validAgeGroup(dynamic value) {
-    final raw = _asString(value, fallback: '성인');
-    return _kValidAgeGroups.contains(raw) ? raw : '성인';
+    final raw = _asString(value, fallback: '불명');
+    return _kValidAgeGroups.contains(raw) ? raw : '불명';
   }
 
   String? _nullableString(dynamic value) {
@@ -3868,6 +3868,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
                   items: const [
+                    DropdownMenuItem(value: '불명', child: Text('불명')),
                     DropdownMenuItem(value: '아동', child: Text('아동')),
                     DropdownMenuItem(value: '청소년', child: Text('청소년')),
                     DropdownMenuItem(value: '청년', child: Text('청년')),
