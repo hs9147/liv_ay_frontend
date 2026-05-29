@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
@@ -72,7 +73,7 @@ class _CharacterInput {
     this.personality = '',
     this.speechStyle = '',
     this.gender = 'unknown',
-    this.ageGroup = '성인',
+    this.ageGroup = '불명',
     this.appearance = '',
     this.face = '',
     this.bodyType = '',
@@ -237,6 +238,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _allowLateJoin = false;
   int _partySizeLimit = 1;
   bool _allowPartyChange = false;
+  bool _individualActivityAllowed = false;
+  bool _tempSoloAllowed = false;
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
@@ -295,7 +298,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final tone = v is Map ? (v['tone'] as String? ?? '활발') : (v as String? ?? '활발');
         final age = v is Map ? (v['age_group'] as String? ?? '성인') : '성인';
         _characters[idx].voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
-        _characters[idx].ageGroup = validAges.contains(age) ? age : '성인';
+        _characters[idx].ageGroup = validAges.contains(age) ? age : '불명';
       }
     }
   }
@@ -512,7 +515,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             talent: _asString(st['talent']),
             imageUrl: st['base_image_url'] as String?,
             characterId: c['character_id'] as String?,
-            ageGroup: st['age_group'] as String? ?? '성인',
+            ageGroup: _validAgeGroup(st['age_group']),
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -568,15 +571,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
       _coverImageUrl = data['thumbnail_url'] as String?;
-      _maxPlayers = (data['max_players'] as int?) ?? 1;
-      _gameMode = (data['game_mode'] as String?) ?? 'sync';
-      _turnTimeLimit = (data['turn_time_limit'] as int?) ?? 0;
-      _timeoutChange = (data['timeout_change'] as String?) ?? 'none';
+      _maxPlayers = ((data['max_players'] as int?) ?? 1).clamp(1, 10);
+      final rawMode = data['game_mode'] as String? ?? 'sync';
+      _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
+      _turnTimeLimit = ((data['turn_time_limit'] as int?) ?? 0).clamp(0, 1440);
+      final rawTimeout = data['timeout_change'] as String? ?? 'none';
+      _timeoutChange = const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
+          ? rawTimeout
+          : 'none';
       _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
-      _partySizeLimit = (data['party_size_limit'] as int?) ?? 1;
+      _partySizeLimit = ((data['party_size_limit'] as int?) ?? 1).clamp(1, 5);
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
-      _characterSelection = (data['character_selection'] as String?) ?? 'player';
+      _individualActivityAllowed = (data['individual_activity_allowed'] as bool?) ?? false;
+      _tempSoloAllowed = (data['temp_solo_allowed'] as bool?) ?? false;
+      final rawCharSel = data['character_selection'] as String? ?? 'player';
+      _characterSelection = const {'player', 'random'}.contains(rawCharSel) ? rawCharSel : 'player';
       _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
       _eraCtrl.text = ((data['background'] as Map?)?['era'] as String?) ?? '';
 
@@ -1009,36 +1019,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = false);
     if (!ok || !mounted) return;
 
-    final charsWithImages = _characters
+    final coverChars = _characters
         .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
+        .map((c) => {'id': c.characterId!, 'name': c.name, 'imageUrl': c.imageUrl})
         .toList();
-    final charIds = charsWithImages.map((c) => c.characterId!).toList();
-
-    if (charsWithImages.isEmpty) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text('캐릭터 이미지 없음', style: TextStyle(color: Colors.white)),
-          content: const Text(
-            '캐릭터 이미지가 없어 인물 없이 표지를 생성합니다.\n계속하시겠습니까?',
-            style: TextStyle(color: Colors.white70),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('인물 없이 생성', style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true || !mounted) return;
-    }
 
     final url = await Navigator.push<String>(
       context,
@@ -1046,7 +1030,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         builder: (_) => ImageGenerationScreen(
           contentId: _draftContentId!,
           isCover: true,
-          coverCharacterIds: charIds,
+          coverCharacters: coverChars,
         ),
       ),
     );
@@ -1413,7 +1397,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             talent: _asString(st['talent']),
             imageUrl: _nullableString(st['base_image_url']),
             characterId: c['character_id'] as String?,
-            ageGroup: _asString(st['age_group'], fallback: '성인'),
+            ageGroup: _validAgeGroup(st['age_group']),
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -1485,8 +1469,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   String _asString(dynamic value, {String fallback = ''}) {
     if (value == null) return fallback;
+    if (value is Map || value is List) return fallback;
     final text = value.toString().trim();
     return text.isEmpty ? fallback : text;
+  }
+
+  static const _kValidAgeGroups = {'불명', '아동', '청소년', '청년', '성인', '중년', '고령'};
+
+  String _validAgeGroup(dynamic value) {
+    final raw = _asString(value, fallback: '불명');
+    return _kValidAgeGroups.contains(raw) ? raw : '불명';
   }
 
   String? _nullableString(dynamic value) {
@@ -1893,6 +1885,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'allow_late_join': _allowLateJoin,
     'party_size_limit': _partySizeLimit,
     'allow_party_change': _allowPartyChange,
+    'individual_activity_allowed': _individualActivityAllowed,
+    'temp_solo_allowed': _tempSoloAllowed,
     'character_selection': _characterSelection,
     'character_selection_public': _characterSelectionPublic,
   };
@@ -2420,6 +2414,81 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 개별 활동 허용 (party_size_limit >= 2 시 활성)
+                  Opacity(
+                    opacity: _partySizeLimit >= 2 ? 1.0 : 0.35,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('개별 활동 허용', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                                  Text('파티별로 독립된 사건을 진행합니다.',
+                                      style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _individualActivityAllowed,
+                              onChanged: _partySizeLimit >= 2
+                                  ? (v) => setState(() {
+                                        _individualActivityAllowed = v;
+                                        if (!v) _tempSoloAllowed = false;
+                                        _scheduleSave();
+                                      })
+                                  : null,
+                              activeColor: Colors.cyanAccent,
+                            ),
+                            Text(
+                              _individualActivityAllowed ? '허용' : '불허',
+                              style: const TextStyle(color: Colors.white70, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                        // 일시 솔로 전환 허용 (individual_activity_allowed = true 시 활성)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16, top: 8),
+                          child: Opacity(
+                            opacity: _individualActivityAllowed ? 1.0 : 0.35,
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('일시 솔로 전환 허용',
+                                          style: TextStyle(color: Colors.white54, fontSize: 13)),
+                                      Text('파티원이 일시적으로 솔로로 독립 행동 가능.',
+                                          style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                    ],
+                                  ),
+                                ),
+                                Switch(
+                                  value: _tempSoloAllowed,
+                                  onChanged: _individualActivityAllowed
+                                      ? (v) => setState(() {
+                                            _tempSoloAllowed = v;
+                                            _scheduleSave();
+                                          })
+                                      : null,
+                                  activeColor: Colors.cyanAccent,
+                                ),
+                                Text(
+                                  _tempSoloAllowed ? '허용' : '불허',
+                                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   // 캐릭터 선택방식
@@ -3664,10 +3733,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         : Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.network(
-                                c.imageUrl!,
+                              CachedNetworkImage(
+                                imageUrl: c.imageUrl!,
+                                cacheKey: c.characterId,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
+                                errorWidget: (_, __, ___) => const Icon(
                                   Icons.broken_image, color: Colors.white24, size: 36,
                                 ),
                               ),
@@ -3774,6 +3844,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
                   items: const [
+                    DropdownMenuItem(value: '불명', child: Text('불명')),
                     DropdownMenuItem(value: '아동', child: Text('아동')),
                     DropdownMenuItem(value: '청소년', child: Text('청소년')),
                     DropdownMenuItem(value: '청년', child: Text('청년')),
@@ -4229,10 +4300,11 @@ class _MediaPickerDialog extends StatelessWidget {
                     onTap: () => Navigator.pop(ctx, url),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        url,
+                      child: CachedNetworkImage(
+                        imageUrl: url,
+                        cacheKey: images[idx]['id'] as String?,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorWidget: (_, __, ___) => Container(
                           color: Colors.black26,
                           child: const Icon(Icons.broken_image,
                               color: Colors.white24),
