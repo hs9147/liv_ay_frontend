@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
@@ -808,8 +809,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           // 1층: 배경 이미지
           if (activeScene.backgroundImageUrl.isNotEmpty)
             Positioned.fill(
-              child: Image.network(activeScene.backgroundImageUrl,
-                  fit: BoxFit.cover),
+              child: CachedNetworkImage(
+                imageUrl: activeScene.backgroundImageUrl,
+                cacheKey: '${activeScene.sceneId}_bg',
+                fit: BoxFit.cover,
+                errorWidget: (_, __, ___) => const SizedBox.shrink(),
+              ),
             ),
 
           // 2층: 캐릭터
@@ -1241,12 +1246,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 child: char.imageUrl.isEmpty
                     ? const Icon(Icons.person,
                         size: 200, color: Colors.white24)
-                    : Image.network(
-                        char.imageUrl,
+                    : CachedNetworkImage(
+                        imageUrl: char.imageUrl,
+                        cacheKey: char.characterId,
                         height:
                             MediaQuery.of(context).size.height * 0.65,
                         fit: BoxFit.contain,
-                        errorBuilder: (ctx, err, stack) => const Icon(
+                        errorWidget: (_, __, ___) => const Icon(
                           Icons.person_off,
                           size: 200,
                           color: Colors.white24,

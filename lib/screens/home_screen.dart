@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
@@ -585,12 +586,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               leading: content.thumbnailUrl != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: Image.network(
-                        content.thumbnailUrl!,
+                      child: CachedNetworkImage(
+                        imageUrl: content.thumbnailUrl!,
+                        cacheKey: '${content.contentId}_thumb',
                         width: 48,
                         height: 48,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorWidget: (_, __, ___) => const Icon(
                             Icons.broken_image,
                             color: Colors.white24,
                             size: 48),
@@ -767,11 +769,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(11)),
               child: thumbnailUrl != null
-                  ? Image.network(
-                      thumbnailUrl,
+                  ? CachedNetworkImage(
+                      imageUrl: thumbnailUrl,
+                      cacheKey: '${contentId}_thumb',
                       fit: BoxFit.cover,
                       width: double.infinity,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorWidget: (_, __, ___) => Container(
                         color: const Color(0xFF2A2A3E),
                         child: const Icon(Icons.image,
                             color: Colors.white24, size: 40),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
@@ -3662,10 +3663,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         : Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.network(
-                                c.imageUrl!,
+                              CachedNetworkImage(
+                                imageUrl: c.imageUrl!,
+                                cacheKey: c.characterId,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
+                                errorWidget: (_, __, ___) => const Icon(
                                   Icons.broken_image, color: Colors.white24, size: 36,
                                 ),
                               ),
@@ -4227,10 +4229,11 @@ class _MediaPickerDialog extends StatelessWidget {
                     onTap: () => Navigator.pop(ctx, url),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        url,
+                      child: CachedNetworkImage(
+                        imageUrl: url,
+                        cacheKey: images[idx]['id'] as String?,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorWidget: (_, __, ___) => Container(
                           color: Colors.black26,
                           child: const Icon(Icons.broken_image,
                               color: Colors.white24),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import '../models/multi_instance.dart';
 import '../models/game_scene.dart';
 import '../providers/multi_game_provider.dart';
@@ -137,10 +138,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           // 배경 이미지
           if (displayScene?.backgroundImageUrl.isNotEmpty == true)
             Positioned.fill(
-              child: Image.network(
-                displayScene!.backgroundImageUrl,
+              child: CachedNetworkImage(
+                imageUrl: displayScene!.backgroundImageUrl,
+                cacheKey: '${displayScene.sceneId}_bg',
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                errorWidget: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           Positioned.fill(
