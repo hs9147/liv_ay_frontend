@@ -106,7 +106,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
           'content_id': widget.contentId,
           'target': widget.characterId != null ? 'character' : 'background',
           'style': _style,
-          if (widget.characterId != null) 'character_id': widget.characterId,
+          if (widget.characterId != null) 'character_ids': [widget.characterId],
           if (_promptCtrl.text.trim().isNotEmpty)
             'prompt_override': _promptCtrl.text.trim(),
         };
