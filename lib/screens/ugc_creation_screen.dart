@@ -238,6 +238,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _allowLateJoin = false;
   int _partySizeLimit = 1;
   bool _allowPartyChange = false;
+  bool _individualActivityAllowed = false;
+  bool _tempSoloAllowed = false;
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
@@ -577,6 +579,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
       _partySizeLimit = (data['party_size_limit'] as int?) ?? 1;
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
+      _individualActivityAllowed = (data['individual_activity_allowed'] as bool?) ?? false;
+      _tempSoloAllowed = (data['temp_solo_allowed'] as bool?) ?? false;
       _characterSelection = (data['character_selection'] as String?) ?? 'player';
       _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
       _eraCtrl.text = ((data['background'] as Map?)?['era'] as String?) ?? '';
@@ -1892,6 +1896,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'allow_late_join': _allowLateJoin,
     'party_size_limit': _partySizeLimit,
     'allow_party_change': _allowPartyChange,
+    'individual_activity_allowed': _individualActivityAllowed,
+    'temp_solo_allowed': _tempSoloAllowed,
     'character_selection': _characterSelection,
     'character_selection_public': _characterSelectionPublic,
   };
@@ -2419,6 +2425,81 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                  // 개별 활동 허용 (party_size_limit >= 2 시 활성)
+                  Opacity(
+                    opacity: _partySizeLimit >= 2 ? 1.0 : 0.35,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('개별 활동 허용', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                                  Text('파티별로 독립된 사건을 진행합니다.',
+                                      style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _individualActivityAllowed,
+                              onChanged: _partySizeLimit >= 2
+                                  ? (v) => setState(() {
+                                        _individualActivityAllowed = v;
+                                        if (!v) _tempSoloAllowed = false;
+                                        _scheduleSave();
+                                      })
+                                  : null,
+                              activeColor: Colors.cyanAccent,
+                            ),
+                            Text(
+                              _individualActivityAllowed ? '허용' : '불허',
+                              style: const TextStyle(color: Colors.white70, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                        // 일시 솔로 전환 허용 (individual_activity_allowed = true 시 활성)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16, top: 8),
+                          child: Opacity(
+                            opacity: _individualActivityAllowed ? 1.0 : 0.35,
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('일시 솔로 전환 허용',
+                                          style: TextStyle(color: Colors.white54, fontSize: 13)),
+                                      Text('파티원이 일시적으로 솔로로 독립 행동 가능.',
+                                          style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                    ],
+                                  ),
+                                ),
+                                Switch(
+                                  value: _tempSoloAllowed,
+                                  onChanged: _individualActivityAllowed
+                                      ? (v) => setState(() {
+                                            _tempSoloAllowed = v;
+                                            _scheduleSave();
+                                          })
+                                      : null,
+                                  activeColor: Colors.cyanAccent,
+                                ),
+                                Text(
+                                  _tempSoloAllowed ? '허용' : '불허',
+                                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   // 캐릭터 선택방식
