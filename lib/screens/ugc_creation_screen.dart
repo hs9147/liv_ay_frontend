@@ -3735,7 +3735,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             children: [
                               CachedNetworkImage(
                                 imageUrl: c.imageUrl!,
-                                cacheKey: c.characterId,
+                                cacheKey: '${c.characterId}_${c.imageUrl.hashCode}',
                                 fit: BoxFit.cover,
                                 errorWidget: (_, __, ___) => const Icon(
                                   Icons.broken_image, color: Colors.white24, size: 36,
