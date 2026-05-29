@@ -1458,7 +1458,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return list
         .take(maxEvents)
         .map((item) {
-          final data = item is Map ? item : const {};
+          final data = item is Map
+              ? Map<String, dynamic>.from(item)
+              : <String, dynamic>{};
           final rawPriority = data['priority'];
           final isKey = data['is_key_event'] == true;
           final priority = rawPriority != null

@@ -13,7 +13,7 @@ class CommonAppBarActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
     final cash = user.isProCreator
-        ? (ref.watch(cashBalanceProvider).valueOrNull ?? 0)
+        ? (ref.watch(cashBalanceProvider).value ?? 0)
         : 0;
 
     return Row(
