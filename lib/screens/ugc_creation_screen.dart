@@ -3806,9 +3806,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
-                  onTap: (c.imageUrl != null && c.imageUrl!.isNotEmpty && !_isLoading)
-                      ? () => _openMediaLibraryForCharacter(i)
-                      : null,
+                  onTap: _isLoading ? null : () => _openMediaLibraryForCharacter(i),
                   child: Container(
                     width: 72,
                     height: 96,
@@ -3824,7 +3822,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     clipBehavior: Clip.antiAlias,
                     child: c.imageUrl == null || c.imageUrl!.isEmpty
                         ? const Center(
-                            child: Icon(Icons.person, color: Colors.white24, size: 36),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.person, color: Colors.white24, size: 32),
+                                SizedBox(height: 4),
+                                Icon(Icons.add_circle_outline,
+                                    color: Colors.white24, size: 14),
+                              ],
+                            ),
                           )
                         : Stack(
                             fit: StackFit.expand,
