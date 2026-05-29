@@ -185,10 +185,10 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
         choiceId: choiceId,
         customText: customText,
       );
+      // waiting=true: 동기 모드에서 다른 파티/파티원 대기
+      // waiting=false: 비동기 모드 즉시 처리 시작 (SSE로 processing 상태 수신)
       final waiting = res['waiting'] as bool? ?? false;
       state = state.copyWith(isLoading: false, isWaiting: waiting);
-
-      // 비동기 모드에서 즉시 scene 응답이 올 때는 SSE로 공유 장면이 자동 갱신됨
       return true;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: () => e.toString());
@@ -298,15 +298,21 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
   }
 
   bool _shouldKeepWaiting(MultiInstance room) {
-    if (!state.isWaiting) return false;
     final partyId = room.myPartyId(_currentUid);
     if (partyId == null) return false;
     final party = room.parties[partyId];
     if (party == null) return false;
     final me = party.members[_currentUid];
-    // 내가 제출했고 파티 장면이 PROCESSING 중이면 대기 유지
-    return me?.actionSubmitted == true &&
-        party.currentSceneStatus == 'processing';
+    // 내가 제출하지 않았으면 대기 불필요
+    if (me?.actionSubmitted != true) return false;
+    // 새 씬이 준비됐으면 대기 해제
+    if (party.currentSceneStatus == 'ready') return false;
+    // 비동기 모드: 내 씬 처리 중이면 대기
+    if (room.gameMode == 'async') {
+      return party.currentSceneStatus == 'processing';
+    }
+    // 동기 모드: 씬 처리 중 또는 아직 방 전체 큐 미완성이면 대기
+    return true;
   }
 
   void _cancelSse() {

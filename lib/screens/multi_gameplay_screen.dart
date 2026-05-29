@@ -126,6 +126,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final myMember = party.members[uid];
     final hasSoloScene = state.soloScene != null;
     final displayScene = hasSoloScene ? state.soloScene : scene;
+    final isAsync = room.gameMode == 'async';
+    final myPartyId = widget.partyId;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0F),
@@ -149,12 +151,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             children: [
               const SizedBox(height: 48),
 
-              // 파티 상태 바
+              // 파티 상태 바 (내 파티 제출 현황)
               PartyStatusBar(
                 party: party,
                 room: room,
                 myUid: uid,
               ),
+
+              // 동기 모드 방 전체 큐 현황
+              if (!isAsync)
+                _buildRoomQueueBar(room, myPartyId),
 
               // 타이머
               if (timeLimitSec > 0)
@@ -185,20 +191,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         : const SizedBox.shrink(),
               ),
 
-              // 행동 입력
-              if (!isProcessing && displayScene != null && !state.isWaiting)
-                _buildActionInput(displayScene, myMember),
-
-              // 대기 중 메시지
-              if (state.isWaiting && !isProcessing)
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    '행동을 제출했습니다. 파티원을 기다리는 중...',
-                    style: TextStyle(color: Colors.white70),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+              // 행동 입력 / 대기 상태
+              if (displayScene != null)
+                _buildActionArea(displayScene, myMember, party, room, state.isWaiting),
             ],
           ),
 
@@ -277,72 +272,222 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Widget _buildActionInput(GameScene scene, PartyMember? myMember) {
-    final alreadySubmitted = myMember?.actionSubmitted == true;
+  // ── 방 전체 동기 큐 현황 바 ──────────────────────────────────────
+
+  Widget _buildRoomQueueBar(MultiInstance room, String myPartyId) {
+    final qs = room.syncQueueStatus;
+    if (qs.total <= 1) return const SizedBox.shrink(); // 파티 1개면 불필요
+    final queuedIds = room.turnQueue.map((q) => q.actorId).toSet();
+    final allQueued = qs.queued == qs.total && qs.total > 0;
+
     return Container(
-      color: const Color(0xFF10101A),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: alreadySubmitted
-          ? const Text(
-              '행동을 제출했습니다.',
-              style: TextStyle(color: Colors.white54),
-              textAlign: TextAlign.center,
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 선택지 버튼
-                if (scene.choices != null)
-                  ...scene.choices!.map(
-                    (c) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () => _submitChoice(c.id),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.white24),
-                            foregroundColor: Colors.white,
-                            alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                          ),
-                          child: Text(c.text),
-                        ),
-                      ),
-                    ),
-                  ),
-                // 커스텀 입력
-                Row(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      color: const Color(0xFF1A1A2E),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Text(
+                '파티 제출 ${qs.queued}/${qs.total}',
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              const Spacer(),
+              if (allQueued)
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _inputController,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: InputDecoration(
-                          hintText: '직접 행동 입력...',
-                          hintStyle: const TextStyle(color: Colors.white38),
-                          filled: true,
-                          fillColor: Colors.white10,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        ),
-                        onSubmitted: (_) => _submitCustomText(),
+                    SizedBox(
+                      width: 10,
+                      height: 10,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 1.5,
+                        color: Colors.cyanAccent,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white70),
-                      onPressed: _submitCustomText,
+                    SizedBox(width: 4),
+                    Text(
+                      '처리 시작 중...',
+                      style: TextStyle(color: Colors.cyanAccent, fontSize: 11),
                     ),
                   ],
                 ),
-              ],
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            children: room.activeParties.map((e) {
+              final pid = e.key;
+              final isQueued = queuedIds.contains(pid);
+              final isMyParty = pid == myPartyId;
+              final label = _partyLabel(pid, e.value, room);
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: isQueued
+                      ? Colors.greenAccent.withOpacity(0.15)
+                      : Colors.white.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isMyParty
+                        ? Colors.purpleAccent.withOpacity(0.5)
+                        : Colors.transparent,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isQueued ? Icons.check_circle_outline : Icons.hourglass_empty,
+                      size: 11,
+                      color: isQueued ? Colors.greenAccent : Colors.white24,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isQueued ? Colors.greenAccent : Colors.white38,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _partyLabel(String partyId, Party party, MultiInstance room) {
+    final firstMember = party.members.values.firstOrNull;
+    if (firstMember == null) return partyId.length > 6 ? partyId.substring(0, 6) : partyId;
+    final nick = room.roomPlayers[firstMember.uid]?.nickname ?? '';
+    return nick.isNotEmpty ? nick : (partyId.length > 6 ? partyId.substring(0, 6) : partyId);
+  }
+
+  // ── 행동 입력 통합 영역 ────────────────────────────────────────
+
+  Widget _buildActionArea(
+    GameScene scene,
+    PartyMember? myMember,
+    Party party,
+    MultiInstance room,
+    bool isWaiting,
+  ) {
+    final isAsync = room.gameMode == 'async';
+    final alreadySubmitted = myMember?.actionSubmitted == true;
+    final isProcessing = party.currentSceneStatus == 'processing';
+
+    // 비동기 모드: 씬 처리 중 (제출 후 응답 대기)
+    if (isAsync && isProcessing) {
+      return Container(
+        color: const Color(0xFF10101A),
+        padding: const EdgeInsets.all(16),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white38),
             ),
+            SizedBox(width: 8),
+            Text('씬 생성 중...', style: TextStyle(color: Colors.white54, fontSize: 13)),
+          ],
+        ),
+      );
+    }
+
+    // 제출 완료 → 대기 상태
+    if (alreadySubmitted || isWaiting) {
+      final waitingMembers = party.activeMembers
+          .where((m) => !m.actionSubmitted)
+          .map((m) => room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6))
+          .toList();
+      return Container(
+        color: const Color(0xFF10101A),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              '행동을 제출했습니다.',
+              style: TextStyle(color: Colors.white54),
+              textAlign: TextAlign.center,
+            ),
+            if (waitingMembers.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                '대기 중: ${waitingMembers.join(', ')}',
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    // 입력 UI
+    return Container(
+      color: const Color(0xFF10101A),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (scene.choices != null)
+            ...scene.choices!.map(
+              (c) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => _submitChoice(c.id),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.white24),
+                      foregroundColor: Colors.white,
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    ),
+                    child: Text(c.text),
+                  ),
+                ),
+              ),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _inputController,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: '직접 행동 입력...',
+                    hintStyle: const TextStyle(color: Colors.white38),
+                    filled: true,
+                    fillColor: Colors.white10,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  ),
+                  onSubmitted: (_) => _submitCustomText(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.send, color: Colors.white70),
+                onPressed: _submitCustomText,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

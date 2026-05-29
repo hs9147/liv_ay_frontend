@@ -15,6 +15,10 @@ class PartyStatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final activeCount = party.activeMembers.length;
+    final submittedCount = party.activeMembers.where((m) => m.actionSubmitted).length;
+    final showSubmitCount = activeCount > 1;
+
     return Container(
       height: 52,
       color: const Color(0xFF12122A),
@@ -23,6 +27,18 @@ class PartyStatusBar extends StatelessWidget {
         children: [
           ...party.members.values.map((m) => _buildAvatar(m)),
           const Spacer(),
+          if (showSubmitCount) ...[
+            Text(
+              '$submittedCount/$activeCount',
+              style: TextStyle(
+                color: submittedCount == activeCount
+                    ? Colors.greenAccent
+                    : Colors.white38,
+                fontSize: 11,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           Text(
             '턴 ${party.turnCount}',
             style: const TextStyle(color: Colors.white54, fontSize: 12),
