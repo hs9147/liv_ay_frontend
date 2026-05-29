@@ -571,17 +571,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
       _coverImageUrl = data['thumbnail_url'] as String?;
-      _maxPlayers = (data['max_players'] as int?) ?? 1;
-      _gameMode = (data['game_mode'] as String?) ?? 'sync';
-      _turnTimeLimit = (data['turn_time_limit'] as int?) ?? 0;
-      _timeoutChange = (data['timeout_change'] as String?) ?? 'none';
+      _maxPlayers = ((data['max_players'] as int?) ?? 1).clamp(1, 10);
+      final rawMode = data['game_mode'] as String? ?? 'sync';
+      _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
+      _turnTimeLimit = ((data['turn_time_limit'] as int?) ?? 0).clamp(0, 1440);
+      final rawTimeout = data['timeout_change'] as String? ?? 'none';
+      _timeoutChange = const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
+          ? rawTimeout
+          : 'none';
       _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
-      _partySizeLimit = (data['party_size_limit'] as int?) ?? 1;
+      _partySizeLimit = ((data['party_size_limit'] as int?) ?? 1).clamp(1, 5);
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
       _individualActivityAllowed = (data['individual_activity_allowed'] as bool?) ?? false;
       _tempSoloAllowed = (data['temp_solo_allowed'] as bool?) ?? false;
-      _characterSelection = (data['character_selection'] as String?) ?? 'player';
+      final rawCharSel = data['character_selection'] as String? ?? 'player';
+      _characterSelection = const {'player', 'random'}.contains(rawCharSel) ? rawCharSel : 'player';
       _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
       _eraCtrl.text = ((data['background'] as Map?)?['era'] as String?) ?? '';
 
