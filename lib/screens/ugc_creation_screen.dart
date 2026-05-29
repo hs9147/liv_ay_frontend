@@ -1019,41 +1019,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = false);
     if (!ok || !mounted) return;
 
-    final charsWithImages = _characters
+    final coverChars = _characters
         .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
+        .map((c) => {'id': c.characterId!, 'name': c.name, 'imageUrl': c.imageUrl})
         .toList();
-
-    List<String> charIds;
-    if (charsWithImages.isEmpty) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text('캐릭터 이미지 없음', style: TextStyle(color: Colors.white)),
-          content: const Text(
-            '캐릭터 이미지가 없어 인물 없이 표지를 생성합니다.\n계속하시겠습니까?',
-            style: TextStyle(color: Colors.white70),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('인물 없이 생성', style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true || !mounted) return;
-      charIds = [];
-    } else {
-      final picked = await _showCoverCharPicker(charsWithImages);
-      if (picked == null || !mounted) return;
-      charIds = picked;
-    }
 
     final url = await Navigator.push<String>(
       context,
@@ -1061,127 +1030,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         builder: (_) => ImageGenerationScreen(
           contentId: _draftContentId!,
           isCover: true,
-          coverCharacterIds: charIds,
+          coverCharacters: coverChars,
         ),
       ),
     );
     if (url != null && url.isNotEmpty && mounted) {
       setState(() => _coverImageUrl = url);
     }
-  }
-
-  /// 표지에 등장할 캐릭터 다중 선택 (최대 3명, 선택 순서 = 우선순위)
-  Future<List<String>?> _showCoverCharPicker(List<_CharacterInput> chars) {
-    final selected = <String>[];
-
-    return showDialog<List<String>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text('표지 캐릭터 선택', style: TextStyle(color: Colors.white)),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '최대 3명 선택. 선택 순서가 중심 캐릭터 우선순위에 반영됩니다.',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
-                ),
-                const SizedBox(height: 10),
-                ...chars.map((c) {
-                  final id = c.characterId!;
-                  final orderIdx = selected.indexOf(id);
-                  final isSelected = orderIdx >= 0;
-                  final canSelect = !isSelected && selected.length >= 3;
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    leading: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: CachedNetworkImage(
-                            imageUrl: c.imageUrl!,
-                            cacheKey: c.characterId,
-                            width: 40,
-                            height: 40,
-                            fit: BoxFit.cover,
-                            errorWidget: (_, __, ___) =>
-                                const Icon(Icons.person, color: Colors.white38, size: 40),
-                          ),
-                        ),
-                        if (isSelected)
-                          Positioned(
-                            right: -4,
-                            top: -4,
-                            child: Container(
-                              width: 18,
-                              height: 18,
-                              decoration: const BoxDecoration(
-                                color: Colors.purpleAccent,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                '${orderIdx + 1}',
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    title: Text(
-                      c.name,
-                      style: TextStyle(
-                        color: canSelect ? Colors.white38 : Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                    trailing: isSelected
-                        ? const Icon(Icons.check_circle, color: Colors.purpleAccent)
-                        : Icon(Icons.radio_button_unchecked,
-                            color: canSelect ? Colors.white12 : Colors.white38),
-                    onTap: canSelect
-                        ? null
-                        : () => setLocal(() {
-                              if (isSelected) {
-                                selected.remove(id);
-                              } else {
-                                selected.add(id);
-                              }
-                            }),
-                  );
-                }),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, null),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, <String>[]),
-              child: const Text('캐릭터 없이', style: TextStyle(color: Colors.white54)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
-              onPressed: () => Navigator.pop(ctx, List<String>.from(selected)),
-              child: Text(
-                selected.isEmpty ? '선택 없이 생성' : '선택 완료 (${selected.length}명)',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _openMediaLibraryForCharacter(int charIndex) async {
