@@ -102,11 +102,13 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
             res['thumbnail_url'] as String? ?? res['image_url'] as String? ?? '';
         res = {...res, 'image_url': url};
       } else {
+        final isCharacter =
+            widget.characterId != null && widget.characterId!.isNotEmpty;
         final payload = <String, dynamic>{
           'content_id': widget.contentId,
-          'target': widget.characterId != null ? 'character' : 'background',
+          'target': isCharacter ? 'character' : 'background',
           'style': _style,
-          if (widget.characterId != null) 'character_id': widget.characterId,
+          if (isCharacter) 'character_id': widget.characterId,
           if (_promptCtrl.text.trim().isNotEmpty)
             'prompt_override': _promptCtrl.text.trim(),
         };

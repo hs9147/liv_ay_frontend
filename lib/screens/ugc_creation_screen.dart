@@ -866,7 +866,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!ok || !mounted) return;
 
     final charId = c.characterId;
-    if (charId == null) {
+    if (charId == null || charId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다.')),
       );
