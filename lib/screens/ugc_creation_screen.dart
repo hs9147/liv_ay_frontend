@@ -866,7 +866,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!ok || !mounted) return;
 
     final charId = c.characterId;
-    if (charId == null) {
+    if (charId == null || charId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다.')),
       );
@@ -1011,6 +1011,95 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           c.appearance.trim().isNotEmpty,
     );
     return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
+  }
+
+  Future<void> _openCoverImagePicker() async {
+    final future = apiClient.getMediaLibrary();
+    if (!mounted) return;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        builder: (_, controller) => Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                '표지 이미지 선택',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<Map<String, dynamic>>(
+                future: future,
+                builder: (_, snap) {
+                  if (snap.connectionState != ConnectionState.done) {
+                    return const Center(
+                        child: CircularProgressIndicator(
+                            color: Colors.amberAccent));
+                  }
+                  final allItems = List<Map<String, dynamic>>.from(
+                      (snap.data?['items'] as List?) ?? []);
+                  final imageItems = allItems
+                      .where((item) => item['type'] != 'video')
+                      .toList();
+                  if (imageItems.isEmpty) {
+                    return const Center(
+                      child: Text('생성된 이미지가 없습니다.',
+                          style: TextStyle(color: Colors.white54)),
+                    );
+                  }
+                  return GridView.builder(
+                    controller: controller,
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 6,
+                      mainAxisSpacing: 6,
+                      childAspectRatio: 2 / 3,
+                    ),
+                    itemCount: imageItems.length,
+                    itemBuilder: (_, i) {
+                      final item = imageItems[i];
+                      final url = item['url'] as String? ?? '';
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() => _coverImageUrl = url);
+                          Navigator.pop(ctx);
+                        },
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: CachedNetworkImage(
+                            imageUrl: url,
+                            cacheKey: item['id'] as String?,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => const Icon(
+                                Icons.broken_image,
+                                color: Colors.white24),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _openCoverImageGen() async {
@@ -2082,13 +2171,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   Row(
                     children: [
                       if (_coverImageUrl != null) ...[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: Image.network(
-                            _coverImageUrl!,
-                            width: 56,
-                            height: 84,
-                            fit: BoxFit.cover,
+                        GestureDetector(
+                          onTap: _openCoverImagePicker,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: CachedNetworkImage(
+                              imageUrl: _coverImageUrl!,
+                              cacheKey: _coverImageUrl.hashCode.toString(),
+                              width: 56,
+                              height: 84,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, __, ___) => const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.white24),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -2100,7 +2196,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               : _openCoverImageGen,
                           icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
                           label: Text(
-                            _coverImageUrl != null ? '커버 이미지 다시 생성하기' : '커버 이미지 생성 (1💎)',
+                            _coverImageUrl != null ? '커버 이미지 다시 생성하기 (💎 1)' : '커버 이미지 생성 (💎 1)',
                             style: const TextStyle(color: Colors.amberAccent),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -3710,9 +3806,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
-                  onTap: (c.imageUrl != null && c.imageUrl!.isNotEmpty && !_isLoading)
-                      ? () => _openMediaLibraryForCharacter(i)
-                      : null,
+                  onTap: _isLoading ? null : () => _openMediaLibraryForCharacter(i),
                   child: Container(
                     width: 72,
                     height: 96,
@@ -3728,14 +3822,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     clipBehavior: Clip.antiAlias,
                     child: c.imageUrl == null || c.imageUrl!.isEmpty
                         ? const Center(
-                            child: Icon(Icons.person, color: Colors.white24, size: 36),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.person, color: Colors.white24, size: 32),
+                                SizedBox(height: 4),
+                                Icon(Icons.add_circle_outline,
+                                    color: Colors.white24, size: 14),
+                              ],
+                            ),
                           )
                         : Stack(
                             fit: StackFit.expand,
                             children: [
                               CachedNetworkImage(
                                 imageUrl: c.imageUrl!,
-                                cacheKey: c.characterId,
+                                cacheKey: '${c.characterId}_${c.imageUrl.hashCode}',
                                 fit: BoxFit.cover,
                                 errorWidget: (_, __, ___) => const Icon(
                                   Icons.broken_image, color: Colors.white24, size: 36,
@@ -3767,7 +3869,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
                               ? 'AI로 캐릭터 이미지 생성 (💎 1)'
-                              : '이미지 다시 생성',
+                              : '이미지 다시 생성 (💎 1)',
                           style: const TextStyle(
                               color: Colors.cyanAccent, fontSize: 12),
                         ),
