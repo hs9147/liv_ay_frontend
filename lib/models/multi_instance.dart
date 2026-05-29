@@ -10,6 +10,39 @@ enum VoteStatus { pending, approved, rejected }
 
 enum VoteResponseValue { agree, reject, abstain, pending }
 
+// ── v2.7: turn_queue 항목 ────────────────────────────────────────
+
+class QueueItem {
+  final String actorId;   // party_id (sync) 또는 uid (async/solo)
+  final String actorType; // 'party' | 'solo'
+  final DateTime submittedAt;
+  final List<Map<String, dynamic>> membersActions;
+
+  const QueueItem({
+    required this.actorId,
+    required this.actorType,
+    required this.submittedAt,
+    this.membersActions = const [],
+  });
+
+  factory QueueItem.fromJson(Map<String, dynamic> json) {
+    DateTime submitted = DateTime.now();
+    final rawTime = json['submitted_at'] as String?;
+    if (rawTime != null) {
+      submitted = DateTime.tryParse(rawTime)?.toLocal() ?? submitted;
+    }
+    return QueueItem(
+      actorId: json['actor_id'] as String? ?? '',
+      actorType: json['actor_type'] as String? ?? 'party',
+      submittedAt: submitted,
+      membersActions: (json['members_actions'] as List?)
+              ?.map((e) => Map<String, dynamic>.from(e as Map))
+              .toList() ??
+          [],
+    );
+  }
+}
+
 class PartyMember {
   final String uid;
   final String? characterId;
@@ -224,6 +257,10 @@ class MultiInstance {
   final bool characterSelectionPublic;
   final Map<String, RoomPlayer> roomPlayers;
   final Map<String, Party> parties;
+  // v2.7
+  final List<QueueItem> turnQueue;
+  final bool individualActivityAllowed;
+  final bool tempSoloAllowed;
 
   const MultiInstance({
     required this.instanceId,
@@ -242,6 +279,9 @@ class MultiInstance {
     this.characterSelectionPublic = true,
     required this.roomPlayers,
     required this.parties,
+    this.turnQueue = const [],
+    this.individualActivityAllowed = false,
+    this.tempSoloAllowed = false,
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -260,6 +300,10 @@ class MultiInstance {
     final parties = rawParties.map(
       (k, v) => MapEntry(k, Party.fromJson(v as Map<String, dynamic>)),
     );
+    final rawQueue = json['turn_queue'] as List? ?? [];
+    final turnQueue = rawQueue
+        .map((e) => QueueItem.fromJson(e as Map<String, dynamic>))
+        .toList();
     return MultiInstance(
       instanceId: json['instance_id'] as String? ?? '',
       roomCode: json['room_code'] as String? ?? '',
@@ -277,6 +321,9 @@ class MultiInstance {
       characterSelectionPublic: json['character_selection_public'] as bool? ?? true,
       roomPlayers: roomPlayers,
       parties: parties,
+      turnQueue: turnQueue,
+      individualActivityAllowed: json['individual_activity_allowed'] as bool? ?? false,
+      tempSoloAllowed: json['temp_solo_allowed'] as bool? ?? false,
     );
   }
 
@@ -291,4 +338,23 @@ class MultiInstance {
   String? myPartyId(String uid) => roomPlayers[uid]?.partyId;
 
   int get totalPlayers => roomPlayers.length;
+
+  // v2.7 큐 헬퍼
+  bool isPartyQueued(String partyId) =>
+      turnQueue.any((q) => q.actorId == partyId);
+
+  /// 활성 파티 목록 (액티브 멤버가 1명 이상인 파티)
+  List<MapEntry<String, Party>> get activeParties => parties.entries
+      .where((e) => e.value.members.values.any((m) => m.isActive))
+      .toList();
+
+  /// 동기 모드 방 전체 큐 현황: { total, queued }
+  ({int total, int queued}) get syncQueueStatus {
+    final ap = activeParties;
+    final queuedIds = turnQueue.map((q) => q.actorId).toSet();
+    return (
+      total: ap.length,
+      queued: ap.where((e) => queuedIds.contains(e.key)).length,
+    );
+  }
 }
