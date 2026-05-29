@@ -515,7 +515,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             talent: _asString(st['talent']),
             imageUrl: st['base_image_url'] as String?,
             characterId: c['character_id'] as String?,
-            ageGroup: st['age_group'] as String? ?? '성인',
+            ageGroup: _validAgeGroup(st['age_group']),
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -1423,7 +1423,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             talent: _asString(st['talent']),
             imageUrl: _nullableString(st['base_image_url']),
             characterId: c['character_id'] as String?,
-            ageGroup: _asString(st['age_group'], fallback: '성인'),
+            ageGroup: _validAgeGroup(st['age_group']),
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
@@ -1493,8 +1493,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   String _asString(dynamic value, {String fallback = ''}) {
     if (value == null) return fallback;
+    if (value is Map || value is List) return fallback;
     final text = value.toString().trim();
     return text.isEmpty ? fallback : text;
+  }
+
+  static const _kValidAgeGroups = {'아동', '청소년', '청년', '성인', '중년', '고령'};
+
+  String _validAgeGroup(dynamic value) {
+    final raw = _asString(value, fallback: '성인');
+    return _kValidAgeGroups.contains(raw) ? raw : '성인';
   }
 
   String? _nullableString(dynamic value) {
