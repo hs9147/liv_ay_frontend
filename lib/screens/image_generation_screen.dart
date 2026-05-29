@@ -7,7 +7,7 @@ import '../providers/user_provider.dart';
 import 'store_screen.dart';
 
 /// AI 이미지 생성 화면
-/// - 캐릭터 이미지: 1보석 (character_id != null)
+/// - 캐릭터 이미지: 1보석 (characterId != null)
 /// - 커버 이미지: 1보석 (isCover == true)
 /// - 배경 이미지: 1보석 (characterId == null, isCover == false)
 class ImageGenerationScreen extends ConsumerStatefulWidget {
@@ -15,7 +15,8 @@ class ImageGenerationScreen extends ConsumerStatefulWidget {
   final String? characterId;
   final String? defaultPrompt;
   final bool isCover;
-  final List<String> coverCharacterIds;
+  /// 커버 모드: 선택 가능한 캐릭터 목록. 각 항목: {id, name, imageUrl?}
+  final List<Map<String, dynamic>> coverCharacters;
 
   const ImageGenerationScreen({
     super.key,
@@ -23,7 +24,7 @@ class ImageGenerationScreen extends ConsumerStatefulWidget {
     this.characterId,
     this.defaultPrompt,
     this.isCover = false,
-    this.coverCharacterIds = const [],
+    this.coverCharacters = const [],
   });
 
   @override
@@ -38,17 +39,26 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
   Map<String, dynamic>? _result;
   List<Map<String, dynamic>> _styles = const [];
 
+  /// 커버 모드: 선택된 캐릭터 ID 순서 목록 (순서 = 중요도)
+  final List<String> _selectedCharIds = [];
+
   @override
   void initState() {
     super.initState();
     _promptCtrl.text = widget.defaultPrompt ?? '';
+    _promptCtrl.addListener(_onPromptChanged);
     _loadStyles();
   }
 
   @override
   void dispose() {
+    _promptCtrl.removeListener(_onPromptChanged);
     _promptCtrl.dispose();
     super.dispose();
+  }
+
+  void _onPromptChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadStyles() async {
@@ -56,17 +66,17 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
       final res = await apiClient.getImageStyles();
       final list = (res['styles'] as List?) ?? [];
       if (mounted) {
-        setState(() {
-          _styles = list.cast<Map<String, dynamic>>();
-        });
+        setState(() => _styles = list.cast<Map<String, dynamic>>());
       }
     } catch (_) {
-      _styles = const [
-        {'id': 'anime', 'label': '애니메이션'},
-        {'id': 'watercolor', 'label': '수채화'},
-        {'id': 'sketch', 'label': '스케치'},
-        {'id': 'realistic', 'label': '실사'},
-      ];
+      if (mounted) {
+        setState(() => _styles = const [
+          {'id': 'anime', 'label': '애니메이션'},
+          {'id': 'watercolor', 'label': '수채화'},
+          {'id': 'sketch', 'label': '스케치'},
+          {'id': 'realistic', 'label': '실사'},
+        ]);
+      }
     }
   }
 
@@ -82,20 +92,21 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
       if (widget.isCover) {
         res = await apiClient.generateCoverImage(
           widget.contentId,
-          characterIds: widget.coverCharacterIds,
+          characterIds: _selectedCharIds,
           style: _style,
           promptOverride: _promptCtrl.text.trim().isEmpty
               ? null
               : _promptCtrl.text.trim(),
         );
-        final url = res['thumbnail_url'] as String? ?? res['image_url'] as String? ?? '';
+        final url =
+            res['thumbnail_url'] as String? ?? res['image_url'] as String? ?? '';
         res = {...res, 'image_url': url};
       } else {
         final payload = <String, dynamic>{
           'content_id': widget.contentId,
           'target': widget.characterId != null ? 'character' : 'background',
           'style': _style,
-          if (widget.characterId != null) 'character_id': widget.characterId,
+          if (widget.characterId != null) 'character_ids': [widget.characterId],
           if (_promptCtrl.text.trim().isNotEmpty)
             'prompt_override': _promptCtrl.text.trim(),
         };
@@ -103,10 +114,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
       }
 
       ref.read(userProvider.notifier).fetchMe();
-
-      if (mounted) {
-        setState(() => _result = res);
-      }
+      if (mounted) setState(() => _result = res);
     } on DioException catch (e) {
       if (!mounted) return;
       String msg = '이미지 생성에 실패했습니다.';
@@ -135,10 +143,8 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const StoreScreen()),
-                  );
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const StoreScreen()));
                 },
                 style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purpleAccent),
@@ -148,25 +154,25 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
+  // ── Build ─────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final isCharacter = widget.characterId != null;
-    final String title;
-    if (widget.isCover) {
-      title = '커버 이미지 생성';
-    } else if (isCharacter) {
-      title = '캐릭터 이미지 생성';
-    } else {
-      title = '배경 이미지 생성';
-    }
+    final String title = widget.isCover
+        ? '커버 이미지 생성'
+        : isCharacter
+            ? '캐릭터 이미지 생성'
+            : '배경 이미지 생성';
 
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
@@ -191,6 +197,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── 화풍 선택 ──────────────────────────────────────
             const Text('화풍 선택',
                 style: TextStyle(
                     color: Colors.white70,
@@ -218,19 +225,66 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                 );
               }).toList(),
             ),
+
+            // ── 커버 캐릭터 선택 ───────────────────────────────
+            if (widget.isCover && widget.coverCharacters.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  const Text('캐릭터 선택',
+                      style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold)),
+                  const Text(' (최대 3명)',
+                      style:
+                          TextStyle(color: Colors.white38, fontSize: 12)),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                '선택 순서가 중심 캐릭터 우선순위에 반영됩니다. 선택 없으면 배경 위주 생성.',
+                style: TextStyle(color: Colors.white38, fontSize: 11),
+              ),
+              const SizedBox(height: 6),
+              ...widget.coverCharacters
+                  .map((c) => _buildCharRow(c))
+                  .toList(),
+            ],
+
+            // ── 프롬프트 ───────────────────────────────────────
             const SizedBox(height: 24),
-            const Text('프롬프트 (선택)',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
+            Row(
+              children: [
+                Text(
+                  widget.isCover ? '배경/분위기 직접 입력' : '프롬프트',
+                  style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold),
+                ),
+                const Text(' (선택)',
+                    style:
+                        TextStyle(color: Colors.white38, fontSize: 12)),
+              ],
+            ),
+            const SizedBox(height: 4),
             Text(
               widget.isCover
-                  ? '비워두면 콘텐츠 설정을 기반으로 자동 생성됩니다.'
+                  ? '비워두면 선택 캐릭터 외형과 콘텐츠 정보로 자동 생성됩니다.'
                   : '비워두면 캐릭터 정보를 기반으로 자동 생성됩니다.',
               style: const TextStyle(color: Colors.white38, fontSize: 11),
             ),
+            if (widget.isCover &&
+                _promptCtrl.text.isNotEmpty &&
+                _selectedCharIds.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              const Text(
+                '⚠️ 직접 입력 시 캐릭터 설정은 무시됩니다.',
+                style:
+                    TextStyle(color: Colors.orangeAccent, fontSize: 11),
+              ),
+            ],
             const SizedBox(height: 8),
             TextField(
               controller: _promptCtrl,
@@ -243,7 +297,8 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                     : isCharacter
                         ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
                         : '예: 황량한 사막, 일몰',
-                hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                hintStyle:
+                    const TextStyle(color: Colors.white24, fontSize: 12),
                 filled: true,
                 fillColor: const Color(0xFF1E1E1E),
                 border: OutlineInputBorder(
@@ -252,6 +307,8 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                 ),
               ),
             ),
+
+            // ── 생성 버튼 ──────────────────────────────────────
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -266,7 +323,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                       )
                     : const Icon(Icons.auto_awesome, color: Colors.white),
                 label: Text(
-                  _isLoading ? '생성 중...' : '이미지 생성 (💎 1)',
+                  _isLoading ? '생성 중... (10~30초)' : '이미지 생성 (💎 1)',
                   style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -287,11 +344,93 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
     );
   }
 
+  Widget _buildCharRow(Map<String, dynamic> c) {
+    final id = c['id'] as String? ?? '';
+    final name = c['name'] as String? ?? '';
+    final imageUrl = c['imageUrl'] as String?;
+    final orderIdx = _selectedCharIds.indexOf(id);
+    final isSelected = orderIdx >= 0;
+    final maxReached = !isSelected && _selectedCharIds.length >= 3;
+
+    return ListTile(
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 0, vertical: 2),
+      leading: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: imageUrl != null && imageUrl.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    cacheKey: id,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) => _charPlaceholder(),
+                  )
+                : _charPlaceholder(),
+          ),
+          if (isSelected)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: const BoxDecoration(
+                  color: Colors.purpleAccent,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${orderIdx + 1}',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+        ],
+      ),
+      title: Text(
+        name,
+        style: TextStyle(
+          color: maxReached ? Colors.white24 : Colors.white,
+          fontSize: 14,
+        ),
+      ),
+      trailing: isSelected
+          ? const Icon(Icons.check_circle, color: Colors.purpleAccent)
+          : Icon(Icons.radio_button_unchecked,
+              color: maxReached ? Colors.white12 : Colors.white38),
+      onTap: maxReached
+          ? null
+          : () => setState(() {
+                if (isSelected) {
+                  _selectedCharIds.remove(id);
+                } else {
+                  _selectedCharIds.add(id);
+                }
+              }),
+    );
+  }
+
+  Widget _charPlaceholder() => Container(
+        width: 40,
+        height: 40,
+        color: Colors.white12,
+        child:
+            const Icon(Icons.person, color: Colors.white38, size: 24),
+      );
+
   Widget _buildResult() {
     final imageUrl = _result?['image_url'] as String? ?? '';
     final isCached = _result?['is_cached'] == true;
     final gemBalance = _result?['gem_balance'] as int?;
-    final aspectRatio = widget.characterId != null ? 832.0 / 1216.0 : 1216.0 / 832.0;
+    final aspectRatio =
+        widget.characterId != null ? 832.0 / 1216.0 : 1216.0 / 832.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +447,8 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text('현재 잔액: 💎 $gemBalance',
-                style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                style: const TextStyle(
+                    color: Colors.white54, fontSize: 12)),
           ),
         const SizedBox(height: 12),
         ClipRRect(

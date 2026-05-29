@@ -1019,36 +1019,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = false);
     if (!ok || !mounted) return;
 
-    final charsWithImages = _characters
+    final coverChars = _characters
         .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
+        .map((c) => {'id': c.characterId!, 'name': c.name, 'imageUrl': c.imageUrl})
         .toList();
-    final charIds = charsWithImages.map((c) => c.characterId!).toList();
-
-    if (charsWithImages.isEmpty) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text('캐릭터 이미지 없음', style: TextStyle(color: Colors.white)),
-          content: const Text(
-            '캐릭터 이미지가 없어 인물 없이 표지를 생성합니다.\n계속하시겠습니까?',
-            style: TextStyle(color: Colors.white70),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('인물 없이 생성', style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true || !mounted) return;
-    }
 
     final url = await Navigator.push<String>(
       context,
@@ -1056,7 +1030,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         builder: (_) => ImageGenerationScreen(
           contentId: _draftContentId!,
           isCover: true,
-          coverCharacterIds: charIds,
+          coverCharacters: coverChars,
         ),
       ),
     );
