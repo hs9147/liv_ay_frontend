@@ -30,6 +30,7 @@ class MultiGameplayScreen extends ConsumerStatefulWidget {
 class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   final _inputController = TextEditingController();
   bool _chatOpen = false;
+  bool _hasUnread = false;
   String? _myUid;
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
@@ -197,18 +198,39 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ],
           ),
 
-          // 채팅 버튼
+          // 채팅 버튼 (미읽음 뱃지 포함)
           Positioned(
             right: 16,
             top: 96,
-            child: FloatingActionButton.small(
-              onPressed: () => setState(() => _chatOpen = !_chatOpen),
-              backgroundColor: const Color(0xFF2D2D4E),
-              child: const Icon(Icons.chat_bubble_outline, color: Colors.white),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                FloatingActionButton.small(
+                  onPressed: () => setState(() {
+                    _chatOpen = !_chatOpen;
+                    if (_chatOpen) _hasUnread = false;
+                  }),
+                  backgroundColor: const Color(0xFF2D2D4E),
+                  child: const Icon(Icons.chat_bubble_outline, color: Colors.white),
+                ),
+                if (_hasUnread && !_chatOpen)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: Colors.redAccent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
 
-          // 채팅 패널 (오버레이)
+          // 채팅 패널 (항상 마운트, 폴링 유지)
           if (_chatOpen)
             Positioned.fill(
               child: GestureDetector(
@@ -216,19 +238,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 child: Container(color: Colors.transparent),
               ),
             ),
-          if (_chatOpen)
-            Positioned(
-              right: 0,
-              top: 48,
-              bottom: 0,
-              width: MediaQuery.of(context).size.width * 0.85,
+          Positioned(
+            right: 0,
+            top: 48,
+            bottom: 0,
+            width: MediaQuery.of(context).size.width * 0.85,
+            child: Offstage(
+              offstage: !_chatOpen,
               child: PartyChatPanel(
                 instanceId: widget.instanceId,
                 partyId: widget.partyId,
                 room: room,
                 myUid: uid,
+                onNewMessage: _chatOpen
+                    ? null
+                    : () => setState(() => _hasUnread = true),
               ),
             ),
+          ),
         ],
       ),
     );

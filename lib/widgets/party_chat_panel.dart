@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../core/api_client.dart';
 import '../models/multi_instance.dart';
 import '../models/chat_message.dart';
@@ -9,6 +12,8 @@ class PartyChatPanel extends ConsumerStatefulWidget {
   final String partyId;
   final MultiInstance room;
   final String myUid;
+  /// Called whenever new messages arrive (party or DM) — used for FAB badge.
+  final VoidCallback? onNewMessage;
 
   const PartyChatPanel({
     super.key,
@@ -16,6 +21,7 @@ class PartyChatPanel extends ConsumerStatefulWidget {
     required this.partyId,
     required this.room,
     required this.myUid,
+    this.onNewMessage,
   });
 
   @override
@@ -27,73 +33,178 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   late final TabController _tabController;
   final _msgController = TextEditingController();
   final _scrollController = ScrollController();
-  String? _selectedDmUid;
 
-  List<ChatMessage> _partyMessages = [];
-  List<ChatMessage> _dmMessages = [];
-  bool _loading = false;
+  // ── Party chat state ─────────────────────────────
+  final List<ChatMessage> _partyMsgs = [];
+  final Set<String> _seenParty = {};
+  bool _loadingParty = false;
+  bool _hasMoreParty = false;
+  String? _oldestPartyId;
+
+  // ── DM state ─────────────────────────────────────
+  String? _selectedDmUid;
+  final List<ChatMessage> _dmMsgs = [];
+  final Set<String> _seenDm = {};
+  bool _loadingDm = false;
+
+  // ── Unread ───────────────────────────────────────
+  int _unreadDm = 0;
+
+  Timer? _pollTimer;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _loadPartyMessages();
+    _tabController.addListener(_onTabChanged);
+    _loadPartyInitial();
+    _pollTimer = Timer.periodic(const Duration(seconds: 4), _onPollTick);
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _tabController.dispose();
     _msgController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadPartyMessages() async {
-    if (_loading) return;
-    setState(() => _loading = true);
+  void _onTabChanged() {
+    if (!mounted) return;
+    // Clear unread badge when user opens DM tab
+    if (_tabController.index == 1 && _unreadDm > 0) {
+      setState(() => _unreadDm = 0);
+    }
+  }
+
+  void _onPollTick(Timer _) {
+    if (!mounted) return;
+    _pollParty();
+    if (_selectedDmUid != null) _pollDm();
+  }
+
+  // ── Load helpers ─────────────────────────────────
+
+  Future<void> _loadPartyInitial() async {
+    if (_loadingParty) return;
+    setState(() => _loadingParty = true);
     try {
-      final msgs = await apiClient.getPartyChat(
-        widget.instanceId,
-        widget.partyId,
+      final raw = await apiClient.getPartyChat(widget.instanceId, widget.partyId);
+      final list = _parseMsgs(raw);
+      setState(() {
+        _addPartyMsgs(list);
+        _hasMoreParty = list.length >= 50;
+        _loadingParty = false;
+      });
+      _scrollToBottom();
+    } catch (_) {
+      if (mounted) setState(() => _loadingParty = false);
+    }
+  }
+
+  Future<void> _loadOlderParty() async {
+    final before = _oldestPartyId;
+    if (before == null || _loadingParty) return;
+    setState(() => _loadingParty = true);
+    try {
+      final raw = await apiClient.getPartyChat(
+        widget.instanceId, widget.partyId,
+        beforeId: before, limit: 30,
       );
+      final list = _parseMsgs(raw);
       setState(() {
-        _partyMessages =
-            msgs.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList();
-        _loading = false;
+        _addPartyMsgs(list);
+        _hasMoreParty = list.length >= 30;
+        _loadingParty = false;
       });
     } catch (_) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loadingParty = false);
     }
   }
 
-  Future<void> _loadDmMessages(String targetUid) async {
-    setState(() => _loading = true);
+  Future<void> _pollParty() async {
     try {
-      final msgs = await apiClient.getDm(widget.instanceId, targetUid);
+      final raw = await apiClient.getPartyChat(widget.instanceId, widget.partyId);
+      final list = _parseMsgs(raw);
+      final before = _partyMsgs.length;
+      if (mounted) {
+        setState(() => _addPartyMsgs(list));
+        if (_partyMsgs.length > before) {
+          widget.onNewMessage?.call();
+          _scrollToBottomIfNear();
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _loadDm(String targetUid) async {
+    setState(() {
+      _dmMsgs.clear();
+      _seenDm.clear();
+      _loadingDm = true;
+      _unreadDm = 0;
+    });
+    try {
+      final raw = await apiClient.getDm(widget.instanceId, targetUid);
+      final list = _parseMsgs(raw);
       setState(() {
-        _dmMessages =
-            msgs.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList();
-        _loading = false;
+        _addDmMsgs(list);
+        _loadingDm = false;
       });
+      _scrollToBottom();
     } catch (_) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loadingDm = false);
     }
   }
 
-  Future<void> _sendPartyMessage() async {
+  Future<void> _pollDm() async {
+    final target = _selectedDmUid;
+    if (target == null) return;
+    try {
+      final raw = await apiClient.getDm(widget.instanceId, target);
+      final list = _parseMsgs(raw);
+      final before = _dmMsgs.length;
+      if (mounted) {
+        int newFromOther = 0;
+        for (final m in list) {
+          if (!_seenDm.contains(m.messageId) && m.senderUid != widget.myUid) {
+            newFromOther++;
+          }
+        }
+        setState(() => _addDmMsgs(list));
+        if (_dmMsgs.length > before) {
+          widget.onNewMessage?.call();
+          _scrollToBottomIfNear();
+          // Badge only when DM tab is not active
+          if (_tabController.index != 1 && newFromOther > 0) {
+            setState(() => _unreadDm += newFromOther);
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  // ── Send ─────────────────────────────────────────
+
+  Future<void> _sendParty() async {
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
     _msgController.clear();
     try {
       final msg = await apiClient.sendPartyChat(
-        widget.instanceId,
-        widget.partyId,
-        text,
+        widget.instanceId, widget.partyId, text,
       );
-      setState(() {
-        _partyMessages.add(ChatMessage.fromJson(msg));
-      });
-      _scrollToBottom();
+      if (mounted) {
+        final m = ChatMessage.fromJson(msg);
+        setState(() {
+          if (_seenParty.add(m.messageId)) {
+            _partyMsgs.add(m);
+            _sortParty();
+          }
+        });
+        _scrollToBottom();
+      }
     } catch (_) {}
   }
 
@@ -105,12 +216,46 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _msgController.clear();
     try {
       final msg = await apiClient.sendDm(widget.instanceId, target, text);
-      setState(() {
-        _dmMessages.add(ChatMessage.fromJson(msg));
-      });
-      _scrollToBottom();
+      if (mounted) {
+        final m = ChatMessage.fromJson(msg);
+        setState(() {
+          if (_seenDm.add(m.messageId)) {
+            _dmMsgs.add(m);
+            _sortDm();
+          }
+        });
+        _scrollToBottom();
+      }
     } catch (_) {}
   }
+
+  // ── Helpers ──────────────────────────────────────
+
+  List<ChatMessage> _parseMsgs(List<dynamic> raw) =>
+      raw.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList();
+
+  void _addPartyMsgs(List<ChatMessage> list) {
+    for (final m in list) {
+      if (_seenParty.add(m.messageId)) _partyMsgs.add(m);
+    }
+    _sortParty();
+    if (_partyMsgs.isNotEmpty) _oldestPartyId = _partyMsgs.first.messageId;
+  }
+
+  void _addDmMsgs(List<ChatMessage> list) {
+    for (final m in list) {
+      if (_seenDm.add(m.messageId)) _dmMsgs.add(m);
+    }
+    _sortDm();
+  }
+
+  void _sortParty() =>
+      _partyMsgs.sort((a, b) =>
+          (a.sentAt ?? DateTime(0)).compareTo(b.sentAt ?? DateTime(0)));
+
+  void _sortDm() =>
+      _dmMsgs.sort((a, b) =>
+          (a.sentAt ?? DateTime(0)).compareTo(b.sentAt ?? DateTime(0)));
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -124,6 +269,29 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     });
   }
 
+  void _scrollToBottomIfNear() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      if (pos.maxScrollExtent - pos.pixels < 120) {
+        _scrollController.animateTo(
+          pos.maxScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  String _fmtTime(DateTime? dt) {
+    if (dt == null) return '';
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  // ── Build ─────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -133,19 +301,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       ),
       child: Column(
         children: [
-          TabBar(
-            controller: _tabController,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white38,
-            indicatorColor: const Color(0xFF7B2FBE),
-            tabs: const [
-              Tab(text: '파티 채팅'),
-              Tab(text: '1:1 DM'),
-            ],
-            onTap: (i) {
-              if (i == 0) _loadPartyMessages();
-            },
-          ),
+          _buildTabBar(),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -160,67 +316,103 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     );
   }
 
-  Widget _buildPartyChat() => Column(
-    children: [
-      Expanded(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.all(8),
-                itemCount: _partyMessages.length,
-                itemBuilder: (_, i) =>
-                    _buildMessage(_partyMessages[i]),
+  Widget _buildTabBar() {
+    return TabBar(
+      controller: _tabController,
+      labelColor: Colors.white,
+      unselectedLabelColor: Colors.white38,
+      indicatorColor: const Color(0xFF7B2FBE),
+      tabs: [
+        const Tab(text: '파티 채팅'),
+        Tab(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('1:1 DM'),
+              if (_unreadDm > 0) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '$_unreadDm',
+                    style: const TextStyle(color: Colors.white, fontSize: 10),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Party chat ───────────────────────────────────
+
+  Widget _buildPartyChat() {
+    return Column(
+      children: [
+        Expanded(
+          child: _loadingParty && _partyMsgs.isEmpty
+              ? const Center(child: CircularProgressIndicator(color: Colors.white38))
+              : ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                  itemCount: _partyMsgs.length + (_hasMoreParty ? 1 : 0),
+                  itemBuilder: (_, i) {
+                    if (_hasMoreParty && i == 0) {
+                      return _buildLoadMoreButton();
+                    }
+                    final msgIndex = _hasMoreParty ? i - 1 : i;
+                    return _buildBubble(_partyMsgs[msgIndex]);
+                  },
+                ),
+        ),
+        _buildInput(_sendParty),
+      ],
+    );
+  }
+
+  Widget _buildLoadMoreButton() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: _loadingParty
+            ? const SizedBox(
+                width: 16, height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white38),
+              )
+            : TextButton(
+                onPressed: _loadOlderParty,
+                child: const Text(
+                  '더 이전 메시지 불러오기',
+                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                ),
               ),
       ),
-      _buildInput(_sendPartyMessage),
-    ],
-  );
+    );
+  }
+
+  // ── DM ───────────────────────────────────────────
 
   Widget _buildDmView() {
-    if (_selectedDmUid == null) {
-      // 대화 상대 선택
-      final others = widget.room.roomPlayers.values
-          .where((p) => p.uid != widget.myUid)
-          .toList();
-      return ListView(
-        children: others
-            .map(
-              (p) => ListTile(
-                title: Text(
-                  p.nickname.isNotEmpty ? p.nickname : p.uid.substring(0, 8),
-                  style: const TextStyle(color: Colors.white),
-                ),
-                onTap: () {
-                  setState(() => _selectedDmUid = p.uid);
-                  _loadDmMessages(p.uid);
-                },
-              ),
-            )
-            .toList(),
-      );
-    }
+    if (_selectedDmUid == null) return _buildDmPicker();
 
     return Column(
       children: [
-        ListTile(
-          leading: const Icon(Icons.arrow_back, color: Colors.white),
-          title: Text(
-            widget.room.roomPlayers[_selectedDmUid]?.nickname ?? _selectedDmUid!,
-            style: const TextStyle(color: Colors.white),
-          ),
-          onTap: () => setState(() => _selectedDmUid = null),
-        ),
+        _buildDmHeader(),
         const Divider(color: Colors.white12, height: 1),
         Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
+          child: _loadingDm
+              ? const Center(child: CircularProgressIndicator(color: Colors.white38))
               : ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.all(8),
-                  itemCount: _dmMessages.length,
-                  itemBuilder: (_, i) =>
-                      _buildMessage(_dmMessages[i]),
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                  itemCount: _dmMsgs.length,
+                  itemBuilder: (_, i) => _buildBubble(_dmMsgs[i]),
                 ),
         ),
         _buildInput(_sendDm),
@@ -228,70 +420,178 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     );
   }
 
-  Widget _buildMessage(ChatMessage msg) {
+  Widget _buildDmPicker() {
+    final others = widget.room.roomPlayers.values
+        .where((p) => p.uid != widget.myUid)
+        .toList();
+
+    if (others.isEmpty) {
+      return const Center(
+        child: Text('같은 룸의 다른 플레이어가 없습니다.',
+            style: TextStyle(color: Colors.white38, fontSize: 13)),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: others.map((p) {
+        final nick = p.nickname.isNotEmpty ? p.nickname : p.uid.substring(0, 8);
+        final partyLabel = _partyLabelFor(p.uid);
+        return ListTile(
+          leading: CircleAvatar(
+            backgroundColor: Colors.white12,
+            child: Text(
+              nick.substring(0, 1).toUpperCase(),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
+          ),
+          title: Text(nick, style: const TextStyle(color: Colors.white)),
+          subtitle: partyLabel.isNotEmpty
+              ? Text(partyLabel, style: const TextStyle(color: Colors.white38, fontSize: 11))
+              : null,
+          onTap: () {
+            setState(() => _selectedDmUid = p.uid);
+            _loadDm(p.uid);
+          },
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildDmHeader() {
+    final uid = _selectedDmUid!;
+    final player = widget.room.roomPlayers[uid];
+    final nick = player?.nickname.isNotEmpty == true
+        ? player!.nickname
+        : uid.substring(0, 8);
+
+    return ListTile(
+      dense: true,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+        onPressed: () => setState(() {
+          _selectedDmUid = null;
+          _dmMsgs.clear();
+          _seenDm.clear();
+        }),
+      ),
+      title: Text(nick, style: const TextStyle(color: Colors.white, fontSize: 14)),
+      subtitle: Text(_partyLabelFor(uid),
+          style: const TextStyle(color: Colors.white38, fontSize: 11)),
+    );
+  }
+
+  String _partyLabelFor(String uid) {
+    final partyId = widget.room.roomPlayers[uid]?.partyId;
+    if (partyId == null) return '';
+    final party = widget.room.parties[partyId];
+    if (party == null) return '';
+    // Find first active member's nick as party label
+    final firstNick = party.members.values
+        .where((m) => m.isActive)
+        .map((m) => widget.room.roomPlayers[m.uid]?.nickname ?? '')
+        .where((n) => n.isNotEmpty)
+        .firstOrNull;
+    return firstNick != null ? '($firstNick 파티)' : '(파티)';
+  }
+
+  // ── Shared widgets ───────────────────────────────
+
+  Widget _buildBubble(ChatMessage msg) {
     final isMe = msg.senderUid == widget.myUid;
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.6,
-        ),
-        decoration: BoxDecoration(
-          color: isMe ? const Color(0xFF3A1F6B) : Colors.white12,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment:
-              isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-          children: [
-            if (!isMe)
-              Text(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment:
+            isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          if (!isMe)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 2),
+              child: Text(
                 msg.senderNickname,
                 style: const TextStyle(color: Colors.white54, fontSize: 11),
               ),
-            Text(
-              msg.content,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
             ),
-          ],
-        ),
+          Row(
+            mainAxisAlignment:
+                isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (isMe)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4, bottom: 2),
+                  child: Text(
+                    _fmtTime(msg.sentAt),
+                    style: const TextStyle(color: Colors.white24, fontSize: 10),
+                  ),
+                ),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isMe ? const Color(0xFF3A1F6B) : Colors.white12,
+                    borderRadius: BorderRadius.only(
+                      topLeft: const Radius.circular(12),
+                      topRight: const Radius.circular(12),
+                      bottomLeft: Radius.circular(isMe ? 12 : 2),
+                      bottomRight: Radius.circular(isMe ? 2 : 12),
+                    ),
+                  ),
+                  child: Text(
+                    msg.content,
+                    style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                  ),
+                ),
+              ),
+              if (!isMe)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 2),
+                  child: Text(
+                    _fmtTime(msg.sentAt),
+                    style: const TextStyle(color: Colors.white24, fontSize: 10),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildInput(VoidCallback onSend) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-    decoration: const BoxDecoration(
-      border: Border(top: BorderSide(color: Colors.white12)),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _msgController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: InputDecoration(
-              hintText: '메시지 입력...',
-              hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
-              filled: true,
-              fillColor: Colors.white10,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide.none,
+  Widget _buildInput(VoidCallback onSend) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.white12)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _msgController,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                hintText: '메시지 입력...',
+                hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
+                filled: true,
+                fillColor: Colors.white10,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              onSubmitted: (_) => onSend(),
             ),
-            onSubmitted: (_) => onSend(),
           ),
-        ),
-        IconButton(
-          icon: const Icon(Icons.send, color: Color(0xFF7B2FBE)),
-          onPressed: onSend,
-        ),
-      ],
-    ),
-  );
+          IconButton(
+            icon: const Icon(Icons.send, color: Color(0xFF7B2FBE)),
+            onPressed: onSend,
+          ),
+        ],
+      ),
+    );
+  }
 }
