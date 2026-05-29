@@ -84,6 +84,9 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
           widget.contentId,
           characterIds: widget.coverCharacterIds,
           style: _style,
+          promptOverride: _promptCtrl.text.trim().isEmpty
+              ? null
+              : _promptCtrl.text.trim(),
         );
         final url = res['thumbnail_url'] as String? ?? res['image_url'] as String? ?? '';
         res = {...res, 'image_url': url};
@@ -215,39 +218,40 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                 );
               }).toList(),
             ),
-            if (!widget.isCover) ...[
-              const SizedBox(height: 24),
-              const Text('프롬프트 (선택)',
-                  style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              const Text(
-                '비워두면 캐릭터 정보를 기반으로 자동 생성됩니다.',
-                style: TextStyle(color: Colors.white38, fontSize: 11),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _promptCtrl,
-                maxLength: 500,
-                maxLines: 3,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: isCharacter
-                      ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
-                      : '예: 황량한 사막, 일몰',
-                  hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                  filled: true,
-                  fillColor: const Color(0xFF1E1E1E),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
+            const SizedBox(height: 24),
+            const Text('프롬프트 (선택)',
+                style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text(
+              widget.isCover
+                  ? '비워두면 콘텐츠 설정을 기반으로 자동 생성됩니다.'
+                  : '비워두면 캐릭터 정보를 기반으로 자동 생성됩니다.',
+              style: const TextStyle(color: Colors.white38, fontSize: 11),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _promptCtrl,
+              maxLength: 500,
+              maxLines: 3,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                hintText: widget.isCover
+                    ? '예: 달빛 아래 고성, 안개 낀 숲 속 탐험가'
+                    : isCharacter
+                        ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
+                        : '예: 황량한 사막, 일몰',
+                hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                filled: true,
+                fillColor: const Color(0xFF1E1E1E),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
                 ),
               ),
-            ] else
-              const SizedBox(height: 24),
+            ),
             SizedBox(
               width: double.infinity,
               height: 50,
