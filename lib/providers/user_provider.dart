@@ -81,6 +81,7 @@ class UserState {
   int get contextMaxLength => isProCreator ? 100000 : 9000;
   int get maxCharacters => isProCreator ? 10 : 3;
   int get maxEvents => isProCreator ? 100 : 9;
+  int get gameSlotLimit => (isPro || isProCreator) ? 10 : 3;
 
   UserState copyWith({
     int? coins,
