@@ -290,10 +290,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final entry in [
-              ('anime', '애니메이션'),
+              ('anime', '애니'),
               ('webtoon', '웹툰'),
-              ('semi_realistic', '반실사'),
-              ('realistic', '실사'),
+              ('semi_realistic', '세미리얼'),
+              ('realistic', '리얼'),
             ])
               ListTile(
                 dense: true,

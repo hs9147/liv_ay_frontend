@@ -409,7 +409,7 @@ class ApiClient {
   // 4. Image API
   // ==========================================
   Future<Map<String, dynamic>> getImageStyles() async =>
-      await _get('/image/styles');
+      await _get('/content/image-styles');
   Future<Map<String, dynamic>> generateImage(
     Map<String, dynamic> request,
   ) async => await _post('/image/generate/character', data: request);
