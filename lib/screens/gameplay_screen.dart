@@ -771,104 +771,108 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           ...activeScene.charactersOnScene
               .map((char) => _buildCharacterStage(char)),
 
-          // 3층: 텍스트/UI
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (activeScene.situation.isNotEmpty)
-                  Container(
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      activeScene.situation,
-                      style: const TextStyle(
-                          color: Colors.white70,
-                          fontStyle: FontStyle.italic),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-
-                if (activeScene.outcomeDescription != null &&
-                    activeScene.outcomeDescription!.isNotEmpty)
-                  Container(
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 4),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                          color: Colors.amber.withValues(alpha: 0.3)),
-                    ),
-                    child: Text(
-                      activeScene.outcomeDescription!,
-                      style: const TextStyle(
-                          color: Colors.amber,
-                          fontSize: 13,
-                          fontStyle: FontStyle.italic),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-
-                if (activeScene.dialogue.isNotEmpty)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: Colors.purpleAccent.withValues(alpha: 0.5)),
-                    ),
-                    child: Stack(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 32),
+          // 3층: 텍스트/UI (전체 스크롤)
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.72,
+              ),
+              child: SingleChildScrollView(
+                child: Container(
+                  color: Colors.black87,
+                  padding: const EdgeInsets.all(16).copyWith(bottom: 32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (activeScene.situation.isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           child: Text(
-                            activeScene.dialogue,
+                            activeScene.situation,
                             style: const TextStyle(
                                 color: Colors.white70,
                                 fontStyle: FontStyle.italic),
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: GestureDetector(
-                            onTap: () => ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                                    content: Text('음성 지원 준비 중입니다.'))),
-                            child: const Icon(Icons.volume_up_outlined,
-                                color: Colors.white38, size: 18),
+
+                      if (activeScene.outcomeDescription != null &&
+                          activeScene.outcomeDescription!.isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: Colors.amber.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            activeScene.outcomeDescription!,
+                            style: const TextStyle(
+                                color: Colors.amber,
+                                fontSize: 13,
+                                fontStyle: FontStyle.italic),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
 
-                Container(
-                  color: Colors.black87,
-                  padding:
-                      const EdgeInsets.all(16).copyWith(bottom: 32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                      if (activeScene.dialogue.isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                                color: Colors.purpleAccent
+                                    .withValues(alpha: 0.5)),
+                          ),
+                          child: Stack(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 32),
+                                child: Text(
+                                  activeScene.dialogue,
+                                  style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontStyle: FontStyle.italic),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                top: 0,
+                                child: GestureDetector(
+                                  onTap: () =>
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(const SnackBar(
+                                              content: Text(
+                                                  '음성 지원 준비 중입니다.'))),
+                                  child: const Icon(
+                                      Icons.volume_up_outlined,
+                                      color: Colors.white38,
+                                      size: 18),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
                       if ((activeScene.choices?.isNotEmpty ?? false) &&
                           !isWaitingAI)
                         ...activeScene.choices!.map(
-                          (choice) =>
-                              _buildChoiceCard(choice, isWaitingAI),
+                          (choice) => _buildChoiceCard(choice, isWaitingAI),
                         ),
 
                       const SizedBox(height: 8),
@@ -879,31 +883,26 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             child: TextField(
                               controller: _inputController,
                               enabled: !isWaitingAI,
-                              style:
-                                  const TextStyle(color: Colors.white),
+                              style: const TextStyle(color: Colors.white),
                               decoration: InputDecoration(
                                 hintText: '직접 입력 (🪙 10)',
                                 hintStyle: const TextStyle(
                                     color: Colors.white38),
                                 filled: true,
                                 fillColor: Colors.white10,
-                                contentPadding:
-                                    const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 12),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 12),
                                 border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide.none,
                                 ),
                               ),
                               onSubmitted: (text) {
-                                if (text.trim().isNotEmpty &&
-                                    !isWaitingAI) {
+                                if (text.trim().isNotEmpty && !isWaitingAI) {
                                   _inputController.clear();
                                   ref
                                       .read(gameStateProvider.notifier)
-                                      .applyAction(
-                                          customText: text.trim());
+                                      .applyAction(customText: text.trim());
                                 }
                               },
                             ),
@@ -932,20 +931,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                       if (text.isNotEmpty) {
                                         _inputController.clear();
                                         ref
-                                            .read(gameStateProvider
-                                                .notifier)
-                                            .applyAction(
-                                                customText: text);
+                                            .read(gameStateProvider.notifier)
+                                            .applyAction(customText: text);
                                       }
                                     },
                             ),
-                          )
+                          ),
                         ],
                       ),
                     ],
                   ),
-                )
-              ],
+                ),
+              ),
             ),
           ),
 
