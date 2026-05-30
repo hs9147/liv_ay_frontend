@@ -772,92 +772,120 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               .map((char) => _buildCharacterStage(char)),
 
           // 3층: 텍스트/UI
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (activeScene.situation.isNotEmpty)
-                  Container(
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      activeScene.situation,
-                      style: const TextStyle(
-                          color: Colors.white70,
-                          fontStyle: FontStyle.italic),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.72,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 스크롤 가능한 텍스트 영역
+                  if (activeScene.situation.isNotEmpty ||
+                      (activeScene.outcomeDescription?.isNotEmpty ?? false) ||
+                      activeScene.dialogue.isNotEmpty)
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (activeScene.situation.isNotEmpty)
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  activeScene.situation,
+                                  style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontStyle: FontStyle.italic),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
 
-                if (activeScene.outcomeDescription != null &&
-                    activeScene.outcomeDescription!.isNotEmpty)
-                  Container(
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 4),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                          color: Colors.amber.withValues(alpha: 0.3)),
-                    ),
-                    child: Text(
-                      activeScene.outcomeDescription!,
-                      style: const TextStyle(
-                          color: Colors.amber,
-                          fontSize: 13,
-                          fontStyle: FontStyle.italic),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                            if (activeScene.outcomeDescription != null &&
+                                activeScene.outcomeDescription!.isNotEmpty)
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.amber.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                      color:
+                                          Colors.amber.withValues(alpha: 0.3)),
+                                ),
+                                child: Text(
+                                  activeScene.outcomeDescription!,
+                                  style: const TextStyle(
+                                      color: Colors.amber,
+                                      fontSize: 13,
+                                      fontStyle: FontStyle.italic),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
 
-                if (activeScene.dialogue.isNotEmpty)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: Colors.purpleAccent.withValues(alpha: 0.5)),
-                    ),
-                    child: Stack(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 32),
-                          child: Text(
-                            activeScene.dialogue,
-                            style: const TextStyle(
-                                color: Colors.white70,
-                                fontStyle: FontStyle.italic),
-                            textAlign: TextAlign.center,
-                          ),
+                            if (activeScene.dialogue.isNotEmpty)
+                              Container(
+                                width: double.infinity,
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.8),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                      color: Colors.purpleAccent
+                                          .withValues(alpha: 0.5)),
+                                ),
+                                child: Stack(
+                                  children: [
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.only(right: 32),
+                                      child: Text(
+                                        activeScene.dialogue,
+                                        style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontStyle: FontStyle.italic),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: 0,
+                                      top: 0,
+                                      child: GestureDetector(
+                                        onTap: () =>
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(const SnackBar(
+                                                    content: Text(
+                                                        '음성 지원 준비 중입니다.'))),
+                                        child: const Icon(
+                                            Icons.volume_up_outlined,
+                                            color: Colors.white38,
+                                            size: 18),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: GestureDetector(
-                            onTap: () => ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                                    content: Text('음성 지원 준비 중입니다.'))),
-                            child: const Icon(Icons.volume_up_outlined,
-                                color: Colors.white38, size: 18),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
 
-                Container(
+                  // 고정 영역: 선택지 + 입력란
+                  Container(
                   color: Colors.black87,
                   padding:
                       const EdgeInsets.all(16).copyWith(bottom: 32),
@@ -944,7 +972,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
