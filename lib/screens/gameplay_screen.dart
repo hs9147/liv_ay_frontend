@@ -186,7 +186,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         .read(gameStateProvider.notifier)
                         .applyAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: 0.15),
+                  backgroundColor: Colors.black.withValues(alpha: 0.50),
                   side: const BorderSide(color: Colors.white24),
                   padding: const EdgeInsets.symmetric(
                       vertical: 14, horizontal: 16),
@@ -216,7 +216,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     ),
                     const Text('🪙 2',
                         style: TextStyle(
-                            color: Colors.white38, fontSize: 11)),
+                            color: Colors.white, fontSize: 11)),
                   ],
                 ),
               ),
@@ -229,12 +229,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.lightbulb_outline,
+                  Icon(Icons.lightbulb,
                       color: isWaitingAI ? Colors.grey : Colors.amber,
                       size: 20),
                   Text('🪙 1',
                       style: TextStyle(
-                          color: isWaitingAI ? Colors.grey : Colors.white54,
+                          color: isWaitingAI ? Colors.grey : Colors.white,
                           fontSize: 10)),
                 ],
               ),
@@ -802,7 +802,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.15),
+                            color: Colors.black.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -821,7 +821,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.15),
+                            color: Colors.black.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                                 color: Colors.amber.withValues(alpha: 0.3)),
@@ -842,7 +842,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.15),
+                            color: Colors.black.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                                 color: Colors.purpleAccent
@@ -897,9 +897,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               decoration: InputDecoration(
                                 hintText: '직접 입력 (🪙 10)',
                                 hintStyle: const TextStyle(
-                                    color: Colors.white38),
+                                    color: Colors.white),
                                 filled: true,
-                                fillColor: Colors.black.withValues(alpha: 0.15),
+                                fillColor: Colors.black.withValues(alpha: 0.85),
                                 contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 12),
                                 border: OutlineInputBorder(

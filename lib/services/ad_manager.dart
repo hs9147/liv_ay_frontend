@@ -11,8 +11,8 @@ class AdManager {
 
   // 출시 전 AdMob 콘솔에서 발급받은 운영 ID로 교체 필요 (F-P0-4)
   final String _adUnitId = defaultTargetPlatform == TargetPlatform.android
-      ? 'ca-app-pub-3940256099942544/5224354917'
-      : 'ca-app-pub-3940256099942544/1712485313';
+      ? 'ca-app-pub-3940256099942544~3347511713'
+      : 'ca-app-pub-3940256099942544~1458002511';
 
   bool _isAdDisabledForUser() {
     final context = navigatorKey.currentContext;
