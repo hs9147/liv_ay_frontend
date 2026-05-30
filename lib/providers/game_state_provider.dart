@@ -103,7 +103,6 @@ class GameStateNotifier extends StateNotifier<GameState> {
     try {
       final res = await apiClient.nextTurn(
         state.sessionId,
-        state.contentId,
         choiceId: choiceId,
         customText: customText,
       );
@@ -144,7 +143,7 @@ class GameStateNotifier extends StateNotifier<GameState> {
   Future<Map<String, dynamic>?> endGame() async {
     state = state.copyWith(isEndingGame: true);
     try {
-      final result = await apiClient.endGame(state.sessionId, state.contentId);
+      final result = await apiClient.endGame(state.sessionId);
       state = state.copyWith(isEndingGame: false);
       return result;
     } on DioException catch (_) {

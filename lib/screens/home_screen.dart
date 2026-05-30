@@ -60,7 +60,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  Future<void> _doStartGame(String contentId, {required bool forceNew}) async {
+  /// 새 게임 시작 — 항상 새 세션 생성
+  Future<void> _startNewGame(String contentId) async {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -70,7 +71,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     try {
-      final res = await apiClient.startGame(contentId, 1, forceNew: forceNew);
+      final res = await apiClient.startGame(contentId, 1);
       final sessionId = res['session_id'] as String? ?? '';
 
       if (!mounted) return;
@@ -115,11 +116,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Future<void> _resumeGame(String contentId) =>
-      _doStartGame(contentId, forceNew: false);
-
-  Future<void> _startNewGame(String contentId) =>
-      _doStartGame(contentId, forceNew: true);
+  /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
+  void _resumeWithSession(String sessionId, String contentId) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GameplayScreen(
+          contentId: contentId,
+          sessionId: sessionId,
+        ),
+      ),
+    );
+  }
 
   Future<void> _showSlotFullDialog(String contentId) async {
     List<Map<String, dynamic>> sessions = [];
@@ -140,7 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     if (!mounted) return;
-    final selectedContentId = await showDialog<String>(
+    final selectedSessionId = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
@@ -158,10 +166,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 12),
             ...sessions.map((session) {
-              final cId = session['content_id'] as String? ?? '';
-              final title = session['title'] as String? ??
-                  session['content_title'] as String? ??
-                  cId;
+              final sId = session['session_id'] as String? ?? '';
+              final title = session['content_title'] as String? ??
+                  session['title'] as String? ??
+                  sId;
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(title,
@@ -172,7 +180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         color: Colors.white54, fontSize: 12)),
                 trailing: const Icon(Icons.delete_outline,
                     color: Colors.redAccent),
-                onTap: () => Navigator.pop(ctx, cId),
+                onTap: () => Navigator.pop(ctx, sId),
               );
             }),
           ],
@@ -187,10 +195,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
 
-    if (selectedContentId == null || !mounted) return;
+    if (selectedSessionId == null || !mounted) return;
 
     try {
-      await apiClient.deleteGameSession(selectedContentId);
+      await apiClient.deleteGameSession(selectedSessionId);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -200,11 +208,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
 
-    if (mounted) await _doStartGame(contentId, forceNew: true);
+    if (mounted) await _startNewGame(contentId);
   }
 
   Future<void> _confirmDeleteSession(
-      String contentId, String title) async {
+      String sessionId, String title) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -233,7 +241,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await apiClient.deleteGameSession(contentId);
+      await apiClient.deleteGameSession(sessionId);
       if (mounted) ref.invalidate(gameSessionsProvider);
     } catch (_) {
       if (!mounted) return;
@@ -466,16 +474,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildResumeCard(Map<String, dynamic> session) {
+    final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
-    final title = session['title'] as String? ??
-        session['content_title'] as String? ??
+    final title = session['content_title'] as String? ??
+        session['title'] as String? ??
         contentId;
     final turns = session['turn_count'] as int? ??
         session['total_turns'] as int? ??
         0;
 
     return GestureDetector(
-      onTap: () => _resumeGame(contentId),
+      onTap: () => _resumeWithSession(sessionId, contentId),
       child: Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
@@ -514,7 +523,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             GestureDetector(
-              onTap: () => _confirmDeleteSession(contentId, title),
+              onTap: () => _confirmDeleteSession(sessionId, title),
               child: const Padding(
                 padding: EdgeInsets.all(4.0),
                 child: Icon(Icons.close, color: Colors.white38, size: 18),

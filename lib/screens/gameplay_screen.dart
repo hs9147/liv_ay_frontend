@@ -46,14 +46,19 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     _currentBgUrl =
         widget.initialScene?['background_image_url'] as String? ?? '';
 
-    Future.microtask(() {
-      ref.read(gameStateProvider.notifier).initFromWidgetProps(
-            widget.sessionId,
-            widget.contentId,
-            widget.initialScene,
-            widget.initialUnlockedCharacters,
-          );
-      ref.read(gameStateProvider.notifier).loadCharacterNames(widget.contentId);
+    Future.microtask(() async {
+      final notifier = ref.read(gameStateProvider.notifier);
+      notifier.initFromWidgetProps(
+        widget.sessionId,
+        widget.contentId,
+        widget.initialScene,
+        widget.initialUnlockedCharacters,
+      );
+      notifier.loadCharacterNames(widget.contentId);
+      // 이어하기: initialScene 없으면 /next 호출로 현재 씬 로드
+      if (widget.initialScene == null) {
+        await notifier.applyAction();
+      }
     });
   }
 
@@ -238,8 +243,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
   Future<void> _showHint(Choice choice) async {
     try {
-      final res = await apiClient.getChoiceHint(
-          widget.sessionId, widget.contentId, choice.id);
+      final res = await apiClient.getChoiceHint(widget.sessionId, choice.id);
       if (!mounted) return;
       showDialog(
         context: context,
