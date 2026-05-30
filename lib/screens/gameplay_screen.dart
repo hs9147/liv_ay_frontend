@@ -291,8 +291,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           children: [
             for (final entry in [
               ('anime', '애니메이션'),
-              ('watercolor', '수체화'),
-              ('sketch', '스케치'),
+              ('webtoon', '웹툰'),
+              ('semi_realistic', '반실사'),
               ('realistic', '실사'),
             ])
               ListTile(
