@@ -71,10 +71,10 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _styles = const [
-          {'id': 'anime', 'label': '애니메이션'},
+          {'id': 'anime', 'label': '애니'},
           {'id': 'webtoon', 'label': '웹툰'},
-          {'id': 'semi_realistic', 'label': '반실사'},
-          {'id': 'realistic', 'label': '실사'},
+          {'id': 'semi_realistic', 'label': '세미리얼'},
+          {'id': 'realistic', 'label': '리얼'},
         ]);
       }
     }
