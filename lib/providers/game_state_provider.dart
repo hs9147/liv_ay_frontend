@@ -182,7 +182,12 @@ class GameStateNotifier extends StateNotifier<GameState> {
       }
     }
     final sfxList = res['sfx_hints'] as List? ?? [];
-    for (final e in sfxList) audio.playSfx(e.toString());
+    for (final e in sfxList) {
+      final name = e is Map
+          ? (e['name'] ?? e['event'] ?? e['sfx'] ?? '')?.toString() ?? ''
+          : e?.toString() ?? '';
+      if (name.isNotEmpty) audio.playSfx(name);
+    }
   }
 
   GameErrorType _classifyError(DioException e) {

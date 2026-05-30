@@ -38,7 +38,12 @@ class GameScene {
           ?.map((e) => Choice.fromJson(e))
           .toList(),
       bgmHint: json['bgm_hint'] as Map<String, dynamic>?,
-      sfxHints: List<String>.from(json['sfx_hints'] ?? []),
+      sfxHints: (json['sfx_hints'] as List? ?? [])
+          .map((e) => e is Map
+              ? (e['name'] ?? e['event'] ?? e['sfx'] ?? '')?.toString() ?? ''
+              : e?.toString() ?? '')
+          .where((s) => s.isNotEmpty)
+          .toList(),
       ttsConfigs: (json['tts_configs'] as List?)
           ?.map((e) => Map<String, dynamic>.from(e as Map))
           .toList() ?? [],
