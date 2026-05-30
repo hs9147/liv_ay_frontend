@@ -2912,7 +2912,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
     return Card(
-      key: ValueKey('relationship_${_structureRevision}_$i'),
+      key: ObjectKey(r),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
       shape:
@@ -2946,10 +2946,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     color: Colors.redAccent,
                     size: 18,
                   ),
-                  onPressed: () => setState(() {
-                      _relationships.removeAt(i);
-                      _structureRevision++;
-                    }),
+                  onPressed: () => setState(() => _relationships.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -3057,7 +3054,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     return Card(
-      key: ValueKey('event_${_structureRevision}_$i'),
+      key: ObjectKey(ev),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
       shape:
@@ -3079,10 +3076,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 IconButton(
                   icon: const Icon(Icons.close,
                       color: Colors.redAccent, size: 18),
-                  onPressed: () => setState(() {
-                      _events.removeAt(i);
-                      _structureRevision++;
-                    }),
+                  onPressed: () => setState(() => _events.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -3774,7 +3768,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     return Card(
-      key: ValueKey('character_${_structureRevision}_$i'),
+      key: ObjectKey(c),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -3804,10 +3798,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     tooltip: '캐릭터 삭제',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () => setState(() {
-                      _characters.removeAt(i);
-                      _structureRevision++;
-                    }),
+                    onPressed: () => setState(() => _characters.removeAt(i)),
                   ),
               ],
             ),
