@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
@@ -37,36 +36,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // Local UI-only state (not in notifier)
   bool _isGeneratingMedia = false;
   bool _isRatingPopupOpen = false;
-  // 씬별 최근 생성 이미지 (sceneId → url) — 배경 오버라이드
-  final Map<String, String> _sceneImageOverrides = {};
-
-  String _prefKey(String sceneId) =>
-      'scene_bg_${widget.contentId}_$sceneId';
-
-  Future<void> _loadSceneImageOverrides() async {
-    final prefs = await SharedPreferences.getInstance();
-    final keys = prefs.getKeys().where(
-        (k) => k.startsWith('scene_bg_${widget.contentId}_'));
-    final map = <String, String>{};
-    for (final k in keys) {
-      final sceneId = k.substring('scene_bg_${widget.contentId}_'.length);
-      final url = prefs.getString(k);
-      if (url != null && url.isNotEmpty) map[sceneId] = url;
-    }
-    if (mounted && map.isNotEmpty) setState(() => _sceneImageOverrides.addAll(map));
-  }
-
-  Future<void> _saveSceneImageOverride(String sceneId, String url) async {
-    _sceneImageOverrides[sceneId] = url;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefKey(sceneId), url);
-  }
+  // 현재 배경 URL — 세션 시작 시 서버 값, 이미지 생성 시 교체
+  String _currentBgUrl = '';
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadSceneImageOverrides();
+    _currentBgUrl =
+        widget.initialScene?['background_image_url'] as String? ?? '';
 
     Future.microtask(() {
       ref.read(gameStateProvider.notifier).initFromWidgetProps(
@@ -419,10 +397,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       );
       if (!mounted) return;
       final url = res['image_url'] as String? ?? '';
-      if (url.isNotEmpty) {
-        setState(() {});
-        await _saveSceneImageOverride(sceneId, url);
-      }
+      if (url.isNotEmpty) setState(() => _currentBgUrl = url);
       _showGeneratedMediaDialog(url: url, isVideo: false);
     } on DioException catch (e) {
       if (!mounted) return;
@@ -777,22 +752,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // 1층: 배경 이미지 (최근 생성 이미지 우선)
-          Builder(builder: (_) {
-            final bgUrl = _sceneImageOverrides[activeScene.sceneId]
-                    ?.isNotEmpty == true
-                ? _sceneImageOverrides[activeScene.sceneId]!
-                : activeScene.backgroundImageUrl;
-            if (bgUrl.isEmpty) return const SizedBox.shrink();
-            return Positioned.fill(
+          // 1층: 배경 이미지 (세션 시작 시 서버 URL, 생성 시 교체)
+          if (_currentBgUrl.isNotEmpty)
+            Positioned.fill(
               child: CachedNetworkImage(
-                imageUrl: bgUrl,
-                cacheKey: '${activeScene.sceneId}_bg_${bgUrl.hashCode}',
+                imageUrl: _currentBgUrl,
+                cacheKey: _currentBgUrl.hashCode.toString(),
                 fit: BoxFit.cover,
                 errorWidget: (_, __, ___) => const SizedBox.shrink(),
               ),
-            );
-          }),
+            ),
 
           // 2층: 캐릭터
           ...activeScene.charactersOnScene
