@@ -76,7 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
       if (!mounted) return;
       Navigator.pop(context);
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => GameplayScreen(
@@ -88,6 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       );
+      if (mounted) ref.invalidate(gameSessionsProvider);
     } on DioException catch (e) {
       if (!mounted) return;
       Navigator.pop(context);
@@ -117,8 +118,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
-  void _resumeWithSession(String sessionId, String contentId) {
-    Navigator.push(
+  Future<void> _resumeWithSession(String sessionId, String contentId) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => GameplayScreen(
@@ -127,6 +128,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
+    if (mounted) ref.invalidate(gameSessionsProvider);
   }
 
   Future<void> _showSlotFullDialog(String contentId) async {
