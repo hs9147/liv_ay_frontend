@@ -427,7 +427,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final sceneId =
           ref.read(gameStateProvider).currentScene?.sceneId ?? 'scene';
       final res = await apiClient.generateSceneVideo(
-        contentId: widget.contentId,
+        sessionId: widget.sessionId,
         sceneId: sceneId,
         style: style,
       );

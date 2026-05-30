@@ -381,12 +381,12 @@ class ApiClient {
   );
 
   Future<Map<String, dynamic>> generateSceneVideo({
-    required String contentId,
+    required String sessionId,
     required String sceneId,
     String style = 'anime',
   }) async => await _post(
     '/game/generate/video',
-    data: {'content_id': contentId, 'scene_id': sceneId, 'style': style},
+    data: {'session_id': sessionId, 'scene_id': sceneId, 'style': style},
   );
 
   Future<Map<String, dynamic>> getChoiceHint(
