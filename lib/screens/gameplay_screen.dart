@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
@@ -39,10 +40,33 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // 씬별 최근 생성 이미지 (sceneId → url) — 배경 오버라이드
   final Map<String, String> _sceneImageOverrides = {};
 
+  String _prefKey(String sceneId) =>
+      'scene_bg_${widget.contentId}_$sceneId';
+
+  Future<void> _loadSceneImageOverrides() async {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs.getKeys().where(
+        (k) => k.startsWith('scene_bg_${widget.contentId}_'));
+    final map = <String, String>{};
+    for (final k in keys) {
+      final sceneId = k.substring('scene_bg_${widget.contentId}_'.length);
+      final url = prefs.getString(k);
+      if (url != null && url.isNotEmpty) map[sceneId] = url;
+    }
+    if (mounted && map.isNotEmpty) setState(() => _sceneImageOverrides.addAll(map));
+  }
+
+  Future<void> _saveSceneImageOverride(String sceneId, String url) async {
+    _sceneImageOverrides[sceneId] = url;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefKey(sceneId), url);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadSceneImageOverrides();
 
     Future.microtask(() {
       ref.read(gameStateProvider.notifier).initFromWidgetProps(
@@ -396,7 +420,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       if (!mounted) return;
       final url = res['image_url'] as String? ?? '';
       if (url.isNotEmpty) {
-        setState(() => _sceneImageOverrides[sceneId] = url);
+        setState(() {});
+        await _saveSceneImageOverride(sceneId, url);
       }
       _showGeneratedMediaDialog(url: url, isVideo: false);
     } on DioException catch (e) {
