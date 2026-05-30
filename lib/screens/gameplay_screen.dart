@@ -788,7 +788,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
               child: SingleChildScrollView(
                 child: Container(
-                  color: Colors.black87,
+                  color: Colors.transparent,
                   padding: const EdgeInsets.all(16).copyWith(bottom: 32),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
