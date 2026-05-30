@@ -229,6 +229,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String? _draftContentId;
   String _contentStatus = 'draft';
   Map<String, dynamic>? _evalResult;
+  DateTime? _nextEvaluationAt;
   Timer? _saveTimer;
   int _structureRevision = 0;
   int _maxPlayers = 1;
@@ -622,6 +623,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return null;
   }
 
+  String _formatNextEvalTime(DateTime dt) {
+    final now = DateTime.now();
+    final diff = dt.difference(now);
+    final hhmm =
+        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    if (diff.isNegative) return '지금 재평가 가능';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}분 후 ($hhmm)';
+    return '${diff.inHours}시간 ${diff.inMinutes % 60}분 후 ($hhmm)';
+  }
+
   String _formatTimeLimit(int minutes) {
     if (minutes == 0) return '제한 없음';
     if (minutes < 60) return '$minutes분';
@@ -903,6 +914,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _evalResult = evalRes;
           final total = evalRes['total'] as int? ?? 0;
           if (total >= 60) _contentStatus = 'registered';
+          final nextAt = evalRes['next_evaluation_at'] as String?;
+          if (nextAt != null) {
+            _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal();
+          }
         });
       }
     } on DioException catch (e) {
@@ -911,7 +926,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (e.error is ApiException) {
         final apiErr = e.error as ApiException;
         if (apiErr.statusCode == 429) {
-          msg = '60점 미만입니다. 재평가는 1시간 후에 가능합니다.';
+          final data = e.response?.data;
+          final nextAt = data is Map ? data['next_evaluation_at'] as String? : null;
+          if (nextAt != null && mounted) {
+            setState(() =>
+                _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal());
+          }
+          msg = '60점 미만입니다. 재평가 가능 시간을 확인하세요.';
         } else {
           msg = apiErr.message;
         }
@@ -4331,9 +4352,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
             ),
           ] else
-            const Text(
-              '재평가는 1시간 이후에 가능합니다.',
-              style: TextStyle(color: Colors.redAccent),
+            Column(
+              children: [
+                const SizedBox(height: 8),
+                if (_nextEvaluationAt != null) ...[
+                  Text(
+                    '재평가 가능 시각',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _formatNextEvalTime(_nextEvaluationAt!),
+                    style: const TextStyle(
+                        color: Colors.amberAccent,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold),
+                  ),
+                ] else
+                  const Text(
+                    '재평가는 1시간 이후에 가능합니다.',
+                    style: TextStyle(color: Colors.redAccent),
+                  ),
+              ],
             ),
         ],
       ),
