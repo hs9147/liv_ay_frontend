@@ -186,7 +186,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         .read(gameStateProvider.notifier)
                         .applyAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white10,
+                  backgroundColor: Colors.black.withValues(alpha: 0.15),
                   side: const BorderSide(color: Colors.white24),
                   padding: const EdgeInsets.symmetric(
                       vertical: 14, horizontal: 16),
@@ -802,7 +802,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: Colors.black.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -821,7 +821,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.12),
+                            color: Colors.amber.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                                 color: Colors.amber.withValues(alpha: 0.3)),
@@ -842,7 +842,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.6),
+                            color: Colors.black.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                                 color: Colors.purpleAccent
@@ -899,7 +899,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 hintStyle: const TextStyle(
                                     color: Colors.white38),
                                 filled: true,
-                                fillColor: Colors.white10,
+                                fillColor: Colors.black.withValues(alpha: 0.15),
                                 contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 12),
                                 border: OutlineInputBorder(
