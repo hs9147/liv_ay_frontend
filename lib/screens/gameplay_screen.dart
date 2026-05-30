@@ -58,6 +58,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       // 이어하기: initialScene 없으면 /next 호출로 현재 씬 로드
       if (widget.initialScene == null) {
         await notifier.applyAction();
+        if (mounted) {
+          final bgUrl =
+              ref.read(gameStateProvider).currentScene?.backgroundImageUrl ?? '';
+          if (bgUrl.isNotEmpty) setState(() => _currentBgUrl = bgUrl);
+        }
       }
     });
   }
