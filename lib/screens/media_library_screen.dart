@@ -89,7 +89,11 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
 
       await Dio().download(url, filePath);
 
-      await Gal.putMedia(filePath, album: 'Liv_ay');
+      if (isVideo) {
+        await Gal.putVideo(filePath, album: 'Liv_ay');
+      } else {
+        await Gal.putImage(filePath, album: 'Liv_ay');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
