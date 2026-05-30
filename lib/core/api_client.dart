@@ -343,18 +343,16 @@ class ApiClient {
   // ==========================================
   Future<Map<String, dynamic>> startGame(
     String contentId,
-    int slot, {
-    bool forceNew = false,
-  }) async {
+    int slot,
+  ) async {
     return await _post(
       '/game/start',
-      data: {'content_id': contentId, 'slot': slot, 'force_new': forceNew},
+      data: {'content_id': contentId, 'slot': slot},
     );
   }
 
   Future<Map<String, dynamic>> nextTurn(
-    String sessionId,
-    String contentId, {
+    String sessionId, {
     int? choiceId,
     String? customText,
   }) async {
@@ -362,7 +360,6 @@ class ApiClient {
       '/game/next',
       data: {
         'session_id': sessionId,
-        'content_id': contentId,
         'choice_id': ?choiceId,
         'custom_text': ?customText,
       },
@@ -371,8 +368,8 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getGameSessions() async =>
       await _get('/game/sessions');
-  Future<Map<String, dynamic>> deleteGameSession(String contentId) async =>
-      await _delete('/game/sessions/$contentId');
+  Future<Map<String, dynamic>> deleteGameSession(String sessionId) async =>
+      await _delete('/game/sessions/$sessionId');
 
   Future<Map<String, dynamic>> generateSceneImage({
     required String contentId,
@@ -394,23 +391,18 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getChoiceHint(
     String sessionId,
-    String contentId,
     int choiceId,
   ) async => await _post(
     '/game/hint',
     data: {
       'session_id': sessionId,
-      'content_id': contentId,
       'choice_id': choiceId,
     },
   );
 
-  Future<Map<String, dynamic>> endGame(
-    String sessionId,
-    String contentId,
-  ) async => await _post(
+  Future<Map<String, dynamic>> endGame(String sessionId) async => await _post(
     '/game/end',
-    data: {'session_id': sessionId, 'content_id': contentId},
+    data: {'session_id': sessionId},
   );
 
   // ==========================================
