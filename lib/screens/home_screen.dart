@@ -430,14 +430,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildResumeSection(
       AsyncValue<List<Map<String, dynamic>>> sessionsAsync) {
+    final maxSlots = ref.read(userProvider).gameSlotLimit;
     return sessionsAsync.when(
-      loading: () => _buildResumeShell([]),
+      loading: () => _buildResumeShell([], maxSlots),
       error: (_, __) => const SizedBox.shrink(),
-      data: (sessions) => _buildResumeShell(sessions.take(3).toList()),
+      data: (sessions) =>
+          _buildResumeShell(sessions.take(maxSlots).toList(), maxSlots),
     );
   }
 
-  Widget _buildResumeShell(List<Map<String, dynamic>> sessions) {
+  Widget _buildResumeShell(
+      List<Map<String, dynamic>> sessions, int maxSlots) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -457,7 +460,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
-            itemCount: 3,
+            itemCount: maxSlots,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               if (i < sessions.length) {
