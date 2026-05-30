@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
@@ -89,15 +89,11 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
 
       await Dio().download(url, filePath);
 
-      final result = await ImageGallerySaver.saveFile(filePath);
-      final success = result is Map
-          ? result['isSuccess'] == true
-          : result == true;
+      await Gal.putMedia(filePath, album: 'Liv_ay');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(success ? '갤러리에 저장되었습니다.' : '저장에 실패했습니다.')),
+          const SnackBar(content: Text('갤러리에 저장되었습니다.')),
         );
       }
       try {
