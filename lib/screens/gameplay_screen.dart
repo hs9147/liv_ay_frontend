@@ -756,16 +756,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // 1층: 배경 이미지 (세션 시작 시 서버 URL, 생성 시 교체)
-          if (_currentBgUrl.isNotEmpty)
-            Positioned.fill(
-              child: CachedNetworkImage(
-                imageUrl: _currentBgUrl,
-                cacheKey: _currentBgUrl.hashCode.toString(),
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => const SizedBox.shrink(),
-              ),
-            ),
+          // 1층: 배경 이미지 (없으면 검정)
+          Positioned.fill(
+            child: _currentBgUrl.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: _currentBgUrl,
+                    cacheKey: _currentBgUrl.hashCode.toString(),
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) =>
+                        const ColoredBox(color: Colors.black),
+                  )
+                : const ColoredBox(color: Colors.black),
+          ),
 
           // 2층: 캐릭터
           ...activeScene.charactersOnScene
@@ -778,7 +780,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             right: 0,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.72,
+                // 버튼(top:32) + SafeArea + 버튼 높이(~44) 아래까지 확장
+                maxHeight: MediaQuery.of(context).size.height
+                    - MediaQuery.of(context).padding.top
+                    - 32
+                    - 44,
               ),
               child: SingleChildScrollView(
                 child: Container(
