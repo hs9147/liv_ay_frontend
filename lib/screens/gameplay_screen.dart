@@ -781,10 +781,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             right: 0,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                // 버튼(top:32) + SafeArea + 버튼 높이(~44) 아래까지 확장
+                // SafeArea + 버튼 높이(~44) 아래까지 확장
                 maxHeight: MediaQuery.of(context).size.height
                     - MediaQuery.of(context).padding.top
-                    - 32
                     - 44,
               ),
               child: SingleChildScrollView(
