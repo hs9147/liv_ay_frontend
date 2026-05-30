@@ -771,6 +771,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
           // 2층: 캐릭터
           ...activeScene.charactersOnScene
+              .where((char) => char.imageUrl.isNotEmpty)
               .map((char) => _buildCharacterStage(char)),
 
           // 3층: 텍스트/UI (전체 스크롤)
@@ -979,7 +980,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
           // 5층: 이미지/영상 생성 버튼 (좌상단)
           Positioned(
-            top: 32,
+            top: 0,
             left: 16,
             child: SafeArea(
               child: Row(
@@ -1017,7 +1018,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
           // 6층: 게임 종료 + 디버그 버튼 (우상단)
           Positioned(
-            top: 32,
+            top: 0,
             right: 16,
             child: SafeArea(
               child: Row(
