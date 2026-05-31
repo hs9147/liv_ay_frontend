@@ -36,6 +36,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
   final TextEditingController _promptCtrl = TextEditingController();
   String _style = 'anime';
   bool _isLoading = false;
+  bool _isLoadingPrompt = false;
   Map<String, dynamic>? _result;
   List<Map<String, dynamic>> _styles = const [];
 
@@ -48,6 +49,7 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
     _promptCtrl.text = widget.defaultPrompt ?? '';
     _promptCtrl.addListener(_onPromptChanged);
     _loadStyles();
+    _loadDefaultPrompt();
   }
 
   @override
@@ -59,6 +61,31 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
 
   void _onPromptChanged() {
     if (mounted) setState(() {});
+  }
+
+  Future<void> _loadDefaultPrompt() async {
+    // 호출자가 이미 프롬프트를 전달했으면 덮어쓰지 않음
+    if (widget.defaultPrompt != null && widget.defaultPrompt!.isNotEmpty) return;
+    setState(() => _isLoadingPrompt = true);
+    try {
+      final type = widget.isCover
+          ? 'cover'
+          : (widget.characterId != null ? 'character' : 'background');
+      final res = await apiClient.getSuggestedPrompt(
+        type: type,
+        contentId: widget.contentId,
+        characterId: widget.characterId,
+      );
+      final prompt = res['prompt'] as String? ?? '';
+      // 사용자가 아직 아무것도 입력하지 않은 경우에만 기본값 적용
+      if (mounted && _promptCtrl.text.isEmpty && prompt.isNotEmpty) {
+        _promptCtrl.text = prompt;
+      }
+    } catch (_) {
+      // 실패해도 무시 — 사용자가 직접 입력 가능
+    } finally {
+      if (mounted) setState(() => _isLoadingPrompt = false);
+    }
   }
 
   Future<void> _loadStyles() async {
@@ -294,11 +321,13 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
               maxLines: 3,
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
-                hintText: widget.isCover
-                    ? '예: 달빛 아래 고성, 안개 낀 숲 속 탐험가'
-                    : isCharacter
-                        ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
-                        : '예: 황량한 사막, 일몰',
+                hintText: _isLoadingPrompt
+                    ? 'AI가 프롬프트를 생성 중...'
+                    : widget.isCover
+                        ? '예: 달빛 아래 고성, 안개 낀 숲 속 탐험가'
+                        : isCharacter
+                            ? '예: 빨간 머리, 검은 눈동자, 검은 망토'
+                            : '예: 황량한 사막, 일몰',
                 hintStyle:
                     const TextStyle(color: Colors.white24, fontSize: 12),
                 filled: true,
@@ -307,6 +336,14 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
                 ),
+                suffix: _isLoadingPrompt
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white38),
+                      )
+                    : null,
               ),
             ),
 
