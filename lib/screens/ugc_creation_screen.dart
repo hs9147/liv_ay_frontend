@@ -2112,8 +2112,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       });
 
       if (!mounted) return;
-      _scheduleSave();
 
+      // 추출 결과를 백엔드에 즉시 저장
+      if (_contentId != null) {
+        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      } else {
+        final saveRes = await apiClient.saveContentDraft(_buildContentPayload(draft: true));
+        _contentId = saveRes['content_id'] as String? ?? _contentId;
+        _contentStatus = saveRes['status'] as String? ?? 'draft';
+        _applyCharacterIdsFromResponse(saveRes);
+        if (_contentId != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_kPrefContentId, _contentId!);
+        }
+      }
+
+      if (!mounted) return;
       final warnings =
           (res['warnings'] as List?)
               ?.map((w) => w.toString())
@@ -2124,7 +2138,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         await _showExtractionWarnings(warnings);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('AI 추출 결과를 입력 폼에 반영했습니다.')),
+          const SnackBar(content: Text('추출 결과가 저장되었습니다.')),
         );
       }
     } on DioException catch (e) {
