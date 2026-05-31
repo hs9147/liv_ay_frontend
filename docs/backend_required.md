@@ -92,19 +92,21 @@
 
 ---
 
-## 7. `POST /content/{content_id}/cover/generate` — 엔드포인트 경로 확인
+## 7. `POST /content/generate/cover` — 엔드포인트 경로 변경
 
-프론트에서 `/content/{id}/generate-cover` → `/content/{id}/cover/generate` 로 수정했습니다.
-백엔드 라우팅 경로를 확인해 주세요.
+라우트: `/content/{id}/cover/generate` → **`/content/generate/cover`**  
+`content_id`는 path parameter 아닌 request body로 전달.
 
 **Request:**
 ```json
 {
+  "content_id": "content_abc123",
   "character_ids": ["char_id_1"],
-  "style": "anime",
-  "prompt_override": "optional"
+  "style": "anime"
 }
 ```
+
+> `prompt_override` 제거됨.
 
 **Response:** 기존과 동일 + `gem_balance` 포함 권장.
 

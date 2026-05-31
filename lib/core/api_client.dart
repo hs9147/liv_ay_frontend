@@ -471,13 +471,11 @@ class ApiClient {
     String contentId, {
     List<String> characterIds = const [],
     String style = 'anime',
-    String? promptOverride,
   }) async {
-    final res = await _dio.post('/content/$contentId/cover/generate', data: {
+    final res = await _dio.post('/content/generate/cover', data: {
+      'content_id': contentId,
       'character_ids': characterIds,
       'style': style,
-      if (promptOverride != null && promptOverride.isNotEmpty)
-        'prompt_override': promptOverride,
     });
     return res.data as Map<String, dynamic>;
   }
