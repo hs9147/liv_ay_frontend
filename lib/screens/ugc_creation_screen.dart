@@ -2077,6 +2077,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (confirmed != true || !mounted) return;
     }
 
+    if (_contentId == null) {
+      final saved = await _autoSave();
+      if (!saved || !mounted) return;
+    }
+
     setState(() => _isExtractingStructure = true);
     try {
       final user = ref.read(userProvider);
@@ -2088,7 +2093,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': maxChars,
         'max_events': maxEvts,
-        if (_contentId != null) 'content_id': _contentId,
+        'content_id': _contentId!,
       });
       if (!mounted) return;
 
@@ -2217,6 +2222,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (confirmed != true || !mounted) return;
 
+    if (_contentId == null) {
+      final saved = await _autoSave();
+      if (!saved || !mounted) return;
+    }
+
     setState(() {
       _isPaidExtracting = true;
       _paidExtractStage = 'scene_extraction';
@@ -2231,7 +2241,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': user.maxCharacters,
         'max_events': user.maxEvents,
-        if (_contentId != null) 'content_id': _contentId,
+        'content_id': _contentId!,
       })) {
         if (!mounted) break;
         final type = event['type'] as String?;
