@@ -9,7 +9,6 @@ import '../core/api_client.dart';
 import '../core/ugc_pref_keys.dart';
 import '../models/event_enums.dart';
 import '../providers/user_provider.dart';
-import 'image_generation_screen.dart';
 
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
@@ -884,17 +883,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return;
     }
 
-    final url = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ImageGenerationScreen(
-          contentId: _draftContentId!,
-          characterId: charId,
-          defaultPrompt: c.appearance.isNotEmpty ? c.appearance : null,
-        ),
-      ),
+    final url = await _showStylePickerAndGenerate(
+      title: '${c.name} 이미지 생성',
+      onGenerate: (style) => apiClient.generateImage({
+        'content_id': _draftContentId!,
+        'character_id': charId,
+        'style': style,
+      }),
     );
-    if (url != null && url.isNotEmpty) {
+    if (url != null && url.isNotEmpty && mounted) {
       setState(() => c.imageUrl = url);
     }
   }
@@ -1130,23 +1127,145 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = false);
     if (!ok || !mounted) return;
 
-    final coverChars = _characters
-        .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
-        .map((c) => {'id': c.characterId!, 'name': c.name, 'imageUrl': c.imageUrl})
+    final charIds = _characters
+        .where((c) => c.characterId != null && c.characterId!.isNotEmpty)
+        .map((c) => c.characterId!)
         .toList();
 
-    final url = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ImageGenerationScreen(
-          contentId: _draftContentId!,
-          isCover: true,
-          coverCharacters: coverChars,
-        ),
+    final url = await _showStylePickerAndGenerate(
+      title: '표지 이미지 생성',
+      onGenerate: (style) => apiClient.generateCoverImage(
+        _draftContentId!,
+        characterIds: charIds,
+        style: style,
       ),
     );
     if (url != null && url.isNotEmpty && mounted) {
       setState(() => _coverImageUrl = url);
+    }
+  }
+
+  Future<String?> _showStylePickerAndGenerate({
+    required String title,
+    required Future<Map<String, dynamic>> Function(String style) onGenerate,
+  }) async {
+    List<Map<String, dynamic>> styles = const [
+      {'id': 'anime', 'label': '애니'},
+      {'id': 'webtoon', 'label': '웹툰'},
+      {'id': 'semi_realistic', 'label': '세미리얼'},
+      {'id': 'realistic', 'label': '리얼'},
+    ];
+    String selectedStyle = 'anime';
+
+    try {
+      final res = await apiClient.getImageStyles();
+      final list = (res['styles'] as List?)?.cast<Map<String, dynamic>>();
+      if (list != null && list.isNotEmpty) styles = list;
+    } catch (_) {}
+
+    if (!mounted) return null;
+
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheet) => Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40, height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(title,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('스타일을 선택하세요',
+                    style: TextStyle(color: Colors.white54, fontSize: 13)),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: styles.map((s) {
+                    final id = s['id'] as String? ?? '';
+                    final label = s['label'] as String? ?? id;
+                    final isSelected = selectedStyle == id;
+                    return ChoiceChip(
+                      label: Text(label,
+                          style: TextStyle(
+                              color: isSelected ? Colors.white : Colors.white70)),
+                      selected: isSelected,
+                      selectedColor: Colors.purpleAccent,
+                      backgroundColor: const Color(0xFF2A2A3C),
+                      onSelected: (_) => setSheet(() => selectedStyle = id),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.white24),
+                        ),
+                        child: const Text('취소',
+                            style: TextStyle(color: Colors.white54)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purpleAccent),
+                        child: const Text('생성',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return null;
+
+    setState(() => _isLoading = true);
+    try {
+      final res = await onGenerate(selectedStyle);
+      final url = res['image_url'] as String? ?? res['url'] as String? ?? '';
+      return url.isNotEmpty ? url : null;
+    } on DioException catch (e) {
+      if (mounted) {
+        final msg = (e.error is ApiException)
+            ? (e.error as ApiException).message
+            : '이미지 생성에 실패했습니다.';
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
+      return null;
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
