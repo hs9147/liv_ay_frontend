@@ -1250,86 +1250,175 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (confirmed != true || !mounted) return null;
 
-    setState(() => _isLoading = true);
-    String? generatedUrl;
-    try {
-      final res = await onGenerate(selectedStyle);
-      final url = res['image_url'] as String? ?? res['url'] as String? ?? '';
-      generatedUrl = url.isNotEmpty ? url : null;
-    } on DioException catch (e) {
-      if (mounted) {
-        final msg = (e.error is ApiException)
-            ? (e.error as ApiException).message
-            : '이미지 생성에 실패했습니다.';
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(msg)));
+    while (true) {
+      setState(() => _isLoading = true);
+      String? generatedUrl;
+      try {
+        final res = await onGenerate(selectedStyle);
+        final url = res['image_url'] as String? ?? res['url'] as String? ?? '';
+        generatedUrl = url.isNotEmpty ? url : null;
+      } on DioException catch (e) {
+        if (mounted) {
+          final msg = (e.error is ApiException)
+              ? (e.error as ApiException).message
+              : '이미지 생성에 실패했습니다.';
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(msg)));
+        }
+        return null;
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
       }
-      return null;
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
 
-    if (generatedUrl == null || !mounted) return null;
+      if (generatedUrl == null || !mounted) return null;
 
-    final apply = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        contentPadding: const EdgeInsets.all(12),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: CachedNetworkImage(
-                imageUrl: generatedUrl!,
-                height: 260,
-                width: double.infinity,
-                fit: BoxFit.contain,
-                placeholder: (_, __) => const SizedBox(
+      // null = 닫기(취소), false = 다시 생성, true = 적용
+      final action = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          contentPadding: const EdgeInsets.all(12),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CachedNetworkImage(
+                  imageUrl: generatedUrl!,
                   height: 260,
-                  child: Center(
-                      child: CircularProgressIndicator(
-                          color: Colors.purpleAccent)),
-                ),
-                errorWidget: (_, __, ___) => const SizedBox(
-                  height: 180,
-                  child: Center(
-                      child: Icon(Icons.broken_image,
-                          size: 56, color: Colors.white24)),
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  placeholder: (_, __) => const SizedBox(
+                    height: 260,
+                    child: Center(
+                        child: CircularProgressIndicator(
+                            color: Colors.purpleAccent)),
+                  ),
+                  errorWidget: (_, __, ___) => const SizedBox(
+                    height: 180,
+                    child: Center(
+                        child: Icon(Icons.broken_image,
+                            size: 56, color: Colors.white24)),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white24)),
-                    child: const Text('취소',
-                        style: TextStyle(color: Colors.white54)),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.white24)),
+                      child: const Text('다시 생성',
+                          style: TextStyle(color: Colors.white70)),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
-                    child: const Text('적용',
-                        style: TextStyle(color: Colors.white)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.purpleAccent),
+                      child: const Text('적용',
+                          style: TextStyle(color: Colors.white)),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
-    return apply == true ? generatedUrl : null;
+      if (action == true) return generatedUrl; // 적용
+      if (action == null) return null;          // 닫기 → 취소 (미디어는 보관함에 저장됨)
+      // action == false → 다시 생성: 스타일 선택부터 반복
+      if (!mounted) return null;
+      final retry = await showModalBottomSheet<bool>(
+        context: context,
+        backgroundColor: const Color(0xFF1E1E2C),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (ctx) {
+          return StatefulBuilder(
+            builder: (ctx, setSheet) => Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40, height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(title,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  const Text('스타일을 선택하세요',
+                      style: TextStyle(color: Colors.white54, fontSize: 13)),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: styles.map((s) {
+                      final id = s['id'] as String? ?? '';
+                      final label = s['label'] as String? ?? id;
+                      final isSelected = selectedStyle == id;
+                      return ChoiceChip(
+                        label: Text(label,
+                            style: TextStyle(
+                                color: isSelected ? Colors.white : Colors.white70)),
+                        selected: isSelected,
+                        selectedColor: Colors.purpleAccent,
+                        backgroundColor: const Color(0xFF2A2A3C),
+                        onSelected: (_) => setSheet(() => selectedStyle = id),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.white24),
+                          ),
+                          child: const Text('취소',
+                              style: TextStyle(color: Colors.white54)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.purpleAccent),
+                          child: const Text('생성',
+                              style: TextStyle(color: Colors.white)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+      if (retry != true || !mounted) return null;
+    }
   }
 
   Future<void> _openMediaLibraryForCharacter(int charIndex) async {
