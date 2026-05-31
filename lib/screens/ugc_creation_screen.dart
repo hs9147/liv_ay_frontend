@@ -225,7 +225,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   int _paidExtractCharCount = 0;
   bool _isPublished = false;
   bool _hasChanges = false;
-  String? _draftContentId;
+  String? _contentId;
   String _contentStatus = 'draft';
   Map<String, dynamic>? _evalResult;
   DateTime? _nextEvaluationAt;
@@ -415,8 +415,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       jsonEncode(_buildRelationshipsPayload()),
     );
     await prefs.setString(_kPrefEvents, jsonEncode(_buildEventsPayload()));
-    if (_draftContentId != null) {
-      await prefs.setString(_kPrefContentId, _draftContentId!);
+    if (_contentId != null) {
+      await prefs.setString(_kPrefContentId, _contentId!);
     }
   }
 
@@ -429,7 +429,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _titleCtrl.text = title;
     _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
     _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';
-    _draftContentId = prefs.getString(_kPrefContentId);
+    _contentId = prefs.getString(_kPrefContentId);
     _restoreDraftStructure(
       charactersJson: prefs.getString(_kPrefCharacters),
       relationshipsJson: prefs.getString(_kPrefRelationships),
@@ -478,7 +478,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _refreshContent() async {
-    final id = widget.contentId ?? _draftContentId;
+    final id = widget.contentId ?? _contentId;
     if (id == null || !mounted) return;
     await _loadExistingContent(contentId: id);
   }
@@ -492,7 +492,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
       _contextCtrl.text = data['context'] as String? ?? '';
-      _draftContentId = id;
+      _contentId = id;
       _contentStatus = data['status'] as String? ??
           ((data['is_published'] as bool? ?? false) ? 'published' : 'saved');
       _isPublished = _contentStatus == 'published';
@@ -815,12 +815,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<bool> _autoSave() async {
     try {
       final res = await apiClient.saveContentDraft(_buildContentPayload(draft: true));
-      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
-      if (_draftContentId != null) {
+      if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
+        await prefs.setString(_kPrefContentId, _contentId!);
       }
       return true;
     } on DioException catch (e) {
@@ -843,19 +843,19 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return false;
     }
 
-    if (_draftContentId == null) {
+    if (_contentId == null) {
       final saved = await _autoSave();
       if (!saved || !mounted) return false;
     }
 
     try {
-      final res = await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
-      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      final res = await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'saved';
       _applyCharacterIdsFromResponse(res);
-      if (_draftContentId != null) {
+      if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
+        await prefs.setString(_kPrefContentId, _contentId!);
       }
       return true;
     } on DioException catch (e) {
@@ -870,7 +870,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
-    if (_draftContentId == null) {
+    if (_contentId == null) {
       setState(() => _isLoading = true);
       final saved = await _autoSave();
       setState(() => _isLoading = false);
@@ -888,7 +888,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final url = await _showStylePickerAndGenerate(
       title: '${c.name} 이미지 생성',
       onGenerate: (style) => apiClient.generateImage({
-        'content_id': _draftContentId!,
+        'content_id': _contentId!,
         'character_id': charId,
         'style': style,
       }),
@@ -908,7 +908,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     try {
       final ok = await _saveForEvaluation();
       if (!ok || !mounted) return;
-      final evalRes = await apiClient.evaluateContent(_draftContentId!);
+      final evalRes = await apiClient.evaluateContent(_contentId!);
       if (mounted) {
         setState(() {
           _evalResult = evalRes;
@@ -946,10 +946,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _registerContent() async {
-    if (_draftContentId == null) return;
+    if (_contentId == null) return;
     setState(() => _isLoading = true);
     try {
-      await apiClient.registerContent(_draftContentId!);
+      await apiClient.registerContent(_contentId!);
       if (mounted) {
         setState(() => _contentStatus = 'registered');
         ScaffoldMessenger.of(context).showSnackBar(
@@ -968,7 +968,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _confirmDeleteContent() async {
-    if (_draftContentId == null) return;
+    if (_contentId == null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -1006,7 +1006,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await apiClient.deleteContent(_draftContentId!);
+      await apiClient.deleteContent(_contentId!);
       await _clearDraft();
       if (mounted) {
         ScaffoldMessenger.of(
@@ -1125,7 +1125,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _openCoverImageGen() async {
-    if (_draftContentId == null) {
+    if (_contentId == null) {
       setState(() => _isLoading = true);
       final saved = await _autoSave();
       setState(() => _isLoading = false);
@@ -1373,7 +1373,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       String? generatedUrl;
       try {
         final res = await apiClient.generateCoverImage(
-          _draftContentId!,
+          _contentId!,
           characterIds: currentCharIds,
           style: currentStyle,
         );
@@ -2107,7 +2107,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _events
           ..clear()
           ..addAll(extractedEvents);
-        _draftContentId = null;
+        _contentId = null;
         _structureRevision++;
         _evalResult = null;
       });
@@ -2254,14 +2254,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final charCount = chars is List ? chars.length : 0;
           final resultContentId = event['content_id'] as String?;
           if (resultContentId != null) {
-            _draftContentId = resultContentId;
+            _contentId = resultContentId;
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString(_kPrefContentId, resultContentId);
           }
           if (mounted) {
             setState(() {
               _paidExtractionComplete = true;
-              _paidExtractContentId = resultContentId ?? _draftContentId;
+              _paidExtractContentId = resultContentId ?? _contentId;
               _paidExtractEventCount = eventCount;
               _paidExtractCharCount = charCount;
             });
@@ -2788,7 +2788,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     bool draft = false,
     bool includeContentId = true,
   }) => {
-    if (includeContentId && _draftContentId != null) 'content_id': _draftContentId,
+    if (includeContentId && _contentId != null) 'content_id': _contentId,
     'title': _titleCtrl.text.trim(),
     'synopsis': _synopsisCtrl.text.trim(),
     'context': _contextCtrl.text.trim(),
@@ -2842,12 +2842,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final res = await apiClient.saveContentDraft(
         _buildContentPayload(draft: true),
       );
-      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
-      if (_draftContentId != null) {
+      if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
+        await prefs.setString(_kPrefContentId, _contentId!);
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2866,7 +2866,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _savePublishedAsDraft() async {
-    if (_draftContentId == null) return;
+    if (_contentId == null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -2895,7 +2895,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      await apiClient.updateContent(_contentId!, _buildUpdatePayload());
       if (mounted) {
         setState(() {
           _isPublished = false;
@@ -2930,13 +2930,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
-        if (_draftContentId != null) {
+        if (_contentId != null) {
           try {
             if (_contentStatus == 'draft') {
               await apiClient.saveContentDraft(_buildContentPayload(draft: true));
             } else if (_contentStatus == 'saved') {
               await apiClient.updateContent(
-                  _draftContentId!, _buildUpdatePayload());
+                  _contentId!, _buildUpdatePayload());
             }
           } catch (_) {}
         }
@@ -2960,7 +2960,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               onPressed: _isLoading ? null : _saveDraftToApi,
             ),
           ],
-          if (_draftContentId != null)
+          if (_contentId != null)
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               tooltip: '작품 삭제',
@@ -3028,7 +3028,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ],
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: (_isLoading || _draftContentId == null)
+                          onPressed: (_isLoading || _contentId == null)
                               ? null
                               : _openCoverImageGen,
                           icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
