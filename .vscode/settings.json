@@ -5,5 +5,9 @@
   },
   "search.exclude": {
     "**/build": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/.dart_tool/**": true
   }
 }
