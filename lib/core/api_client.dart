@@ -413,21 +413,6 @@ class ApiClient {
   // ==========================================
   Future<Map<String, dynamic>> getImageStyles() async =>
       await _get('/image/styles');
-
-  Future<Map<String, dynamic>> getSuggestedPrompt({
-    required String type,
-    required String contentId,
-    String? characterId,
-  }) async => await _post(
-    '/image/suggest-prompt',
-    data: {
-      'type': type,
-      'content_id': contentId,
-      if (characterId != null && characterId.isNotEmpty)
-        'character_id': characterId,
-    },
-  );
-
   Future<Map<String, dynamic>> generateImage(
     Map<String, dynamic> request,
   ) async => await _post('/image/generate/character', data: request);
