@@ -1377,11 +1377,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           characterIds: currentCharIds,
           style: currentStyle,
         );
-        final url = res['image_url'] as String?
-            ?? res['cover_image_url'] as String?
-            ?? res['thumbnail_url'] as String?
+        final url = res['thumbnail_url'] as String?
+            ?? res['image_url'] as String?
             ?? res['url'] as String?
-            ?? res['generated_url'] as String?
             ?? '';
         generatedUrl = url.isNotEmpty ? url : null;
       } on DioException catch (e) {
@@ -1458,9 +1456,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       );
 
       if (action == true || action == null) {
-        await _refreshContent();
-        // 리프레시가 thumbnail_url을 덮어쓸 수 있으므로 생성된 URL을 마지막에 적용
         if (mounted) setState(() => _coverImageUrl = generatedUrl);
+        await _refreshContent();
         return;
       }
 
@@ -1800,7 +1797,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       String? generatedUrl;
       try {
         final res = await onGenerate(selectedStyle);
-        final url = res['image_url'] as String? ?? res['url'] as String? ?? '';
+        final url = res['base_image_url'] as String?
+            ?? res['image_url'] as String?
+            ?? res['url'] as String?
+            ?? '';
         generatedUrl = url.isNotEmpty ? url : null;
       } on DioException catch (e) {
         if (mounted) {
