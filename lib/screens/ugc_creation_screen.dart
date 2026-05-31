@@ -1251,10 +1251,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return null;
 
     setState(() => _isLoading = true);
+    String? generatedUrl;
     try {
       final res = await onGenerate(selectedStyle);
       final url = res['image_url'] as String? ?? res['url'] as String? ?? '';
-      return url.isNotEmpty ? url : null;
+      generatedUrl = url.isNotEmpty ? url : null;
     } on DioException catch (e) {
       if (mounted) {
         final msg = (e.error is ApiException)
@@ -1267,6 +1268,68 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+
+    if (generatedUrl == null || !mounted) return null;
+
+    final apply = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        contentPadding: const EdgeInsets.all(12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: generatedUrl!,
+                height: 260,
+                width: double.infinity,
+                fit: BoxFit.contain,
+                placeholder: (_, __) => const SizedBox(
+                  height: 260,
+                  child: Center(
+                      child: CircularProgressIndicator(
+                          color: Colors.purpleAccent)),
+                ),
+                errorWidget: (_, __, ___) => const SizedBox(
+                  height: 180,
+                  child: Center(
+                      child: Icon(Icons.broken_image,
+                          size: 56, color: Colors.white24)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.white24)),
+                    child: const Text('취소',
+                        style: TextStyle(color: Colors.white54)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent),
+                    child: const Text('적용',
+                        style: TextStyle(color: Colors.white)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return apply == true ? generatedUrl : null;
   }
 
   Future<void> _openMediaLibraryForCharacter(int charIndex) async {
