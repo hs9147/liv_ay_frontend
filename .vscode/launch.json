@@ -1,11 +1,10 @@
 {
     "configurations": [
         {
-            "name": "Flutter: Chrome",
+            "name": "Flutter",
             "type": "dart",
             "request": "launch",
             "flutterMode": "debug",
-            "deviceId": "chrome"
         }
     ]
 }
