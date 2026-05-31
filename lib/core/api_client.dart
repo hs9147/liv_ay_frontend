@@ -409,7 +409,7 @@ class ApiClient {
   // 4. Image API
   // ==========================================
   Future<Map<String, dynamic>> getImageStyles() async =>
-      await _get('/content/image-styles');
+      await _get('/image/styles');
   Future<Map<String, dynamic>> generateImage(
     Map<String, dynamic> request,
   ) async => await _post('/image/generate/character', data: request);
@@ -446,13 +446,21 @@ class ApiClient {
   // ==========================================
   // 6. Media API
   // ==========================================
-  Future<Map<String, dynamic>> getMediaLibrary() async {
-    final res = await _get('/media/library');
+  Future<Map<String, dynamic>> getMediaLibrary({String? type}) async {
+    final res = await _get(
+      '/media/library',
+      query: {if (type != null && type.isNotEmpty) 'type': type},
+    );
     return res as Map<String, dynamic>? ?? {};
   }
 
   Future<Map<String, dynamic>> deleteMedia(String id) async {
     final res = await _delete('/media/$id');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
+  Future<Map<String, dynamic>> applyMedia(String mediaId) async {
+    final res = await _post('/media/$mediaId/apply');
     return res as Map<String, dynamic>? ?? {};
   }
 
@@ -462,7 +470,7 @@ class ApiClient {
     String style = 'anime',
     String? promptOverride,
   }) async {
-    final res = await _dio.post('/content/$contentId/generate-cover', data: {
+    final res = await _dio.post('/content/$contentId/cover/generate', data: {
       'character_ids': characterIds,
       'style': style,
       if (promptOverride != null && promptOverride.isNotEmpty)
