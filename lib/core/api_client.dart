@@ -21,7 +21,7 @@ class ApiClient {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         return 'http://10.0.2.2:8000/api/v1';
       }
-      return 'http://192.168.219.148:8000/api/v1';
+      return 'http://182.211.50.119:8000/api/v1';
     }
     return 'https://api.liv-ay.com/api/v1';
   }
