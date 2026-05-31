@@ -16,20 +16,44 @@ class MediaLibraryScreen extends StatefulWidget {
   State<MediaLibraryScreen> createState() => _MediaLibraryScreenState();
 }
 
-class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
+class _MediaLibraryScreenState extends State<MediaLibraryScreen>
+    with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _items = [];
   bool _isLoading = true;
+  late final TabController _tabController;
+
+  static const _tabs = [
+    (label: '전체', type: ''),
+    (label: '이미지', type: 'image'),
+    (label: '비디오', type: 'video'),
+    (label: '캐릭터', type: 'character'),
+    (label: '표지', type: 'cover'),
+  ];
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) _loadMedia();
+    });
     _loadMedia();
   }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  String get _selectedType => _tabs[_tabController.index].type;
 
   Future<void> _loadMedia() async {
     setState(() => _isLoading = true);
     try {
-      final res = await apiClient.getMediaLibrary();
+      final res = await apiClient.getMediaLibrary(
+        type: _selectedType.isEmpty ? null : _selectedType,
+      );
       final now = DateTime.now().toUtc();
       final allItems = List<Map<String, dynamic>>.from(
           (res['items'] as List?) ?? []);
@@ -163,9 +187,59 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
     }
   }
 
+  Future<void> _applyMedia(Map<String, dynamic> item) async {
+    final id = item['id'] as String? ?? '';
+    final type = item['type'] as String? ?? '';
+    final typeLabel = type == 'cover' ? '표지' : '캐릭터 이미지';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: Text('$typeLabel 적용',
+            style: const TextStyle(color: Colors.white)),
+        content: Text(
+          '이 이미지를 현재 $typeLabel로 적용하시겠습니까?',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소',
+                style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('적용'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await apiClient.applyMedia(id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$typeLabel로 적용되었습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '적용에 실패했습니다.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
   void _showMediaDetail(Map<String, dynamic> item) {
     final url = item['url'] as String? ?? '';
     final isVideo = item['type'] == 'video';
+    final type = item['type'] as String? ?? '';
+    final canApply = type == 'cover' || type == 'character';
 
     showDialog(
       context: context,
@@ -205,9 +279,35 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                 ),
               ),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 4,
               children: [
+                if (canApply)
+                  TextButton.icon(
+                    icon: const Icon(Icons.check_circle_outline, size: 16),
+                    label: const Text('적용'),
+                    style: TextButton.styleFrom(
+                        foregroundColor: Colors.purpleAccent),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _applyMedia(item);
+                    },
+                  ),
+                if (isVideo)
+                  TextButton.icon(
+                    icon: const Icon(Icons.play_arrow, size: 16),
+                    label: const Text('영상 열기'),
+                    style: TextButton.styleFrom(
+                        foregroundColor: Colors.cyanAccent),
+                    onPressed: () async {
+                      final uri = Uri.tryParse(url);
+                      if (uri != null) {
+                        await launchUrl(uri,
+                            mode: LaunchMode.externalApplication);
+                      }
+                    },
+                  ),
                 TextButton.icon(
                   icon: const Icon(Icons.copy, size: 16),
                   label: const Text('URL 복사'),
@@ -260,6 +360,17 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
             onPressed: _loadMedia,
           ),
         ],
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          indicatorColor: Colors.purpleAccent,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white38,
+          tabs: _tabs
+              .map((t) => Tab(text: t.label))
+              .toList(),
+        ),
       ),
       body: _isLoading
           ? const Center(
@@ -301,7 +412,15 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
   Widget _buildMediaCard(Map<String, dynamic> item) {
     final url = item['url'] as String? ?? '';
     final isVideo = item['type'] == 'video';
+    final type = item['type'] as String? ?? '';
+    final canApply = type == 'cover' || type == 'character';
     final expiry = _formatExpiry(item);
+    final typeEmoji = switch (type) {
+      'video' => '🎥',
+      'character' => '👤',
+      'cover' => '📖',
+      _ => '🖼️',
+    };
 
     return GestureDetector(
       onTap: () => _showMediaDetail(item),
@@ -347,7 +466,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  isVideo ? '🎥' : '🖼️',
+                  typeEmoji,
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -376,6 +495,20 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (canApply)
+                    GestureDetector(
+                      onTap: () => _applyMedia(item),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Icon(Icons.check_circle_outline,
+                            color: Colors.purpleAccent, size: 16),
+                      ),
+                    ),
+                  if (canApply) const SizedBox(width: 4),
                   GestureDetector(
                     onTap: () => _downloadMedia(item),
                     child: Container(

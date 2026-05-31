@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
+import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
@@ -35,15 +38,21 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
   // Local UI-only state (not in notifier)
   bool _isGeneratingMedia = false;
+  bool _isGeneratingVideo = false;
   bool _isRatingPopupOpen = false;
-  // 현재 배경 URL — 세션 시작 시 서버 값, 이미지 생성 시 교체
+  // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
   String _currentBgUrl = '';
+  // 화풍 선택
+  List<Map<String, dynamic>> _imageStyles = const [];
+  String _selectedStyle = 'anime';
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
+    _loadImageStyles();
+    _loadSavedStyle();
     Future.microtask(() async {
       final notifier = ref.read(gameStateProvider.notifier);
       notifier.initFromWidgetProps(
@@ -277,29 +286,70 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     }
   }
 
+  // ── 화풍 로드/저장 ─────────────────────────────────────────
+
+  static const _stylePrefKey = 'game_scene_style';
+  static const _fallbackStyles = [
+    {'id': 'anime', 'label': '애니'},
+    {'id': 'webtoon', 'label': '웹툰'},
+    {'id': 'semi_realistic', 'label': '세미리얼'},
+    {'id': 'realistic', 'label': '리얼'},
+  ];
+
+  Future<void> _loadImageStyles() async {
+    try {
+      final res = await apiClient.getImageStyles();
+      final list = (res['styles'] as List?) ?? [];
+      if (mounted && list.isNotEmpty) {
+        setState(() =>
+            _imageStyles = list.cast<Map<String, dynamic>>());
+      }
+    } catch (_) {
+      if (mounted && _imageStyles.isEmpty) {
+        setState(() => _imageStyles =
+            List<Map<String, dynamic>>.from(_fallbackStyles));
+      }
+    }
+  }
+
+  Future<void> _loadSavedStyle() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_stylePrefKey) ?? 'anime';
+    if (mounted) setState(() => _selectedStyle = saved);
+  }
+
+  Future<void> _saveStyle(String style) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_stylePrefKey, style);
+  }
+
   // ── 이미지/영상 생성 ────────────────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
+    final styles = _imageStyles.isNotEmpty
+        ? _imageStyles
+        : List<Map<String, dynamic>>.from(_fallbackStyles);
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('이미지 스타일 선택',
+        title: const Text('화풍 선택',
             style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final entry in [
-              ('anime', '애니'),
-              ('webtoon', '웹툰'),
-              ('semi_realistic', '세미리얼'),
-              ('realistic', '리얼'),
-            ])
+            for (final s in styles)
               ListTile(
                 dense: true,
-                title: Text(entry.$2,
-                    style: const TextStyle(color: Colors.white)),
-                onTap: () => Navigator.pop(ctx, entry.$1),
+                title: Text(
+                  s['label'] as String? ?? s['id'] as String? ?? '',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                trailing: _selectedStyle == (s['id'] as String? ?? '')
+                    ? const Icon(Icons.check,
+                        color: Colors.purpleAccent, size: 18)
+                    : null,
+                onTap: () => Navigator.pop(ctx, s['id'] as String?),
               ),
           ],
         ),
@@ -314,8 +364,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
-  void _showGeneratedMediaDialog(
-      {required String url, required bool isVideo}) {
+  void _showGeneratedMediaDialog({
+    required String url,
+    String thumbnailUrl = '',
+    required bool isVideo,
+  }) {
+    final previewUrl = isVideo ? thumbnailUrl : url;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -324,15 +378,30 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!isVideo && url.isNotEmpty)
-              Image.network(
-                url,
-                height: 280,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(
-                    Icons.broken_image,
-                    size: 64,
-                    color: Colors.white24),
+            if (previewUrl.isNotEmpty)
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.network(
+                    previewUrl,
+                    height: 240,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                        Icons.broken_image,
+                        size: 64,
+                        color: Colors.white24),
+                  ),
+                  if (isVideo)
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.4),
+                        shape: BoxShape.circle,
+                      ),
+                      padding: const EdgeInsets.all(12),
+                      child: const Icon(Icons.play_circle_outline,
+                          color: Colors.white, size: 48),
+                    ),
+                ],
               )
             else
               Container(
@@ -358,9 +427,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ),
               ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
               children: [
+                if (isVideo && url.isNotEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.play_arrow, size: 16),
+                    label: const Text('영상 열기'),
+                    style: TextButton.styleFrom(
+                        foregroundColor: Colors.cyanAccent),
+                    onPressed: () async {
+                      final uri = Uri.tryParse(url);
+                      if (uri != null) {
+                        await launchUrl(uri,
+                            mode: LaunchMode.externalApplication);
+                      }
+                    },
+                  ),
                 TextButton.icon(
                   icon: const Icon(Icons.copy, size: 16),
                   label: const Text('URL 복사'),
@@ -390,10 +474,36 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
-  Future<void> _generateSceneImage() async {
-    final style = await _showStylePickerDialog();
-    if (style == null || !mounted) return;
+  void _showVideoErrorDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('생성 실패',
+            style: TextStyle(color: Colors.white)),
+        content: const Text(
+          '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('닫기',
+                style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _generateSceneVideo();
+            },
+            child: const Text('재시도'),
+          ),
+        ],
+      ),
+    );
+  }
 
+  Future<void> _generateSceneImage() async {
     setState(() => _isGeneratingMedia = true);
     try {
       final sceneId =
@@ -401,11 +511,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final res = await apiClient.generateSceneImage(
         sessionId: widget.sessionId,
         sceneId: sceneId,
-        style: style,
+        style: _selectedStyle,
       );
       if (!mounted) return;
       final url = res['image_url'] as String? ?? '';
       if (url.isNotEmpty) setState(() => _currentBgUrl = url);
+      final gemBalance = res['gem_balance'] as int?;
+      if (gemBalance != null) {
+        ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
+      }
       _showGeneratedMediaDialog(url: url, isVideo: false);
     } on DioException catch (e) {
       if (!mounted) return;
@@ -423,34 +537,120 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Future<void> _generateSceneVideo() async {
-    final style = await _showStylePickerDialog();
-    if (style == null || !mounted) return;
-
-    setState(() => _isGeneratingMedia = true);
+    setState(() => _isGeneratingVideo = true);
     try {
       final sceneId =
           ref.read(gameStateProvider).currentScene?.sceneId ?? 'scene';
       final res = await apiClient.generateSceneVideo(
         sessionId: widget.sessionId,
         sceneId: sceneId,
-        style: style,
+        style: _selectedStyle,
       );
       if (!mounted) return;
-      final url = res['video_url'] as String? ?? '';
-      _showGeneratedMediaDialog(url: url, isVideo: true);
+      final videoUrl = res['video_url'] as String? ?? '';
+      final thumbnailUrl = res['thumbnail_url'] as String? ?? '';
+      // 키프레임 이미지를 배경으로 즉시 반영
+      if (thumbnailUrl.isNotEmpty) setState(() => _currentBgUrl = thumbnailUrl);
+      final gemBalance = res['gem_balance'] as int?;
+      if (gemBalance != null) {
+        ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
+      }
+      _showGeneratedMediaDialog(
+          url: videoUrl, thumbnailUrl: thumbnailUrl, isVideo: true);
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException &&
           (e.error as ApiException).statusCode == 402) {
         _showStorePopup('보석이 부족합니다. 상점으로 이동할까요?');
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('영상 생성에 실패했습니다.')),
-        );
+        _showVideoErrorDialog();
       }
     } finally {
-      if (mounted) setState(() => _isGeneratingMedia = false);
+      if (mounted) setState(() => _isGeneratingVideo = false);
     }
+  }
+
+  Widget _buildStyleChip() {
+    final styles = _imageStyles.isNotEmpty
+        ? _imageStyles
+        : List<Map<String, dynamic>>.from(_fallbackStyles);
+    final currentLabel = styles
+        .firstWhere(
+          (s) => (s['id'] as String?) == _selectedStyle,
+          orElse: () => {'id': _selectedStyle, 'label': _selectedStyle},
+        )['label'] as String? ??
+        _selectedStyle;
+    return Material(
+      color: Colors.black.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () async {
+          final style = await _showStylePickerDialog();
+          if (style != null && mounted) {
+            setState(() => _selectedStyle = style);
+            _saveStyle(style);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.palette_outlined,
+                  color: Colors.purpleAccent, size: 14),
+              const SizedBox(width: 4),
+              Text(currentLabel,
+                  style: const TextStyle(
+                      color: Colors.white70, fontSize: 11)),
+              const SizedBox(width: 2),
+              const Icon(Icons.arrow_drop_down,
+                  color: Colors.white38, size: 14),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVideoGenButton(bool isWaitingAI) {
+    final disabled =
+        _isGeneratingMedia || _isGeneratingVideo || isWaitingAI;
+    return Material(
+      color: Colors.black.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: disabled ? null : _generateSceneVideo,
+        child: Padding(
+          padding:
+              const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_isGeneratingVideo)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                      color: Colors.cyanAccent, strokeWidth: 2),
+                )
+              else
+                Icon(Icons.videocam_outlined,
+                    color: disabled ? Colors.white24 : Colors.cyanAccent,
+                    size: 18),
+              const SizedBox(width: 4),
+              Text(
+                _isGeneratingVideo ? '최대 5분...' : '10💎',
+                style: TextStyle(
+                    color: disabled ? Colors.white24 : Colors.white70,
+                    fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildMediaGenButton({
@@ -981,7 +1181,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
             ),
 
-          // 5층: 이미지/영상 생성 버튼 (좌상단)
+          // 5층: 화풍 선택 + 이미지/영상 생성 버튼 (좌상단)
           Positioned(
             top: 0,
             left: 16,
@@ -989,31 +1189,29 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // 화풍 선택 칩
+                  _buildStyleChip(),
+                  const SizedBox(width: 6),
                   _buildMediaGenButton(
                     icon: Icons.image_outlined,
                     cost: '2💎',
-                    onTap: (_isGeneratingMedia || isWaitingAI)
+                    onTap: (_isGeneratingMedia ||
+                            _isGeneratingVideo ||
+                            isWaitingAI)
                         ? null
                         : _generateSceneImage,
                   ),
-                  const SizedBox(width: 8),
-                  _buildMediaGenButton(
-                    icon: Icons.videocam_outlined,
-                    cost: '10💎',
-                    onTap: (_isGeneratingMedia || isWaitingAI)
-                        ? null
-                        : _generateSceneVideo,
-                  ),
-                  if (_isGeneratingMedia) ...
-                    [
-                      const SizedBox(width: 8),
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                            color: Colors.cyanAccent, strokeWidth: 2),
-                      ),
-                    ],
+                  const SizedBox(width: 6),
+                  _buildVideoGenButton(isWaitingAI),
+                  if (_isGeneratingMedia) ...[
+                    const SizedBox(width: 6),
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                          color: Colors.cyanAccent, strokeWidth: 2),
+                    ),
+                  ],
                 ],
               ),
             ),
