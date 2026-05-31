@@ -1,7 +1,7 @@
 # 백엔드 반영 필요 항목
 
 > 프론트엔드 작업 브랜치: `claude/frontend-media-generation-1WeHC`
-> 작성일: 2026-05-31
+> 최종 수정: 2026-05-31
 
 ---
 
@@ -177,6 +177,48 @@ GET /media/library          ← type 미전달 시 전체
 
 ---
 
+## 11. `POST /content/extract` (무료 추출) — `content_id` 선택 수신
+
+프론트가 `content_id`를 함께 전송합니다. 있으면 해당 콘텐츠를 업데이트, 없으면 신규 생성.
+
+**Request:**
+```json
+{
+  "title": "...",
+  "synopsis": "...",
+  "context": "...",
+  "max_characters": 3,
+  "max_events": 10,
+  "content_id": "content_abc123"
+}
+```
+
+> `content_id` 미전달 시 기존처럼 신규 생성.
+
+**Response:** 기존과 동일. 응답에 `content_id` 포함 권장 (프론트가 characterId 반영에 활용).
+
+---
+
+## 12. `POST /content/extract/stream` (상세 추출) — `content_id` 선택 수신
+
+동일 패턴. `content_id` 있으면 해당 콘텐츠 업데이트, 없으면 신규 생성.
+
+**Request:**
+```json
+{
+  "title": "...",
+  "synopsis": "...",
+  "context": "...",
+  "max_characters": 3,
+  "max_events": 10,
+  "content_id": "content_abc123"
+}
+```
+
+**result 이벤트 응답:** 기존과 동일. `content_id` 포함 필수 (프론트가 `_contentId` 갱신에 사용).
+
+---
+
 ## 우선순위 정리
 
 | 우선순위 | 항목 | 사유 |
@@ -185,7 +227,8 @@ GET /media/library          ← type 미전달 시 전체
 | 🔴 긴급 | `POST /game/generate/video` | 신규 기능 핵심 |
 | 🟠 높음 | `POST /auth/nsfw-filter` | 성인 인증 후 설정 기능 |
 | 🟠 높음 | `nsfw_enabled` 응답 필드 | NSFW 토글 상태 동기화 |
+| 🟠 높음 | `content_id` 수신 — 무료·상세 추출 | 기존 콘텐츠 유지 및 characterId 반영 |
 | 🟡 중간 | `/image/styles` 경로 확인 | 스타일 선택 기능 |
-| 🟡 중간 | `/content/{id}/cover/generate` 경로 확인 | 커버 생성 기능 |
+| 🟡 중간 | `/content/generate/cover` 경로 확인 | 커버 생성 기능 |
 | 🟢 낮음 | `GET /media/library?type=` | 미디어 라이브러리 탭 필터 |
 | 🟢 낮음 | `POST /media/{id}/apply` | 미디어 적용 버튼 |

@@ -2088,6 +2088,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': maxChars,
         'max_events': maxEvts,
+        if (_contentId != null) 'content_id': _contentId,
       });
       if (!mounted) return;
 
@@ -2125,6 +2126,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           await prefs.setString(_kPrefContentId, _contentId!);
         }
       }
+      await _refreshContent();
 
       if (!mounted) return;
       final warnings =
