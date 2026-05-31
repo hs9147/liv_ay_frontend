@@ -812,35 +812,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return unowned;
   }
 
-  Future<bool> _ensureDraftCreated() async {
-    try {
-      if (_draftContentId != null && _contentStatus != 'draft') return true;
-
-      final createRes = await apiClient.saveContentDraft(
-        _buildContentPayload(draft: true),
-      );
-      _draftContentId = createRes['content_id'] as String?;
-      _contentStatus = createRes['status'] as String? ?? 'draft';
-      _applyCharacterIdsFromResponse(createRes);
-
-      if (_draftContentId != null) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
-      }
-      return true;
-    } on DioException catch (e) {
-      if (mounted) {
-        final msg = (e.error is ApiException)
-            ? (e.error as ApiException).message
-            : '임시저장 생성에 실패했습니다.';
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
-      }
-      return false;
-    }
-  }
-
   Future<bool> _saveForEvaluation() async {
     final validationError = _validate();
     if (validationError != null) {
@@ -850,13 +821,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return false;
     }
 
+    if (_draftContentId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('먼저 저장해 주세요.')),
+      );
+      return false;
+    }
+
     try {
-      final Map<String, dynamic> res;
-      if (_draftContentId == null || _contentStatus == 'draft') {
-        res = await apiClient.createContent(_buildContentPayload());
-      } else {
-        res = await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
-      }
+      final res = await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
       _draftContentId = res['content_id'] as String? ?? _draftContentId;
       _contentStatus = res['status'] as String? ?? 'saved';
       _applyCharacterIdsFromResponse(res);
@@ -877,10 +850,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
-    setState(() => _isLoading = true);
-    final ok = await _ensureDraftCreated();
-    setState(() => _isLoading = false);
-    if (!ok || !mounted) return;
+    if (_draftContentId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('이미지 생성 전에 저장해 주세요.')),
+      );
+      return;
+    }
 
     final charId = c.characterId;
     if (charId == null || charId.isEmpty) {
@@ -1130,10 +1105,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _openCoverImageGen() async {
-    setState(() => _isLoading = true);
-    final ok = await _ensureDraftCreated();
-    setState(() => _isLoading = false);
-    if (!ok || !mounted) return;
+    if (_draftContentId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('이미지 생성 전에 저장해 주세요.')),
+      );
+      return;
+    }
 
     // 이미지/이름이 있는 캐릭터만 선택 대상
     final selectableChars = _characters
