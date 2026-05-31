@@ -1127,21 +1127,530 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = false);
     if (!ok || !mounted) return;
 
-    final charIds = _characters
+    // 이미지/이름이 있는 캐릭터만 선택 대상
+    final selectableChars = _characters
         .where((c) => c.characterId != null && c.characterId!.isNotEmpty)
-        .map((c) => c.characterId!)
         .toList();
 
-    final url = await _showStylePickerAndGenerate(
-      title: '표지 이미지 생성',
-      onGenerate: (style) => apiClient.generateCoverImage(
-        _draftContentId!,
-        characterIds: charIds,
-        style: style,
+    List<Map<String, dynamic>> styles = const [
+      {'id': 'anime', 'label': '애니'},
+      {'id': 'webtoon', 'label': '웹툰'},
+      {'id': 'semi_realistic', 'label': '세미리얼'},
+      {'id': 'realistic', 'label': '리얼'},
+    ];
+    try {
+      final res = await apiClient.getImageStyles();
+      final list = (res['styles'] as List?)?.cast<Map<String, dynamic>>();
+      if (list != null && list.isNotEmpty) styles = list;
+    } catch (_) {}
+    if (!mounted) return;
+
+    String selectedStyle = 'anime';
+    final Set<String> selectedIds = {};
+
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(
+              20, 16, 20, MediaQuery.of(ctx).viewInsets.bottom + 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40, height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text('표지 이미지 생성',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
+              if (selectableChars.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Text('등장 캐릭터',
+                        style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const SizedBox(width: 6),
+                    Text('(최대 3명)',
+                        style: TextStyle(
+                            color: selectedIds.length >= 3
+                                ? Colors.purpleAccent
+                                : Colors.white38,
+                            fontSize: 11)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: selectableChars.map((c) {
+                    final id = c.characterId!;
+                    final isSelected = selectedIds.contains(id);
+                    final canSelect = isSelected || selectedIds.length < 3;
+                    return GestureDetector(
+                      onTap: canSelect
+                          ? () => setSheet(() {
+                                if (isSelected) {
+                                  selectedIds.remove(id);
+                                } else {
+                                  selectedIds.add(id);
+                                }
+                              })
+                          : null,
+                      child: Opacity(
+                        opacity: canSelect ? 1.0 : 0.4,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Stack(
+                              children: [
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? Colors.purpleAccent
+                                          : Colors.white24,
+                                      width: isSelected ? 2.5 : 1,
+                                    ),
+                                  ),
+                                  child: ClipOval(
+                                    child: c.imageUrl != null &&
+                                            c.imageUrl!.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: c.imageUrl!,
+                                            fit: BoxFit.cover,
+                                            errorWidget: (_, __, ___) =>
+                                                const Icon(Icons.person,
+                                                    color: Colors.white38),
+                                          )
+                                        : const Icon(Icons.person,
+                                            color: Colors.white38),
+                                  ),
+                                ),
+                                if (isSelected)
+                                  Positioned(
+                                    right: 0,
+                                    bottom: 0,
+                                    child: Container(
+                                      width: 18,
+                                      height: 18,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.purpleAccent,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(Icons.check,
+                                          size: 12, color: Colors.white),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              width: 60,
+                              child: Text(
+                                c.name.isEmpty ? '이름 없음' : c.name,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.white54,
+                                  fontSize: 11,
+                                ),
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Text('스타일',
+                  style: TextStyle(color: Colors.white70, fontSize: 13)),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: styles.map((s) {
+                  final id = s['id'] as String? ?? '';
+                  final label = s['label'] as String? ?? id;
+                  final isSelected = selectedStyle == id;
+                  return ChoiceChip(
+                    label: Text(label,
+                        style: TextStyle(
+                            color: isSelected ? Colors.white : Colors.white70)),
+                    selected: isSelected,
+                    selectedColor: Colors.purpleAccent,
+                    backgroundColor: const Color(0xFF2A2A3C),
+                    onSelected: (_) => setSheet(() => selectedStyle = id),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.white24)),
+                      child: const Text('취소',
+                          style: TextStyle(color: Colors.white54)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.purpleAccent),
+                      child: const Text('생성',
+                          style: TextStyle(color: Colors.white)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
-    if (url != null && url.isNotEmpty && mounted) {
-      setState(() => _coverImageUrl = url);
+
+    if (confirmed != true || !mounted) return;
+
+    // 생성 루프 (다시 생성 지원)
+    String currentStyle = selectedStyle;
+    List<String> currentCharIds = selectedIds.toList();
+
+    while (true) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: const Color(0xFF1E1E2C),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(color: Colors.purpleAccent),
+                const SizedBox(height: 20),
+                const Text('이미지 생성 중...',
+                    style: TextStyle(color: Colors.white, fontSize: 15)),
+                const SizedBox(height: 6),
+                const Text('표지 이미지 생성',
+                    style: TextStyle(color: Colors.white54, fontSize: 13)),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      String? generatedUrl;
+      try {
+        final res = await apiClient.generateCoverImage(
+          _draftContentId!,
+          characterIds: currentCharIds,
+          style: currentStyle,
+        );
+        final url = res['image_url'] as String? ?? res['url'] as String? ?? '';
+        generatedUrl = url.isNotEmpty ? url : null;
+      } on DioException catch (e) {
+        if (mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+          final msg = (e.error is ApiException)
+              ? (e.error as ApiException).message
+              : '이미지 생성에 실패했습니다.';
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(msg)));
+        }
+        return;
+      }
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+
+      if (generatedUrl == null || !mounted) return;
+
+      final action = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          contentPadding: const EdgeInsets.all(12),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CachedNetworkImage(
+                  imageUrl: generatedUrl!,
+                  height: 260,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  placeholder: (_, __) => const SizedBox(
+                    height: 260,
+                    child: Center(
+                        child: CircularProgressIndicator(
+                            color: Colors.purpleAccent)),
+                  ),
+                  errorWidget: (_, __, ___) => const SizedBox(
+                    height: 180,
+                    child: Center(
+                        child: Icon(Icons.broken_image,
+                            size: 56, color: Colors.white24)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.white24)),
+                      child: const Text('다시 생성',
+                          style: TextStyle(color: Colors.white70)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.purpleAccent),
+                      child: const Text('적용',
+                          style: TextStyle(color: Colors.white)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (action == true || action == null) {
+        if (mounted) setState(() => _coverImageUrl = generatedUrl);
+        return;
+      }
+
+      // 다시 생성: 스타일·캐릭터 재선택
+      if (!mounted) return;
+      final Set<String> retryIds = Set.from(currentCharIds);
+      String retryStyle = currentStyle;
+      final retry = await showModalBottomSheet<bool>(
+        context: context,
+        backgroundColor: const Color(0xFF1E1E2C),
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setSheet) => Padding(
+            padding: EdgeInsets.fromLTRB(
+                20, 16, 20, MediaQuery.of(ctx).viewInsets.bottom + 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40, height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text('표지 이미지 생성',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold)),
+                if (selectableChars.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Text('등장 캐릭터',
+                          style:
+                              TextStyle(color: Colors.white70, fontSize: 13)),
+                      const SizedBox(width: 6),
+                      Text('(최대 3명)',
+                          style: TextStyle(
+                              color: retryIds.length >= 3
+                                  ? Colors.purpleAccent
+                                  : Colors.white38,
+                              fontSize: 11)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: selectableChars.map((c) {
+                      final id = c.characterId!;
+                      final isSel = retryIds.contains(id);
+                      final canSel = isSel || retryIds.length < 3;
+                      return GestureDetector(
+                        onTap: canSel
+                            ? () => setSheet(() {
+                                  if (isSel) {
+                                    retryIds.remove(id);
+                                  } else {
+                                    retryIds.add(id);
+                                  }
+                                })
+                            : null,
+                        child: Opacity(
+                          opacity: canSel ? 1.0 : 0.4,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Stack(
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 60,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isSel
+                                            ? Colors.purpleAccent
+                                            : Colors.white24,
+                                        width: isSel ? 2.5 : 1,
+                                      ),
+                                    ),
+                                    child: ClipOval(
+                                      child: c.imageUrl != null &&
+                                              c.imageUrl!.isNotEmpty
+                                          ? CachedNetworkImage(
+                                              imageUrl: c.imageUrl!,
+                                              fit: BoxFit.cover,
+                                              errorWidget: (_, __, ___) =>
+                                                  const Icon(Icons.person,
+                                                      color: Colors.white38),
+                                            )
+                                          : const Icon(Icons.person,
+                                              color: Colors.white38),
+                                    ),
+                                  ),
+                                  if (isSel)
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        width: 18,
+                                        height: 18,
+                                        decoration: const BoxDecoration(
+                                          color: Colors.purpleAccent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(Icons.check,
+                                            size: 12, color: Colors.white),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              SizedBox(
+                                width: 60,
+                                child: Text(
+                                  c.name.isEmpty ? '이름 없음' : c.name,
+                                  style: TextStyle(
+                                    color: isSel
+                                        ? Colors.white
+                                        : Colors.white54,
+                                    fontSize: 11,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                const Text('스타일',
+                    style:
+                        TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: styles.map((s) {
+                    final id = s['id'] as String? ?? '';
+                    final label = s['label'] as String? ?? id;
+                    final isSel = retryStyle == id;
+                    return ChoiceChip(
+                      label: Text(label,
+                          style: TextStyle(
+                              color: isSel
+                                  ? Colors.white
+                                  : Colors.white70)),
+                      selected: isSel,
+                      selectedColor: Colors.purpleAccent,
+                      backgroundColor: const Color(0xFF2A2A3C),
+                      onSelected: (_) =>
+                          setSheet(() => retryStyle = id),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        style: OutlinedButton.styleFrom(
+                            side:
+                                const BorderSide(color: Colors.white24)),
+                        child: const Text('취소',
+                            style: TextStyle(color: Colors.white54)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purpleAccent),
+                        child: const Text('생성',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      if (retry != true || !mounted) return;
+      currentStyle = retryStyle;
+      currentCharIds = retryIds.toList();
     }
   }
 
