@@ -24,6 +24,7 @@ class AuthScreen extends ConsumerStatefulWidget {
 class _AuthScreenState extends ConsumerState<AuthScreen> {
   String? _loadingMethod;
   String? _verificationId;
+  AuthCredential? _pendingCredential;
 
   final _nicknameCtrl = TextEditingController();
 
@@ -45,10 +46,433 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   void _goToMain() {
     if (!mounted) return;
+    if (_pendingCredential != null) {
+      _linkPendingAndGoMain();
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainNavigation()),
+      );
+    }
+  }
+
+  Future<void> _linkPendingAndGoMain() async {
+    final cred = _pendingCredential;
+    _pendingCredential = null;
+    if (cred != null) {
+      try {
+        await FirebaseAuth.instance.currentUser?.linkWithCredential(cred);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('소셜 계정이 연결되었습니다.')),
+          );
+        }
+      } on FirebaseAuthException catch (_) {}
+    }
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const MainNavigation()),
     );
+  }
+
+  // 소셜 계정이 기존 이메일/전화번호와 중복인 경우 기존 방식 로그인 후 연결
+  Future<void> _handleDuplicateAccount({
+    required AuthCredential pendingCredential,
+    String? email,
+  }) async {
+    setState(() {
+      _pendingCredential = pendingCredential;
+      _loadingMethod = null;
+    });
+    if (!mounted) return;
+
+    final emailStr = email != null ? '\n($email)' : '';
+    final goLink = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('이미 가입된 계정',
+            style: TextStyle(color: Colors.white)),
+        content: Text(
+          '이 소셜 계정$emailStr은 이미 다른 방식으로 가입되어 있습니다.\n\n'
+          '기존 방식으로 로그인하면 소셜 계정이 자동으로 연결됩니다.',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child:
+                const Text('취소', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('이메일로 로그인',
+                style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (goLink != true || !mounted) {
+      setState(() => _pendingCredential = null);
+      return;
+    }
+    await _showEmailAuthSheet();
+    if (mounted) setState(() => _pendingCredential = null);
+  }
+
+  // 최초 가입 시 전화번호·성인 인증 온보딩 시트
+  Future<void> _showOnboardingSheet() async {
+    final hasPhone = FirebaseAuth.instance.currentUser?.providerData
+            .any((p) => p.providerId == 'phone') ??
+        false;
+
+    String? _obVerifyId;
+    bool _obPhoneDone = hasPhone;
+    bool _obAdultDone = false;
+    bool _obLoading = false;
+    String? _obError;
+    final phoneCtrl = TextEditingController();
+    final otpCtrl = TextEditingController();
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Future<void> sendOtp() async {
+            final phone = phoneCtrl.text.trim();
+            if (phone.isEmpty) return;
+            if (ctx.mounted)
+              setSheet(() {
+                _obLoading = true;
+                _obError = null;
+              });
+            try {
+              await FirebaseAuth.instance.verifyPhoneNumber(
+                phoneNumber: phone,
+                verificationCompleted: (PhoneAuthCredential cred) async {
+                  try {
+                    await FirebaseAuth.instance.currentUser
+                        ?.linkWithCredential(cred);
+                    try {
+                      await apiClient.verifyPhone(phone);
+                    } catch (_) {}
+                    if (ctx.mounted)
+                      setSheet(() {
+                        _obPhoneDone = true;
+                        _obLoading = false;
+                      });
+                  } catch (_) {
+                    if (ctx.mounted) setSheet(() => _obLoading = false);
+                  }
+                },
+                verificationFailed: (FirebaseAuthException e) {
+                  if (ctx.mounted)
+                    setSheet(() {
+                      _obError = '인증 실패: ${e.message}';
+                      _obLoading = false;
+                    });
+                },
+                codeSent: (String verificationId, int? resendToken) {
+                  _obVerifyId = verificationId;
+                  if (ctx.mounted) setSheet(() => _obLoading = false);
+                },
+                codeAutoRetrievalTimeout: (String verificationId) {
+                  _obVerifyId = verificationId;
+                },
+              );
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  _obError = '인증 요청에 실패했습니다.';
+                  _obLoading = false;
+                });
+            }
+          }
+
+          Future<void> confirmOtp() async {
+            final otp = otpCtrl.text.trim();
+            if (otp.isEmpty || _obVerifyId == null) return;
+            if (ctx.mounted)
+              setSheet(() {
+                _obLoading = true;
+                _obError = null;
+              });
+            try {
+              final cred = PhoneAuthProvider.credential(
+                  verificationId: _obVerifyId!, smsCode: otp);
+              await FirebaseAuth.instance.currentUser
+                  ?.linkWithCredential(cred);
+              try {
+                await apiClient.verifyPhone(phoneCtrl.text.trim());
+              } catch (_) {}
+              if (ctx.mounted)
+                setSheet(() {
+                  _obPhoneDone = true;
+                  _obLoading = false;
+                });
+            } on FirebaseAuthException catch (e) {
+              if (ctx.mounted)
+                setSheet(() {
+                  _obError = e.code == 'invalid-verification-code'
+                      ? '인증 코드가 올바르지 않습니다.'
+                      : '오류: ${e.message}';
+                  _obLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  _obError = '오류가 발생했습니다.';
+                  _obLoading = false;
+                });
+            }
+          }
+
+          Future<void> verifyAdult() async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (dialogCtx) => AlertDialog(
+                backgroundColor: const Color(0xFF1E1E1E),
+                title: const Text('성인 인증',
+                    style: TextStyle(color: Colors.white)),
+                content: const Text(
+                  '만 19세 이상이며 성인 콘텐츠 이용에 동의합니까?',
+                  style: TextStyle(color: Colors.white70),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx, false),
+                    child: const Text('아니오',
+                        style: TextStyle(color: Colors.grey)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx, true),
+                    child: const Text('동의',
+                        style: TextStyle(color: Colors.purpleAccent)),
+                  ),
+                ],
+              ),
+            );
+            if (ok == true && ctx.mounted) {
+              setSheet(() => _obLoading = true);
+              try {
+                await apiClient.adultVerify();
+                if (ctx.mounted)
+                  setSheet(() {
+                    _obAdultDone = true;
+                    _obLoading = false;
+                  });
+              } catch (_) {
+                if (ctx.mounted) setSheet(() => _obLoading = false);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('성인 인증에 실패했습니다. 다시 시도해 주세요.')));
+                }
+              }
+            }
+          }
+
+          final otpSent = _obVerifyId != null && !_obPhoneDone;
+
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+              left: 24,
+              right: 24,
+              top: 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      '인증 설정',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('나중에 하기',
+                          style: TextStyle(color: Colors.white54)),
+                    ),
+                  ],
+                ),
+                const Text(
+                  '마이페이지에서 언제든지 완료할 수 있습니다.',
+                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                ),
+                const SizedBox(height: 20),
+                // ── 전화번호 인증 ────────────────────────────────────────────
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2A3E),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: _obPhoneDone
+                            ? Colors.greenAccent
+                            : Colors.white12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.phone_android,
+                              color: _obPhoneDone
+                                  ? Colors.greenAccent
+                                  : Colors.white70,
+                              size: 20),
+                          const SizedBox(width: 8),
+                          const Text('전화번호 인증',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold)),
+                          const Spacer(),
+                          if (_obPhoneDone)
+                            const Icon(Icons.check_circle,
+                                color: Colors.greenAccent, size: 20),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      const Text('상점 결제에 필요합니다',
+                          style: TextStyle(
+                              color: Colors.white38, fontSize: 12)),
+                      if (!_obPhoneDone) ...[
+                        const SizedBox(height: 12),
+                        _sheetField(
+                          '+821012345678 (E.164 형식)',
+                          controller: phoneCtrl,
+                          keyboardType: TextInputType.phone,
+                        ),
+                        if (otpSent) ...[
+                          const SizedBox(height: 8),
+                          _sheetField(
+                            '6자리 인증 코드',
+                            controller: otpCtrl,
+                            keyboardType: TextInputType.number,
+                          ),
+                        ],
+                        if (_obError != null) ...[
+                          const SizedBox(height: 6),
+                          Text(_obError!,
+                              style: const TextStyle(
+                                  color: Colors.redAccent, fontSize: 12)),
+                        ],
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 44,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.purpleAccent),
+                            onPressed: _obLoading
+                                ? null
+                                : (otpSent ? confirmOtp : sendOtp),
+                            child: _obLoading
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                        color: Colors.white, strokeWidth: 2))
+                                : Text(
+                                    otpSent ? '인증하기' : '인증 코드 받기',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // ── 성인 인증 ────────────────────────────────────────────────
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2A3E),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: _obAdultDone
+                            ? Colors.greenAccent
+                            : Colors.white12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.verified_user,
+                          color: _obAdultDone
+                              ? Colors.greenAccent
+                              : Colors.white70,
+                          size: 20),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('성인 인증',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold)),
+                            Text('성인 콘텐츠 접근에 필요합니다',
+                                style: TextStyle(
+                                    color: Colors.white38, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      if (_obAdultDone)
+                        const Icon(Icons.check_circle,
+                            color: Colors.greenAccent, size: 20)
+                      else
+                        TextButton(
+                          onPressed: _obLoading ? null : verifyAdult,
+                          child: const Text('인증하기',
+                              style:
+                                  TextStyle(color: Colors.purpleAccent)),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('완료',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    phoneCtrl.dispose();
+    otpCtrl.dispose();
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -87,7 +511,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         idToken: account.authentication.idToken,
         accessToken: account.authentication.accessToken,
       );
-      final uc = await FirebaseAuth.instance.signInWithCredential(credential);
+      final UserCredential uc;
+      try {
+        uc = await FirebaseAuth.instance.signInWithCredential(credential);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'account-exists-with-different-credential' &&
+            e.credential != null) {
+          await _handleDuplicateAccount(
+              pendingCredential: e.credential!, email: e.email);
+          return;
+        }
+        rethrow;
+      }
       if (uc.additionalUserInfo?.isNewUser == true) {
         final name = account.displayName?.split(' ').first;
         final ok = await _handleNewUser(suggestedName: name);
@@ -95,6 +530,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           setState(() => _loadingMethod = null);
           return;
         }
+        await _showOnboardingSheet();
       }
       _goToMain();
     } on GoogleSignInException catch (e) {
@@ -143,8 +579,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         idToken: appleCredential.identityToken,
         rawNonce: rawNonce,
       );
-      final uc =
-          await FirebaseAuth.instance.signInWithCredential(oauthCredential);
+      final UserCredential uc;
+      try {
+        uc = await FirebaseAuth.instance.signInWithCredential(oauthCredential);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'account-exists-with-different-credential' &&
+            e.credential != null) {
+          await _handleDuplicateAccount(
+              pendingCredential: e.credential!, email: e.email);
+          return;
+        }
+        rethrow;
+      }
       if (uc.additionalUserInfo?.isNewUser == true) {
         final displayName = [
           appleCredential.givenName,
@@ -156,6 +602,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           setState(() => _loadingMethod = null);
           return;
         }
+        await _showOnboardingSheet();
       }
       _goToMain();
     } on SignInWithAppleAuthorizationException catch (e) {
@@ -214,6 +661,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   setState(() => _loadingMethod = null);
                   return;
                 }
+                await _showOnboardingSheet();
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {
@@ -360,6 +808,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       try {
                         await apiClient.verifyPhone(phone);
                       } catch (_) {}
+                      await _showOnboardingSheet();
                     }
                     _goToMain();
                   } catch (_) {
@@ -415,6 +864,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 try {
                   await apiClient.verifyPhone(phoneCtrl.text.trim());
                 } catch (_) {}
+                await _showOnboardingSheet();
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {

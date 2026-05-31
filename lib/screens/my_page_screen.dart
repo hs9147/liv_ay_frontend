@@ -72,6 +72,27 @@ class MyPageScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
 
+          // NSFW 필터 (성인 인증 완료 시에만 표시)
+          if (user.isAdultVerified) ...[
+            Card(
+              color: const Color(0xFF1E1E2C),
+              child: SwitchListTile(
+                secondary: const Icon(Icons.visibility_off_outlined,
+                    color: Colors.purpleAccent),
+                title: const Text('NSFW 필터 해제',
+                    style: TextStyle(color: Colors.white)),
+                subtitle: const Text(
+                  '성인 콘텐츠를 피드에 표시합니다',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+                value: user.nsfwEnabled,
+                activeColor: Colors.purpleAccent,
+                onChanged: (val) => _toggleNsfw(context, ref, val),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+
           const Divider(color: Colors.white12),
           const SizedBox(height: 8),
 
@@ -195,6 +216,22 @@ class MyPageScreen extends ConsumerWidget {
       final msg = e.error is ApiException
           ? (e.error as ApiException).message
           : '닉네임 변경에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+  Future<void> _toggleNsfw(
+      BuildContext context, WidgetRef ref, bool enabled) async {
+    try {
+      await apiClient.setNsfwFilter(enabled);
+      await ref.read(userProvider.notifier).fetchMe();
+    } on DioException catch (e) {
+      if (!context.mounted) return;
+      final msg = e.error is ApiException
+          ? (e.error as ApiException).message
+          : 'NSFW 설정 변경에 실패했습니다.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );

@@ -171,6 +171,9 @@ class ApiClient {
     return res.data as Map<String, dynamic>;
   }
 
+  Future<void> setNsfwFilter(bool enabled) async =>
+      await _post('/auth/nsfw-filter', data: {'enabled': enabled});
+
   Future<Map<String, dynamic>> requestWithdraw() async =>
       await _post('/auth/withdraw');
   Future<void> cancelWithdraw() async => await _delete('/auth/withdraw');

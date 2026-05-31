@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:google_sign_in/src/token_types.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import '../core/api_client.dart';
 
 class LinkedAccountsScreen extends StatefulWidget {
   const LinkedAccountsScreen({super.key});
@@ -324,6 +325,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                     final user = _auth.currentUser;
                     if (user == null) return;
                     await user.linkWithCredential(cred);
+                    try {
+                      await apiClient.verifyPhone(phoneCtrl.text.trim());
+                    } catch (_) {}
                     await _reload();
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -379,6 +383,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               final user = _auth.currentUser;
               if (user == null) return;
               await user.linkWithCredential(cred);
+              try {
+                await apiClient.verifyPhone(phoneCtrl.text.trim());
+              } catch (_) {}
               if (ctx.mounted) Navigator.pop(ctx);
               await _reload();
               if (mounted) {
