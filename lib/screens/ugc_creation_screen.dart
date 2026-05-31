@@ -812,6 +812,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return unowned;
   }
 
+  Future<bool> _autoSave() async {
+    try {
+      final res = await apiClient.saveContentDraft(_buildContentPayload(draft: true));
+      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      _contentStatus = res['status'] as String? ?? 'draft';
+      _applyCharacterIdsFromResponse(res);
+      if (_draftContentId != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kPrefContentId, _draftContentId!);
+      }
+      return true;
+    } on DioException catch (e) {
+      if (mounted) {
+        final msg = (e.error is ApiException)
+            ? (e.error as ApiException).message
+            : '자동 저장에 실패했습니다.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      }
+      return false;
+    }
+  }
+
   Future<bool> _saveForEvaluation() async {
     final validationError = _validate();
     if (validationError != null) {
@@ -822,10 +844,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
 
     if (_draftContentId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('먼저 저장해 주세요.')),
-      );
-      return false;
+      final saved = await _autoSave();
+      if (!saved || !mounted) return false;
     }
 
     try {
@@ -851,10 +871,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
     if (_draftContentId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('이미지 생성 전에 저장해 주세요.')),
-      );
-      return;
+      setState(() => _isLoading = true);
+      final saved = await _autoSave();
+      setState(() => _isLoading = false);
+      if (!saved || !mounted) return;
     }
 
     final charId = c.characterId;
@@ -1106,10 +1126,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openCoverImageGen() async {
     if (_draftContentId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('이미지 생성 전에 저장해 주세요.')),
-      );
-      return;
+      setState(() => _isLoading = true);
+      final saved = await _autoSave();
+      setState(() => _isLoading = false);
+      if (!saved || !mounted) return;
     }
 
     // 이미지/이름이 있는 캐릭터만 선택 대상
