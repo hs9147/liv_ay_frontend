@@ -1331,8 +1331,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ),
       );
 
-      if (action == true) return generatedUrl; // 적용
-      if (action == null) return null;          // 닫기 → 취소 (미디어는 보관함에 저장됨)
+      if (action == true || action == null) return generatedUrl; // 적용 or 닫기 → 적용
       // action == false → 다시 생성: 스타일 선택부터 반복
       if (!mounted) return null;
       final retry = await showModalBottomSheet<bool>(
