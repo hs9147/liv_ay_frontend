@@ -1,11 +1,9 @@
 {
-    "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python Package: liv_ay_backend",
-            "type": "debugpy",
+            "name": "Flutter",
             "request": "launch",
-            "module": "liv_ay_backend"
+            "type": "dart"
         }
     ]
 }
