@@ -477,15 +477,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _loadExistingContent() async {
+  Future<void> _refreshContent() async {
+    final id = widget.contentId ?? _draftContentId;
+    if (id == null || !mounted) return;
+    await _loadExistingContent(contentId: id);
+  }
+
+  Future<void> _loadExistingContent({String? contentId}) async {
+    final id = contentId ?? widget.contentId!;
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getMyContentDetail(widget.contentId!);
+      final data = await apiClient.getMyContentDetail(id);
       if (!mounted) return;
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
       _contextCtrl.text = data['context'] as String? ?? '';
-      _draftContentId = widget.contentId;
+      _draftContentId = id;
       _contentStatus = data['status'] as String? ??
           ((data['is_published'] as bool? ?? false) ? 'published' : 'saved');
       _isPublished = _contentStatus == 'published';
@@ -893,6 +900,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (url != null && url.isNotEmpty && mounted) {
       setState(() => c.imageUrl = url);
+      await _refreshContent();
     }
   }
 
@@ -1449,6 +1457,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
       if (action == true || action == null) {
         if (mounted) setState(() => _coverImageUrl = generatedUrl);
+        await _refreshContent();
         return;
       }
 
