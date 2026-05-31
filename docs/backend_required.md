@@ -75,7 +75,24 @@
 
 ---
 
-## 5. `POST /content/{content_id}/cover/generate` — 엔드포인트 경로 확인
+## 5. `POST /game/generate/image` — Request 구조 확인
+
+씬 이미지 생성(`/game/generate/video`와 동일 패턴).
+
+**Request:**
+```json
+{
+  "session_id": "session_abc123",
+  "scene_id": "scene_xyz456",
+  "style": "anime"
+}
+```
+
+> `character_ids` 불필요 — 백엔드가 session에서 등장 캐릭터를 자동 조회합니다.
+
+---
+
+## 7. `POST /content/{content_id}/cover/generate` — 엔드포인트 경로 확인
 
 프론트에서 `/content/{id}/generate-cover` → `/content/{id}/cover/generate` 로 수정했습니다.
 백엔드 라우팅 경로를 확인해 주세요.
@@ -93,18 +110,20 @@
 
 ---
 
-## 6. `POST /game/generate/video` — 신규 (핵심)
+## 8. `POST /game/generate/video` — 신규 (핵심)
 
 씬 영상 생성 엔드포인트. 비용 10보석.
 
 **Request:**
 ```json
 {
-  "scene_id": "scene_abc123",
-  "style": "anime",
-  "character_ids": ["char_id_1"]
+  "session_id": "session_abc123",
+  "scene_id": "scene_xyz456",
+  "style": "anime"
 }
 ```
+
+> `character_ids` 불필요 — 백엔드가 session에서 등장 캐릭터를 자동 조회합니다.
 
 **Response (성공):**
 ```json
@@ -128,7 +147,7 @@
 
 ---
 
-## 7. `GET /media/library` — `type` 쿼리 파라미터 추가
+## 9. `GET /media/library` — `type` 쿼리 파라미터 추가
 
 미디어 라이브러리 목록 조회 시 타입 필터 지원.
 
@@ -145,7 +164,7 @@ GET /media/library          ← type 미전달 시 전체
 
 ---
 
-## 8. `POST /media/{media_id}/apply` — 신규
+## 10. `POST /media/{media_id}/apply` — 신규
 
 캐릭터/표지 미디어를 적용합니다.
 
