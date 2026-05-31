@@ -2107,13 +2107,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _events
           ..clear()
           ..addAll(extractedEvents);
-        _contentId = null;
         _structureRevision++;
         _evalResult = null;
       });
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kPrefContentId);
       if (!mounted) return;
       _scheduleSave();
 
