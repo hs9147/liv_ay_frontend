@@ -1,6 +1,7 @@
 {
   "files.exclude": {
-    "**/build": true
+    "**/build": true,
+    "**/.dart_tool": true
   },
   "search.exclude": {
     "**/build": true
