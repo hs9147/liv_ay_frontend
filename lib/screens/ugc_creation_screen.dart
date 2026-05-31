@@ -1251,7 +1251,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return null;
 
     while (true) {
-      setState(() => _isLoading = true);
+      // 생성 중 로딩 다이얼로그
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: const Color(0xFF1E1E2C),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(color: Colors.purpleAccent),
+                const SizedBox(height: 20),
+                const Text('이미지 생성 중...',
+                    style: TextStyle(color: Colors.white, fontSize: 15)),
+                const SizedBox(height: 6),
+                Text(title,
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 13)),
+              ],
+            ),
+          ),
+        ),
+      );
+
       String? generatedUrl;
       try {
         final res = await onGenerate(selectedStyle);
@@ -1259,6 +1283,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         generatedUrl = url.isNotEmpty ? url : null;
       } on DioException catch (e) {
         if (mounted) {
+          Navigator.of(context, rootNavigator: true).pop(); // 로딩 닫기
           final msg = (e.error is ApiException)
               ? (e.error as ApiException).message
               : '이미지 생성에 실패했습니다.';
@@ -1266,9 +1291,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               .showSnackBar(SnackBar(content: Text(msg)));
         }
         return null;
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
       }
+      if (mounted) Navigator.of(context, rootNavigator: true).pop(); // 로딩 닫기
 
       if (generatedUrl == null || !mounted) return null;
 
