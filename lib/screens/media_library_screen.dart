@@ -59,6 +59,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           (res['items'] as List?) ?? []);
       setState(() {
         _items = allItems.where((item) {
+          final url = item['url'] as String? ?? '';
+          if (url.isEmpty) return false;
           final expiresAtStr = item['expires_at'] as String? ?? '';
           if (expiresAtStr.isEmpty) return true;
           try {
