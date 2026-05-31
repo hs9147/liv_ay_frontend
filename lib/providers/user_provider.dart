@@ -17,6 +17,8 @@ class UserState {
   final DateTime? nextGemGrant;
   final bool isRewardEligible;
   final bool isAdultVerified;
+  final bool isPhoneVerified;
+  final bool nsfwEnabled;
   final int adWatchCount;
   final DateTime? adNoExpiry;
   final DateTime? withdrawRequestedAt;
@@ -34,6 +36,8 @@ class UserState {
     this.nextGemGrant,
     required this.isRewardEligible,
     required this.isAdultVerified,
+    required this.isPhoneVerified,
+    required this.nsfwEnabled,
     required this.adWatchCount,
     this.adNoExpiry,
     this.withdrawRequestedAt,
@@ -52,6 +56,8 @@ class UserState {
       nextGemGrant = null,
       isRewardEligible = false,
       isAdultVerified = false,
+      isPhoneVerified = false,
+      nsfwEnabled = false,
       adWatchCount = 0,
       adNoExpiry = null,
       withdrawRequestedAt = null,
@@ -93,6 +99,8 @@ class UserState {
     DateTime? nextGemGrant,
     bool? isRewardEligible,
     bool? isAdultVerified,
+    bool? isPhoneVerified,
+    bool? nsfwEnabled,
     int? adWatchCount,
     DateTime? adNoExpiry,
     DateTime? withdrawRequestedAt,
@@ -109,6 +117,8 @@ class UserState {
     nextGemGrant: nextGemGrant ?? this.nextGemGrant,
     isRewardEligible: isRewardEligible ?? this.isRewardEligible,
     isAdultVerified: isAdultVerified ?? this.isAdultVerified,
+    isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
+    nsfwEnabled: nsfwEnabled ?? this.nsfwEnabled,
     adWatchCount: adWatchCount ?? this.adWatchCount,
     adNoExpiry: adNoExpiry ?? this.adNoExpiry,
     withdrawRequestedAt: withdrawRequestedAt ?? this.withdrawRequestedAt,
@@ -190,6 +200,8 @@ class UserNotifier extends Notifier<UserState> {
         nextGemGrant: parseDt(data['next_gem_grant']),
         isRewardEligible: data['is_reward_eligible'] as bool? ?? false,
         isAdultVerified: data['is_adult_verified'] as bool? ?? false,
+        isPhoneVerified: data['is_phone_verified'] as bool? ?? false,
+        nsfwEnabled: data['nsfw_enabled'] as bool? ?? false,
         adWatchCount: data['ad_watch_count'] as int? ?? 0,
         adNoExpiry: parseDt(data['ad_no_expiry']),
         withdrawRequestedAt: parseDt(data['withdraw_requested_at']),

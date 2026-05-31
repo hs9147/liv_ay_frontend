@@ -76,7 +76,33 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     }
   }
 
+  void _showPhoneRequiredDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('전화번호 인증 필요',
+            style: TextStyle(color: Colors.white)),
+        content: const Text(
+          '결제를 위해 전화번호 인증이 필요합니다.\n프로필 > 연동 계정 관리에서 인증해 주세요.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('확인',
+                style: TextStyle(color: Colors.purpleAccent)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _purchaseShopItem(Map<String, dynamic> item) async {
+    if (!ref.read(userProvider).isPhoneVerified) {
+      _showPhoneRequiredDialog();
+      return;
+    }
     final itemId = item['item_id'] as String? ?? '';
     final name = item['name'] as String? ?? '';
     final gemCost = item['gem_cost'] as int? ?? 0;
@@ -183,6 +209,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
   Future<void> _buyCashProduct(
       String type, int amount, int cashCost) async {
+    if (!ref.read(userProvider).isPhoneVerified) {
+      _showPhoneRequiredDialog();
+      return;
+    }
     final label =
         type.startsWith('gem') ? '보석 ${amount}개' : '코인 ${amount}개';
     final confirmed = await showDialog<bool>(
@@ -582,7 +612,13 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     final isPopular = product['is_popular'] == true;
 
     return GestureDetector(
-      onTap: () => purchaseManager.buyProduct(productId),
+      onTap: () {
+        if (!ref.read(userProvider).isPhoneVerified) {
+          _showPhoneRequiredDialog();
+          return;
+        }
+        purchaseManager.buyProduct(productId);
+      },
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -636,11 +672,16 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
   Widget _buildProSubscriptionCard(UserState user) {
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (_) => const ProSubscriptionScreen()),
-      ),
+      onTap: () {
+        if (!user.isPhoneVerified) {
+          _showPhoneRequiredDialog();
+          return;
+        }
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ProSubscriptionScreen()),
+        );
+      },
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
