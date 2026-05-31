@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
+import 'linked_accounts_screen.dart';
 import 'my_page_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
@@ -33,6 +34,17 @@ class ProfileMenuScreen extends ConsumerWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const MyPageScreen()),
+            ),
+          ),
+          const Divider(color: Colors.white12, height: 1),
+          _buildMenuItem(
+            context,
+            icon: Icons.link,
+            title: '연동 계정 관리',
+            subtitle: 'Google · Apple · 이메일 · 전화번호',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const LinkedAccountsScreen()),
             ),
           ),
           const Divider(color: Colors.white12, height: 1),
