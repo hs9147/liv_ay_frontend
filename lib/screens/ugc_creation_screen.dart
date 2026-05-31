@@ -220,7 +220,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   int _paidExtractProcessed = 0;
   int _paidExtractTotal = 0;
   bool _paidExtractionComplete = false;
-  String? _paidExtractContentId;
   int _paidExtractEventCount = 0;
   int _paidExtractCharCount = 0;
   bool _isPublished = false;
@@ -2230,6 +2229,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': user.maxCharacters,
         'max_events': user.maxEvents,
+        if (_contentId != null) 'content_id': _contentId,
       })) {
         if (!mounted) break;
         final type = event['type'] as String?;
@@ -2260,22 +2260,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             });
           }
         } else if (type == 'result') {
-          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
-          final chars = event['characters'];
-          final charCount = chars is List ? chars.length : 0;
           final resultContentId = event['content_id'] as String?;
           if (resultContentId != null) {
             _contentId = resultContentId;
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString(_kPrefContentId, resultContentId);
           }
+          final extractedChars = _parseExtractedCharacters(
+              event['characters'], maxChars: user.maxCharacters);
+          final extractedEvents = _parseExtractedEvents(
+              event['events'], maxEvents: user.maxEvents);
+          final eventCount = (event['event_count'] as num?)?.toInt()
+              ?? extractedEvents.length;
           if (mounted) {
             setState(() {
+              if (extractedChars.isNotEmpty) {
+                _characters..clear()..addAll(extractedChars);
+              }
+              _relationships.clear();
+              _events..clear()..addAll(extractedEvents);
+              _evalResult = null;
               _paidExtractionComplete = true;
-              _paidExtractContentId = resultContentId ?? _contentId;
               _paidExtractEventCount = eventCount;
-              _paidExtractCharCount = charCount;
+              _paidExtractCharCount = extractedChars.length;
             });
+            await _refreshContent();
           }
         } else if (type == 'error') {
           throw ApiException(
@@ -2596,29 +2605,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             '사건 $_paidExtractEventCount개, 캐릭터 $_paidExtractCharCount명이 저장되었습니다.',
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
-          if (_paidExtractContentId != null) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          UGCCreationScreen(contentId: _paidExtractContentId),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('콘텐츠 편집으로 이동'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.greenAccent.withOpacity(0.15),
-                  foregroundColor: Colors.greenAccent,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
