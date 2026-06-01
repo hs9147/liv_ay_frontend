@@ -15,10 +15,10 @@ dependencies:
   dio: ^5.9.2
   device_info_plus: ^13.1.0
 
-  firebase_core: ^4.7.0
-  firebase_auth: ^6.5.1
-  firebase_messaging: ^16.2.2
-  cloud_firestore: ^6.4.1
+  firebase_core: ^4.10.0 
+  firebase_auth: ^6.5.2
+  cloud_firestore: ^6.5.0
+  firebase_messaging: ^16.0.0
 
   in_app_purchase: ^3.2.3
   google_mobile_ads: ^8.0.0
