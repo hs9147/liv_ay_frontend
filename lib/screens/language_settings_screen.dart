@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import '../core/api_client.dart';
+import '../providers/user_provider.dart';
+
+class LanguageSettingsScreen extends ConsumerStatefulWidget {
+  const LanguageSettingsScreen({super.key});
+
+  @override
+  ConsumerState<LanguageSettingsScreen> createState() =>
+      _LanguageSettingsScreenState();
+}
+
+class _LanguageSettingsScreenState
+    extends ConsumerState<LanguageSettingsScreen> {
+  static const _supported = [
+    _Lang('ko', '한국어', '🇰🇷'),
+    _Lang('en', 'English', '🇺🇸'),
+    _Lang('ja', '日本語', '🇯🇵'),
+    _Lang('zh', '中文', '🇨🇳'),
+  ];
+
+  late String _uiLanguage;
+  late String _gameLanguage;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = ref.read(userProvider);
+    _uiLanguage = user.uiLanguage;
+    _gameLanguage = user.gameLanguage;
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await apiClient.patchLanguage(
+        uiLanguage: _uiLanguage,
+        gameLanguage: _gameLanguage,
+      );
+      ref
+          .read(userProvider.notifier)
+          .updateLanguage(uiLanguage: _uiLanguage, gameLanguage: _gameLanguage);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('언어 설정이 저장되었습니다.')),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('저장에 실패했습니다.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('언어 설정'),
+        backgroundColor: Colors.black,
+        actions: [
+          if (_saving)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            TextButton(
+              onPressed: _save,
+              child: const Text(
+                '저장',
+                style: TextStyle(color: Colors.purpleAccent, fontSize: 15),
+              ),
+            ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          const SizedBox(height: 8),
+          _SectionHeader(
+            icon: Icons.phone_android_outlined,
+            title: '앱 UI 언어',
+            subtitle: '앱 메뉴, 버튼 등의 표시 언어',
+          ),
+          ..._supported.map(
+            (lang) => _LanguageTile(
+              lang: lang,
+              selected: _uiLanguage == lang.code,
+              onTap: () => setState(() => _uiLanguage = lang.code),
+            ),
+          ),
+          const Divider(color: Colors.white12, height: 24),
+          _SectionHeader(
+            icon: Icons.auto_stories_outlined,
+            title: 'AI 생성 텍스트 언어',
+            subtitle: 'AI가 생성하는 스토리, 대사 언어',
+          ),
+          ..._supported.map(
+            (lang) => _LanguageTile(
+              lang: lang,
+              selected: _gameLanguage == lang.code,
+              onTap: () => setState(() => _gameLanguage = lang.code),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _Lang {
+  final String code;
+  final String label;
+  final String flag;
+  const _Lang(this.code, this.label, this.flag);
+}
+
+class _SectionHeader extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _SectionHeader({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.purpleAccent, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LanguageTile extends StatelessWidget {
+  final _Lang lang;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _LanguageTile({
+    required this.lang,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      leading: Text(lang.flag, style: const TextStyle(fontSize: 22)),
+      title: Text(
+        lang.label,
+        style: TextStyle(
+          color: selected ? Colors.white : Colors.white70,
+          fontSize: 15,
+          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      trailing: selected
+          ? const Icon(Icons.check_circle, color: Colors.purpleAccent)
+          : const Icon(Icons.radio_button_unchecked, color: Colors.white38),
+    );
+  }
+}

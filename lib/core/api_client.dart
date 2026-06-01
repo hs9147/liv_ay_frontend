@@ -142,10 +142,17 @@ class ApiClient {
   // ==========================================
   // 1. Auth API
   // ==========================================
-  Future<Map<String, dynamic>> registerUser(String nickname) async =>
+  Future<Map<String, dynamic>> registerUser(
+    String nickname, {
+    String? deviceLocale,
+  }) async =>
       await _post(
         '/auth/register',
-        data: {'nickname': nickname, 'device_id': await _getSafeDeviceId()},
+        data: {
+          'nickname': nickname,
+          'device_id': await _getSafeDeviceId(),
+          if (deviceLocale != null) 'device_locale': deviceLocale,
+        },
       );
 
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
@@ -173,6 +180,14 @@ class ApiClient {
 
   Future<void> setNsfwFilter(bool enabled) async =>
       await _post('/auth/nsfw-filter', data: {'enabled': enabled});
+
+  Future<void> patchLanguage({String? uiLanguage, String? gameLanguage}) async {
+    final body = <String, dynamic>{};
+    if (uiLanguage != null) body['ui_language'] = uiLanguage;
+    if (gameLanguage != null) body['game_language'] = gameLanguage;
+    if (body.isEmpty) return;
+    await _dio.patch('/auth/language', data: body);
+  }
 
   Future<Map<String, dynamic>> requestWithdraw() async =>
       await _post('/auth/withdraw');

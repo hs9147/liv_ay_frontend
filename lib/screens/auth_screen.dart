@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -486,8 +487,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       return false;
     }
     try {
+      final locale = PlatformDispatcher.instance.locale;
       await apiClient.registerUser(
-          nickname.isEmpty ? (suggestedName ?? '뉴비') : nickname);
+        nickname.isEmpty ? (suggestedName ?? '뉴비') : nickname,
+        deviceLocale: locale.languageCode,
+      );
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
