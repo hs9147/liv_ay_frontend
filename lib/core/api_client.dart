@@ -509,8 +509,11 @@ class ApiClient {
   Future<List<Map<String, dynamic>>> getAudioCatalog({String? category}) async {
     final res = await _get('/audio/catalog',
         query: {if (category != null) 'category': category});
-    final items = (res as Map?)?['items'] as List? ?? res as List? ?? [];
-    return items.cast<Map<String, dynamic>>();
+    final raw = (res as Map?)?['items'] as List? ?? res as List? ?? [];
+    return raw
+        .cast<Map<String, dynamic>>()
+        .where((i) => i['item_id'] != null)
+        .toList();
   }
 
   Future<Map<String, dynamic>> getShopItemById(String itemId) async =>

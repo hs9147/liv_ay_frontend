@@ -537,11 +537,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
 
-      final rels =
-          (data['character_relationships'] as List?)
-                  ?.cast<Map<String, dynamic>>() ??
-              [];
-      if (rels.isNotEmpty) {
+      if (data.containsKey('character_relationships')) {
+        final rels =
+            (data['character_relationships'] as List?)
+                    ?.cast<Map<String, dynamic>>() ??
+                [];
         _relationships.clear();
         for (final r in rels) {
           final rel = _RelationshipInput();
