@@ -3917,7 +3917,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
                     isDense: true,
-                    items: statOptions
+                    items: [
+                      ...statOptions,
+                      if (!statOptions.any((s) => s.$1 == item.stat))
+                        (item.stat, item.stat),
+                    ]
                         .map((s) => DropdownMenuItem(value: s.$1, child: Text(s.$2)))
                         .toList(),
                     onChanged: (v) {
@@ -3963,7 +3967,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
                     isDense: true,
-                    items: relationOptions
+                    items: [
+                      ...relationOptions,
+                      if (!relationOptions.any((r) => r.$1 == item.relation))
+                        (item.relation, item.relation),
+                    ]
                         .map((r) => DropdownMenuItem(value: r.$1, child: Text(r.$2)))
                         .toList(),
                     onChanged: (v) {
