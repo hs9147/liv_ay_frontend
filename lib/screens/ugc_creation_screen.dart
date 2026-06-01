@@ -3669,8 +3669,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     const statOptions = [
-      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('fear', '두려움'),
-      ('pleasure', '즐거움'), ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
+      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('pleasure', '즐거움'),
+      ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
       ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
     ];
     const relationOptions = [
