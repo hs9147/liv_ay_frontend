@@ -8,6 +8,7 @@ import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../providers/user_provider.dart';
 import 'image_generation_screen.dart';
+import 'media_fullscreen_screen.dart';
 
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
@@ -919,10 +920,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final charIds = charsWithImages.map((c) => c.characterId!).toList();
       final res = await apiClient.generateCoverImage(_draftContentId!, characterIds: charIds);
       if (!mounted) return;
-      setState(() => _coverImageUrl = res['thumbnail_url'] as String?);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('표지 이미지가 생성되었습니다. 잔여 💎${res['gem_balance']}')),
-      );
+      final coverUrl = res['thumbnail_url'] as String? ?? '';
+      setState(() => _coverImageUrl = coverUrl.isEmpty ? null : coverUrl);
+      if (mounted && coverUrl.isNotEmpty) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => MediaFullscreenScreen(url: coverUrl),
+          ),
+        );
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('표지 이미지가 생성되었습니다. 잔여 💎${res['gem_balance']}')),
+        );
+      }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)

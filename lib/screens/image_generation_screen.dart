@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
+import 'media_fullscreen_screen.dart';
 import 'store_screen.dart';
 
 /// AI 이미지 생성 화면
@@ -90,6 +91,15 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
 
       if (mounted) {
         setState(() => _result = res);
+        final imageUrl = res['image_url'] as String? ?? '';
+        if (imageUrl.isNotEmpty) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => MediaFullscreenScreen(url: imageUrl),
+            ),
+          );
+        }
       }
     } on DioException catch (e) {
       if (!mounted) return;

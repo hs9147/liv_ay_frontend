@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import 'media_fullscreen_screen.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
@@ -299,77 +299,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
-  void _showGeneratedMediaDialog(
-      {required String url, required bool isVideo}) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        contentPadding: const EdgeInsets.all(12),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!isVideo && url.isNotEmpty)
-              Image.network(
-                url,
-                height: 280,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(
-                    Icons.broken_image,
-                    size: 64,
-                    color: Colors.white24),
-              )
-            else
-              Container(
-                height: 180,
-                color: const Color(0xFF2A2A3E),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                          isVideo ? Icons.videocam : Icons.image,
-                          color: Colors.cyanAccent,
-                          size: 56),
-                      const SizedBox(height: 8),
-                      Text(
-                        isVideo
-                            ? '영상이 생성되었습니다.'
-                            : '이미지가 생성되었습니다.',
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                TextButton.icon(
-                  icon: const Icon(Icons.copy, size: 16),
-                  label: const Text('URL 복사'),
-                  style: TextButton.styleFrom(
-                      foregroundColor: Colors.cyanAccent),
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: url));
-                    if (ctx.mounted) Navigator.pop(ctx);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('URL이 복사되었습니다.')),
-                      );
-                    }
-                  },
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('닫기',
-                      style: TextStyle(color: Colors.white54)),
-                ),
-              ],
-            ),
-          ],
+  void _openMediaFullscreen({
+    required String url,
+    String? thumbnailUrl,
+    required bool isVideo,
+  }) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MediaFullscreenScreen(
+          url: url,
+          thumbnailUrl: thumbnailUrl,
+          isVideo: isVideo,
         ),
       ),
     );
@@ -390,7 +331,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       );
       if (!mounted) return;
       final url = res['image_url'] as String? ?? '';
-      _showGeneratedMediaDialog(url: url, isVideo: false);
+      _openMediaFullscreen(url: url, isVideo: false);
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException &&
@@ -421,7 +362,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       );
       if (!mounted) return;
       final url = res['video_url'] as String? ?? '';
-      _showGeneratedMediaDialog(url: url, isVideo: true);
+      final thumbnailUrl = res['thumbnail_url'] as String? ?? '';
+      _openMediaFullscreen(
+        url: url,
+        thumbnailUrl: thumbnailUrl.isEmpty ? null : thumbnailUrl,
+        isVideo: true,
+      );
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException &&
