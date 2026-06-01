@@ -361,13 +361,21 @@ class ApiClient {
   // ==========================================
   Future<Map<String, dynamic>> startGame(
     String contentId,
-    int slot,
-  ) async {
-    return await _post(
-      '/game/start',
-      data: {'content_id': contentId, 'slot': slot},
-    );
+    int slot, {
+    bool isMulti = false,
+  }) async {
+    return await _post('/game/start', data: {
+      'content_id': contentId,
+      'slot': slot,
+      if (isMulti) 'is_multi': true,
+    });
   }
+
+  Future<Map<String, dynamic>> joinGame(String sessionId) async =>
+      await _post('/game/join', data: {'session_id': sessionId});
+
+  Future<Map<String, dynamic>> readyGame(String sessionId) async =>
+      await _post('/game/ready', data: {'session_id': sessionId});
 
   Future<Map<String, dynamic>> nextTurn(
     String sessionId, {
