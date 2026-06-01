@@ -3912,7 +3912,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   charDropdown(item.characterName, (v) => item.characterName = v ?? ''),
                   const SizedBox(width: 4),
                   DropdownButton<String>(
-                    value: item.stat,
+                    value: statOptions.any((s) => s.$1 == item.stat)
+                        ? item.stat
+                        : 'joy',
                     dropdownColor: const Color(0xFF2A2A3C),
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
@@ -3958,7 +3960,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   charDropdown(item.charB, (v) => item.charB = v ?? ''),
                   const SizedBox(width: 4),
                   DropdownButton<String>(
-                    value: item.relation,
+                    value: relationOptions.any((r) => r.$1 == item.relation)
+                        ? item.relation
+                        : 'affection',
                     dropdownColor: const Color(0xFF2A2A3C),
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
