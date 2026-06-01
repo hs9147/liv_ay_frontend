@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -10,6 +13,7 @@ import '../providers/game_state_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import '../widgets/multi_player_status_bar.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
 
@@ -18,6 +22,12 @@ class GameplayScreen extends ConsumerStatefulWidget {
   final String sessionId;
   final Map<String, dynamic>? initialScene;
   final List<String> initialUnlockedCharacters;
+  // ── 멀티플레이어 전용 ─────────────────────────────────────────
+  final bool isMulti;
+  final List<String> multiPlayers;
+  final String? hostUid;
+  final String? myUid;
+  final String? conflictResolution; // 'host' | 'majority' | 'first'
 
   const GameplayScreen({
     super.key,
@@ -25,6 +35,11 @@ class GameplayScreen extends ConsumerStatefulWidget {
     required this.sessionId,
     this.initialScene,
     this.initialUnlockedCharacters = const [],
+    this.isMulti = false,
+    this.multiPlayers = const [],
+    this.hostUid,
+    this.myUid,
+    this.conflictResolution,
   });
 
   @override
@@ -44,6 +59,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // 화풍 선택
   List<Map<String, dynamic>> _imageStyles = const [];
   String _selectedStyle = 'anime';
+  // 멀티플레이어 Firestore 구독
+  StreamSubscription<DocumentSnapshot>? _firestoreSub;
 
   @override
   void initState() {
@@ -52,6 +69,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
     _loadImageStyles();
     _loadSavedStyle();
+    if (widget.isMulti) _subscribeFirestore();
     Future.microtask(() async {
       final notifier = ref.read(gameStateProvider.notifier);
       notifier.initFromWidgetProps(
@@ -62,7 +80,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       );
       notifier.loadCharacterNames(widget.contentId);
       // 이어하기: initialScene 없으면 /next 호출로 현재 씬 로드
-      if (widget.initialScene == null) {
+      // 멀티: initialScene 없을 때는 Firestore Stream이 씬을 전달하므로 /next 호출 불필요
+      if (widget.initialScene == null && !widget.isMulti) {
         await notifier.applyAction();
       }
       // 새 세션/이어하기 공통: currentScene의 배경 URL로 세팅
@@ -78,7 +97,45 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _inputController.dispose();
+    _firestoreSub?.cancel();
     super.dispose();
+  }
+
+  // ── 멀티플레이어 Firestore 구독 ───────────────────────────────
+
+  void _subscribeFirestore() {
+    _firestoreSub = FirebaseFirestore.instance
+        .collection('gameSessions')
+        .doc(widget.sessionId)
+        .snapshots()
+        .listen((snapshot) {
+      if (!mounted || !snapshot.exists) return;
+      final data = snapshot.data()!;
+
+      // action_queue 업데이트
+      final queue =
+          List<String>.from(data['action_queue'] as List? ?? []);
+      ref.read(gameStateProvider.notifier).updateActionQueue(queue);
+
+      // 대기 중일 때 current_scene이 ready가 되면 장면 적용
+      final isWaiting = ref.read(gameStateProvider).isWaiting;
+      if (!isWaiting) return;
+
+      final sceneData =
+          data['current_scene'] as Map<String, dynamic>?;
+      final sceneStatus = sceneData?['status'] as String?;
+
+      if (sceneStatus == 'ready' && sceneData != null) {
+        ref
+            .read(gameStateProvider.notifier)
+            .applySceneFromFirestore(sceneData);
+        final bgUrl =
+            sceneData['background_image_url'] as String? ?? '';
+        if (bgUrl.isNotEmpty && mounted) {
+          setState(() => _currentBgUrl = bgUrl);
+        }
+      }
+    });
   }
 
   // ── 게임 종료 ────────────────────────────────────────────
@@ -825,7 +882,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Widget build(BuildContext context) {
     final gameState = ref.watch(gameStateProvider);
     final activeScene = gameState.currentScene;
-    final isWaitingAI = gameState.isProcessing;
+    // 멀티 대기 중이면 선택지 비활성
+    final isMultiWaiting = widget.isMulti && gameState.isWaiting;
+    final isWaitingAI = gameState.isProcessing || isMultiWaiting;
 
     // 에러/레이팅 리스너 — build에서 호출해야 ref.listen이 정상 작동함
     ref.listen<GameState>(gameStateProvider, (prev, next) {
@@ -838,8 +897,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             _showStorePopup('보석이 부족합니다. 상점으로 이동할까요?');
           case GameErrorType.rateLimit:
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.')),
+              const SnackBar(
+                  content: Text('요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.')),
             );
+          case GameErrorType.firstPolicyRejected:
+            if (widget.isMulti &&
+                widget.conflictResolution == 'first') {
+              // 선착순 정책: 다른 플레이어가 먼저 제출 → 대기 상태로 전환
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content:
+                        Text('다른 플레이어가 먼저 선택했습니다.')),
+              );
+              ref.read(gameStateProvider.notifier).setWaiting();
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('권한이 없습니다.')),
+              );
+            }
           case GameErrorType.network:
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('네트워크 오류가 발생했습니다.')),
@@ -986,6 +1061,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         ...activeScene.choices!.map(
                           (choice) => _buildChoiceCard(choice, isWaitingAI),
                         ),
+
+                      // 멀티: 충돌 해결 정책 힌트
+                      if (widget.isMulti &&
+                          widget.conflictResolution != null &&
+                          !isMultiWaiting)
+                        _buildConflictHint(widget.conflictResolution!),
 
                       const SizedBox(height: 8),
 
@@ -1194,7 +1275,85 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
             ),
           ),
+
+          // 7층: 멀티 플레이어 상태바 (최상단)
+          if (widget.isMulti)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: MultiPlayerStatusBar(
+                  players: widget.multiPlayers,
+                  actionQueue: gameState.actionQueue,
+                  myUid: widget.myUid ?? '',
+                ),
+              ),
+            ),
+
+          // 8층: 멀티 대기 오버레이 (플레이어 제출 대기 중)
+          if (isMultiWaiting)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.65),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(
+                          color: Colors.purpleAccent),
+                      const SizedBox(height: 20),
+                      const Text(
+                        '다른 플레이어의 제출을 기다리는 중...',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 15),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${gameState.actionQueue.length}/${widget.multiPlayers.length}명 제출 완료',
+                        style: const TextStyle(
+                            color: Colors.white54, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+
+  // ── 멀티: 충돌 해결 정책 힌트 ─────────────────────────────────
+
+  Widget _buildConflictHint(String resolution) {
+    String icon;
+    String text;
+    switch (resolution) {
+      case 'host':
+        icon = '👑';
+        text = '호스트의 선택이 결과를 결정합니다.';
+      case 'majority':
+        icon = '🗳';
+        text = '전원 제출 후 가장 많은 선택이 확정됩니다.';
+      case 'first':
+        icon = '⚡';
+        text = '가장 먼저 제출한 플레이어의 선택이 확정됩니다.';
+      default:
+        return const SizedBox.shrink();
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        '$icon $text',
+        style: const TextStyle(color: Colors.white38, fontSize: 12),
+        textAlign: TextAlign.center,
       ),
     );
   }

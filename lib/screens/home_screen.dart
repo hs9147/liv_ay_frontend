@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '../core/api_client.dart';
+import '../models/multi_session.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'gameplay_screen.dart';
+import 'multi_session_lobby_screen.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
 import 'ugc_creation_screen.dart';
@@ -58,6 +62,152 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  // ── 멀티플레이어 ──────────────────────────────────────────────
+
+  /// 멀티 세션 생성 (호스트)
+  Future<void> _startMultiGame(
+      String contentId, String contentTitle) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      ),
+    );
+    try {
+      final res = await apiClient.startGame(contentId, 1, isMulti: true);
+      if (!mounted) return;
+      Navigator.pop(context);
+
+      final lobbyStatus = res['lobby_status'] as String?;
+      if (lobbyStatus == 'lobby') {
+        final session = MultiSessionInfo.fromJson({
+          ...res,
+          'content_id': contentId,
+          'content_title': contentTitle,
+        });
+        final myUid = FirebaseAuth.instance.currentUser?.uid;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => MultiSessionLobbyScreen(
+              session: session,
+              contentId: contentId,
+              myUid: myUid,
+            ),
+          ),
+        );
+      } else {
+        // 즉시 시작 (lobby_status가 'playing'이면 first_scene 있음)
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => GameplayScreen(
+              contentId: contentId,
+              sessionId: res['session_id'] as String? ?? '',
+              initialScene:
+                  res['first_scene'] as Map<String, dynamic>?,
+            ),
+          ),
+        );
+      }
+      if (mounted) ref.invalidate(gameSessionsProvider);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context);
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '멀티 세션 생성에 실패했습니다.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  /// 세션 ID 입력으로 참여 (참여자)
+  Future<void> _showJoinSessionDialog() async {
+    final controller = TextEditingController();
+    final sessionId = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: const Text('멀티 세션 참여',
+            style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: '세션 ID를 입력하세요',
+            hintStyle: TextStyle(color: Colors.white38),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.white24),
+            ),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.purpleAccent),
+            ),
+          ),
+          onSubmitted: (v) =>
+              Navigator.pop(ctx, v.trim().isEmpty ? null : v.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('취소',
+                style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent),
+            onPressed: () {
+              final v = controller.text.trim();
+              Navigator.pop(ctx, v.isEmpty ? null : v);
+            },
+            child:
+                const Text('참여', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+
+    if (sessionId == null || !mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      ),
+    );
+    try {
+      final res = await apiClient.joinGame(sessionId);
+      if (!mounted) return;
+      Navigator.pop(context);
+
+      final session = MultiSessionInfo.fromJson(res);
+      final myUid = FirebaseAuth.instance.currentUser?.uid;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MultiSessionLobbyScreen(
+            session: session,
+            contentId: session.contentId ?? '',
+            myUid: myUid,
+          ),
+        ),
+      );
+      if (mounted) ref.invalidate(gameSessionsProvider);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context);
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '세션 참여에 실패했습니다.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
@@ -292,11 +442,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ListTile(
               leading:
                   const Icon(Icons.play_arrow, color: Colors.purpleAccent),
-              title: const Text('게임 시작',
+              title: const Text('혼자 플레이',
                   style: TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 _startNewGame(content.contentId);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.group, color: Colors.cyanAccent),
+              title: const Text('함께 플레이 (멀티)',
+                  style: TextStyle(color: Colors.white)),
+              subtitle: const Text('최대 10인 실시간 동반 플레이',
+                  style: TextStyle(color: Colors.white38, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(context);
+                _startMultiGame(content.contentId, content.title);
               },
             ),
             ListTile(
@@ -334,7 +495,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Liv_ay 로비'),
-        actions: const [CommonAppBarActions()],
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.group_add_outlined),
+            tooltip: '멀티 세션 참여',
+            onPressed: _showJoinSessionDialog,
+          ),
+          const CommonAppBarActions(),
+        ],
       ),
       body: RefreshIndicator(
         color: Colors.purpleAccent,
