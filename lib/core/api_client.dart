@@ -23,7 +23,7 @@ class ApiClient {
       }
       return 'http://192.168.219.100:8000/api/v1';
     }
-    return 'https://api.liv-ay.com/api/v1';
+    return 'http://182.211.50.119:8000/api/v1';
   }
 
   final Dio _dio;
