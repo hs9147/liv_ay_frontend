@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
+import '../widgets/fullscreen_media_overlay.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
 
@@ -369,108 +368,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     String thumbnailUrl = '',
     required bool isVideo,
   }) {
-    final previewUrl = isVideo ? thumbnailUrl : url;
-    showDialog(
+    FullscreenMediaOverlay.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        contentPadding: const EdgeInsets.all(12),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (previewUrl.isNotEmpty)
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.network(
-                    previewUrl,
-                    height: 240,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(
-                        Icons.broken_image,
-                        size: 64,
-                        color: Colors.white24),
-                  ),
-                  if (isVideo)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.4),
-                        shape: BoxShape.circle,
-                      ),
-                      padding: const EdgeInsets.all(12),
-                      child: const Icon(Icons.play_circle_outline,
-                          color: Colors.white, size: 48),
-                    ),
-                ],
-              )
-            else
-              Container(
-                height: 180,
-                color: const Color(0xFF2A2A3E),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                          isVideo ? Icons.videocam : Icons.image,
-                          color: Colors.cyanAccent,
-                          size: 56),
-                      const SizedBox(height: 8),
-                      Text(
-                        isVideo
-                            ? '영상이 생성되었습니다.'
-                            : '이미지가 생성되었습니다.',
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              children: [
-                if (isVideo && url.isNotEmpty)
-                  TextButton.icon(
-                    icon: const Icon(Icons.play_arrow, size: 16),
-                    label: const Text('영상 열기'),
-                    style: TextButton.styleFrom(
-                        foregroundColor: Colors.cyanAccent),
-                    onPressed: () async {
-                      final uri = Uri.tryParse(url);
-                      if (uri != null) {
-                        await launchUrl(uri,
-                            mode: LaunchMode.externalApplication);
-                      }
-                    },
-                  ),
-                TextButton.icon(
-                  icon: const Icon(Icons.copy, size: 16),
-                  label: const Text('URL 복사'),
-                  style: TextButton.styleFrom(
-                      foregroundColor: Colors.cyanAccent),
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: url));
-                    if (ctx.mounted) Navigator.pop(ctx);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('URL이 복사되었습니다.')),
-                      );
-                    }
-                  },
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('닫기',
-                      style: TextStyle(color: Colors.white54)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      url: url,
+      thumbnailUrl: thumbnailUrl,
+      isVideo: isVideo,
     );
   }
 
