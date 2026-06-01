@@ -80,7 +80,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       );
       notifier.loadCharacterNames(widget.contentId);
       // 이어하기: initialScene 없으면 /next 호출로 현재 씬 로드
-      if (widget.initialScene == null) {
+      // 멀티: initialScene 없을 때는 Firestore Stream이 씬을 전달하므로 /next 호출 불필요
+      if (widget.initialScene == null && !widget.isMulti) {
         await notifier.applyAction();
       }
       // 새 세션/이어하기 공통: currentScene의 배경 URL로 세팅
