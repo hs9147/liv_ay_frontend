@@ -90,7 +90,6 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
       ref.read(userProvider.notifier).fetchMe();
 
       if (mounted) {
-        setState(() => _result = res);
         final imageUrl = res['image_url'] as String? ?? '';
         if (imageUrl.isNotEmpty) {
           await Navigator.push(
@@ -99,6 +98,9 @@ class _ImageGenerationScreenState extends ConsumerState<ImageGenerationScreen> {
               builder: (_) => MediaFullscreenScreen(url: imageUrl),
             ),
           );
+          if (mounted) Navigator.pop(context, imageUrl);
+        } else {
+          setState(() => _result = res);
         }
       }
     } on DioException catch (e) {
