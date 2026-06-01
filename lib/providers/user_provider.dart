@@ -25,6 +25,8 @@ class UserState {
   final DateTime? nicknameChangedAt;
   final String nickname;
   final bool firstContentPosted;
+  final String uiLanguage;
+  final String gameLanguage;
 
   const UserState({
     required this.coins,
@@ -44,6 +46,8 @@ class UserState {
     this.nicknameChangedAt,
     required this.nickname,
     required this.firstContentPosted,
+    this.uiLanguage = 'ko',
+    this.gameLanguage = 'ko',
   });
 
   UserState.empty()
@@ -63,7 +67,9 @@ class UserState {
       withdrawRequestedAt = null,
       nicknameChangedAt = null,
       nickname = '',
-      firstContentPosted = false;
+      firstContentPosted = false,
+      uiLanguage = 'ko',
+      gameLanguage = 'ko';
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -107,6 +113,8 @@ class UserState {
     DateTime? nicknameChangedAt,
     String? nickname,
     bool? firstContentPosted,
+    String? uiLanguage,
+    String? gameLanguage,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -125,6 +133,8 @@ class UserState {
     nicknameChangedAt: nicknameChangedAt ?? this.nicknameChangedAt,
     nickname: nickname ?? this.nickname,
     firstContentPosted: firstContentPosted ?? this.firstContentPosted,
+    uiLanguage: uiLanguage ?? this.uiLanguage,
+    gameLanguage: gameLanguage ?? this.gameLanguage,
   );
 }
 
@@ -163,6 +173,10 @@ class UserNotifier extends Notifier<UserState> {
       );
       ref.onDispose(sub.cancel);
     } catch (_) {}
+  }
+
+  void updateLanguage({String? uiLanguage, String? gameLanguage}) {
+    state = state.copyWith(uiLanguage: uiLanguage, gameLanguage: gameLanguage);
   }
 
   void syncBalance(int coinBalance) {
@@ -208,6 +222,8 @@ class UserNotifier extends Notifier<UserState> {
         nicknameChangedAt: parseDt(data['nickname_changed_at']),
         nickname: data['nickname'] as String? ?? '',
         firstContentPosted: data['first_content_posted'] as bool? ?? false,
+        uiLanguage: data['ui_language'] as String? ?? 'ko',
+        gameLanguage: data['game_language'] as String? ?? 'ko',
       );
     } catch (_) {}
   }
