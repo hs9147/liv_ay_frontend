@@ -291,6 +291,8 @@ Future<void> _onNewContent() async {
                                     _confirmPublish(context, id, title);
                                   } else if (action == 'copy') {
                                     _copyLink(context, id);
+                                  } else if (action == 'duplicate') {
+                                    _duplicateContent(context, id: id, title: title);
                                   } else if (action == 'delete') {
                                     _confirmAndDelete(context, id: id, title: title);
                                   }
@@ -318,6 +320,12 @@ Future<void> _onNewContent() async {
                                               color: Colors.white)),
                                     ),
                                   const PopupMenuItem(
+                                    value: 'duplicate',
+                                    child: Text('복제하기',
+                                        style: TextStyle(
+                                            color: Colors.white)),
+                                  ),
+                                  const PopupMenuItem(
                                     value: 'delete',
                                     child: Text('삭제하기',
                                         style: TextStyle(
@@ -339,6 +347,48 @@ Future<void> _onNewContent() async {
         ],
       ),
     );
+  }
+
+  Future<void> _duplicateContent(
+    BuildContext context, {
+    required String id,
+    required String title,
+  }) async {
+    if (_slotUsed >= _slotMax) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          title: const Text('복제 불가', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          content: Text(
+            '슬롯이 가득 찼습니다. ($_slotUsed/$_slotMax)\n기존 콘텐츠를 삭제한 후 복제할 수 있습니다.',
+            style: const TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('확인', style: TextStyle(color: Colors.purpleAccent)),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    try {
+      await apiClient.duplicateContent(id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('"$title" 복제가 완료되었습니다.')),
+      );
+      _loadMyWorks();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('복제에 실패했습니다.')),
+        );
+      }
+    }
   }
 
 void _confirmAndDelete(

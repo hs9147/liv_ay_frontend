@@ -350,6 +350,11 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  Future<Map<String, dynamic>> duplicateContent(String id) async {
+    final res = await _post('/content/$id/duplicate');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
   Future<Map<String, dynamic>> updateContent(
       String contentId, Map<String, dynamic> data) async {
     final res = await _dio.patch('/content/$contentId', data: data);
