@@ -3669,8 +3669,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     const statOptions = [
-      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('fear', '두려움'),
-      ('pleasure', '즐거움'), ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
+      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('pleasure', '즐거움'),
+      ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
       ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
     ];
     const relationOptions = [
@@ -3912,9 +3912,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   charDropdown(item.characterName, (v) => item.characterName = v ?? ''),
                   const SizedBox(width: 4),
                   DropdownButton<String>(
-                    value: statOptions.any((s) => s.$1 == item.stat)
-                        ? item.stat
-                        : 'joy',
+                    value: item.stat,
                     dropdownColor: const Color(0xFF2A2A3C),
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
@@ -3960,9 +3958,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   charDropdown(item.charB, (v) => item.charB = v ?? ''),
                   const SizedBox(width: 4),
                   DropdownButton<String>(
-                    value: relationOptions.any((r) => r.$1 == item.relation)
-                        ? item.relation
-                        : 'affection',
+                    value: item.relation,
                     dropdownColor: const Color(0xFF2A2A3C),
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                     underline: const SizedBox(),
