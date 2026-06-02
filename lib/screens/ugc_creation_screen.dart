@@ -812,6 +812,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return unowned;
   }
 
+  /// 이미지 생성 전 콘텐츠 동기화: 신규면 autoSave, 기존이면 updateContent
+  Future<bool> _syncBeforeImageGen() async {
+    setState(() => _isLoading = true);
+    try {
+      if (_contentId == null) {
+        final saved = await _autoSave();
+        if (!saved) return false;
+      } else {
+        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<bool> _autoSave() async {
     try {
       final res = await apiClient.saveContentDraft(_buildContentPayload(draft: true));
@@ -870,12 +888,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
-    if (_contentId == null) {
-      setState(() => _isLoading = true);
-      final saved = await _autoSave();
-      setState(() => _isLoading = false);
-      if (!saved || !mounted) return;
-    }
+    final synced = await _syncBeforeImageGen();
+    if (!synced || !mounted) return;
 
     final charId = c.characterId;
     if (charId == null || charId.isEmpty) {
@@ -1125,12 +1139,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _openCoverImageGen() async {
-    if (_contentId == null) {
-      setState(() => _isLoading = true);
-      final saved = await _autoSave();
-      setState(() => _isLoading = false);
-      if (!saved || !mounted) return;
-    }
+    final synced = await _syncBeforeImageGen();
+    if (!synced || !mounted) return;
 
     // 이미지/이름이 있는 캐릭터만 선택 대상
     final selectableChars = _characters
