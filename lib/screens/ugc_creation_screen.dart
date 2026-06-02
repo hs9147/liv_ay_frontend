@@ -59,11 +59,6 @@ class _CharacterInput {
   String desires;
   String abilities;
   String trauma;
-  // Initial state (dynamic defaults loaded from server)
-  String initialOutfit = '';
-  String initialHair = '';
-  String initialRegion = '';
-  String initialPlace = '';
   // Audio
   final _VoiceSettings voiceSettings = _VoiceSettings();
   final Map<String, Map<String, dynamic>?> emotionBgmItems = {
@@ -519,7 +514,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         for (final c in chars) {
           final st = (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
           final beh = (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
-          final dyn = (c['dynamic'] ?? c['initial_state']) as Map<String, dynamic>? ?? {};
           final voice = st['voice_profile'] as Map<String, dynamic>?;
           const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
           final ci = _CharacterInput(
@@ -553,11 +547,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           )
             ..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []
             ..requiredAppearance = st['required_appearance'] as bool? ?? false
-            ..isPlayable = st['is_playable'] as bool? ?? true
-            ..initialOutfit = _asString(dyn['outfit'])
-            ..initialHair = _asString(dyn['hair'])
-            ..initialRegion = _asString(dyn['region'])
-            ..initialPlace = _asString(dyn['place']);
+            ..isPlayable = st['is_playable'] as bool? ?? true;
           if (voice != null) {
             final tone = voice['tone'] as String? ?? '활발';
             ci.voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
