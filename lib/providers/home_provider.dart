@@ -38,3 +38,14 @@ final contentSearchProvider =
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
       .toList();
 });
+
+// 인기 검색어 Provider
+final popularKeywordsProvider = FutureProvider<List<String>>((ref) async {
+  return apiClient.getPopularKeywords();
+});
+
+// 작가 순위 Provider
+final authorRankingsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  return apiClient.getAuthorRankings();
+});
