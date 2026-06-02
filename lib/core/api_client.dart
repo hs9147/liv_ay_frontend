@@ -201,6 +201,16 @@ class ApiClient {
   Future<Map<String, dynamic>> getUsage() async =>
       await _get('/auth/usage');
 
+  Future<List<String>> getTrendingSearches({int size = 100}) async {
+    final res = await _get('/content/search/trending', query: {'size': size});
+    return (res['queries'] as List?)?.cast<String>() ?? [];
+  }
+
+  Future<List<Map<String, dynamic>>> getTrendingAuthors({int size = 100}) async {
+    final res = await _get('/content/authors/trending', query: {'size': size});
+    return (res['authors'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+  }
+
   // ==========================================
   // 2. Content API
   // ==========================================
