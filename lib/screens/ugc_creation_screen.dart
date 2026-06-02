@@ -736,21 +736,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'abilities': c.abilities.trim(),
           'trauma': c.trauma.trim(),
         },
-        'initial_state': {
-          'region': c.initialRegion,
-          'place': c.initialPlace,
-          'outfit': c.initialOutfit,
-          'hair': c.initialHair,
-        },
-        'dynamic': {
-          'region': c.initialRegion,
-          'place': c.initialPlace,
-          'outfit': c.initialOutfit,
-          'hair': c.initialHair,
-          'joy': 50, 'anger': 0, 'sadness': 0, 'pleasure': 50,
-          'stress': 0, 'madness': 0, 'lethargy': 0,
-          'stamina': 100, 'fatigue': 0, 'injury': 0,
-        },
         'relationships': {},
         'is_protagonist': _maxPlayers == 1 && i == 0,
       };
