@@ -513,6 +513,7 @@ class ApiClient {
     final res = await _dio.post('/content/generate/cover', data: {
       'content_id': contentId,
       'character_ids': characterIds,
+      'target': 'cover',
       'style': style,
     });
     return res.data as Map<String, dynamic>;

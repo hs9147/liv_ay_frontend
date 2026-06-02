@@ -890,6 +890,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       onGenerate: (style) => apiClient.generateImage({
         'content_id': _contentId!,
         'character_id': charId,
+        'target': 'character',
         'style': style,
       }),
     );
@@ -3146,7 +3147,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 height: 22,
                                 child: CircularProgressIndicator(
                                     color: Colors.white, strokeWidth: 2))
-                            : const Text('무료 흥행 기대치 평가받기',
+                            : const Text('흥행 기대치 평가하기',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
