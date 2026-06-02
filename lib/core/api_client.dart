@@ -156,8 +156,8 @@ class ApiClient {
       );
 
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
-  Future<Map<String, dynamic>> verifyPhone(String phone) async =>
-      await _post('/auth/phone-verify', data: {'phone_number': phone});
+  Future<Map<String, dynamic>> verifyPhone() async =>
+      await _post('/auth/phone-verify');
   Future<Map<String, dynamic>> getDailyCoin() async =>
       await _post('/auth/daily-coin');
   Future<Map<String, dynamic>> watchAdCoin() async =>

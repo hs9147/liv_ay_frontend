@@ -164,8 +164,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   try {
                     await FirebaseAuth.instance.currentUser
                         ?.linkWithCredential(cred);
+                    // 토큰 강제 갱신: phone_number claim 포함
+                    await FirebaseAuth.instance.currentUser?.getIdToken(true);
                     try {
-                      await apiClient.verifyPhone(phone);
+                      final res = await apiClient.verifyPhone();
+                      if (res['reward_granted'] == true && mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(
+                              '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                        ));
+                      }
+                    } on DioException catch (e) {
+                      final code = e.response?.statusCode;
+                      if (mounted) {
+                        final msg = code == 409
+                            ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
+                            : '전화번호 인증을 다시 시도해 주세요.';
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text(msg)));
+                      }
                     } catch (_) {}
                     if (ctx.mounted)
                       setSheet(() {
@@ -213,8 +230,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   verificationId: _obVerifyId!, smsCode: otp);
               await FirebaseAuth.instance.currentUser
                   ?.linkWithCredential(cred);
+              // 토큰 강제 갱신: phone_number claim 포함
+              await FirebaseAuth.instance.currentUser?.getIdToken(true);
               try {
-                await apiClient.verifyPhone(phoneCtrl.text.trim());
+                final res = await apiClient.verifyPhone();
+                if (res['reward_granted'] == true && mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                  ));
+                }
+              } on DioException catch (e) {
+                final code = e.response?.statusCode;
+                if (ctx.mounted) {
+                  setSheet(() {
+                    _obError = code == 409
+                        ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
+                        : '전화번호 인증을 다시 시도해 주세요.';
+                    _obLoading = false;
+                  });
+                }
+                return;
               } catch (_) {}
               if (ctx.mounted)
                 setSheet(() {
@@ -226,7 +262,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 setSheet(() {
                   _obError = e.code == 'invalid-verification-code'
                       ? '인증 코드가 올바르지 않습니다.'
-                      : '오류: ${e.message}';
+                      : e.code == 'credential-already-in-use'
+                          ? '이미 다른 계정에 연동된 번호입니다.'
+                          : '오류: ${e.message}';
                   _obLoading = false;
                 });
             } catch (_) {
@@ -535,6 +573,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           return;
         }
         await _showOnboardingSheet();
+      } else {
+        // 재로그인: /register는 멱등이므로 안전하게 호출
+        try {
+          final locale = PlatformDispatcher.instance.locale;
+          await apiClient.registerUser(
+            uc.user?.displayName ?? '유저',
+            deviceLocale: locale.languageCode,
+          );
+        } catch (_) {}
       }
       _goToMain();
     } on GoogleSignInException catch (e) {
@@ -607,6 +654,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           return;
         }
         await _showOnboardingSheet();
+      } else {
+        // 재로그인: /register는 멱등이므로 안전하게 호출
+        // Apple은 최초 로그인 후 재로그인 시 displayName이 null일 수 있음
+        try {
+          final locale = PlatformDispatcher.instance.locale;
+          await apiClient.registerUser(
+            uc.user?.displayName ?? '유저',
+            deviceLocale: locale.languageCode,
+          );
+        } catch (_) {}
       }
       _goToMain();
     } on SignInWithAppleAuthorizationException catch (e) {
@@ -810,7 +867,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         return;
                       }
                       try {
-                        await apiClient.verifyPhone(phone);
+                        final res = await apiClient.verifyPhone();
+                        if (res['reward_granted'] == true && mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(
+                                '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                          ));
+                        }
                       } catch (_) {}
                       await _showOnboardingSheet();
                     }
@@ -866,7 +929,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   return;
                 }
                 try {
-                  await apiClient.verifyPhone(phoneCtrl.text.trim());
+                  final res = await apiClient.verifyPhone();
+                  if (res['reward_granted'] == true && mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(
+                          '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                    ));
+                  }
                 } catch (_) {}
                 await _showOnboardingSheet();
               }
