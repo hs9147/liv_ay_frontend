@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
+import 'media_library_screen.dart';
 import 'ugc_creation_screen.dart';
 
 class ContentCreationHubScreen extends ConsumerStatefulWidget {
@@ -102,6 +103,16 @@ Future<void> _onNewContent() async {
       appBar: AppBar(
         title: const Text('창작 스튜디오'),
         backgroundColor: Colors.black,
+        leadingWidth: 48,
+        leading: Visibility(
+          visible: false,
+          child: IconButton(
+            icon: const Icon(Icons.photo_library_outlined),
+            tooltip: '미디어 보관함',
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const MediaLibraryScreen())),
+          ),
+        ),
         actions: const [CommonAppBarActions()],
       ),
       body: Column(

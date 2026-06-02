@@ -7,6 +7,7 @@ import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
 import '../widgets/common_app_bar_actions.dart';
+import 'media_library_screen.dart';
 import 'transactions_screen.dart';
 import 'pro_subscription_screen.dart';
 
@@ -271,6 +272,21 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('상점'),
+        leadingWidth: 48,
+        leading: Builder(
+          builder: (ctx) => Navigator.canPop(ctx)
+              ? const BackButton()
+              : Visibility(
+                  visible: false,
+                  child: IconButton(
+                    icon: const Icon(Icons.photo_library_outlined),
+                    tooltip: '미디어 보관함',
+                    onPressed: () => Navigator.push(ctx,
+                        MaterialPageRoute(
+                            builder: (_) => const MediaLibraryScreen())),
+                  ),
+                ),
+        ),
         actions: const [CommonAppBarActions()],
         bottom: TabBar(
           controller: _tabController,
