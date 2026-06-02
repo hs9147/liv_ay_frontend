@@ -35,6 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _dailyClaimed = false;
   List<Map<String, dynamic>> _myRegisteredWorks = [];
   List<String> _recentSearches = [];
+  int _searchTab = 0; // 0: 인기 검색어, 1: 작가 순위
 
   @override
   void initState() {
@@ -635,6 +636,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // =========================================================================
 
+  Widget _searchTabButton(int index, String label) {
+    final selected = _searchTab == index;
+    return GestureDetector(
+      onTap: () => setState(() => _searchTab = index),
+      child: Container(
+        padding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected
+              ? Colors.purpleAccent.withOpacity(0.2)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? Colors.purpleAccent : Colors.white24,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.purpleAccent : Colors.white54,
+            fontSize: 13,
+            fontWeight:
+                selected ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSearchBar() {
     return TextField(
       controller: _searchController,
@@ -725,111 +755,112 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 24),
           ],
-          // ── 인기 검색어 ──────────────────────────────────────────
-          const Text('인기 검색어',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold)),
+          // ── 인기 검색어 순위 / 작가 순위 탭 ──────────────────────
+          Row(
+            children: [
+              _searchTabButton(0, '인기 검색어 순위'),
+              const SizedBox(width: 8),
+              _searchTabButton(1, '작가 순위'),
+            ],
+          ),
           const SizedBox(height: 12),
-          Consumer(builder: (ctx, cref, _) {
-            final async = cref.watch(popularKeywordsProvider);
-            return async.when(
-              loading: () => const SizedBox(
-                  height: 40,
-                  child: Center(
-                      child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.purpleAccent)))),
-              error: (_, __) => const SizedBox.shrink(),
-              data: (keywords) {
-                if (keywords.isEmpty) {
-                  return const Text('인기 검색어 정보가 없습니다.',
-                      style:
-                          TextStyle(color: Colors.white38, fontSize: 13));
-                }
-                return Column(
-                  children: List.generate(keywords.length, (i) {
-                    final kw = keywords[i];
-                    return ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Text('${i + 1}',
+          if (_searchTab == 0)
+            Consumer(builder: (ctx, cref, _) {
+              final async = cref.watch(popularKeywordsProvider);
+              return async.when(
+                loading: () => const SizedBox(
+                    height: 40,
+                    child: Center(
+                        child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.purpleAccent)))),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (keywords) {
+                  if (keywords.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('인기 검색어 정보가 없습니다.',
                           style: TextStyle(
-                              color: i < 3
-                                  ? Colors.purpleAccent
-                                  : Colors.white38,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14)),
-                      title: Text(kw,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 14)),
-                      onTap: () => _submitSearch(kw),
+                              color: Colors.white38, fontSize: 13)),
                     );
-                  }),
-                );
-              },
-            );
-          }),
-          const SizedBox(height: 24),
-          // ── 작가 순위 ────────────────────────────────────────────
-          const Text('작가 순위',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          Consumer(builder: (ctx, cref, _) {
-            final async = cref.watch(authorRankingsProvider);
-            return async.when(
-              loading: () => const SizedBox(
-                  height: 40,
-                  child: Center(
-                      child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.purpleAccent)))),
-              error: (_, __) => const SizedBox.shrink(),
-              data: (authors) {
-                if (authors.isEmpty) {
-                  return const Text('작가 순위 정보가 없습니다.',
-                      style:
-                          TextStyle(color: Colors.white38, fontSize: 13));
-                }
-                return Column(
-                  children: List.generate(authors.length, (i) {
-                    final a = authors[i];
-                    final name =
-                        a['nickname'] as String? ?? a['name'] as String? ?? '';
-                    final count = a['content_count'] as int? ?? 0;
-                    return ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Text('${i + 1}',
+                  }
+                  return Column(
+                    children: List.generate(keywords.length, (i) {
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: Text('${i + 1}',
+                            style: TextStyle(
+                                color: i < 3
+                                    ? Colors.purpleAccent
+                                    : Colors.white38,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14)),
+                        title: Text(keywords[i],
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 14)),
+                        onTap: () => _submitSearch(keywords[i]),
+                      );
+                    }),
+                  );
+                },
+              );
+            })
+          else
+            Consumer(builder: (ctx, cref, _) {
+              final async = cref.watch(authorRankingsProvider);
+              return async.when(
+                loading: () => const SizedBox(
+                    height: 40,
+                    child: Center(
+                        child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.purpleAccent)))),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (authors) {
+                  if (authors.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('작가 순위 정보가 없습니다.',
                           style: TextStyle(
-                              color: i < 3
-                                  ? Colors.cyanAccent
-                                  : Colors.white38,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14)),
-                      title: Text(name,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 14)),
-                      trailing: Text('작품 $count개',
-                          style: const TextStyle(
-                              color: Colors.white38, fontSize: 12)),
-                      onTap: () => _submitSearch(name),
+                              color: Colors.white38, fontSize: 13)),
                     );
-                  }),
-                );
-              },
-            );
-          }),
+                  }
+                  return Column(
+                    children: List.generate(authors.length, (i) {
+                      final a = authors[i];
+                      final name = a['nickname'] as String? ??
+                          a['name'] as String? ?? '';
+                      final count = a['content_count'] as int? ?? 0;
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: Text('${i + 1}',
+                            style: TextStyle(
+                                color: i < 3
+                                    ? Colors.cyanAccent
+                                    : Colors.white38,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14)),
+                        title: Text(name,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 14)),
+                        trailing: Text('작품 $count개',
+                            style: const TextStyle(
+                                color: Colors.white38, fontSize: 12)),
+                        onTap: () => _submitSearch(name),
+                      );
+                    }),
+                  );
+                },
+              );
+            }),
           const SizedBox(height: 40),
         ],
       ),
