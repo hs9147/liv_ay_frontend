@@ -13,6 +13,7 @@ import '../models/content_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'gameplay_screen.dart';
+import 'media_library_screen.dart';
 import 'multi_session_lobby_screen.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
@@ -495,13 +496,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Liv_ay 로비'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.group_add_outlined),
-            tooltip: '멀티 세션 참여',
-            onPressed: _showJoinSessionDialog,
-          ),
-          const CommonAppBarActions(),
+        leadingWidth: 96,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.photo_library_outlined),
+              tooltip: '미디어 보관함',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MediaLibraryScreen()),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.group_add_outlined),
+              tooltip: '멀티 세션 참여',
+              onPressed: _showJoinSessionDialog,
+            ),
+          ],
+        ),
+        actions: const [
+          CommonAppBarActions(showLibraryIcon: false),
         ],
       ),
       body: RefreshIndicator(
