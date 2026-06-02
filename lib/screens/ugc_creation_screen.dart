@@ -1714,40 +1714,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       });
       if (!mounted) return;
 
-      final extractedCharacters = _parseExtractedCharacters(res['characters'], maxChars: maxChars);
-      final extractedEvents = _parseExtractedEvents(res['events'], maxEvents: maxEvts);
-
-      setState(() {
-        _characters
-          ..clear()
-          ..addAll(
-            extractedCharacters.isNotEmpty
-                ? extractedCharacters
-                : [_CharacterInput()],
-          );
-        _relationships.clear(); // v2.6: character_relationships 응답에서 제거됨
-        _events
-          ..clear()
-          ..addAll(extractedEvents);
-        _structureRevision++;
-        _evalResult = null;
-      });
-
       if (!mounted) return;
 
-      // 추출 결과를 백엔드에 즉시 저장
-      if (_contentId != null) {
-        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
-      } else {
-        final saveRes = await apiClient.saveContentDraft(_buildContentPayload(draft: true));
-        _contentId = saveRes['content_id'] as String? ?? _contentId;
-        _contentStatus = saveRes['status'] as String? ?? 'draft';
-        _applyCharacterIdsFromResponse(saveRes);
-        if (_contentId != null) {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(_kPrefContentId, _contentId!);
-        }
-      }
+      setState(() {
+        _evalResult = null;
+        _structureRevision++;
+      });
       await _refreshContent();
 
       if (!mounted) return;
@@ -1895,23 +1867,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString(_kPrefContentId, resultContentId);
           }
-          final extractedChars = _parseExtractedCharacters(
-              event['characters'], maxChars: user.maxCharacters);
-          final extractedEvents = _parseExtractedEvents(
-              event['events'], maxEvents: user.maxEvents);
-          final eventCount = (event['event_count'] as num?)?.toInt()
-              ?? extractedEvents.length;
+          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
+          final charCount = (event['character_count'] as num?)?.toInt()
+              ?? (event['char_count'] as num?)?.toInt()
+              ?? 0;
           if (mounted) {
             setState(() {
-              if (extractedChars.isNotEmpty) {
-                _characters..clear()..addAll(extractedChars);
-              }
-              _relationships.clear();
-              _events..clear()..addAll(extractedEvents);
               _evalResult = null;
               _paidExtractionComplete = true;
               _paidExtractEventCount = eventCount;
-              _paidExtractCharCount = extractedChars.length;
+              _paidExtractCharCount = charCount;
             });
             await _refreshContent();
           }
