@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
-import 'language_settings_screen.dart';
 import 'linked_accounts_screen.dart';
 import 'my_page_screen.dart';
+import 'settings_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
 import 'usage_screen.dart';
@@ -90,13 +90,12 @@ class ProfileMenuScreen extends ConsumerWidget {
           const Divider(color: Colors.white12, height: 1),
           _buildMenuItem(
             context,
-            icon: Icons.language_outlined,
-            title: '언어 설정',
-            subtitle: 'UI 언어, AI 생성 텍스트 언어',
+            icon: Icons.settings_outlined,
+            title: '설정',
+            subtitle: '음량, 언어',
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                  builder: (_) => const LanguageSettingsScreen()),
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
             ),
           ),
           const Divider(color: Colors.white12, height: 1),
@@ -117,20 +116,21 @@ class ProfileMenuScreen extends ConsumerWidget {
       title: Text(
         title,
         style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
+            color: Colors.white, fontWeight: FontWeight.bold),
       ),
       subtitle: Text(
         subtitle,
         style: const TextStyle(color: Colors.white54, fontSize: 12),
       ),
       trailing: const Icon(Icons.chevron_right, color: Colors.white38),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       onTap: onTap,
     );
   }
 }
+
+// ── 크리에이터 현황 카드 ─────────────────────────────────────────
 
 class _CreatorStatusCard extends StatefulWidget {
   final String grade;
@@ -162,7 +162,8 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
   @override
   Widget build(BuildContext context) {
     final gradeName = _gradeLabel(widget.grade);
-    final nextGradeName = widget.grade == 'player' ? '크리에이터' : 'PRO 크리에이터';
+    final nextGradeName =
+        widget.grade == 'player' ? '크리에이터' : 'PRO 크리에이터';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -176,47 +177,43 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
               Text(
                 '크리에이터 현황: $gradeName',
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            '$nextGradeName 승급 조건',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
-          ),
+          Text('$nextGradeName 승급 조건',
+              style: const TextStyle(color: Colors.white54, fontSize: 12)),
           const SizedBox(height: 10),
           if (_loading)
             const Center(
               child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (_status != null)
-            ..._buildConditions(_status!['conditions'] as Map<String, dynamic>? ?? {}),
+            ..._buildConditions(
+                _status!['conditions'] as Map<String, dynamic>? ?? {}),
         ],
       ),
     );
   }
 
   List<Widget> _buildConditions(Map<String, dynamic> conditions) {
-    bool allMet = conditions.values.every((c) => c['met'] == true);
+    final allMet = conditions.values.every((c) => c['met'] == true);
     final rows = conditions.entries.map((e) {
       final label = _conditionLabel(e.key);
       final current = e.value['current'];
       final required = e.value['required'];
       final met = e.value['met'] == true;
       return _ConditionRow(
-        label: label,
-        current: current?.toString() ?? '0',
-        required: required?.toString() ?? '-',
-        met: met,
-      );
+          label: label,
+          current: current?.toString() ?? '0',
+          required: required?.toString() ?? '-',
+          met: met);
     }).toList();
 
     return [
@@ -233,10 +230,9 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
           child: const Text(
             '크리에이터 자격 달성! 자동 승급됩니다.',
             style: TextStyle(
-              color: Colors.purpleAccent,
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
+                color: Colors.purpleAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 13),
           ),
         ),
       ],
@@ -290,21 +286,15 @@ class _ConditionRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              label,
+            child: Text(label,
+                style: TextStyle(
+                    color: met ? Colors.white : Colors.white70,
+                    fontSize: 13)),
+          ),
+          Text('$current / $required',
               style: TextStyle(
-                color: met ? Colors.white : Colors.white70,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Text(
-            '$current / $required',
-            style: TextStyle(
-              color: met ? Colors.greenAccent : Colors.white38,
-              fontSize: 12,
-            ),
-          ),
+                  color: met ? Colors.greenAccent : Colors.white38,
+                  fontSize: 12)),
         ],
       ),
     );

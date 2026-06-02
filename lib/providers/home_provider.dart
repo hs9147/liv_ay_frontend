@@ -39,13 +39,30 @@ final contentSearchProvider =
       .toList();
 });
 
-// 인기 검색어 Provider
-final popularKeywordsProvider = FutureProvider<List<String>>((ref) async {
-  return apiClient.getPopularKeywords();
+// 최근 등록 콘텐츠 Provider
+final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
+  final data = await apiClient.getContentList(page: 1, size: 10);
+  final items = (data['items'] as List?) ?? [];
+  return items
+      .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
+      .toList();
 });
 
-// 작가 순위 Provider
-final authorRankingsProvider =
+// 인기 검색어 top 10
+final trendingSearchesProvider = FutureProvider<List<String>>((ref) async {
+  try {
+    return await apiClient.getTrendingSearches();
+  } catch (_) {
+    return [];
+  }
+});
+
+// 인기 작가 top 10
+final trendingAuthorsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  return apiClient.getAuthorRankings();
+  try {
+    return await apiClient.getTrendingAuthors();
+  } catch (_) {
+    return [];
+  }
 });

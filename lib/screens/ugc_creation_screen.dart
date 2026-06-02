@@ -910,6 +910,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       onGenerate: (style) => apiClient.generateImage({
         'content_id': _contentId!,
         'character_id': charId,
+        'target': 'character',
         'style': style,
       }),
     );
@@ -2580,14 +2581,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시노프시스 (한 줄 요약)',
+                    label: '한 줄 요약',
                     hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
                     controller: _synopsisCtrl,
                     counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '세계관 및 설정 (Context)',
+                    label: '세계관 및 스토리',
                     hint:
                         '전체 이야기와 배경 설정을 자세히 적어주세요. '
                         'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자 / 최대 $contextMaxLen자)',
@@ -2630,7 +2631,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               : _openCoverImageGen,
                           icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
                           label: Text(
-                            _coverImageUrl != null ? '커버 이미지 다시 생성하기 (💎 1)' : '커버 이미지 생성 (💎 1)',
+                            _coverImageUrl != null ? '커버 이미지 다시 생성하기 (💎1)' : '커버 이미지 생성 (💎1)',
                             style: const TextStyle(color: Colors.amberAccent),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -2702,7 +2703,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   icon: const Icon(Icons.diamond_outlined,
                                       color: Colors.amberAccent, size: 18),
                                   label: const Text(
-                                    '정밀 추출  ◆ 1보석',
+                                    '정밀 추출 (💎1)',
                                     style: TextStyle(
                                       color: Colors.amberAccent,
                                       fontWeight: FontWeight.bold,
@@ -2733,7 +2734,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '씬 단위 정밀 분석, 긴 소설에 권장',
+                                '장면 단위 정밀 분석, 최대 10만자',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                     color: Colors.white38, fontSize: 11),
@@ -3127,7 +3128,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 height: 22,
                                 child: CircularProgressIndicator(
                                     color: Colors.white, strokeWidth: 2))
-                            : const Text('무료 흥행 기대치 평가받기',
+                            : const Text('흥행 기대치 평가하기',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,

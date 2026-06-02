@@ -1,0 +1,332 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import '../core/api_client.dart';
+import '../providers/user_provider.dart';
+import '../services/audio_manager.dart';
+
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  late double _bgmVolume;
+  late double _sfxVolume;
+  bool _langSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final audio = ref.read(audioManagerProvider);
+    _bgmVolume = audio.bgmVolume;
+    _sfxVolume = audio.sfxVolume;
+  }
+
+  Future<void> _setLanguage({String? uiLanguage, String? gameLanguage}) async {
+    setState(() => _langSaving = true);
+    try {
+      await apiClient.patchLanguage(
+          uiLanguage: uiLanguage, gameLanguage: gameLanguage);
+      ref.read(userProvider.notifier).updateLanguage(
+          uiLanguage: uiLanguage, gameLanguage: gameLanguage);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('저장에 실패했습니다.')));
+      }
+    } finally {
+      if (mounted) setState(() => _langSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = ref.watch(userProvider);
+    final audio = ref.read(audioManagerProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('설정'),
+        backgroundColor: Colors.black,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        children: [
+          // ── 음량 ───────────────────────────────────────────
+          _SectionHeader(icon: Icons.volume_up_outlined, title: '음량'),
+          const SizedBox(height: 10),
+          _SettingsCard(
+            child: Column(
+              children: [
+                _VolumeRow(
+                  icon: Icons.music_note_outlined,
+                  label: 'BGM',
+                  value: _bgmVolume,
+                  onChanged: (v) {
+                    setState(() => _bgmVolume = v);
+                    audio.setBgmVolume(v);
+                  },
+                ),
+                const SizedBox(height: 4),
+                _VolumeRow(
+                  icon: Icons.graphic_eq,
+                  label: '효과음',
+                  value: _sfxVolume,
+                  onChanged: (v) {
+                    setState(() => _sfxVolume = v);
+                    audio.setSfxVolume(v);
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          // ── 언어 ───────────────────────────────────────────
+          Row(
+            children: [
+              const Icon(Icons.language_outlined,
+                  color: Colors.purpleAccent, size: 20),
+              const SizedBox(width: 8),
+              const Text(
+                '언어',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (_langSaving) ...[
+                const SizedBox(width: 10),
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white54),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          _SettingsCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _LangSection(
+                  label: 'UI',
+                  current: user.uiLanguage,
+                  saving: _langSaving,
+                  onSelect: (code) => _setLanguage(uiLanguage: code),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Divider(color: Colors.white12, height: 1),
+                ),
+                _LangSection(
+                  label: '게임플레이',
+                  current: user.gameLanguage,
+                  saving: _langSaving,
+                  onSelect: (code) => _setLanguage(gameLanguage: code),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+// ── 섹션 헤더 ────────────────────────────────────────────────────
+
+class _SectionHeader extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  const _SectionHeader({required this.icon, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.purpleAccent, size: 20),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── 설정 카드 ─────────────────────────────────────────────────────
+
+class _SettingsCard extends StatelessWidget {
+  final Widget child;
+  const _SettingsCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2C),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: child,
+    );
+  }
+}
+
+// ── 볼륨 슬라이더 행 ─────────────────────────────────────────────
+
+class _VolumeRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  const _VolumeRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.white54, size: 18),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 52,
+          child: Text(label,
+              style: const TextStyle(color: Colors.white70, fontSize: 14)),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 3,
+              thumbShape:
+                  const RoundSliderThumbShape(enabledThumbRadius: 7),
+              overlayShape:
+                  const RoundSliderOverlayShape(overlayRadius: 14),
+            ),
+            child: Slider(
+              value: value,
+              onChanged: onChanged,
+              activeColor: Colors.purpleAccent,
+              inactiveColor: Colors.white24,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 36,
+          child: Text(
+            '${(value * 100).round()}%',
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: Colors.white38, fontSize: 12),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── 언어 선택 섹션 ────────────────────────────────────────────────
+
+class _LangSection extends StatelessWidget {
+  static const _langs = [
+    ('ko', '한국어', '🇰🇷'),
+    ('en', 'English', '🇺🇸'),
+    ('ja', '日本語', '🇯🇵'),
+    ('zh', '中文', '🇨🇳'),
+  ];
+
+  final String label;
+  final String current;
+  final bool saving;
+  final ValueChanged<String> onSelect;
+
+  const _LangSection({
+    required this.label,
+    required this.current,
+    required this.saving,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _langs.map((lang) {
+            final (code, name, flag) = lang;
+            final selected = current == code;
+            return GestureDetector(
+              onTap: saving ? null : () => onSelect(code),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.purpleAccent.withOpacity(0.15)
+                      : const Color(0xFF2A2A3E),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: selected
+                        ? Colors.purpleAccent
+                        : Colors.white12,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(flag, style: const TextStyle(fontSize: 15)),
+                    const SizedBox(width: 6),
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: selected
+                            ? Colors.purpleAccent
+                            : Colors.white54,
+                        fontSize: 13,
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}

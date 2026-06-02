@@ -156,8 +156,8 @@ class ApiClient {
       );
 
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
-  Future<Map<String, dynamic>> verifyPhone(String phone) async =>
-      await _post('/auth/phone-verify', data: {'phone_number': phone});
+  Future<Map<String, dynamic>> verifyPhone() async =>
+      await _post('/auth/phone-verify');
   Future<Map<String, dynamic>> getDailyCoin() async =>
       await _post('/auth/daily-coin');
   Future<Map<String, dynamic>> watchAdCoin() async =>
@@ -200,6 +200,16 @@ class ApiClient {
       await _post('/auth/claim-monthly-gem');
   Future<Map<String, dynamic>> getUsage() async =>
       await _get('/auth/usage');
+
+  Future<List<String>> getTrendingSearches({int size = 100}) async {
+    final res = await _get('/content/search/trending', query: {'size': size});
+    return (res['queries'] as List?)?.cast<String>() ?? [];
+  }
+
+  Future<List<Map<String, dynamic>>> getTrendingAuthors({int size = 100}) async {
+    final res = await _get('/content/authors/trending', query: {'size': size});
+    return (res['authors'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+  }
 
   // ==========================================
   // 2. Content API
@@ -503,6 +513,7 @@ class ApiClient {
     final res = await _dio.post('/content/generate/cover', data: {
       'content_id': contentId,
       'character_ids': characterIds,
+      'target': 'cover',
       'style': style,
     });
     return res.data as Map<String, dynamic>;
