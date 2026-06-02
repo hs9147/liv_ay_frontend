@@ -1,22 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../providers/user_provider.dart';
+import '../services/audio_manager.dart';
 import '../widgets/common_app_bar_actions.dart';
-import 'language_settings_screen.dart';
 import 'linked_accounts_screen.dart';
 import 'my_page_screen.dart';
-import 'volume_settings_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
 import 'usage_screen.dart';
 
-class ProfileMenuScreen extends ConsumerWidget {
+class ProfileMenuScreen extends ConsumerStatefulWidget {
   const ProfileMenuScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileMenuScreen> createState() => _ProfileMenuScreenState();
+}
+
+class _ProfileMenuScreenState extends ConsumerState<ProfileMenuScreen> {
+  late double _bgmVolume;
+  late double _sfxVolume;
+  bool _langSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final audio = ref.read(audioManagerProvider);
+    _bgmVolume = audio.bgmVolume;
+    _sfxVolume = audio.sfxVolume;
+  }
+
+  Future<void> _setLanguage({String? uiLanguage, String? gameLanguage}) async {
+    setState(() => _langSaving = true);
+    try {
+      await apiClient.patchLanguage(
+          uiLanguage: uiLanguage, gameLanguage: gameLanguage);
+      ref.read(userProvider.notifier).updateLanguage(
+          uiLanguage: uiLanguage, gameLanguage: gameLanguage);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : '저장에 실패했습니다.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('저장에 실패했습니다.')));
+      }
+    } finally {
+      if (mounted) setState(() => _langSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
+    final audio = ref.read(audioManagerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -28,6 +69,8 @@ class ProfileMenuScreen extends ConsumerWidget {
       body: ListView(
         children: [
           const SizedBox(height: 8),
+
+          // ── 계정 ────────────────────────────────────────────
           _buildMenuItem(
             context,
             icon: Icons.person_outline,
@@ -88,30 +131,72 @@ class ProfileMenuScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const TransactionsScreen()),
             ),
           ),
+
+          // ── 설정 섹션 ──────────────────────────────────────
           const Divider(color: Colors.white12, height: 1),
-          _buildMenuItem(
-            context,
+          const _SectionLabel('설정'),
+
+          // 음량
+          _SettingsCard(
             icon: Icons.volume_up_outlined,
-            title: '음량 설정',
-            subtitle: '효과음, BGM',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const VolumeSettingsScreen()),
+            title: '음량',
+            child: Column(
+              children: [
+                _VolumeRow(
+                  icon: Icons.music_note_outlined,
+                  label: 'BGM',
+                  value: _bgmVolume,
+                  onChanged: (v) {
+                    setState(() => _bgmVolume = v);
+                    audio.setBgmVolume(v);
+                  },
+                ),
+                const SizedBox(height: 2),
+                _VolumeRow(
+                  icon: Icons.graphic_eq,
+                  label: '효과음',
+                  value: _sfxVolume,
+                  onChanged: (v) {
+                    setState(() => _sfxVolume = v);
+                    audio.setSfxVolume(v);
+                  },
+                ),
+              ],
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
-          _buildMenuItem(
-            context,
+          const SizedBox(height: 8),
+
+          // 언어
+          _SettingsCard(
             icon: Icons.language_outlined,
-            title: '언어 설정',
-            subtitle: 'UI, 게임플레이',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const LanguageSettingsScreen()),
+            title: '언어',
+            trailing: _langSaving
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white54))
+                : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _LangSection(
+                  label: 'UI',
+                  current: user.uiLanguage,
+                  saving: _langSaving,
+                  onSelect: (code) => _setLanguage(uiLanguage: code),
+                ),
+                const SizedBox(height: 16),
+                _LangSection(
+                  label: '게임플레이',
+                  current: user.gameLanguage,
+                  saving: _langSaving,
+                  onSelect: (code) => _setLanguage(gameLanguage: code),
+                ),
+              ],
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          const SizedBox(height: 16),
         ],
       ),
     );
@@ -126,23 +211,236 @@ class ProfileMenuScreen extends ConsumerWidget {
   }) {
     return ListTile(
       leading: Icon(icon, color: Colors.purpleAccent, size: 28),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(color: Colors.white54, fontSize: 12),
-      ),
+      title: Text(title,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold)),
+      subtitle: Text(subtitle,
+          style: const TextStyle(color: Colors.white54, fontSize: 12)),
       trailing: const Icon(Icons.chevron_right, color: Colors.white38),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       onTap: onTap,
     );
   }
 }
+
+// ── 섹션 레이블 ─────────────────────────────────────────────────
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+      child: Text(
+        text.toUpperCase(),
+        style: const TextStyle(
+          color: Colors.white38,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+}
+
+// ── 설정 카드 ────────────────────────────────────────────────────
+
+class _SettingsCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+
+  const _SettingsCard({
+    required this.icon,
+    required this.title,
+    required this.child,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E1E2C),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: Colors.purpleAccent, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                if (trailing != null) ...[
+                  const Spacer(),
+                  trailing!,
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── 볼륨 슬라이더 행 ─────────────────────────────────────────────
+
+class _VolumeRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  const _VolumeRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.white54, size: 18),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 48,
+          child: Text(label,
+              style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 3,
+              thumbShape:
+                  const RoundSliderThumbShape(enabledThumbRadius: 7),
+              overlayShape:
+                  const RoundSliderOverlayShape(overlayRadius: 14),
+            ),
+            child: Slider(
+              value: value,
+              onChanged: onChanged,
+              activeColor: Colors.purpleAccent,
+              inactiveColor: Colors.white24,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 34,
+          child: Text(
+            '${(value * 100).round()}%',
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: Colors.white38, fontSize: 11),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── 언어 선택 섹션 ────────────────────────────────────────────────
+
+class _LangSection extends StatelessWidget {
+  static const _langs = [
+    ('ko', '한국어', '🇰🇷'),
+    ('en', 'English', '🇺🇸'),
+    ('ja', '日本語', '🇯🇵'),
+    ('zh', '中文', '🇨🇳'),
+  ];
+
+  final String label;
+  final String current;
+  final bool saving;
+  final ValueChanged<String> onSelect;
+
+  const _LangSection({
+    required this.label,
+    required this.current,
+    required this.saving,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white54, fontSize: 12),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: _langs.map((lang) {
+            final (code, name, flag) = lang;
+            final selected = current == code;
+            return GestureDetector(
+              onTap: saving ? null : () => onSelect(code),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.purpleAccent.withOpacity(0.15)
+                      : const Color(0xFF2A2A3E),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color:
+                        selected ? Colors.purpleAccent : Colors.white12,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(flag, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(width: 6),
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: selected
+                            ? Colors.purpleAccent
+                            : Colors.white54,
+                        fontSize: 13,
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}
+
+// ── 크리에이터 현황 카드 (기존 유지) ─────────────────────────────
 
 class _CreatorStatusCard extends StatefulWidget {
   final String grade;
@@ -174,7 +472,8 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
   @override
   Widget build(BuildContext context) {
     final gradeName = _gradeLabel(widget.grade);
-    final nextGradeName = widget.grade == 'player' ? '크리에이터' : 'PRO 크리에이터';
+    final nextGradeName =
+        widget.grade == 'player' ? '크리에이터' : 'PRO 크리에이터';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -188,47 +487,44 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
               Text(
                 '크리에이터 현황: $gradeName',
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            '$nextGradeName 승급 조건',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
-          ),
+          Text('$nextGradeName 승급 조건',
+              style:
+                  const TextStyle(color: Colors.white54, fontSize: 12)),
           const SizedBox(height: 10),
           if (_loading)
             const Center(
               child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (_status != null)
-            ..._buildConditions(_status!['conditions'] as Map<String, dynamic>? ?? {}),
+            ..._buildConditions(
+                _status!['conditions'] as Map<String, dynamic>? ?? {}),
         ],
       ),
     );
   }
 
   List<Widget> _buildConditions(Map<String, dynamic> conditions) {
-    bool allMet = conditions.values.every((c) => c['met'] == true);
+    final allMet = conditions.values.every((c) => c['met'] == true);
     final rows = conditions.entries.map((e) {
       final label = _conditionLabel(e.key);
       final current = e.value['current'];
       final required = e.value['required'];
       final met = e.value['met'] == true;
       return _ConditionRow(
-        label: label,
-        current: current?.toString() ?? '0',
-        required: required?.toString() ?? '-',
-        met: met,
-      );
+          label: label,
+          current: current?.toString() ?? '0',
+          required: required?.toString() ?? '-',
+          met: met);
     }).toList();
 
     return [
@@ -245,10 +541,9 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
           child: const Text(
             '크리에이터 자격 달성! 자동 승급됩니다.',
             style: TextStyle(
-              color: Colors.purpleAccent,
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
+                color: Colors.purpleAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 13),
           ),
         ),
       ],
@@ -302,21 +597,15 @@ class _ConditionRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              label,
+            child: Text(label,
+                style: TextStyle(
+                    color: met ? Colors.white : Colors.white70,
+                    fontSize: 13)),
+          ),
+          Text('$current / $required',
               style: TextStyle(
-                color: met ? Colors.white : Colors.white70,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Text(
-            '$current / $required',
-            style: TextStyle(
-              color: met ? Colors.greenAccent : Colors.white38,
-              fontSize: 12,
-            ),
-          ),
+                  color: met ? Colors.greenAccent : Colors.white38,
+                  fontSize: 12)),
         ],
       ),
     );
