@@ -8,7 +8,6 @@ import 'linked_accounts_screen.dart';
 import 'my_page_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
-import 'media_library_screen.dart';
 import 'usage_screen.dart';
 
 class ProfileMenuScreen extends ConsumerWidget {
@@ -23,16 +22,6 @@ class ProfileMenuScreen extends ConsumerWidget {
         title: const Text('프로필'),
         backgroundColor: Colors.black,
         automaticallyImplyLeading: false,
-        leadingWidth: 48,
-        leading: Visibility(
-          visible: false,
-          child: IconButton(
-            icon: const Icon(Icons.photo_library_outlined),
-            tooltip: '미디어 보관함',
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const MediaLibraryScreen())),
-          ),
-        ),
         actions: const [CommonAppBarActions()],
       ),
       body: ListView(
