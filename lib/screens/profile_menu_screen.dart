@@ -6,6 +6,7 @@ import '../widgets/common_app_bar_actions.dart';
 import 'language_settings_screen.dart';
 import 'linked_accounts_screen.dart';
 import 'my_page_screen.dart';
+import 'volume_settings_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
 import 'usage_screen.dart';
@@ -90,9 +91,20 @@ class ProfileMenuScreen extends ConsumerWidget {
           const Divider(color: Colors.white12, height: 1),
           _buildMenuItem(
             context,
+            icon: Icons.volume_up_outlined,
+            title: '음량 설정',
+            subtitle: '효과음, BGM',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const VolumeSettingsScreen()),
+            ),
+          ),
+          const Divider(color: Colors.white12, height: 1),
+          _buildMenuItem(
+            context,
             icon: Icons.language_outlined,
             title: '언어 설정',
-            subtitle: 'UI 언어, AI 생성 텍스트 언어',
+            subtitle: 'UI, 게임플레이',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
