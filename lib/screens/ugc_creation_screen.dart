@@ -1700,11 +1700,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (confirmed != true || !mounted) return;
     }
 
-    if (_contentId == null) {
-      final saved = await _autoSave();
-      if (!saved || !mounted) return;
-    }
-
     setState(() => _isExtractingStructure = true);
     try {
       final user = ref.read(userProvider);
@@ -1716,11 +1711,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': maxChars,
         'max_events': maxEvts,
-        'content_id': _contentId!,
+        if (_contentId != null) 'content_id': _contentId,
       });
       if (!mounted) return;
 
-      if (!mounted) return;
+      // 백엔드가 생성한 content_id 수신
+      final resultId = res['content_id'] as String?;
+      if (resultId != null) {
+        _contentId = resultId;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kPrefContentId, resultId);
+      }
 
       setState(() {
         _evalResult = null;
@@ -1817,11 +1818,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    if (_contentId == null) {
-      final saved = await _autoSave();
-      if (!saved || !mounted) return;
-    }
-
     setState(() {
       _isPaidExtracting = true;
       _paidExtractStage = 'scene_extraction';
@@ -1836,7 +1832,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': user.maxCharacters,
         'max_events': user.maxEvents,
-        'content_id': _contentId!,
+        if (_contentId != null) 'content_id': _contentId,
       })) {
         if (!mounted) break;
         final type = event['type'] as String?;
