@@ -36,6 +36,7 @@ class _CharacterInput {
   String speechStyle;
   String gender;
   String ageGroup;
+  int? age;
   String appearance;
   String face;
   String bodyType;
@@ -58,6 +59,11 @@ class _CharacterInput {
   String desires;
   String abilities;
   String trauma;
+  // Initial state (dynamic defaults loaded from server)
+  String initialOutfit = '';
+  String initialHair = '';
+  String initialRegion = '';
+  String initialPlace = '';
   // Audio
   final _VoiceSettings voiceSettings = _VoiceSettings();
   final Map<String, Map<String, dynamic>?> emotionBgmItems = {
@@ -74,6 +80,7 @@ class _CharacterInput {
     this.speechStyle = '',
     this.gender = 'unknown',
     this.ageGroup = '불명',
+    this.age,
     this.appearance = '',
     this.face = '',
     this.bodyType = '',
@@ -155,12 +162,14 @@ class _EventTriggers {
 }
 
 class _EventInput {
+  String eventId = '';
   String name = '';
   String description = '';
   String summary = '';
   List<String> stageRange = [];   // 예) ['도입', '결말']
   _EventTriggers triggers = _EventTriggers();
   EventPriority priority = EventPriority.main;  // 0=긴급 1=메인 2=서브 3=일상
+  bool allowRepeat = false;
   List<String> requiredCharacters = [];
   final Set<String> expandedFields = {};
 }
@@ -245,6 +254,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
+  String _conflictResolution = 'host';
+  String _backgroundTimeOfDay = 'midnight';
+  String _backgroundSpecial = 'none';
+  String _backgroundDescription = '기본 배경';
 
   // 오디오 설정 (전체 카탈로그 아이템 맵 저장 — 소유 여부 확인 포함)
   List<Map<String, dynamic>> _audioCatalog = [];
@@ -506,10 +519,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         for (final c in chars) {
           final st = (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
           final beh = (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
-          final dyn = (c['dynamic'] ?? c['internal']) as Map<String, dynamic>? ?? {};
-          _characters.add(_CharacterInput(
+          final dyn = (c['dynamic'] ?? c['initial_state']) as Map<String, dynamic>? ?? {};
+          final voice = st['voice_profile'] as Map<String, dynamic>?;
+          const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
+          final ci = _CharacterInput(
             name: _asString(st['name']),
             gender: st['gender'] as String? ?? 'unknown',
+            age: st['age'] as int?,
             personality: _asString(st['personality']),
             speechStyle: _asString(st['speech_style']),
             appearance: _asString(st['appearance']),
@@ -529,13 +545,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
             tasks: _asString(beh['tasks']),
-            values: _asString(beh['values'] ?? dyn['values']),
+            values: _asString(beh['values']),
             restrictions: _asString(beh['restrictions']),
             desires: _asString(beh['desires']),
             abilities: _asString(beh['abilities']),
             trauma: _asString(beh['trauma']),
           )
-            ..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []);
+            ..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []
+            ..requiredAppearance = st['required_appearance'] as bool? ?? false
+            ..isPlayable = st['is_playable'] as bool? ?? true
+            ..initialOutfit = _asString(dyn['outfit'])
+            ..initialHair = _asString(dyn['hair'])
+            ..initialRegion = _asString(dyn['region'])
+            ..initialPlace = _asString(dyn['place']);
+          if (voice != null) {
+            final tone = voice['tone'] as String? ?? '활발';
+            ci.voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
+            ci.voiceSettings.pitch = (voice['pitch'] as num?)?.toDouble() ?? 0.0;
+            ci.voiceSettings.speed = (voice['speed'] as num?)?.toDouble() ?? 1.0;
+          }
+          _characters.add(ci);
         }
       }
 
@@ -565,6 +594,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _events.clear();
         for (final ev in evts) {
           final evt = _EventInput();
+          evt.eventId = ev['event_id'] as String? ?? '';
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
           evt.summary = ev['summary'] as String? ?? '';
@@ -576,12 +606,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final rawPriority = (ev['priority'] as int?)?.clamp(0, 3) ??
               (ev['is_key_event'] == true ? 2 : 1);
           evt.priority = EventPriority.values[rawPriority];
+          evt.allowRepeat = ev['allow_repeat'] as bool? ?? false;
           evt.requiredCharacters =
               (ev['required_characters'] as List?)?.map((e) => e.toString()).toList() ?? [];
           _events.add(evt);
         }
       }
-      _coverImageUrl = data['thumbnail_url'] as String?;
+      final bg = data['background'] as Map<String, dynamic>?;
+      _coverImageUrl = bg?['image_url'] as String?;
       _maxPlayers = ((data['max_players'] as int?) ?? 1).clamp(1, 10);
       final rawMode = data['game_mode'] as String? ?? 'sync';
       _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
@@ -599,7 +631,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final rawCharSel = data['character_selection'] as String? ?? 'player';
       _characterSelection = const {'player', 'random'}.contains(rawCharSel) ? rawCharSel : 'player';
       _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
-      _eraCtrl.text = ((data['background'] as Map?)?['era'] as String?) ?? '';
+      _eraCtrl.text = (bg?['era'] as String?) ?? '';
+      _backgroundTimeOfDay = bg?['time_of_day'] as String? ?? 'midnight';
+      _backgroundSpecial = bg?['special'] as String? ?? 'none';
+      _backgroundDescription = bg?['description'] as String? ?? '기본 배경';
+      final rawConflict = data['conflict_resolution'] as String? ?? 'host';
+      _conflictResolution = const {'host', 'vote', 'random'}.contains(rawConflict)
+          ? rawConflict
+          : 'host';
 
       setState(() {});
     } catch (_) {
@@ -658,7 +697,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'static': {
           'name': c.name.trim(),
           'gender': c.gender,
-          'age': null,
+          'age': c.age,
           'height': null,
           'weight': null,
           'race': 'human',
@@ -697,11 +736,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'abilities': c.abilities.trim(),
           'trauma': c.trauma.trim(),
         },
+        'initial_state': {
+          'region': c.initialRegion,
+          'place': c.initialPlace,
+          'outfit': c.initialOutfit,
+          'hair': c.initialHair,
+        },
         'dynamic': {
-          'region': '',
-          'place': '',
-          'outfit': '',
-          'hair': '',
+          'region': c.initialRegion,
+          'place': c.initialPlace,
+          'outfit': c.initialOutfit,
+          'hair': c.initialHair,
           'joy': 50, 'anger': 0, 'sadness': 0, 'pleasure': 50,
           'stress': 0, 'madness': 0, 'lethargy': 0,
           'stamina': 100, 'fatigue': 0, 'injury': 0,
@@ -767,13 +812,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .entries
         .map(
           (e) => {
-            'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
+            'event_id': e.value.eventId.isNotEmpty
+                ? e.value.eventId
+                : 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
             if (e.value.summary.trim().isNotEmpty) 'summary': e.value.summary.trim(),
             if (e.value.stageRange.isNotEmpty) 'stage_range': e.value.stageRange,
             'triggers': _buildTriggersMap(e.value.triggers),
             'priority': e.value.priority.index,
+            'allow_repeat': e.value.allowRepeat,
             'required_characters': e.value.requiredCharacters,
           },
         )
@@ -1993,6 +2041,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ? _asInt(rawPriority, fallback: 1).clamp(0, 3)
               : (isKey ? 2 : 1);
           return _EventInput()
+            ..eventId = _asString(data['event_id'])
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
             ..summary = _asString(data['summary'])
@@ -2001,6 +2050,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ? _parseExtractedEventTriggers(data)
                 : _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
             ..priority = EventPriority.values[priority]
+            ..allowRepeat = data['allow_repeat'] as bool? ?? false
             ..requiredCharacters = (data['required_characters'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ?? [];
@@ -2387,9 +2437,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'context': _contextCtrl.text.trim(),
     'background': {
       'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
-      'time_of_day': 'midnight',
-      'special': 'none',
-      'description': '기본 배경',
+      'time_of_day': _backgroundTimeOfDay.isEmpty ? 'midnight' : _backgroundTimeOfDay,
+      'special': _backgroundSpecial.isEmpty ? 'none' : _backgroundSpecial,
+      'description': _backgroundDescription.isEmpty ? '기본 배경' : _backgroundDescription,
     },
     'characters': draft ? _buildCharactersDraftPayload() : _buildCharactersPayload(),
     'character_relationships': _buildRelationshipsPayload(),
@@ -2408,6 +2458,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'temp_solo_allowed': _tempSoloAllowed,
     'character_selection': _characterSelection,
     'character_selection_public': _characterSelectionPublic,
+    'conflict_resolution': _conflictResolution,
   };
 
   Map<String, dynamic> _buildUpdatePayload() =>
