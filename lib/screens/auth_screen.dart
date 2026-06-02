@@ -171,7 +171,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       if (res['reward_granted'] == true && mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text(
-                              '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
                         ));
                       }
                     } on DioException catch (e) {
@@ -237,7 +237,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (res['reward_granted'] == true && mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text(
-                        '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                        '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
                   ));
                 }
               } on DioException catch (e) {
@@ -871,7 +871,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         if (res['reward_granted'] == true && mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text(
-                                '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                                '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
                           ));
                         }
                       } catch (_) {}
@@ -933,7 +933,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   if (res['reward_granted'] == true && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
-                          '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                          '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
                     ));
                   }
                 } catch (_) {}

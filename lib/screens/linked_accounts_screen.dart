@@ -333,7 +333,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                       if (mounted && res['reward_granted'] == true) {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text(
-                              '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
                         ));
                       }
                     } on DioException catch (e) {
@@ -408,7 +408,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 if (mounted && res['reward_granted'] == true) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text(
-                        '50코인이 지급되었습니다! 잔액: ${res['coin_balance']}'),
+                        '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
                   ));
                 }
               } on DioException catch (e) {
