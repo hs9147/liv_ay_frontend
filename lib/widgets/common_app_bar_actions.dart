@@ -7,7 +7,7 @@ import '../screens/media_library_screen.dart';
 /// 홈·창작·상점·프로필 공통 AppBar 우측 영역:
 /// 미디어 보관함 아이콘(선택) + 🪙 코인 + 💎 젬 + 💰 캐시(PRO 크리에이터만)
 class CommonAppBarActions extends ConsumerWidget {
-  const CommonAppBarActions({super.key, this.showLibraryIcon = true});
+  const CommonAppBarActions({super.key, this.showLibraryIcon = false});
 
   final bool showLibraryIcon;
 
