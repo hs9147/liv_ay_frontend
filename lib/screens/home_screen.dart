@@ -12,6 +12,7 @@ import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
+import 'content_search_screen.dart';
 import 'gameplay_screen.dart';
 import 'multi_session_lobby_screen.dart';
 import 'report_screen.dart';
@@ -26,18 +27,12 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
   bool _dailyClaimed = false;
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      final q = _searchController.text.trim();
-      if (q != _searchQuery) setState(() => _searchQuery = q);
-    });
     _loadRegisteredWorks();
   }
 
@@ -60,7 +55,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -510,6 +504,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onRefresh: () async {
           ref.invalidate(featuredContentsProvider);
           ref.invalidate(trendingContentsProvider);
+          ref.invalidate(recentContentsProvider);
           ref.invalidate(gameSessionsProvider);
           await Future.wait([
             ref.read(userProvider.notifier).fetchMe(),
@@ -527,40 +522,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: _buildSearchBar(),
               ),
               const SizedBox(height: 16),
-              if (_searchQuery.isNotEmpty)
-                _buildSearchResults(_searchQuery)
-              else ...[
-                _buildBanners(context, ref, user),
-                const SizedBox(height: 16),
-                _buildResumeSection(sessionsAsync),
-                _buildMyWorksSection(),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
-                    '🏆 오늘의 기대작',
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.cyanAccent),
-                  ),
+              _buildBanners(context, ref, user),
+              const SizedBox(height: 16),
+              _buildResumeSection(sessionsAsync),
+              _buildMyWorksSection(),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text(
+                  '🏆 오늘의 기대작',
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.cyanAccent),
                 ),
-                const SizedBox(height: 12),
-                _buildFeaturedSection(context, featuredAsync),
-                const SizedBox(height: 32),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
-                    '🔥 최신 인기작',
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.purpleAccent),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              _buildFeaturedSection(context, featuredAsync),
+              const SizedBox(height: 32),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text(
+                  '🔥 최신 인기작',
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.purpleAccent),
                 ),
-                const SizedBox(height: 12),
-                _buildTrendingSection(context, trendingAsync),
-                const SizedBox(height: 40),
-              ],
+              ),
+              const SizedBox(height: 12),
+              _buildTrendingSection(context, trendingAsync),
+              _buildRecentSection(),
             ],
           ),
         ),
@@ -571,29 +562,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // =========================================================================
 
   Widget _buildSearchBar() {
-    return TextField(
-      controller: _searchController,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        hintText: '콘텐츠 검색...',
-        hintStyle: const TextStyle(color: Colors.white38),
-        prefixIcon: const Icon(Icons.search, color: Colors.white38),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                icon: const Icon(Icons.close, color: Colors.white38),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() => _searchQuery = '');
-                },
-              )
-            : null,
-        filled: true,
-        fillColor: const Color(0xFF2A2A3E),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContentSearchScreen(onPlay: _startNewGame),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 0),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2A3E),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.search, color: Colors.white38),
+            SizedBox(width: 8),
+            Text('콘텐츠 검색...',
+                style: TextStyle(color: Colors.white38, fontSize: 16)),
+          ],
+        ),
       ),
     );
   }
@@ -731,73 +720,78 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSearchResults(String q) {
-    final searchAsync = ref.watch(contentSearchProvider(q));
-    return searchAsync.when(
-      loading: () => const SizedBox(
-          height: 200,
-          child: Center(
-              child: CircularProgressIndicator(
-                  color: Colors.purpleAccent))),
-      error: (_, __) => SizedBox(
-          height: 200,
-          child: ErrorState(
-            message: '검색 중 오류가 발생했습니다.',
-            onRetry: () => ref.invalidate(contentSearchProvider(q)),
-          )),
+  Widget _buildRecentSection() {
+    final recentAsync = ref.watch(recentContentsProvider);
+    return recentAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
       data: (list) {
-        if (list.isEmpty) {
-          return const SizedBox(
-              height: 200,
-              child: EmptyState(
-                icon: Icons.search_off,
-                message: '검색 결과가 없습니다.',
-              ));
-        }
-        return ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: list.length,
-          separatorBuilder: (_, __) =>
-              const Divider(color: Colors.white12),
-          itemBuilder: (context, index) {
-            final content = list[index];
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: content.thumbnailUrl != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: CachedNetworkImage(
-                        imageUrl: content.thumbnailUrl!,
-                        cacheKey: '${content.contentId}_thumb',
-                        width: 48,
-                        height: 48,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => const Icon(
-                            Icons.broken_image,
-                            color: Colors.white24,
-                            size: 48),
-                      ),
-                    )
-                  : const Icon(Icons.image,
-                      color: Colors.white24, size: 48),
-              title: Text(content.title,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 14)),
-              subtitle: Text(
-                content.synopsis,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Colors.white54, fontSize: 12),
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 32),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              child: Text(
+                '🆕 최근 등록',
+                style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white70),
               ),
-              trailing: const Icon(Icons.play_arrow,
-                  color: Colors.purpleAccent),
-              onTap: () => _startNewGame(content.contentId),
-              onLongPress: () => _showContentOptions(context, content),
-            );
-          },
+            ),
+            const SizedBox(height: 12),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: list.length,
+              separatorBuilder: (_, __) =>
+                  const Divider(color: Colors.white12),
+              itemBuilder: (context, index) {
+                final content = list[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: content.thumbnailUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: CachedNetworkImage(
+                            imageUrl: content.thumbnailUrl!,
+                            cacheKey: '${content.contentId}_thumb',
+                            width: 52,
+                            height: 52,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => const Icon(
+                                Icons.image,
+                                color: Colors.white24,
+                                size: 52),
+                          ),
+                        )
+                      : const Icon(Icons.image,
+                          color: Colors.white24, size: 52),
+                  title: Text(content.title,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold)),
+                  subtitle: Text(
+                    content.synopsis,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.play_arrow,
+                      color: Colors.purpleAccent),
+                  onTap: () => _startNewGame(content.contentId),
+                  onLongPress: () =>
+                      _showContentOptions(context, content),
+                );
+              },
+            ),
+            const SizedBox(height: 40),
+          ],
         );
       },
     );
