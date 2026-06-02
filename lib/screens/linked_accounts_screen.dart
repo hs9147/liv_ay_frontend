@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:google_sign_in/src/token_types.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 
 class LinkedAccountsScreen extends StatefulWidget {
@@ -325,8 +326,25 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                     final user = _auth.currentUser;
                     if (user == null) return;
                     await user.linkWithCredential(cred);
+                    // 토큰 강제 갱신: phone_number claim 포함
+                    await _auth.currentUser?.getIdToken(true);
                     try {
-                      await apiClient.verifyPhone(phoneCtrl.text.trim());
+                      final res = await apiClient.verifyPhone();
+                      if (mounted && res['reward_granted'] == true) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(
+                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                        ));
+                      }
+                    } on DioException catch (e) {
+                      final code = e.response?.statusCode;
+                      if (mounted) {
+                        final msg = code == 409
+                            ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
+                            : '전화번호 인증을 다시 시도해 주세요.';
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(msg)));
+                      }
                     } catch (_) {}
                     await _reload();
                     if (mounted) {
@@ -383,8 +401,27 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               final user = _auth.currentUser;
               if (user == null) return;
               await user.linkWithCredential(cred);
+              // 토큰 강제 갱신: phone_number claim 포함
+              await _auth.currentUser?.getIdToken(true);
               try {
-                await apiClient.verifyPhone(phoneCtrl.text.trim());
+                final res = await apiClient.verifyPhone();
+                if (mounted && res['reward_granted'] == true) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                  ));
+                }
+              } on DioException catch (e) {
+                final code = e.response?.statusCode;
+                if (ctx.mounted) {
+                  setSheet(() {
+                    sheetError = code == 409
+                        ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
+                        : '전화번호 인증을 다시 시도해 주세요.';
+                    sheetLoading = false;
+                  });
+                }
+                return;
               } catch (_) {}
               if (ctx.mounted) Navigator.pop(ctx);
               await _reload();
@@ -397,7 +434,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               if (ctx.mounted) setSheet(() {
                 sheetError = e.code == 'invalid-verification-code'
                     ? '인증 코드가 올바르지 않습니다.'
-                    : _linkError(e.code);
+                    : e.code == 'credential-already-in-use'
+                        ? '이미 다른 계정에 연동된 번호입니다.'
+                        : _linkError(e.code);
                 sheetLoading = false;
               });
             } catch (_) {
