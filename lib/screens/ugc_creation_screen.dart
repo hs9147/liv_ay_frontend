@@ -101,8 +101,10 @@ class _CharacterInput {
 class _RelationshipInput {
   String charA = '';
   String charB = '';
-  int affection = 50;  // 호의 0-100
-  int hostility = 0;   // 악의 0-100
+  String subjectName = '';  // 표시용 이름 (char_a)
+  String targetName = '';   // 표시용 이름 (char_b)
+  int affection = 0;   // 호의 0-100
+  int hostility = 0;   // 적대 0-100
   int trust = 0;       // 신뢰 0-100
   int fear = 0;        // 두려움 0-100
 }
@@ -547,7 +549,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final rel = _RelationshipInput();
           rel.charA = r['char_a'] as String? ?? '';
           rel.charB = r['char_b'] as String? ?? '';
-          rel.affection = (r['affection'] ?? r['favor']) as int? ?? 50;
+          rel.subjectName = r['subject_name'] as String? ?? '';
+          rel.targetName = r['target_name'] as String? ?? '';
+          rel.affection = (r['affection'] ?? r['favor']) as int? ?? 0;
           rel.hostility = r['hostility'] as int? ?? 0;
           rel.trust = (r['trust'] ?? r['credity']) as int? ?? 0;
           rel.fear = r['fear'] as int? ?? 0;
@@ -748,6 +752,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return _relationships.map((r) => {
       'char_a': r.charA.trim(),
       'char_b': r.charB.trim(),
+      if (r.subjectName.isNotEmpty) 'subject_name': r.subjectName,
+      if (r.targetName.isNotEmpty) 'target_name': r.targetName,
       'affection': r.affection,
       'hostility': r.hostility,
       'trust': r.trust,
@@ -1715,40 +1721,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       });
       if (!mounted) return;
 
-      final extractedCharacters = _parseExtractedCharacters(res['characters'], maxChars: maxChars);
-      final extractedEvents = _parseExtractedEvents(res['events'], maxEvents: maxEvts);
-
-      setState(() {
-        _characters
-          ..clear()
-          ..addAll(
-            extractedCharacters.isNotEmpty
-                ? extractedCharacters
-                : [_CharacterInput()],
-          );
-        _relationships.clear(); // v2.6: character_relationships 응답에서 제거됨
-        _events
-          ..clear()
-          ..addAll(extractedEvents);
-        _structureRevision++;
-        _evalResult = null;
-      });
-
       if (!mounted) return;
 
-      // 추출 결과를 백엔드에 즉시 저장
-      if (_contentId != null) {
-        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
-      } else {
-        final saveRes = await apiClient.saveContentDraft(_buildContentPayload(draft: true));
-        _contentId = saveRes['content_id'] as String? ?? _contentId;
-        _contentStatus = saveRes['status'] as String? ?? 'draft';
-        _applyCharacterIdsFromResponse(saveRes);
-        if (_contentId != null) {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(_kPrefContentId, _contentId!);
-        }
-      }
+      setState(() {
+        _evalResult = null;
+        _structureRevision++;
+      });
       await _refreshContent();
 
       if (!mounted) return;
@@ -1896,23 +1874,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString(_kPrefContentId, resultContentId);
           }
-          final extractedChars = _parseExtractedCharacters(
-              event['characters'], maxChars: user.maxCharacters);
-          final extractedEvents = _parseExtractedEvents(
-              event['events'], maxEvents: user.maxEvents);
-          final eventCount = (event['event_count'] as num?)?.toInt()
-              ?? extractedEvents.length;
+          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
+          final charCount = (event['character_count'] as num?)?.toInt()
+              ?? (event['char_count'] as num?)?.toInt()
+              ?? 0;
           if (mounted) {
             setState(() {
-              if (extractedChars.isNotEmpty) {
-                _characters..clear()..addAll(extractedChars);
-              }
-              _relationships.clear();
-              _events..clear()..addAll(extractedEvents);
               _evalResult = null;
               _paidExtractionComplete = true;
               _paidExtractEventCount = eventCount;
-              _paidExtractCharCount = extractedChars.length;
+              _paidExtractCharCount = charCount;
             });
             await _refreshContent();
           }
@@ -3374,6 +3345,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
+    final subjectLabel =
+        r.subjectName.isNotEmpty ? r.subjectName : r.charA.isNotEmpty ? r.charA : '?';
+    final targetLabel =
+        r.targetName.isNotEmpty ? r.targetName : r.charB.isNotEmpty ? r.charB : '?';
     return Card(
       key: ObjectKey(r),
       color: const Color(0xFF1E1E2C),
@@ -3383,33 +3358,61 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // 방향 표시 헤더
             Row(
               children: [
                 Expanded(
-                  child: _buildInlineField(
-                    label: '캐릭터A',
-                    hint: '이름',
-                    initialValue: r.charA,
-                    onChanged: (v) => r.charA = v,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildInlineField(
-                    label: '캐릭터B',
-                    hint: '이름',
-                    initialValue: r.charB,
-                    onChanged: (v) => r.charB = v,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.purpleAccent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                              color: Colors.purpleAccent.withOpacity(0.4)),
+                        ),
+                        child: Text(
+                          subjectLabel,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(Icons.arrow_forward,
+                            color: Colors.white38, size: 14),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.cyanAccent.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                              color: Colors.cyanAccent.withOpacity(0.3)),
+                        ),
+                        child: Text(
+                          targetLabel,
+                          style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
-                    Icons.close,
-                    color: Colors.redAccent,
-                    size: 18,
-                  ),
-                  onPressed: () => setState(() => _relationships.removeAt(i)),
+                  icon: const Icon(Icons.close,
+                      color: Colors.redAccent, size: 18),
+                  onPressed: () =>
+                      setState(() => _relationships.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -3423,7 +3426,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               onChanged: (v) => setState(() => r.affection = v),
             ),
             _buildRelationshipSlider(
-              label: '악의',
+              label: '적대',
               value: r.hostility,
               activeColor: Colors.redAccent,
               onChanged: (v) => setState(() => r.hostility = v),
