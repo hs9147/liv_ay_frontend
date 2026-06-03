@@ -107,7 +107,7 @@ class _MultiSessionLobbyScreenState
 
     setState(() => _isStarting = true);
     try {
-      final res = await apiClient.readyGame(_sessionId);
+      final res = await apiClient.startMultiGame(_sessionId);
       if (!mounted) return;
 
       final firstScene = res['first_scene'] as Map<String, dynamic>?;

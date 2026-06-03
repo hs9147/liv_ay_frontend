@@ -7,7 +7,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
-import '../models/multi_session.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
@@ -16,7 +15,8 @@ import '../widgets/common_app_bar_actions.dart';
 import 'content_search_screen.dart';
 import 'gameplay_screen.dart';
 import 'media_library_screen.dart';
-import 'multi_session_lobby_screen.dart';
+import 'multi_lobby_screen.dart';
+import '../providers/multi_game_provider.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
 import 'ugc_creation_screen.dart';
@@ -62,69 +62,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // ── 멀티플레이어 ──────────────────────────────────────────────
 
-  /// 멀티 세션 생성 (호스트)
+  /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
   Future<void> _startMultiGame(
       String contentId, String contentTitle) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.purpleAccent),
+    ref.read(multiGameProvider.notifier).reset();
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MultiLobbyScreen(contentId: contentId),
       ),
     );
-    try {
-      final res = await apiClient.startGame(contentId, 1, isMulti: true);
-      if (!mounted) return;
-      Navigator.pop(context);
-
-      final lobbyStatus = res['lobby_status'] as String?;
-      if (lobbyStatus == 'lobby') {
-        final session = MultiSessionInfo.fromJson({
-          ...res,
-          'content_id': contentId,
-          'content_title': contentTitle,
-        });
-        final myUid = FirebaseAuth.instance.currentUser?.uid;
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => MultiSessionLobbyScreen(
-              session: session,
-              contentId: contentId,
-              myUid: myUid,
-            ),
-          ),
-        );
-      } else {
-        // 즉시 시작 (lobby_status가 'playing'이면 first_scene 있음)
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => GameplayScreen(
-              contentId: contentId,
-              sessionId: res['session_id'] as String? ?? '',
-              initialScene:
-                  res['first_scene'] as Map<String, dynamic>?,
-            ),
-          ),
-        );
-      }
-      if (mounted) ref.invalidate(gameSessionsProvider);
-    } on DioException catch (e) {
-      if (!mounted) return;
-      Navigator.pop(context);
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
-          : '멀티 세션 생성에 실패했습니다.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-    }
+    if (mounted) ref.invalidate(gameSessionsProvider);
   }
 
-  /// 세션 ID 입력으로 참여 (참여자)
+  /// 방 코드 입력으로 참여 (참여자)
   Future<void> _showJoinSessionDialog() async {
     final controller = TextEditingController();
-    final sessionId = await showDialog<String>(
+    final roomCode = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
@@ -133,13 +87,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           controller: controller,
           autofocus: true,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
             hintText: l10n.homeSessionIdHint,
-            hintStyle: TextStyle(color: Colors.white38),
-            enabledBorder: UnderlineInputBorder(
+            hintStyle: const TextStyle(color: Colors.white38),
+            enabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.white24),
             ),
-            focusedBorder: UnderlineInputBorder(
+            focusedBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.purpleAccent),
             ),
           ),
@@ -158,15 +113,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final v = controller.text.trim();
               Navigator.pop(ctx, v.isEmpty ? null : v);
             },
-            child:
-                Text(l10n.homeJoinButton, style: const TextStyle(color: Colors.white)),
+            child: Text(l10n.homeJoinButton, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
     controller.dispose();
 
-    if (sessionId == null || !mounted) return;
+    if (roomCode == null || !mounted) return;
 
     showDialog(
       context: context,
@@ -175,33 +129,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: CircularProgressIndicator(color: Colors.purpleAccent),
       ),
     );
-    try {
-      final res = await apiClient.joinGame(sessionId);
-      if (!mounted) return;
-      Navigator.pop(context);
 
-      final session = MultiSessionInfo.fromJson(res);
-      final myUid = FirebaseAuth.instance.currentUser?.uid;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => MultiSessionLobbyScreen(
-            session: session,
-            contentId: session.contentId ?? '',
-            myUid: myUid,
-          ),
-        ),
-      );
-      if (mounted) ref.invalidate(gameSessionsProvider);
-    } on DioException catch (e) {
-      if (!mounted) return;
-      Navigator.pop(context);
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
-          : l10n.homeMultiSessionJoinFailed;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+    ref.read(multiGameProvider.notifier).reset();
+    final ok = await ref.read(multiGameProvider.notifier).joinRoomByCode(roomCode);
+
+    if (!mounted) return;
+    Navigator.pop(context);
+
+    if (!ok) {
+      final err = ref.read(multiGameProvider).error ?? l10n.homeMultiSessionJoinFailed;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
     }
+
+    final contentId = ref.read(multiGameProvider).room?.contentId ?? '';
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MultiLobbyScreen(contentId: contentId),
+      ),
+    );
+    if (mounted) ref.invalidate(gameSessionsProvider);
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
