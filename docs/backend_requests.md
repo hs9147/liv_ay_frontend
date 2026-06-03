@@ -1,0 +1,368 @@
+# 백엔드 요청사항
+
+> 작성일: 2026-06-03  
+> 대상 브랜치: `claude/multiplayer-v2-9-frontend-uVBzp`
+
+---
+
+## 1. 멀티플레이어 v2.9 — 신규 API (미구현 추정)
+
+프론트엔드에 구현된 Room·Party·Chat 전체 흐름입니다.
+
+### 1-1. Room 관리
+
+| 메서드 | 엔드포인트 | 설명 |
+|--------|-----------|------|
+| `POST` | `/multi/room/create` | 방 생성 |
+| `GET`  | `/multi/room/content/{contentId}` | 콘텐츠별 공개 방 목록 |
+| `GET`  | `/multi/room/{instanceId}` | 방 상태 조회 |
+| `POST` | `/multi/room/join/code/{roomCode}` | 초대 코드로 참가 |
+| `POST` | `/multi/room/{instanceId}/join` | instance ID로 참가 |
+| `POST` | `/multi/room/{instanceId}/start` | 게임 시작 |
+| `GET`  | `/multi/room/{instanceId}/stream` | SSE 실시간 스트림 |
+
+**방 생성 Request Body**
+```json
+{
+  "content_id": "string",
+  "game_mode": "sync | async",
+  "turn_time_limit": 0,
+  "timeout_change": "none | minor | moderate | drastic",
+  "max_players": 10,
+  "party_size_limit": 4,
+  "allow_late_join": false,
+  "allow_party_change": true,
+  "character_selection": "player | random",
+  "character_selection_public": true,
+  "individual_activity_allowed": false,
+  "temp_solo_allowed": false,
+  "conflict_resolution": "host | vote | random"
+}
+```
+
+**방 생성 Response**
+```json
+{ "instance_id": "string" }
+```
+
+### 1-2. Party 관리
+
+| 메서드 | 엔드포인트 | 설명 |
+|--------|-----------|------|
+| `POST` | `/multi/{instanceId}/party/create` | 파티 생성 |
+| `POST` | `/multi/{instanceId}/party/{partyId}/join` | 파티 참가 요청 |
+| `POST` | `/multi/{instanceId}/party/{partyId}/leave` | 파티 탈퇴 |
+| `POST` | `/multi/{instanceId}/party/{partyId}/solo` | 솔로 모드 토글 |
+| `POST` | `/multi/{instanceId}/party/{partyId}/character` | 캐릭터 선택 |
+
+**캐릭터 선택 Body**: `{ "character_id": "string" }`
+
+**파티 생성 Response**: `{ "party_id": "string" }`
+
+### 1-3. Vote (추방/참가 투표)
+
+| 메서드 | 엔드포인트 | 설명 |
+|--------|-----------|------|
+| `POST` | `/multi/{instanceId}/party/{partyId}/vote/expel/{targetUid}` | 추방 투표 발의 |
+| `POST` | `/multi/{instanceId}/party/{partyId}/vote/{voteId}` | 투표 응답 |
+
+**투표 응답 Body**: `{ "response": "agree | reject | abstain" }`
+
+### 1-4. Game Action
+
+| 메서드 | 엔드포인트 | 설명 |
+|--------|-----------|------|
+| `POST` | `/multi/{instanceId}/party/{partyId}/next` | 행동 제출 |
+| `POST` | `/multi/{instanceId}/party/{partyId}/timeout` | 타임아웃 처리 |
+
+**행동 제출 Body** (null 필드 미전송)
+```json
+{ "choice_id": 1 }
+// 또는
+{ "custom_text": "string" }
+```
+
+**행동 제출 Response**
+```json
+{ "waiting": true }
+```
+- `waiting: true` → sync 모드에서 다른 파티 제출 대기 중 (프론트가 씬 표시를 보류)
+- `waiting: false` → async 모드 또는 모든 파티 제출 완료 → SSE로 `processing → ready` 전이
+
+### 1-5. Chat / DM
+
+| 메서드 | 엔드포인트 | 설명 |
+|--------|-----------|------|
+| `POST` | `/multi/{instanceId}/party/{partyId}/chat` | 파티 채팅 전송 |
+| `GET`  | `/multi/{instanceId}/party/{partyId}/chat?limit=50&before_id=` | 파티 채팅 조회 |
+| `POST` | `/multi/{instanceId}/dm` | DM 전송 |
+| `GET`  | `/multi/{instanceId}/dm/{targetUid}?limit=50` | DM 조회 |
+
+**채팅 전송 Body**: `{ "content": "string" }`  
+**DM 전송 Body**: `{ "target_uid": "string", "content": "string" }`  
+**채팅 응답**: `{ "messages": [...] }`
+
+---
+
+## 2. SSE 스트림 — `GET /multi/room/{instanceId}/stream`
+
+프론트엔드가 기대하는 형식과 동작입니다.
+
+### 형식
+```
+data: { ...MultiInstance JSON... }
+: keepalive
+```
+- `data: ` 프리픽스로 시작하는 줄 → JSON 파싱 → `MultiInstance.fromJson()`
+- `: `로 시작하는 줄 → keepalive 주석, 무시
+- 빈 줄 → 이벤트 구분자, 무시
+
+### MultiInstance 전체 구조
+
+```json
+{
+  "instance_id": "string",
+  "room_code": "string",
+  "content_id": "string",
+  "host_uid": "string",
+  "status": "waiting | active | paused | ended",
+  "game_mode": "sync | async",
+  "turn_time_limit": 60,
+  "timeout_change": "none | minor | moderate | drastic",
+  "max_players": 10,
+  "party_size_limit": 4,
+  "allow_late_join": false,
+  "allow_party_change": true,
+  "character_selection": "player | random",
+  "character_selection_public": true,
+  "individual_activity_allowed": false,
+  "temp_solo_allowed": false,
+  "room_players": {
+    "{uid}": {
+      "uid": "string",
+      "nickname": "string",
+      "party_id": "string | null",
+      "joined_at": "ISO8601"
+    }
+  },
+  "parties": {
+    "{partyId}": {
+      "party_id": "string",
+      "status": "active",
+      "turn_count": 0,
+      "consecutive_no_response": 0,
+      "current_scene": { ...GameScene... },
+      "current_scene_status": "ready | processing | error | null",
+      "timer_state": {
+        "is_paused": false,
+        "turn_started_at": "ISO8601 | null",
+        "elapsed_before_pause": 0.0,
+        "paused_at": "ISO8601 | null"
+      },
+      "members": {
+        "{uid}": {
+          "uid": "string",
+          "character_id": "string | null",
+          "status": "active | solo | left | expelled | ai_controlled",
+          "action_submitted": false,
+          "submitted_action": null
+        }
+      },
+      "active_votes": {
+        "{voteId}": {
+          "vote_id": "string",
+          "type": "expel | join",
+          "target_uid": "string",
+          "proposer_uid": "string",
+          "proposed_at_turn": 0,
+          "responses": {
+            "{uid}": "agree | reject | abstain | pending"
+          },
+          "status": "pending | approved | rejected"
+        }
+      }
+    }
+  },
+  "turn_queue": [
+    {
+      "actor_id": "string",
+      "actor_type": "party | solo",
+      "submitted_at": "ISO8601",
+      "members_actions": [...]
+    }
+  ]
+}
+```
+
+### GameScene 구조 (current_scene 내부)
+
+프론트엔드가 읽는 주요 필드:
+```json
+{
+  "scene_id": "string",
+  "situation": "string",
+  "choices": [
+    { "id": 1, "text": "string" }
+  ],
+  "background_image_url": "string | null",
+  "status": "ready | processing | error"
+}
+```
+
+---
+
+## 3. 기존 API 응답 필드 추가 요청
+
+### 3-1. `GET /content/{id}` — `thumbnail_url` 최상위 필드
+
+**현황**: 프론트엔드가 표지 이미지를 `thumbnail_url` 최상위 필드에서 먼저 읽고, 없으면 `background.image_url`로 폴백합니다.
+
+```dart
+// ugc_creation_screen.dart
+_coverImageUrl = data['thumbnail_url'] as String? ?? bg?['image_url'] as String?;
+```
+
+**요청**: `GET /content/{id}` 응답에 `thumbnail_url` 최상위 필드 추가.
+
+---
+
+### 3-2. `GET /game/sessions` — `author_uid` 필드
+
+**현황**: 홈 화면 이어하기 카드에서 `session['author_uid']`를 읽어 작가 본인 플레이 여부를 판단합니다.
+
+```dart
+// home_screen.dart
+final authorUid = session['author_uid'] as String?;
+```
+
+**요청**: `/game/sessions` 응답의 각 세션 객체에 `author_uid` 필드 추가.
+
+> **참고**: 현재는 "내 작품" 섹션에서 직접 플레이할 때는 `isMyContent: true`로 디버그 버튼이 표시됩니다. `author_uid`는 이어하기 경로에서도 동일하게 적용하기 위한 보완입니다.
+
+---
+
+### 3-3. `GET /game/sessions` — 세션 응답 필드 확인
+
+프론트엔드가 읽는 세션 필드 목록입니다. 모두 포함되어 있는지 확인 요청합니다.
+
+```json
+{
+  "session_id": "string",
+  "content_id": "string",
+  "content_title": "string",
+  "turn_count": 0,
+  "author_uid": "string"
+}
+```
+
+---
+
+## 4. `GET /image/styles` — 확인 요청
+
+**엔드포인트**: `GET /api/v1/image/styles`
+
+**기대 응답**:
+```json
+{
+  "styles": [
+    { "id": "anime", "label": "애니메이션" },
+    { "id": "webtoon", "label": "웹툰" },
+    { "id": "semi_realistic", "label": "반실사" },
+    { "id": "realistic", "label": "실사" }
+  ]
+}
+```
+
+**현황**: 앱 시작 시 한 번만 호출해 전역 캐싱합니다. 실패 시 위 4개 항목을 fallback으로 사용합니다. 엔드포인트가 존재하는지 확인 요청합니다.
+
+---
+
+## 5. 캐릭터 `race` 필드
+
+**현황**: UGC 생성 화면에서 캐릭터 `static.race` 필드를 입력받아 payload에 포함합니다.
+
+```json
+{
+  "static": {
+    "race": "human",
+    ...
+  }
+}
+```
+
+- 기본값: `"human"`
+- 빈 값 전송 시 서버에서 `"human"`으로 처리 요청 (또는 생략 허용)
+
+**요청**: `POST /content`, `PATCH /content/{id}`, draft 저장 모두 `static.race` 필드 수신 및 저장.
+
+---
+
+## 6. 싱글플레이 `/game/next` — `world_state.stage` 필드
+
+**현황**: 게임플레이 디버그 시트에서 `debug.world_state.stage` 값을 표시합니다.
+
+```dart
+final stageRaw = (worldState['stage'] as num?)?.toDouble() ?? 0.0;
+```
+
+- `stage`는 float (예: `1.5` = EventStage.develop 진행 중)
+- `EventStage` enum 매핑: 0=미발생, 1=도입, 2=전개, 3=위기, 4=절정, 5=결론, 6=종료
+
+**요청**: `/game/next` 응답의 `debug.world_state`에 `stage` float 필드 포함.
+
+---
+
+## 7. 멀티플레이 파티 참가 투표 흐름 확인
+
+프론트엔드 구현 기준으로 아래 흐름을 상정합니다. 서버 동작과 일치하는지 확인 요청합니다.
+
+1. 플레이어 A가 파티 B에 참가 요청 → `POST /multi/{id}/party/{partyId}/join`
+2. 서버가 파티 내 `active_votes`에 `type: "join"` 투표 생성 → SSE로 전파
+3. 파티 기존 멤버들이 투표 응답 → `POST /multi/{id}/party/{partyId}/vote/{voteId}`
+4. 과반수 `agree` 시 → `status: "approved"` → 플레이어 A가 파티 멤버로 편입 → SSE 전파
+5. 과반수 `reject` 시 → `status: "rejected"` → 참가 거절 → SSE 전파
+
+---
+
+## 8. 기타 확인 사항
+
+### 8-1. SSE 인증 방식
+
+SSE 스트림은 `http.Client`로 직접 연결합니다 (Dio 미사용). 헤더 전달 방식:
+
+```
+Authorization: Bearer {Firebase ID Token}
+Accept: text/event-stream
+Cache-Control: no-cache
+```
+
+토큰 만료 시 연결 끊김 후 `getIdToken(true)` 재발급 → 재연결합니다.  
+**요청**: 서버가 SSE 연결 시 401 응답 시 연결을 즉시 종료하도록 구현 확인.
+
+### 8-2. 추방 투표 발의자 본인 응답
+
+프론트엔드는 추방 투표 발의자(proposer)가 자신의 투표에 응답 UI를 표시합니다.  
+**요청**: 발의자도 `agree` 로 자동 처리하는지, 아니면 별도 응답이 필요한지 확인.
+
+### 8-3. `consecutive_no_response` 처리
+
+`party.consecutive_no_response` 값이 특정 임계치(예: 3) 초과 시 서버에서 자동으로 AI 제어 모드로 전환하는지 확인.
+
+### 8-4. 개별 행동 모드 (`individual_activity_allowed`)
+
+`room.individual_activity_allowed == true`인 경우, 파티 내 각 멤버가 독립적으로 행동 제출 가능합니다. 이 때 `/next` 엔드포인트의 응답과 turn_queue 처리 방식이 sync 파티 모드와 다른지 확인 요청.
+
+---
+
+## 요약
+
+| 구분 | 항목 | 우선순위 |
+|------|------|---------|
+| 신규 구현 | 멀티플레이어 Room/Party/Vote/Chat/SSE 전체 | 🔴 높음 |
+| 응답 필드 추가 | `/content/{id}` → `thumbnail_url` 최상위 | 🟠 중간 |
+| 응답 필드 추가 | `/game/sessions` → `author_uid` | 🟡 낮음 |
+| 응답 필드 추가 | `/game/next` → `debug.world_state.stage` | 🟡 낮음 |
+| 신규 필드 수신 | `/content` 캐릭터 `static.race` | 🟠 중간 |
+| 엔드포인트 확인 | `GET /image/styles` 존재 여부 | 🟠 중간 |
+| 동작 확인 | 파티 참가 투표 흐름 | 🔴 높음 |
+| 동작 확인 | SSE 401 처리, 추방 발의자 응답, AI 제어 전환 | 🟠 중간 |
