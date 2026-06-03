@@ -1024,18 +1024,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: Text(AppLocalizations.of(context).ugcDeleteTitle, style: const TextStyle(color: Colors.white)),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               AppLocalizations.of(context).ugcDeleteContent,
-              style: TextStyle(color: Colors.white70),
+              style: const TextStyle(color: Colors.white70),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context).ugcDeleteWarning,
-              style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
+              style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
             ),
           ],
         ),
@@ -2210,13 +2210,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
-              SizedBox(width: 8),
+              const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
+              const SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context).ugcExtractCompleteTitle,
-                style: TextStyle(
+                style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 14),

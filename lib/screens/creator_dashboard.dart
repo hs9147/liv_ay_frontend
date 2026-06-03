@@ -351,7 +351,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           border: Border.all(
               color: Colors.purpleAccent.withValues(alpha: 0.4)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             const Icon(Icons.workspace_premium,
                 color: Colors.purpleAccent, size: 22),
