@@ -107,7 +107,7 @@ class _MultiSessionLobbyScreenState
 
     setState(() => _isStarting = true);
     try {
-      final res = await apiClient.readyGame(_sessionId);
+      final res = await apiClient.startMultiGame(_sessionId);
       if (!mounted) return;
 
       final firstScene = res['first_scene'] as Map<String, dynamic>?;
@@ -331,10 +331,10 @@ class _MultiSessionLobbyScreenState
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(

@@ -12,6 +12,7 @@ import '../widgets/vote_dialog.dart';
 import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
+import '../l10n/app_localizations.dart';
 
 class MultiGameplayScreen extends ConsumerStatefulWidget {
   final String instanceId;
@@ -100,17 +101,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A2E),
-        title: const Text('추방 투표 발의',
-            style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).gameMultiExpelVoteTitle,
+            style: const TextStyle(color: Colors.white)),
         content: Text(
-          '$targetNickname 님을 파티에서 추방하시겠습니까?',
+          AppLocalizations.of(context).gameMultiExpelVoteContent(targetNickname),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('취소',
-                style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -121,7 +122,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             },
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.redAccent),
-            child: const Text('추방 투표'),
+            child: Text(AppLocalizations.of(context).gameMultiExpelVoteButton),
           ),
         ],
       ),
@@ -227,8 +228,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                 color: Colors.white54),
                             SizedBox(height: 12),
                             Text(
-                              '세계의 변화를 감지합니다...',
-                              style: TextStyle(color: Colors.white54),
+                              AppLocalizations.of(context).gameMultiSceneProcessing,
+                              style: const TextStyle(color: Colors.white54),
                             ),
                           ],
                         ),
@@ -332,11 +333,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     Color color;
     IconData icon;
     if (isSolo) {
-      label = '솔로 모드';
+      label = AppLocalizations.of(context).gameMultiModeSolo;
       color = Colors.orangeAccent;
       icon = Icons.person;
     } else {
-      label = '개별 행동 모드';
+      label = AppLocalizations.of(context).gameMultiModeIndividual;
       color = Colors.blueAccent;
       icon = Icons.alt_route;
     }
@@ -405,23 +406,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           Row(
             children: [
               Text(
-                '파티 제출 ${qs.queued}/${qs.total}',
+                AppLocalizations.of(context).gameMultiPartySubmit(
+                    qs.queued.toString(), qs.total.toString()),
                 style:
                     const TextStyle(color: Colors.white54, fontSize: 11),
               ),
               const Spacer(),
               if (allQueued)
-                const Row(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 10, height: 10,
                       child: CircularProgressIndicator(
                           strokeWidth: 1.5, color: Colors.cyanAccent),
                     ),
-                    SizedBox(width: 4),
-                    Text('처리 시작 중...',
-                        style: TextStyle(
+                    const SizedBox(width: 4),
+                    Text(AppLocalizations.of(context).gameMultiProcessingStart,
+                        style: const TextStyle(
                             color: Colors.cyanAccent, fontSize: 11)),
                   ],
                 ),
@@ -510,17 +512,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       return Container(
         color: const Color(0xFF10101A),
         padding: const EdgeInsets.all(16),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
+            const SizedBox(
               width: 14, height: 14,
               child: CircularProgressIndicator(
                   strokeWidth: 2, color: Colors.white38),
             ),
-            SizedBox(width: 8),
-            Text('씬 생성 중...',
-                style: TextStyle(color: Colors.white54, fontSize: 13)),
+            const SizedBox(width: 8),
+            Text(AppLocalizations.of(context).gameMultiSceneGenerating,
+                style: const TextStyle(color: Colors.white54, fontSize: 13)),
           ],
         ),
       );
@@ -539,15 +541,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              '행동을 제출했습니다.',
-              style: TextStyle(color: Colors.white54),
+            Text(
+              AppLocalizations.of(context).gameMultiActionSubmitted,
+              style: const TextStyle(color: Colors.white54),
               textAlign: TextAlign.center,
             ),
             if (waitingMembers.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                '대기 중: ${waitingMembers.join(', ')}',
+                AppLocalizations.of(context)
+                    .gameMultiWaitingFor(waitingMembers.join(', ')),
                 style: const TextStyle(
                     color: Colors.white38, fontSize: 12),
                 textAlign: TextAlign.center,
@@ -592,7 +595,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   controller: _inputController,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: '직접 행동 입력...',
+                    hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
                     hintStyle:
                         const TextStyle(color: Colors.white38),
                     filled: true,
@@ -630,8 +633,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   ),
                   label: Text(
                     myMember?.status == MemberStatus.solo
-                        ? '파티로 복귀'
-                        : '솔로 전환',
+                        ? AppLocalizations.of(context).gameMultiReturnToParty
+                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
                     style: const TextStyle(color: Colors.orangeAccent),
                   ),
                   style: OutlinedButton.styleFrom(

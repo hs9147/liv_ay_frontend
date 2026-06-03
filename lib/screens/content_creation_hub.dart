@@ -169,15 +169,15 @@ Future<void> _onNewContent() async {
                                       border:
                                           Border.all(color: Colors.cyanAccent),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       children: [
-                                        Icon(Icons.stars,
+                                        const Icon(Icons.stars,
                                             color: Colors.cyanAccent),
-                                        SizedBox(width: 8),
+                                        const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             AppLocalizations.of(context).creatorFirstContentBonus,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 12,
                                               height: 1.4,

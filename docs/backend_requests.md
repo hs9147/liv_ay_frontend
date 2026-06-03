@@ -215,14 +215,14 @@ data: { ...MultiInstance JSON... }
 
 ### 3-1. `GET /content/{id}` — `thumbnail_url` 최상위 필드
 
-**현황**: 프론트엔드가 표지 이미지를 `thumbnail_url` 최상위 필드에서 먼저 읽고, 없으면 `background.image_url`로 폴백합니다.
+**✅ 확인 완료**: 이미 구현되어 있음.
+
+프론트엔드는 `thumbnail_url` 최상위 필드에서 먼저 읽고, 없으면 `background.image_url`로 폴백합니다.
 
 ```dart
 // ugc_creation_screen.dart
 _coverImageUrl = data['thumbnail_url'] as String? ?? bg?['image_url'] as String?;
 ```
-
-**요청**: `GET /content/{id}` 응답에 `thumbnail_url` 최상위 필드 추가.
 
 ---
 
@@ -359,7 +359,7 @@ Cache-Control: no-cache
 | 구분 | 항목 | 우선순위 |
 |------|------|---------|
 | 신규 구현 | 멀티플레이어 Room/Party/Vote/Chat/SSE 전체 | 🔴 높음 |
-| 응답 필드 추가 | `/content/{id}` → `thumbnail_url` 최상위 | 🟠 중간 |
+| ~~응답 필드 추가~~ | ~~`/content/{id}` → `thumbnail_url` 최상위~~ | ✅ 완료 |
 | 응답 필드 추가 | `/game/sessions` → `author_uid` | 🟡 낮음 |
 | 응답 필드 추가 | `/game/next` → `debug.world_state.stage` | 🟡 낮음 |
 | 신규 필드 수신 | `/content` 캐릭터 `static.race` | 🟠 중간 |

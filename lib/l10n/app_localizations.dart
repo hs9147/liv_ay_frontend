@@ -579,6 +579,23 @@ class AppLocalizations {
   String get gameConflictMajorityText => _t('gameConflictMajorityText');
   String get gameConflictFirstText => _t('gameConflictFirstText');
   String get gameTtsNotSupported => _t('gameTtsNotSupported');
+  String get gameMultiExpelVoteTitle => _t('gameMultiExpelVoteTitle');
+  String gameMultiExpelVoteContent(String nickname) =>
+      _f('gameMultiExpelVoteContent', {'nickname': nickname});
+  String get gameMultiExpelVoteButton => _t('gameMultiExpelVoteButton');
+  String get gameMultiSceneProcessing => _t('gameMultiSceneProcessing');
+  String get gameMultiSceneGenerating => _t('gameMultiSceneGenerating');
+  String get gameMultiModeSolo => _t('gameMultiModeSolo');
+  String get gameMultiModeIndividual => _t('gameMultiModeIndividual');
+  String gameMultiPartySubmit(String count, String total) =>
+      _f('gameMultiPartySubmit', {'count': count, 'total': total});
+  String get gameMultiProcessingStart => _t('gameMultiProcessingStart');
+  String get gameMultiActionSubmitted => _t('gameMultiActionSubmitted');
+  String gameMultiWaitingFor(String members) =>
+      _f('gameMultiWaitingFor', {'members': members});
+  String get gameMultiCustomInputHint => _t('gameMultiCustomInputHint');
+  String get gameMultiReturnToParty => _t('gameMultiReturnToParty');
+  String get gameMultiSwitchToSolo => _t('gameMultiSwitchToSolo');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1113,6 +1130,20 @@ class AppLocalizations {
     'gameConflictMajorityText': '전원 제출 후 가장 많은 선택이 확정됩니다.',
     'gameConflictFirstText': '가장 먼저 제출한 플레이어의 선택이 확정됩니다.',
     'gameTtsNotSupported': '음성 지원 준비 중입니다.',
+    'gameMultiExpelVoteTitle': '추방 투표 발의',
+    'gameMultiExpelVoteContent': '{nickname} 님을 파티에서 추방하시겠습니까?',
+    'gameMultiExpelVoteButton': '추방 투표',
+    'gameMultiSceneProcessing': '세계의 변화를 감지합니다...',
+    'gameMultiSceneGenerating': '씬 생성 중...',
+    'gameMultiModeSolo': '솔로 모드',
+    'gameMultiModeIndividual': '개별 행동 모드',
+    'gameMultiPartySubmit': '파티 제출 {count}/{total}',
+    'gameMultiProcessingStart': '처리 시작 중...',
+    'gameMultiActionSubmitted': '행동을 제출했습니다.',
+    'gameMultiWaitingFor': '대기 중: {members}',
+    'gameMultiCustomInputHint': '직접 행동 입력...',
+    'gameMultiReturnToParty': '파티로 복귀',
+    'gameMultiSwitchToSolo': '솔로 전환',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -1889,6 +1920,20 @@ class AppLocalizations {
     'gameConflictMajorityText': 'Most-voted choice is confirmed after all submit.',
     'gameConflictFirstText': 'First submitted choice is confirmed.',
     'gameTtsNotSupported': 'Voice support coming soon.',
+    'gameMultiExpelVoteTitle': 'Propose Expulsion Vote',
+    'gameMultiExpelVoteContent': 'Expel {nickname} from the party?',
+    'gameMultiExpelVoteButton': 'Vote to Expel',
+    'gameMultiSceneProcessing': 'Detecting world changes...',
+    'gameMultiSceneGenerating': 'Generating scene...',
+    'gameMultiModeSolo': 'Solo Mode',
+    'gameMultiModeIndividual': 'Individual Action Mode',
+    'gameMultiPartySubmit': 'Party Submit {count}/{total}',
+    'gameMultiProcessingStart': 'Processing...',
+    'gameMultiActionSubmitted': 'Action submitted.',
+    'gameMultiWaitingFor': 'Waiting: {members}',
+    'gameMultiCustomInputHint': 'Enter custom action...',
+    'gameMultiReturnToParty': 'Return to Party',
+    'gameMultiSwitchToSolo': 'Switch to Solo',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -2671,6 +2716,20 @@ class AppLocalizations {
     'gameConflictMajorityText': '全員送信後、最多得票の選択が確定します。',
     'gameConflictFirstText': '最初に送信された選択が確定します。',
     'gameTtsNotSupported': 'ボイス機能は近日対応予定。',
+    'gameMultiExpelVoteTitle': '追放投票の発議',
+    'gameMultiExpelVoteContent': '{nickname} さんをパーティから追放しますか？',
+    'gameMultiExpelVoteButton': '追放投票',
+    'gameMultiSceneProcessing': '世界の変化を感知中...',
+    'gameMultiSceneGenerating': 'シーン生成中...',
+    'gameMultiModeSolo': 'ソロモード',
+    'gameMultiModeIndividual': '個別行動モード',
+    'gameMultiPartySubmit': 'パーティ提出 {count}/{total}',
+    'gameMultiProcessingStart': '処理開始中...',
+    'gameMultiActionSubmitted': '行動を提出しました。',
+    'gameMultiWaitingFor': '待機中: {members}',
+    'gameMultiCustomInputHint': '行動を直接入力...',
+    'gameMultiReturnToParty': 'パーティに戻る',
+    'gameMultiSwitchToSolo': 'ソロに切り替え',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3382,6 +3441,20 @@ class AppLocalizations {
     'gameConflictMajorityText': '所有人提交后，得票最多的选择确定。',
     'gameConflictFirstText': '第一个提交的选择确定。',
     'gameTtsNotSupported': '语音功能即将推出。',
+    'gameMultiExpelVoteTitle': '发起驱逐投票',
+    'gameMultiExpelVoteContent': '要将 {nickname} 从队伍驱逐吗？',
+    'gameMultiExpelVoteButton': '驱逐投票',
+    'gameMultiSceneProcessing': '感知世界变化中...',
+    'gameMultiSceneGenerating': '场景生成中...',
+    'gameMultiModeSolo': '单人模式',
+    'gameMultiModeIndividual': '个人行动模式',
+    'gameMultiPartySubmit': '队伍提交 {count}/{total}',
+    'gameMultiProcessingStart': '处理开始中...',
+    'gameMultiActionSubmitted': '已提交行动。',
+    'gameMultiWaitingFor': '等待中: {members}',
+    'gameMultiCustomInputHint': '直接输入行动...',
+    'gameMultiReturnToParty': '返回队伍',
+    'gameMultiSwitchToSolo': '切换单人',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
