@@ -1,13 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import '../core/api_client.dart';
 import '../models/game_scene.dart';
 import '../services/audio_manager.dart';
 
 // ── Error types ────────────────────────────────────────────────────────────────────
 
-enum GameErrorType { insufficientCoin, insufficientGem, rateLimit, network }
+enum GameErrorType {
+  insufficientCoin,
+  insufficientGem,
+  rateLimit,
+  network,
+  firstPolicyRejected, // 선착순 정책 — 다른 플레이어가 먼저 제출
+}
 
 // ── Immutable state ───────────────────────────────────────────────────────────
 
@@ -22,6 +27,9 @@ class GameState {
   final Map<String, dynamic> debugState;
   final bool shouldShowRating;
   final GameErrorType? fatalError;
+  // 멀티플레이어 전용
+  final bool isWaiting; // 다른 플레이어의 제출 대기 중
+  final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
 
   const GameState({
     this.sessionId = '',
@@ -34,6 +42,8 @@ class GameState {
     this.debugState = const {},
     this.shouldShowRating = false,
     this.fatalError,
+    this.isWaiting = false,
+    this.actionQueue = const [],
   });
 
   GameState copyWith({
@@ -47,6 +57,8 @@ class GameState {
     Map<String, dynamic>? debugState,
     bool? shouldShowRating,
     GameErrorType? Function()? fatalError,
+    bool? isWaiting,
+    List<String>? actionQueue,
   }) {
     return GameState(
       sessionId: sessionId ?? this.sessionId,
@@ -59,16 +71,17 @@ class GameState {
       debugState: debugState ?? this.debugState,
       shouldShowRating: shouldShowRating ?? this.shouldShowRating,
       fatalError: fatalError != null ? fatalError() : this.fatalError,
+      isWaiting: isWaiting ?? this.isWaiting,
+      actionQueue: actionQueue ?? this.actionQueue,
     );
   }
 }
 
 // ── Notifier ────────────────────────────────────────────────────────────────────────
 
-class GameStateNotifier extends StateNotifier<GameState> {
-  final Ref _ref;
-
-  GameStateNotifier(this._ref) : super(const GameState());
+class GameStateNotifier extends Notifier<GameState> {
+  @override
+  GameState build() => const GameState();
 
   /// Widget props에서 초기 상태 설정. initState()에서 호출.
   void initFromWidgetProps(
@@ -107,6 +120,12 @@ class GameStateNotifier extends StateNotifier<GameState> {
         customText: customText,
       );
 
+      // 멀티: 다른 플레이어 대기 응답
+      if (res['status'] == 'waiting') {
+        state = state.copyWith(isProcessing: false, isWaiting: true);
+        return;
+      }
+
       _handleAudio(res);
 
       GameScene? scene = state.currentScene;
@@ -116,6 +135,7 @@ class GameStateNotifier extends StateNotifier<GameState> {
 
       state = state.copyWith(
         isProcessing: false,
+        isWaiting: false,
         currentScene: () => scene,
         unlockedCharacters: res['unlocked_characters'] != null
             ? List<String>.from(res['unlocked_characters'] as List)
@@ -137,6 +157,30 @@ class GameStateNotifier extends StateNotifier<GameState> {
         fatalError: () => _classifyError(e),
       );
     }
+  }
+
+  /// Firestore `current_scene` 데이터로 장면을 적용 (멀티플레이어 전용).
+  void applySceneFromFirestore(Map<String, dynamic> sceneData) {
+    try {
+      _handleAudio(sceneData);
+    } catch (_) {}
+    final scene = GameScene.fromJson(Map<String, dynamic>.from(sceneData));
+    state = state.copyWith(
+      isWaiting: false,
+      isProcessing: false,
+      currentScene: () => scene,
+      shouldShowRating: sceneData['should_show_rating'] == true,
+    );
+  }
+
+  /// Firestore `action_queue` 변화 반영.
+  void updateActionQueue(List<String> uids) {
+    state = state.copyWith(actionQueue: uids);
+  }
+
+  /// 선착순 정책 거부(403) 시 대기 상태로 전환.
+  void setWaiting() {
+    state = state.copyWith(isWaiting: true, isProcessing: false);
   }
 
   /// 게임 종료 API 호출. 결과 맵(match_rate, message)를 반환.
@@ -161,8 +205,9 @@ class GameStateNotifier extends StateNotifier<GameState> {
       for (final char in characters) {
         final id = char['character_id'] as String? ?? '';
         final name =
-            ((char['static'] ?? char['external']) as Map?)?['name'] as String? ??
-                id;
+            ((char['static'] ?? char['external']) as Map?)?['name']
+                as String? ??
+            id;
         if (id.isNotEmpty) map[id] = name;
       }
       state = state.copyWith(charIdToName: map);
@@ -170,7 +215,7 @@ class GameStateNotifier extends StateNotifier<GameState> {
   }
 
   void _handleAudio(Map<String, dynamic> res) {
-    final audio = _ref.read(audioManagerProvider);
+    final audio = ref.read(audioManagerProvider);
     final bgm = res['bgm_hint'] as Map<String, dynamic>?;
     if (bgm != null) {
       if (bgm['action'] == 'stop') {
@@ -193,6 +238,7 @@ class GameStateNotifier extends StateNotifier<GameState> {
     if (e.error is ApiException) {
       final code = (e.error as ApiException).statusCode;
       if (code == 402) return GameErrorType.insufficientCoin;
+      if (code == 403) return GameErrorType.firstPolicyRejected;
       if (code == 429) return GameErrorType.rateLimit;
     }
     return GameErrorType.network;
@@ -202,6 +248,6 @@ class GameStateNotifier extends StateNotifier<GameState> {
 // ── Provider ────────────────────────────────────────────────────────────────────────
 
 final gameStateProvider =
-    StateNotifierProvider.autoDispose<GameStateNotifier, GameState>(
-  (ref) => GameStateNotifier(ref),
-);
+    NotifierProvider.autoDispose<GameStateNotifier, GameState>(
+      GameStateNotifier.new,
+    );

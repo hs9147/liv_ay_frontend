@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../services/audio_manager.dart';
+
+class VolumeSettingsScreen extends ConsumerStatefulWidget {
+  const VolumeSettingsScreen({super.key});
+
+  @override
+  ConsumerState<VolumeSettingsScreen> createState() =>
+      _VolumeSettingsScreenState();
+}
+
+class _VolumeSettingsScreenState extends ConsumerState<VolumeSettingsScreen> {
+  late double _bgmVolume;
+  late double _sfxVolume;
+
+  @override
+  void initState() {
+    super.initState();
+    final audio = ref.read(audioManagerProvider);
+    _bgmVolume = audio.bgmVolume;
+    _sfxVolume = audio.sfxVolume;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final audio = ref.read(audioManagerProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('음량 설정'),
+        backgroundColor: Colors.black,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        children: [
+          _VolumeRow(
+            icon: Icons.music_note_outlined,
+            label: 'BGM',
+            subtitle: '배경 음악 볼륨',
+            value: _bgmVolume,
+            onChanged: (v) {
+              setState(() => _bgmVolume = v);
+              audio.setBgmVolume(v);
+            },
+          ),
+          const SizedBox(height: 32),
+          _VolumeRow(
+            icon: Icons.volume_up_outlined,
+            label: '효과음',
+            subtitle: 'SFX 볼륨',
+            value: _sfxVolume,
+            onChanged: (v) {
+              setState(() => _sfxVolume = v);
+              audio.setSfxVolume(v);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VolumeRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  const _VolumeRow({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: Colors.purpleAccent, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${(value * 100).round()}%',
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 13,
+                fontFeatures: [],
+              ),
+            ),
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+          ),
+          child: Slider(
+            value: value,
+            onChanged: onChanged,
+            activeColor: Colors.purpleAccent,
+            inactiveColor: Colors.white24,
+          ),
+        ),
+      ],
+    );
+  }
+}

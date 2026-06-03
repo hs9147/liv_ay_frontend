@@ -7,9 +7,11 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import '../core/ugc_pref_keys.dart';
+import '../l10n/app_localizations.dart';
 import '../models/event_enums.dart';
+import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
-import 'image_generation_screen.dart';
+import '../widgets/fullscreen_media_overlay.dart';
 
 const _kContextMinLength = 50;
 const _kSynopsisMinLength = 20;
@@ -24,18 +26,20 @@ const _kPrefEvents = kPrefUgcEvents;
 
 class _VoiceSettings {
   String tone = '활발'; // 활발|냉정|다정|병약|차분|거침|고상|신비
-  double pitch = 0.0;   // -3 ~ +3
-  double speed = 1.0;   // 0.85 ~ 1.15
+  double pitch = 0.0; // -3 ~ +3
+  double speed = 1.0; // 0.85 ~ 1.15
 }
 
 class _CharacterInput {
   // Static fields
-  List<String> titles = [];   // 호칭 목록 (예: ["공주님", "전하"])
+  List<String> titles = []; // 호칭 목록 (예: ["공주님", "전하"])
   String name;
+  String race;
   String personality;
   String speechStyle;
   String gender;
   String ageGroup;
+  int? age;
   String appearance;
   String face;
   String bodyType;
@@ -61,7 +65,10 @@ class _CharacterInput {
   // Audio
   final _VoiceSettings voiceSettings = _VoiceSettings();
   final Map<String, Map<String, dynamic>?> emotionBgmItems = {
-    '희': null, '노': null, '애': null, '락': null,
+    '희': null,
+    '노': null,
+    '애': null,
+    '락': null,
   };
   // Multiplayer fields
   bool requiredAppearance = false;
@@ -70,10 +77,12 @@ class _CharacterInput {
 
   _CharacterInput({
     this.name = '',
+    this.race = 'human',
     this.personality = '',
     this.speechStyle = '',
     this.gender = 'unknown',
     this.ageGroup = '불명',
+    this.age,
     this.appearance = '',
     this.face = '',
     this.bodyType = '',
@@ -101,10 +110,12 @@ class _CharacterInput {
 class _RelationshipInput {
   String charA = '';
   String charB = '';
-  int affection = 50;  // 호의 0-100
-  int hostility = 0;   // 악의 0-100
-  int trust = 0;       // 신뢰 0-100
-  int fear = 0;        // 두려움 0-100
+  String subjectName = ''; // 표시용 이름 (char_a)
+  String targetName = ''; // 표시용 이름 (char_b)
+  int affection = 0; // 호의 0-100
+  int hostility = 0; // 적대 0-100
+  int trust = 0; // 신뢰 0-100
+  int fear = 0; // 두려움 0-100
 }
 
 class _TriggerEventStage {
@@ -153,18 +164,21 @@ class _EventTriggers {
 }
 
 class _EventInput {
+  String eventId = '';
   String name = '';
   String description = '';
   String summary = '';
-  List<String> stageRange = [];   // 예) ['도입', '결말']
+  List<String> stageRange = []; // 예) ['도입', '결말']
   _EventTriggers triggers = _EventTriggers();
-  EventPriority priority = EventPriority.main;  // 0=긴급 1=메인 2=서브 3=일상
+  EventPriority priority = EventPriority.main; // 0=긴급 1=메인 2=서브 3=일상
+  bool allowRepeat = false;
   List<String> requiredCharacters = [];
   final Set<String> expandedFields = {};
 }
 
 // ── 캐릭터 선택 가능 필드 목록 (key, label, hint) ────────────────────────────────
 const _kCharStaticFields = [
+  ('race', '종족', '예: 인간, 엘프, 드래곤'),
   ('personality', '성격', '예: 냉소하고 분석적, 따뜻하고 열정적'),
   ('speechStyle', '말투', '예: 존댓말, 반말, 전문용어 자주 사용'),
   ('appearance', '외형', '예: 빨간 머리카락, 큰 키, 검은 눈동자'),
@@ -217,16 +231,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isLoading = false;
   bool _isExtractingStructure = false;
   bool _isPaidExtracting = false;
-  String _paidExtractStage = '';   // '' | 'scene_extraction' | 'event_determination' | 'event_relationship'
+  String _paidExtractStage =
+      ''; // '' | 'scene_extraction' | 'event_determination' | 'event_relationship'
   int _paidExtractProcessed = 0;
   int _paidExtractTotal = 0;
   bool _paidExtractionComplete = false;
-  String? _paidExtractContentId;
   int _paidExtractEventCount = 0;
   int _paidExtractCharCount = 0;
   bool _isPublished = false;
   bool _hasChanges = false;
-  String? _draftContentId;
+  String? _contentId;
   String _contentStatus = 'draft';
   Map<String, dynamic>? _evalResult;
   DateTime? _nextEvaluationAt;
@@ -244,6 +258,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
+  String _conflictResolution = 'host';
+  String _backgroundTimeOfDay = 'midnight';
+  String _backgroundSpecial = 'none';
+  String _backgroundDescription = '기본 배경';
 
   // 오디오 설정 (전체 카탈로그 아이템 맵 저장 — 소유 여부 확인 포함)
   List<Map<String, dynamic>> _audioCatalog = [];
@@ -281,29 +299,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } catch (_) {}
   }
 
-  void _applyAudioRecommendations(Map<String, dynamic> recs) {
-    final themeItemId = recs['theme_bgm_item_id'] as String?;
-    if (themeItemId != null) {
-      final item = _audioCatalog.where(
-          (i) => (i['shop_item_id'] as String?) == themeItemId).firstOrNull;
-      if (item != null) _themeBgmItem = item;
-    }
-    // character voice settings
-    const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
-    const validAges = ['소년', '청년', '성인', '고령'];
-    final voices = recs['character_voices'] as Map? ?? {};
-    for (final entry in voices.entries) {
-      final idx = _characters.indexWhere((c) => c.name == entry.key);
-      if (idx >= 0) {
-        final v = entry.value;
-        final tone = v is Map ? (v['tone'] as String? ?? '활발') : (v as String? ?? '활발');
-        final age = v is Map ? (v['age_group'] as String? ?? '성인') : '성인';
-        _characters[idx].voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
-        _characters[idx].ageGroup = validAges.contains(age) ? age : '불명';
-      }
-    }
-  }
-
   /// 미구입 선택 항목 존재 시 사용자에게 확인. true → 계속 진행, false → 취소
   Future<bool> _confirmUnownedItems() async {
     final unowned = _selectedUnownedItems();
@@ -313,43 +308,63 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('미구입 상품 포함', style: TextStyle(color: Colors.white)),
+        title: Text(
+          AppLocalizations.of(context).ugcUnownedItemsTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+            Text(
+              AppLocalizations.of(context).ugcUnownedItemsDesc,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
             const SizedBox(height: 12),
-            ...unowned.map((item) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                children: [
-                  const Icon(Icons.lock_outline, color: Colors.orangeAccent, size: 14),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    // 수정 후 (큰따옴표 활용)
-                    child: Text(
-                      "${item['_label']}: ${item['name'] ?? ''}",
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ...unowned.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.lock_outline,
+                      color: Colors.orangeAccent,
+                      size: 14,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Expanded(
+                      // 수정 후 (큰따옴표 활용)
+                      child: Text(
+                        "${item['_label']}: ${item['name'] ?? ''}",
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            )),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.purpleAccent,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('제외하고 진행', style: TextStyle(color: Colors.white)),
+            child: Text(
+              AppLocalizations.of(context).ugcUnownedItemsExclude,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -416,8 +431,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       jsonEncode(_buildRelationshipsPayload()),
     );
     await prefs.setString(_kPrefEvents, jsonEncode(_buildEventsPayload()));
-    if (_draftContentId != null) {
-      await prefs.setString(_kPrefContentId, _draftContentId!);
+    if (_contentId != null) {
+      await prefs.setString(_kPrefContentId, _contentId!);
     }
   }
 
@@ -430,7 +445,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _titleCtrl.text = title;
     _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
     _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';
-    _draftContentId = prefs.getString(_kPrefContentId);
+    _contentId = prefs.getString(_kPrefContentId);
     _restoreDraftStructure(
       charactersJson: prefs.getString(_kPrefCharacters),
       relationshipsJson: prefs.getString(_kPrefRelationships),
@@ -478,16 +493,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _loadExistingContent() async {
+  Future<void> _refreshContent() async {
+    final id = widget.contentId ?? _contentId;
+    if (id == null || !mounted) return;
+    await _loadExistingContent(contentId: id);
+  }
+
+  Future<void> _loadExistingContent({String? contentId}) async {
+    final id = contentId ?? widget.contentId!;
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getMyContentDetail(widget.contentId!);
+      final data = await apiClient.getMyContentDetail(id);
       if (!mounted) return;
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
       _contextCtrl.text = data['context'] as String? ?? '';
-      _draftContentId = widget.contentId;
-      _contentStatus = data['status'] as String? ??
+      _contentId = id;
+      _contentStatus =
+          data['status'] as String? ??
           ((data['is_published'] as bool? ?? false) ? 'published' : 'saved');
       _isPublished = _contentStatus == 'published';
 
@@ -496,52 +519,78 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (chars.isNotEmpty) {
         _characters.clear();
         for (final c in chars) {
-          final st = (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
-          final beh = (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
-          final dyn = (c['dynamic'] ?? c['internal']) as Map<String, dynamic>? ?? {};
-          _characters.add(_CharacterInput(
-            name: _asString(st['name']),
-            gender: st['gender'] as String? ?? 'unknown',
-            personality: _asString(st['personality']),
-            speechStyle: _asString(st['speech_style']),
-            appearance: _asString(st['appearance']),
-            face: _asString(st['face']),
-            bodyType: _asString(st['body_type']),
-            skinTone: _asString(st['skin_tone']),
-            atmosphere: _asString(st['atmosphere']),
-            job: _asString(st['job']),
-            secret: _asString(st['secret']),
-            hidden: _asString(st['hidden']),
-            forbidden: _asString(st['forbidden']),
-            talent: _asString(st['talent']),
-            imageUrl: st['base_image_url'] as String?,
-            characterId: c['character_id'] as String?,
-            ageGroup: _validAgeGroup(st['age_group']),
-            background: _asString(beh['background']),
-            goals: _asString(beh['goals'] ?? beh['purpose']),
-            plans: _asString(beh['plans']),
-            tasks: _asString(beh['tasks']),
-            values: _asString(beh['values'] ?? dyn['values']),
-            restrictions: _asString(beh['restrictions']),
-            desires: _asString(beh['desires']),
-            abilities: _asString(beh['abilities']),
-            trauma: _asString(beh['trauma']),
-          )
-            ..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []);
+          final st =
+              (c['static'] ?? c['external']) as Map<String, dynamic>? ?? {};
+          final beh =
+              (c['behavioral'] ?? c['internal']) as Map<String, dynamic>? ?? {};
+          final voice = st['voice_profile'] as Map<String, dynamic>?;
+          const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
+          final ci =
+              _CharacterInput(
+                  name: _asString(st['name']),
+                  race: _asString(st['race']).isEmpty
+                      ? 'human'
+                      : _asString(st['race']),
+                  gender: st['gender'] as String? ?? 'unknown',
+                  age: st['age'] as int?,
+                  personality: _asString(st['personality']),
+                  speechStyle: _asString(st['speech_style']),
+                  appearance: _asString(st['appearance']),
+                  face: _asString(st['face']),
+                  bodyType: _asString(st['body_type']),
+                  skinTone: _asString(st['skin_tone']),
+                  atmosphere: _asString(st['atmosphere']),
+                  job: _asString(st['job']),
+                  secret: _asString(st['secret']),
+                  hidden: _asString(st['hidden']),
+                  forbidden: _asString(st['forbidden']),
+                  talent: _asString(st['talent']),
+                  imageUrl: st['base_image_url'] as String?,
+                  characterId: c['character_id'] as String?,
+                  ageGroup: _validAgeGroup(st['age_group']),
+                  background: _asString(beh['background']),
+                  goals: _asString(beh['goals'] ?? beh['purpose']),
+                  plans: _asString(beh['plans']),
+                  tasks: _asString(beh['tasks']),
+                  values: _asString(beh['values']),
+                  restrictions: _asString(beh['restrictions']),
+                  desires: _asString(beh['desires']),
+                  abilities: _asString(beh['abilities']),
+                  trauma: _asString(beh['trauma']),
+                )
+                ..titles =
+                    (st['titles'] as List?)
+                        ?.map((e) => e.toString())
+                        .toList() ??
+                    []
+                ..requiredAppearance =
+                    st['required_appearance'] as bool? ?? false
+                ..isPlayable = st['is_playable'] as bool? ?? true;
+          if (voice != null) {
+            final tone = voice['tone'] as String? ?? '활발';
+            ci.voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
+            ci.voiceSettings.pitch =
+                (voice['pitch'] as num?)?.toDouble() ?? 0.0;
+            ci.voiceSettings.speed =
+                (voice['speed'] as num?)?.toDouble() ?? 1.0;
+          }
+          _characters.add(ci);
         }
       }
 
-      final rels =
-          (data['character_relationships'] as List?)
-                  ?.cast<Map<String, dynamic>>() ??
-              [];
-      if (rels.isNotEmpty) {
+      if (data.containsKey('character_relationships')) {
+        final rels =
+            (data['character_relationships'] as List?)
+                ?.cast<Map<String, dynamic>>() ??
+            [];
         _relationships.clear();
         for (final r in rels) {
           final rel = _RelationshipInput();
           rel.charA = r['char_a'] as String? ?? '';
           rel.charB = r['char_b'] as String? ?? '';
-          rel.affection = (r['affection'] ?? r['favor']) as int? ?? 50;
+          rel.subjectName = r['subject_name'] as String? ?? '';
+          rel.targetName = r['target_name'] as String? ?? '';
+          rel.affection = (r['affection'] ?? r['favor']) as int? ?? 0;
           rel.hostility = r['hostility'] as int? ?? 0;
           rel.trust = (r['trust'] ?? r['credity']) as int? ?? 0;
           rel.fear = r['fear'] as int? ?? 0;
@@ -555,47 +604,72 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _events.clear();
         for (final ev in evts) {
           final evt = _EventInput();
+          evt.eventId = ev['event_id'] as String? ?? '';
           evt.name = ev['name'] as String? ?? '';
           evt.description = ev['description'] as String? ?? '';
           evt.summary = ev['summary'] as String? ?? '';
-          evt.stageRange = (ev['stage_range'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          evt.stageRange =
+              (ev['stage_range'] as List?)?.map((e) => e.toString()).toList() ??
+              [];
           final triggersData = ev['triggers'] as Map<String, dynamic>?;
           if (triggersData != null) {
             evt.triggers = _parseTriggers(triggersData);
           }
-          final rawPriority = (ev['priority'] as int?)?.clamp(0, 3) ??
+          final rawPriority =
+              (ev['priority'] as int?)?.clamp(0, 3) ??
               (ev['is_key_event'] == true ? 2 : 1);
           evt.priority = EventPriority.values[rawPriority];
+          evt.allowRepeat = ev['allow_repeat'] as bool? ?? false;
           evt.requiredCharacters =
-              (ev['required_characters'] as List?)?.map((e) => e.toString()).toList() ?? [];
+              (ev['required_characters'] as List?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              [];
           _events.add(evt);
         }
       }
-      _coverImageUrl = data['thumbnail_url'] as String?;
+      final bg = data['background'] as Map<String, dynamic>?;
+      _coverImageUrl =
+          data['thumbnail_url'] as String? ?? bg?['image_url'] as String?;
       _maxPlayers = ((data['max_players'] as int?) ?? 1).clamp(1, 10);
       final rawMode = data['game_mode'] as String? ?? 'sync';
       _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
       _turnTimeLimit = ((data['turn_time_limit'] as int?) ?? 0).clamp(0, 1440);
       final rawTimeout = data['timeout_change'] as String? ?? 'none';
-      _timeoutChange = const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
+      _timeoutChange =
+          const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
           ? rawTimeout
           : 'none';
       _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
       _partySizeLimit = ((data['party_size_limit'] as int?) ?? 1).clamp(1, 5);
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
-      _individualActivityAllowed = (data['individual_activity_allowed'] as bool?) ?? false;
+      _individualActivityAllowed =
+          (data['individual_activity_allowed'] as bool?) ?? false;
       _tempSoloAllowed = (data['temp_solo_allowed'] as bool?) ?? false;
       final rawCharSel = data['character_selection'] as String? ?? 'player';
-      _characterSelection = const {'player', 'random'}.contains(rawCharSel) ? rawCharSel : 'player';
-      _characterSelectionPublic = (data['character_selection_public'] as bool?) ?? true;
-      _eraCtrl.text = ((data['background'] as Map?)?['era'] as String?) ?? '';
+      _characterSelection = const {'player', 'random'}.contains(rawCharSel)
+          ? rawCharSel
+          : 'player';
+      _characterSelectionPublic =
+          (data['character_selection_public'] as bool?) ?? true;
+      _eraCtrl.text = (bg?['era'] as String?) ?? '';
+      _backgroundTimeOfDay = bg?['time_of_day'] as String? ?? 'midnight';
+      _backgroundSpecial = bg?['special'] as String? ?? 'none';
+      _backgroundDescription = bg?['description'] as String? ?? '기본 배경';
+      final rawConflict = data['conflict_resolution'] as String? ?? 'host';
+      _conflictResolution =
+          const {'host', 'vote', 'random'}.contains(rawConflict)
+          ? rawConflict
+          : 'host';
 
       setState(() {});
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('콘텐츠를 불러오지 못했습니다.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcContentLoadError),
+          ),
         );
       }
     } finally {
@@ -606,19 +680,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 유효성 검사 ──────────────────────────────────────────────
 
   String? _validate() {
-    if (_titleCtrl.text.trim().isEmpty) return '콘텐츠 제목을 입력해 주세요.';
+    if (_titleCtrl.text.trim().isEmpty)
+      return AppLocalizations.of(context).ugcValidationTitleEmpty;
     for (int i = 0; i < _characters.length; i++) {
       if (_characters[i].name.trim().isEmpty) {
-        return '캐릭터 ${i + 1}의 이름을 입력해 주세요.';
+        return AppLocalizations.of(context).ugcValidationCharName(i);
       }
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
-      return '시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
-          '(현재 ${_synopsisCtrl.text.trim().length}자)';
+      return AppLocalizations.of(context).ugcValidationSynopsisShort(
+        _kSynopsisMinLength,
+        _synopsisCtrl.text.trim().length,
+      );
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
-      return '세계란 설정은 최소 $_kContextMinLength자 이상 입력해 주세요. '
-          '(현재 ${_contextCtrl.text.trim().length}자)';
+      return AppLocalizations.of(context).ugcValidationContextShort(
+        _kContextMinLength,
+        _contextCtrl.text.trim().length,
+      );
     }
     return null;
   }
@@ -628,17 +707,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final diff = dt.difference(now);
     final hhmm =
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    if (diff.isNegative) return '지금 재평가 가능';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}분 후 ($hhmm)';
-    return '${diff.inHours}시간 ${diff.inMinutes % 60}분 후 ($hhmm)';
+    if (diff.isNegative) return AppLocalizations.of(context).ugcTimeReevalNow;
+    if (diff.inMinutes < 60)
+      return AppLocalizations.of(
+        context,
+      ).ugcTimeMinutesAfter('${diff.inMinutes}', hhmm);
+    return AppLocalizations.of(
+      context,
+    ).ugcTimeHoursAfter('${diff.inHours}', '${diff.inMinutes % 60}', hhmm);
   }
 
   String _formatTimeLimit(int minutes) {
-    if (minutes == 0) return '제한 없음';
-    if (minutes < 60) return '$minutes분';
+    if (minutes == 0) return AppLocalizations.of(context).ugcTimeLimitUnlimited;
+    if (minutes < 60)
+      return '$minutes${AppLocalizations.of(context).ugcTimeLimitMinSuffix}';
     final h = minutes ~/ 60;
     final m = minutes % 60;
-    return m == 0 ? '$h시간' : '$h시간 $m분';
+    return m == 0
+        ? '$h${AppLocalizations.of(context).ugcTimeLimitHourSuffix}'
+        : '$h${AppLocalizations.of(context).ugcTimeLimitHourSuffix} $m${AppLocalizations.of(context).ugcTimeLimitMinSuffix}';
   }
 
   List<Map<String, dynamic>> _buildCharactersPayload() {
@@ -648,10 +735,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'static': {
           'name': c.name.trim(),
           'gender': c.gender,
-          'age': null,
+          'age': c.age,
           'height': null,
           'weight': null,
-          'race': 'human',
+          'race': c.race.trim().isEmpty ? 'human' : c.race.trim(),
           'personality': c.personality.trim(),
           if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
           if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
@@ -687,15 +774,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'abilities': c.abilities.trim(),
           'trauma': c.trauma.trim(),
         },
-        'dynamic': {
-          'region': '',
-          'place': '',
-          'outfit': '',
-          'hair': '',
-          'joy': 50, 'anger': 0, 'sadness': 0, 'pleasure': 50,
-          'stress': 0, 'madness': 0, 'lethargy': 0,
-          'stamina': 100, 'fatigue': 0, 'injury': 0,
-        },
         'relationships': {},
         'is_protagonist': _maxPlayers == 1 && i == 0,
       };
@@ -703,50 +781,62 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   List<Map<String, dynamic>> _buildCharactersDraftPayload() {
-    return _characters.map((c) => {
-      if (c.characterId != null) 'character_id': c.characterId,
-      'static': {
-        'name': c.name.trim(),
-        'gender': c.gender,
-        'personality': c.personality.trim(),
-        'speech_style': c.speechStyle.trim(),
-        'age_group': c.ageGroup,
-        'appearance': c.appearance.trim(),
-        'face': c.face.trim(),
-        'body_type': c.bodyType.trim(),
-        'skin_tone': c.skinTone.trim(),
-        'atmosphere': c.atmosphere.trim(),
-        if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
-        if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
-        'hidden': c.hidden.trim(),
-        'forbidden': c.forbidden.trim(),
-        'talent': c.talent.trim(),
-        if (c.titles.isNotEmpty) 'titles': c.titles,
-        if (c.imageUrl != null && c.imageUrl!.isNotEmpty) 'base_image_url': c.imageUrl,
-      },
-      'behavioral': {
-        'background': c.background.trim(),
-        'goals': c.goals.trim(),
-        'plans': c.plans.trim(),
-        'tasks': c.tasks.trim(),
-        'values': c.values.trim(),
-        'restrictions': c.restrictions.trim(),
-        'desires': c.desires.trim(),
-        'abilities': c.abilities.trim(),
-        'trauma': c.trauma.trim(),
-      },
-    }).toList();
+    return _characters
+        .map(
+          (c) => {
+            if (c.characterId != null) 'character_id': c.characterId,
+            'static': {
+              'name': c.name.trim(),
+              'race': c.race.trim().isEmpty ? 'human' : c.race.trim(),
+              'gender': c.gender,
+              'personality': c.personality.trim(),
+              'speech_style': c.speechStyle.trim(),
+              'age_group': c.ageGroup,
+              'appearance': c.appearance.trim(),
+              'face': c.face.trim(),
+              'body_type': c.bodyType.trim(),
+              'skin_tone': c.skinTone.trim(),
+              'atmosphere': c.atmosphere.trim(),
+              if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
+              if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
+              'hidden': c.hidden.trim(),
+              'forbidden': c.forbidden.trim(),
+              'talent': c.talent.trim(),
+              if (c.titles.isNotEmpty) 'titles': c.titles,
+              if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
+                'base_image_url': c.imageUrl,
+            },
+            'behavioral': {
+              'background': c.background.trim(),
+              'goals': c.goals.trim(),
+              'plans': c.plans.trim(),
+              'tasks': c.tasks.trim(),
+              'values': c.values.trim(),
+              'restrictions': c.restrictions.trim(),
+              'desires': c.desires.trim(),
+              'abilities': c.abilities.trim(),
+              'trauma': c.trauma.trim(),
+            },
+          },
+        )
+        .toList();
   }
 
   List<Map<String, dynamic>> _buildRelationshipsPayload() {
-    return _relationships.map((r) => {
-      'char_a': r.charA.trim(),
-      'char_b': r.charB.trim(),
-      'affection': r.affection,
-      'hostility': r.hostility,
-      'trust': r.trust,
-      'fear': r.fear,
-    }).toList();
+    return _relationships
+        .map(
+          (r) => {
+            'char_a': r.charA.trim(),
+            'char_b': r.charB.trim(),
+            if (r.subjectName.isNotEmpty) 'subject_name': r.subjectName,
+            if (r.targetName.isNotEmpty) 'target_name': r.targetName,
+            'affection': r.affection,
+            'hostility': r.hostility,
+            'trust': r.trust,
+            'fear': r.fear,
+          },
+        )
+        .toList();
   }
 
   List<Map<String, dynamic>> _buildEventsPayload() {
@@ -755,13 +845,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .entries
         .map(
           (e) => {
-            'event_id': 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
+            'event_id': e.value.eventId.isNotEmpty
+                ? e.value.eventId
+                : 'evt_${e.key}_${DateTime.now().millisecondsSinceEpoch}',
             'name': e.value.name.trim(),
             'description': e.value.description.trim(),
-            if (e.value.summary.trim().isNotEmpty) 'summary': e.value.summary.trim(),
-            if (e.value.stageRange.isNotEmpty) 'stage_range': e.value.stageRange,
+            if (e.value.summary.trim().isNotEmpty)
+              'summary': e.value.summary.trim(),
+            if (e.value.stageRange.isNotEmpty)
+              'stage_range': e.value.stageRange,
             'triggers': _buildTriggersMap(e.value.triggers),
             'priority': e.value.priority.index,
+            'allow_repeat': e.value.allowRepeat,
             'required_characters': e.value.requiredCharacters,
           },
         )
@@ -783,7 +878,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (emotions.isNotEmpty) charBgm[key] = emotions;
     }
     return {
-      if (themeUrl != null && themeUrl.isNotEmpty) 'theme_bgm': {'url': themeUrl},
+      if (themeUrl != null && themeUrl.isNotEmpty)
+        'theme_bgm': {'url': themeUrl},
       if (charBgm.isNotEmpty) 'character_bgm': charBgm,
     };
   }
@@ -792,41 +888,67 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   List<Map<String, dynamic>> _selectedUnownedItems() {
     final unowned = <Map<String, dynamic>>[];
     if (_themeBgmItem != null && _themeBgmItem!['owned'] != true) {
-      unowned.add({..._themeBgmItem!, '_label': '메인 테마 BGM'});
+      unowned.add({
+        ..._themeBgmItem!,
+        '_label': AppLocalizations.of(context).ugcMainThemeBgm,
+      });
     }
     for (final c in _characters) {
       for (final e in c.emotionBgmItems.entries) {
         final item = e.value;
         if (item != null && item['owned'] != true) {
-          final labels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
-          unowned.add({...item, '_label': '${c.name} ${labels[e.key] ?? e.key} BGM'});
+          final labels = {
+            '희': AppLocalizations.of(context).ugcEmotionJoy,
+            '노': AppLocalizations.of(context).ugcEmotionAnger,
+            '애': AppLocalizations.of(context).ugcEmotionSadness,
+            '락': AppLocalizations.of(context).ugcEmotionPleasure,
+          };
+          unowned.add({
+            ...item,
+            '_label': '${c.name} ${labels[e.key] ?? e.key} BGM',
+          });
         }
       }
     }
     return unowned;
   }
 
-  Future<bool> _ensureDraftCreated() async {
+  /// 이미지 생성 전 콘텐츠 동기화: 신규면 autoSave, 기존이면 updateContent
+  Future<bool> _syncBeforeImageGen() async {
+    setState(() => _isLoading = true);
     try {
-      if (_draftContentId != null && _contentStatus != 'draft') return true;
+      if (_contentId == null) {
+        final saved = await _autoSave();
+        if (!saved) return false;
+      } else {
+        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
-      final createRes = await apiClient.saveContentDraft(
+  Future<bool> _autoSave() async {
+    try {
+      final res = await apiClient.saveContentDraft(
         _buildContentPayload(draft: true),
       );
-      _draftContentId = createRes['content_id'] as String?;
-      _contentStatus = createRes['status'] as String? ?? 'draft';
-      _applyCharacterIdsFromResponse(createRes);
-
-      if (_draftContentId != null) {
+      _contentId = res['content_id'] as String? ?? _contentId;
+      _contentStatus = res['status'] as String? ?? 'draft';
+      _applyCharacterIdsFromResponse(res);
+      if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
+        await prefs.setString(_kPrefContentId, _contentId!);
       }
       return true;
     } on DioException catch (e) {
       if (mounted) {
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '임시저장 생성에 실패했습니다.';
+            : AppLocalizations.of(context).ugcAutoSaveError;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(msg)));
@@ -838,32 +960,35 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<bool> _saveForEvaluation() async {
     final validationError = _validate();
     if (validationError != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(validationError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(validationError)));
       return false;
     }
 
+    if (_contentId == null) {
+      final saved = await _autoSave();
+      if (!saved || !mounted) return false;
+    }
+
     try {
-      final Map<String, dynamic> res;
-      if (_draftContentId == null || _contentStatus == 'draft') {
-        res = await apiClient.createContent(_buildContentPayload());
-      } else {
-        res = await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
-      }
-      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      final res = await apiClient.updateContent(
+        _contentId!,
+        _buildUpdatePayload(),
+      );
+      _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'saved';
       _applyCharacterIdsFromResponse(res);
-      if (_draftContentId != null) {
+      if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
+        await prefs.setString(_kPrefContentId, _contentId!);
       }
       return true;
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '콘텐츠 저장에 실패했습니다.';
+          : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return false;
     }
@@ -871,31 +996,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
-    setState(() => _isLoading = true);
-    final ok = await _ensureDraftCreated();
-    setState(() => _isLoading = false);
-    if (!ok || !mounted) return;
+    final synced = await _syncBeforeImageGen();
+    if (!synced || !mounted) return;
 
     final charId = c.characterId;
     if (charId == null || charId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcCharIdError)),
       );
       return;
     }
 
-    final url = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ImageGenerationScreen(
-          contentId: _draftContentId!,
-          characterId: charId,
-          defaultPrompt: c.appearance.isNotEmpty ? c.appearance : null,
-        ),
-      ),
+    final url = await _showStylePickerAndGenerate(
+      title: '${c.name} ${AppLocalizations.of(context).ugcCoverGenTitle}',
+      onGenerate: (style) => apiClient.generateImage({
+        'content_id': _contentId!,
+        'character_id': charId,
+        'target': 'character',
+        'style': style,
+      }),
     );
-    if (url != null && url.isNotEmpty) {
+    if (url != null && url.isNotEmpty && mounted) {
       setState(() => c.imageUrl = url);
+      await _refreshContent();
     }
   }
 
@@ -908,7 +1031,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     try {
       final ok = await _saveForEvaluation();
       if (!ok || !mounted) return;
-      final evalRes = await apiClient.evaluateContent(_draftContentId!);
+      final evalRes = await apiClient.evaluateContent(_contentId!);
       if (mounted) {
         setState(() {
           _evalResult = evalRes;
@@ -927,17 +1050,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final apiErr = e.error as ApiException;
         if (apiErr.statusCode == 429) {
           final data = e.response?.data;
-          final nextAt = data is Map ? data['next_evaluation_at'] as String? : null;
+          final nextAt = data is Map
+              ? data['next_evaluation_at'] as String?
+              : null;
           if (nextAt != null && mounted) {
-            setState(() =>
-                _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal());
+            setState(
+              () => _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal(),
+            );
           }
-          msg = '60점 미만입니다. 재평가 가능 시간을 확인하세요.';
+          msg = AppLocalizations.of(context).ugcEvalErrorScoreTooLow;
         } else {
           msg = apiErr.message;
         }
       } else {
-        msg = '네트워크 오류가 발생했습니다.';
+        msg = AppLocalizations.of(context).ugcEvalErrorNetwork;
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -946,21 +1072,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _registerContent() async {
-    if (_draftContentId == null) return;
+    if (_contentId == null) return;
     setState(() => _isLoading = true);
     try {
-      await apiClient.registerContent(_draftContentId!);
+      await apiClient.registerContent(_contentId!);
       if (mounted) {
         setState(() => _contentStatus = 'registered');
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('비공개로 등록되었습니다.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcRegisterSuccess),
+          ),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '등록에 실패했습니다.';
+          : AppLocalizations.of(context).ugcRegisterError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -968,36 +1096,45 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _confirmDeleteContent() async {
-    if (_draftContentId == null) return;
+    if (_contentId == null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('작품 삭제', style: TextStyle(color: Colors.white)),
-        content: const Column(
+        title: Text(
+          AppLocalizations.of(context).ugcDeleteTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
-              style: TextStyle(color: Colors.white70),
+              AppLocalizations.of(context).ugcDeleteContent,
+              style: const TextStyle(color: Colors.white70),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Text(
-              '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
-              style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
+              AppLocalizations.of(context).ugcDeleteWarning,
+              style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: const TextStyle(color: Colors.redAccent),
+            ),
           ),
         ],
       ),
@@ -1006,19 +1143,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await apiClient.deleteContent(_draftContentId!);
+      await apiClient.deleteContent(_contentId!);
       await _clearDraft();
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('작품이 삭제되었습니다.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcDeleteSuccess),
+          ),
+        );
         Navigator.pop(context);
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '삭제에 실패했습니다.';
+          : AppLocalizations.of(context).authGenericError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
@@ -1051,14 +1190,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         maxChildSize: 0.9,
         builder: (_, controller) => Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                '표지 이미지 선택',
+                AppLocalizations.of(context).ugcCoverPickerTitle,
                 style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold),
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             Expanded(
@@ -1067,19 +1207,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 builder: (_, snap) {
                   if (snap.connectionState != ConnectionState.done) {
                     return const Center(
-                        child: CircularProgressIndicator(
-                            color: Colors.amberAccent));
+                      child: CircularProgressIndicator(
+                        color: Colors.amberAccent,
+                      ),
+                    );
                   }
                   final allItems = List<Map<String, dynamic>>.from(
-                      (snap.data?['items'] as List?) ?? []);
+                    (snap.data?['items'] as List?) ?? [],
+                  );
                   final imageItems = allItems
-                      .where((item) =>
-                          (item['type'] as String? ?? '') == 'cover')
+                      .where(
+                        (item) => (item['type'] as String? ?? '') == 'cover',
+                      )
                       .toList();
                   if (imageItems.isEmpty) {
-                    return const Center(
-                      child: Text('생성된 표지 이미지가 없습니다.',
-                          style: TextStyle(color: Colors.white54)),
+                    return Center(
+                      child: Text(
+                        AppLocalizations.of(context).ugcCoverPickerEmpty,
+                        style: TextStyle(color: Colors.white54),
+                      ),
                     );
                   }
                   return GridView.builder(
@@ -1087,11 +1233,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     padding: const EdgeInsets.all(12),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 6,
-                      mainAxisSpacing: 6,
-                      childAspectRatio: 2 / 3,
-                    ),
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 6,
+                          mainAxisSpacing: 6,
+                          childAspectRatio: 2 / 3,
+                        ),
                     itemCount: imageItems.length,
                     itemBuilder: (_, i) {
                       final item = imageItems[i];
@@ -1108,8 +1254,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             cacheKey: item['id'] as String?,
                             fit: BoxFit.cover,
                             errorWidget: (_, __, ___) => const Icon(
-                                Icons.broken_image,
-                                color: Colors.white24),
+                              Icons.broken_image,
+                              color: Colors.white24,
+                            ),
                           ),
                         ),
                       );
@@ -1125,29 +1272,505 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _openCoverImageGen() async {
-    setState(() => _isLoading = true);
-    final ok = await _ensureDraftCreated();
-    setState(() => _isLoading = false);
-    if (!ok || !mounted) return;
+    final synced = await _syncBeforeImageGen();
+    if (!synced || !mounted) return;
 
-    final coverChars = _characters
-        .where((c) => c.characterId != null && c.imageUrl != null && c.imageUrl!.isNotEmpty)
-        .map((c) => {'id': c.characterId!, 'name': c.name, 'imageUrl': c.imageUrl})
+    // 이미지/이름이 있는 캐릭터만 선택 대상
+    final selectableChars = _characters
+        .where((c) => c.characterId != null && c.characterId!.isNotEmpty)
         .toList();
 
-    final url = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ImageGenerationScreen(
-          contentId: _draftContentId!,
-          isCover: true,
-          coverCharacters: coverChars,
+    final l10nStyles = AppLocalizations.of(context);
+    final _fallback = [
+      {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
+      {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
+      {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
+    ];
+    final _loaded = ref.read(imageStylesProvider).value ?? [];
+    final List<Map<String, dynamic>> styles = _loaded.isNotEmpty
+        ? _loaded
+        : _fallback;
+
+    String selectedStyle = 'anime';
+    final Set<String> selectedIds = {};
+
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 32,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                AppLocalizations.of(context).ugcCoverGenTitle,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (selectableChars.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Text(
+                      AppLocalizations.of(context).ugcCoverGenCharacters,
+                      style: TextStyle(color: Colors.white70, fontSize: 13),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      AppLocalizations.of(context).ugcCoverGenMaxChars,
+                      style: TextStyle(
+                        color: selectedIds.length >= 3
+                            ? Colors.purpleAccent
+                            : Colors.white38,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: selectableChars.map((c) {
+                    final id = c.characterId!;
+                    final isSelected = selectedIds.contains(id);
+                    final canSelect = isSelected || selectedIds.length < 3;
+                    return GestureDetector(
+                      onTap: canSelect
+                          ? () => setSheet(() {
+                              if (isSelected) {
+                                selectedIds.remove(id);
+                              } else {
+                                selectedIds.add(id);
+                              }
+                            })
+                          : null,
+                      child: Opacity(
+                        opacity: canSelect ? 1.0 : 0.4,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Stack(
+                              children: [
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? Colors.purpleAccent
+                                          : Colors.white24,
+                                      width: isSelected ? 2.5 : 1,
+                                    ),
+                                  ),
+                                  child: ClipOval(
+                                    child:
+                                        c.imageUrl != null &&
+                                            c.imageUrl!.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: c.imageUrl!,
+                                            fit: BoxFit.cover,
+                                            errorWidget: (_, __, ___) =>
+                                                const Icon(
+                                                  Icons.person,
+                                                  color: Colors.white38,
+                                                ),
+                                          )
+                                        : const Icon(
+                                            Icons.person,
+                                            color: Colors.white38,
+                                          ),
+                                  ),
+                                ),
+                                if (isSelected)
+                                  Positioned(
+                                    right: 0,
+                                    bottom: 0,
+                                    child: Container(
+                                      width: 18,
+                                      height: 18,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.purpleAccent,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.check,
+                                        size: 12,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              width: 60,
+                              child: Text(
+                                c.name.isEmpty
+                                    ? AppLocalizations.of(
+                                        context,
+                                      ).ugcCharNameEmpty
+                                    : c.name,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.white54,
+                                  fontSize: 11,
+                                ),
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Text(
+                AppLocalizations.of(context).ugcCoverGenStyleLabel,
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: styles.map((s) {
+                  final id = s['id'] as String? ?? '';
+                  final label = s['label'] as String? ?? id;
+                  final isSelected = selectedStyle == id;
+                  return ChoiceChip(
+                    label: Text(
+                      label,
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : Colors.white70,
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: Colors.purpleAccent,
+                    backgroundColor: const Color(0xFF2A2A3C),
+                    onSelected: (_) => setSheet(() => selectedStyle = id),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.white24),
+                      ),
+                      child: Text(
+                        AppLocalizations.of(context).cancel,
+                        style: const TextStyle(color: Colors.white54),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent,
+                      ),
+                      child: Text(
+                        AppLocalizations.of(context).ugcCoverGenGenerate,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
-    if (url != null && url.isNotEmpty && mounted) {
-      setState(() => _coverImageUrl = url);
+
+    if (confirmed != true || !mounted) return;
+
+    // 생성 중 로딩 다이얼로그
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(color: Colors.purpleAccent),
+              const SizedBox(height: 20),
+              Text(
+                AppLocalizations.of(context).ugcCharImageGenLoading,
+                style: TextStyle(color: Colors.white, fontSize: 15),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                AppLocalizations.of(context).ugcCoverGenTitle,
+                style: const TextStyle(color: Colors.white54, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    String? generatedUrl;
+    try {
+      final res = await apiClient.generateCoverImage(
+        _contentId!,
+        characterIds: selectedIds.toList(),
+        style: selectedStyle,
+      );
+      final url =
+          res['thumbnail_url'] as String? ??
+          res['image_url'] as String? ??
+          res['url'] as String? ??
+          '';
+      generatedUrl = url.isNotEmpty ? url : null;
+    } on DioException catch (e) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        final msg = (e.error is ApiException)
+            ? (e.error as ApiException).message
+            : AppLocalizations.of(context).ugcImageGenError;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
+      }
+      return;
     }
+    if (mounted) Navigator.of(context, rootNavigator: true).pop();
+
+    if (generatedUrl == null || !mounted) return;
+
+    // 전체화면 오버레이로 결과 표시 — 적용(true) or 닫기(null)
+    final applied = await FullscreenMediaOverlay.show(
+      context: context,
+      url: generatedUrl,
+      isVideo: false,
+      showApply: true,
+    );
+
+    if (applied == true && mounted) {
+      setState(() => _coverImageUrl = generatedUrl);
+      await _refreshContent();
+    }
+  }
+
+  Future<String?> _showStylePickerAndGenerate({
+    required String title,
+    required Future<Map<String, dynamic>> Function(String style) onGenerate,
+  }) async {
+    final l10nStyles = AppLocalizations.of(context);
+    final _fallback2 = [
+      {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
+      {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
+      {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
+    ];
+    final _loaded2 = ref.read(imageStylesProvider).value ?? [];
+    final List<Map<String, dynamic>> styles = _loaded2.isNotEmpty
+        ? _loaded2
+        : _fallback2;
+    String selectedStyle = 'anime';
+
+    if (!mounted) return null;
+
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheet) => Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  AppLocalizations.of(context).ugcCharImageGenStyleSelect,
+                  style: TextStyle(color: Colors.white54, fontSize: 13),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: styles.map((s) {
+                    final id = s['id'] as String? ?? '';
+                    final label = s['label'] as String? ?? id;
+                    final isSelected = selectedStyle == id;
+                    return ChoiceChip(
+                      label: Text(
+                        label,
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : Colors.white70,
+                        ),
+                      ),
+                      selected: isSelected,
+                      selectedColor: Colors.purpleAccent,
+                      backgroundColor: const Color(0xFF2A2A3C),
+                      onSelected: (_) => setSheet(() => selectedStyle = id),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.white24),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).cancel,
+                          style: const TextStyle(color: Colors.white54),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.purpleAccent,
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).ugcCoverGenGenerate,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return null;
+
+    // 생성 중 로딩 다이얼로그
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(color: Colors.purpleAccent),
+              const SizedBox(height: 20),
+              Text(
+                AppLocalizations.of(context).ugcCharImageGenLoading,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                style: const TextStyle(color: Colors.white54, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    String? generatedUrl;
+    try {
+      final res = await onGenerate(selectedStyle);
+      final url =
+          res['base_image_url'] as String? ??
+          res['image_url'] as String? ??
+          res['url'] as String? ??
+          '';
+      generatedUrl = url.isNotEmpty ? url : null;
+    } on DioException catch (e) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        final msg = (e.error is ApiException)
+            ? (e.error as ApiException).message
+            : AppLocalizations.of(context).ugcImageGenError;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
+      }
+      return null;
+    }
+    if (mounted) Navigator.of(context, rootNavigator: true).pop();
+
+    if (generatedUrl == null || !mounted) return null;
+
+    // 전체화면 오버레이로 결과 표시 — 적용(true) or 닫기(null)
+    final applied = await FullscreenMediaOverlay.show(
+      context: context,
+      url: generatedUrl,
+      isVideo: false,
+      showApply: true,
+    );
+
+    return applied == true ? generatedUrl : null;
   }
 
   Future<void> _openMediaLibraryForCharacter(int charIndex) async {
@@ -1156,18 +1779,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('캐릭터 이미지 수정', style: TextStyle(color: Colors.white)),
-        content: const Text('캐릭터 이미지를 수정하시겠습니까?',
-            style: TextStyle(color: Colors.white70)),
+        title: Text(
+          AppLocalizations.of(context).ugcCharImageModTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).ugcCharImageModQuestion,
+          style: TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.purpleAccent,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('수정하기', style: TextStyle(color: Colors.white)),
+            child: Text(
+              AppLocalizations.of(context).ugcCharImageModButton,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -1193,7 +1829,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('미디어 보관함을 불러오지 못했습니다.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcMediaLibError),
+          ),
         );
       }
     } finally {
@@ -1206,28 +1844,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (widget.contentId != null && _contentStatus != 'draft') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).ugcExtractExistingDisabled,
+          ),
         ),
       );
       return;
     }
 
     if (_titleCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('콘텐츠 제목을 먼저 입력해 주세요.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractNoTitle)),
+      );
       return;
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).ugcExtractSynopsisShort(_kSynopsisMinLength),
+          ),
+        ),
       );
       return;
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).ugcExtractContextShort(_kContextMinLength),
+          ),
+        ),
       );
       return;
     }
@@ -1237,24 +1889,27 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text(
-            '구조 정보 덮어쓰기',
-            style: TextStyle(color: Colors.white),
+          title: Text(
+            AppLocalizations.of(context).ugcExtractOverlapTitle,
+            style: const TextStyle(color: Colors.white),
           ),
-          content: const Text(
-            '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.',
-            style: TextStyle(color: Colors.white70),
+          content: Text(
+            AppLocalizations.of(context).ugcExtractOverlapContent,
+            style: const TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+              child: Text(
+                AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text(
-                '추출하기',
-                style: TextStyle(color: Colors.purpleAccent),
+              child: Text(
+                AppLocalizations.of(context).ugcExtractButton,
+                style: const TextStyle(color: Colors.purpleAccent),
               ),
             ),
           ],
@@ -1274,34 +1929,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': maxChars,
         'max_events': maxEvts,
+        if (_contentId != null) 'content_id': _contentId,
       });
       if (!mounted) return;
 
-      final extractedCharacters = _parseExtractedCharacters(res['characters'], maxChars: maxChars);
-      final extractedEvents = _parseExtractedEvents(res['events'], maxEvents: maxEvts);
+      // 백엔드가 생성한 content_id 수신
+      final resultId = res['content_id'] as String?;
+      if (resultId != null) {
+        _contentId = resultId;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kPrefContentId, resultId);
+      }
 
       setState(() {
-        _characters
-          ..clear()
-          ..addAll(
-            extractedCharacters.isNotEmpty
-                ? extractedCharacters
-                : [_CharacterInput()],
-          );
-        _relationships.clear(); // v2.6: character_relationships 응답에서 제거됨
-        _events
-          ..clear()
-          ..addAll(extractedEvents);
-        _draftContentId = null;
-        _structureRevision++;
         _evalResult = null;
+        _structureRevision++;
       });
+      await _refreshContent();
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kPrefContentId);
       if (!mounted) return;
-      _scheduleSave();
-
       final warnings =
           (res['warnings'] as List?)
               ?.map((w) => w.toString())
@@ -1312,14 +1958,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         await _showExtractionWarnings(warnings);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('AI 추출 결과를 입력 폼에 반영했습니다.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcExtractResultSaved),
+          ),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '구조 추출에 실패했습니다.';
+          : AppLocalizations.of(context).ugcExtractError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isExtractingStructure = false);
@@ -1331,8 +1979,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (widget.contentId != null && _contentStatus != 'draft') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).ugcExtractExistingDisabled,
+          ),
         ),
       );
       return;
@@ -1340,19 +1990,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (_titleCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('콘텐츠 제목을 먼저 입력해 주세요.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractNoTitle)),
       );
       return;
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).ugcExtractSynopsisShort(_kSynopsisMinLength),
+          ),
+        ),
       );
       return;
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).ugcExtractContextShort(_kContextMinLength),
+          ),
+        ),
       );
       return;
     }
@@ -1360,30 +2022,43 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final user = ref.read(userProvider);
     if (user.gems < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('보석이 부족합니다. (1보석 필요)')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).ugcGemInsufficient),
+        ),
       );
       return;
     }
 
     final confirmMsg = _hasStructureInput
-        ? '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n정밀 추출 시 보석 1개가 소모됩니다.'
-        : '씬 단위 정밀 분석을 실행합니다.\n보석 1개가 소모됩니다. 계속하시겠습니까?';
+        ? AppLocalizations.of(context).ugcExtractPaidConfirmExisting
+        : AppLocalizations.of(context).ugcExtractPaidConfirmNew;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('정밀 추출', style: TextStyle(color: Colors.white)),
-        content: Text(confirmMsg, style: const TextStyle(color: Colors.white70)),
+        title: Text(
+          AppLocalizations.of(context).ugcExtractPaidTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          confirmMsg,
+          style: const TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('추출하기 (◆ 1보석)',
-                style: TextStyle(color: Colors.amberAccent)),
+            child: Text(
+              AppLocalizations.of(context).ugcExtractPaidButton,
+              style: TextStyle(color: Colors.amberAccent),
+            ),
           ),
         ],
       ),
@@ -1404,6 +2079,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': user.maxCharacters,
         'max_events': user.maxEvents,
+        if (_contentId != null) 'content_id': _contentId,
       })) {
         if (!mounted) break;
         final type = event['type'] as String?;
@@ -1415,16 +2091,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractStage = stage;
               _paidExtractProcessed =
                   (event['accumulated_chars'] as num?)?.toInt() ?? 0;
-              _paidExtractTotal =
-                  (event['total_chars'] as num?)?.toInt() ?? 0;
+              _paidExtractTotal = (event['total_chars'] as num?)?.toInt() ?? 0;
             });
           } else if (stage == 'event_determination') {
             setState(() {
               _paidExtractStage = stage;
               _paidExtractProcessed =
                   (event['processed_scenes'] as num?)?.toInt() ?? 0;
-              _paidExtractTotal =
-                  (event['total_scenes'] as num?)?.toInt() ?? 0;
+              _paidExtractTotal = (event['total_scenes'] as num?)?.toInt() ?? 0;
             });
           } else if (stage == 'event_relationship') {
             setState(() {
@@ -1434,42 +2108,50 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             });
           }
         } else if (type == 'result') {
-          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
-          final chars = event['characters'];
-          final charCount = chars is List ? chars.length : 0;
           final resultContentId = event['content_id'] as String?;
           if (resultContentId != null) {
-            _draftContentId = resultContentId;
+            _contentId = resultContentId;
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString(_kPrefContentId, resultContentId);
           }
+          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
+          final charCount =
+              (event['character_count'] as num?)?.toInt() ??
+              (event['char_count'] as num?)?.toInt() ??
+              0;
           if (mounted) {
             setState(() {
+              _evalResult = null;
               _paidExtractionComplete = true;
-              _paidExtractContentId = resultContentId ?? _draftContentId;
               _paidExtractEventCount = eventCount;
               _paidExtractCharCount = charCount;
             });
+            await _refreshContent();
           }
         } else if (type == 'error') {
           throw ApiException(
-              500, event['detail']?.toString() ?? '추출 중 오류가 발생했습니다.');
+            500,
+            event['detail']?.toString() ??
+                AppLocalizations.of(context).ugcExtractError,
+          );
         }
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '정밀 추출에 실패했습니다.';
+          : AppLocalizations.of(context).ugcExtractPaidError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if (mounted) {
         setState(() {
@@ -1482,19 +2164,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  List<_CharacterInput> _parseExtractedCharacters(dynamic raw, {int maxChars = 3}) {
+  List<_CharacterInput> _parseExtractedCharacters(
+    dynamic raw, {
+    int maxChars = 3,
+  }) {
     final list = raw is List ? raw : const [];
     return list
         .take(maxChars)
         .map((item) {
           final c = item is Map ? item : const {};
-          final st = (c['static'] ?? c['external']) is Map ? (c['static'] ?? c['external']) as Map : const {};
-          final beh = (c['behavioral'] ?? c['internal']) is Map ? (c['behavioral'] ?? c['internal']) as Map : const {};
+          final st = (c['static'] ?? c['external']) is Map
+              ? (c['static'] ?? c['external']) as Map
+              : const {};
+          final beh = (c['behavioral'] ?? c['internal']) is Map
+              ? (c['behavioral'] ?? c['internal']) as Map
+              : const {};
           final dyn = c['dynamic'] is Map ? c['dynamic'] as Map : const {};
           final parsed = _CharacterInput(
             name: _asString(st['name'], fallback: _asString(c['name'])),
             gender: _asString(st['gender'], fallback: 'unknown'),
-            personality: _asString(st['personality'], fallback: _asString(c['personality'])),
+            personality: _asString(
+              st['personality'],
+              fallback: _asString(c['personality']),
+            ),
             speechStyle: _asString(st['speech_style']),
             appearance: _asString(st['appearance']),
             face: _asString(st['face']),
@@ -1519,7 +2211,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             abilities: _asString(beh['abilities']),
             trauma: _asString(beh['trauma']),
           );
-          parsed.titles = (c['titles'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          parsed.titles =
+              (c['titles'] as List?)?.map((e) => e.toString()).toList() ?? [];
           return parsed;
         })
         .where((c) => c.name.trim().isNotEmpty)
@@ -1534,9 +2227,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           return _RelationshipInput()
             ..charA = _asString(data['char_a'])
             ..charB = _asString(data['char_b'])
-            ..affection = _asInt(data['affection'] ?? data['favor'], fallback: 50).clamp(0, 100)
+            ..affection = _asInt(
+              data['affection'] ?? data['favor'],
+              fallback: 50,
+            ).clamp(0, 100)
             ..hostility = _asInt(data['hostility'], fallback: 0).clamp(0, 100)
-            ..trust = _asInt(data['trust'] ?? data['credity'], fallback: 0).clamp(0, 100)
+            ..trust = _asInt(
+              data['trust'] ?? data['credity'],
+              fallback: 0,
+            ).clamp(0, 100)
             ..fear = _asInt(data['fear'], fallback: 0).clamp(0, 100);
         })
         .where(
@@ -1562,17 +2261,27 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ? _asInt(rawPriority, fallback: 1).clamp(0, 3)
               : (isKey ? 2 : 1);
           return _EventInput()
+            ..eventId = _asString(data['event_id'])
             ..name = _asString(data['name'])
             ..description = _asString(data['description'])
             ..summary = _asString(data['summary'])
-            ..stageRange = (data['stage_range'] as List?)?.map((e) => e.toString()).toList() ?? []
+            ..stageRange =
+                (data['stage_range'] as List?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                []
             ..triggers = data.containsKey('second_occurrence_condition')
                 ? _parseExtractedEventTriggers(data)
-                : _parseTriggers((data['triggers'] as Map<String, dynamic>?) ?? {})
+                : _parseTriggers(
+                    (data['triggers'] as Map<String, dynamic>?) ?? {},
+                  )
             ..priority = EventPriority.values[priority]
-            ..requiredCharacters = (data['required_characters'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ?? [];
+            ..allowRepeat = data['allow_repeat'] as bool? ?? false
+            ..requiredCharacters =
+                (data['required_characters'] as List?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                [];
         })
         .where((e) => e.name.trim().isNotEmpty)
         .toList();
@@ -1607,49 +2316,73 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   _EventTriggers _parseTriggers(Map<String, dynamic> data) {
     return _EventTriggers()
       ..eventStages = ((data['event_stages'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
-          return _TriggerEventStage()
-            ..eventId = m['event_id']?.toString() ?? ''
-            ..eventName = m['event_name']?.toString() ?? ''
-            ..minStage = (m['min_stage'] as num?)?.toInt() ?? (m['stage'] as num?)?.toInt() ?? 0
-            ..maxStage = (m['max_stage'] as num?)?.toInt() ?? (m['stage'] as num?)?.toInt() ?? 6;
-        }).toList()
+        final m = item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{};
+        return _TriggerEventStage()
+          ..eventId = m['event_id']?.toString() ?? ''
+          ..eventName = m['event_name']?.toString() ?? ''
+          ..minStage =
+              (m['min_stage'] as num?)?.toInt() ??
+              (m['stage'] as num?)?.toInt() ??
+              0
+          ..maxStage =
+              (m['max_stage'] as num?)?.toInt() ??
+              (m['stage'] as num?)?.toInt() ??
+              6;
+      }).toList()
       ..eventResults = ((data['event_results'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
-          return _TriggerEventResult()
-            ..eventId = m['event_id']?.toString() ?? ''
-            ..eventName = m['event_name']?.toString() ?? ''
-            ..stage = (m['stage'] as int?) ?? 0
-            ..result = m['result']?.toString() ?? '';
-        }).toList()
-      ..characterStates = ((data['character_states'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
-          return _TriggerCharacterState()
-            ..characterName = m['character_name']?.toString() ?? ''
-            ..stat = m['stat']?.toString() ?? 'joy'
-            ..minValue = m['min_value'] as int?
-            ..maxValue = m['max_value'] as int?;
-        }).toList()
-      ..characterRelations = ((data['character_relations'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+        final m = item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{};
+        return _TriggerEventResult()
+          ..eventId = m['event_id']?.toString() ?? ''
+          ..eventName = m['event_name']?.toString() ?? ''
+          ..stage = (m['stage'] as int?) ?? 0
+          ..result = m['result']?.toString() ?? '';
+      }).toList()
+      ..characterStates = ((data['character_states'] as List?) ?? []).map((
+        item,
+      ) {
+        final m = item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{};
+        return _TriggerCharacterState()
+          ..characterName = m['character_name']?.toString() ?? ''
+          ..stat = m['stat']?.toString() ?? 'joy'
+          ..minValue = m['min_value'] as int?
+          ..maxValue = m['max_value'] as int?;
+      }).toList()
+      ..characterRelations = ((data['character_relations'] as List?) ?? []).map(
+        (item) {
+          final m = item is Map
+              ? Map<String, dynamic>.from(item)
+              : <String, dynamic>{};
           return _TriggerCharacterRelation()
             ..charA = m['char_a']?.toString() ?? ''
             ..charB = m['char_b']?.toString() ?? ''
             ..relation = m['relation']?.toString() ?? 'affection'
             ..minValue = m['min_value'] as int?
             ..maxValue = m['max_value'] as int?;
-        }).toList()
-      ..characterLocations = ((data['character_locations'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+        },
+      ).toList()
+      ..characterLocations = ((data['character_locations'] as List?) ?? []).map(
+        (item) {
+          final m = item is Map
+              ? Map<String, dynamic>.from(item)
+              : <String, dynamic>{};
           return _TriggerCharacterLocation()
             ..characterName = m['character_name']?.toString() ?? ''
             ..locationKeyword = m['location_keyword']?.toString() ?? '';
-        }).toList()
+        },
+      ).toList()
       ..currentTime = data['current_time']?.toString() ?? ''
       ..requiredCharacters = ((data['required_characters'] as List?) ?? [])
-          .map((e) => e.toString()).toList()
+          .map((e) => e.toString())
+          .toList()
       ..forbiddenCharacters = ((data['forbidden_characters'] as List?) ?? [])
-          .map((e) => e.toString()).toList();
+          .map((e) => e.toString())
+          .toList();
   }
 
   // 추출 결과(SceneExtractedEvent) 파싱 — v2.6 신 형식, triggers 키 없이 직접 필드
@@ -1658,82 +2391,120 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final foc = data['first_occurrence_condition'] as Map? ?? {};
     return _EventTriggers()
       ..eventStages = ((soc['event_stages'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
-          return _TriggerEventStage()
-            ..eventId = m['event_id']?.toString() ?? ''
-            ..eventName = m['event_name']?.toString() ?? ''
-            ..minStage = (m['min_stage'] as num?)?.toInt() ?? 0
-            ..maxStage = (m['max_stage'] as num?)?.toInt() ?? 6;
-        }).toList()
+        final m = item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{};
+        return _TriggerEventStage()
+          ..eventId = m['event_id']?.toString() ?? ''
+          ..eventName = m['event_name']?.toString() ?? ''
+          ..minStage = (m['min_stage'] as num?)?.toInt() ?? 0
+          ..maxStage = (m['max_stage'] as num?)?.toInt() ?? 6;
+      }).toList()
       ..eventResults = ((soc['event_results'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
-          return _TriggerEventResult()
-            ..eventId = m['event_id']?.toString() ?? ''
-            ..eventName = m['event_name']?.toString() ?? ''
-            ..stage = (m['stage'] as num?)?.toInt() ?? 0
-            ..result = m['result']?.toString() ?? '';
-        }).toList()
-      ..characterStates = ((data['character_states'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
-          return _TriggerCharacterState()
-            ..characterName = m['character_name']?.toString() ?? ''
-            ..stat = m['stat']?.toString() ?? 'joy'
-            ..minValue = (m['min_value'] as num?)?.toInt()
-            ..maxValue = (m['max_value'] as num?)?.toInt();
-        }).toList()
-      ..characterRelations = ((data['character_relations'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+        final m = item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{};
+        return _TriggerEventResult()
+          ..eventId = m['event_id']?.toString() ?? ''
+          ..eventName = m['event_name']?.toString() ?? ''
+          ..stage = (m['stage'] as num?)?.toInt() ?? 0
+          ..result = m['result']?.toString() ?? '';
+      }).toList()
+      ..characterStates = ((data['character_states'] as List?) ?? []).map((
+        item,
+      ) {
+        final m = item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{};
+        return _TriggerCharacterState()
+          ..characterName = m['character_name']?.toString() ?? ''
+          ..stat = m['stat']?.toString() ?? 'joy'
+          ..minValue = (m['min_value'] as num?)?.toInt()
+          ..maxValue = (m['max_value'] as num?)?.toInt();
+      }).toList()
+      ..characterRelations = ((data['character_relations'] as List?) ?? []).map(
+        (item) {
+          final m = item is Map
+              ? Map<String, dynamic>.from(item)
+              : <String, dynamic>{};
           return _TriggerCharacterRelation()
             ..charA = m['char_a']?.toString() ?? ''
             ..charB = m['char_b']?.toString() ?? ''
             ..relation = m['relation']?.toString() ?? 'affection'
             ..minValue = (m['min_value'] as num?)?.toInt()
             ..maxValue = (m['max_value'] as num?)?.toInt();
-        }).toList()
-      ..characterLocations = ((data['character_locations'] as List?) ?? []).map((item) {
-          final m = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
+        },
+      ).toList()
+      ..characterLocations = ((data['character_locations'] as List?) ?? []).map(
+        (item) {
+          final m = item is Map
+              ? Map<String, dynamic>.from(item)
+              : <String, dynamic>{};
           return _TriggerCharacterLocation()
             ..characterName = m['character_name']?.toString() ?? ''
             ..locationKeyword = m['location_keyword']?.toString() ?? '';
-        }).toList()
+        },
+      ).toList()
       ..currentTime = (foc['time'] as String?) ?? ''
       ..requiredCharacters = ((data['required_characters'] as List?) ?? [])
-          .map((e) => e.toString()).toList()
+          .map((e) => e.toString())
+          .toList()
       ..forbiddenCharacters = ((data['forbidden_characters'] as List?) ?? [])
-          .map((e) => e.toString()).toList();
+          .map((e) => e.toString())
+          .toList();
   }
 
   Map<String, dynamic> _buildTriggersMap(_EventTriggers t) {
     return {
-      'event_stages': t.eventStages.map((s) => {
-          'event_id': s.eventId,
-          'event_name': s.eventName,
-          'min_stage': s.minStage,
-          'max_stage': s.maxStage,
-        }).toList(),
-      'event_results': t.eventResults.map((r) => {
-          'event_id': r.eventId,
-          'event_name': r.eventName,
-          'stage': r.stage,
-          'result': r.result,
-        }).toList(),
-      'character_states': t.characterStates.map((s) => {
-          'character_name': s.characterName,
-          'stat': s.stat,
-          if (s.minValue != null) 'min_value': s.minValue,
-          if (s.maxValue != null) 'max_value': s.maxValue,
-        }).toList(),
-      'character_relations': t.characterRelations.map((r) => {
-          'char_a': r.charA,
-          'char_b': r.charB,
-          'relation': r.relation,
-          if (r.minValue != null) 'min_value': r.minValue,
-          if (r.maxValue != null) 'max_value': r.maxValue,
-        }).toList(),
-      'character_locations': t.characterLocations.map((l) => {
-          'character_name': l.characterName,
-          'location_keyword': l.locationKeyword,
-        }).toList(),
+      'event_stages': t.eventStages
+          .map(
+            (s) => {
+              'event_id': s.eventId,
+              'event_name': s.eventName,
+              'min_stage': s.minStage,
+              'max_stage': s.maxStage,
+            },
+          )
+          .toList(),
+      'event_results': t.eventResults
+          .map(
+            (r) => {
+              'event_id': r.eventId,
+              'event_name': r.eventName,
+              'stage': r.stage,
+              'result': r.result,
+            },
+          )
+          .toList(),
+      'character_states': t.characterStates
+          .map(
+            (s) => {
+              'character_name': s.characterName,
+              'stat': s.stat,
+              if (s.minValue != null) 'min_value': s.minValue,
+              if (s.maxValue != null) 'max_value': s.maxValue,
+            },
+          )
+          .toList(),
+      'character_relations': t.characterRelations
+          .map(
+            (r) => {
+              'char_a': r.charA,
+              'char_b': r.charB,
+              'relation': r.relation,
+              if (r.minValue != null) 'min_value': r.minValue,
+              if (r.maxValue != null) 'max_value': r.maxValue,
+            },
+          )
+          .toList(),
+      'character_locations': t.characterLocations
+          .map(
+            (l) => {
+              'character_name': l.characterName,
+              'location_keyword': l.locationKeyword,
+            },
+          )
+          .toList(),
       'current_time': t.currentTime,
       'required_characters': t.requiredCharacters,
       'forbidden_characters': t.forbiddenCharacters,
@@ -1752,59 +2523,49 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
-              SizedBox(width: 8),
+              const Icon(
+                Icons.check_circle,
+                color: Colors.greenAccent,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
               Text(
-                '분석 완료',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14),
+                AppLocalizations.of(context).ugcExtractCompleteTitle,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            '사건 $_paidExtractEventCount개, 캐릭터 $_paidExtractCharCount명이 저장되었습니다.',
+            AppLocalizations.of(context).ugcExtractCompleteMessage(
+              _paidExtractEventCount,
+              _paidExtractCharCount,
+            ),
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
-          if (_paidExtractContentId != null) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          UGCCreationScreen(contentId: _paidExtractContentId),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('콘텐츠 편집으로 이동'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.greenAccent.withOpacity(0.15),
-                  foregroundColor: Colors.greenAccent,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 
   Widget _buildPaidExtractionProgress() {
-    const stages = [
-      ('scene_extraction', '장면을 분석하는 중…'),
-      ('event_determination', '이야기 흐름을 파악하는 중…'),
-      ('event_relationship', '사건 관계를 정리하는 중…'),
+    final l = AppLocalizations.of(context);
+    final stages = [
+      ('scene_extraction', l.ugcExtractProgressAnalyzingScenes),
+      ('event_determination', l.ugcExtractProgressAnalyzingFlow),
+      ('event_relationship', l.ugcExtractProgressAnalyzingRelations),
     ];
-    const stageOrder = ['scene_extraction', 'event_determination', 'event_relationship'];
+    const stageOrder = [
+      'scene_extraction',
+      'event_determination',
+      'event_relationship',
+    ];
     final currentIdx = stageOrder.indexOf(_paidExtractStage);
 
     return Container(
@@ -1817,10 +2578,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Context 정밀 분석 중',
-            style: TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+          Text(
+            AppLocalizations.of(context).ugcExtractProgressTitle,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
           ),
           const SizedBox(height: 16),
           ...stages.indexed.map((entry) {
@@ -1830,12 +2594,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             final isDone = currentIdx > idx;
 
             final hasProgress = isCurrent && _paidExtractTotal > 0;
-            final progress =
-                hasProgress ? _paidExtractProcessed / _paidExtractTotal : null;
+            final progress = hasProgress
+                ? _paidExtractProcessed / _paidExtractTotal
+                : null;
             final progressText = hasProgress
                 ? (stageId == 'scene_extraction'
-                    ? '$_paidExtractProcessed / ${_paidExtractTotal}자'
-                    : '$_paidExtractProcessed / ${_paidExtractTotal}씬')
+                      ? '$_paidExtractProcessed / ${_paidExtractTotal}${AppLocalizations.of(context).ugcExtractProgressCharUnit}'
+                      : '$_paidExtractProcessed / ${_paidExtractTotal}${AppLocalizations.of(context).ugcExtractProgressSceneUnit}')
                 : '';
 
             return Padding(
@@ -1849,13 +2614,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         isDone
                             ? Icons.check_circle
                             : (isCurrent
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_off),
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_off),
                         color: isDone
                             ? Colors.greenAccent
-                            : (isCurrent
-                                ? Colors.amberAccent
-                                : Colors.white30),
+                            : (isCurrent ? Colors.amberAccent : Colors.white30),
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -1877,7 +2640,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           width: 12,
                           height: 12,
                           child: CircularProgressIndicator(
-                              color: Colors.amberAccent, strokeWidth: 2),
+                            color: Colors.amberAccent,
+                            strokeWidth: 2,
+                          ),
                         ),
                       ],
                     ],
@@ -1893,13 +2658,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             value: progress,
                             backgroundColor: Colors.white12,
                             valueColor: const AlwaysStoppedAnimation<Color>(
-                                Colors.amberAccent),
+                              Colors.amberAccent,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '${(progress * 100).toStringAsFixed(0)}%  $progressText',
                             style: const TextStyle(
-                                color: Colors.white54, fontSize: 11),
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -1914,7 +2682,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       child: LinearProgressIndicator(
                         backgroundColor: Colors.white12,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.amberAccent),
+                          Colors.amberAccent,
+                        ),
                       ),
                     ),
                   ],
@@ -1932,14 +2701,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('추출 완료', style: TextStyle(color: Colors.white)),
+        title: Text(
+          AppLocalizations.of(context).ugcExtractWarningTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'AI 추출 결과를 입력 폼에 반영했습니다.',
-              style: TextStyle(color: Colors.white70),
+            Text(
+              AppLocalizations.of(context).ugcExtractWarningDesc,
+              style: const TextStyle(color: Colors.white70),
             ),
             const SizedBox(height: 12),
             ...warnings.map(
@@ -1959,9 +2731,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              '확인',
-              style: TextStyle(color: Colors.purpleAccent),
+            child: Text(
+              AppLocalizations.of(context).confirm,
+              style: const TextStyle(color: Colors.purpleAccent),
             ),
           ),
         ],
@@ -1973,17 +2745,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     bool draft = false,
     bool includeContentId = true,
   }) => {
-    if (includeContentId && _draftContentId != null) 'content_id': _draftContentId,
+    if (includeContentId && _contentId != null) 'content_id': _contentId,
     'title': _titleCtrl.text.trim(),
     'synopsis': _synopsisCtrl.text.trim(),
     'context': _contextCtrl.text.trim(),
     'background': {
       'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
-      'time_of_day': 'midnight',
-      'special': 'none',
-      'description': '기본 배경',
+      'time_of_day': _backgroundTimeOfDay.isEmpty
+          ? 'midnight'
+          : _backgroundTimeOfDay,
+      'special': _backgroundSpecial.isEmpty ? 'none' : _backgroundSpecial,
+      'description': _backgroundDescription.isEmpty
+          ? '기본 배경'
+          : _backgroundDescription,
     },
-    'characters': draft ? _buildCharactersDraftPayload() : _buildCharactersPayload(),
+    'characters': draft
+        ? _buildCharactersDraftPayload()
+        : _buildCharactersPayload(),
     'character_relationships': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
     'is_adult': false,
@@ -2000,13 +2778,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'temp_solo_allowed': _tempSoloAllowed,
     'character_selection': _characterSelection,
     'character_selection_public': _characterSelectionPublic,
+    'conflict_resolution': _conflictResolution,
   };
 
   Map<String, dynamic> _buildUpdatePayload() =>
       _buildContentPayload(includeContentId: false);
 
   void _applyCharacterIdsFromResponse(Map<String, dynamic> data) {
-    final chars = (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final chars =
+        (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
     if (chars.isNotEmpty) {
       for (int i = 0; i < chars.length && i < _characters.length; i++) {
         _characters[i].characterId = chars[i]['character_id'] as String?;
@@ -2014,7 +2794,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return;
     }
 
-    final ids = (data['character_ids'] as List?)?.map((e) => e.toString()).toList() ?? [];
+    final ids =
+        (data['character_ids'] as List?)?.map((e) => e.toString()).toList() ??
+        [];
     for (int i = 0; i < ids.length && i < _characters.length; i++) {
       _characters[i].characterId = ids[i];
     }
@@ -2027,23 +2809,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final res = await apiClient.saveContentDraft(
         _buildContentPayload(draft: true),
       );
-      _draftContentId = res['content_id'] as String? ?? _draftContentId;
+      _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
-      if (_draftContentId != null) {
+      if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_kPrefContentId, _draftContentId!);
+        await prefs.setString(_kPrefContentId, _contentId!);
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('임시저장되었습니다.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcAutoSaveSuccess),
+          ),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '저장에 실패했습니다.';
+          : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -2051,26 +2835,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _savePublishedAsDraft() async {
-    if (_draftContentId == null) return;
+    if (_contentId == null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('수정본 저장', style: TextStyle(color: Colors.white)),
-        content: const Text(
-          '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
-          style: TextStyle(color: Colors.white70),
+        title: Text(
+          AppLocalizations.of(context).ugcSavePublishedTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).ugcSavePublishedDesc,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.grey),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orangeAccent,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('저장', style: TextStyle(color: Colors.white)),
+            child: Text(
+              AppLocalizations.of(context).ugcSavePublishedButton,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -2080,7 +2875,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await apiClient.updateContent(_draftContentId!, _buildUpdatePayload());
+      await apiClient.updateContent(_contentId!, _buildUpdatePayload());
       if (mounted) {
         setState(() {
           _isPublished = false;
@@ -2088,14 +2883,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _hasChanges = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('저장되었습니다. 공개가 취소되었습니다.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ugcSavePublishedSuccess),
+          ),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '저장에 실패했습니다.';
+          : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -2106,7 +2903,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final maxChars = user.maxCharacters;
-    final contextMaxLen = user.contextMaxLength;
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
@@ -2115,620 +2911,961 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
-        if (_draftContentId != null) {
+        if (_contentId != null) {
           try {
             if (_contentStatus == 'draft') {
-              await apiClient.saveContentDraft(_buildContentPayload(draft: true));
+              await apiClient.saveContentDraft(
+                _buildContentPayload(draft: true),
+              );
             } else if (_contentStatus == 'saved') {
-              await apiClient.updateContent(
-                  _draftContentId!, _buildUpdatePayload());
+              await apiClient.updateContent(_contentId!, _buildUpdatePayload());
             }
           } catch (_) {}
         }
         if (context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? '작품 편집' : '새로운 이야기 생성'),
-        backgroundColor: Colors.black,
-        actions: [
-          if (_isPublished && _hasChanges) ...[
-            IconButton(
-              icon: const Icon(Icons.save_outlined, color: Colors.orangeAccent),
-              tooltip: '수정본 저장',
-              onPressed: _isLoading ? null : _savePublishedAsDraft,
-            ),
-          ] else if (!_isPublished) ...[
-            IconButton(
-              icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
-              tooltip: '임시저장',
-              onPressed: _isLoading ? null : _saveDraftToApi,
-            ),
+        appBar: AppBar(
+          title: Text(
+            isEditing
+                ? AppLocalizations.of(context).ugcAppbarTitleEdit
+                : AppLocalizations.of(context).ugcAppbarTitleNew,
+          ),
+          backgroundColor: Colors.black,
+          actions: [
+            if (_isPublished && _hasChanges) ...[
+              IconButton(
+                icon: const Icon(
+                  Icons.save_outlined,
+                  color: Colors.orangeAccent,
+                ),
+                tooltip: AppLocalizations.of(context).ugcSavePublishedTooltip,
+                onPressed: _isLoading ? null : _savePublishedAsDraft,
+              ),
+            ] else if (!_isPublished) ...[
+              IconButton(
+                icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
+                tooltip: AppLocalizations.of(context).ugcSaveTooltip,
+                onPressed: _isLoading ? null : _saveDraftToApi,
+              ),
+            ],
+            if (_contentId != null)
+              IconButton(
+                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                tooltip: AppLocalizations.of(context).ugcDeleteTooltip,
+                onPressed: _isLoading ? null : _confirmDeleteContent,
+              ),
           ],
-          if (_draftContentId != null)
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-              tooltip: '작품 삭제',
-              onPressed: _isLoading ? null : _confirmDeleteContent,
-            ),
-        ],
-      ),
-      body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.purpleAccent))
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildTextField(
-                    label: '콘텐츠 제목',
-                    hint: '예: 달빛 아래 검사',
-                    controller: _titleCtrl,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    label: '시노프시스 (한 줄 요약)',
-                    hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
-                    controller: _synopsisCtrl,
-                    counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    label: '세계관 및 설정 (Context)',
-                    hint:
-                        '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자 / 최대 $contextMaxLen자)',
-                    controller: _contextCtrl,
-                    maxLines: 6,
-                    counter: _buildCounter(contextLen, _kContextMinLength),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    label: '시대 배경 (era)',
-                    hint: '예: 조선시대 중기, 근미래 디스토피아, 현대 한국 (미입력 시 "현대")',
-                    controller: _eraCtrl,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      if (_coverImageUrl != null) ...[
-                        GestureDetector(
-                          onTap: _openCoverImagePicker,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: CachedNetworkImage(
-                              imageUrl: _coverImageUrl!,
-                              cacheKey: _coverImageUrl.hashCode.toString(),
-                              width: 56,
-                              height: 84,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, __, ___) => const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.white24),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: (_isLoading || _draftContentId == null)
-                              ? null
-                              : _openCoverImageGen,
-                          icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
-                          label: Text(
-                            _coverImageUrl != null ? '커버 이미지 다시 생성하기 (💎 1)' : '커버 이미지 생성 (💎 1)',
-                            style: const TextStyle(color: Colors.amberAccent),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.amberAccent),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  if (_isPaidExtracting)
-                    _buildPaidExtractionProgress()
-                  else
-                    Column(
-                      children: [
-                        if (_paidExtractionComplete)
-                          _buildPaidExtractionComplete(),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: 44,
-                                child: OutlinedButton.icon(
-                                  onPressed: (_isLoading ||
-                                          _isExtractingStructure ||
-                                          _isPaidExtracting)
-                                      ? null
-                                      : _extractStructureFromContext,
-                                  icon: _isExtractingStructure
-                                      ? const SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            color: Colors.cyanAccent,
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : const Icon(Icons.auto_fix_high,
-                                          color: Colors.cyanAccent, size: 18),
-                                  label: Text(
-                                    _isExtractingStructure
-                                        ? '분석 중...'
-                                        : '무료 추출',
-                                    style: const TextStyle(
-                                      color: Colors.cyanAccent,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(
-                                        color: Colors.cyanAccent),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: SizedBox(
-                                height: 44,
-                                child: OutlinedButton.icon(
-                                  onPressed: (_isLoading ||
-                                          _isExtractingStructure ||
-                                          _isPaidExtracting)
-                                      ? null
-                                      : _extractStructurePaid,
-                                  icon: const Icon(Icons.diamond_outlined,
-                                      color: Colors.amberAccent, size: 18),
-                                  label: const Text(
-                                    '정밀 추출  ◆ 1보석',
-                                    style: TextStyle(
-                                      color: Colors.amberAccent,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(
-                                        color: Colors.amberAccent),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '빠른 분석, 보석 불필요',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    color: Colors.white38, fontSize: 11),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                '씬 단위 정밀 분석, 긴 소설에 권장',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    color: Colors.white38, fontSize: 11),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 24),
-
-                // ── 참가자 설정 ──
-                const SizedBox(height: 20),
-                const Text(
-                  '참가자 설정',
-                  style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                Row(
+        ),
+        body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.purpleAccent),
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('참가자 수', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.remove_circle_outline, color: Colors.white54, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: _maxPlayers > 1
-                          ? () => setState(() { _maxPlayers--; _scheduleSave(); })
-                          : null,
+                    _buildTextField(
+                      label: AppLocalizations.of(context).ugcTitleLabel,
+                      hint: AppLocalizations.of(context).ugcTitleHint,
+                      controller: _titleCtrl,
                     ),
-                    const SizedBox(width: 8),
-                    Text('$_maxPlayers명', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline, color: Colors.white54, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: _maxPlayers < 10
-                          ? () => setState(() { _maxPlayers++; _scheduleSave(); })
-                          : null,
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      label: AppLocalizations.of(context).ugcSynopsisLabel,
+                      hint: AppLocalizations.of(context).ugcSynopsisHint,
+                      controller: _synopsisCtrl,
+                      counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                     ),
-                  ],
-                ),
-                if (_maxPlayers >= 2) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Text('게임방식', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(value: 'sync', label: Text('실시간', style: TextStyle(fontSize: 12))),
-                          ButtonSegment(value: 'async', label: Text('턴제', style: TextStyle(fontSize: 12))),
-                        ],
-                        selected: {_gameMode},
-                        onSelectionChanged: (s) {
-                          final newMode = s.first;
-                          setState(() {
-                            _gameMode = newMode;
-                            if (newMode == 'async') {
-                              if (_turnTimeLimit == 0) _turnTimeLimit = 1;
-                              else if (_turnTimeLimit > 60) _turnTimeLimit = 60;
-                            } else if (_turnTimeLimit > 1440) {
-                              _turnTimeLimit = 1440;
-                            }
-                            _scheduleSave();
-                          });
-                        },
-                        style: ButtonStyle(
-                          visualDensity: VisualDensity.compact,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Text('턴 제한시간', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      SizedBox(
-                        width: 180,
-                        child: Slider(
-                          value: _turnTimeLimit.toDouble(),
-                          min: _gameMode == 'async' ? 1.0 : 0.0,
-                          max: _gameMode == 'async' ? 60.0 : 1440.0,
-                          divisions: _gameMode == 'async' ? 59 : 48,
-                          label: _formatTimeLimit(_turnTimeLimit),
-                          onChanged: (v) => setState(() { _turnTimeLimit = v.round(); _scheduleSave(); }),
-                        ),
-                      ),
-                      Text(
-                        _formatTimeLimit(_turnTimeLimit),
-                        style: const TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                  if (_turnTimeLimit > 0) ...[
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      label: AppLocalizations.of(context).ugcContextLabel,
+                      hint: AppLocalizations.of(
+                        context,
+                      ).ugcContextHint(_kContextMinLength),
+                      controller: _contextCtrl,
+                      maxLines: 6,
+                      counter: _buildCounter(contextLen, _kContextMinLength),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      label: AppLocalizations.of(context).ugcEraLabel,
+                      hint: AppLocalizations.of(context).ugcEraHint,
+                      controller: _eraCtrl,
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Text('제한시간 초과시 변화', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                        const Spacer(),
-                        DropdownButton<String>(
-                          value: _timeoutChange,
-                          dropdownColor: const Color(0xFF1E1E2C),
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
-                          underline: const SizedBox(),
-                          items: const [
-                            DropdownMenuItem(value: 'none', child: Text('없음')),
-                            DropdownMenuItem(value: 'minor', child: Text('경미')),
-                            DropdownMenuItem(value: 'moderate', child: Text('일반')),
-                            DropdownMenuItem(value: 'drastic', child: Text('급격')),
-                          ],
-                          onChanged: (v) { if (v != null) setState(() { _timeoutChange = v; _scheduleSave(); }); },
+                        if (_coverImageUrl != null) ...[
+                          GestureDetector(
+                            onTap: _openCoverImagePicker,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: CachedNetworkImage(
+                                imageUrl: _coverImageUrl!,
+                                cacheKey: _coverImageUrl.hashCode.toString(),
+                                width: 56,
+                                height: 84,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.white24,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: (_isLoading || _contentId == null)
+                                ? null
+                                : _openCoverImageGen,
+                            icon: const Icon(
+                              Icons.image_outlined,
+                              color: Colors.amberAccent,
+                              size: 18,
+                            ),
+                            label: Text(
+                              _coverImageUrl != null
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).ugcCoverImageExistingButton
+                                  : AppLocalizations.of(
+                                      context,
+                                    ).ugcCoverImageNewButton,
+                              style: const TextStyle(color: Colors.amberAccent),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.amberAccent),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    const SizedBox(height: 12),
+                    if (_isPaidExtracting)
+                      _buildPaidExtractionProgress()
+                    else
+                      Column(
+                        children: [
+                          if (_paidExtractionComplete)
+                            _buildPaidExtractionComplete(),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: 44,
+                                  child: OutlinedButton.icon(
+                                    onPressed:
+                                        (_isLoading ||
+                                            _isExtractingStructure ||
+                                            _isPaidExtracting)
+                                        ? null
+                                        : _extractStructureFromContext,
+                                    icon: _isExtractingStructure
+                                        ? const SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(
+                                              color: Colors.cyanAccent,
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Icons.auto_fix_high,
+                                            color: Colors.cyanAccent,
+                                            size: 18,
+                                          ),
+                                    label: Text(
+                                      _isExtractingStructure
+                                          ? AppLocalizations.of(
+                                              context,
+                                            ).ugcExtractingButton
+                                          : AppLocalizations.of(
+                                              context,
+                                            ).ugcFreeExtractButton,
+                                      style: const TextStyle(
+                                        color: Colors.cyanAccent,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(
+                                        color: Colors.cyanAccent,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: SizedBox(
+                                  height: 44,
+                                  child: OutlinedButton.icon(
+                                    onPressed:
+                                        (_isLoading ||
+                                            _isExtractingStructure ||
+                                            _isPaidExtracting)
+                                        ? null
+                                        : _extractStructurePaid,
+                                    icon: const Icon(
+                                      Icons.diamond_outlined,
+                                      color: Colors.amberAccent,
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).ugcPaidExtractButton,
+                                      style: const TextStyle(
+                                        color: Colors.amberAccent,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(
+                                        color: Colors.amberAccent,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).ugcExtractionFastDesc,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).ugcExtractionPrecisionDesc,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 24),
+
+                    // ── 참가자 설정 ──
+                    const SizedBox(height: 20),
+                    Text(
+                      AppLocalizations.of(context).ugcParticipantsHeader,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).ugcMaxPlayersLabel,
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.remove_circle_outline,
+                            color: Colors.white54,
+                            size: 20,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: _maxPlayers > 1
+                              ? () => setState(() {
+                                  _maxPlayers--;
+                                  _scheduleSave();
+                                })
+                              : null,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.add_circle_outline,
+                            color: Colors.white54,
+                            size: 20,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: _maxPlayers < 10
+                              ? () => setState(() {
+                                  _maxPlayers++;
+                                  _scheduleSave();
+                                })
+                              : null,
+                        ),
+                      ],
+                    ),
+                    if (_maxPlayers >= 2) ...[
+                      const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Text('진행규칙', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                          const SizedBox(width: 8),
                           Text(
-                            '\${_gameRulesCtrl.text.length}/300자',
-                            style: const TextStyle(color: Colors.white38, fontSize: 11),
+                            AppLocalizations.of(context).ugcGameModeLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          SegmentedButton<String>(
+                            segments: [
+                              ButtonSegment(
+                                value: 'sync',
+                                label: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).ugcGameModeRealtime,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: 'async',
+                                label: Text(
+                                  AppLocalizations.of(context).ugcGameModeTurn,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                            selected: {_gameMode},
+                            onSelectionChanged: (s) {
+                              final newMode = s.first;
+                              setState(() {
+                                _gameMode = newMode;
+                                if (newMode == 'async') {
+                                  if (_turnTimeLimit == 0)
+                                    _turnTimeLimit = 1;
+                                  else if (_turnTimeLimit > 60)
+                                    _turnTimeLimit = 60;
+                                } else if (_turnTimeLimit > 1440) {
+                                  _turnTimeLimit = 1440;
+                                }
+                                _scheduleSave();
+                              });
+                            },
+                            style: ButtonStyle(
+                              visualDensity: VisualDensity.compact,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _gameRulesCtrl,
-                        maxLength: 300,
-                        maxLines: 3,
-                        onChanged: (_) => setState(() { _scheduleSave(); }),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
-                        decoration: InputDecoration(
-                          hintText: '멀티플레이 진행 방식, 금지 행동, 특별 규칙 등을 입력하세요.',
-                          hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                          counterText: '',
-                          filled: true,
-                          fillColor: const Color(0xFF1E1E2C),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: BorderSide.none,
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).ugcTurnLimitLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
                           ),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 게임 개시 후 입장 가능여부
-                  Row(
-                    children: [
-                      const Text('게임 개시 후 입장', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      Switch(
-                        value: _allowLateJoin,
-                        onChanged: (v) => setState(() { _allowLateJoin = v; _scheduleSave(); }),
-                        activeColor: Colors.cyanAccent,
-                      ),
-                      Text(
-                        _allowLateJoin ? '가능' : '불가',
-                        style: const TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 파티제한
-                  Row(
-                    children: [
-                      const Text('파티제한', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      DropdownButton<int>(
-                        value: _partySizeLimit,
-                        dropdownColor: const Color(0xFF1E1E2C),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
-                        underline: const SizedBox(),
-                        items: [
-                          const DropdownMenuItem(value: 1, child: Text('개인플레이')),
-                          ...List.generate(4, (i) => DropdownMenuItem(
-                            value: i + 2,
-                            child: Text('${i + 2}명'),
-                          )),
+                          const Spacer(),
+                          SizedBox(
+                            width: 180,
+                            child: Slider(
+                              value: _turnTimeLimit.toDouble(),
+                              min: _gameMode == 'async' ? 1.0 : 0.0,
+                              max: _gameMode == 'async' ? 60.0 : 1440.0,
+                              divisions: _gameMode == 'async' ? 59 : 48,
+                              label: _formatTimeLimit(_turnTimeLimit),
+                              onChanged: (v) => setState(() {
+                                _turnTimeLimit = v.round();
+                                _scheduleSave();
+                              }),
+                            ),
+                          ),
+                          Text(
+                            _formatTimeLimit(_turnTimeLimit),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
                         ],
-                        onChanged: (v) { if (v != null) setState(() { _partySizeLimit = v; _scheduleSave(); }); },
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 게임중 파티변경 가능여부
-                  Row(
-                    children: [
-                      const Text('게임중 파티변경', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      Switch(
-                        value: _allowPartyChange,
-                        onChanged: (v) => setState(() { _allowPartyChange = v; _scheduleSave(); }),
-                        activeColor: Colors.cyanAccent,
-                      ),
-                      Text(
-                        _allowPartyChange ? '가능' : '불가',
-                        style: const TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 개별 활동 허용 (party_size_limit >= 2 시 활성)
-                  Opacity(
-                    opacity: _partySizeLimit >= 2 ? 1.0 : 0.35,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      if (_turnTimeLimit > 0) ...[
+                        const SizedBox(height: 12),
                         Row(
                           children: [
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('개별 활동 허용', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                                  Text('파티별로 독립된 사건을 진행합니다.',
-                                      style: TextStyle(color: Colors.white38, fontSize: 11)),
-                                ],
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).ugcTimeoutChangeLabel,
+                              style: const TextStyle(
+                                color: Colors.white54,
+                                fontSize: 13,
                               ),
                             ),
-                            Switch(
-                              value: _individualActivityAllowed,
-                              onChanged: _partySizeLimit >= 2
-                                  ? (v) => setState(() {
-                                        _individualActivityAllowed = v;
-                                        if (!v) _tempSoloAllowed = false;
-                                        _scheduleSave();
-                                      })
-                                  : null,
-                              activeColor: Colors.cyanAccent,
-                            ),
-                            Text(
-                              _individualActivityAllowed ? '허용' : '불허',
-                              style: const TextStyle(color: Colors.white70, fontSize: 13),
+                            const Spacer(),
+                            DropdownButton<String>(
+                              value: _timeoutChange,
+                              dropdownColor: const Color(0xFF1E1E2C),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                              underline: const SizedBox(),
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'none',
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).ugcTimeoutChangeNone,
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'minor',
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).ugcTimeoutChangeMinor,
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'moderate',
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).ugcTimeoutChangeModerate,
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'drastic',
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).ugcTimeoutChangeDrastic,
+                                  ),
+                                ),
+                              ],
+                              onChanged: (v) {
+                                if (v != null)
+                                  setState(() {
+                                    _timeoutChange = v;
+                                    _scheduleSave();
+                                  });
+                              },
                             ),
                           ],
                         ),
-                        // 일시 솔로 전환 허용 (individual_activity_allowed = true 시 활성)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 16, top: 8),
-                          child: Opacity(
-                            opacity: _individualActivityAllowed ? 1.0 : 0.35,
-                            child: Row(
+                      ],
+                      const SizedBox(height: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                AppLocalizations.of(context).ugcGameRulesLabel,
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '\${_gameRulesCtrl.text.length}/300',
+                                style: const TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: _gameRulesCtrl,
+                            maxLength: 300,
+                            maxLines: 3,
+                            onChanged: (_) => setState(() {
+                              _scheduleSave();
+                            }),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: AppLocalizations.of(
+                                context,
+                              ).ugcGameRulesHint,
+                              hintStyle: const TextStyle(
+                                color: Colors.white24,
+                                fontSize: 12,
+                              ),
+                              counterText: '',
+                              filled: true,
+                              fillColor: const Color(0xFF1E1E2C),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 게임 개시 후 입장 가능여부
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).ugcLateJoinLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          Switch(
+                            value: _allowLateJoin,
+                            onChanged: (v) => setState(() {
+                              _allowLateJoin = v;
+                              _scheduleSave();
+                            }),
+                            activeColor: Colors.cyanAccent,
+                          ),
+                          Text(
+                            _allowLateJoin
+                                ? AppLocalizations.of(context).possible
+                                : AppLocalizations.of(context).impossible,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 파티제한
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).ugcPartyLimitLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          DropdownButton<int>(
+                            value: _partySizeLimit,
+                            dropdownColor: const Color(0xFF1E1E2C),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
+                            underline: const SizedBox(),
+                            items: [
+                              DropdownMenuItem(
+                                value: 1,
+                                child: Text(
+                                  AppLocalizations.of(context).ugcPartySoloPlay,
+                                ),
+                              ),
+                              ...List.generate(
+                                4,
+                                (i) => DropdownMenuItem(
+                                  value: i + 2,
+                                  child: Text(
+                                    '${i + 2}${AppLocalizations.of(context).ugcPartyMembersSuffix}',
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (v) {
+                              if (v != null)
+                                setState(() {
+                                  _partySizeLimit = v;
+                                  _scheduleSave();
+                                });
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 게임중 파티변경 가능여부
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).ugcPartyChangeLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          Switch(
+                            value: _allowPartyChange,
+                            onChanged: (v) => setState(() {
+                              _allowPartyChange = v;
+                              _scheduleSave();
+                            }),
+                            activeColor: Colors.cyanAccent,
+                          ),
+                          Text(
+                            _allowPartyChange
+                                ? AppLocalizations.of(context).possible
+                                : AppLocalizations.of(context).impossible,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 개별 활동 허용 (party_size_limit >= 2 시 활성)
+                      Opacity(
+                        opacity: _partySizeLimit >= 2 ? 1.0 : 0.35,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text('일시 솔로 전환 허용',
-                                          style: TextStyle(color: Colors.white54, fontSize: 13)),
-                                      Text('파티원이 일시적으로 솔로로 독립 행동 가능.',
-                                          style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).ugcIndividualActivityLabel,
+                                        style: const TextStyle(
+                                          color: Colors.white54,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).ugcIndividualActivityDesc,
+                                        style: TextStyle(
+                                          color: Colors.white38,
+                                          fontSize: 11,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 Switch(
-                                  value: _tempSoloAllowed,
-                                  onChanged: _individualActivityAllowed
+                                  value: _individualActivityAllowed,
+                                  onChanged: _partySizeLimit >= 2
                                       ? (v) => setState(() {
-                                            _tempSoloAllowed = v;
-                                            _scheduleSave();
-                                          })
+                                          _individualActivityAllowed = v;
+                                          if (!v) _tempSoloAllowed = false;
+                                          _scheduleSave();
+                                        })
                                       : null,
                                   activeColor: Colors.cyanAccent,
                                 ),
                                 Text(
-                                  _tempSoloAllowed ? '허용' : '불허',
-                                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                  _individualActivityAllowed
+                                      ? AppLocalizations.of(context).possible
+                                      : AppLocalizations.of(context).impossible,
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // 캐릭터 선택방식
-                  Row(
-                    children: [
-                      const Text('캐릭터 선택', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(value: 'player', label: Text('플레이어', style: TextStyle(fontSize: 12))),
-                          ButtonSegment(value: 'random', label: Text('랜덤', style: TextStyle(fontSize: 12))),
-                        ],
-                        selected: {_characterSelection},
-                        onSelectionChanged: (s) => setState(() { _characterSelection = s.first; _scheduleSave(); }),
-                        style: ButtonStyle(
-                          visualDensity: VisualDensity.compact,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 캐릭터 선택 공개여부
-                  Row(
-                    children: [
-                      const Text('캐릭터 선택 공개', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      const Spacer(),
-                      Switch(
-                        value: _characterSelectionPublic,
-                        onChanged: (v) => setState(() { _characterSelectionPublic = v; _scheduleSave(); }),
-                        activeThumbColor: Colors.cyanAccent,
-                      ),
-                      Text(
-                        _characterSelectionPublic ? '공개' : '비공개',
-                        style: const TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ],
-
-                  const SizedBox(height: 24),
-
-                  // 캐릭터 섹션
-                  _buildSectionHeader(
-                    '캐릭터',
-                    '${_characters.length}/$maxChars명',
-                    _characters.length < maxChars
-                        ? () => setState(() => _characters.add(
-                              _CharacterInput()..expandedFields.addAll(['personality', 'speechStyle']),
-                            ))
-                        : null,
-                  ),
-                  const SizedBox(height: 8),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _characters.length,
-                    itemBuilder: (ctx, i) => _buildCharacterCard(i),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // 인물관계 섹션
-                  _buildSectionHeader(
-                    '인물관계',
-                    '${_relationships.length}개',
-                    () => setState(
-                        () => _relationships.add(_RelationshipInput())),
-                  ),
-                  const SizedBox(height: 8),
-                  ..._relationships.asMap().entries
-                      .map((e) => _buildRelationshipCard(e.key)),
-
-                  const SizedBox(height: 24),
-
-                  // 사건 섹션
-                  _buildSectionHeader(
-                    '사건',
-                    '${_events.length}개',
-                    () => setState(() => _events.add(
-                          _EventInput()..expandedFields.addAll(['description', 'summary']),
-                        )),
-                  ),
-                  const SizedBox(height: 8),
-                  ..._events.asMap().entries
-                      .map((e) => _buildEventCard(e.key)),
-
-                  const SizedBox(height: 24),
-
-                  // 오디오 설정 섹션
-                  _buildAudioSettingsSection(),
-
-                  const SizedBox(height: 32),
-                  if (_evalResult == null)
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _requestEvaluation,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purpleAccent.withOpacity(0.6),
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                    color: Colors.white, strokeWidth: 2))
-                            : const Text('무료 흥행 기대치 평가받기',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                            // 일시 솔로 전환 허용 (individual_activity_allowed = true 시 활성)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16, top: 8),
+                              child: Opacity(
+                                opacity: _individualActivityAllowed
+                                    ? 1.0
+                                    : 0.35,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).ugcTempSoloLabel,
+                                            style: TextStyle(
+                                              color: Colors.white54,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).ugcTempSoloDesc,
+                                            style: TextStyle(
+                                              color: Colors.white38,
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Switch(
+                                      value: _tempSoloAllowed,
+                                      onChanged: _individualActivityAllowed
+                                          ? (v) => setState(() {
+                                              _tempSoloAllowed = v;
+                                              _scheduleSave();
+                                            })
+                                          : null,
+                                      activeColor: Colors.cyanAccent,
+                                    ),
+                                    Text(
+                                      _tempSoloAllowed
+                                          ? AppLocalizations.of(
+                                              context,
+                                            ).possible
+                                          : AppLocalizations.of(
+                                              context,
+                                            ).impossible,
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                            ),
+                          ],
+                        ),
                       ),
-                    )
-                  else
-                    _buildResultCard(),
-                ],
+                      const SizedBox(height: 12),
+                      // 캐릭터 선택방식
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).ugcCharacterSelectionLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          SegmentedButton<String>(
+                            segments: [
+                              ButtonSegment(
+                                value: 'player',
+                                label: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).ugcCharacterSelectionPlayer,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: 'random',
+                                label: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).ugcCharacterSelectionRandom,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                            selected: {_characterSelection},
+                            onSelectionChanged: (s) => setState(() {
+                              _characterSelection = s.first;
+                              _scheduleSave();
+                            }),
+                            style: ButtonStyle(
+                              visualDensity: VisualDensity.compact,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 캐릭터 선택 공개여부
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).ugcCharacterPublicLabel,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          Switch(
+                            value: _characterSelectionPublic,
+                            onChanged: (v) => setState(() {
+                              _characterSelectionPublic = v;
+                              _scheduleSave();
+                            }),
+                            activeThumbColor: Colors.cyanAccent,
+                          ),
+                          Text(
+                            _characterSelectionPublic
+                                ? AppLocalizations.of(context).public
+                                : AppLocalizations.of(context).private,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+
+                    const SizedBox(height: 24),
+
+                    // 캐릭터 섹션
+                    _buildSectionHeader(
+                      AppLocalizations.of(context).ugcCharactersSection,
+                      '${_characters.length}/$maxChars${AppLocalizations.of(context).ugcPlayersSuffix}',
+                      _characters.length < maxChars
+                          ? () => setState(
+                              () => _characters.add(
+                                _CharacterInput()
+                                  ..expandedFields.addAll([
+                                    'personality',
+                                    'speechStyle',
+                                  ]),
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 8),
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _characters.length,
+                      itemBuilder: (ctx, i) => _buildCharacterCard(i),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // 인물관계 섹션
+                    _buildSectionHeader(
+                      AppLocalizations.of(context).ugcRelationshipsSection,
+                      '${_relationships.length}${AppLocalizations.of(context).ugcCountSuffix}',
+                      () => setState(
+                        () => _relationships.add(_RelationshipInput()),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ..._relationships.asMap().entries.map(
+                      (e) => _buildRelationshipCard(e.key),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // 사건 섹션
+                    _buildSectionHeader(
+                      AppLocalizations.of(context).ugcEventsSection,
+                      '${_events.length}${AppLocalizations.of(context).ugcCountSuffix}',
+                      () => setState(
+                        () => _events.add(
+                          _EventInput()
+                            ..expandedFields.addAll(['description', 'summary']),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ..._events.asMap().entries.map(
+                      (e) => _buildEventCard(e.key),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // 오디오 설정 섹션
+                    _buildAudioSettingsSection(),
+
+                    const SizedBox(height: 32),
+                    if (_evalResult == null)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: _isLoading ? null : _requestEvaluation,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purpleAccent.withOpacity(
+                              0.6,
+                            ),
+                          ),
+                          child: _isLoading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  AppLocalizations.of(context).ugcEvalButton,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                        ),
+                      )
+                    else
+                      _buildResultCard(),
+                  ],
+                ),
               ),
-            ),
       ),
     );
   }
@@ -2753,32 +3890,47 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('미구입 상품', style: TextStyle(color: Colors.white)),
+        title: Text(
+          AppLocalizations.of(context).ugcUnownedItemsTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '"${item['name'] ?? ''}"은(는) 구매가 필요한 상품입니다.',
+              AppLocalizations.of(
+                context,
+              ).ugcUnownedItemMsg(item['name'] ?? ''),
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
             if (item['gem_cost'] != null) ...[
               const SizedBox(height: 8),
-              Text('가격: 💎 ${item['gem_cost']}',
-                  style: const TextStyle(color: Colors.cyanAccent, fontSize: 13)),
+              Text(
+                '${AppLocalizations.of(context).ugcUnownedItemPriceLabel} ${item['gem_cost']}',
+                style: const TextStyle(color: Colors.cyanAccent, fontSize: 13),
+              ),
             ],
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
           ),
           if (shopItemId != null)
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.cyanAccent,
+              ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('구매하기', style: TextStyle(color: Colors.black)),
+              child: Text(
+                AppLocalizations.of(context).ugcUnownedItemPurchase,
+                style: const TextStyle(color: Colors.black),
+              ),
             ),
         ],
       ),
@@ -2791,14 +3943,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final updatedItem = {...item, 'owned': true};
         setState(() {
           final idx = _audioCatalog.indexWhere(
-              (i) => i['item_id'] == item['item_id']);
+            (i) => i['item_id'] == item['item_id'],
+          );
           if (idx >= 0) _audioCatalog[idx] = updatedItem;
           onConfirm(updatedItem);
         });
         _scheduleSave();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('"${item['name']}" 구매 완료!'),
+            content: Text(
+              AppLocalizations.of(context).ugcUnownedItemPurchaseSuccess,
+            ),
             backgroundColor: Colors.green.shade700,
           ),
         );
@@ -2806,9 +3961,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (!mounted) return;
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '구매에 실패했습니다.';
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(msg)));
+            : AppLocalizations.of(context).ugcUnownedItemPurchaseError;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
       }
     }
   }
@@ -2824,9 +3980,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       dropdownColor: const Color(0xFF2A2A3C),
       style: const TextStyle(color: Colors.white70, fontSize: 13),
       underline: const SizedBox(),
-      hint: const Text('없음', style: TextStyle(color: Colors.white38, fontSize: 13)),
+      hint: Text(
+        AppLocalizations.of(context).ugcBgmNone,
+        style: const TextStyle(color: Colors.white38, fontSize: 13),
+      ),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('없음')),
+        DropdownMenuItem<String?>(
+          value: null,
+          child: Text(AppLocalizations.of(context).ugcBgmNone),
+        ),
         for (final item in _audioCatalog)
           DropdownMenuItem<String?>(
             value: item['item_id'] as String?,
@@ -2835,14 +3997,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 if (item['owned'] != true)
                   const Padding(
                     padding: EdgeInsets.only(right: 4),
-                    child: Icon(Icons.lock_outline, size: 12, color: Colors.orangeAccent),
+                    child: Icon(
+                      Icons.lock_outline,
+                      size: 12,
+                      color: Colors.orangeAccent,
+                    ),
                   ),
                 Expanded(
                   child: Text(
                     item['name'] as String? ?? '',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: item['owned'] == true ? Colors.white70 : Colors.white38,
+                      color: item['owned'] == true
+                          ? Colors.white70
+                          : Colors.white38,
                     ),
                   ),
                 ),
@@ -2866,9 +4034,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          '🎵 오디오 설정',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+        Text(
+          AppLocalizations.of(context).ugcAudioSection,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
         ),
         const SizedBox(height: 12),
         Container(
@@ -2881,15 +4053,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('메인 테마 BGM',
-                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              Text(
+                AppLocalizations.of(context).ugcMainThemeBgm,
+                style: TextStyle(color: Colors.white54, fontSize: 12),
+              ),
               const SizedBox(height: 4),
               _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
               if (_audioCatalog.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
-                    '상점에서 BGM 세트를 구매하면 선택할 수 있습니다.',
+                    AppLocalizations.of(context).ugcBgmShopNote,
                     style: TextStyle(color: Colors.white24, fontSize: 11),
                   ),
                 ),
@@ -2900,8 +4074,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
-  Widget _buildSectionHeader(
-      String title, String count, VoidCallback? onAdd) {
+  Widget _buildSectionHeader(String title, String count, VoidCallback? onAdd) {
     return Row(
       children: [
         Text(
@@ -2913,8 +4086,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         ),
         const Spacer(),
-        Text(count,
-            style: const TextStyle(color: Colors.white38, fontSize: 12)),
+        Text(
+          count,
+          style: const TextStyle(color: Colors.white38, fontSize: 12),
+        ),
         if (onAdd != null)
           IconButton(
             icon: const Icon(
@@ -2932,33 +4107,83 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
+    final subjectLabel = r.subjectName.isNotEmpty
+        ? r.subjectName
+        : r.charA.isNotEmpty
+        ? r.charA
+        : '?';
+    final targetLabel = r.targetName.isNotEmpty
+        ? r.targetName
+        : r.charB.isNotEmpty
+        ? r.charB
+        : '?';
     return Card(
       key: ObjectKey(r),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // 방향 표시 헤더
             Row(
               children: [
                 Expanded(
-                  child: _buildInlineField(
-                    label: '캐릭터A',
-                    hint: '이름',
-                    initialValue: r.charA,
-                    onChanged: (v) => r.charA = v,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildInlineField(
-                    label: '캐릭터B',
-                    hint: '이름',
-                    initialValue: r.charB,
-                    onChanged: (v) => r.charB = v,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.purpleAccent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: Colors.purpleAccent.withOpacity(0.4),
+                          ),
+                        ),
+                        child: Text(
+                          subjectLabel,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(
+                          Icons.arrow_forward,
+                          color: Colors.white38,
+                          size: 14,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.cyanAccent.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: Colors.cyanAccent.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Text(
+                          targetLabel,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 IconButton(
@@ -2975,25 +4200,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 12),
             _buildRelationshipSlider(
-              label: '호의',
+              label: AppLocalizations.of(context).ugcRelationshipAffection,
               value: r.affection,
               activeColor: Colors.purpleAccent,
               onChanged: (v) => setState(() => r.affection = v),
             ),
             _buildRelationshipSlider(
-              label: '악의',
+              label: AppLocalizations.of(context).ugcRelationshipHostility,
               value: r.hostility,
               activeColor: Colors.redAccent,
               onChanged: (v) => setState(() => r.hostility = v),
             ),
             _buildRelationshipSlider(
-              label: '신뢰',
+              label: AppLocalizations.of(context).ugcRelationshipTrust,
               value: r.trust,
               activeColor: Colors.cyanAccent,
               onChanged: (v) => setState(() => r.trust = v),
             ),
             _buildRelationshipSlider(
-              label: '두려움',
+              label: AppLocalizations.of(context).ugcRelationshipFear,
               value: r.fear,
               activeColor: Colors.orangeAccent,
               onChanged: (v) => setState(() => r.fear = v),
@@ -3052,13 +4277,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _getEventField(ev, key).isNotEmpty || ev.expandedFields.contains(key);
 
     Widget optEvtField((String, String, String) f) {
+      final l10n = AppLocalizations.of(context);
       if (!isActive(f.$1)) return const SizedBox.shrink();
       return Padding(
         key: ValueKey('ef_${i}_${f.$1}'),
         padding: const EdgeInsets.only(top: 8),
         child: _buildInlineField(
-          label: f.$2,
-          hint: f.$3,
+          label: l10n.eventFieldLabel(f.$1),
+          hint: l10n.eventFieldHint(f.$1),
           initialValue: _getEventField(ev, f.$1),
           onChanged: (v) => _setEventField(ev, f.$1, v),
           onDelete: () => setState(() {
@@ -3078,8 +4304,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       key: ObjectKey(ev),
       color: const Color(0xFF1E1E2C),
       margin: const EdgeInsets.only(bottom: 10),
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -3088,15 +4313,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 Expanded(
                   child: _buildInlineField(
-                    label: '사건명',
-                    hint: '예: 첫 문담',
+                    label: AppLocalizations.of(context).ugcEventNameLabel,
+                    hint: AppLocalizations.of(context).ugcEventNameHint,
                     initialValue: ev.name,
                     onChanged: (v) => ev.name = v,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close,
-                      color: Colors.redAccent, size: 18),
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.redAccent,
+                    size: 18,
+                  ),
                   onPressed: () => setState(() => _events.removeAt(i)),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -3117,18 +4345,35 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.add, size: 14, color: Colors.white24),
-                        SizedBox(width: 4),
-                        Text('항목 추가', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                      children: [
+                        const Icon(Icons.add, size: 14, color: Colors.white24),
+                        const SizedBox(width: 4),
+                        Text(
+                          AppLocalizations.of(context).ugcAddFieldButton,
+                          style: const TextStyle(
+                            color: Colors.white38,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  onSelected: (key) => setState(() => ev.expandedFields.add(key)),
-                  itemBuilder: (ctx) => inactiveEvtFields.map((f) => PopupMenuItem<String>(
-                    value: f.$1,
-                    child: Text(f.$2, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                  )).toList(),
+                  onSelected: (key) =>
+                      setState(() => ev.expandedFields.add(key)),
+                  itemBuilder: (ctx) => inactiveEvtFields
+                      .map(
+                        (f) => PopupMenuItem<String>(
+                          value: f.$1,
+                          child: Text(
+                            AppLocalizations.of(context).eventFieldLabel(f.$1),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
             ],
@@ -3136,14 +4381,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 56,
-                    child: Text('발생 구간', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    child: Text(
+                      AppLocalizations.of(context).ugcEventStageRange,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
                   Chip(
                     label: Text(
                       ev.stageRange.join(' → '),
-                      style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
                     ),
                     backgroundColor: Colors.white10,
                     padding: EdgeInsets.zero,
@@ -3157,9 +4411,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
-                  child: Text('중요도', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    AppLocalizations.of(context).ugcEventPriority,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 DropdownButton<EventPriority>(
                   value: ev.priority,
@@ -3167,10 +4424,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
                   items: EventPriority.values
-                      .map((p) => DropdownMenuItem(
-                            value: p,
-                            child: Text('${p.index} ${p.label}'),
-                          ))
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p,
+                          child: Text('${p.index} ${p.label}'),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     setState(() => ev.priority = v!);
@@ -3179,49 +4438,64 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ],
             ),
-            Builder(builder: (context) {
-              final charNames = _characters
-                  .map((c) => c.name.trim())
-                  .where((n) => n.isNotEmpty)
-                  .toList();
-              if (charNames.isEmpty) return const SizedBox.shrink();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 6),
-                  const Text('필수 등장인물', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    children: charNames.map((name) {
-                      final selected = ev.requiredCharacters.contains(name);
-                      return FilterChip(
-                        label: Text(name, style: const TextStyle(fontSize: 12)),
-                        selected: selected,
-                        onSelected: (on) {
-                          setState(() {
-                            if (on) {
-                              ev.requiredCharacters.add(name);
-                            } else {
-                              ev.requiredCharacters.remove(name);
-                            }
-                          });
-                          _scheduleSave();
-                        },
-                        selectedColor: Colors.purpleAccent.withOpacity(0.3),
-                        backgroundColor: const Color(0xFF2A2A3C),
-                        labelStyle: TextStyle(
-                          color: selected ? Colors.purpleAccent : Colors.white54,
-                        ),
-                        side: BorderSide(
-                          color: selected ? Colors.purpleAccent : Colors.white24,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              );
-            }),
+            Builder(
+              builder: (context) {
+                final charNames = _characters
+                    .map((c) => c.name.trim())
+                    .where((n) => n.isNotEmpty)
+                    .toList();
+                if (charNames.isEmpty) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 6),
+                    Text(
+                      AppLocalizations.of(context).ugcEventRequiredChars,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      children: charNames.map((name) {
+                        final selected = ev.requiredCharacters.contains(name);
+                        return FilterChip(
+                          label: Text(
+                            name,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          selected: selected,
+                          onSelected: (on) {
+                            setState(() {
+                              if (on) {
+                                ev.requiredCharacters.add(name);
+                              } else {
+                                ev.requiredCharacters.remove(name);
+                              }
+                            });
+                            _scheduleSave();
+                          },
+                          selectedColor: Colors.purpleAccent.withOpacity(0.3),
+                          backgroundColor: const Color(0xFF2A2A3C),
+                          labelStyle: TextStyle(
+                            color: selected
+                                ? Colors.purpleAccent
+                                : Colors.white54,
+                          ),
+                          side: BorderSide(
+                            color: selected
+                                ? Colors.purpleAccent
+                                : Colors.white24,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -3233,77 +4507,126 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .map((c) => c.name.trim())
         .where((n) => n.isNotEmpty)
         .toList();
-    final otherEvents = _events.asMap().entries
+    final otherEvents = _events
+        .asMap()
+        .entries
         .where((e) => e.key != eventIndex && e.value.name.trim().isNotEmpty)
         .toList();
 
-    const statOptions = [
-      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('pleasure', '즐거움'),
-      ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
-      ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
+    final statOptions = [
+      ('joy', AppLocalizations.of(context).ugcEmotionJoy),
+      ('anger', AppLocalizations.of(context).ugcEmotionAnger),
+      ('sadness', AppLocalizations.of(context).ugcEmotionSadness),
+      ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
+      ('stress', '스트레스'),
+      ('madness', '광기'),
+      ('lethargy', '무기력'),
+      ('stamina', '체력'),
+      ('fatigue', '피로'),
+      ('injury', '부상'),
     ];
     const relationOptions = [
-      ('affection', '호의'), ('hostility', '악의'),
-      ('trust', '신뢰'), ('fear', '두려움'),
+      ('affection', '호의'),
+      ('hostility', '악의'),
+      ('trust', '신뢰'),
+      ('fear', '두려움'),
     ];
 
     final stageItems = EventStage.values
-        .map((s) => DropdownMenuItem<int>(value: s.index, child: Text('${s.index} ${s.label}')))
+        .map(
+          (s) => DropdownMenuItem<int>(
+            value: s.index,
+            child: Text('${s.index} ${s.label}'),
+          ),
+        )
         .toList();
 
     Widget subHeader(String title, VoidCallback onAdd) => Row(
-          children: [
-            Text(title, style: const TextStyle(color: Colors.white38, fontSize: 11)),
-            const Spacer(),
-            GestureDetector(
-              onTap: onAdd,
-              child: const Icon(Icons.add_circle_outline, color: Colors.purpleAccent, size: 16),
-            ),
-          ],
-        );
+      children: [
+        Text(
+          title,
+          style: const TextStyle(color: Colors.white38, fontSize: 11),
+        ),
+        const Spacer(),
+        GestureDetector(
+          onTap: onAdd,
+          child: const Icon(
+            Icons.add_circle_outline,
+            color: Colors.purpleAccent,
+            size: 16,
+          ),
+        ),
+      ],
+    );
 
-    Widget noCondition() => const Padding(
-          padding: EdgeInsets.symmetric(vertical: 2),
-          child: Text('조건 없음', style: TextStyle(color: Colors.white24, fontSize: 11)),
-        );
+    Widget noCondition() => Padding(
+      padding: EdgeInsets.symmetric(vertical: 2),
+      child: Text(
+        AppLocalizations.of(context).ugcEventTriggersNoCondition,
+        style: const TextStyle(color: Colors.white24, fontSize: 11),
+      ),
+    );
 
     Widget deleteBtn(VoidCallback onDelete) => GestureDetector(
-          onTap: onDelete,
-          child: const Icon(Icons.close, color: Colors.redAccent, size: 14),
-        );
+      onTap: onDelete,
+      child: const Icon(Icons.close, color: Colors.redAccent, size: 14),
+    );
 
-    DropdownButton<String> charDropdown(String value, ValueChanged<String?> onChanged) =>
-        DropdownButton<String>(
-          value: charNames.contains(value) ? value : null,
-          hint: const Text('캐릭터', style: TextStyle(color: Colors.white24, fontSize: 12)),
-          dropdownColor: const Color(0xFF2A2A3C),
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
-          underline: const SizedBox(),
-          isDense: true,
-          items: charNames
-              .map((n) => DropdownMenuItem(value: n, child: Text(n)))
-              .toList(),
-          onChanged: (v) { onChanged(v); setState(() {}); _scheduleSave(); },
-        );
+    DropdownButton<String> charDropdown(
+      String value,
+      ValueChanged<String?> onChanged,
+    ) => DropdownButton<String>(
+      value: charNames.contains(value) ? value : null,
+      hint: Text(
+        AppLocalizations.of(context).ugcTriggerCharDropdown,
+        style: const TextStyle(color: Colors.white24, fontSize: 12),
+      ),
+      dropdownColor: const Color(0xFF2A2A3C),
+      style: const TextStyle(color: Colors.white70, fontSize: 12),
+      underline: const SizedBox(),
+      isDense: true,
+      items: charNames
+          .map((n) => DropdownMenuItem(value: n, child: Text(n)))
+          .toList(),
+      onChanged: (v) {
+        onChanged(v);
+        setState(() {});
+        _scheduleSave();
+      },
+    );
 
-    DropdownButton<String> eventDropdown(String value, ValueChanged<String?> onChanged) =>
-        DropdownButton<String>(
-          value: otherEvents.any((e) => e.value.name.trim() == value) ? value : null,
-          hint: const Text('사건 선택', style: TextStyle(color: Colors.white24, fontSize: 12)),
-          dropdownColor: const Color(0xFF2A2A3C),
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
-          underline: const SizedBox(),
-          isDense: true,
-          items: otherEvents
-              .map((e) => DropdownMenuItem(
-                    value: e.value.name.trim(),
-                    child: Text(e.value.name.trim()),
-                  ))
-              .toList(),
-          onChanged: (v) { onChanged(v); setState(() {}); _scheduleSave(); },
-        );
+    DropdownButton<String> eventDropdown(
+      String value,
+      ValueChanged<String?> onChanged,
+    ) => DropdownButton<String>(
+      value: otherEvents.any((e) => e.value.name.trim() == value)
+          ? value
+          : null,
+      hint: Text(
+        AppLocalizations.of(context).ugcTriggerEventDropdown,
+        style: const TextStyle(color: Colors.white24, fontSize: 12),
+      ),
+      dropdownColor: const Color(0xFF2A2A3C),
+      style: const TextStyle(color: Colors.white70, fontSize: 12),
+      underline: const SizedBox(),
+      isDense: true,
+      items: otherEvents
+          .map(
+            (e) => DropdownMenuItem(
+              value: e.value.name.trim(),
+              child: Text(e.value.name.trim()),
+            ),
+          )
+          .toList(),
+      onChanged: (v) {
+        onChanged(v);
+        setState(() {});
+        _scheduleSave();
+      },
+    );
 
-    Widget numField(int? val, String hint, ValueChanged<int?> onChanged) => SizedBox(
+    Widget numField(int? val, String hint, ValueChanged<int?> onChanged) =>
+        SizedBox(
           width: 48,
           child: TextFormField(
             initialValue: val?.toString() ?? '',
@@ -3315,9 +4638,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               filled: true,
               fillColor: const Color(0xFF2A2A2A),
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 6,
+                vertical: 6,
+              ),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
+                borderRadius: BorderRadius.circular(6),
+                borderSide: BorderSide.none,
+              ),
             ),
             onChanged: (v) {
               onChanged(v.isEmpty ? null : int.tryParse(v));
@@ -3335,291 +4663,434 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         collapsedIconColor: Colors.white38,
         collapsedBackgroundColor: Colors.transparent,
         backgroundColor: Colors.transparent,
-        title: const Text('발생조건', style: TextStyle(color: Colors.white54, fontSize: 12)),
+        title: Text(
+          AppLocalizations.of(context).ugcEventTriggersTitle,
+          style: const TextStyle(color: Colors.white54, fontSize: 12),
+        ),
         children: [
           // 1. event_stages
-          subHeader('사건 진행단계 조건', () => setState(() {
-            ev.triggers.eventStages.add(_TriggerEventStage());
-            _scheduleSave();
-          })),
-          if (ev.triggers.eventStages.isEmpty) noCondition()
-          else ...ev.triggers.eventStages.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final item = entry.value;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  Expanded(child: eventDropdown(item.eventName, (v) {
-                    item.eventName = v ?? '';
-                    final match = otherEvents.firstWhere(
-                      (e) => e.value.name.trim() == v,
-                      orElse: () => MapEntry(-1, _EventInput()),
-                    );
-                    item.eventId = match.key >= 0 ? 'evt_${match.key}' : '';
-                  })),
-                  const SizedBox(width: 4),
-                  DropdownButton<int>(
-                    value: item.minStage,
-                    dropdownColor: const Color(0xFF2A2A3C),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    underline: const SizedBox(),
-                    isDense: true,
-                    items: stageItems,
-                    onChanged: (v) {
-                      setState(() => item.minStage = v ?? 0);
-                      _scheduleSave();
-                    },
-                  ),
-                  const Text('~', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                  DropdownButton<int>(
-                    value: item.maxStage,
-                    dropdownColor: const Color(0xFF2A2A3C),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    underline: const SizedBox(),
-                    isDense: true,
-                    items: stageItems,
-                    onChanged: (v) {
-                      setState(() => item.maxStage = v ?? 6);
-                      _scheduleSave();
-                    },
-                  ),
-                  const SizedBox(width: 4),
-                  deleteBtn(() => setState(() {
-                    ev.triggers.eventStages.removeAt(idx);
-                    _scheduleSave();
-                  })),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 6),
-
-          // 2. event_results
-          subHeader('사건 진행결과 조건', () => setState(() {
-            ev.triggers.eventResults.add(_TriggerEventResult());
-            _scheduleSave();
-          })),
-          if (ev.triggers.eventResults.isEmpty) noCondition()
-          else ...ev.triggers.eventResults.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final item = entry.value;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: eventDropdown(item.eventName, (v) {
+          subHeader(
+            AppLocalizations.of(context).ugcEventTriggersEventStages,
+            () => setState(() {
+              ev.triggers.eventStages.add(_TriggerEventStage());
+              _scheduleSave();
+            }),
+          ),
+          if (ev.triggers.eventStages.isEmpty)
+            noCondition()
+          else
+            ...ev.triggers.eventStages.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: eventDropdown(item.eventName, (v) {
                         item.eventName = v ?? '';
                         final match = otherEvents.firstWhere(
                           (e) => e.value.name.trim() == v,
                           orElse: () => MapEntry(-1, _EventInput()),
                         );
                         item.eventId = match.key >= 0 ? 'evt_${match.key}' : '';
-                      })),
-                      const SizedBox(width: 4),
-                      DropdownButton<int>(
-                        value: item.stage,
-                        dropdownColor: const Color(0xFF2A2A3C),
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
-                        underline: const SizedBox(),
-                        isDense: true,
-                        items: stageItems,
-                        onChanged: (v) {
-                          setState(() => item.stage = v ?? 0);
-                          _scheduleSave();
-                        },
-                      ),
-                      const SizedBox(width: 4),
-                      deleteBtn(() => setState(() {
-                        ev.triggers.eventResults.removeAt(idx);
-                        _scheduleSave();
-                      })),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  TextFormField(
-                    initialValue: item.result,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
-                    maxLength: 200,
-                    maxLines: 1,
-                    decoration: const InputDecoration(
-                      hintText: '결과 내용 (200자)',
-                      hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
-                      filled: true,
-                      fillColor: Color(0xFF2A2A2A),
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(6)),
-                          borderSide: BorderSide.none),
-                      counterText: '',
+                      }),
                     ),
-                    onChanged: (v) { item.result = v; _scheduleSave(); },
-                  ),
-                ],
-              ),
-            );
-          }),
+                    const SizedBox(width: 4),
+                    DropdownButton<int>(
+                      value: item.minStage,
+                      dropdownColor: const Color(0xFF2A2A3C),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                      underline: const SizedBox(),
+                      isDense: true,
+                      items: stageItems,
+                      onChanged: (v) {
+                        setState(() => item.minStage = v ?? 0);
+                        _scheduleSave();
+                      },
+                    ),
+                    const Text(
+                      '~',
+                      style: TextStyle(color: Colors.white38, fontSize: 11),
+                    ),
+                    DropdownButton<int>(
+                      value: item.maxStage,
+                      dropdownColor: const Color(0xFF2A2A3C),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                      underline: const SizedBox(),
+                      isDense: true,
+                      items: stageItems,
+                      onChanged: (v) {
+                        setState(() => item.maxStage = v ?? 6);
+                        _scheduleSave();
+                      },
+                    ),
+                    const SizedBox(width: 4),
+                    deleteBtn(
+                      () => setState(() {
+                        ev.triggers.eventStages.removeAt(idx);
+                        _scheduleSave();
+                      }),
+                    ),
+                  ],
+                ),
+              );
+            }),
           const SizedBox(height: 6),
 
-          // 3. character_states
-          subHeader('캐릭터 상태 조건', () => setState(() {
-            ev.triggers.characterStates.add(_TriggerCharacterState());
-            _scheduleSave();
-          })),
-          if (ev.triggers.characterStates.isEmpty) noCondition()
-          else ...ev.triggers.characterStates.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final item = entry.value;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  charDropdown(item.characterName, (v) => item.characterName = v ?? ''),
-                  const SizedBox(width: 4),
-                  DropdownButton<String>(
-                    value: item.stat,
-                    dropdownColor: const Color(0xFF2A2A3C),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    underline: const SizedBox(),
-                    isDense: true,
-                    items: statOptions
-                        .map((s) => DropdownMenuItem(value: s.$1, child: Text(s.$2)))
-                        .toList(),
-                    onChanged: (v) {
-                      setState(() => item.stat = v ?? 'joy');
-                      _scheduleSave();
-                    },
-                  ),
-                  const SizedBox(width: 4),
-                  numField(item.minValue, '최소', (v) => setState(() => item.minValue = v)),
-                  const SizedBox(width: 2),
-                  numField(item.maxValue, '최대', (v) => setState(() => item.maxValue = v)),
-                  const SizedBox(width: 4),
-                  deleteBtn(() => setState(() {
-                    ev.triggers.characterStates.removeAt(idx);
-                    _scheduleSave();
-                  })),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 6),
-
-          // 4. character_relations
-          subHeader('캐릭터 관계 조건', () => setState(() {
-            ev.triggers.characterRelations.add(_TriggerCharacterRelation());
-            _scheduleSave();
-          })),
-          if (ev.triggers.characterRelations.isEmpty) noCondition()
-          else ...ev.triggers.characterRelations.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final item = entry.value;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  charDropdown(item.charA, (v) => item.charA = v ?? ''),
-                  const SizedBox(width: 2),
-                  charDropdown(item.charB, (v) => item.charB = v ?? ''),
-                  const SizedBox(width: 4),
-                  DropdownButton<String>(
-                    value: item.relation,
-                    dropdownColor: const Color(0xFF2A2A3C),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    underline: const SizedBox(),
-                    isDense: true,
-                    items: relationOptions
-                        .map((r) => DropdownMenuItem(value: r.$1, child: Text(r.$2)))
-                        .toList(),
-                    onChanged: (v) {
-                      setState(() => item.relation = v ?? 'affection');
-                      _scheduleSave();
-                    },
-                  ),
-                  const SizedBox(width: 4),
-                  numField(item.minValue, '최소', (v) => setState(() => item.minValue = v)),
-                  const SizedBox(width: 2),
-                  numField(item.maxValue, '최대', (v) => setState(() => item.maxValue = v)),
-                  const SizedBox(width: 4),
-                  deleteBtn(() => setState(() {
-                    ev.triggers.characterRelations.removeAt(idx);
-                    _scheduleSave();
-                  })),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 6),
-
-          // 5. character_locations
-          subHeader('캐릭터 위치 조건', () => setState(() {
-            ev.triggers.characterLocations.add(_TriggerCharacterLocation());
-            _scheduleSave();
-          })),
-          if (ev.triggers.characterLocations.isEmpty) noCondition()
-          else ...ev.triggers.characterLocations.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final item = entry.value;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  charDropdown(item.characterName, (v) => item.characterName = v ?? ''),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: TextFormField(
-                      initialValue: item.locationKeyword,
+          // 2. event_results
+          subHeader(
+            AppLocalizations.of(context).ugcEventTriggersEventResults,
+            () => setState(() {
+              ev.triggers.eventResults.add(_TriggerEventResult());
+              _scheduleSave();
+            }),
+          ),
+          if (ev.triggers.eventResults.isEmpty)
+            noCondition()
+          else
+            ...ev.triggers.eventResults.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: eventDropdown(item.eventName, (v) {
+                            item.eventName = v ?? '';
+                            final match = otherEvents.firstWhere(
+                              (e) => e.value.name.trim() == v,
+                              orElse: () => MapEntry(-1, _EventInput()),
+                            );
+                            item.eventId = match.key >= 0
+                                ? 'evt_${match.key}'
+                                : '';
+                          }),
+                        ),
+                        const SizedBox(width: 4),
+                        DropdownButton<int>(
+                          value: item.stage,
+                          dropdownColor: const Color(0xFF2A2A3C),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                          underline: const SizedBox(),
+                          isDense: true,
+                          items: stageItems,
+                          onChanged: (v) {
+                            setState(() => item.stage = v ?? 0);
+                            _scheduleSave();
+                          },
+                        ),
+                        const SizedBox(width: 4),
+                        deleteBtn(
+                          () => setState(() {
+                            ev.triggers.eventResults.removeAt(idx);
+                            _scheduleSave();
+                          }),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    TextFormField(
+                      initialValue: item.result,
                       style: const TextStyle(color: Colors.white, fontSize: 12),
-                      decoration: const InputDecoration(
-                        hintText: '위치 키워드',
-                        hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
+                      maxLength: 200,
+                      maxLines: 1,
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(
+                          context,
+                        ).ugcTriggerResultHint,
+                        hintStyle: TextStyle(
+                          color: Colors.white24,
+                          fontSize: 11,
+                        ),
                         filled: true,
                         fillColor: Color(0xFF2A2A2A),
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(6)),
-                            borderSide: BorderSide.none),
+                          borderRadius: BorderRadius.all(Radius.circular(6)),
+                          borderSide: BorderSide.none,
+                        ),
+                        counterText: '',
                       ),
-                      onChanged: (v) { item.locationKeyword = v; _scheduleSave(); },
+                      onChanged: (v) {
+                        item.result = v;
+                        _scheduleSave();
+                      },
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  deleteBtn(() => setState(() {
-                    ev.triggers.characterLocations.removeAt(idx);
-                    _scheduleSave();
-                  })),
-                ],
-              ),
-            );
-          }),
+                  ],
+                ),
+              );
+            }),
+          const SizedBox(height: 6),
+
+          // 3. character_states
+          subHeader(
+            AppLocalizations.of(context).ugcEventTriggersCharStates,
+            () => setState(() {
+              ev.triggers.characterStates.add(_TriggerCharacterState());
+              _scheduleSave();
+            }),
+          ),
+          if (ev.triggers.characterStates.isEmpty)
+            noCondition()
+          else
+            ...ev.triggers.characterStates.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    charDropdown(
+                      item.characterName,
+                      (v) => item.characterName = v ?? '',
+                    ),
+                    const SizedBox(width: 4),
+                    DropdownButton<String>(
+                      value: item.stat,
+                      dropdownColor: const Color(0xFF2A2A3C),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                      underline: const SizedBox(),
+                      isDense: true,
+                      items:
+                          [
+                                ...statOptions,
+                                if (!statOptions.any((s) => s.$1 == item.stat))
+                                  (item.stat, item.stat),
+                              ]
+                              .map(
+                                (s) => DropdownMenuItem(
+                                  value: s.$1,
+                                  child: Text(s.$2),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (v) {
+                        setState(() => item.stat = v ?? 'joy');
+                        _scheduleSave();
+                      },
+                    ),
+                    const SizedBox(width: 4),
+                    numField(
+                      item.minValue,
+                      AppLocalizations.of(context).ugcTriggerMinLabel,
+                      (v) => setState(() => item.minValue = v),
+                    ),
+                    const SizedBox(width: 2),
+                    numField(
+                      item.maxValue,
+                      AppLocalizations.of(context).ugcTriggerMaxLabel,
+                      (v) => setState(() => item.maxValue = v),
+                    ),
+                    const SizedBox(width: 4),
+                    deleteBtn(
+                      () => setState(() {
+                        ev.triggers.characterStates.removeAt(idx);
+                        _scheduleSave();
+                      }),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          const SizedBox(height: 6),
+
+          // 4. character_relations
+          subHeader(
+            AppLocalizations.of(context).ugcEventTriggersCharRelations,
+            () => setState(() {
+              ev.triggers.characterRelations.add(_TriggerCharacterRelation());
+              _scheduleSave();
+            }),
+          ),
+          if (ev.triggers.characterRelations.isEmpty)
+            noCondition()
+          else
+            ...ev.triggers.characterRelations.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    charDropdown(item.charA, (v) => item.charA = v ?? ''),
+                    const SizedBox(width: 2),
+                    charDropdown(item.charB, (v) => item.charB = v ?? ''),
+                    const SizedBox(width: 4),
+                    DropdownButton<String>(
+                      value: item.relation,
+                      dropdownColor: const Color(0xFF2A2A3C),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                      underline: const SizedBox(),
+                      isDense: true,
+                      items:
+                          [
+                                ...relationOptions,
+                                if (!relationOptions.any(
+                                  (r) => r.$1 == item.relation,
+                                ))
+                                  (item.relation, item.relation),
+                              ]
+                              .map(
+                                (r) => DropdownMenuItem(
+                                  value: r.$1,
+                                  child: Text(r.$2),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (v) {
+                        setState(() => item.relation = v ?? 'affection');
+                        _scheduleSave();
+                      },
+                    ),
+                    const SizedBox(width: 4),
+                    numField(
+                      item.minValue,
+                      AppLocalizations.of(context).ugcTriggerMinLabel,
+                      (v) => setState(() => item.minValue = v),
+                    ),
+                    const SizedBox(width: 2),
+                    numField(
+                      item.maxValue,
+                      AppLocalizations.of(context).ugcTriggerMaxLabel,
+                      (v) => setState(() => item.maxValue = v),
+                    ),
+                    const SizedBox(width: 4),
+                    deleteBtn(
+                      () => setState(() {
+                        ev.triggers.characterRelations.removeAt(idx);
+                        _scheduleSave();
+                      }),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          const SizedBox(height: 6),
+
+          // 5. character_locations
+          subHeader(
+            AppLocalizations.of(context).ugcEventTriggersCharLocations,
+            () => setState(() {
+              ev.triggers.characterLocations.add(_TriggerCharacterLocation());
+              _scheduleSave();
+            }),
+          ),
+          if (ev.triggers.characterLocations.isEmpty)
+            noCondition()
+          else
+            ...ev.triggers.characterLocations.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    charDropdown(
+                      item.characterName,
+                      (v) => item.characterName = v ?? '',
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: item.locationKeyword,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: AppLocalizations.of(
+                            context,
+                          ).ugcTriggerLocationHint,
+                          hintStyle: TextStyle(
+                            color: Colors.white24,
+                            fontSize: 11,
+                          ),
+                          filled: true,
+                          fillColor: Color(0xFF2A2A2A),
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(6)),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        onChanged: (v) {
+                          item.locationKeyword = v;
+                          _scheduleSave();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    deleteBtn(
+                      () => setState(() {
+                        ev.triggers.characterLocations.removeAt(idx);
+                        _scheduleSave();
+                      }),
+                    ),
+                  ],
+                ),
+              );
+            }),
           const SizedBox(height: 6),
 
           // 6. current_time
           Row(
             children: [
-              const Text('시간 조건', style: TextStyle(color: Colors.white38, fontSize: 11)),
+              Text(
+                AppLocalizations.of(context).ugcEventTriggersTime,
+                style: const TextStyle(color: Colors.white38, fontSize: 11),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextFormField(
                   initialValue: ev.triggers.currentTime,
                   style: const TextStyle(color: Colors.white, fontSize: 12),
-                  decoration: const InputDecoration(
-                    hintText: '예: 밤, 아침, 여름',
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context).ugcTriggerTimeHint,
                     hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                     filled: true,
                     fillColor: Color(0xFF2A2A2A),
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(6)),
-                        borderSide: BorderSide.none),
+                      borderRadius: BorderRadius.all(Radius.circular(6)),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
-                  onChanged: (v) { ev.triggers.currentTime = v; _scheduleSave(); },
+                  onChanged: (v) {
+                    ev.triggers.currentTime = v;
+                    _scheduleSave();
+                  },
                 ),
               ),
             ],
@@ -3628,7 +5099,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
           // 7. required_characters / forbidden_characters (trigger)
           if (charNames.isNotEmpty) ...[
-            const Text('등장 필요 캐릭터', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            Text(
+              AppLocalizations.of(context).ugcEventTriggersRequiredChars,
+              style: const TextStyle(color: Colors.white38, fontSize: 11),
+            ),
             const SizedBox(height: 2),
             Wrap(
               spacing: 4,
@@ -3639,24 +5113,31 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   selected: selected,
                   onSelected: (on) {
                     setState(() {
-                      if (on) ev.triggers.requiredCharacters.add(name);
-                      else ev.triggers.requiredCharacters.remove(name);
+                      if (on)
+                        ev.triggers.requiredCharacters.add(name);
+                      else
+                        ev.triggers.requiredCharacters.remove(name);
                     });
                     _scheduleSave();
                   },
                   selectedColor: Colors.greenAccent.withOpacity(0.2),
                   backgroundColor: const Color(0xFF2A2A3C),
                   labelStyle: TextStyle(
-                      color: selected ? Colors.greenAccent : Colors.white54),
+                    color: selected ? Colors.greenAccent : Colors.white54,
+                  ),
                   side: BorderSide(
-                      color: selected ? Colors.greenAccent : Colors.white24),
+                    color: selected ? Colors.greenAccent : Colors.white24,
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   visualDensity: VisualDensity.compact,
                 );
               }).toList(),
             ),
             const SizedBox(height: 4),
-            const Text('등장 불가 캐릭터', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            Text(
+              AppLocalizations.of(context).ugcEventTriggersForbiddenChars,
+              style: const TextStyle(color: Colors.white38, fontSize: 11),
+            ),
             const SizedBox(height: 2),
             Wrap(
               spacing: 4,
@@ -3667,17 +5148,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   selected: selected,
                   onSelected: (on) {
                     setState(() {
-                      if (on) ev.triggers.forbiddenCharacters.add(name);
-                      else ev.triggers.forbiddenCharacters.remove(name);
+                      if (on)
+                        ev.triggers.forbiddenCharacters.add(name);
+                      else
+                        ev.triggers.forbiddenCharacters.remove(name);
                     });
                     _scheduleSave();
                   },
                   selectedColor: Colors.redAccent.withOpacity(0.2),
                   backgroundColor: const Color(0xFF2A2A3C),
                   labelStyle: TextStyle(
-                      color: selected ? Colors.redAccent : Colors.white54),
+                    color: selected ? Colors.redAccent : Colors.white54,
+                  ),
                   side: BorderSide(
-                      color: selected ? Colors.redAccent : Colors.white24),
+                    color: selected ? Colors.redAccent : Colors.white24,
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   visualDensity: VisualDensity.compact,
                 );
@@ -3693,69 +5178,145 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 캐릭터 필드 get/set 헬퍼 ─────────────────────────────────────────────────
   String _getCharField(_CharacterInput c, String key) {
     switch (key) {
-      case 'personality': return c.personality;
-      case 'speechStyle': return c.speechStyle;
-      case 'appearance': return c.appearance;
-      case 'face': return c.face;
-      case 'bodyType': return c.bodyType;
-      case 'skinTone': return c.skinTone;
-      case 'atmosphere': return c.atmosphere;
-      case 'job': return c.job;
-      case 'secret': return c.secret;
-      case 'hidden': return c.hidden;
-      case 'forbidden': return c.forbidden;
-      case 'talent': return c.talent;
-      case 'background': return c.background;
-      case 'goals': return c.goals;
-      case 'plans': return c.plans;
-      case 'tasks': return c.tasks;
-      case 'values': return c.values;
-      case 'restrictions': return c.restrictions;
-      case 'desires': return c.desires;
-      case 'abilities': return c.abilities;
-      case 'trauma': return c.trauma;
-      default: return '';
+      case 'race':
+        return c.race;
+      case 'personality':
+        return c.personality;
+      case 'speechStyle':
+        return c.speechStyle;
+      case 'appearance':
+        return c.appearance;
+      case 'face':
+        return c.face;
+      case 'bodyType':
+        return c.bodyType;
+      case 'skinTone':
+        return c.skinTone;
+      case 'atmosphere':
+        return c.atmosphere;
+      case 'job':
+        return c.job;
+      case 'secret':
+        return c.secret;
+      case 'hidden':
+        return c.hidden;
+      case 'forbidden':
+        return c.forbidden;
+      case 'talent':
+        return c.talent;
+      case 'background':
+        return c.background;
+      case 'goals':
+        return c.goals;
+      case 'plans':
+        return c.plans;
+      case 'tasks':
+        return c.tasks;
+      case 'values':
+        return c.values;
+      case 'restrictions':
+        return c.restrictions;
+      case 'desires':
+        return c.desires;
+      case 'abilities':
+        return c.abilities;
+      case 'trauma':
+        return c.trauma;
+      default:
+        return '';
     }
   }
 
   void _setCharField(_CharacterInput c, String key, String value) {
     switch (key) {
-      case 'personality': c.personality = value; break;
-      case 'speechStyle': c.speechStyle = value; break;
-      case 'appearance': c.appearance = value; break;
-      case 'face': c.face = value; break;
-      case 'bodyType': c.bodyType = value; break;
-      case 'skinTone': c.skinTone = value; break;
-      case 'atmosphere': c.atmosphere = value; break;
-      case 'job': c.job = value; break;
-      case 'secret': c.secret = value; break;
-      case 'hidden': c.hidden = value; break;
-      case 'forbidden': c.forbidden = value; break;
-      case 'talent': c.talent = value; break;
-      case 'background': c.background = value; break;
-      case 'goals': c.goals = value; break;
-      case 'plans': c.plans = value; break;
-      case 'tasks': c.tasks = value; break;
-      case 'values': c.values = value; break;
-      case 'restrictions': c.restrictions = value; break;
-      case 'desires': c.desires = value; break;
-      case 'abilities': c.abilities = value; break;
-      case 'trauma': c.trauma = value; break;
+      case 'race':
+        c.race = value;
+        break;
+      case 'personality':
+        c.personality = value;
+        break;
+      case 'speechStyle':
+        c.speechStyle = value;
+        break;
+      case 'appearance':
+        c.appearance = value;
+        break;
+      case 'face':
+        c.face = value;
+        break;
+      case 'bodyType':
+        c.bodyType = value;
+        break;
+      case 'skinTone':
+        c.skinTone = value;
+        break;
+      case 'atmosphere':
+        c.atmosphere = value;
+        break;
+      case 'job':
+        c.job = value;
+        break;
+      case 'secret':
+        c.secret = value;
+        break;
+      case 'hidden':
+        c.hidden = value;
+        break;
+      case 'forbidden':
+        c.forbidden = value;
+        break;
+      case 'talent':
+        c.talent = value;
+        break;
+      case 'background':
+        c.background = value;
+        break;
+      case 'goals':
+        c.goals = value;
+        break;
+      case 'plans':
+        c.plans = value;
+        break;
+      case 'tasks':
+        c.tasks = value;
+        break;
+      case 'values':
+        c.values = value;
+        break;
+      case 'restrictions':
+        c.restrictions = value;
+        break;
+      case 'desires':
+        c.desires = value;
+        break;
+      case 'abilities':
+        c.abilities = value;
+        break;
+      case 'trauma':
+        c.trauma = value;
+        break;
     }
   }
 
   String _getEventField(_EventInput ev, String key) {
     switch (key) {
-      case 'description': return ev.description;
-      case 'summary': return ev.summary;
-      default: return '';
+      case 'description':
+        return ev.description;
+      case 'summary':
+        return ev.summary;
+      default:
+        return '';
     }
   }
 
   void _setEventField(_EventInput ev, String key, String value) {
     switch (key) {
-      case 'description': ev.description = value; break;
-      case 'summary': ev.summary = value; break;
+      case 'description':
+        ev.description = value;
+        break;
+      case 'summary':
+        ev.summary = value;
+        break;
     }
   }
 
@@ -3766,13 +5327,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _getCharField(c, key).isNotEmpty || c.expandedFields.contains(key);
 
     Widget optField((String, String, String) f) {
+      final l10n = AppLocalizations.of(context);
       if (!isActive(f.$1)) return const SizedBox.shrink();
       return Padding(
         key: ValueKey('cf_${i}_${f.$1}'),
         padding: const EdgeInsets.only(top: 8),
         child: _buildInlineField(
-          label: f.$2,
-          hint: f.$3,
+          label: l10n.charFieldLabel(f.$1),
+          hint: l10n.charFieldHint(f.$1),
           initialValue: _getCharField(c, f.$1),
           onChanged: (v) => _setCharField(c, f.$1, v),
           onDelete: () => setState(() {
@@ -3784,9 +5346,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       );
     }
 
-    final inactiveFields = [..._kCharStaticFields, ..._kCharBehavioralFields]
-        .where((f) => !isActive(f.$1))
-        .toList();
+    final inactiveFields = [
+      ..._kCharStaticFields,
+      ..._kCharBehavioralFields,
+    ].where((f) => !isActive(f.$1)).toList();
 
     return Card(
       key: ObjectKey(c),
@@ -3801,7 +5364,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Text(
-                  '캐릭터 ${i + 1}${(_maxPlayers == 1 && i == 0) ? " (주인공)" : ""}',
+                  '캐릭터 ${i + 1}${(_maxPlayers == 1 && i == 0) ? " ${AppLocalizations.of(context).ugcCharProtagonistMarker}" : ""}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -3816,7 +5379,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       color: Colors.redAccent,
                       size: 20,
                     ),
-                    tooltip: '캐릭터 삭제',
+                    tooltip: AppLocalizations.of(context).ugcCharDeleteTooltip,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () => setState(() => _characters.removeAt(i)),
@@ -3828,7 +5391,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
-                  onTap: _isLoading ? null : () => _openMediaLibraryForCharacter(i),
+                  onTap: _isLoading
+                      ? null
+                      : () => _openMediaLibraryForCharacter(i),
                   child: Container(
                     width: 72,
                     height: 96,
@@ -3847,10 +5412,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.person, color: Colors.white24, size: 32),
+                                Icon(
+                                  Icons.person,
+                                  color: Colors.white24,
+                                  size: 32,
+                                ),
                                 SizedBox(height: 4),
-                                Icon(Icons.add_circle_outline,
-                                    color: Colors.white24, size: 14),
+                                Icon(
+                                  Icons.add_circle_outline,
+                                  color: Colors.white24,
+                                  size: 14,
+                                ),
                               ],
                             ),
                           )
@@ -3859,18 +5431,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             children: [
                               CachedNetworkImage(
                                 imageUrl: c.imageUrl!,
-                                cacheKey: '${c.characterId}_${c.imageUrl.hashCode}',
+                                cacheKey:
+                                    '${c.characterId}_${c.imageUrl.hashCode}',
                                 fit: BoxFit.cover,
                                 errorWidget: (_, __, ___) => const Icon(
-                                  Icons.broken_image, color: Colors.white24, size: 36,
+                                  Icons.broken_image,
+                                  color: Colors.white24,
+                                  size: 36,
                                 ),
                               ),
                               Positioned(
-                                bottom: 0, left: 0, right: 0,
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
                                 child: Container(
                                   color: Colors.black45,
-                                  padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: const Icon(Icons.edit, color: Colors.white70, size: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 2,
+                                  ),
+                                  child: const Icon(
+                                    Icons.edit,
+                                    color: Colors.white70,
+                                    size: 12,
+                                  ),
                                 ),
                               ),
                             ],
@@ -3890,10 +5473,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
-                              ? 'AI로 캐릭터 이미지 생성 (💎 1)'
-                              : '이미지 다시 생성 (💎 1)',
+                              ? AppLocalizations.of(
+                                  context,
+                                ).ugcCharImageGenButtonNew
+                              : AppLocalizations.of(
+                                  context,
+                                ).ugcCharImageGenButtonRegen,
                           style: const TextStyle(
-                              color: Colors.cyanAccent, fontSize: 12),
+                            color: Colors.cyanAccent,
+                            fontSize: 12,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Colors.cyanAccent),
@@ -3912,8 +5501,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 12),
             // ── 필수 필드 ──
             _buildInlineField(
-              label: '이름 *',
-              hint: '캐릭터 이름',
+              label: '${AppLocalizations.of(context).ugcCharNameHint} *',
+              hint: AppLocalizations.of(context).ugcCharNameHint,
               initialValue: c.name,
               onChanged: (v) => c.name = v,
             ),
@@ -3922,31 +5511,55 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
-                children: c.titles.map((t) => Chip(
-                  label: Text(t, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                  backgroundColor: Colors.white10,
-                  padding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                )).toList(),
+                children: c.titles
+                    .map(
+                      (t) => Chip(
+                        label: Text(
+                          t,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                        backgroundColor: Colors.white10,
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    )
+                    .toList(),
               ),
             ],
             const SizedBox(height: 8),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
-                  child: Text('성별', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    AppLocalizations.of(context).ugcGenderLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 DropdownButton<String>(
                   value: c.gender,
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: 'unknown', child: Text('미지정')),
-                    DropdownMenuItem(value: 'male', child: Text('남성')),
-                    DropdownMenuItem(value: 'female', child: Text('여성')),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'unknown',
+                      child: Text(
+                        AppLocalizations.of(context).ugcGenderUnknown,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'male',
+                      child: Text(AppLocalizations.of(context).ugcGenderMale),
+                    ),
+                    DropdownMenuItem(
+                      value: 'female',
+                      child: Text(AppLocalizations.of(context).ugcGenderFemale),
+                    ),
                   ],
                   onChanged: (v) {
                     setState(() => c.gender = v!);
@@ -3958,23 +5571,57 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
-                  child: Text('연령대', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    AppLocalizations.of(context).ugcAgeGroupLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 DropdownButton<String>(
                   value: c.ageGroup,
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: '불명', child: Text('불명')),
-                    DropdownMenuItem(value: '아동', child: Text('아동')),
-                    DropdownMenuItem(value: '청소년', child: Text('청소년')),
-                    DropdownMenuItem(value: '청년', child: Text('청년')),
-                    DropdownMenuItem(value: '성인', child: Text('성인')),
-                    DropdownMenuItem(value: '중년', child: Text('중년')),
-                    DropdownMenuItem(value: '고령', child: Text('고령')),
+                  items: [
+                    DropdownMenuItem(
+                      value: '불명',
+                      child: Text(
+                        AppLocalizations.of(context).ugcAgeGroupUnknown,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '아동',
+                      child: Text(
+                        AppLocalizations.of(context).ugcAgeGroupChild,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '청소년',
+                      child: Text(AppLocalizations.of(context).ugcAgeGroupTeen),
+                    ),
+                    DropdownMenuItem(
+                      value: '청년',
+                      child: Text(
+                        AppLocalizations.of(context).ugcAgeGroupYoungAdult,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '성인',
+                      child: Text(
+                        AppLocalizations.of(context).ugcAgeGroupAdult,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '중년',
+                      child: Text(
+                        AppLocalizations.of(context).ugcAgeGroupMiddle,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '고령',
+                      child: Text(AppLocalizations.of(context).ugcAgeGroupOld),
+                    ),
                   ],
                   onChanged: (v) {
                     setState(() => c.ageGroup = v!);
@@ -3987,9 +5634,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             for (final f in _kCharStaticFields) optField(f),
             if (_kCharBehavioralFields.any((f) => isActive(f.$1))) ...[
               const SizedBox(height: 12),
-              const Text(
-                '행동정보',
-                style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+              Text(
+                AppLocalizations.of(context).ugcBehavioralInfo,
+                style: TextStyle(
+                  color: Colors.white38,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               for (final f in _kCharBehavioralFields) optField(f),
             ],
@@ -4006,49 +5657,113 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.add, size: 14, color: Colors.white24),
-                        SizedBox(width: 4),
-                        Text('항목 추가', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                      children: [
+                        const Icon(Icons.add, size: 14, color: Colors.white24),
+                        const SizedBox(width: 4),
+                        Text(
+                          AppLocalizations.of(context).ugcAddFieldButton,
+                          style: const TextStyle(
+                            color: Colors.white38,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  onSelected: (key) => setState(() => c.expandedFields.add(key)),
-                  itemBuilder: (ctx) => inactiveFields.map((f) => PopupMenuItem<String>(
-                    value: f.$1,
-                    child: Text(f.$2, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                  )).toList(),
+                  onSelected: (key) =>
+                      setState(() => c.expandedFields.add(key)),
+                  itemBuilder: (ctx) => inactiveFields
+                      .map(
+                        (f) => PopupMenuItem<String>(
+                          value: f.$1,
+                          child: Text(
+                            AppLocalizations.of(context).charFieldLabel(f.$1),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
             ],
             const SizedBox(height: 16),
             // 음성 설정
-            const Text(
-              '음성 설정 (TTS)',
-              style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+            Text(
+              AppLocalizations.of(context).ugcVoiceSettingsTitle,
+              style: TextStyle(
+                color: Colors.white38,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             // 톤
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
-                  child: Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    AppLocalizations.of(context).ugcVoiceToneLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 DropdownButton<String>(
                   value: c.voiceSettings.tone,
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: '활발', child: Text('활발')),
-                    DropdownMenuItem(value: '냉정', child: Text('냉정')),
-                    DropdownMenuItem(value: '다정', child: Text('다정')),
-                    DropdownMenuItem(value: '병약', child: Text('병약')),
-                    DropdownMenuItem(value: '차분', child: Text('차분')),
-                    DropdownMenuItem(value: '거침', child: Text('거침')),
-                    DropdownMenuItem(value: '고상', child: Text('고상')),
-                    DropdownMenuItem(value: '신비', child: Text('신비')),
+                  items: [
+                    DropdownMenuItem(
+                      value: '활발',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneEnergetic,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '냉정',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneCold,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '다정',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneAffectionate,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '병약',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneSickly,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '차분',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneCalm,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '거침',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneRough,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '고상',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneNoble,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: '신비',
+                      child: Text(
+                        AppLocalizations.of(context).ugcVoiceToneMysterious,
+                      ),
+                    ),
                   ],
                   onChanged: (v) {
                     setState(() => c.voiceSettings.tone = v!);
@@ -4060,21 +5775,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             // 피치 슬라이더 (-3 ~ +3)
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
-                  child: Text('피치', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    AppLocalizations.of(context).ugcVoicePitchLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 Expanded(
                   child: Slider(
                     value: c.voiceSettings.pitch,
-                    min: -3.0, max: 3.0, divisions: 60,
+                    min: -3.0,
+                    max: 3.0,
+                    divisions: 60,
                     label: c.voiceSettings.pitch > 0
                         ? '+${c.voiceSettings.pitch.toStringAsFixed(1)}'
                         : c.voiceSettings.pitch.toStringAsFixed(1),
                     activeColor: Colors.purpleAccent,
                     inactiveColor: Colors.white24,
                     onChanged: (v) {
-                      setState(() => c.voiceSettings.pitch = double.parse(v.toStringAsFixed(1)));
+                      setState(
+                        () => c.voiceSettings.pitch = double.parse(
+                          v.toStringAsFixed(1),
+                        ),
+                      );
                       _scheduleSave();
                     },
                   ),
@@ -4094,36 +5818,51 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             // 속도 슬라이더 (0.85 ~ 1.15)
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
-                  child: Text('속도', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(
+                    AppLocalizations.of(context).ugcVoiceSpeedLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
                 Expanded(
                   child: Slider(
                     value: c.voiceSettings.speed,
-                    min: 0.85, max: 1.15, divisions: 30,
+                    min: 0.85,
+                    max: 1.15,
+                    divisions: 30,
                     label: c.voiceSettings.speed.toStringAsFixed(2),
                     activeColor: Colors.cyanAccent,
                     inactiveColor: Colors.white24,
                     onChanged: (v) {
-                      setState(() => c.voiceSettings.speed = double.parse(v.toStringAsFixed(2)));
+                      setState(
+                        () => c.voiceSettings.speed = double.parse(
+                          v.toStringAsFixed(2),
+                        ),
+                      );
                       _scheduleSave();
                     },
                   ),
                 ),
                 SizedBox(
                   width: 36,
-                  child: Text(c.voiceSettings.speed.toStringAsFixed(2),
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
-                      textAlign: TextAlign.right),
+                  child: Text(
+                    c.voiceSettings.speed.toStringAsFixed(2),
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    textAlign: TextAlign.right,
+                  ),
                 ),
               ],
             ),
             // 감정별 BGM
             const SizedBox(height: 8),
-            const Text(
-              '감정별 BGM',
-              style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
+            Text(
+              AppLocalizations.of(context).ugcEmotionBgmTitle,
+              style: const TextStyle(
+                color: Colors.white38,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 4),
             for (final emotion in ['희', '노', '애', '락'])
@@ -4134,44 +5873,61 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     SizedBox(
                       width: 56,
                       child: Text(
-                        {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'}[emotion]!,
-                        style: const TextStyle(color: Colors.white38, fontSize: 11),
+                        {
+                          '희': AppLocalizations.of(context).ugcEmotionJoy,
+                          '노': AppLocalizations.of(context).ugcEmotionAnger,
+                          '애': AppLocalizations.of(context).ugcEmotionSadness,
+                          '락': AppLocalizations.of(context).ugcEmotionPleasure,
+                        }[emotion]!,
+                        style: const TextStyle(
+                          color: Colors.white38,
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                     Expanded(
-                      child: _buildBgmDropdown(
-                        c.emotionBgmItems[emotion],
-                        (v) { c.emotionBgmItems[emotion] = v; },
-                      ),
+                      child: _buildBgmDropdown(c.emotionBgmItems[emotion], (v) {
+                        c.emotionBgmItems[emotion] = v;
+                      }),
                     ),
                   ],
                 ),
               ),
-          if (_maxPlayers >= 2) ...[
-            const Divider(color: Colors.white12, height: 20),
-            Row(
-              children: [
-                const Text('등장 필수', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                const Spacer(),
-                Switch(
-                  value: c.requiredAppearance,
-                  onChanged: (v) => setState(() { c.requiredAppearance = v; }),
-                  activeColor: Colors.orangeAccent,
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                const Text('플레이 가능', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                const Spacer(),
-                Switch(
-                  value: c.isPlayable,
-                  onChanged: (v) => setState(() { c.isPlayable = v; }),
-                  activeColor: Colors.cyanAccent,
-                ),
-              ],
-            ),
-          ],
+            if (_maxPlayers >= 2) ...[
+              const Divider(color: Colors.white12, height: 20),
+              Row(
+                children: [
+                  Text(
+                    AppLocalizations.of(context).ugcRequiredAppearanceLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                  ),
+                  const Spacer(),
+                  Switch(
+                    value: c.requiredAppearance,
+                    onChanged: (v) => setState(() {
+                      c.requiredAppearance = v;
+                    }),
+                    activeColor: Colors.orangeAccent,
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Text(
+                    AppLocalizations.of(context).ugcPlayableLabel,
+                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                  ),
+                  const Spacer(),
+                  Switch(
+                    value: c.isPlayable,
+                    onChanged: (v) => setState(() {
+                      c.isPlayable = v;
+                    }),
+                    activeColor: Colors.cyanAccent,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -4237,7 +5993,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return Align(
       alignment: Alignment.centerRight,
       child: Text(
-        '$current / $minimum자 이상',
+        '$current / $minimum${AppLocalizations.of(context).ugcTimeLimitMinSuffix} 이상',
         style: TextStyle(
           color: ok ? Colors.greenAccent : Colors.redAccent,
           fontSize: 11,
@@ -4299,8 +6055,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         children: [
           Text(
             isMasterpiece
-                ? '🏆 기대작 선정 조건 달성!'
-                : (isPass ? '✅ 등록 가능' : '❌ 등록 불가 (60점 미만)'),
+                ? AppLocalizations.of(context).ugcEvalResultMasterpiece
+                : (isPass
+                      ? AppLocalizations.of(context).ugcEvalResultPass
+                      : AppLocalizations.of(context).ugcEvalResultFail),
             style: TextStyle(
               color: isMasterpiece
                   ? Colors.cyanAccent
@@ -4319,10 +6077,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('몰입도', _evalResult!['immersion'] as int?),
-          _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
-          _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
+          _buildScoreRow(
+            AppLocalizations.of(context).ugcEvalScoreOriginality,
+            _evalResult!['originality'] as int?,
+          ),
+          _buildScoreRow(
+            AppLocalizations.of(context).ugcEvalScoreImmersion,
+            _evalResult!['immersion'] as int?,
+          ),
+          _buildScoreRow(
+            AppLocalizations.of(context).ugcEvalScoreCharacter,
+            _evalResult!['character_appeal'] as int?,
+          ),
+          _buildScoreRow(
+            AppLocalizations.of(context).ugcEvalScoreInteractivity,
+            _evalResult!['interactivity'] as int?,
+          ),
           const SizedBox(height: 24),
           if (isPass) ...[
             SizedBox(
@@ -4342,9 +6112,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(
-                        '작품 등록하기',
-                        style: TextStyle(
+                    : Text(
+                        AppLocalizations.of(context).ugcEvalRegisterButton,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -4357,27 +6127,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const SizedBox(height: 8),
                 if (_nextEvaluationAt != null) ...[
                   Text(
-                    '재평가 가능 시각',
+                    AppLocalizations.of(context).ugcEvalReevalTimeLabel,
                     style: TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     _formatNextEvalTime(_nextEvaluationAt!),
                     style: const TextStyle(
-                        color: Colors.amberAccent,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.amberAccent,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ] else
-                  const Text(
-                    '재평가는 1시간 이후에 가능합니다.',
-                    style: TextStyle(color: Colors.redAccent),
+                  Text(
+                    AppLocalizations.of(context).ugcEvalReevalLater,
+                    style: const TextStyle(color: Colors.redAccent),
                   ),
               ],
             ),
         ],
       ),
-      );
+    );
   }
 
   Widget _buildScoreRow(String label, int? score) {
@@ -4386,11 +6157,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(color: Colors.white70)),
-          Text('${score ?? 0}점',
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
+          Text(label, style: const TextStyle(color: Colors.white70)),
+          Text(
+            '${score ?? 0}${AppLocalizations.of(context).ugcEvalScoreSuffix}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
@@ -4409,24 +6183,30 @@ class _MediaPickerDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
-            child: Text('캐릭터 이미지 선택',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).ugcMediaPickerTitle,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           if (images.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(32),
-              child: Text('저장된 캐릭터 이미지가 없습니다.',
-                  style: TextStyle(color: Colors.white54)),
+              child: Text(
+                AppLocalizations.of(context).ugcMediaPickerEmpty,
+                style: TextStyle(color: Colors.white54),
+              ),
             )
           else
             ConstrainedBox(
               constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.5),
+                maxHeight: MediaQuery.of(context).size.height * 0.5,
+              ),
               child: GridView.builder(
                 padding: const EdgeInsets.all(12),
                 shrinkWrap: true,
@@ -4449,8 +6229,10 @@ class _MediaPickerDialog extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorWidget: (_, __, ___) => Container(
                           color: Colors.black26,
-                          child: const Icon(Icons.broken_image,
-                              color: Colors.white24),
+                          child: const Icon(
+                            Icons.broken_image,
+                            color: Colors.white24,
+                          ),
                         ),
                       ),
                     ),
@@ -4462,7 +6244,10 @@ class _MediaPickerDialog extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+              child: Text(
+                AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54),
+              ),
             ),
           ),
         ],

@@ -1,0 +1,494 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/content_summary.dart';
+import '../providers/home_provider.dart';
+import '../widgets/empty_state.dart';
+
+const _kRecentSearchKey = 'recent_search_history';
+const _kMaxHistory = 10;
+
+class ContentSearchScreen extends ConsumerStatefulWidget {
+  final void Function(String contentId) onPlay;
+
+  const ContentSearchScreen({super.key, required this.onPlay});
+
+  @override
+  ConsumerState<ContentSearchScreen> createState() =>
+      _ContentSearchScreenState();
+}
+
+class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
+  final _ctrl = TextEditingController();
+  String _query = '';
+  List<String> _history = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+    _ctrl.addListener(() {
+      final q = _ctrl.text.trim();
+      if (q != _query) setState(() => _query = q);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kRecentSearchKey);
+    if (raw != null) {
+      final list = (jsonDecode(raw) as List).cast<String>();
+      if (mounted) setState(() => _history = list);
+    }
+  }
+
+  Future<void> _saveHistory(String q) async {
+    if (q.isEmpty) return;
+    final updated = [q, ..._history.where((s) => s != q)]
+        .take(_kMaxHistory)
+        .toList();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kRecentSearchKey, jsonEncode(updated));
+    if (mounted) setState(() => _history = updated);
+  }
+
+  Future<void> _removeHistory(String q) async {
+    final updated = _history.where((s) => s != q).toList();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kRecentSearchKey, jsonEncode(updated));
+    if (mounted) setState(() => _history = updated);
+  }
+
+  Future<void> _clearHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kRecentSearchKey);
+    if (mounted) setState(() => _history = []);
+  }
+
+  void _submitSearch(String q) {
+    final trimmed = q.trim();
+    if (trimmed.isEmpty) return;
+    _saveHistory(trimmed);
+    _ctrl.text = trimmed;
+    setState(() => _query = trimmed);
+  }
+
+  void _onPlay(ContentSummary content) {
+    _saveHistory(_query.isNotEmpty ? _query : content.title);
+    widget.onPlay(content.contentId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        titleSpacing: 0,
+        title: TextField(
+          controller: _ctrl,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          textInputAction: TextInputAction.search,
+          onSubmitted: _submitSearch,
+          decoration: InputDecoration(
+            hintText: '제목, 키워드로 검색...',
+            hintStyle: const TextStyle(color: Colors.white38),
+            border: InputBorder.none,
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white38),
+                    onPressed: () {
+                      _ctrl.clear();
+                      setState(() => _query = '');
+                    },
+                  )
+                : null,
+          ),
+        ),
+      ),
+      body: _query.isEmpty ? _buildIdleView() : _buildSearchResults(),
+    );
+  }
+
+  // ── 검색어 없을 때: 이력 + 좌우 분할 인기 검색어 / 인기 작가 ────
+
+  Widget _buildIdleView() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_history.isNotEmpty) _buildHistorySection(),
+        // 좌우 분할 헤더
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: const [
+                    Icon(Icons.trending_up,
+                        color: Colors.purpleAccent, size: 16),
+                    SizedBox(width: 6),
+                    Text('인기 검색어',
+                        style: TextStyle(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13)),
+                  ],
+                ),
+              ),
+              Container(width: 1, height: 16, color: Colors.white12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Row(
+                    children: const [
+                      Icon(Icons.person_pin_outlined,
+                          color: Colors.purpleAccent, size: 16),
+                      SizedBox(width: 6),
+                      Text('인기 작가',
+                          style: TextStyle(
+                              color: Colors.white70,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(color: Colors.white12, height: 1),
+        // 좌우 분할 리스트 (각각 독립 스크롤)
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _buildTrendingSearchesList()),
+              const VerticalDivider(
+                  color: Colors.white12, width: 1, thickness: 1),
+              Expanded(child: _buildTrendingAuthorsList()),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHistorySection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(
+            children: [
+              const Text('최근 검색',
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold)),
+              const Spacer(),
+              TextButton(
+                onPressed: _clearHistory,
+                child: const Text('전체 삭제',
+                    style:
+                        TextStyle(color: Colors.white38, fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: _history
+                .map((s) => _HistoryChip(
+                      label: s,
+                      onTap: () => _submitSearch(s),
+                      onDelete: () => _removeHistory(s),
+                    ))
+                .toList(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Divider(color: Colors.white12, height: 1),
+      ],
+    );
+  }
+
+  Widget _buildTrendingSearchesList() {
+    final async = ref.watch(trendingSearchesProvider);
+    return async.when(
+      loading: () => const Center(
+          child: SizedBox(
+              width: 20,
+              height: 20,
+              child:
+                  CircularProgressIndicator(strokeWidth: 2, color: Colors.white24))),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (list) {
+        if (list.isEmpty) {
+          return const Center(
+              child: Text('데이터 없음',
+                  style: TextStyle(color: Colors.white38, fontSize: 12)));
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.only(top: 4, bottom: 16),
+          itemCount: list.length,
+          itemBuilder: (context, i) {
+            final rank = i + 1;
+            final query = list[i];
+            return InkWell(
+              onTap: () => _submitSearch(query),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
+                child: Row(
+                  children: [
+                    _RankBadge(rank),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(query,
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 13),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildTrendingAuthorsList() {
+    final async = ref.watch(trendingAuthorsProvider);
+    return async.when(
+      loading: () => const Center(
+          child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: Colors.white24))),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (list) {
+        if (list.isEmpty) {
+          return const Center(
+              child: Text('데이터 없음',
+                  style: TextStyle(color: Colors.white38, fontSize: 12)));
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.only(top: 4, bottom: 16),
+          itemCount: list.length,
+          itemBuilder: (context, i) {
+            final rank = i + 1;
+            final author = list[i];
+            final nickname = author['nickname'] as String? ??
+                author['uid'] as String? ??
+                '-';
+            final playCount = author['total_play_count'] as int? ?? 0;
+            final avatarUrl = author['avatar_url'] as String?;
+            return InkWell(
+              onTap: () => _submitSearch(nickname),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 8),
+                child: Row(
+                  children: [
+                    _RankBadge(rank),
+                    const SizedBox(width: 8),
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: const Color(0xFF2A2A3E),
+                      backgroundImage: avatarUrl != null
+                          ? CachedNetworkImageProvider(avatarUrl)
+                          : null,
+                      child: avatarUrl == null
+                          ? Text(
+                              nickname.isNotEmpty
+                                  ? nickname[0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(
+                                  color: Colors.purpleAccent,
+                                  fontSize: 12),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(nickname,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis),
+                          Text('${playCount}회',
+                              style: const TextStyle(
+                                  color: Colors.white38, fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // ── 검색 결과 ──────────────────────────────────────────────────
+
+  Widget _buildSearchResults() {
+    final async = ref.watch(contentSearchProvider(_query));
+    return async.when(
+      loading: () => const Center(
+          child: CircularProgressIndicator(color: Colors.purpleAccent)),
+      error: (_, __) => ErrorState(
+        message: '검색 중 오류가 발생했습니다.',
+        onRetry: () => ref.invalidate(contentSearchProvider(_query)),
+      ),
+      data: (list) {
+        if (list.isEmpty) {
+          return const EmptyState(
+            icon: Icons.search_off,
+            message: '검색 결과가 없습니다.',
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          itemCount: list.length,
+          separatorBuilder: (_, __) =>
+              const Divider(color: Colors.white12),
+          itemBuilder: (context, index) {
+            final content = list[index];
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: content.thumbnailUrl != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: CachedNetworkImage(
+                        imageUrl: content.thumbnailUrl!,
+                        cacheKey: '${content.contentId}_thumb',
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) =>
+                            const _PlaceholderIcon(),
+                      ),
+                    )
+                  : const _PlaceholderIcon(),
+              title: Text(content.title,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
+              subtitle: Text(
+                content.synopsis,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+              trailing: const Icon(Icons.play_arrow,
+                  color: Colors.purpleAccent),
+              onTap: () => _onPlay(content),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+// ── 공통 위젯 ─────────────────────────────────────────────────────
+
+class _RankBadge extends StatelessWidget {
+  final int rank;
+  const _RankBadge(this.rank);
+
+  @override
+  Widget build(BuildContext context) {
+    final color = rank <= 3 ? Colors.purpleAccent : Colors.white38;
+    return SizedBox(
+      width: 22,
+      child: Text(
+        '$rank',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+            color: color,
+            fontSize: 13,
+            fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+class _HistoryChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+  const _HistoryChip(
+      {required this.label,
+      required this.onTap,
+      required this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.only(left: 12, right: 4, top: 6, bottom: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2A3E),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label,
+                style:
+                    const TextStyle(color: Colors.white70, fontSize: 13)),
+            const SizedBox(width: 4),
+            GestureDetector(
+              onTap: onDelete,
+              child: const Icon(Icons.close,
+                  color: Colors.white38, size: 14),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlaceholderIcon extends StatelessWidget {
+  const _PlaceholderIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 52,
+      height: 52,
+      child: Icon(Icons.image, color: Colors.white24, size: 32),
+    );
+  }
+}

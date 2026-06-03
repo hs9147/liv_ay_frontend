@@ -4,12 +4,16 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'gameplay_screen.dart';
+import 'media_library_screen.dart';
+import 'multi_lobby_screen.dart';
+import '../providers/multi_game_provider.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
 import 'ugc_creation_screen.dart';
@@ -22,19 +26,24 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
   bool _dailyClaimed = false;
   List<Map<String, dynamic>> _myRegisteredWorks = [];
+
+  String _searchQuery = '';
+  bool _searchFocused = false;
+  List<String> _recentSearches = [];
+  late TextEditingController _searchController;
+  late FocusNode _searchFocus;
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      final q = _searchController.text.trim();
-      if (q != _searchQuery) setState(() => _searchQuery = q);
-    });
     _loadRegisteredWorks();
+    _searchController = TextEditingController();
+    _searchFocus = FocusNode()
+      ..addListener(() {
+        setState(() => _searchFocused = _searchFocus.hasFocus);
+      });
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -57,11 +66,135 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
+  void _submitSearch(String q) {
+    final query = q.trim();
+    if (query.isEmpty) return;
+    setState(() {
+      _searchQuery = query;
+      _searchController.text = query;
+      if (!_recentSearches.contains(query)) {
+        _recentSearches = [query, ..._recentSearches].take(10).toList();
+      }
+    });
+    _searchFocus.unfocus();
+  }
+
+  void _clearRecentSearches() => setState(() => _recentSearches = []);
+
+  void _removeRecentSearch(String q) => setState(
+    () => _recentSearches = _recentSearches.where((s) => s != q).toList(),
+  );
+
+  // ── 멀티플레이어 ──────────────────────────────────────────────
+
+  /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
+  Future<void> _startMultiGame(String contentId, String contentTitle) async {
+    ref.read(multiGameProvider.notifier).reset();
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
+    );
+    if (mounted) ref.invalidate(gameSessionsProvider);
+  }
+
+  /// 방 코드 입력으로 참여 (참여자)
+  Future<void> _showJoinSessionDialog() async {
+    final controller = TextEditingController();
+    final roomCode = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: Text(
+          AppLocalizations.of(context).homeMultiSessionJoinTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context).homeSessionIdHint,
+            hintStyle: const TextStyle(color: Colors.white38),
+            enabledBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.white24),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.purpleAccent),
+            ),
+          ),
+          onSubmitted: (v) =>
+              Navigator.pop(ctx, v.trim().isEmpty ? null : v.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.purpleAccent,
+            ),
+            onPressed: () {
+              final v = controller.text.trim();
+              Navigator.pop(ctx, v.isEmpty ? null : v);
+            },
+            child: Text(
+              AppLocalizations.of(context).homeJoinButton,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+
+    if (roomCode == null || !mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      ),
+    );
+
+    ref.read(multiGameProvider.notifier).reset();
+    final ok = await ref
+        .read(multiGameProvider.notifier)
+        .joinRoomByCode(roomCode);
+
+    if (!mounted) return;
+    Navigator.pop(context);
+
+    if (!ok) {
+      final err =
+          ref.read(multiGameProvider).error ??
+          AppLocalizations.of(context).homeMultiSessionJoinFailed;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+
+    final contentId = ref.read(multiGameProvider).room?.contentId ?? '';
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
+    );
+    if (mounted) ref.invalidate(gameSessionsProvider);
+  }
+
   /// 새 게임 시작 — 항상 새 세션 생성
-  Future<void> _startNewGame(String contentId) async {
+  Future<void> _startNewGame(
+    String contentId, {
+    bool isMyContent = false,
+  }) async {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -71,7 +204,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     try {
-      final res = await apiClient.startGame(contentId, 1);
+      final res = await apiClient.startGame(
+        contentId,
+        1,
+        isMyContent: isMyContent,
+      );
       final sessionId = res['session_id'] as String? ?? '';
 
       if (!mounted) return;
@@ -83,8 +220,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             contentId: contentId,
             sessionId: sessionId,
             initialScene: res['first_scene'] as Map<String, dynamic>?,
-            initialUnlockedCharacters:
-                List<String>.from(res['unlocked_characters'] ?? []),
+            initialUnlockedCharacters: List<String>.from(
+              res['unlocked_characters'] ?? [],
+            ),
+            isMyContent: isMyContent,
           ),
         ),
       );
@@ -96,8 +235,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (e.error is ApiException) {
         final code = (e.error as ApiException).statusCode;
         if (code == 402) {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const StoreScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const StoreScreen()),
+          );
           return;
         }
         if (code == 409) {
@@ -110,7 +251,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(
             (e.error is ApiException)
                 ? (e.error as ApiException).message
-                : '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+                : AppLocalizations.of(context).homeGameStartFailed,
           ),
         ),
       );
@@ -118,13 +259,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
-  Future<void> _resumeWithSession(String sessionId, String contentId) async {
+  Future<void> _resumeWithSession(
+    String sessionId,
+    String contentId, {
+    bool isMyContent = false,
+  }) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => GameplayScreen(
           contentId: contentId,
           sessionId: sessionId,
+          isMyContent: isMyContent,
         ),
       ),
     );
@@ -144,7 +290,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('진행 중인 게임 목록을 불러오지 못했습니다.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).homeGameSessionsLoadFailed,
+          ),
+        ),
       );
       return;
     }
@@ -154,34 +304,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text(
-          '게임 슬롯이 가득 찼습니다',
-          style: TextStyle(color: Colors.white, fontSize: 16),
+        title: Text(
+          AppLocalizations.of(context).homeGameSlotFullTitle,
+          style: const TextStyle(color: Colors.white, fontSize: 16),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '삭제할 게임을 선택해 주세요.',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+            Text(
+              AppLocalizations.of(context).homeGameSlotFullContent,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
             const SizedBox(height: 12),
             ...sessions.map((session) {
               final sId = session['session_id'] as String? ?? '';
-              final title = session['content_title'] as String? ??
+              final title =
+                  session['content_title'] as String? ??
                   session['title'] as String? ??
                   sId;
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(title,
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 14)),
-                subtitle: Text('슬롯 ${session['slot'] ?? '-'}',
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 12)),
-                trailing: const Icon(Icons.delete_outline,
-                    color: Colors.redAccent),
+                title: Text(
+                  title,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                subtitle: Text(
+                  '${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+                trailing: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                ),
                 onTap: () => Navigator.pop(ctx, sId),
               );
             }),
@@ -190,8 +345,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child:
-                const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
           ),
         ],
       ),
@@ -204,8 +361,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('게임 삭제에 실패했습니다. 다시 시도해 주세요.')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).homeGameStartFailed),
+        ),
       );
       return;
     }
@@ -213,28 +371,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (mounted) await _startNewGame(contentId);
   }
 
-  Future<void> _confirmDeleteSession(
-      String sessionId, String title) async {
+  Future<void> _confirmDeleteSession(String sessionId, String title) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('게임 삭제',
-            style: TextStyle(color: Colors.white)),
+        title: Text(
+          AppLocalizations.of(context).homeGameDeleteTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
         content: Text(
-          '"$title" 게임을 삭제하시겠습니까?\n진행 내용이 모두 사라집니다.',
+          AppLocalizations.of(context).homeGameDeleteConfirm(title),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소',
-                style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.white54),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제',
-                style: TextStyle(color: Colors.redAccent)),
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: const TextStyle(color: Colors.redAccent),
+            ),
           ),
         ],
       ),
@@ -248,13 +411,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('삭제에 실패했습니다.')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).homeGameDeleteFailed),
+        ),
       );
     }
   }
 
-  void _showContentOptions(
-      BuildContext context, ContentSummary content) {
+  void _showContentOptions(BuildContext context, ContentSummary content) {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1E1E2C),
@@ -276,34 +440,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
                 content.title,
                 style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontStyle: FontStyle.italic),
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontStyle: FontStyle.italic,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             const Divider(color: Colors.white12),
             ListTile(
-              leading:
-                  const Icon(Icons.play_arrow, color: Colors.purpleAccent),
-              title: const Text('게임 시작',
-                  style: TextStyle(color: Colors.white)),
+              leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
+              title: Text(
+                AppLocalizations.of(context).homeContentPlayAlone,
+                style: const TextStyle(color: Colors.white),
+              ),
               onTap: () {
                 Navigator.pop(context);
                 _startNewGame(content.contentId);
               },
             ),
             ListTile(
-              leading: const Icon(Icons.flag_outlined,
-                  color: Colors.redAccent),
-              title: const Text('신고하기',
-                  style: TextStyle(color: Colors.redAccent)),
+              leading: const Icon(Icons.group, color: Colors.cyanAccent),
+              title: Text(
+                AppLocalizations.of(context).homeContentPlayMulti,
+                style: const TextStyle(color: Colors.white),
+              ),
+              subtitle: Text(
+                AppLocalizations.of(context).homeContentPlayMultiSubtitle,
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _startMultiGame(content.contentId, content.title);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+              title: Text(
+                AppLocalizations.of(context).homeContentReport,
+                style: const TextStyle(color: Colors.redAccent),
+              ),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -333,8 +514,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Liv_ay 로비'),
-        actions: const [CommonAppBarActions()],
+        title: Text(AppLocalizations.of(context).homeAppbarTitle),
+        leadingWidth: 96,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.photo_library_outlined),
+              tooltip: AppLocalizations.of(context).mediaLibraryTooltip,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MediaLibraryScreen()),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.group_add_outlined),
+              tooltip: AppLocalizations.of(context).homeJoinSessionTooltip,
+              onPressed: _showJoinSessionDialog,
+            ),
+          ],
+        ),
+        actions: const [CommonAppBarActions(showLibraryIcon: false)],
       ),
       body: RefreshIndicator(
         color: Colors.purpleAccent,
@@ -342,6 +542,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onRefresh: () async {
           ref.invalidate(featuredContentsProvider);
           ref.invalidate(trendingContentsProvider);
+          ref.invalidate(recentContentsProvider);
           ref.invalidate(gameSessionsProvider);
           await Future.wait([
             ref.read(userProvider.notifier).fetchMe(),
@@ -361,37 +562,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 16),
               if (_searchQuery.isNotEmpty)
                 _buildSearchResults(_searchQuery)
+              else if (_searchFocused || _recentSearches.isNotEmpty)
+                _buildSearchLanding()
               else ...[
                 _buildBanners(context, ref, user),
                 const SizedBox(height: 16),
                 _buildResumeSection(sessionsAsync),
                 _buildMyWorksSection(),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
-                    '🏆 오늘의 기대작',
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.cyanAccent),
+                    AppLocalizations.of(context).homeFeaturedTitle,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.cyanAccent,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 _buildFeaturedSection(context, featuredAsync),
                 const SizedBox(height: 32),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
-                    '🔥 최신 인기작',
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.purpleAccent),
+                    AppLocalizations.of(context).homeTrendingTitle,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.purpleAccent,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 _buildTrendingSection(context, trendingAsync),
-                const SizedBox(height: 40),
+                _buildRecentSection(),
               ],
             ],
           ),
@@ -405,9 +610,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildSearchBar() {
     return TextField(
       controller: _searchController,
+      focusNode: _searchFocus,
       style: const TextStyle(color: Colors.white),
+      textInputAction: TextInputAction.search,
+      onSubmitted: _submitSearch,
       decoration: InputDecoration(
-        hintText: '콘텐츠 검색...',
+        hintText: AppLocalizations.of(context).homeSearchPlaceholder,
         hintStyle: const TextStyle(color: Colors.white38),
         prefixIcon: const Icon(Icons.search, color: Colors.white38),
         suffixIcon: _searchQuery.isNotEmpty
@@ -421,39 +629,115 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             : null,
         filled: true,
         fillColor: const Color(0xFF2A2A3E),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         contentPadding: const EdgeInsets.symmetric(vertical: 0),
       ),
     );
   }
 
+  Widget _buildSearchLanding() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── 최근 검색어 ──────────────────────────────────────────
+          if (_recentSearches.isNotEmpty) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  AppLocalizations.of(context).homeRecentSearchesTitle,
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                TextButton(
+                  onPressed: _clearRecentSearches,
+                  child: Text(
+                    AppLocalizations.of(context).homeRecentSearchesClearAll,
+                    style: TextStyle(color: Colors.white38, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _recentSearches.map((q) {
+                return InkWell(
+                  onTap: () => _submitSearch(q),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2A2A3E),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          q,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: () => _removeRecentSearch(q),
+                          child: const Icon(
+                            Icons.close,
+                            size: 14,
+                            color: Colors.white38,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 24),
+          ],
+          const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
+
   Widget _buildResumeSection(
-      AsyncValue<List<Map<String, dynamic>>> sessionsAsync) {
+    AsyncValue<List<Map<String, dynamic>>> sessionsAsync,
+  ) {
     final maxSlots = ref.read(userProvider).gameSlotLimit;
     return sessionsAsync.when(
       loading: () => _buildResumeShell([], maxSlots),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (sessions) =>
           _buildResumeShell(sessions.take(maxSlots).toList(), maxSlots),
     );
   }
 
-  Widget _buildResumeShell(
-      List<Map<String, dynamic>> sessions, int maxSlots) {
+  Widget _buildResumeShell(List<Map<String, dynamic>> sessions, int maxSlots) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
-            '▶ 이어하기',
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.orangeAccent),
+            AppLocalizations.of(context).homeResumeSectionTitle,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.orangeAccent,
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -463,7 +747,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
             itemCount: maxSlots,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               if (i < sessions.length) {
                 return _buildResumeCard(sessions[i]);
@@ -481,28 +765,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildResumeCard(Map<String, dynamic> session) {
     final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
-    final title = session['content_title'] as String? ??
+    final isMyContent = session['is_my_content'] as bool? ?? false;
+    final title =
+        session['content_title'] as String? ??
         session['title'] as String? ??
         contentId;
-    final turns = session['turn_count'] as int? ??
-        session['total_turns'] as int? ??
-        0;
+    final turns =
+        session['turn_count'] as int? ?? session['total_turns'] as int? ?? 0;
 
     return GestureDetector(
-      onTap: () => _resumeWithSession(sessionId, contentId),
+      onTap: () =>
+          _resumeWithSession(sessionId, contentId, isMyContent: isMyContent),
       child: Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
         decoration: BoxDecoration(
           color: const Color(0xFF2A2A3E),
           borderRadius: BorderRadius.circular(10),
-          border:
-              Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+          border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.play_circle_filled,
-                color: Colors.orangeAccent, size: 32),
+            const Icon(
+              Icons.play_circle_filled,
+              color: Colors.orangeAccent,
+              size: 32,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -514,15 +802,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '$turns 턴 진행',
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 11),
+                    '$turns ${AppLocalizations.of(context).homeTurnsProgress}',
+                    style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                 ],
               ),
@@ -552,12 +840,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.add_circle_outline,
-              color: Colors.white24, size: 28),
+          const Icon(Icons.add_circle_outline, color: Colors.white24, size: 28),
           const SizedBox(height: 4),
-          Text('빈 슬롯 $slotNumber',
-              style:
-                  const TextStyle(color: Colors.white24, fontSize: 11)),
+          Text(
+            '${AppLocalizations.of(context).homeEmptySlotLabel} $slotNumber',
+            style: const TextStyle(color: Colors.white24, fontSize: 11),
+          ),
         ],
       ),
     );
@@ -567,32 +855,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final searchAsync = ref.watch(contentSearchProvider(q));
     return searchAsync.when(
       loading: () => const SizedBox(
-          height: 200,
-          child: Center(
-              child: CircularProgressIndicator(
-                  color: Colors.purpleAccent))),
-      error: (_, __) => SizedBox(
-          height: 200,
-          child: ErrorState(
-            message: '검색 중 오류가 발생했습니다.',
-            onRetry: () => ref.invalidate(contentSearchProvider(q)),
-          )),
+        height: 200,
+        child: Center(
+          child: CircularProgressIndicator(color: Colors.purpleAccent),
+        ),
+      ),
+      error: (_, _) => SizedBox(
+        height: 200,
+        child: ErrorState(
+          message: AppLocalizations.of(context).homeSearchResultsError,
+          onRetry: () => ref.invalidate(contentSearchProvider(q)),
+        ),
+      ),
       data: (list) {
         if (list.isEmpty) {
-          return const SizedBox(
-              height: 200,
-              child: EmptyState(
-                icon: Icons.search_off,
-                message: '검색 결과가 없습니다.',
-              ));
+          return SizedBox(
+            height: 200,
+            child: EmptyState(
+              icon: Icons.search_off,
+              message: AppLocalizations.of(context).homeSearchResultsEmpty,
+            ),
+          );
         }
         return ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: list.length,
-          separatorBuilder: (_, __) =>
-              const Divider(color: Colors.white12),
+          separatorBuilder: (_, _) => const Divider(color: Colors.white12),
           itemBuilder: (context, index) {
             final content = list[index];
             return ListTile(
@@ -607,25 +897,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         height: 48,
                         fit: BoxFit.cover,
                         errorWidget: (_, __, ___) => const Icon(
-                            Icons.broken_image,
-                            color: Colors.white24,
-                            size: 48),
+                          Icons.broken_image,
+                          color: Colors.white24,
+                          size: 48,
+                        ),
                       ),
                     )
-                  : const Icon(Icons.image,
-                      color: Colors.white24, size: 48),
-              title: Text(content.title,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 14)),
+                  : const Icon(Icons.image, color: Colors.white24, size: 48),
+              title: Text(
+                content.title,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
               subtitle: Text(
                 content.synopsis,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Colors.white54, fontSize: 12),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
-              trailing: const Icon(Icons.play_arrow,
-                  color: Colors.purpleAccent),
+              trailing: const Icon(
+                Icons.play_arrow,
+                color: Colors.purpleAccent,
+              ),
               onTap: () => _startNewGame(content.contentId),
               onLongPress: () => _showContentOptions(context, content),
             );
@@ -635,8 +927,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildBanners(
-      BuildContext context, WidgetRef ref, UserState user) {
+  Widget _buildBanners(BuildContext context, WidgetRef ref, UserState user) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
@@ -652,11 +943,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('오늘의 출석 보상',
-                      style: TextStyle(fontSize: 16, color: Colors.white)),
+                  Text(
+                    AppLocalizations.of(context).homeDailyRewardTitle,
+                    style: const TextStyle(fontSize: 16, color: Colors.white),
+                  ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                      backgroundColor: Colors.purpleAccent,
+                    ),
                     onPressed: () async {
                       try {
                         final res = await apiClient.getDailyCoin();
@@ -669,8 +963,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           setState(() => _dailyClaimed = true);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content: Text(
-                                    res['message'] ?? '50 코인을 받았습니다!')),
+                              content: Text(
+                                res['message'] ??
+                                    AppLocalizations.of(
+                                      context,
+                                    ).homeDailyRewardSuccess,
+                              ),
+                            ),
                           );
                         }
                       } on DioException catch (e) {
@@ -679,16 +978,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           if (context.mounted) {
                             setState(() => _dailyClaimed = true);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content:
-                                      Text('이미 오늘 출석 보상을 수령하셨습니다.')),
+                              SnackBar(
+                                content: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).homeDailyRewardAlreadyClaimed,
+                                ),
+                              ),
                             );
                           }
                         }
                       }
                     },
-                    child: const Text('50 코인 받기',
-                        style: TextStyle(color: Colors.white)),
+                    child: Text(
+                      AppLocalizations.of(context).homeDailyRewardButton,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                 ],
               ),
@@ -698,8 +1003,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             GestureDetector(
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const UGCCreationScreen()),
+                MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
               ).then((_) => _loadRegisteredWorks()),
               child: Container(
                 padding: const EdgeInsets.all(16),
@@ -708,18 +1012,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.tealAccent),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.edit_note, color: Colors.tealAccent),
-                    SizedBox(width: 12),
+                    const Icon(Icons.edit_note, color: Colors.tealAccent),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
-                        style: TextStyle(fontSize: 14, color: Colors.white),
+                        AppLocalizations.of(context).homeFirstContentBanner,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                    Icon(Icons.arrow_forward_ios,
-                        size: 14, color: Colors.tealAccent),
+                    const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 14,
+                      color: Colors.tealAccent,
+                    ),
                   ],
                 ),
               ),
@@ -735,14 +1045,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
-            '✏️ 나의 작품',
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.tealAccent),
+            AppLocalizations.of(context).homeMyWorksSectionTitle,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.tealAccent,
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -752,7 +1063,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
             itemCount: _myRegisteredWorks.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) =>
                 _buildMyWorkCard(_myRegisteredWorks[i]),
           ),
@@ -780,8 +1091,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Expanded(
             child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(11)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(11),
+              ),
               child: thumbnailUrl != null
                   ? CachedNetworkImage(
                       imageUrl: thumbnailUrl,
@@ -790,14 +1102,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       width: double.infinity,
                       errorWidget: (_, __, ___) => Container(
                         color: const Color(0xFF2A2A3E),
-                        child: const Icon(Icons.image,
-                            color: Colors.white24, size: 40),
+                        child: const Icon(
+                          Icons.image,
+                          color: Colors.white24,
+                          size: 40,
+                        ),
                       ),
                     )
                   : Container(
                       color: const Color(0xFF2A2A3E),
-                      child: const Icon(Icons.auto_stories,
-                          color: Colors.white24, size: 40),
+                      child: const Icon(
+                        Icons.auto_stories,
+                        color: Colors.white24,
+                        size: 40,
+                      ),
                     ),
             ),
           ),
@@ -808,9 +1126,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold),
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           Padding(
@@ -822,8 +1141,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) =>
-                          UGCCreationScreen(contentId: contentId),
+                      builder: (_) => UGCCreationScreen(contentId: contentId),
                     ),
                   ).then((_) => _loadRegisteredWorks()),
                   child: Container(
@@ -832,20 +1150,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       color: Colors.tealAccent.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(Icons.edit_outlined,
-                        color: Colors.tealAccent, size: 18),
+                    child: const Icon(
+                      Icons.edit_outlined,
+                      color: Colors.tealAccent,
+                      size: 18,
+                    ),
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _startNewGame(contentId),
+                  onTap: () => _startNewGame(contentId, isMyContent: true),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: Colors.purpleAccent.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(Icons.play_arrow,
-                        color: Colors.purpleAccent, size: 18),
+                    child: const Icon(
+                      Icons.play_arrow,
+                      color: Colors.purpleAccent,
+                      size: 18,
+                    ),
                   ),
                 ),
               ],
@@ -857,24 +1181,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildFeaturedSection(
-      BuildContext context,
-      AsyncValue<List<ContentSummary>> asyncValue) {
+    BuildContext context,
+    AsyncValue<List<ContentSummary>> asyncValue,
+  ) {
     return asyncValue.when(
       loading: () => const SizedBox(
-          height: 220,
-          child: Center(
-              child: CircularProgressIndicator(
-                  color: Colors.cyanAccent))),
-      error: (err, _) => const SizedBox(
-          height: 220,
-          child: ErrorState(message: '데이터를 불러오지 못했습니다.')),
+        height: 220,
+        child: Center(
+          child: CircularProgressIndicator(color: Colors.cyanAccent),
+        ),
+      ),
+      error: (err, _) => SizedBox(
+        height: 220,
+        child: ErrorState(
+          message: AppLocalizations.of(context).homeFeaturedLoadFailed,
+        ),
+      ),
       data: (list) {
         if (list.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: EmptyState(
               icon: Icons.auto_awesome,
-              message: '현재 등록된 기대작이 없습니다.',
+              message: AppLocalizations.of(context).homeFeaturedNoData,
             ),
           );
         }
@@ -890,11 +1219,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF2A2A3E),
                 borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: Colors.cyanAccent, width: 2),
+                border: Border.all(color: Colors.cyanAccent, width: 2),
                 image: DecorationImage(
-                  image: NetworkImage(content.thumbnailUrl ??
-                      'https://via.placeholder.com/800x400/1E1E2C/FFFFFF?text=No+Image'),
+                  image: NetworkImage(
+                    content.thumbnailUrl ??
+                        'https://via.placeholder.com/800x400/1E1E2C/FFFFFF?text=No+Image',
+                  ),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -907,24 +1237,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Text(
                     content.title,
                     style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(
-                              color: Colors.black, blurRadius: 10)
-                        ]),
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '★ AI 기대치: ${content.evalScore}점',
+                    '${AppLocalizations.of(context).homeFeaturedEvalScore} ${content.evalScore}',
                     style: const TextStyle(
-                        color: Colors.cyanAccent,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(
-                              color: Colors.black, blurRadius: 5)
-                        ]),
+                      color: Colors.cyanAccent,
+                      fontWeight: FontWeight.bold,
+                      shadows: [Shadow(color: Colors.black, blurRadius: 5)],
+                    ),
                   ),
                 ],
               ),
@@ -936,24 +1262,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildTrendingSection(
-      BuildContext context,
-      AsyncValue<List<ContentSummary>> asyncValue) {
+    BuildContext context,
+    AsyncValue<List<ContentSummary>> asyncValue,
+  ) {
     return asyncValue.when(
       loading: () => const SizedBox(
-          height: 160,
-          child: Center(
-              child: CircularProgressIndicator(
-                  color: Colors.purpleAccent))),
-      error: (_, __) => const SizedBox(
-          height: 160,
-          child: ErrorState(message: '인기작을 불러오지 못했습니다.')),
+        height: 160,
+        child: Center(
+          child: CircularProgressIndicator(color: Colors.purpleAccent),
+        ),
+      ),
+      error: (_, _) => SizedBox(
+        height: 160,
+        child: ErrorState(
+          message: AppLocalizations.of(context).homeTrendingLoadFailed,
+        ),
+      ),
       data: (list) {
         if (list.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: EmptyState(
               icon: Icons.local_fire_department,
-              message: '현재 핫한 인기작이 없습니다.',
+              message: AppLocalizations.of(context).homeTrendingNoData,
             ),
           );
         }
@@ -964,13 +1295,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
             itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            separatorBuilder: (_, _) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
                 onTap: () => _startNewGame(content.contentId),
-                onLongPress: () =>
-                    _showContentOptions(context, content),
+                onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
                   decoration: BoxDecoration(
@@ -985,10 +1315,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(11)),
+                              top: Radius.circular(11),
+                            ),
                             image: DecorationImage(
-                              image: NetworkImage(content.thumbnailUrl ??
-                                  'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Trending'),
+                              image: NetworkImage(
+                                content.thumbnailUrl ??
+                                    'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Trending',
+                              ),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -1004,26 +1337,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14),
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                const Icon(Icons.play_arrow,
-                                    color: Colors.purpleAccent,
-                                    size: 14),
+                                const Icon(
+                                  Icons.play_arrow,
+                                  color: Colors.purpleAccent,
+                                  size: 14,
+                                ),
                                 const SizedBox(width: 4),
-                                Text('${content.playCount}회',
-                                    style: const TextStyle(
-                                        color: Colors.white54,
-                                        fontSize: 12)),
+                                Text(
+                                  '${content.playCount}${AppLocalizations.of(context).homeTrendingPlays}',
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -1032,6 +1371,119 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildRecentSection() {
+    final recentAsync = ref.watch(recentContentsProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Text(
+              AppLocalizations.of(context).homeRecentContentsTitle,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.tealAccent,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          recentAsync.when(
+            loading: () => const SizedBox(
+              height: 160,
+              child: Center(
+                child: CircularProgressIndicator(color: Colors.tealAccent),
+              ),
+            ),
+            error: (_, _) => SizedBox(
+              height: 160,
+              child: ErrorState(
+                message: AppLocalizations.of(context).homeRecentLoadFailed,
+              ),
+            ),
+            data: (list) {
+              if (list.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: EmptyState(
+                    icon: Icons.new_releases_outlined,
+                    message: AppLocalizations.of(context).homeRecentNoData,
+                  ),
+                );
+              }
+
+              return SizedBox(
+                height: 170,
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: list.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 16),
+                  itemBuilder: (context, index) {
+                    final content = list[index];
+                    return GestureDetector(
+                      onTap: () => _startNewGame(content.contentId),
+                      onLongPress: () => _showContentOptions(context, content),
+                      child: Container(
+                        width: 140,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E1E2C),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(11),
+                                ),
+                                child: CachedNetworkImage(
+                                  imageUrl:
+                                      content.thumbnailUrl ??
+                                      'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Recent',
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (_, _, _) => const Center(
+                                    child: Icon(
+                                      Icons.image,
+                                      color: Colors.white24,
+                                      size: 42,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(10.0),
+                              child: Text(
+                                content.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

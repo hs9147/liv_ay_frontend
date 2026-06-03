@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'ugc_creation_screen.dart';
@@ -54,7 +55,7 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('작품 목록을 불러오지 못했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorWorksLoadFailed)),
         );
       }
     } finally {
@@ -69,15 +70,12 @@ Future<void> _onNewContent() async {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text('작성 제한', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          content: const Text(
-            '가능한 작성 슬롯이 가득 찼습니다.\n새로운 콘텐츠를 작성하려면 기존 콘텐츠를 삭제해주세요.',
-            style: TextStyle(color: Colors.white70),
-          ),
+          title: Text(AppLocalizations.of(ctx).creatorSlotFullTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          content: Text(AppLocalizations.of(ctx).creatorSlotFullContent, style: const TextStyle(color: Colors.white70)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('확인', style: TextStyle(color: Colors.purpleAccent)),
+              child: Text(AppLocalizations.of(ctx).confirm, style: const TextStyle(color: Colors.purpleAccent)),
             ),
           ],
         ),
@@ -100,7 +98,7 @@ Future<void> _onNewContent() async {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('창작 스튜디오'),
+        title: Text(AppLocalizations.of(context).creatorAppbarTitle),
         backgroundColor: Colors.black,
         actions: const [CommonAppBarActions()],
       ),
@@ -112,8 +110,8 @@ Future<void> _onNewContent() async {
               width: double.infinity,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.add, color: Colors.white),
-                label: const Text('새로 작성하기',
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                label: Text(AppLocalizations.of(context).creatorNewContentButton,
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.purpleAccent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -128,17 +126,17 @@ Future<void> _onNewContent() async {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                '작성 가능 콘텐츠 $_slotUsed/$_slotMax개 사용 중. 기존 콘텐츠를 삭제하면 새로 작성할 수 있습니다.',
+                AppLocalizations.of(context).creatorSlotLimitWarning('$_slotUsed', '$_slotMax'),
                 style: const TextStyle(color: Colors.white38, fontSize: 11),
                 textAlign: TextAlign.center,
               ),
             ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('나의 작품',
-                  style: TextStyle(
+              child: Text(AppLocalizations.of(context).creatorMyWorksTitle,
+                  style: const TextStyle(
                       color: Colors.white54,
                       fontSize: 13,
                       fontWeight: FontWeight.bold)),
@@ -171,15 +169,15 @@ Future<void> _onNewContent() async {
                                       border:
                                           Border.all(color: Colors.cyanAccent),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       children: [
-                                        Icon(Icons.stars,
+                                        const Icon(Icons.stars,
                                             color: Colors.cyanAccent),
-                                        SizedBox(width: 8),
+                                        const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            '첫 콘텐츠 게시 시 100코인,\n90점 달성 시 추가 200코인을 지급합니다.',
-                                            style: TextStyle(
+                                            AppLocalizations.of(context).creatorFirstContentBonus,
+                                            style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 12,
                                               height: 1.4,
@@ -193,13 +191,11 @@ Future<void> _onNewContent() async {
                                   const Icon(Icons.create,
                                       size: 64, color: Colors.white24),
                                   const SizedBox(height: 12),
-                                  const Text('아직 작성한 작품이 없습니다.',
-                                      style:
-                                          TextStyle(color: Colors.white54)),
+                                  Text(AppLocalizations.of(context).creatorNoWorksTitle,
+                                      style: const TextStyle(color: Colors.white54)),
                                   const SizedBox(height: 4),
-                                  const Text(
-                                      '새로 작성하기로 첫 번째 작품을 만들어 보세요!',
-                                      style: TextStyle(
+                                  Text(AppLocalizations.of(context).creatorNoWorksSubtitle,
+                                      style: const TextStyle(
                                         color: Colors.white38,
                                         fontSize: 12,
                                       )),
@@ -226,11 +222,11 @@ Future<void> _onNewContent() async {
                                 (isPublished ? 'published' : isRegistered ? 'registered' : 'saved');
 
                             final statusLabel = switch (status) {
-                              'draft' => '임시저장',
-                              'saved' => '저장됨',
-                              'registered' => '작품등록',
-                              'published' => '공개중',
-                              _ => '확인필요',
+                              'draft' => AppLocalizations.of(ctx).creatorStatusDraft,
+                              'saved' => AppLocalizations.of(ctx).creatorStatusSaved,
+                              'registered' => AppLocalizations.of(ctx).creatorStatusRegistered,
+                              'published' => AppLocalizations.of(ctx).creatorStatusPublished,
+                              _ => AppLocalizations.of(ctx).creatorStatusCheckNeeded,
                             };
                             final subtitleText = status == 'draft'
                                 ? statusLabel
@@ -291,36 +287,44 @@ Future<void> _onNewContent() async {
                                     _confirmPublish(context, id, title);
                                   } else if (action == 'copy') {
                                     _copyLink(context, id);
+                                  } else if (action == 'duplicate') {
+                                    _duplicateContent(context, id: id, title: title);
                                   } else if (action == 'delete') {
                                     _confirmAndDelete(context, id: id, title: title);
                                   }
                                 },
-                                itemBuilder: (_) => [
+                                itemBuilder: (menuCtx) => [
                                   if (status == 'published')
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'unpublish',
-                                      child: Text('비공개 전환',
-                                          style: TextStyle(
+                                      child: Text(AppLocalizations.of(menuCtx).creatorMenuUnpublish,
+                                          style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   if (status == 'registered' && isCreator)
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'publish',
-                                      child: Text('공개하기',
-                                          style: TextStyle(
+                                      child: Text(AppLocalizations.of(menuCtx).creatorMenuPublish,
+                                          style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   if (status == 'registered')
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'copy',
-                                      child: Text('링크 복사',
-                                          style: TextStyle(
+                                      child: Text(AppLocalizations.of(menuCtx).creatorMenuCopyLink,
+                                          style: const TextStyle(
                                               color: Colors.white)),
                                     ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
+                                    value: 'duplicate',
+                                    child: Text(AppLocalizations.of(menuCtx).creatorMenuDuplicate,
+                                        style: const TextStyle(
+                                            color: Colors.white)),
+                                  ),
+                                  PopupMenuItem(
                                     value: 'delete',
-                                    child: Text('삭제하기',
-                                        style: TextStyle(
+                                    child: Text(AppLocalizations.of(menuCtx).creatorMenuDelete,
+                                        style: const TextStyle(
                                             color: Colors.redAccent)),
                                   ),
                                 ],
@@ -341,6 +345,48 @@ Future<void> _onNewContent() async {
     );
   }
 
+  Future<void> _duplicateContent(
+    BuildContext context, {
+    required String id,
+    required String title,
+  }) async {
+    if (_slotUsed >= _slotMax) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          title: Text(AppLocalizations.of(ctx).creatorDuplicateTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          content: Text(
+            AppLocalizations.of(ctx).creatorDuplicateSlotFull('$_slotUsed', '$_slotMax'),
+            style: const TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.of(ctx).confirm, style: const TextStyle(color: Colors.purpleAccent)),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    try {
+      await apiClient.duplicateContent(id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).creatorDuplicateSuccess(title))),
+      );
+      _loadMyWorks();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).creatorDuplicateFailed)),
+        );
+      }
+    }
+  }
+
 void _confirmAndDelete(
     BuildContext context, {
     required String id,
@@ -350,28 +396,25 @@ void _confirmAndDelete(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('작품 삭제', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(ctx).creatorDeleteConfirmTitle, style: const TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('"$title"을 삭제하시겠습니까?',
+            Text(AppLocalizations.of(ctx).creatorDeleteConfirmContent(title),
                 style: const TextStyle(color: Colors.white70)),
             const SizedBox(height: 12),
-            const Text(
-              '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
-              style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
-            ),
+            Text(AppLocalizations.of(ctx).creatorDeleteWarning, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+            child: Text(AppLocalizations.of(ctx).delete, style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -388,13 +431,13 @@ void _confirmAndDelete(
       if (mounted) {
         // 2. 화면 이동 없이 스낵바 알림만 표시
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('삭제되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorDeleteSuccess)),
         );
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('삭제에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorDeleteFailed)),
         );
       }
     }
@@ -406,18 +449,17 @@ void _confirmAndDelete(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('공개하기', style: TextStyle(color: Colors.white)),
-        content: Text('"$title"을 공개하시겠습니까?',
+        title: Text(AppLocalizations.of(ctx).creatorPublishConfirmTitle, style: const TextStyle(color: Colors.white)),
+        content: Text(AppLocalizations.of(ctx).creatorPublishConfirmContent(title),
             style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('공개',
-                style: TextStyle(color: Colors.purpleAccent)),
+            child: Text(AppLocalizations.of(ctx).creatorPublishButton, style: const TextStyle(color: Colors.purpleAccent)),
           ),
         ],
       ),
@@ -436,13 +478,13 @@ void _confirmAndDelete(
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('공개되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorPublishSuccess)),
         );
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('공개에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorPublishFailed)),
         );
       }
     }
@@ -454,18 +496,17 @@ void _confirmAndDelete(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('비공개하기', style: TextStyle(color: Colors.white)),
-        content: Text('"$title"을 비공개로 전환하시겠습니까?',
+        title: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmTitle, style: const TextStyle(color: Colors.white)),
+        content: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmContent(title),
             style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('비공개',
-                style: TextStyle(color: Colors.orangeAccent)),
+            child: Text(AppLocalizations.of(ctx).creatorUnpublishButton, style: const TextStyle(color: Colors.orangeAccent)),
           ),
         ],
       ),
@@ -484,13 +525,13 @@ void _confirmAndDelete(
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('비공개로 전환되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorUnpublishSuccess)),
         );
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('비공개 전환에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).creatorUnpublishFailed)),
         );
       }
     }
@@ -499,7 +540,7 @@ void _confirmAndDelete(
   void _copyLink(BuildContext context, String id) {
     Clipboard.setData(ClipboardData(text: 'https://liv-ay.com/play/$id'));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('복사되었습니다.')),
+      SnackBar(content: Text(AppLocalizations.of(context).creatorLinkCopied)),
     );
   }
 }

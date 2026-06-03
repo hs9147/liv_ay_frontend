@@ -12,6 +12,7 @@ import '../widgets/vote_dialog.dart';
 import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
+import '../l10n/app_localizations.dart';
 
 class MultiGameplayScreen extends ConsumerStatefulWidget {
   final String instanceId;
@@ -74,7 +75,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 행동 제출 ─────────────────────────────────────────────────
 
   Future<void> _submitChoice(int choiceId) async {
-    await ref.read(multiGameProvider.notifier).submitAction(choiceId: choiceId);
+    await ref
+        .read(multiGameProvider.notifier)
+        .submitAction(choiceId: choiceId);
   }
 
   Future<void> _submitCustomText() async {
@@ -84,6 +87,47 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     await ref
         .read(multiGameProvider.notifier)
         .submitAction(customText: text);
+  }
+
+  // ── 솔로 전환 ─────────────────────────────────────────────────
+
+  Future<void> _toggleSolo() async {
+    await ref.read(multiGameProvider.notifier).toggleSolo();
+  }
+
+  // ── 추방 투표 발의 ────────────────────────────────────────────
+
+  void _proposeExpel(String targetUid, String targetNickname) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: Text(AppLocalizations.of(context).gameMultiExpelVoteTitle,
+            style: const TextStyle(color: Colors.white)),
+        content: Text(
+          AppLocalizations.of(context).gameMultiExpelVoteContent(targetNickname),
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              ref
+                  .read(multiGameProvider.notifier)
+                  .proposeExpel(targetUid);
+            },
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent),
+            child: Text(AppLocalizations.of(context).gameMultiExpelVoteButton),
+          ),
+        ],
+      ),
+    );
   }
 
   // ── Build ─────────────────────────────────────────────────────
@@ -104,7 +148,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     final timeLimitSec = room.turnTimeLimit;
 
-    // 상태 변화 감지 (build 외부 side-effect)
+    // 상태 변화 감지
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
       final p = next.room?.parties[widget.partyId];
       final prevP = prev?.room?.parties[widget.partyId];
@@ -138,7 +182,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final hasSoloScene = state.soloScene != null;
     final displayScene = hasSoloScene ? state.soloScene : scene;
     final isAsync = room.gameMode == 'async';
-    final myPartyId = widget.partyId;
+    final isSoloMode = myMember?.status == MemberStatus.solo;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0F),
@@ -155,7 +199,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
           Positioned.fill(
-            child: Container(color: const Color(0xFF0A0A0F).withOpacity(0.75)),
+            child: Container(
+                color: const Color(0xFF0A0A0F).withOpacity(0.75)),
           ),
 
           // 메인 레이아웃
@@ -164,11 +209,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               const SizedBox(height: 48),
 
               // 파티 상태 바 (내 파티 제출 현황)
-              PartyStatusBar(
-                party: party,
-                room: room,
-                myUid: uid,
-              ),
+              _buildPartyStatusBar(party, room, uid),
 
               // 게임 모드 배지
               Align(
@@ -195,8 +236,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
 
               // 동기 모드 방 전체 큐 현황
-              if (!isAsync)
-                _buildRoomQueueBar(room, myPartyId),
+              if (!isAsync) _buildRoomQueueBar(room, widget.partyId),
 
               // 타이머
               if (timeLimitSec > 0)
@@ -206,18 +246,23 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   isProcessing: isProcessing,
                 ),
 
+              // 솔로 모드 / 개별행동 모드 배지
+              if (isSoloMode || room.individualActivityAllowed)
+                _buildModeBadge(isSoloMode, room.individualActivityAllowed),
+
               // 장면 영역
               Expanded(
                 child: isProcessing
-                    ? const Center(
+                    ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CircularProgressIndicator(color: Colors.white54),
+                            CircularProgressIndicator(
+                                color: Colors.white54),
                             SizedBox(height: 12),
                             Text(
-                              '세계의 변화를 감지합니다...',
-                              style: TextStyle(color: Colors.white54),
+                              AppLocalizations.of(context).gameMultiSceneProcessing,
+                              style: const TextStyle(color: Colors.white54),
                             ),
                           ],
                         ),
@@ -248,7 +293,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 행동 입력 / 대기 상태
               if (displayScene != null)
-                _buildActionArea(displayScene, myMember, party, room, state.isWaiting),
+                _buildActionArea(
+                    displayScene, myMember, party, room, state.isWaiting),
             ],
           ),
 
@@ -272,7 +318,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     if (_chatOpen) _hasUnread = false;
                   }),
                   backgroundColor: const Color(0xFF2D2D4E),
-                  child: const Icon(Icons.chat_bubble_outline, color: Colors.white),
+                  child: const Icon(Icons.chat_bubble_outline,
+                      color: Colors.white),
                 ),
                 if (_hasUnread && !_chatOpen)
                   Positioned(
@@ -291,7 +338,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
           ),
 
-          // 채팅 패널 (항상 마운트, 폴링 유지)
+          // 채팅 패널 오버레이 닫기
           if (_chatOpen)
             Positioned.fill(
               child: GestureDetector(
@@ -299,6 +346,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 child: Container(color: Colors.transparent),
               ),
             ),
+          // 채팅 패널 (항상 마운트, 폴링 유지)
           Positioned(
             right: 0,
             top: 48,
@@ -322,23 +370,64 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
+  Widget _buildPartyStatusBar(
+      Party party, MultiInstance room, String myUid) {
+    return PartyStatusBar(
+      party: party,
+      room: room,
+      myUid: myUid,
+      onMemberLongPress: (memberUid) {
+        if (memberUid == myUid) return;
+        final player = room.roomPlayers[memberUid];
+        final nick = player?.nickname.isNotEmpty == true
+            ? player!.nickname
+            : memberUid.substring(0, 6);
+        _proposeExpel(memberUid, nick);
+      },
+    );
+  }
+
+  Widget _buildModeBadge(bool isSolo, bool isIndividual) {
+    String label;
+    Color color;
+    IconData icon;
+    if (isSolo) {
+      label = AppLocalizations.of(context).gameMultiModeSolo;
+      color = Colors.orangeAccent;
+      icon = Icons.person;
+    } else {
+      label = AppLocalizations.of(context).gameMultiModeIndividual;
+      color = Colors.blueAccent;
+      icon = Icons.alt_route;
+    }
+    return Container(
+      padding:
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      color: color.withOpacity(0.12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 14),
+          const SizedBox(width: 6),
+          Text(label,
+              style: TextStyle(color: color, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSceneView(GameScene scene, bool isWaiting) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 상황 설명
           Text(
             scene.situation,
             style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              height: 1.5,
-            ),
+                color: Colors.white70, fontSize: 13, height: 1.5),
           ),
           const SizedBox(height: 12),
-          // 대화
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -349,10 +438,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             child: Text(
               scene.dialogue,
               style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                height: 1.6,
-              ),
+                  color: Colors.white, fontSize: 15, height: 1.6),
             ),
           ),
         ],
@@ -364,12 +450,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   Widget _buildRoomQueueBar(MultiInstance room, String myPartyId) {
     final qs = room.syncQueueStatus;
-    if (qs.total <= 1) return const SizedBox.shrink(); // 파티 1개면 불필요
+    if (qs.total <= 1) return const SizedBox.shrink();
     final queuedIds = room.turnQueue.map((q) => q.actorId).toSet();
     final allQueued = qs.queued == qs.total && qs.total > 0;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding:
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       color: const Color(0xFF1A1A2E),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,27 +465,25 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           Row(
             children: [
               Text(
-                '파티 제출 ${qs.queued}/${qs.total}',
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                AppLocalizations.of(context).gameMultiPartySubmit(
+                    qs.queued.toString(), qs.total.toString()),
+                style:
+                    const TextStyle(color: Colors.white54, fontSize: 11),
               ),
               const Spacer(),
               if (allQueued)
-                const Row(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      width: 10,
-                      height: 10,
+                    const SizedBox(
+                      width: 10, height: 10,
                       child: CircularProgressIndicator(
-                        strokeWidth: 1.5,
-                        color: Colors.cyanAccent,
-                      ),
+                          strokeWidth: 1.5, color: Colors.cyanAccent),
                     ),
-                    SizedBox(width: 4),
-                    Text(
-                      '처리 시작 중...',
-                      style: TextStyle(color: Colors.cyanAccent, fontSize: 11),
-                    ),
+                    const SizedBox(width: 4),
+                    Text(AppLocalizations.of(context).gameMultiProcessingStart,
+                        style: const TextStyle(
+                            color: Colors.cyanAccent, fontSize: 11)),
                   ],
                 ),
             ],
@@ -412,7 +497,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               final isMyParty = pid == myPartyId;
               final label = _partyLabel(pid, e.value, room);
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: isQueued
                       ? Colors.greenAccent.withOpacity(0.15)
@@ -428,16 +514,22 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isQueued ? Icons.check_circle_outline : Icons.hourglass_empty,
+                      isQueued
+                          ? Icons.check_circle_outline
+                          : Icons.hourglass_empty,
                       size: 11,
-                      color: isQueued ? Colors.greenAccent : Colors.white24,
+                      color: isQueued
+                          ? Colors.greenAccent
+                          : Colors.white24,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       label,
                       style: TextStyle(
                         fontSize: 11,
-                        color: isQueued ? Colors.greenAccent : Colors.white38,
+                        color: isQueued
+                            ? Colors.greenAccent
+                            : Colors.white38,
                       ),
                     ),
                   ],
@@ -452,9 +544,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   String _partyLabel(String partyId, Party party, MultiInstance room) {
     final firstMember = party.members.values.firstOrNull;
-    if (firstMember == null) return partyId.length > 6 ? partyId.substring(0, 6) : partyId;
+    if (firstMember == null) {
+      return partyId.length > 6 ? partyId.substring(0, 6) : partyId;
+    }
     final nick = room.roomPlayers[firstMember.uid]?.nickname ?? '';
-    return nick.isNotEmpty ? nick : (partyId.length > 6 ? partyId.substring(0, 6) : partyId);
+    return nick.isNotEmpty
+        ? nick
+        : (partyId.length > 6 ? partyId.substring(0, 6) : partyId);
   }
 
   // ── 행동 입력 통합 영역 ────────────────────────────────────────
@@ -475,16 +571,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       return Container(
         color: const Color(0xFF10101A),
         padding: const EdgeInsets.all(16),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white38),
+            const SizedBox(
+              width: 14, height: 14,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: Colors.white38),
             ),
-            SizedBox(width: 8),
-            Text('씬 생성 중...', style: TextStyle(color: Colors.white54, fontSize: 13)),
+            const SizedBox(width: 8),
+            Text(AppLocalizations.of(context).gameMultiSceneGenerating,
+                style: const TextStyle(color: Colors.white54, fontSize: 13)),
           ],
         ),
       );
@@ -494,7 +591,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     if (alreadySubmitted || isWaiting) {
       final waitingMembers = party.activeMembers
           .where((m) => !m.actionSubmitted)
-          .map((m) => room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6))
+          .map((m) =>
+              room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6))
           .toList();
       return Container(
         color: const Color(0xFF10101A),
@@ -502,16 +600,18 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              '행동을 제출했습니다.',
-              style: TextStyle(color: Colors.white54),
+            Text(
+              AppLocalizations.of(context).gameMultiActionSubmitted,
+              style: const TextStyle(color: Colors.white54),
               textAlign: TextAlign.center,
             ),
             if (waitingMembers.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                '대기 중: ${waitingMembers.join(', ')}',
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                AppLocalizations.of(context)
+                    .gameMultiWaitingFor(waitingMembers.join(', ')),
+                style: const TextStyle(
+                    color: Colors.white38, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -539,7 +639,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       side: const BorderSide(color: Colors.white24),
                       foregroundColor: Colors.white,
                       alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                     ),
                     child: Text(c.text),
                   ),
@@ -553,16 +654,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   controller: _inputController,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: '직접 행동 입력...',
-                    hintStyle: const TextStyle(color: Colors.white38),
+                    hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
+                    hintStyle:
+                        const TextStyle(color: Colors.white38),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
                   ),
                   onSubmitted: (_) => _submitCustomText(),
                 ),
@@ -574,6 +676,35 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ],
           ),
+          // 솔로 전환 버튼 (tempSoloAllowed인 경우)
+          if (room.tempSoloAllowed)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  icon: Icon(
+                    myMember?.status == MemberStatus.solo
+                        ? Icons.group
+                        : Icons.person,
+                    size: 16,
+                    color: Colors.orangeAccent,
+                  ),
+                  label: Text(
+                    myMember?.status == MemberStatus.solo
+                        ? AppLocalizations.of(context).gameMultiReturnToParty
+                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
+                    style: const TextStyle(color: Colors.orangeAccent),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(
+                        color: Colors.orangeAccent, width: 0.8),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                  onPressed: _toggleSolo,
+                ),
+              ),
+            ),
         ],
       ),
     );

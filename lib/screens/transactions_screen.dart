@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
@@ -42,11 +43,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('거래 내역')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).transAppbarTitle)),
       body: _transactions.isEmpty && !_isLoading
-          ? const Center(
-              child: Text('거래 내역이 없습니다.',
-                  style: TextStyle(color: Colors.grey)))
+          ? Center(
+              child: Text(AppLocalizations.of(context).transEmpty,
+                  style: const TextStyle(color: Colors.grey)))
           : NotificationListener<ScrollNotification>(
               onNotification: (n) {
                 if (n is ScrollEndNotification &&
@@ -108,14 +109,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   String _txTypeLabel(String type) {
-    const labels = {
-      'daily_coin': '출석 보너스',
-      'ad_watch': '광고 시청',
-      'game_turn': '게임 턴 소비',
-      'gem_to_coin': '보석 → 코인 교환',
-      'purchase': '보석 구매',
-      'creator_revenue': '크리에이터 수익',
-      'cashout': '현금화 신청',
+    final l10n = AppLocalizations.of(context);
+    final labels = {
+      'daily_coin': l10n.transDailyBonus,
+      'ad_watch': l10n.transAdWatch,
+      'game_turn': l10n.transGameTurn,
+      'gem_to_coin': l10n.transGemToCoin,
+      'purchase': l10n.transPurchase,
+      'creator_revenue': l10n.transCreatorRevenue,
+      'cashout': l10n.transCashout,
     };
     return labels[type] ?? type;
   }
