@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -30,6 +31,7 @@ class GameplayScreen extends ConsumerStatefulWidget {
   final String? hostUid;
   final String? myUid;
   final String? conflictResolution; // 'host' | 'majority' | 'first'
+  final String? authorUid;
 
   const GameplayScreen({
     super.key,
@@ -42,6 +44,7 @@ class GameplayScreen extends ConsumerStatefulWidget {
     this.hostUid,
     this.myUid,
     this.conflictResolution,
+    this.authorUid,
   });
 
   @override
@@ -62,6 +65,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   String _selectedStyle = 'anime';
   // 멀티플레이어 Firestore 구독
   StreamSubscription<DocumentSnapshot>? _firestoreSub;
+
+  bool get _isAuthor {
+    final authorUid = widget.authorUid;
+    if (authorUid == null || authorUid.isEmpty) return false;
+    final myUid = widget.myUid ?? FirebaseAuth.instance.currentUser?.uid ?? '';
+    return myUid == authorUid;
+  }
 
   @override
   void initState() {
@@ -1203,31 +1213,33 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Material(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
+                  if (_isAuthor) ...[
+                    Material(
+                      color: Colors.black.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(20),
-                      onTap: _showDebugSheet,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 7),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.bug_report_outlined,
-                                color: Colors.cyanAccent, size: 18),
-                            const SizedBox(width: 4),
-                            Text(AppLocalizations.of(context).gameDebugButton,
-                                style: const TextStyle(
-                                    color: Colors.cyanAccent,
-                                    fontSize: 11)),
-                          ],
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: _showDebugSheet,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 7),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.bug_report_outlined,
+                                  color: Colors.cyanAccent, size: 18),
+                              const SizedBox(width: 4),
+                              Text(AppLocalizations.of(context).gameDebugButton,
+                                  style: const TextStyle(
+                                      color: Colors.cyanAccent,
+                                      fontSize: 11)),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
+                  ],
                   Material(
                     color: Colors.black.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(20),
