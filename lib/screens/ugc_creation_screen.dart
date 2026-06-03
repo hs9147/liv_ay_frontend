@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import '../core/ugc_pref_keys.dart';
+import '../l10n/app_localizations.dart';
 import '../models/event_enums.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
@@ -322,13 +323,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('미구입 상품 포함', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).ugcUnownedItemsTitle, style: const TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
+              AppLocalizations.of(context).ugcUnownedItemsDesc,
               style: TextStyle(color: Colors.white70, fontSize: 13),
             ),
             const SizedBox(height: 12),
@@ -353,12 +354,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('제외하고 진행', style: TextStyle(color: Colors.white)),
+            child: Text(AppLocalizations.of(context).ugcUnownedItemsExclude, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -634,7 +635,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('콘텐츠를 불러오지 못했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcContentLoadError)),
         );
       }
     } finally {
@@ -645,19 +646,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 유효성 검사 ──────────────────────────────────────────────
 
   String? _validate() {
-    if (_titleCtrl.text.trim().isEmpty) return '콘텐츠 제목을 입력해 주세요.';
+    if (_titleCtrl.text.trim().isEmpty) return AppLocalizations.of(context).ugcValidationTitleEmpty;
     for (int i = 0; i < _characters.length; i++) {
       if (_characters[i].name.trim().isEmpty) {
-        return '캐릭터 ${i + 1}의 이름을 입력해 주세요.';
+        return AppLocalizations.of(context).ugcValidationCharName(i);
       }
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
-      return '시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요. '
-          '(현재 ${_synopsisCtrl.text.trim().length}자)';
+      return AppLocalizations.of(context).ugcValidationSynopsisShort(_kSynopsisMinLength, _synopsisCtrl.text.trim().length);
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
-      return '세계란 설정은 최소 $_kContextMinLength자 이상 입력해 주세요. '
-          '(현재 ${_contextCtrl.text.trim().length}자)';
+      return AppLocalizations.of(context).ugcValidationContextShort(_kContextMinLength, _contextCtrl.text.trim().length);
     }
     return null;
   }
@@ -667,17 +666,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final diff = dt.difference(now);
     final hhmm =
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    if (diff.isNegative) return '지금 재평가 가능';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}분 후 ($hhmm)';
-    return '${diff.inHours}시간 ${diff.inMinutes % 60}분 후 ($hhmm)';
+    if (diff.isNegative) return AppLocalizations.of(context).ugcTimeReevalNow;
+    if (diff.inMinutes < 60) return AppLocalizations.of(context).ugcTimeMinutesAfter('${diff.inMinutes}', hhmm);
+    return AppLocalizations.of(context).ugcTimeHoursAfter('${diff.inHours}', '${diff.inMinutes % 60}', hhmm);
   }
 
   String _formatTimeLimit(int minutes) {
-    if (minutes == 0) return '제한 없음';
-    if (minutes < 60) return '$minutes분';
+    if (minutes == 0) return AppLocalizations.of(context).ugcTimeLimitUnlimited;
+    if (minutes < 60) return '$minutes${AppLocalizations.of(context).ugcTimeLimitMinSuffix}';
     final h = minutes ~/ 60;
     final m = minutes % 60;
-    return m == 0 ? '$h시간' : '$h시간 $m분';
+    return m == 0 ? '$h${AppLocalizations.of(context).ugcTimeLimitHourSuffix}' : '$h${AppLocalizations.of(context).ugcTimeLimitHourSuffix} $m${AppLocalizations.of(context).ugcTimeLimitMinSuffix}';
   }
 
   List<Map<String, dynamic>> _buildCharactersPayload() {
@@ -827,13 +826,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   List<Map<String, dynamic>> _selectedUnownedItems() {
     final unowned = <Map<String, dynamic>>[];
     if (_themeBgmItem != null && _themeBgmItem!['owned'] != true) {
-      unowned.add({..._themeBgmItem!, '_label': '메인 테마 BGM'});
+      unowned.add({..._themeBgmItem!, '_label': AppLocalizations.of(context).ugcMainThemeBgm});
     }
     for (final c in _characters) {
       for (final e in c.emotionBgmItems.entries) {
         final item = e.value;
         if (item != null && item['owned'] != true) {
-          final labels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
+          final labels = {'희': AppLocalizations.of(context).ugcEmotionJoy, '노': AppLocalizations.of(context).ugcEmotionAnger, '애': AppLocalizations.of(context).ugcEmotionSadness, '락': AppLocalizations.of(context).ugcEmotionPleasure};
           unowned.add({...item, '_label': '${c.name} ${labels[e.key] ?? e.key} BGM'});
         }
       }
@@ -874,7 +873,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '자동 저장에 실패했습니다.';
+            : AppLocalizations.of(context).ugcAutoSaveError;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       }
       return false;
@@ -909,7 +908,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '콘텐츠 저장에 실패했습니다.';
+          : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return false;
     }
@@ -923,13 +922,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final charId = c.characterId;
     if (charId == null || charId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('캐릭터 ID를 가져오지 못했습니다.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcCharIdError)),
       );
       return;
     }
 
     final url = await _showStylePickerAndGenerate(
-      title: '${c.name} 이미지 생성',
+      title: '${c.name} ${AppLocalizations.of(context).ugcCoverGenTitle}',
       onGenerate: (style) => apiClient.generateImage({
         'content_id': _contentId!,
         'character_id': charId,
@@ -975,12 +974,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             setState(() =>
                 _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal());
           }
-          msg = '60점 미만입니다. 재평가 가능 시간을 확인하세요.';
+          msg = AppLocalizations.of(context).ugcEvalErrorScoreTooLow;
         } else {
           msg = apiErr.message;
         }
       } else {
-        msg = '네트워크 오류가 발생했습니다.';
+        msg = AppLocalizations.of(context).ugcEvalErrorNetwork;
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -996,14 +995,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         setState(() => _contentStatus = 'registered');
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('비공개로 등록되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcRegisterSuccess)),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '등록에 실패했습니다.';
+          : AppLocalizations.of(context).ugcRegisterError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -1017,18 +1016,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('작품 삭제', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).ugcDeleteTitle, style: const TextStyle(color: Colors.white)),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
+              AppLocalizations.of(context).ugcDeleteContent,
               style: TextStyle(color: Colors.white70),
             ),
             SizedBox(height: 12),
             Text(
-              '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
+              AppLocalizations.of(context).ugcDeleteWarning,
               style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
             ),
           ],
@@ -1036,11 +1035,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.redAccent)),
+            child: Text(AppLocalizations.of(context).delete, style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -1054,14 +1053,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('작품이 삭제되었습니다.')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).ugcDeleteSuccess)));
         Navigator.pop(context);
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '삭제에 실패했습니다.';
+          : AppLocalizations.of(context).authGenericError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
@@ -1097,7 +1096,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                '표지 이미지 선택',
+                AppLocalizations.of(context).ugcCoverPickerTitle,
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -1121,7 +1120,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       .toList();
                   if (imageItems.isEmpty) {
                     return const Center(
-                      child: Text('생성된 표지 이미지가 없습니다.',
+                      child: Text(AppLocalizations.of(context).ugcCoverPickerEmpty,
                           style: TextStyle(color: Colors.white54)),
                     );
                   }
@@ -1176,11 +1175,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .where((c) => c.characterId != null && c.characterId!.isNotEmpty)
         .toList();
 
-    List<Map<String, dynamic>> styles = const [
-      {'id': 'anime', 'label': '애니'},
-      {'id': 'webtoon', 'label': '웹툰'},
-      {'id': 'semi_realistic', 'label': '세미리얼'},
-      {'id': 'realistic', 'label': '리얼'},
+    final l10nStyles = AppLocalizations.of(context);
+    List<Map<String, dynamic>> styles = [
+      {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
+      {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
+      {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
     ];
     try {
       final res = await apiClient.getImageStyles();
@@ -1217,7 +1217,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('표지 이미지 생성',
+              Text(AppLocalizations.of(context).ugcCoverGenTitle,
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -1226,10 +1226,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Text('등장 캐릭터',
+                    Text(AppLocalizations.of(context).ugcCoverGenCharacters,
                         style: TextStyle(color: Colors.white70, fontSize: 13)),
                     const SizedBox(width: 6),
-                    Text('(최대 3명)',
+                    Text(AppLocalizations.of(context).ugcCoverGenMaxChars,
                         style: TextStyle(
                             color: selectedIds.length >= 3
                                 ? Colors.purpleAccent
@@ -1309,7 +1309,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             SizedBox(
                               width: 60,
                               child: Text(
-                                c.name.isEmpty ? '이름 없음' : c.name,
+                                c.name.isEmpty ? AppLocalizations.of(context).ugcCharNameEmpty : c.name,
                                 style: TextStyle(
                                   color: isSelected
                                       ? Colors.white
@@ -1328,7 +1328,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              const Text('스타일',
+              Text(AppLocalizations.of(context).ugcCoverGenStyleLabel,
                   style: TextStyle(color: Colors.white70, fontSize: 13)),
               const SizedBox(height: 10),
               Wrap(
@@ -1357,8 +1357,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Colors.white24)),
-                      child: const Text('취소',
-                          style: TextStyle(color: Colors.white54)),
+                      child: Text(AppLocalizations.of(context).cancel,
+                          style: const TextStyle(color: Colors.white54)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1367,8 +1367,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       onPressed: () => Navigator.pop(ctx, true),
                       style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.purpleAccent),
-                      child: const Text('생성',
-                          style: TextStyle(color: Colors.white)),
+                      child: Text(AppLocalizations.of(context).ugcCoverGenGenerate,
+                          style: const TextStyle(color: Colors.white)),
                     ),
                   ),
                 ],
@@ -1394,11 +1394,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             children: [
               const CircularProgressIndicator(color: Colors.purpleAccent),
               const SizedBox(height: 20),
-              const Text('이미지 생성 중...',
+              Text(AppLocalizations.of(context).ugcCharImageGenLoading,
                   style: TextStyle(color: Colors.white, fontSize: 15)),
               const SizedBox(height: 6),
-              const Text('표지 이미지 생성',
-                  style: TextStyle(color: Colors.white54, fontSize: 13)),
+              Text(AppLocalizations.of(context).ugcCoverGenTitle,
+                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
             ],
           ),
         ),
@@ -1422,7 +1422,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         Navigator.of(context, rootNavigator: true).pop();
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '이미지 생성에 실패했습니다.';
+            : AppLocalizations.of(context).ugcImageGenError;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(msg)));
       }
@@ -1450,11 +1450,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required String title,
     required Future<Map<String, dynamic>> Function(String style) onGenerate,
   }) async {
-    List<Map<String, dynamic>> styles = const [
-      {'id': 'anime', 'label': '애니'},
-      {'id': 'webtoon', 'label': '웹툰'},
-      {'id': 'semi_realistic', 'label': '세미리얼'},
-      {'id': 'realistic', 'label': '리얼'},
+    final l10nStyles = AppLocalizations.of(context);
+    List<Map<String, dynamic>> styles = [
+      {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
+      {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
+      {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
     ];
     String selectedStyle = 'anime';
 
@@ -1496,7 +1497,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         fontSize: 16,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                const Text('스타일을 선택하세요',
+                Text(AppLocalizations.of(context).ugcCharImageGenStyleSelect,
                     style: TextStyle(color: Colors.white54, fontSize: 13)),
                 const SizedBox(height: 16),
                 Wrap(
@@ -1526,8 +1527,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Colors.white24),
                         ),
-                        child: const Text('취소',
-                            style: TextStyle(color: Colors.white54)),
+                        child: Text(AppLocalizations.of(context).cancel,
+                            style: const TextStyle(color: Colors.white54)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1536,8 +1537,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         onPressed: () => Navigator.pop(ctx, true),
                         style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.purpleAccent),
-                        child: const Text('생성',
-                            style: TextStyle(color: Colors.white)),
+                        child: Text(AppLocalizations.of(context).ugcCoverGenGenerate,
+                            style: const TextStyle(color: Colors.white)),
                       ),
                     ),
                   ],
@@ -1564,8 +1565,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             children: [
               const CircularProgressIndicator(color: Colors.purpleAccent),
               const SizedBox(height: 20),
-              const Text('이미지 생성 중...',
-                  style: TextStyle(color: Colors.white, fontSize: 15)),
+              Text(AppLocalizations.of(context).ugcCharImageGenLoading,
+                  style: const TextStyle(color: Colors.white, fontSize: 15)),
               const SizedBox(height: 6),
               Text(title,
                   style: const TextStyle(
@@ -1589,7 +1590,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         Navigator.of(context, rootNavigator: true).pop();
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '이미지 생성에 실패했습니다.';
+            : AppLocalizations.of(context).ugcImageGenError;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(msg)));
       }
@@ -1616,18 +1617,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('캐릭터 이미지 수정', style: TextStyle(color: Colors.white)),
-        content: const Text('캐릭터 이미지를 수정하시겠습니까?',
+        title: Text(AppLocalizations.of(context).ugcCharImageModTitle, style: const TextStyle(color: Colors.white)),
+        content: Text(AppLocalizations.of(context).ugcCharImageModQuestion,
             style: TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('수정하기', style: TextStyle(color: Colors.white)),
+            child: Text(AppLocalizations.of(context).ugcCharImageModButton, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -1653,7 +1654,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('미디어 보관함을 불러오지 못했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcMediaLibError)),
         );
       }
     } finally {
@@ -1667,7 +1668,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (widget.contentId != null && _contentStatus != 'draft') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
+          content: Text(AppLocalizations.of(context).ugcExtractExistingDisabled),
         ),
       );
       return;
@@ -1676,18 +1677,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (_titleCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('콘텐츠 제목을 먼저 입력해 주세요.')));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).ugcExtractNoTitle)));
       return;
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractSynopsisShort(_kSynopsisMinLength))),
       );
       return;
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractContextShort(_kContextMinLength))),
       );
       return;
     }
@@ -1698,22 +1699,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E2C),
           title: const Text(
-            '구조 정보 덮어쓰기',
+            AppLocalizations.of(context).ugcExtractOverlapTitle,
             style: TextStyle(color: Colors.white),
           ),
           content: const Text(
-            '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.',
+            AppLocalizations.of(context).ugcExtractOverlapContent,
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+              child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text(
-                '추출하기',
+                AppLocalizations.of(context).ugcExtractButton,
                 style: TextStyle(color: Colors.purpleAccent),
               ),
             ),
@@ -1763,14 +1764,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         await _showExtractionWarnings(warnings);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('추출 결과가 저장되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcExtractResultSaved)),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '구조 추출에 실패했습니다.';
+          : AppLocalizations.of(context).ugcExtractError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isExtractingStructure = false);
@@ -1782,8 +1783,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (widget.contentId != null && _contentStatus != 'draft') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).ugcExtractExistingDisabled),
         ),
       );
       return;
@@ -1791,19 +1792,19 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (_titleCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('콘텐츠 제목을 먼저 입력해 주세요.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractNoTitle)),
       );
       return;
     }
     if (_synopsisCtrl.text.trim().length < _kSynopsisMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('시노프시스는 최소 $_kSynopsisMinLength자 이상 입력해 주세요.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractSynopsisShort(_kSynopsisMinLength))),
       );
       return;
     }
     if (_contextCtrl.text.trim().length < _kContextMinLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('세계관 설정은 최소 $_kContextMinLength자 이상 입력해 주세요.')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcExtractContextShort(_kContextMinLength))),
       );
       return;
     }
@@ -1811,29 +1812,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final user = ref.read(userProvider);
     if (user.gems < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('보석이 부족합니다. (1보석 필요)')),
+        SnackBar(content: Text(AppLocalizations.of(context).ugcGemInsufficient)),
       );
       return;
     }
 
     final confirmMsg = _hasStructureInput
-        ? '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n정밀 추출 시 보석 1개가 소모됩니다.'
-        : '씬 단위 정밀 분석을 실행합니다.\n보석 1개가 소모됩니다. 계속하시겠습니까?';
+        ? AppLocalizations.of(context).ugcExtractPaidConfirmExisting
+        : AppLocalizations.of(context).ugcExtractPaidConfirmNew;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('정밀 추출', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).ugcExtractPaidTitle, style: const TextStyle(color: Colors.white)),
         content: Text(confirmMsg, style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('추출하기 (◆ 1보석)',
+            child: Text(AppLocalizations.of(context).ugcExtractPaidButton,
                 style: TextStyle(color: Colors.amberAccent)),
           ),
         ],
@@ -1907,7 +1908,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           }
         } else if (type == 'error') {
           throw ApiException(
-              500, event['detail']?.toString() ?? '추출 중 오류가 발생했습니다.');
+              500, event['detail']?.toString() ?? AppLocalizations.of(context).ugcExtractError);
         }
       }
     } on ApiException catch (e) {
@@ -1918,7 +1919,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '정밀 추출에 실패했습니다.';
+          : AppLocalizations.of(context).ugcExtractPaidError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } catch (e) {
       if (!mounted) return;
@@ -2213,7 +2214,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
               SizedBox(width: 8),
               Text(
-                '분석 완료',
+                AppLocalizations.of(context).ugcExtractCompleteTitle,
                 style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -2223,7 +2224,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '사건 $_paidExtractEventCount개, 캐릭터 $_paidExtractCharCount명이 저장되었습니다.',
+            AppLocalizations.of(context).ugcExtractCompleteMessage(_paidExtractEventCount, _paidExtractCharCount),
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
         ],
@@ -2233,9 +2234,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Widget _buildPaidExtractionProgress() {
     const stages = [
-      ('scene_extraction', '장면을 분석하는 중…'),
-      ('event_determination', '이야기 흐름을 파악하는 중…'),
-      ('event_relationship', '사건 관계를 정리하는 중…'),
+      ('scene_extraction', AppLocalizations.of(context).ugcExtractProgressAnalyzingScenes),
+      ('event_determination', AppLocalizations.of(context).ugcExtractProgressAnalyzingFlow),
+      ('event_relationship', AppLocalizations.of(context).ugcExtractProgressAnalyzingRelations),
     ];
     const stageOrder = ['scene_extraction', 'event_determination', 'event_relationship'];
     final currentIdx = stageOrder.indexOf(_paidExtractStage);
@@ -2251,7 +2252,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Context 정밀 분석 중',
+            AppLocalizations.of(context).ugcExtractProgressTitle,
             style: TextStyle(
                 color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
           ),
@@ -2267,8 +2268,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 hasProgress ? _paidExtractProcessed / _paidExtractTotal : null;
             final progressText = hasProgress
                 ? (stageId == 'scene_extraction'
-                    ? '$_paidExtractProcessed / ${_paidExtractTotal}자'
-                    : '$_paidExtractProcessed / ${_paidExtractTotal}씬')
+                    ? '$_paidExtractProcessed / ${_paidExtractTotal}${AppLocalizations.of(context).ugcExtractProgressCharUnit}'
+                    : '$_paidExtractProcessed / ${_paidExtractTotal}${AppLocalizations.of(context).ugcExtractProgressSceneUnit}')
                 : '';
 
             return Padding(
@@ -2365,13 +2366,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('추출 완료', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).ugcExtractWarningTitle, style: const TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'AI 추출 결과를 입력 폼에 반영했습니다.',
+              AppLocalizations.of(context).ugcExtractWarningDesc,
               style: TextStyle(color: Colors.white70),
             ),
             const SizedBox(height: 12),
@@ -2393,7 +2394,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
-              '확인',
+              AppLocalizations.of(context).confirm,
               style: TextStyle(color: Colors.purpleAccent),
             ),
           ),
@@ -2470,14 +2471,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('임시저장되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcAutoSaveSuccess)),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '저장에 실패했습니다.';
+          : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -2491,20 +2492,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('수정본 저장', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).ugcSavePublishedTitle, style: const TextStyle(color: Colors.white)),
         content: const Text(
-          '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
+          AppLocalizations.of(context).ugcSavePublishedDesc,
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('저장', style: TextStyle(color: Colors.white)),
+            child: Text(AppLocalizations.of(context).ugcSavePublishedButton, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -2522,14 +2523,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _hasChanges = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('저장되었습니다. 공개가 취소되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcSavePublishedSuccess)),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '저장에 실패했습니다.';
+          : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -2563,26 +2564,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       },
       child: Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? '작품 편집' : '새로운 이야기 생성'),
+        title: Text(isEditing ? AppLocalizations.of(context).ugcAppbarTitleEdit : AppLocalizations.of(context).ugcAppbarTitleNew),
         backgroundColor: Colors.black,
         actions: [
           if (_isPublished && _hasChanges) ...[
             IconButton(
               icon: const Icon(Icons.save_outlined, color: Colors.orangeAccent),
-              tooltip: '수정본 저장',
+              tooltip: AppLocalizations.of(context).ugcSavePublishedTooltip,
               onPressed: _isLoading ? null : _savePublishedAsDraft,
             ),
           ] else if (!_isPublished) ...[
             IconButton(
               icon: const Icon(Icons.save_outlined, color: Colors.cyanAccent),
-              tooltip: '임시저장',
+              tooltip: AppLocalizations.of(context).ugcSaveTooltip,
               onPressed: _isLoading ? null : _saveDraftToApi,
             ),
           ],
           if (_contentId != null)
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-              tooltip: '작품 삭제',
+              tooltip: AppLocalizations.of(context).ugcDeleteTooltip,
               onPressed: _isLoading ? null : _confirmDeleteContent,
             ),
         ],
@@ -2596,31 +2597,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTextField(
-                    label: '콘텐츠 제목',
-                    hint: '예: 달빛 아래 검사',
+                    label: AppLocalizations.of(context).ugcTitleLabel,
+                    hint: AppLocalizations.of(context).ugcTitleHint,
                     controller: _titleCtrl,
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시노프시스 (한 줄 요약)',
-                    hint: '흥미를 유발할 짧은 설명을 입력해 주세요.',
+                    label: AppLocalizations.of(context).ugcSynopsisLabel,
+                    hint: AppLocalizations.of(context).ugcSynopsisHint,
                     controller: _synopsisCtrl,
                     counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '세계관 및 설정 (Context)',
+                    label: AppLocalizations.of(context).ugcContextLabel,
                     hint:
-                        '전체 이야기와 배경 설정을 자세히 적어주세요. '
-                        'AI 평가의 핵심 데이터입니다. (최소 $_kContextMinLength자 / 최대 $contextMaxLen자)',
+                        AppLocalizations.of(context).ugcContextHint(_kContextMinLength),
                     controller: _contextCtrl,
                     maxLines: 6,
                     counter: _buildCounter(contextLen, _kContextMinLength),
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
-                    label: '시대 배경 (era)',
-                    hint: '예: 조선시대 중기, 근미래 디스토피아, 현대 한국 (미입력 시 "현대")',
+                    label: AppLocalizations.of(context).ugcEraLabel,
+                    hint: AppLocalizations.of(context).ugcEraHint,
                     controller: _eraCtrl,
                   ),
                   const SizedBox(height: 12),
@@ -2652,7 +2652,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               : _openCoverImageGen,
                           icon: const Icon(Icons.image_outlined, color: Colors.amberAccent, size: 18),
                           label: Text(
-                            _coverImageUrl != null ? '커버 이미지 다시 생성하기 (💎 1)' : '커버 이미지 생성 (💎 1)',
+                            _coverImageUrl != null ? AppLocalizations.of(context).ugcCoverImageExistingButton : AppLocalizations.of(context).ugcCoverImageNewButton,
                             style: const TextStyle(color: Colors.amberAccent),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -2695,8 +2695,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                           color: Colors.cyanAccent, size: 18),
                                   label: Text(
                                     _isExtractingStructure
-                                        ? '분석 중...'
-                                        : '무료 추출',
+                                        ? AppLocalizations.of(context).ugcExtractingButton
+                                        : AppLocalizations.of(context).ugcFreeExtractButton,
                                     style: const TextStyle(
                                       color: Colors.cyanAccent,
                                       fontWeight: FontWeight.bold,
@@ -2724,7 +2724,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   icon: const Icon(Icons.diamond_outlined,
                                       color: Colors.amberAccent, size: 18),
                                   label: const Text(
-                                    '정밀 추출  ◆ 1보석',
+                                    AppLocalizations.of(context).ugcPaidExtractButton,
                                     style: TextStyle(
                                       color: Colors.amberAccent,
                                       fontWeight: FontWeight.bold,
@@ -2746,7 +2746,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                '빠른 분석, 보석 불필요',
+                                AppLocalizations.of(context).ugcExtractionFastDesc,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                     color: Colors.white38, fontSize: 11),
@@ -2755,7 +2755,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '씬 단위 정밀 분석, 긴 소설에 권장',
+                                AppLocalizations.of(context).ugcExtractionPrecisionDesc,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                     color: Colors.white38, fontSize: 11),
@@ -2770,13 +2770,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 // ── 참가자 설정 ──
                 const SizedBox(height: 20),
                 const Text(
-                  '참가자 설정',
+                  AppLocalizations.of(context).ugcParticipantsHeader,
                   style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Text('참가자 수', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                    Text(AppLocalizations.of(context).ugcMaxPlayersLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                     const Spacer(),
                     IconButton(
                       icon: const Icon(Icons.remove_circle_outline, color: Colors.white54, size: 20),
@@ -2787,7 +2787,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           : null,
                     ),
                     const SizedBox(width: 8),
-                    Text('$_maxPlayers명', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                    Text('$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
                     const SizedBox(width: 8),
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline, color: Colors.white54, size: 20),
@@ -2803,12 +2803,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Text('게임방식', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcGameModeLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SegmentedButton<String>(
                         segments: const [
-                          ButtonSegment(value: 'sync', label: Text('실시간', style: TextStyle(fontSize: 12))),
-                          ButtonSegment(value: 'async', label: Text('턴제', style: TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'sync', label: Text(AppLocalizations.of(context).ugcGameModeRealtime, style: const TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'async', label: Text(AppLocalizations.of(context).ugcGameModeTurn, style: const TextStyle(fontSize: 12))),
                         ],
                         selected: {_gameMode},
                         onSelectionChanged: (s) {
@@ -2834,7 +2834,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Text('턴 제한시간', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcTurnLimitLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SizedBox(
                         width: 180,
@@ -2857,7 +2857,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Text('제한시간 초과시 변화', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                        Text(AppLocalizations.of(context).ugcTimeoutChangeLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                         const Spacer(),
                         DropdownButton<String>(
                           value: _timeoutChange,
@@ -2865,10 +2865,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           style: const TextStyle(color: Colors.white, fontSize: 13),
                           underline: const SizedBox(),
                           items: const [
-                            DropdownMenuItem(value: 'none', child: Text('없음')),
-                            DropdownMenuItem(value: 'minor', child: Text('경미')),
-                            DropdownMenuItem(value: 'moderate', child: Text('일반')),
-                            DropdownMenuItem(value: 'drastic', child: Text('급격')),
+                            DropdownMenuItem(value: 'none', child: Text(AppLocalizations.of(context).ugcTimeoutChangeNone)),
+                            DropdownMenuItem(value: 'minor', child: Text(AppLocalizations.of(context).ugcTimeoutChangeMinor)),
+                            DropdownMenuItem(value: 'moderate', child: Text(AppLocalizations.of(context).ugcTimeoutChangeModerate)),
+                            DropdownMenuItem(value: 'drastic', child: Text(AppLocalizations.of(context).ugcTimeoutChangeDrastic)),
                           ],
                           onChanged: (v) { if (v != null) setState(() { _timeoutChange = v; _scheduleSave(); }); },
                         ),
@@ -2881,10 +2881,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     children: [
                       Row(
                         children: [
-                          const Text('진행규칙', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                          Text(AppLocalizations.of(context).ugcGameRulesLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                           const SizedBox(width: 8),
                           Text(
-                            '\${_gameRulesCtrl.text.length}/300자',
+                            '\${_gameRulesCtrl.text.length}/300',
                             style: const TextStyle(color: Colors.white38, fontSize: 11),
                           ),
                         ],
@@ -2897,7 +2897,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         onChanged: (_) => setState(() { _scheduleSave(); }),
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         decoration: InputDecoration(
-                          hintText: '멀티플레이 진행 방식, 금지 행동, 특별 규칙 등을 입력하세요.',
+                          hintText: AppLocalizations.of(context).ugcGameRulesHint,
                           hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
                           counterText: '',
                           filled: true,
@@ -2915,7 +2915,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 게임 개시 후 입장 가능여부
                   Row(
                     children: [
-                      const Text('게임 개시 후 입장', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcLateJoinLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       Switch(
                         value: _allowLateJoin,
@@ -2923,7 +2923,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         activeColor: Colors.cyanAccent,
                       ),
                       Text(
-                        _allowLateJoin ? '가능' : '불가',
+                        _allowLateJoin ? AppLocalizations.of(context).possible : AppLocalizations.of(context).impossible,
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
@@ -2932,7 +2932,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 파티제한
                   Row(
                     children: [
-                      const Text('파티제한', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcPartyLimitLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       DropdownButton<int>(
                         value: _partySizeLimit,
@@ -2940,10 +2940,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         underline: const SizedBox(),
                         items: [
-                          const DropdownMenuItem(value: 1, child: Text('개인플레이')),
+                          DropdownMenuItem(value: 1, child: Text(AppLocalizations.of(context).ugcPartySoloPlay)),
                           ...List.generate(4, (i) => DropdownMenuItem(
                             value: i + 2,
-                            child: Text('${i + 2}명'),
+                            child: Text('${i + 2}${AppLocalizations.of(context).ugcPartyMembersSuffix}'),
                           )),
                         ],
                         onChanged: (v) { if (v != null) setState(() { _partySizeLimit = v; _scheduleSave(); }); },
@@ -2954,7 +2954,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 게임중 파티변경 가능여부
                   Row(
                     children: [
-                      const Text('게임중 파티변경', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcPartyChangeLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       Switch(
                         value: _allowPartyChange,
@@ -2962,7 +2962,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         activeColor: Colors.cyanAccent,
                       ),
                       Text(
-                        _allowPartyChange ? '가능' : '불가',
+                        _allowPartyChange ? AppLocalizations.of(context).possible : AppLocalizations.of(context).impossible,
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
@@ -2980,8 +2980,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('개별 활동 허용', style: TextStyle(color: Colors.white54, fontSize: 13)),
-                                  Text('파티별로 독립된 사건을 진행합니다.',
+                                  Text(AppLocalizations.of(context).ugcIndividualActivityLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                                  Text(AppLocalizations.of(context).ugcIndividualActivityDesc,
                                       style: TextStyle(color: Colors.white38, fontSize: 11)),
                                 ],
                               ),
@@ -2998,7 +2998,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               activeColor: Colors.cyanAccent,
                             ),
                             Text(
-                              _individualActivityAllowed ? '허용' : '불허',
+                              _individualActivityAllowed ? AppLocalizations.of(context).possible : AppLocalizations.of(context).impossible,
                               style: const TextStyle(color: Colors.white70, fontSize: 13),
                             ),
                           ],
@@ -3014,9 +3014,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('일시 솔로 전환 허용',
+                                      Text(AppLocalizations.of(context).ugcTempSoloLabel,
                                           style: TextStyle(color: Colors.white54, fontSize: 13)),
-                                      Text('파티원이 일시적으로 솔로로 독립 행동 가능.',
+                                      Text(AppLocalizations.of(context).ugcTempSoloDesc,
                                           style: TextStyle(color: Colors.white38, fontSize: 11)),
                                     ],
                                   ),
@@ -3032,7 +3032,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   activeColor: Colors.cyanAccent,
                                 ),
                                 Text(
-                                  _tempSoloAllowed ? '허용' : '불허',
+                                  _tempSoloAllowed ? AppLocalizations.of(context).possible : AppLocalizations.of(context).impossible,
                                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                                 ),
                               ],
@@ -3046,12 +3046,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 캐릭터 선택방식
                   Row(
                     children: [
-                      const Text('캐릭터 선택', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcCharacterSelectionLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SegmentedButton<String>(
                         segments: const [
-                          ButtonSegment(value: 'player', label: Text('플레이어', style: TextStyle(fontSize: 12))),
-                          ButtonSegment(value: 'random', label: Text('랜덤', style: TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'player', label: Text(AppLocalizations.of(context).ugcCharacterSelectionPlayer, style: const TextStyle(fontSize: 12))),
+                          ButtonSegment(value: 'random', label: Text(AppLocalizations.of(context).ugcCharacterSelectionRandom, style: const TextStyle(fontSize: 12))),
                         ],
                         selected: {_characterSelection},
                         onSelectionChanged: (s) => setState(() { _characterSelection = s.first; _scheduleSave(); }),
@@ -3066,7 +3066,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 캐릭터 선택 공개여부
                   Row(
                     children: [
-                      const Text('캐릭터 선택 공개', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(AppLocalizations.of(context).ugcCharacterPublicLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       Switch(
                         value: _characterSelectionPublic,
@@ -3074,7 +3074,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         activeThumbColor: Colors.cyanAccent,
                       ),
                       Text(
-                        _characterSelectionPublic ? '공개' : '비공개',
+                        _characterSelectionPublic ? AppLocalizations.of(context).public : AppLocalizations.of(context).private,
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
@@ -3085,8 +3085,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                   // 캐릭터 섹션
                   _buildSectionHeader(
-                    '캐릭터',
-                    '${_characters.length}/$maxChars명',
+                    AppLocalizations.of(context).ugcCharactersSection,
+                    '${_characters.length}/$maxChars${AppLocalizations.of(context).ugcPlayersSuffix}',
                     _characters.length < maxChars
                         ? () => setState(() => _characters.add(
                               _CharacterInput()..expandedFields.addAll(['personality', 'speechStyle']),
@@ -3105,8 +3105,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                   // 인물관계 섹션
                   _buildSectionHeader(
-                    '인물관계',
-                    '${_relationships.length}개',
+                    AppLocalizations.of(context).ugcRelationshipsSection,
+                    '${_relationships.length}${AppLocalizations.of(context).ugcCountSuffix}',
                     () => setState(
                         () => _relationships.add(_RelationshipInput())),
                   ),
@@ -3118,8 +3118,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                   // 사건 섹션
                   _buildSectionHeader(
-                    '사건',
-                    '${_events.length}개',
+                    AppLocalizations.of(context).ugcEventsSection,
+                    '${_events.length}${AppLocalizations.of(context).ugcCountSuffix}',
                     () => setState(() => _events.add(
                           _EventInput()..expandedFields.addAll(['description', 'summary']),
                         )),
@@ -3149,7 +3149,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 height: 22,
                                 child: CircularProgressIndicator(
                                     color: Colors.white, strokeWidth: 2))
-                            : const Text('무료 흥행 기대치 평가받기',
+                            : Text(AppLocalizations.of(context).ugcEvalButton,
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -3187,18 +3187,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('미구입 상품', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).ugcUnownedItemsTitle, style: const TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '"${item['name'] ?? ''}"은(는) 구매가 필요한 상품입니다.',
+              AppLocalizations.of(context).ugcUnownedItemMsg(item['name'] ?? ''),
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
             if (item['gem_cost'] != null) ...[
               const SizedBox(height: 8),
-              Text('가격: 💎 ${item['gem_cost']}',
+              Text('${AppLocalizations.of(context).ugcUnownedItemPriceLabel} ${item['gem_cost']}',
                   style: const TextStyle(color: Colors.cyanAccent, fontSize: 13)),
             ],
           ],
@@ -3206,13 +3206,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           if (shopItemId != null)
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('구매하기', style: TextStyle(color: Colors.black)),
+              child: Text(AppLocalizations.of(context).ugcUnownedItemPurchase, style: const TextStyle(color: Colors.black)),
             ),
         ],
       ),
@@ -3232,7 +3232,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _scheduleSave();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('"${item['name']}" 구매 완료!'),
+            content: Text(AppLocalizations.of(context).ugcUnownedItemPurchaseSuccess),
             backgroundColor: Colors.green.shade700,
           ),
         );
@@ -3240,7 +3240,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (!mounted) return;
         final msg = (e.error is ApiException)
             ? (e.error as ApiException).message
-            : '구매에 실패했습니다.';
+            : AppLocalizations.of(context).ugcUnownedItemPurchaseError;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(msg)));
       }
@@ -3258,9 +3258,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       dropdownColor: const Color(0xFF2A2A3C),
       style: const TextStyle(color: Colors.white70, fontSize: 13),
       underline: const SizedBox(),
-      hint: const Text('없음', style: TextStyle(color: Colors.white38, fontSize: 13)),
+      hint: Text(AppLocalizations.of(context).ugcBgmNone, style: const TextStyle(color: Colors.white38, fontSize: 13)),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('없음')),
+        DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).ugcBgmNone)),
         for (final item in _audioCatalog)
           DropdownMenuItem<String?>(
             value: item['item_id'] as String?,
@@ -3301,7 +3301,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          '🎵 오디오 설정',
+          AppLocalizations.of(context).ugcAudioSection,
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
         ),
         const SizedBox(height: 12),
@@ -3315,7 +3315,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('메인 테마 BGM',
+              Text(AppLocalizations.of(context).ugcMainThemeBgm,
                   style: TextStyle(color: Colors.white54, fontSize: 12)),
               const SizedBox(height: 4),
               _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
@@ -3323,7 +3323,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
-                    '상점에서 BGM 세트를 구매하면 선택할 수 있습니다.',
+                    AppLocalizations.of(context).ugcBgmShopNote,
                     style: TextStyle(color: Colors.white24, fontSize: 11),
                   ),
                 ),
@@ -3441,25 +3441,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 12),
             _buildRelationshipSlider(
-              label: '호의',
+              label: AppLocalizations.of(context).ugcRelationshipAffection,
               value: r.affection,
               activeColor: Colors.purpleAccent,
               onChanged: (v) => setState(() => r.affection = v),
             ),
             _buildRelationshipSlider(
-              label: '적대',
+              label: AppLocalizations.of(context).ugcRelationshipHostility,
               value: r.hostility,
               activeColor: Colors.redAccent,
               onChanged: (v) => setState(() => r.hostility = v),
             ),
             _buildRelationshipSlider(
-              label: '신뢰',
+              label: AppLocalizations.of(context).ugcRelationshipTrust,
               value: r.trust,
               activeColor: Colors.cyanAccent,
               onChanged: (v) => setState(() => r.trust = v),
             ),
             _buildRelationshipSlider(
-              label: '두려움',
+              label: AppLocalizations.of(context).ugcRelationshipFear,
               value: r.fear,
               activeColor: Colors.orangeAccent,
               onChanged: (v) => setState(() => r.fear = v),
@@ -3518,13 +3518,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _getEventField(ev, key).isNotEmpty || ev.expandedFields.contains(key);
 
     Widget optEvtField((String, String, String) f) {
+      final l10n = AppLocalizations.of(context);
       if (!isActive(f.$1)) return const SizedBox.shrink();
       return Padding(
         key: ValueKey('ef_${i}_${f.$1}'),
         padding: const EdgeInsets.only(top: 8),
         child: _buildInlineField(
-          label: f.$2,
-          hint: f.$3,
+          label: l10n.eventFieldLabel(f.$1),
+          hint: l10n.eventFieldHint(f.$1),
           initialValue: _getEventField(ev, f.$1),
           onChanged: (v) => _setEventField(ev, f.$1, v),
           onDelete: () => setState(() {
@@ -3554,8 +3555,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 Expanded(
                   child: _buildInlineField(
-                    label: '사건명',
-                    hint: '예: 첫 문담',
+                    label: AppLocalizations.of(context).ugcEventNameLabel,
+                    hint: AppLocalizations.of(context).ugcEventNameHint,
                     initialValue: ev.name,
                     onChanged: (v) => ev.name = v,
                   ),
@@ -3586,14 +3587,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       children: const [
                         Icon(Icons.add, size: 14, color: Colors.white24),
                         SizedBox(width: 4),
-                        Text('항목 추가', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                        Text(AppLocalizations.of(context).ugcAddFieldButton, style: const TextStyle(color: Colors.white38, fontSize: 12)),
                       ],
                     ),
                   ),
                   onSelected: (key) => setState(() => ev.expandedFields.add(key)),
                   itemBuilder: (ctx) => inactiveEvtFields.map((f) => PopupMenuItem<String>(
                     value: f.$1,
-                    child: Text(f.$2, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    child: Text(AppLocalizations.of(context).eventFieldLabel(f.$1),
+                        style: const TextStyle(color: Colors.white70, fontSize: 13)),
                   )).toList(),
                 ),
               ),
@@ -3604,7 +3606,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 children: [
                   const SizedBox(
                     width: 56,
-                    child: Text('발생 구간', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    child: Text(AppLocalizations.of(context).ugcEventStageRange, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                   ),
                   Chip(
                     label: Text(
@@ -3625,7 +3627,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('중요도', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).ugcEventPriority, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 DropdownButton<EventPriority>(
                   value: ev.priority,
@@ -3655,7 +3657,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 6),
-                  const Text('필수 등장인물', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  Text(AppLocalizations.of(context).ugcEventRequiredChars, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
@@ -3704,7 +3706,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     const statOptions = [
-      ('joy', '기쁨'), ('anger', '분노'), ('sadness', '슬픔'), ('pleasure', '즐거움'),
+      ('joy', AppLocalizations.of(context).ugcEmotionJoy), ('anger', AppLocalizations.of(context).ugcEmotionAnger), ('sadness', AppLocalizations.of(context).ugcEmotionSadness), ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
       ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
       ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
     ];
@@ -3730,7 +3732,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     Widget noCondition() => const Padding(
           padding: EdgeInsets.symmetric(vertical: 2),
-          child: Text('조건 없음', style: TextStyle(color: Colors.white24, fontSize: 11)),
+          child: Text(AppLocalizations.of(context).ugcEventTriggersNoCondition, style: const TextStyle(color: Colors.white24, fontSize: 11)),
         );
 
     Widget deleteBtn(VoidCallback onDelete) => GestureDetector(
@@ -3741,7 +3743,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     DropdownButton<String> charDropdown(String value, ValueChanged<String?> onChanged) =>
         DropdownButton<String>(
           value: charNames.contains(value) ? value : null,
-          hint: const Text('캐릭터', style: TextStyle(color: Colors.white24, fontSize: 12)),
+          hint: Text(AppLocalizations.of(context).ugcTriggerCharDropdown, style: const TextStyle(color: Colors.white24, fontSize: 12)),
           dropdownColor: const Color(0xFF2A2A3C),
           style: const TextStyle(color: Colors.white70, fontSize: 12),
           underline: const SizedBox(),
@@ -3755,7 +3757,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     DropdownButton<String> eventDropdown(String value, ValueChanged<String?> onChanged) =>
         DropdownButton<String>(
           value: otherEvents.any((e) => e.value.name.trim() == value) ? value : null,
-          hint: const Text('사건 선택', style: TextStyle(color: Colors.white24, fontSize: 12)),
+          hint: Text(AppLocalizations.of(context).ugcTriggerEventDropdown, style: const TextStyle(color: Colors.white24, fontSize: 12)),
           dropdownColor: const Color(0xFF2A2A3C),
           style: const TextStyle(color: Colors.white70, fontSize: 12),
           underline: const SizedBox(),
@@ -3801,10 +3803,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         collapsedIconColor: Colors.white38,
         collapsedBackgroundColor: Colors.transparent,
         backgroundColor: Colors.transparent,
-        title: const Text('발생조건', style: TextStyle(color: Colors.white54, fontSize: 12)),
+        title: Text(AppLocalizations.of(context).ugcEventTriggersTitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
         children: [
           // 1. event_stages
-          subHeader('사건 진행단계 조건', () => setState(() {
+          subHeader(AppLocalizations.of(context).ugcEventTriggersEventStages, () => setState(() {
             ev.triggers.eventStages.add(_TriggerEventStage());
             _scheduleSave();
           })),
@@ -3862,7 +3864,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const SizedBox(height: 6),
 
           // 2. event_results
-          subHeader('사건 진행결과 조건', () => setState(() {
+          subHeader(AppLocalizations.of(context).ugcEventTriggersEventResults, () => setState(() {
             ev.triggers.eventResults.add(_TriggerEventResult());
             _scheduleSave();
           })),
@@ -3912,7 +3914,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     maxLength: 200,
                     maxLines: 1,
                     decoration: const InputDecoration(
-                      hintText: '결과 내용 (200자)',
+                      hintText: AppLocalizations.of(context).ugcTriggerResultHint,
                       hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                       filled: true,
                       fillColor: Color(0xFF2A2A2A),
@@ -3932,7 +3934,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const SizedBox(height: 6),
 
           // 3. character_states
-          subHeader('캐릭터 상태 조건', () => setState(() {
+          subHeader(AppLocalizations.of(context).ugcEventTriggersCharStates, () => setState(() {
             ev.triggers.characterStates.add(_TriggerCharacterState());
             _scheduleSave();
           })),
@@ -3965,9 +3967,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     },
                   ),
                   const SizedBox(width: 4),
-                  numField(item.minValue, '최소', (v) => setState(() => item.minValue = v)),
+                  numField(item.minValue, AppLocalizations.of(context).ugcTriggerMinLabel, (v) => setState(() => item.minValue = v)),
                   const SizedBox(width: 2),
-                  numField(item.maxValue, '최대', (v) => setState(() => item.maxValue = v)),
+                  numField(item.maxValue, AppLocalizations.of(context).ugcTriggerMaxLabel, (v) => setState(() => item.maxValue = v)),
                   const SizedBox(width: 4),
                   deleteBtn(() => setState(() {
                     ev.triggers.characterStates.removeAt(idx);
@@ -3980,7 +3982,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const SizedBox(height: 6),
 
           // 4. character_relations
-          subHeader('캐릭터 관계 조건', () => setState(() {
+          subHeader(AppLocalizations.of(context).ugcEventTriggersCharRelations, () => setState(() {
             ev.triggers.characterRelations.add(_TriggerCharacterRelation());
             _scheduleSave();
           })),
@@ -4015,9 +4017,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     },
                   ),
                   const SizedBox(width: 4),
-                  numField(item.minValue, '최소', (v) => setState(() => item.minValue = v)),
+                  numField(item.minValue, AppLocalizations.of(context).ugcTriggerMinLabel, (v) => setState(() => item.minValue = v)),
                   const SizedBox(width: 2),
-                  numField(item.maxValue, '최대', (v) => setState(() => item.maxValue = v)),
+                  numField(item.maxValue, AppLocalizations.of(context).ugcTriggerMaxLabel, (v) => setState(() => item.maxValue = v)),
                   const SizedBox(width: 4),
                   deleteBtn(() => setState(() {
                     ev.triggers.characterRelations.removeAt(idx);
@@ -4030,7 +4032,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const SizedBox(height: 6),
 
           // 5. character_locations
-          subHeader('캐릭터 위치 조건', () => setState(() {
+          subHeader(AppLocalizations.of(context).ugcEventTriggersCharLocations, () => setState(() {
             ev.triggers.characterLocations.add(_TriggerCharacterLocation());
             _scheduleSave();
           })),
@@ -4049,7 +4051,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       initialValue: item.locationKeyword,
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                       decoration: const InputDecoration(
-                        hintText: '위치 키워드',
+                        hintText: AppLocalizations.of(context).ugcTriggerLocationHint,
                         hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                         filled: true,
                         fillColor: Color(0xFF2A2A2A),
@@ -4076,14 +4078,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           // 6. current_time
           Row(
             children: [
-              const Text('시간 조건', style: TextStyle(color: Colors.white38, fontSize: 11)),
+              Text(AppLocalizations.of(context).ugcEventTriggersTime, style: const TextStyle(color: Colors.white38, fontSize: 11)),
               const SizedBox(width: 8),
               Expanded(
                 child: TextFormField(
                   initialValue: ev.triggers.currentTime,
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                   decoration: const InputDecoration(
-                    hintText: '예: 밤, 아침, 여름',
+                    hintText: AppLocalizations.of(context).ugcTriggerTimeHint,
                     hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                     filled: true,
                     fillColor: Color(0xFF2A2A2A),
@@ -4102,7 +4104,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
           // 7. required_characters / forbidden_characters (trigger)
           if (charNames.isNotEmpty) ...[
-            const Text('등장 필요 캐릭터', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            Text(AppLocalizations.of(context).ugcEventTriggersRequiredChars, style: const TextStyle(color: Colors.white38, fontSize: 11)),
             const SizedBox(height: 2),
             Wrap(
               spacing: 4,
@@ -4130,7 +4132,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               }).toList(),
             ),
             const SizedBox(height: 4),
-            const Text('등장 불가 캐릭터', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            Text(AppLocalizations.of(context).ugcEventTriggersForbiddenChars, style: const TextStyle(color: Colors.white38, fontSize: 11)),
             const SizedBox(height: 2),
             Wrap(
               spacing: 4,
@@ -4240,13 +4242,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _getCharField(c, key).isNotEmpty || c.expandedFields.contains(key);
 
     Widget optField((String, String, String) f) {
+      final l10n = AppLocalizations.of(context);
       if (!isActive(f.$1)) return const SizedBox.shrink();
       return Padding(
         key: ValueKey('cf_${i}_${f.$1}'),
         padding: const EdgeInsets.only(top: 8),
         child: _buildInlineField(
-          label: f.$2,
-          hint: f.$3,
+          label: l10n.charFieldLabel(f.$1),
+          hint: l10n.charFieldHint(f.$1),
           initialValue: _getCharField(c, f.$1),
           onChanged: (v) => _setCharField(c, f.$1, v),
           onDelete: () => setState(() {
@@ -4275,7 +4278,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Text(
-                  '캐릭터 ${i + 1}${(_maxPlayers == 1 && i == 0) ? " (주인공)" : ""}',
+                  '캐릭터 ${i + 1}${(_maxPlayers == 1 && i == 0) ? " ${AppLocalizations.of(context).ugcCharProtagonistMarker}" : ""}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -4290,7 +4293,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       color: Colors.redAccent,
                       size: 20,
                     ),
-                    tooltip: '캐릭터 삭제',
+                    tooltip: AppLocalizations.of(context).ugcCharDeleteTooltip,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () => setState(() => _characters.removeAt(i)),
@@ -4364,8 +4367,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
-                              ? 'AI로 캐릭터 이미지 생성 (💎 1)'
-                              : '이미지 다시 생성 (💎 1)',
+                              ? AppLocalizations.of(context).ugcCharImageGenButtonNew
+                              : AppLocalizations.of(context).ugcCharImageGenButtonRegen,
                           style: const TextStyle(
                               color: Colors.cyanAccent, fontSize: 12),
                         ),
@@ -4386,8 +4389,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 12),
             // ── 필수 필드 ──
             _buildInlineField(
-              label: '이름 *',
-              hint: '캐릭터 이름',
+              label: '${AppLocalizations.of(context).ugcCharNameHint} *',
+              hint: AppLocalizations.of(context).ugcCharNameHint,
               initialValue: c.name,
               onChanged: (v) => c.name = v,
             ),
@@ -4410,7 +4413,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('성별', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).ugcGenderLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 DropdownButton<String>(
                   value: c.gender,
@@ -4418,9 +4421,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
                   items: const [
-                    DropdownMenuItem(value: 'unknown', child: Text('미지정')),
-                    DropdownMenuItem(value: 'male', child: Text('남성')),
-                    DropdownMenuItem(value: 'female', child: Text('여성')),
+                    DropdownMenuItem(value: 'unknown', child: Text(AppLocalizations.of(context).ugcGenderUnknown)),
+                    DropdownMenuItem(value: 'male', child: Text(AppLocalizations.of(context).ugcGenderMale)),
+                    DropdownMenuItem(value: 'female', child: Text(AppLocalizations.of(context).ugcGenderFemale)),
                   ],
                   onChanged: (v) {
                     setState(() => c.gender = v!);
@@ -4434,7 +4437,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('연령대', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).ugcAgeGroupLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 DropdownButton<String>(
                   value: c.ageGroup,
@@ -4442,13 +4445,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
                   items: const [
-                    DropdownMenuItem(value: '불명', child: Text('불명')),
-                    DropdownMenuItem(value: '아동', child: Text('아동')),
-                    DropdownMenuItem(value: '청소년', child: Text('청소년')),
-                    DropdownMenuItem(value: '청년', child: Text('청년')),
-                    DropdownMenuItem(value: '성인', child: Text('성인')),
-                    DropdownMenuItem(value: '중년', child: Text('중년')),
-                    DropdownMenuItem(value: '고령', child: Text('고령')),
+                    DropdownMenuItem(value: '불명', child: Text(AppLocalizations.of(context).ugcAgeGroupUnknown)),
+                    DropdownMenuItem(value: '아동', child: Text(AppLocalizations.of(context).ugcAgeGroupChild)),
+                    DropdownMenuItem(value: '청소년', child: Text(AppLocalizations.of(context).ugcAgeGroupTeen)),
+                    DropdownMenuItem(value: '청년', child: Text(AppLocalizations.of(context).ugcAgeGroupYoungAdult)),
+                    DropdownMenuItem(value: '성인', child: Text(AppLocalizations.of(context).ugcAgeGroupAdult)),
+                    DropdownMenuItem(value: '중년', child: Text(AppLocalizations.of(context).ugcAgeGroupMiddle)),
+                    DropdownMenuItem(value: '고령', child: Text(AppLocalizations.of(context).ugcAgeGroupOld)),
                   ],
                   onChanged: (v) {
                     setState(() => c.ageGroup = v!);
@@ -4461,8 +4464,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             for (final f in _kCharStaticFields) optField(f),
             if (_kCharBehavioralFields.any((f) => isActive(f.$1))) ...[
               const SizedBox(height: 12),
-              const Text(
-                '행동정보',
+              Text(
+                AppLocalizations.of(context).ugcBehavioralInfo,
                 style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               for (final f in _kCharBehavioralFields) optField(f),
@@ -4480,25 +4483,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.add, size: 14, color: Colors.white24),
-                        SizedBox(width: 4),
-                        Text('항목 추가', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                      children: [
+                        const Icon(Icons.add, size: 14, color: Colors.white24),
+                        const SizedBox(width: 4),
+                        Text(AppLocalizations.of(context).ugcAddFieldButton, style: const TextStyle(color: Colors.white38, fontSize: 12)),
                       ],
                     ),
                   ),
                   onSelected: (key) => setState(() => c.expandedFields.add(key)),
                   itemBuilder: (ctx) => inactiveFields.map((f) => PopupMenuItem<String>(
                     value: f.$1,
-                    child: Text(f.$2, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    child: Text(AppLocalizations.of(context).charFieldLabel(f.$1),
+                        style: const TextStyle(color: Colors.white70, fontSize: 13)),
                   )).toList(),
                 ),
               ),
             ],
             const SizedBox(height: 16),
             // 음성 설정
-            const Text(
-              '음성 설정 (TTS)',
+            Text(
+              AppLocalizations.of(context).ugcVoiceSettingsTitle,
               style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -4507,22 +4511,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('톤', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).ugcVoiceToneLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 DropdownButton<String>(
                   value: c.voiceSettings.tone,
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: '활발', child: Text('활발')),
-                    DropdownMenuItem(value: '냉정', child: Text('냉정')),
-                    DropdownMenuItem(value: '다정', child: Text('다정')),
-                    DropdownMenuItem(value: '병약', child: Text('병약')),
-                    DropdownMenuItem(value: '차분', child: Text('차분')),
-                    DropdownMenuItem(value: '거침', child: Text('거침')),
-                    DropdownMenuItem(value: '고상', child: Text('고상')),
-                    DropdownMenuItem(value: '신비', child: Text('신비')),
+                  items: [
+                    DropdownMenuItem(value: '활발', child: Text(AppLocalizations.of(context).ugcVoiceToneEnergetic)),
+                    DropdownMenuItem(value: '냉정', child: Text(AppLocalizations.of(context).ugcVoiceToneCold)),
+                    DropdownMenuItem(value: '다정', child: Text(AppLocalizations.of(context).ugcVoiceToneAffectionate)),
+                    DropdownMenuItem(value: '병약', child: Text(AppLocalizations.of(context).ugcVoiceToneSickly)),
+                    DropdownMenuItem(value: '차분', child: Text(AppLocalizations.of(context).ugcVoiceToneCalm)),
+                    DropdownMenuItem(value: '거침', child: Text(AppLocalizations.of(context).ugcVoiceToneRough)),
+                    DropdownMenuItem(value: '고상', child: Text(AppLocalizations.of(context).ugcVoiceToneNoble)),
+                    DropdownMenuItem(value: '신비', child: Text(AppLocalizations.of(context).ugcVoiceToneMysterious)),
                   ],
                   onChanged: (v) {
                     setState(() => c.voiceSettings.tone = v!);
@@ -4536,7 +4540,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('피치', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).ugcVoicePitchLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 Expanded(
                   child: Slider(
@@ -4570,7 +4574,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(
                   width: 56,
-                  child: Text('속도', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).ugcVoiceSpeedLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 Expanded(
                   child: Slider(
@@ -4596,7 +4600,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             // 감정별 BGM
             const SizedBox(height: 8),
             const Text(
-              '감정별 BGM',
+              AppLocalizations.of(context).ugcEmotionBgmTitle,
               style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
@@ -4608,7 +4612,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     SizedBox(
                       width: 56,
                       child: Text(
-                        {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'}[emotion]!,
+                        {'희': AppLocalizations.of(context).ugcEmotionJoy, '노': AppLocalizations.of(context).ugcEmotionAnger, '애': AppLocalizations.of(context).ugcEmotionSadness, '락': AppLocalizations.of(context).ugcEmotionPleasure}[emotion]!,
                         style: const TextStyle(color: Colors.white38, fontSize: 11),
                       ),
                     ),
@@ -4625,7 +4629,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const Divider(color: Colors.white12, height: 20),
             Row(
               children: [
-                const Text('등장 필수', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                Text(AppLocalizations.of(context).ugcRequiredAppearanceLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                 const Spacer(),
                 Switch(
                   value: c.requiredAppearance,
@@ -4636,7 +4640,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             Row(
               children: [
-                const Text('플레이 가능', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                Text(AppLocalizations.of(context).ugcPlayableLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                 const Spacer(),
                 Switch(
                   value: c.isPlayable,
@@ -4711,7 +4715,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return Align(
       alignment: Alignment.centerRight,
       child: Text(
-        '$current / $minimum자 이상',
+        '$current / $minimum${AppLocalizations.of(context).ugcTimeLimitMinSuffix} 이상',
         style: TextStyle(
           color: ok ? Colors.greenAccent : Colors.redAccent,
           fontSize: 11,
@@ -4773,8 +4777,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         children: [
           Text(
             isMasterpiece
-                ? '🏆 기대작 선정 조건 달성!'
-                : (isPass ? '✅ 등록 가능' : '❌ 등록 불가 (60점 미만)'),
+                ? AppLocalizations.of(context).ugcEvalResultMasterpiece
+                : (isPass ? AppLocalizations.of(context).ugcEvalResultPass : AppLocalizations.of(context).ugcEvalResultFail),
             style: TextStyle(
               color: isMasterpiece
                   ? Colors.cyanAccent
@@ -4793,10 +4797,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          _buildScoreRow('독창성', _evalResult!['originality'] as int?),
-          _buildScoreRow('몰입도', _evalResult!['immersion'] as int?),
-          _buildScoreRow('캐릭터 매력', _evalResult!['character_appeal'] as int?),
-          _buildScoreRow('상호작용성', _evalResult!['interactivity'] as int?),
+          _buildScoreRow(AppLocalizations.of(context).ugcEvalScoreOriginality, _evalResult!['originality'] as int?),
+          _buildScoreRow(AppLocalizations.of(context).ugcEvalScoreImmersion, _evalResult!['immersion'] as int?),
+          _buildScoreRow(AppLocalizations.of(context).ugcEvalScoreCharacter, _evalResult!['character_appeal'] as int?),
+          _buildScoreRow(AppLocalizations.of(context).ugcEvalScoreInteractivity, _evalResult!['interactivity'] as int?),
           const SizedBox(height: 24),
           if (isPass) ...[
             SizedBox(
@@ -4817,7 +4821,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                       )
                     : const Text(
-                        '작품 등록하기',
+                        AppLocalizations.of(context).ugcEvalRegisterButton,
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -4831,7 +4835,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const SizedBox(height: 8),
                 if (_nextEvaluationAt != null) ...[
                   Text(
-                    '재평가 가능 시각',
+                    AppLocalizations.of(context).ugcEvalReevalTimeLabel,
                     style: TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
@@ -4844,7 +4848,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                 ] else
                   const Text(
-                    '재평가는 1시간 이후에 가능합니다.',
+                    AppLocalizations.of(context).ugcEvalReevalLater,
                     style: TextStyle(color: Colors.redAccent),
                   ),
               ],
@@ -4862,7 +4866,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         children: [
           Text(label,
               style: const TextStyle(color: Colors.white70)),
-          Text('${score ?? 0}점',
+          Text('${score ?? 0}${AppLocalizations.of(context).ugcEvalScoreSuffix}',
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.bold)),
         ],
@@ -4885,7 +4889,7 @@ class _MediaPickerDialog extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Text('캐릭터 이미지 선택',
+            child: Text(AppLocalizations.of(context).ugcMediaPickerTitle,
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -4894,7 +4898,7 @@ class _MediaPickerDialog extends StatelessWidget {
           if (images.isEmpty)
             const Padding(
               padding: EdgeInsets.all(32),
-              child: Text('저장된 캐릭터 이미지가 없습니다.',
+              child: Text(AppLocalizations.of(context).ugcMediaPickerEmpty,
                   style: TextStyle(color: Colors.white54)),
             )
           else
@@ -4936,7 +4940,7 @@ class _MediaPickerDialog extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('취소', style: TextStyle(color: Colors.white54)),
+              child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
             ),
           ),
         ],
