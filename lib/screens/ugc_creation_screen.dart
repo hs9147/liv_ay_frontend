@@ -332,9 +332,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               AppLocalizations.of(context).ugcUnownedItemsDesc,
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
             const SizedBox(height: 12),
             ...unowned.map((item) => Padding(
@@ -1668,7 +1668,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (widget.contentId != null && _contentStatus != 'draft') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(AppLocalizations.of(context).ugcExtractExistingDisabled),
         ),
       );
@@ -1699,13 +1699,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E2C),
-          title: const Text(
+          title: Text(
             AppLocalizations.of(context).ugcExtractOverlapTitle,
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
-          content: const Text(
+          content: Text(
             AppLocalizations.of(context).ugcExtractOverlapContent,
-            style: TextStyle(color: Colors.white70),
+            style: const TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
@@ -1714,9 +1714,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text(
+              child: Text(
                 AppLocalizations.of(context).ugcExtractButton,
-                style: TextStyle(color: Colors.purpleAccent),
+                style: const TextStyle(color: Colors.purpleAccent),
               ),
             ),
           ],
@@ -2252,9 +2252,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             AppLocalizations.of(context).ugcExtractProgressTitle,
-            style: TextStyle(
+            style: const TextStyle(
                 color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 16),
@@ -2372,9 +2372,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               AppLocalizations.of(context).ugcExtractWarningDesc,
-              style: TextStyle(color: Colors.white70),
+              style: const TextStyle(color: Colors.white70),
             ),
             const SizedBox(height: 12),
             ...warnings.map(
@@ -2394,9 +2394,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               AppLocalizations.of(context).confirm,
-              style: TextStyle(color: Colors.purpleAccent),
+              style: const TextStyle(color: Colors.purpleAccent),
             ),
           ),
         ],
@@ -2494,9 +2494,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         title: Text(AppLocalizations.of(context).ugcSavePublishedTitle, style: const TextStyle(color: Colors.white)),
-        content: const Text(
+        content: Text(
           AppLocalizations.of(context).ugcSavePublishedDesc,
-          style: TextStyle(color: Colors.white70),
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
@@ -2724,9 +2724,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                       : _extractStructurePaid,
                                   icon: const Icon(Icons.diamond_outlined,
                                       color: Colors.amberAccent, size: 18),
-                                  label: const Text(
+                                  label: Text(
                                     AppLocalizations.of(context).ugcPaidExtractButton,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Colors.amberAccent,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -2770,9 +2770,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                 // ── 참가자 설정 ──
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   AppLocalizations.of(context).ugcParticipantsHeader,
-                  style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -3301,9 +3301,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           AppLocalizations.of(context).ugcAudioSection,
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
         ),
         const SizedBox(height: 12),
         Container(
@@ -4602,9 +4602,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             // 감정별 BGM
             const SizedBox(height: 8),
-            const Text(
+            Text(
               AppLocalizations.of(context).ugcEmotionBgmTitle,
-              style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             for (final emotion in ['희', '노', '애', '락'])
@@ -4823,9 +4823,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(
+                    : Text(
                         AppLocalizations.of(context).ugcEvalRegisterButton,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -4850,9 +4850,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         fontWeight: FontWeight.bold),
                   ),
                 ] else
-                  const Text(
+                  Text(
                     AppLocalizations.of(context).ugcEvalReevalLater,
-                    style: TextStyle(color: Colors.redAccent),
+                    style: const TextStyle(color: Colors.redAccent),
                   ),
               ],
             ),
