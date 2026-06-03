@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../models/multi_session.dart';
 import 'gameplay_screen.dart';
 
@@ -99,7 +100,7 @@ class _MultiSessionLobbyScreenState
     if (_isStarting || !_isHost) return;
     if (_players.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('최소 2명이 필요합니다.')),
+        SnackBar(content: Text(AppLocalizations.of(context).sessionMinPlayers)),
       );
       return;
     }
@@ -116,7 +117,7 @@ class _MultiSessionLobbyScreenState
       setState(() => _isStarting = false);
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '게임 시작에 실패했습니다.';
+          : AppLocalizations.of(context).sessionStartFailed;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -149,7 +150,7 @@ class _MultiSessionLobbyScreenState
   void _copySessionId() {
     Clipboard.setData(ClipboardData(text: _sessionId));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('세션 ID가 복사되었습니다.')),
+      SnackBar(content: Text(AppLocalizations.of(context).sessionIdCopied)),
     );
   }
 
@@ -166,8 +167,8 @@ class _MultiSessionLobbyScreenState
       backgroundColor: const Color(0xFF0D0D1A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF12122A),
-        title: const Text('멀티플레이 로비',
-            style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle,
+            style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
       ),
@@ -179,7 +180,7 @@ class _MultiSessionLobbyScreenState
             children: [
               // ── 콘텐츠 정보 ──────────────────────────────────────
               if (contentTitle.isNotEmpty) ...[
-                Text('콘텐츠',
+                Text(AppLocalizations.of(context).sessionContentLabel,
                     style: const TextStyle(
                         color: Colors.white54, fontSize: 12)),
                 const SizedBox(height: 4),
@@ -203,8 +204,8 @@ class _MultiSessionLobbyScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_isHost) ...[
-                      const Text('세션 ID',
-                          style: TextStyle(
+                      Text(AppLocalizations.of(context).sessionIdLabel,
+                          style: const TextStyle(
                               color: Colors.white54, fontSize: 12)),
                       const SizedBox(height: 6),
                       Row(
@@ -230,14 +231,14 @@ class _MultiSessionLobbyScreenState
                                 color: Colors.white12,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.copy,
+                                  const Icon(Icons.copy,
                                       color: Colors.white70, size: 14),
-                                  SizedBox(width: 4),
-                                  Text('복사',
-                                      style: TextStyle(
+                                  const SizedBox(width: 4),
+                                  Text(AppLocalizations.of(context).sessionCopyButton,
+                                      style: const TextStyle(
                                           color: Colors.white70,
                                           fontSize: 12)),
                                 ],
@@ -250,11 +251,11 @@ class _MultiSessionLobbyScreenState
                     ],
                     Row(
                       children: [
-                        _infoChip('충돌 해결', resolution),
+                        _infoChip(AppLocalizations.of(context).sessionConflictLabel, resolution),
                         const SizedBox(width: 12),
                         _infoChip(
-                          '인원',
-                          '${_players.length} / $maxPlayers명',
+                          AppLocalizations.of(context).sessionParticipantsLabel,
+                          AppLocalizations.of(context).sessionPlayersCount(_players.length.toString(), maxPlayers.toString()),
                           highlight: _players.length >= 2,
                         ),
                       ],
@@ -265,8 +266,8 @@ class _MultiSessionLobbyScreenState
               const SizedBox(height: 20),
 
               // ── 참여자 목록 ─────────────────────────────────────
-              const Text('참여자',
-                  style: TextStyle(
+              Text(AppLocalizations.of(context).sessionParticipantsLabel,
+                  style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 13,
                       fontWeight: FontWeight.bold)),
@@ -303,7 +304,7 @@ class _MultiSessionLobbyScreenState
                           )
                         : const Icon(Icons.play_arrow, size: 20),
                     label: Text(
-                      _isStarting ? '시작 중...' : '게임 시작',
+                      _isStarting ? AppLocalizations.of(context).sessionStarting : AppLocalizations.of(context).multiLobbyStartGame,
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.bold),
                     ),
@@ -339,10 +340,10 @@ class _MultiSessionLobbyScreenState
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white38),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Text(
-                        '호스트가 게임을 시작하면 자동으로 시작됩니다.',
-                        style: TextStyle(color: Colors.white54, fontSize: 13),
+                        AppLocalizations.of(context).sessionWaitingForHost,
+                        style: const TextStyle(color: Colors.white54, fontSize: 13),
                       ),
                     ],
                   ),
@@ -402,10 +403,10 @@ class _MultiSessionLobbyScreenState
                   Row(
                     children: [
                       if (isHost)
-                        _badge('호스트', Colors.amber),
+                        _badge(AppLocalizations.of(context).sessionHostBadge, Colors.amber),
                       if (isMe) ...[
                         if (isHost) const SizedBox(width: 4),
-                        _badge('나', Colors.purpleAccent),
+                        _badge(AppLocalizations.of(context).sessionMeBadge, Colors.purpleAccent),
                       ],
                     ],
                   ),
@@ -433,7 +434,7 @@ class _MultiSessionLobbyScreenState
                   color: Colors.white24, size: 22),
             ),
             SizedBox(width: 12),
-            Text('대기 중...', style: TextStyle(color: Colors.white24)),
+            Text(AppLocalizations.of(context).sessionWaitingSlot, style: const TextStyle(color: Colors.white24)),
           ],
         ),
       );

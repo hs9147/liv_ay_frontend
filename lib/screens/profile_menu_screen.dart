@@ -255,13 +255,14 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
   }
 
   String _conditionLabel(String key) {
+    final l10n = AppLocalizations.of(context);
     switch (key) {
-      case 'attendance_days': return '출석 일수';
-      case 'eval_score_90': return '흥행 기대치 90점+';
-      case 'unique_users_10': return '고유 플레이어 10명+';
-      case 'play_count_100': return '플레이수 100회+';
-      case 'unique_users_30': return '고유 플레이어 30명+';
-      case 'rating_15_3_5': return '평가 15건 + 별점 3.5+';
+      case 'attendance_days': return l10n.conditionAttendanceDays;
+      case 'eval_score_90': return l10n.conditionEvalScore90;
+      case 'unique_users_10': return l10n.conditionUniqueUsers10;
+      case 'play_count_100': return l10n.conditionPlayCount100;
+      case 'unique_users_30': return l10n.conditionUniqueUsers30;
+      case 'rating_15_3_5': return l10n.conditionRating1535;
       default: return key;
     }
   }

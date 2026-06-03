@@ -186,6 +186,78 @@ class AppLocalizations {
   String get dashValidationError => _t('dashValidationError');
   String get dashCashoutSuccess => _t('dashCashoutSuccess');
   String get dashCashoutFailed => _t('dashCashoutFailed');
+  // Profile condition labels
+  String get conditionAttendanceDays => _t('conditionAttendanceDays');
+  String get conditionEvalScore90 => _t('conditionEvalScore90');
+  String get conditionUniqueUsers10 => _t('conditionUniqueUsers10');
+  String get conditionPlayCount100 => _t('conditionPlayCount100');
+  String get conditionUniqueUsers30 => _t('conditionUniqueUsers30');
+  String get conditionRating1535 => _t('conditionRating1535');
+  // Multi Session Lobby
+  String get sessionMinPlayers => _t('sessionMinPlayers');
+  String get sessionStartFailed => _t('sessionStartFailed');
+  String get sessionIdCopied => _t('sessionIdCopied');
+  String get sessionContentLabel => _t('sessionContentLabel');
+  String get sessionIdLabel => _t('sessionIdLabel');
+  String get sessionCopyButton => _t('sessionCopyButton');
+  String get sessionConflictLabel => _t('sessionConflictLabel');
+  String sessionPlayersCount(String current, String max) => _f('sessionPlayersCount', {'current': current, 'max': max});
+  String get sessionParticipantsLabel => _t('sessionParticipantsLabel');
+  String get sessionStarting => _t('sessionStarting');
+  String get sessionWaitingForHost => _t('sessionWaitingForHost');
+  String get sessionHostBadge => _t('sessionHostBadge');
+  String get sessionMeBadge => _t('sessionMeBadge');
+  String get sessionWaitingSlot => _t('sessionWaitingSlot');
+  // Report Screen
+  String get reportAppbarTitle => _t('reportAppbarTitle');
+  String get reportTargetTypeContent => _t('reportTargetTypeContent');
+  String get reportTargetTypeComment => _t('reportTargetTypeComment');
+  String get reportTargetTypeUser => _t('reportTargetTypeUser');
+  String get reportReasonSpam => _t('reportReasonSpam');
+  String get reportReasonHate => _t('reportReasonHate');
+  String get reportReasonAdult => _t('reportReasonAdult');
+  String get reportReasonCopyright => _t('reportReasonCopyright');
+  String get reportReasonOther => _t('reportReasonOther');
+  String get reportReasonPrivacy => _t('reportReasonPrivacy');
+  String get reportSelectReason => _t('reportSelectReason');
+  String get reportMinLength => _t('reportMinLength');
+  String get reportDetailTitle => _t('reportDetailTitle');
+  String get reportDetailPlaceholder => _t('reportDetailPlaceholder');
+  String get reportFalseWarning => _t('reportFalseWarning');
+  String get reportSubmitLabel => _t('reportSubmitLabel');
+  String get reportSuccessWithNote => _t('reportSuccessWithNote');
+  String get reportDetailHint => _t('reportDetailHint');
+  String get reportSubmitButton => _t('reportSubmitButton');
+  String get reportSuccess => _t('reportSuccess');
+  String get reportFailed => _t('reportFailed');
+  String get reportTypeLabel => _t('reportTypeLabel');
+  String get reportReasonLabel => _t('reportReasonLabel');
+  String get reportDetailLabel => _t('reportDetailLabel');
+  // Pro Subscription Screen
+  String get proAppbarTitle => _t('proAppbarTitle');
+  String get proCurrentPlan => _t('proCurrentPlan');
+  String get proUserPlan => _t('proUserPlan');
+  String get proCreatorPlan => _t('proCreatorPlan');
+  String get proProUserPlan => _t('proProUserPlan');
+  String get proProCreatorPlan => _t('proProCreatorPlan');
+  String get proSubscribeButton => _t('proSubscribeButton');
+  String get proManageButton => _t('proManageButton');
+  String get proLoadError => _t('proLoadError');
+  String get proFeaturesTitle => _t('proFeaturesTitle');
+  String get proBenefit1 => _t('proBenefit1');
+  String get proBenefit2 => _t('proBenefit2');
+  String get proBenefit3 => _t('proBenefit3');
+  String get proBenefit4 => _t('proBenefit4');
+  String get proBenefit5 => _t('proBenefit5');
+  String get proProPlanLabel => _t('proProPlanLabel');
+  String get proFreePlanLabel => _t('proFreePlanLabel');
+  String get proEnjoyingLabel => _t('proEnjoyingLabel');
+  String get proUpgradePrompt => _t('proUpgradePrompt');
+  String get proMonthlyLabel => _t('proMonthlyLabel');
+  String get proMonthlyPrice => _t('proMonthlyPrice');
+  String get proSubscribingLabel => _t('proSubscribingLabel');
+  String get proStartButton => _t('proStartButton');
+  String get proLegalText => _t('proLegalText');
 
   // ── Multi Lobby Screen ────────────────────────────────────────────────────────
   String get multiLobbyAppbarTitle => _t('multiLobbyAppbarTitle');
@@ -1415,6 +1487,78 @@ class AppLocalizations {
     'dashValidationError': '은행 코드와 계좌번호를 모두 입력해 주세요.',
     'dashCashoutSuccess': '✅ 현금화 신청이 완료되었습니다. 익월 10일에 지급됩니다.',
     'dashCashoutFailed': '신청에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    // Multi Session Lobby
+    'sessionMinPlayers': '최소 2명이 필요합니다.',
+    'sessionStartFailed': '게임 시작에 실패했습니다.',
+    'sessionIdCopied': '세션 ID가 복사되었습니다.',
+    'sessionContentLabel': '콘텐츠',
+    'sessionIdLabel': '세션 ID',
+    'sessionCopyButton': '복사',
+    'sessionConflictLabel': '충돌 해결',
+    'sessionPlayersCount': '{current} / {max}명',
+    'sessionParticipantsLabel': '참여자',
+    'sessionStarting': '시작 중...',
+    'sessionWaitingForHost': '호스트가 게임을 시작하면 자동으로 시작됩니다.',
+    'sessionHostBadge': '호스트',
+    'sessionMeBadge': '나',
+    'sessionWaitingSlot': '대기 중...',
+    // Report Screen
+    'reportAppbarTitle': '신고',
+    'reportTargetTypeContent': '콘텐츠',
+    'reportTargetTypeComment': '댓글',
+    'reportTargetTypeUser': '유저',
+    'reportReasonSpam': '스팸',
+    'reportReasonHate': '혐오 발언',
+    'reportReasonAdult': '성인 콘텐츠',
+    'reportReasonCopyright': '저작권 침해',
+    'reportReasonOther': '기타',
+    'reportDetailHint': '상세 내용을 입력해 주세요 (선택)',
+    'reportSubmitButton': '신고 제출',
+    'reportSuccess': '신고가 접수되었습니다.',
+    'reportFailed': '신고에 실패했습니다.',
+    'reportTypeLabel': '신고 유형',
+    'reportReasonLabel': '신고 사유',
+    'reportDetailLabel': '상세 내용',
+    // Pro Subscription Screen
+    'proAppbarTitle': 'PRO 구독',
+    'proCurrentPlan': '현재 등급',
+    'proUserPlan': '일반 유저',
+    'proCreatorPlan': '크리에이터',
+    'proProUserPlan': 'PRO 유저',
+    'proProCreatorPlan': 'PRO 크리에이터',
+    'proSubscribeButton': '구독하기',
+    'proManageButton': '구독 관리',
+    'proLoadError': '구독 정보를 불러올 수 없습니다.',
+    'proFeaturesTitle': '혜택',
+    'proBenefit1': '수익 현금화 (10,000코인 이상 시 신청 가능)',
+    'proBenefit2': '광고 없는 경험 (구독 기간 동안)',
+    'proBenefit3': '프리미엄 크리에이터 분석 대시보드',
+    'proBenefit4': '프로필 PRO 뱃지',
+    'proBenefit5': '게임 턴 10% 할인 (추후 적용 예정)',
+    'proProPlanLabel': 'PRO 구독 중',
+    'proFreePlanLabel': '현재 무료 플랜',
+    'proEnjoyingLabel': '모든 PRO 혜택을 이용하고 있습니다',
+    'proUpgradePrompt': '구독 후 프리미엄 혜택을 누리세요',
+    'proMonthlyLabel': '월정액 구독',
+    'proMonthlyPrice': '₩29,000 / 월',
+    'proSubscribingLabel': '구독 중',
+    'proStartButton': 'PRO 구독 시작하기',
+    'proLegalText': '• 구독은 App Store / Google Play에서 관리됩니다.\n• 다음 결제일 24시간 전까지 취소하지 않으면 자동 갱신됩니다.\n• 환불은 각 스토어 정책을 따릅니다.',
+    'reportReasonPrivacy': '개인정보 노출',
+    'reportSelectReason': '신고 사유를 선택해 주세요.',
+    'reportMinLength': '신고 내용을 10자 이상 입력해 주세요.',
+    'reportDetailTitle': '상세 내용을 입력해 주세요. (10자 이상)',
+    'reportDetailPlaceholder': '신고 내용을 자세히 설명해 주세요.',
+    'reportFalseWarning': '허위 신고는 서비스 이용에 제한이 생길 수 있습니다.',
+    'reportSubmitLabel': '신고 접수',
+    'reportSuccessWithNote': '신고가 접수되었습니다. 검토 후 조치됩니다.',
+    // Profile condition labels
+    'conditionAttendanceDays': '출석 일수',
+    'conditionEvalScore90': '흥행 기대치 90점+',
+    'conditionUniqueUsers10': '고유 플레이어 10명+',
+    'conditionPlayCount100': '플레이수 100회+',
+    'conditionUniqueUsers30': '고유 플레이어 30명+',
+    'conditionRating1535': '평가 15건 + 별점 3.5+',
     // Multi Lobby Screen
     'multiLobbyAppbarTitle': '멀티플레이 로비',
     'multiLobbyInviteCopied': '초대 코드가 복사되었습니다.',
@@ -2102,6 +2246,78 @@ class AppLocalizations {
     'dashValidationError': 'Please fill in both bank code and account number.',
     'dashCashoutSuccess': '✅ Cashout requested. Payment on the 10th of next month.',
     'dashCashoutFailed': 'Request failed. Please try again later.',
+    // Multi Session Lobby
+    'sessionMinPlayers': 'At least 2 players required.',
+    'sessionStartFailed': 'Failed to start game.',
+    'sessionIdCopied': 'Session ID copied.',
+    'sessionContentLabel': 'Content',
+    'sessionIdLabel': 'Session ID',
+    'sessionCopyButton': 'Copy',
+    'sessionConflictLabel': 'Conflict Resolution',
+    'sessionPlayersCount': '{current} / {max}',
+    'sessionParticipantsLabel': 'Participants',
+    'sessionStarting': 'Starting...',
+    'sessionWaitingForHost': 'Game will start automatically when the host begins.',
+    'sessionHostBadge': 'Host',
+    'sessionMeBadge': 'Me',
+    'sessionWaitingSlot': 'Waiting...',
+    // Report Screen
+    'reportAppbarTitle': 'Report',
+    'reportTargetTypeContent': 'Content',
+    'reportTargetTypeComment': 'Comment',
+    'reportTargetTypeUser': 'User',
+    'reportReasonSpam': 'Spam',
+    'reportReasonHate': 'Hate Speech',
+    'reportReasonAdult': 'Adult Content',
+    'reportReasonCopyright': 'Copyright Violation',
+    'reportReasonOther': 'Other',
+    'reportDetailHint': 'Add details (optional)',
+    'reportSubmitButton': 'Submit Report',
+    'reportSuccess': 'Report submitted.',
+    'reportFailed': 'Failed to submit report.',
+    'reportTypeLabel': 'Report Type',
+    'reportReasonLabel': 'Reason',
+    'reportDetailLabel': 'Details',
+    // Pro Subscription Screen
+    'proAppbarTitle': 'PRO Subscription',
+    'proCurrentPlan': 'Current Plan',
+    'proUserPlan': 'User',
+    'proCreatorPlan': 'Creator',
+    'proProUserPlan': 'PRO User',
+    'proProCreatorPlan': 'PRO Creator',
+    'proSubscribeButton': 'Subscribe',
+    'proManageButton': 'Manage Subscription',
+    'proLoadError': 'Failed to load subscription info.',
+    'proFeaturesTitle': 'Benefits',
+    'proBenefit1': 'Revenue cashout (10,000 coins or more)',
+    'proBenefit2': 'Ad-free experience (during subscription)',
+    'proBenefit3': 'Premium creator analytics dashboard',
+    'proBenefit4': 'PRO profile badge',
+    'proBenefit5': '10% discount on game turns (coming soon)',
+    'proProPlanLabel': 'PRO Active',
+    'proFreePlanLabel': 'Free Plan',
+    'proEnjoyingLabel': 'Enjoying all PRO benefits',
+    'proUpgradePrompt': 'Subscribe to unlock premium benefits',
+    'proMonthlyLabel': 'Monthly Subscription',
+    'proMonthlyPrice': '₩29,000 / month',
+    'proSubscribingLabel': 'Subscribed',
+    'proStartButton': 'Start PRO Subscription',
+    'proLegalText': '• Subscriptions are managed via App Store / Google Play.\n• Auto-renews unless cancelled 24h before billing date.\n• Refunds follow each store\'s policy.',
+    'reportReasonPrivacy': 'Privacy Violation',
+    'reportSelectReason': 'Please select a reason.',
+    'reportMinLength': 'Please enter at least 10 characters.',
+    'reportDetailTitle': 'Add details (10+ characters)',
+    'reportDetailPlaceholder': 'Describe the issue in detail.',
+    'reportFalseWarning': 'False reports may result in service restrictions.',
+    'reportSubmitLabel': 'Submit Report',
+    'reportSuccessWithNote': 'Report submitted. We will review and take action.',
+    // Profile condition labels
+    'conditionAttendanceDays': 'Attendance Days',
+    'conditionEvalScore90': 'Popularity Score 90+',
+    'conditionUniqueUsers10': 'Unique Players 10+',
+    'conditionPlayCount100': 'Play Count 100+',
+    'conditionUniqueUsers30': 'Unique Players 30+',
+    'conditionRating1535': 'Ratings 15+ & Score 3.5+',
     // Multi Lobby Screen
     'multiLobbyAppbarTitle': 'Multiplayer Lobby',
     'multiLobbyInviteCopied': 'Invite code copied.',
