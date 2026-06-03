@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
@@ -205,23 +204,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  static const _kMyContentSessionsKey = 'my_content_session_ids';
-
-  Future<void> _markMyContentSession(String sessionId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final ids = prefs.getStringList(_kMyContentSessionsKey) ?? [];
-    if (!ids.contains(sessionId)) {
-      ids.add(sessionId);
-      await prefs.setStringList(_kMyContentSessionsKey, ids);
-    }
-  }
-
-  Future<bool> _isMyContentSession(String sessionId) async {
-    final prefs = await SharedPreferences.getInstance();
-    return (prefs.getStringList(_kMyContentSessionsKey) ?? [])
-        .contains(sessionId);
-  }
-
   /// 새 게임 시작 — 항상 새 세션 생성
   Future<void> _startNewGame(String contentId, {bool isMyContent = false}) async {
     showDialog(
@@ -233,12 +215,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     try {
-      final res = await apiClient.startGame(contentId, 1);
+      final res = await apiClient.startGame(contentId, 1,
+          isMyContent: isMyContent);
       final sessionId = res['session_id'] as String? ?? '';
-
-      if (isMyContent && sessionId.isNotEmpty) {
-        await _markMyContentSession(sessionId);
-      }
 
       if (!mounted) return;
       Navigator.pop(context);
@@ -285,9 +264,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
-  Future<void> _resumeWithSession(String sessionId, String contentId) async {
-    final isMyContent = await _isMyContentSession(sessionId);
-    if (!mounted) return;
+  Future<void> _resumeWithSession(String sessionId, String contentId,
+      {bool isMyContent = false}) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -857,6 +835,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildResumeCard(Map<String, dynamic> session) {
     final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
+    final isMyContent = session['is_my_content'] as bool? ?? false;
     final title = session['content_title'] as String? ??
         session['title'] as String? ??
         contentId;
@@ -865,7 +844,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         0;
 
     return GestureDetector(
-      onTap: () => _resumeWithSession(sessionId, contentId),
+      onTap: () => _resumeWithSession(sessionId, contentId,
+          isMyContent: isMyContent),
       child: Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),

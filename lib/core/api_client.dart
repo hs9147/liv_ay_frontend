@@ -378,11 +378,13 @@ class ApiClient {
     String contentId,
     int slot, {
     bool isMulti = false,
+    bool isMyContent = false,
   }) async {
     return await _post('/game/start', data: {
       'content_id': contentId,
       'slot': slot,
       if (isMulti) 'is_multi': true,
+      if (isMyContent) 'is_my_content': true,
     });
   }
 
