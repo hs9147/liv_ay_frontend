@@ -97,7 +97,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         title: Text(AppLocalizations.of(context).authDuplicateAccountTitle,
             style: TextStyle(color: Colors.white)),
         content: Text(
-          AppLocalizations.of(context).authDuplicateAccountContent.replaceAll('{emailStr}', emailStr),
+          AppLocalizations.of(context).authDuplicateAccountContent(emailStr),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -980,7 +980,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     style: const TextStyle(color: Colors.white38, fontSize: 11),
                   ),
                 ] else ...[
-                  Text(AppLocalizations.of(context).authPhoneOtpSent.replaceAll('{phone}', phoneCtrl.text),
+                  Text(AppLocalizations.of(context).authPhoneOtpSent(phoneCtrl.text),
                       style: const TextStyle(
                           color: Colors.white70, fontSize: 13)),
                   const SizedBox(height: 12),

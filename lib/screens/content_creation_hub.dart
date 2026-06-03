@@ -126,7 +126,7 @@ Future<void> _onNewContent() async {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                AppLocalizations.of(context).creatorSlotLimitWarning.replaceAll('{used}', '$_slotUsed').replaceAll('{max}', '$_slotMax'),
+                AppLocalizations.of(context).creatorSlotLimitWarning('$_slotUsed', '$_slotMax'),
                 style: const TextStyle(color: Colors.white38, fontSize: 11),
                 textAlign: TextAlign.center,
               ),
@@ -375,7 +375,7 @@ Future<void> _onNewContent() async {
       await apiClient.duplicateContent(id);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).creatorDuplicateSuccess.replaceAll('{title}', title))),
+        SnackBar(content: Text(AppLocalizations.of(context).creatorDuplicateSuccess(title))),
       );
       _loadMyWorks();
     } catch (_) {
