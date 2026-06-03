@@ -170,6 +170,30 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 myUid: uid,
               ),
 
+              // 게임 모드 배지
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: isAsync
+                          ? Colors.orangeAccent.withOpacity(0.15)
+                          : Colors.blueAccent.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      isAsync ? '비동기 모드' : '동기 모드',
+                      style: TextStyle(
+                        color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
               // 동기 모드 방 전체 큐 현황
               if (!isAsync)
                 _buildRoomQueueBar(room, myPartyId),
