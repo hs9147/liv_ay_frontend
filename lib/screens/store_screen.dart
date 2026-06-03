@@ -357,7 +357,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         color: Colors.purpleAccent,
         backgroundColor: const Color(0xFF1E1E1E),
         onRefresh: () => _loadShopItems(category),
-        child: const SingleChildScrollView(
+        child: SingleChildScrollView(
           physics: AlwaysScrollableScrollPhysics(),
           child: SizedBox(
             height: 300,

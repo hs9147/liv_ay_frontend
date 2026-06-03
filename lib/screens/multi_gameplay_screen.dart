@@ -220,7 +220,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               // 장면 영역
               Expanded(
                 child: isProcessing
-                    ? const Center(
+                    ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

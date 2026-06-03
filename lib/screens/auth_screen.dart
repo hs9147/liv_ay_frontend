@@ -459,7 +459,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               : Colors.white70,
                           size: 20),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

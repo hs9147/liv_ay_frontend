@@ -883,7 +883,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           )),
       data: (list) {
         if (list.isEmpty) {
-          return const SizedBox(
+          return SizedBox(
               height: 200,
               child: EmptyState(
                 icon: Icons.search_off,

@@ -131,7 +131,7 @@ Future<void> _onNewContent() async {
                 textAlign: TextAlign.center,
               ),
             ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Align(
               alignment: Alignment.centerLeft,
