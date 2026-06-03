@@ -4,13 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _kLocaleKey = 'app_locale';
 
-final localeProvider = StateNotifierProvider<LocaleNotifier, Locale>((ref) {
-  return LocaleNotifier();
-});
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
 
-class LocaleNotifier extends StateNotifier<Locale> {
-  LocaleNotifier() : super(const Locale('ko')) {
+class LocaleNotifier extends Notifier<Locale> {
+  @override
+  Locale build() {
     _load();
+    return const Locale('ko');
   }
 
   Future<void> _load() async {
