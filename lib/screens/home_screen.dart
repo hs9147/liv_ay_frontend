@@ -32,10 +32,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _dailyClaimed = false;
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
+  String _searchQuery = '';
+  bool _searchFocused = false;
+  List<String> _recentSearches = [];
+  late TextEditingController _searchController;
+  late FocusNode _searchFocus;
+
   @override
   void initState() {
     super.initState();
     _loadRegisteredWorks();
+    _searchController = TextEditingController();
+    _searchFocus = FocusNode()
+      ..addListener(() {
+        setState(() => _searchFocused = _searchFocus.hasFocus);
+      });
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -57,8 +68,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
+
+  void _submitSearch(String q) {
+    final query = q.trim();
+    if (query.isEmpty) return;
+    setState(() {
+      _searchQuery = query;
+      _searchController.text = query;
+      if (!_recentSearches.contains(query)) {
+        _recentSearches = [query, ..._recentSearches].take(10).toList();
+      }
+    });
+    _searchFocus.unfocus();
+  }
+
+  void _clearRecentSearches() => setState(() => _recentSearches = []);
+
+  void _removeRecentSearch(String q) =>
+      setState(() => _recentSearches = _recentSearches.where((s) => s != q).toList());
 
   // ── 멀티플레이어 ──────────────────────────────────────────────
 
