@@ -28,7 +28,7 @@ class GameState {
   final bool shouldShowRating;
   final GameErrorType? fatalError;
   // 멀티플레이어 전용
-  final bool isWaiting;        // 다른 플레이어의 제출 대기 중
+  final bool isWaiting; // 다른 플레이어의 제출 대기 중
   final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
 
   const GameState({
@@ -79,7 +79,7 @@ class GameState {
 
 // ── Notifier ────────────────────────────────────────────────────────────────────────
 
-class GameStateNotifier extends AutoDisposeNotifier<GameState> {
+class GameStateNotifier extends Notifier<GameState> {
   @override
   GameState build() => const GameState();
 
@@ -205,8 +205,9 @@ class GameStateNotifier extends AutoDisposeNotifier<GameState> {
       for (final char in characters) {
         final id = char['character_id'] as String? ?? '';
         final name =
-            ((char['static'] ?? char['external']) as Map?)?['name'] as String? ??
-                id;
+            ((char['static'] ?? char['external']) as Map?)?['name']
+                as String? ??
+            id;
         if (id.isNotEmpty) map[id] = name;
       }
       state = state.copyWith(charIdToName: map);
@@ -247,6 +248,6 @@ class GameStateNotifier extends AutoDisposeNotifier<GameState> {
 // ── Provider ────────────────────────────────────────────────────────────────────────
 
 final gameStateProvider =
-    AutoDisposeNotifierProvider<GameStateNotifier, GameState>(
-  GameStateNotifier.new,
-);
+    NotifierProvider.autoDispose<GameStateNotifier, GameState>(
+      GameStateNotifier.new,
+    );

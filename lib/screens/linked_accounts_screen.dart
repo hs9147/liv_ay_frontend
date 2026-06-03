@@ -41,12 +41,13 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     const chars =
         '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
     final rng = Random.secure();
-    return List.generate(length, (_) => chars[rng.nextInt(chars.length)])
-        .join();
+    return List.generate(
+      length,
+      (_) => chars[rng.nextInt(chars.length)],
+    ).join();
   }
 
-  String _sha256(String input) =>
-      sha256.convert(utf8.encode(input)).toString();
+  String _sha256(String input) => sha256.convert(utf8.encode(input)).toString();
 
   // ── Refresh Firebase cache ─────────────────────────────────────────────────
 
@@ -65,8 +66,10 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: Text(l10n.linkedUnlinkTitle(label),
-            style: const TextStyle(color: Colors.white)),
+        title: Text(
+          l10n.linkedUnlinkTitle(label),
+          style: const TextStyle(color: Colors.white),
+        ),
         content: Text(
           l10n.linkedUnlinkContent(label),
           style: const TextStyle(color: Colors.white70),
@@ -74,12 +77,17 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+            child: Text(
+              l10n.cancel,
+              style: const TextStyle(color: Colors.grey),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.linkedUnlinkButton,
-                style: const TextStyle(color: Colors.redAccent)),
+            child: Text(
+              l10n.linkedUnlinkButton,
+              style: const TextStyle(color: Colors.redAccent),
+            ),
           ),
         ],
       ),
@@ -98,9 +106,12 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       }
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
           content: Text(_linkError(e.code)),
-          backgroundColor: Colors.red));
+          backgroundColor: Colors.red,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -122,22 +133,34 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       await _reload();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).linkedGoogleSuccess)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).linkedGoogleSuccess),
+          ),
         );
       }
     } on GoogleSignInException catch (e) {
       if (mounted &&
           e.code != GoogleSignInExceptionCode.canceled &&
           e.code != GoogleSignInExceptionCode.interrupted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context).linkedGoogleError(e.description ?? e.code.name)),
-            backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(
+                context,
+              ).linkedGoogleError(e.description ?? e.code.name),
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
             content: Text(_linkError(e.code)),
-            backgroundColor: Colors.red));
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -154,30 +177,39 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
         scopes: [AppleIDAuthorizationScopes.email],
         nonce: _sha256(rawNonce),
       );
-      final oauthCredential = OAuthProvider('apple.com').credential(
-        idToken: apple.identityToken,
-        rawNonce: rawNonce,
-      );
+      final oauthCredential = OAuthProvider(
+        'apple.com',
+      ).credential(idToken: apple.identityToken, rawNonce: rawNonce);
       final user = _auth.currentUser;
       if (user == null) return;
       await user.linkWithCredential(oauthCredential);
       await _reload();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).linkedAppleSuccess)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).linkedAppleSuccess),
+          ),
         );
       }
     } on SignInWithAppleAuthorizationException catch (e) {
       if (mounted && e.code != AuthorizationErrorCode.canceled) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context).linkedAppleError(e.message ?? '')),
-            backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).linkedAppleError(e.message),
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
             content: Text(_linkError(e.code)),
-            backgroundColor: Colors.red));
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -197,8 +229,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       isScrollControlled: true,
       backgroundColor: const Color(0xFF1E1E1E),
       shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> submit() async {
@@ -208,8 +240,10 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             setSheet(() => sheetError = null);
             setState(() => _loading = true);
             try {
-              final credential =
-                  EmailAuthProvider.credential(email: email, password: pw);
+              final credential = EmailAuthProvider.credential(
+                email: email,
+                password: pw,
+              );
               final user = _auth.currentUser;
               if (user == null) return;
               await user.linkWithCredential(credential);
@@ -235,31 +269,44 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
 
           return Padding(
             padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                left: 24,
-                right: 24,
-                top: 24),
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+              left: 24,
+              right: 24,
+              top: 24,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.linkedEmailTitle,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  l10n.linkedEmailTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 20),
-                _field(l10n.linkedEmailField,
-                    controller: emailCtrl,
-                    keyboardType: TextInputType.emailAddress),
+                _field(
+                  l10n.linkedEmailField,
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                ),
                 const SizedBox(height: 12),
-                _field(l10n.linkedPasswordField,
-                    controller: pwCtrl, obscure: true),
+                _field(
+                  l10n.linkedPasswordField,
+                  controller: pwCtrl,
+                  obscure: true,
+                ),
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
-                  Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                  Text(
+                    sheetError!,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -267,18 +314,25 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                      backgroundColor: Colors.purpleAccent,
+                    ),
                     onPressed: _loading ? null : submit,
                     child: _loading
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2))
-                        : Text(l10n.linkedLinkButton,
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            l10n.linkedLinkButton,
                             style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold)),
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -307,8 +361,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       isScrollControlled: true,
       backgroundColor: const Color(0xFF1E1E1E),
       shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> sendOtp() async {
@@ -333,10 +387,13 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                     try {
                       final res = await apiClient.verifyPhone();
                       if (mounted && res['reward_granted'] == true) {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(
-                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
-                        ));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}',
+                            ),
+                          ),
+                        );
                       }
                     } on DioException catch (e) {
                       final code = e.response?.statusCode;
@@ -344,8 +401,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                         final msg = code == 409
                             ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
                             : '전화번호 인증을 다시 시도해 주세요.';
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(msg)));
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(msg)));
                       }
                     } catch (_) {}
                     await _reload();
@@ -356,36 +414,42 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                     }
                   } on FirebaseAuthException catch (e) {
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
                           content: Text(_linkError(e.code)),
-                          backgroundColor: Colors.red));
+                          backgroundColor: Colors.red,
+                        ),
+                      );
                     }
                   } finally {
                     if (mounted) setState(() => _loading = false);
                   }
                 },
                 verificationFailed: (FirebaseAuthException e) {
-                  if (ctx.mounted) setSheet(() {
-                    sheetError = e.message;
-                    sheetLoading = false;
-                  });
+                  if (ctx.mounted)
+                    setSheet(() {
+                      sheetError = e.message;
+                      sheetLoading = false;
+                    });
                 },
                 codeSent: (String verificationId, int? resendToken) {
                   _verificationId = verificationId;
-                  if (ctx.mounted) setSheet(() {
-                    otpSent = true;
-                    sheetLoading = false;
-                  });
+                  if (ctx.mounted)
+                    setSheet(() {
+                      otpSent = true;
+                      sheetLoading = false;
+                    });
                 },
                 codeAutoRetrievalTimeout: (String verificationId) {
                   _verificationId = verificationId;
                 },
               );
             } catch (_) {
-              if (ctx.mounted) setSheet(() {
-                sheetError = l10n.retry;
-                sheetLoading = false;
-              });
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = l10n.retry;
+                  sheetLoading = false;
+                });
             }
           }
 
@@ -398,7 +462,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             });
             try {
               final cred = PhoneAuthProvider.credential(
-                  verificationId: _verificationId!, smsCode: otp);
+                verificationId: _verificationId!,
+                smsCode: otp,
+              );
               final user = _auth.currentUser;
               if (user == null) return;
               await user.linkWithCredential(cred);
@@ -407,10 +473,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               try {
                 final res = await apiClient.verifyPhone();
                 if (mounted && res['reward_granted'] == true) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(
-                        '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
-                  ));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                    ),
+                  );
                 }
               } on DioException catch (e) {
                 final code = e.response?.statusCode;
@@ -432,58 +499,74 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 );
               }
             } on FirebaseAuthException catch (e) {
-              if (ctx.mounted) setSheet(() {
-                sheetError = e.code == 'invalid-verification-code'
-                    ? l10n.linkedInvalidCode
-                    : _linkError(e.code);
-                sheetLoading = false;
-              });
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = e.code == 'invalid-verification-code'
+                      ? l10n.linkedInvalidCode
+                      : _linkError(e.code);
+                  sheetLoading = false;
+                });
             } catch (_) {
-              if (ctx.mounted) setSheet(() {
-                sheetError = l10n.retry;
-                sheetLoading = false;
-              });
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = l10n.retry;
+                  sheetLoading = false;
+                });
             }
           }
 
           return Padding(
             padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                left: 24,
-                right: 24,
-                top: 24),
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+              left: 24,
+              right: 24,
+              top: 24,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.linkedPhoneTitle,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  l10n.linkedPhoneTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 20),
                 if (!otpSent) ...[
-                  _field(l10n.linkedPhoneField,
-                      controller: phoneCtrl,
-                      keyboardType: TextInputType.phone),
+                  _field(
+                    l10n.linkedPhoneField,
+                    controller: phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                  ),
                   const SizedBox(height: 4),
-                  Text(l10n.linkedPhoneFormat,
-                      style: const TextStyle(
-                          color: Colors.white38, fontSize: 11)),
+                  Text(
+                    l10n.linkedPhoneFormat,
+                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                  ),
                 ] else ...[
-                  Text(l10n.linkedPhoneVerifCodeSent(phoneCtrl.text),
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 13)),
+                  Text(
+                    l10n.linkedPhoneVerifCodeSent(phoneCtrl.text),
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
                   const SizedBox(height: 12),
-                  _field(l10n.linkedCodeField,
-                      controller: otpCtrl,
-                      keyboardType: TextInputType.number),
+                  _field(
+                    l10n.linkedCodeField,
+                    controller: otpCtrl,
+                    keyboardType: TextInputType.number,
+                  ),
                 ],
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
-                  Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                  Text(
+                    sheetError!,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -491,7 +574,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                      backgroundColor: Colors.purpleAccent,
+                    ),
                     onPressed: sheetLoading
                         ? null
                         : (otpSent ? confirmOtp : sendOtp),
@@ -500,11 +584,19 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2))
-                        : Text(otpSent ? l10n.linkedVerifyButton : l10n.linkedSendCodeButton,
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            otpSent
+                                ? l10n.linkedVerifyButton
+                                : l10n.linkedSendCodeButton,
                             style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold)),
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
                 if (otpSent)
@@ -512,12 +604,16 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                     onPressed: sheetLoading
                         ? null
                         : () => setSheet(() {
-                              otpSent = false;
-                              otpCtrl.clear();
-                            }),
-                    child: Text(l10n.linkedReenterPhone,
-                        style: const TextStyle(
-                            color: Colors.white54, fontSize: 13)),
+                            otpSent = false;
+                            otpCtrl.clear();
+                          }),
+                    child: Text(
+                      l10n.linkedReenterPhone,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 const SizedBox(height: 8),
               ],
@@ -555,28 +651,29 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     required TextEditingController controller,
     TextInputType? keyboardType,
     bool obscure = false,
-  }) =>
-      TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        obscureText: obscure,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: const TextStyle(color: Colors.white54),
-          filled: true,
-          fillColor: const Color(0xFF2A2A2A),
-          border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide.none),
-        ),
-      );
+  }) => TextField(
+    controller: controller,
+    keyboardType: keyboardType,
+    obscureText: obscure,
+    style: const TextStyle(color: Colors.white),
+    decoration: InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white54),
+      filled: true,
+      fillColor: const Color(0xFF2A2A2A),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide.none,
+      ),
+    ),
+  );
 
   // ── Build ──────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    final showApple = !kIsWeb &&
+    final showApple =
+        !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.macOS);
 
@@ -594,7 +691,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2),
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
                 ),
               ),
             ),
@@ -609,13 +708,17 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               color: Colors.purpleAccent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: Colors.purpleAccent.withValues(alpha: 0.3)),
+                color: Colors.purpleAccent.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline,
-                    color: Colors.purpleAccent, size: 16),
+                const Icon(
+                  Icons.info_outline,
+                  color: Colors.purpleAccent,
+                  size: 16,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -674,8 +777,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
   }) {
     final linked = _isLinked(providerId);
     final info = _infoFor(providerId);
-    final detail =
-        info?.email ?? info?.phoneNumber ?? info?.displayName ?? '';
+    final detail = info?.email ?? info?.phoneNumber ?? info?.displayName ?? '';
     final canUnlink = linked && !_isOnlyProvider;
 
     return Card(
@@ -683,13 +785,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: linked
-            ? BorderSide(
-                color: Colors.purpleAccent.withValues(alpha: 0.4))
+            ? BorderSide(color: Colors.purpleAccent.withValues(alpha: 0.4))
             : BorderSide.none,
       ),
       child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Container(
           width: 40,
           height: 40,
@@ -699,36 +799,57 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
           ),
           child: Icon(icon, color: iconColor, size: 22),
         ),
-        title: Text(label,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         subtitle: linked
             ? Text(
-                detail.isNotEmpty ? detail : AppLocalizations.of(context).linkedStatusLinked,
-                style: const TextStyle(
-                    color: Colors.greenAccent, fontSize: 12),
+                detail.isNotEmpty
+                    ? detail
+                    : AppLocalizations.of(context).linkedStatusLinked,
+                style: const TextStyle(color: Colors.greenAccent, fontSize: 12),
               )
-            : Text(AppLocalizations.of(context).linkedStatusNotLinked,
-                style: const TextStyle(color: Colors.white38, fontSize: 12)),
+            : Text(
+                AppLocalizations.of(context).linkedStatusNotLinked,
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
+              ),
         trailing: linked
             ? canUnlink
-                ? TextButton(
-                    onPressed:
-                        _loading ? null : () => _unlink(providerId, label),
-                    child: Text(AppLocalizations.of(context).linkedUnlinkButton,
+                  ? TextButton(
+                      onPressed: _loading
+                          ? null
+                          : () => _unlink(providerId, label),
+                      child: Text(
+                        AppLocalizations.of(context).linkedUnlinkButton,
                         style: const TextStyle(
-                            color: Colors.redAccent, fontSize: 13)),
-                  )
-                : Tooltip(
-                    message: AppLocalizations.of(context).linkedLastProviderTooltip,
-                    child: const Icon(Icons.lock_outline,
-                        color: Colors.white38, size: 20),
-                  )
+                          color: Colors.redAccent,
+                          fontSize: 13,
+                        ),
+                      ),
+                    )
+                  : Tooltip(
+                      message: AppLocalizations.of(
+                        context,
+                      ).linkedLastProviderTooltip,
+                      child: const Icon(
+                        Icons.lock_outline,
+                        color: Colors.white38,
+                        size: 20,
+                      ),
+                    )
             : TextButton(
                 onPressed: _loading ? null : onLink,
-                child: Text(AppLocalizations.of(context).linkedLinkButton,
-                    style: const TextStyle(
-                        color: Colors.purpleAccent, fontSize: 13)),
+                child: Text(
+                  AppLocalizations.of(context).linkedLinkButton,
+                  style: const TextStyle(
+                    color: Colors.purpleAccent,
+                    fontSize: 13,
+                  ),
+                ),
               ),
       ),
     );

@@ -23,7 +23,10 @@ class AppLocalizations {
   ];
 
   static const List<Locale> supportedLocales = [
-    Locale('ko'), Locale('en'), Locale('ja'), Locale('zh'),
+    Locale('ko'),
+    Locale('en'),
+    Locale('ja'),
+    Locale('zh'),
   ];
 
   String _t(String key) =>
@@ -119,17 +122,21 @@ class AppLocalizations {
   String get myPageDisagreeButton => _t('myPageDisagreeButton');
 
   // ── Linked Accounts Screen ────────────────────────────────────────────────────
-  String linkedUnlinkTitle(String label) => _f('linkedUnlinkTitle', {'label': label});
-  String linkedUnlinkContent(String label) => _f('linkedUnlinkContent', {'label': label});
+  String linkedUnlinkTitle(String label) =>
+      _f('linkedUnlinkTitle', {'label': label});
+  String linkedUnlinkContent(String label) =>
+      _f('linkedUnlinkContent', {'label': label});
   String get linkedUnlinkButton => _t('linkedUnlinkButton');
-  String linkedUnlinkSuccess(String label) => _f('linkedUnlinkSuccess', {'label': label});
+  String linkedUnlinkSuccess(String label) =>
+      _f('linkedUnlinkSuccess', {'label': label});
   String get linkedGoogleSuccess => _t('linkedGoogleSuccess');
   String linkedGoogleError(String err) => _f('linkedGoogleError', {'err': err});
   String get linkedAppleSuccess => _t('linkedAppleSuccess');
   String linkedAppleError(String err) => _f('linkedAppleError', {'err': err});
   String get linkedEmailSuccess => _t('linkedEmailSuccess');
   String get linkedPhoneSuccess => _t('linkedPhoneSuccess');
-  String linkedPhoneVerifCodeSent(String phone) => _f('linkedPhoneVerifCodeSent', {'phone': phone});
+  String linkedPhoneVerifCodeSent(String phone) =>
+      _f('linkedPhoneVerifCodeSent', {'phone': phone});
   String get linkedPhoneVerified => _t('linkedPhoneVerified');
   String get linkedInvalidCode => _t('linkedInvalidCode');
   String get linkedEmailTitle => _t('linkedEmailTitle');
@@ -164,19 +171,25 @@ class AppLocalizations {
   String get dashCurrentRankLabel => _t('dashCurrentRankLabel');
   String dashTopRank(String rank) => _f('dashTopRank', {'rank': rank});
   String dashAppliedRate(String rate) => _f('dashAppliedRate', {'rate': rate});
-  String dashNextRankSteps(String steps) => _f('dashNextRankSteps', {'steps': steps});
+  String dashNextRankSteps(String steps) =>
+      _f('dashNextRankSteps', {'steps': steps});
   String get dashCashableLabel => _t('dashCashableLabel');
-  String dashCashableAmount(String amount) => _f('dashCashableAmount', {'amount': amount});
+  String dashCashableAmount(String amount) =>
+      _f('dashCashableAmount', {'amount': amount});
   String get dashPendingLabel => _t('dashPendingLabel');
-  String dashPendingAmount(String amount) => _f('dashPendingAmount', {'amount': amount});
+  String dashPendingAmount(String amount) =>
+      _f('dashPendingAmount', {'amount': amount});
   String get dashExcludedLabel => _t('dashExcludedLabel');
-  String dashExcludedAmount(String amount) => _f('dashExcludedAmount', {'amount': amount});
+  String dashExcludedAmount(String amount) =>
+      _f('dashExcludedAmount', {'amount': amount});
   String get dashCashoutNeedsPro => _t('dashCashoutNeedsPro');
-  String dashCashoutMinAmount(String amount) => _f('dashCashoutMinAmount', {'amount': amount});
+  String dashCashoutMinAmount(String amount) =>
+      _f('dashCashoutMinAmount', {'amount': amount});
   String get dashCashoutButton => _t('dashCashoutButton');
   String get dashProBenefit => _t('dashProBenefit');
   String get dashCashoutDialogTitle => _t('dashCashoutDialogTitle');
-  String dashCashoutAmount(String amount) => _f('dashCashoutAmount', {'amount': amount});
+  String dashCashoutAmount(String amount) =>
+      _f('dashCashoutAmount', {'amount': amount});
   String get dashCashoutPayday => _t('dashCashoutPayday');
   String get dashBankCodeLabel => _t('dashBankCodeLabel');
   String get dashBankCodeHint => _t('dashBankCodeHint');
@@ -201,7 +214,8 @@ class AppLocalizations {
   String get sessionIdLabel => _t('sessionIdLabel');
   String get sessionCopyButton => _t('sessionCopyButton');
   String get sessionConflictLabel => _t('sessionConflictLabel');
-  String sessionPlayersCount(String current, String max) => _f('sessionPlayersCount', {'current': current, 'max': max});
+  String sessionPlayersCount(String current, String max) =>
+      _f('sessionPlayersCount', {'current': current, 'max': max});
   String get sessionParticipantsLabel => _t('sessionParticipantsLabel');
   String get sessionStarting => _t('sessionStarting');
   String get sessionWaitingForHost => _t('sessionWaitingForHost');
@@ -344,12 +358,16 @@ class AppLocalizations {
   String get homeDailyRewardTitle => _t('homeDailyRewardTitle');
   String get homeDailyRewardButton => _t('homeDailyRewardButton');
   String get homeDailyRewardSuccess => _t('homeDailyRewardSuccess');
-  String get homeDailyRewardAlreadyClaimed => _t('homeDailyRewardAlreadyClaimed');
+  String get homeDailyRewardAlreadyClaimed =>
+      _t('homeDailyRewardAlreadyClaimed');
   String get homeFirstContentBanner => _t('homeFirstContentBanner');
   String get homeMyWorksSectionTitle => _t('homeMyWorksSectionTitle');
   String get homeFeaturedNoData => _t('homeFeaturedNoData');
   String get homeFeaturedEvalScore => _t('homeFeaturedEvalScore');
   String get homeTrendingNoData => _t('homeTrendingNoData');
+  String get homeRecentContentsTitle => _t('homeRecentContentsTitle');
+  String get homeRecentNoData => _t('homeRecentNoData');
+  String get homeRecentLoadFailed => _t('homeRecentLoadFailed');
   String get homeFeaturedLoadFailed => _t('homeFeaturedLoadFailed');
   String get homeTrendingLoadFailed => _t('homeTrendingLoadFailed');
 
@@ -415,11 +433,13 @@ class AppLocalizations {
   String get profileMyPageTitle => _t('profileMyPageTitle');
   String get profileMyPageSubtitle => _t('profileMyPageSubtitle');
   String get profileLinkedAccountsTitle => _t('profileLinkedAccountsTitle');
-  String get profileLinkedAccountsSubtitle => _t('profileLinkedAccountsSubtitle');
+  String get profileLinkedAccountsSubtitle =>
+      _t('profileLinkedAccountsSubtitle');
   String get profileCreatorStudioTitle => _t('profileCreatorStudioTitle');
   String get profileCreatorStudioSubtitle => _t('profileCreatorStudioSubtitle');
   String get profileCreatorStatusTitle => _t('profileCreatorStatusTitle');
-  String get profileCreatorPromotionCondition => _t('profileCreatorPromotionCondition');
+  String get profileCreatorPromotionCondition =>
+      _t('profileCreatorPromotionCondition');
   String get profileNormalGrade => _t('profileNormalGrade');
   String get profileCreatorGrade => _t('profileCreatorGrade');
   String get profileProCreatorGrade => _t('profileProCreatorGrade');
@@ -429,7 +449,8 @@ class AppLocalizations {
   String get profileTransactionsTitle => _t('profileTransactionsTitle');
   String get profileTransactionsSubtitle => _t('profileTransactionsSubtitle');
   String get profileLanguageSettingsTitle => _t('profileLanguageSettingsTitle');
-  String get profileLanguageSettingsSubtitle => _t('profileLanguageSettingsSubtitle');
+  String get profileLanguageSettingsSubtitle =>
+      _t('profileLanguageSettingsSubtitle');
 
   // ── Store ─────────────────────────────────────────────────────────────────
   String get storeAppbarTitle => _t('storeAppbarTitle');
@@ -731,12 +752,16 @@ class AppLocalizations {
   String get ugcExtractResultSaved => _t('ugcExtractResultSaved');
   String get ugcExtractError => _t('ugcExtractError');
   String get ugcExtractPaidTitle => _t('ugcExtractPaidTitle');
-  String get ugcExtractPaidConfirmExisting => _t('ugcExtractPaidConfirmExisting');
+  String get ugcExtractPaidConfirmExisting =>
+      _t('ugcExtractPaidConfirmExisting');
   String get ugcExtractPaidConfirmNew => _t('ugcExtractPaidConfirmNew');
   String get ugcExtractPaidButton => _t('ugcExtractPaidButton');
-  String get ugcExtractProgressAnalyzingScenes => _t('ugcExtractProgressAnalyzingScenes');
-  String get ugcExtractProgressAnalyzingFlow => _t('ugcExtractProgressAnalyzingFlow');
-  String get ugcExtractProgressAnalyzingRelations => _t('ugcExtractProgressAnalyzingRelations');
+  String get ugcExtractProgressAnalyzingScenes =>
+      _t('ugcExtractProgressAnalyzingScenes');
+  String get ugcExtractProgressAnalyzingFlow =>
+      _t('ugcExtractProgressAnalyzingFlow');
+  String get ugcExtractProgressAnalyzingRelations =>
+      _t('ugcExtractProgressAnalyzingRelations');
   String get ugcExtractProgressTitle => _t('ugcExtractProgressTitle');
   String get ugcExtractProgressCharUnit => _t('ugcExtractProgressCharUnit');
   String get ugcExtractProgressSceneUnit => _t('ugcExtractProgressSceneUnit');
@@ -812,11 +837,15 @@ class AppLocalizations {
   String get ugcEventTriggersEventStages => _t('ugcEventTriggersEventStages');
   String get ugcEventTriggersEventResults => _t('ugcEventTriggersEventResults');
   String get ugcEventTriggersCharStates => _t('ugcEventTriggersCharStates');
-  String get ugcEventTriggersCharRelations => _t('ugcEventTriggersCharRelations');
-  String get ugcEventTriggersCharLocations => _t('ugcEventTriggersCharLocations');
+  String get ugcEventTriggersCharRelations =>
+      _t('ugcEventTriggersCharRelations');
+  String get ugcEventTriggersCharLocations =>
+      _t('ugcEventTriggersCharLocations');
   String get ugcEventTriggersTime => _t('ugcEventTriggersTime');
-  String get ugcEventTriggersRequiredChars => _t('ugcEventTriggersRequiredChars');
-  String get ugcEventTriggersForbiddenChars => _t('ugcEventTriggersForbiddenChars');
+  String get ugcEventTriggersRequiredChars =>
+      _t('ugcEventTriggersRequiredChars');
+  String get ugcEventTriggersForbiddenChars =>
+      _t('ugcEventTriggersForbiddenChars');
   String get ugcEventTriggersNoCondition => _t('ugcEventTriggersNoCondition');
   String get ugcTriggerCharDropdown => _t('ugcTriggerCharDropdown');
   String get ugcTriggerEventDropdown => _t('ugcTriggerEventDropdown');
@@ -832,7 +861,8 @@ class AppLocalizations {
       _f('ugcUnownedItemMsg', {'name': name});
   String get ugcUnownedItemPriceLabel => _t('ugcUnownedItemPriceLabel');
   String get ugcUnownedItemPurchase => _t('ugcUnownedItemPurchase');
-  String get ugcUnownedItemPurchaseSuccess => _t('ugcUnownedItemPurchaseSuccess');
+  String get ugcUnownedItemPurchaseSuccess =>
+      _t('ugcUnownedItemPurchaseSuccess');
   String get ugcUnownedItemPurchaseError => _t('ugcUnownedItemPurchaseError');
   String get ugcMediaPickerTitle => _t('ugcMediaPickerTitle');
   String get ugcMediaPickerEmpty => _t('ugcMediaPickerEmpty');
@@ -925,6 +955,9 @@ class AppLocalizations {
     'homeFeaturedNoData': '현재 등록된 기대작이 없습니다.',
     'homeFeaturedEvalScore': '★ AI 기대치:',
     'homeTrendingNoData': '현재 핫한 인기작이 없습니다.',
+    'homeRecentContentsTitle': '새로 등록된 작품',
+    'homeRecentNoData': '최근 등록된 작품이 없습니다.',
+    'homeRecentLoadFailed': '최근 작품을 불러오지 못했습니다.',
     'homeFeaturedLoadFailed': '데이터를 불러오지 못했습니다.',
     'homeTrendingLoadFailed': '인기작을 불러오지 못했습니다.',
     'authTagline': 'AI와 함께 만들어가는 비주얼 노벨',
@@ -936,7 +969,8 @@ class AppLocalizations {
     'authAnonymousButton': '🛠 로컬 테스트 (익명 로그인)',
     'authTermsText': '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
     'authDuplicateAccountTitle': '이미 가입된 계정',
-    'authDuplicateAccountContent': '이 소셜 계정{emailStr}은 이미 다른 방식으로 가입되어 있습니다.\n\n기존 방식으로 로그인하면 소셜 계정이 자동으로 연결됩니다.',
+    'authDuplicateAccountContent':
+        '이 소셜 계정{emailStr}은 이미 다른 방식으로 가입되어 있습니다.\n\n기존 방식으로 로그인하면 소셜 계정이 자동으로 연결됩니다.',
     'authDuplicateLinkButton': '이메일로 로그인',
     'authSocialLinked': '소셜 계정이 연결되었습니다.',
     'authOnboardingTitle': '인증 설정',
@@ -1007,7 +1041,8 @@ class AppLocalizations {
     'storeCharBgmTab': '캐릭터 BGM',
     'storeVoiceConceptTab': '음성 컨셉',
     'storePhoneRequiredTitle': '전화번호 인증 필요',
-    'storePhoneRequiredContent': '결제를 위해 전화번호 인증이 필요합니다.\n프로필 > 연동 계정 관리에서 인증해 주세요.',
+    'storePhoneRequiredContent':
+        '결제를 위해 전화번호 인증이 필요합니다.\n프로필 > 연동 계정 관리에서 인증해 주세요.',
     'storePurchaseConfirmTitle': '캐시 상품 구매',
     'storePurchaseGemLabel': '보석 {amount}개',
     'storePurchaseCoinLabel': '코인 {amount}개',
@@ -1043,15 +1078,18 @@ class AppLocalizations {
     'storeShopItemPurchaseConfirm': '💎 {gemCost} 보석으로 구매하시겠습니까?',
     'creatorAppbarTitle': '창작 스튜디오',
     'creatorNewContentButton': '새로 작성하기',
-    'creatorSlotLimitWarning': '작성 가능 콘텐츠 {used}/{max}개 사용 중. 기존 콘텐츠를 삭제하면 새로 작성할 수 있습니다.',
+    'creatorSlotLimitWarning':
+        '작성 가능 콘텐츠 {used}/{max}개 사용 중. 기존 콘텐츠를 삭제하면 새로 작성할 수 있습니다.',
     'creatorMyWorksTitle': '나의 작품',
     'creatorNoWorksTitle': '아직 작성한 작품이 없습니다.',
     'creatorNoWorksSubtitle': '새로 작성하기로 첫 번째 작품을 만들어 보세요!',
     'creatorFirstContentBonus': '첫 콘텐츠 게시 시 100코인,\n90점 달성 시 추가 200코인을 지급합니다.',
     'creatorSlotFullTitle': '작성 제한',
-    'creatorSlotFullContent': '가능한 작성 슬롯이 가득 찼습니다.\n새로운 콘텐츠를 작성하려면 기존 콘텐츠를 삭제해주세요.',
+    'creatorSlotFullContent':
+        '가능한 작성 슬롯이 가득 찼습니다.\n새로운 콘텐츠를 작성하려면 기존 콘텐츠를 삭제해주세요.',
     'creatorDuplicateTitle': '복제 불가',
-    'creatorDuplicateSlotFull': '슬롯이 가득 찼습니다. ({used}/{max})\n기존 콘텐츠를 삭제한 후 복제할 수 있습니다.',
+    'creatorDuplicateSlotFull':
+        '슬롯이 가득 찼습니다. ({used}/{max})\n기존 콘텐츠를 삭제한 후 복제할 수 있습니다.',
     'creatorDuplicateSuccess': '"{title}" 복제가 완료되었습니다.',
     'creatorDuplicateFailed': '복제에 실패했습니다.',
     'creatorStatusDraft': '임시저장',
@@ -1067,7 +1105,8 @@ class AppLocalizations {
     'creatorMenuDelete': '삭제하기',
     'creatorDeleteConfirmTitle': '작품 삭제',
     'creatorDeleteConfirmContent': '"{title}"을 삭제하시겠습니까?',
-    'creatorDeleteWarning': '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
+    'creatorDeleteWarning':
+        '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
     'creatorDeleteSuccess': '삭제되었습니다.',
     'creatorDeleteFailed': '삭제에 실패했습니다.',
     'creatorPublishConfirmTitle': '공개하기',
@@ -1226,8 +1265,10 @@ class AppLocalizations {
     'ugcEvalButton': '무료 흥행 기대치 평가받기',
     'ugcValidationTitleEmpty': '콘텐츠 제목을 입력해 주세요.',
     'ugcValidationCharName': '캐릭터 {index}의 이름을 입력해 주세요.',
-    'ugcValidationSynopsisShort': '시노프시스는 최소 {min}자 이상 입력해 주세요. (현재 {current}자)',
-    'ugcValidationContextShort': '세계란 설정은 최소 {min}자 이상 입력해 주세요. (현재 {current}자)',
+    'ugcValidationSynopsisShort':
+        '시노프시스는 최소 {min}자 이상 입력해 주세요. (현재 {current}자)',
+    'ugcValidationContextShort':
+        '세계란 설정은 최소 {min}자 이상 입력해 주세요. (현재 {current}자)',
     'ugcTimeLimitUnlimited': '제한 없음',
     'ugcTimeLimitMinSuffix': '분',
     'ugcTimeLimitHourSuffix': '시간',
@@ -1235,11 +1276,13 @@ class AppLocalizations {
     'ugcTimeMinutesAfter': '{min}분 후 ({time})',
     'ugcTimeHoursAfter': '{h}시간 {m}분 후 ({time})',
     'ugcUnownedItemsTitle': '미구입 상품 포함',
-    'ugcUnownedItemsDesc': '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
+    'ugcUnownedItemsDesc':
+        '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
     'ugcUnownedItemsExclude': '제외하고 진행',
     'ugcDeleteTitle': '작품 삭제',
     'ugcDeleteContent': '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
-    'ugcDeleteWarning': '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
+    'ugcDeleteWarning':
+        '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
     'ugcDeleteSuccess': '작품이 삭제되었습니다.',
     'ugcCoverPickerTitle': '표지 이미지 선택',
     'ugcCoverPickerEmpty': '생성된 표지 이미지가 없습니다.',
@@ -1264,7 +1307,8 @@ class AppLocalizations {
     'ugcExtractResultSaved': '추출 결과가 저장되었습니다.',
     'ugcExtractError': '구조 추출에 실패했습니다.',
     'ugcExtractPaidTitle': '정밀 추출',
-    'ugcExtractPaidConfirmExisting': '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n정밀 추출 시 보석 1개가 소모됩니다.',
+    'ugcExtractPaidConfirmExisting':
+        '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n정밀 추출 시 보석 1개가 소모됩니다.',
     'ugcExtractPaidConfirmNew': '씬 단위 정밀 분석을 실행합니다.\n보석 1개가 소모됩니다. 계속하시겠습니까?',
     'ugcExtractPaidButton': '추출하기 (◆ 1보석)',
     'ugcExtractProgressAnalyzingScenes': '장면을 분석하는 중…',
@@ -1595,7 +1639,8 @@ class AppLocalizations {
     'proMonthlyPrice': '₩29,000 / 월',
     'proSubscribingLabel': '구독 중',
     'proStartButton': 'PRO 구독 시작하기',
-    'proLegalText': '• 구독은 App Store / Google Play에서 관리됩니다.\n• 다음 결제일 24시간 전까지 취소하지 않으면 자동 갱신됩니다.\n• 환불은 각 스토어 정책을 따릅니다.',
+    'proLegalText':
+        '• 구독은 App Store / Google Play에서 관리됩니다.\n• 다음 결제일 24시간 전까지 취소하지 않으면 자동 갱신됩니다.\n• 환불은 각 스토어 정책을 따릅니다.',
     'reportReasonPrivacy': '개인정보 노출',
     'reportSelectReason': '신고 사유를 선택해 주세요.',
     'reportMinLength': '신고 내용을 10자 이상 입력해 주세요.',
@@ -1710,6 +1755,9 @@ class AppLocalizations {
     'homeFeaturedNoData': 'No featured content yet.',
     'homeFeaturedEvalScore': '★ AI Score:',
     'homeTrendingNoData': 'No trending content right now.',
+    'homeRecentContentsTitle': 'Newly Added',
+    'homeRecentNoData': 'No recent content yet.',
+    'homeRecentLoadFailed': 'Failed to load recent content.',
     'homeFeaturedLoadFailed': 'Failed to load data.',
     'homeTrendingLoadFailed': 'Failed to load trending content.',
     // Auth
@@ -1720,9 +1768,11 @@ class AppLocalizations {
     'authEmailButton': 'Sign in with Email',
     'authPhoneButton': 'Sign in with Phone',
     'authAnonymousButton': '🛠 Local Test (Anonymous)',
-    'authTermsText': 'By signing up, you agree to the Terms of Service and Privacy Policy.',
+    'authTermsText':
+        'By signing up, you agree to the Terms of Service and Privacy Policy.',
     'authDuplicateAccountTitle': 'Account Already Exists',
-    'authDuplicateAccountContent': 'This social account{emailStr} is already registered differently.\n\nSign in with the original method to link your social account.',
+    'authDuplicateAccountContent':
+        'This social account{emailStr} is already registered differently.\n\nSign in with the original method to link your social account.',
     'authDuplicateLinkButton': 'Sign in with Email',
     'authSocialLinked': 'Social account linked.',
     'authOnboardingTitle': 'Account Setup',
@@ -1737,7 +1787,8 @@ class AppLocalizations {
     'authOnboardingAdultTitle': 'Age Verification',
     'authOnboardingAdultSubtitle': 'Required for adult content',
     'authAdultVerifyTitle': 'Age Verification',
-    'authAdultVerifyContent': 'Are you 19 or older and agree to access adult content?',
+    'authAdultVerifyContent':
+        'Are you 19 or older and agree to access adult content?',
     'authAdultVerifyNo': 'No',
     'authAdultVerifyYes': 'Agree',
     'authAdultVerifyFailed': 'Age verification failed. Please try again.',
@@ -1795,7 +1846,8 @@ class AppLocalizations {
     'storeCharBgmTab': 'Character BGM',
     'storeVoiceConceptTab': 'Voice Concept',
     'storePhoneRequiredTitle': 'Phone Verification Required',
-    'storePhoneRequiredContent': 'Phone verification is required for payments.\nGo to Profile > Linked Accounts to verify.',
+    'storePhoneRequiredContent':
+        'Phone verification is required for payments.\nGo to Profile > Linked Accounts to verify.',
     'storePurchaseConfirmTitle': 'Purchase',
     'storePurchaseGemLabel': '{amount} Gems',
     'storePurchaseCoinLabel': '{amount} Coins',
@@ -1832,15 +1884,19 @@ class AppLocalizations {
     // Creator
     'creatorAppbarTitle': 'Creation Studio',
     'creatorNewContentButton': 'Create New',
-    'creatorSlotLimitWarning': '{used}/{max} content slots used. Delete existing content to create more.',
+    'creatorSlotLimitWarning':
+        '{used}/{max} content slots used. Delete existing content to create more.',
     'creatorMyWorksTitle': 'My Works',
     'creatorNoWorksTitle': 'No works yet.',
     'creatorNoWorksSubtitle': 'Create your first work!',
-    'creatorFirstContentBonus': 'Earn 100 coins on first publish,\n+200 coins on reaching score 90.',
+    'creatorFirstContentBonus':
+        'Earn 100 coins on first publish,\n+200 coins on reaching score 90.',
     'creatorSlotFullTitle': 'Slot Limit Reached',
-    'creatorSlotFullContent': 'All slots are full.\nDelete existing content to create new.',
+    'creatorSlotFullContent':
+        'All slots are full.\nDelete existing content to create new.',
     'creatorDuplicateTitle': 'Cannot Duplicate',
-    'creatorDuplicateSlotFull': 'Slots full ({used}/{max}).\nDelete content first.',
+    'creatorDuplicateSlotFull':
+        'Slots full ({used}/{max}).\nDelete content first.',
     'creatorDuplicateSuccess': '"{title}" duplicated.',
     'creatorDuplicateFailed': 'Duplication failed.',
     'creatorStatusDraft': 'Draft',
@@ -1856,7 +1912,8 @@ class AppLocalizations {
     'creatorMenuDelete': 'Delete',
     'creatorDeleteConfirmTitle': 'Delete Work',
     'creatorDeleteConfirmContent': 'Delete "{title}"?',
-    'creatorDeleteWarning': '⚠️ Cover and character images from this content cannot be reused and will be auto-deleted after retention period.',
+    'creatorDeleteWarning':
+        '⚠️ Cover and character images from this content cannot be reused and will be auto-deleted after retention period.',
     'creatorDeleteSuccess': 'Deleted.',
     'creatorDeleteFailed': 'Failed to delete.',
     'creatorPublishConfirmTitle': 'Publish',
@@ -1873,7 +1930,8 @@ class AppLocalizations {
     'creatorWorksLoadFailed': 'Failed to load works.',
     // Gameplay
     'gameEndConfirmTitle': 'End Game',
-    'gameEndConfirmContent': 'Ending now lets you see the canon match rate.\nAre you sure?',
+    'gameEndConfirmContent':
+        'Ending now lets you see the canon match rate.\nAre you sure?',
     'gameContinuePlaying': 'Keep Playing',
     'gameEndButton': 'End',
     'gameGenericError': 'An error occurred.',
@@ -1894,7 +1952,8 @@ class AppLocalizations {
     'gameStyleRealistic': 'Realistic',
     'gameImageGenFailed': 'Image generation failed.',
     'gameVideoGenFailed': 'Generation Failed',
-    'gameVideoGenErrorContent': 'Video generation failed.\nGems have been automatically refunded.',
+    'gameVideoGenErrorContent':
+        'Video generation failed.\nGems have been automatically refunded.',
     'gameLoadingText': 'AI is continuing the story...',
     'gameInsufficientGem': 'Not enough gems. Go to the store?',
     'gameInsufficientCoin': 'Not enough coins. Go to the store?',
@@ -1917,7 +1976,8 @@ class AppLocalizations {
     'gameDebugCharSection': 'Character Status',
     'gameDebugAudioSection': 'Audio',
     'gameConflictHostText': 'Host\'s choice determines the result.',
-    'gameConflictMajorityText': 'Most-voted choice is confirmed after all submit.',
+    'gameConflictMajorityText':
+        'Most-voted choice is confirmed after all submit.',
     'gameConflictFirstText': 'First submitted choice is confirmed.',
     'gameTtsNotSupported': 'Voice support coming soon.',
     'gameMultiExpelVoteTitle': 'Propose Expulsion Vote',
@@ -1973,7 +2033,8 @@ class AppLocalizations {
     'ugcSynopsisLabel': 'Synopsis',
     'ugcSynopsisHint': 'Enter a short description to spark interest.',
     'ugcContextLabel': 'World Setting (Context)',
-    'ugcContextHint': 'Describe the world and background in detail. Min {min} characters.',
+    'ugcContextHint':
+        'Describe the world and background in detail. Min {min} characters.',
     'ugcEraLabel': 'Era / Time Period',
     'ugcEraHint': 'e.g. Joseon mid-period, near-future dystopia, modern Korea',
     'ugcCoverImageExistingButton': 'Regenerate Cover (💎 1)',
@@ -1982,7 +2043,8 @@ class AppLocalizations {
     'ugcExtractingButton': 'Analyzing...',
     'ugcPaidExtractButton': 'Precision Extract  ◆ 1 Gem',
     'ugcExtractionFastDesc': 'Quick analysis, no gem required',
-    'ugcExtractionPrecisionDesc': 'Scene-level analysis, recommended for long novels',
+    'ugcExtractionPrecisionDesc':
+        'Scene-level analysis, recommended for long novels',
     'ugcParticipantsHeader': 'Player Settings',
     'ugcMaxPlayersLabel': 'Players',
     'ugcPlayersSuffix': ' players',
@@ -1996,7 +2058,8 @@ class AppLocalizations {
     'ugcTimeoutChangeModerate': 'Moderate',
     'ugcTimeoutChangeDrastic': 'Drastic',
     'ugcGameRulesLabel': 'Game Rules',
-    'ugcGameRulesHint': 'Enter multiplayer rules, prohibited actions, special rules, etc.',
+    'ugcGameRulesHint':
+        'Enter multiplayer rules, prohibited actions, special rules, etc.',
     'ugcLateJoinLabel': 'Late Join',
     'ugcPartyLimitLabel': 'Party Size',
     'ugcPartySoloPlay': 'Solo Play',
@@ -2018,8 +2081,10 @@ class AppLocalizations {
     'ugcEvalButton': 'Free Hit Potential Evaluation',
     'ugcValidationTitleEmpty': 'Please enter a content title.',
     'ugcValidationCharName': 'Please enter a name for Character {index}.',
-    'ugcValidationSynopsisShort': 'Synopsis must be at least {min} characters. (Current: {current})',
-    'ugcValidationContextShort': 'World setting must be at least {min} characters. (Current: {current})',
+    'ugcValidationSynopsisShort':
+        'Synopsis must be at least {min} characters. (Current: {current})',
+    'ugcValidationContextShort':
+        'World setting must be at least {min} characters. (Current: {current})',
     'ugcTimeLimitUnlimited': 'No Limit',
     'ugcTimeLimitMinSuffix': ' min',
     'ugcTimeLimitHourSuffix': ' hr',
@@ -2027,11 +2092,13 @@ class AppLocalizations {
     'ugcTimeMinutesAfter': '{min} min later ({time})',
     'ugcTimeHoursAfter': '{h}h {m}m later ({time})',
     'ugcUnownedItemsTitle': 'Unowned Items Included',
-    'ugcUnownedItemsDesc': 'Some audio items are not purchased.\nProceed excluding unavailable items?',
+    'ugcUnownedItemsDesc':
+        'Some audio items are not purchased.\nProceed excluding unavailable items?',
     'ugcUnownedItemsExclude': 'Exclude & Continue',
     'ugcDeleteTitle': 'Delete Work',
     'ugcDeleteContent': 'Delete this work?\nThis cannot be undone.',
-    'ugcDeleteWarning': '⚠️ Cover and character images cannot be reused and will be auto-deleted after the retention period.',
+    'ugcDeleteWarning':
+        '⚠️ Cover and character images cannot be reused and will be auto-deleted after the retention period.',
     'ugcDeleteSuccess': 'Work deleted.',
     'ugcCoverPickerTitle': 'Select Cover Image',
     'ugcCoverPickerEmpty': 'No cover images generated.',
@@ -2046,18 +2113,23 @@ class AppLocalizations {
     'ugcCharImageModQuestion': 'Modify the character image?',
     'ugcCharImageModButton': 'Modify',
     'ugcMediaLibError': 'Failed to load media library.',
-    'ugcExtractExistingDisabled': 'Re-extraction for existing content will be supported after character edit API.',
+    'ugcExtractExistingDisabled':
+        'Re-extraction for existing content will be supported after character edit API.',
     'ugcExtractNoTitle': 'Please enter a content title first.',
     'ugcExtractSynopsisShort': 'Synopsis must be at least {min} characters.',
-    'ugcExtractContextShort': 'World setting must be at least {min} characters.',
+    'ugcExtractContextShort':
+        'World setting must be at least {min} characters.',
     'ugcExtractOverlapTitle': 'Overwrite Structure',
-    'ugcExtractOverlapContent': 'Replace current characters, relationships, and events with AI extraction results.',
+    'ugcExtractOverlapContent':
+        'Replace current characters, relationships, and events with AI extraction results.',
     'ugcExtractButton': 'Extract',
     'ugcExtractResultSaved': 'Extraction results saved.',
     'ugcExtractError': 'Structure extraction failed.',
     'ugcExtractPaidTitle': 'Precision Extract',
-    'ugcExtractPaidConfirmExisting': 'Current content will be replaced with AI results.\n1 gem will be consumed.',
-    'ugcExtractPaidConfirmNew': 'Scene-level precision analysis will run.\n1 gem will be consumed. Continue?',
+    'ugcExtractPaidConfirmExisting':
+        'Current content will be replaced with AI results.\n1 gem will be consumed.',
+    'ugcExtractPaidConfirmNew':
+        'Scene-level precision analysis will run.\n1 gem will be consumed. Continue?',
     'ugcExtractPaidButton': 'Extract (◆ 1 Gem)',
     'ugcExtractProgressAnalyzingScenes': 'Analyzing scenes…',
     'ugcExtractProgressAnalyzingFlow': 'Analyzing story flow…',
@@ -2082,7 +2154,8 @@ class AppLocalizations {
     'ugcRegisterError': 'Registration failed.',
     'ugcAutoSaveSuccess': 'Draft saved.',
     'ugcSavePublishedTitle': 'Save Changes',
-    'ugcSavePublishedDesc': 'Editing a published work sets it to saved and unpublishes it. Continue?',
+    'ugcSavePublishedDesc':
+        'Editing a published work sets it to saved and unpublishes it. Continue?',
     'ugcSavePublishedButton': 'Save',
     'ugcSavePublishedSuccess': 'Saved. Publication cancelled.',
     'ugcCharNameHint': 'Character name',
@@ -2211,9 +2284,13 @@ class AppLocalizations {
     'efh_description': 'Event details',
     'efh_summary': 'Brief event summary (under 100 chars)',
     // Navigation Bar
-    'navHome': 'Home', 'navCreator': 'Create', 'navStore': 'Store', 'navProfile': 'Profile',
+    'navHome': 'Home',
+    'navCreator': 'Create',
+    'navStore': 'Store',
+    'navProfile': 'Profile',
     'navDeletionPending': 'Withdrawal Pending',
-    'navDeletionPendingDesc': 'Your withdrawal request has been submitted.\nProcessing may take up to 7 days.',
+    'navDeletionPendingDesc':
+        'Your withdrawal request has been submitted.\nProcessing may take up to 7 days.',
     'navLogout': 'Logout',
     'navCancelDeletion': 'Cancel Withdrawal',
     'navCancelDeletionError': 'Failed to cancel withdrawal.',
@@ -2253,7 +2330,8 @@ class AppLocalizations {
     'myPageNsfwDesc': 'Show adult content in your feed',
     'myPageLogoutTitle': 'Logout',
     'myPageWithdrawTitle': 'Withdraw',
-    'myPageWithdrawDesc': 'There is a 24-hour holding period after requesting withdrawal.',
+    'myPageWithdrawDesc':
+        'There is a 24-hour holding period after requesting withdrawal.',
     'myPageWithdrawCancelTitle': 'Cancel Withdrawal\nRequested: {date}',
     'myPageWithdrawCancelDesc': 'Cancellable within 24 hours',
     'myPageLogoutConfirm': 'Are you sure you want to logout?',
@@ -2264,7 +2342,8 @@ class AppLocalizations {
     'myPageNicknameChangeFailed': 'Failed to change nickname.',
     'myPageNsfwChangeFailed': 'Failed to update NSFW setting.',
     'myPageAdultDialogTitle': 'Age Verification',
-    'myPageAdultDialogContent': 'Are you 19 or older and consent to adult content?',
+    'myPageAdultDialogContent':
+        'Are you 19 or older and consent to adult content?',
     'myPageAgreeButton': 'Agree',
     'myPageDisagreeButton': 'No',
     // Linked Accounts Screen
@@ -2293,7 +2372,8 @@ class AppLocalizations {
     'linkedSendCodeButton': 'Send Code',
     'linkedReenterPhone': 'Re-enter phone number',
     'linkedAppbarTitle': 'Linked Accounts',
-    'linkedInfoText': 'You can sign in with linked accounts.\nThe last linked account cannot be removed.',
+    'linkedInfoText':
+        'You can sign in with linked accounts.\nThe last linked account cannot be removed.',
     'linkedStatusLinked': 'Linked',
     'linkedStatusNotLinked': 'Not linked',
     'linkedLastProviderTooltip': 'Cannot remove the last linked account',
@@ -2305,10 +2385,13 @@ class AppLocalizations {
     'dashAppbarTitle': 'Creator Studio',
     'dashLoadError': 'Failed to load data.',
     'dashRevenueInfoTitle': '📝 Revenue Policy',
-    'dashRevenueRate': '{rate}% of coin consumption in your content is settled as cash.',
+    'dashRevenueRate':
+        '{rate}% of coin consumption in your content is settled as cash.',
     'dashRevenueRule1': 'Settlement requests available 14 days after accrual.',
-    'dashRevenueRule2': 'Approved amounts are paid on the 10th of the following month.',
-    'dashRevenueRule3': 'Abusive consumption is excluded per settlement policy.',
+    'dashRevenueRule2':
+        'Approved amounts are paid on the 10th of the following month.',
+    'dashRevenueRule3':
+        'Abusive consumption is excluded per settlement policy.',
     'dashCurrentRankLabel': 'Current Creator Ranking',
     'dashTopRank': 'Top {rank}',
     'dashAppliedRate': 'Rate: {rate}%',
@@ -2332,7 +2415,8 @@ class AppLocalizations {
     'dashAccountHint': 'Numbers only (e.g. 12345678901234)',
     'dashSubmitButton': 'Submit',
     'dashValidationError': 'Please fill in both bank code and account number.',
-    'dashCashoutSuccess': '✅ Cashout requested. Payment on the 10th of next month.',
+    'dashCashoutSuccess':
+        '✅ Cashout requested. Payment on the 10th of next month.',
     'dashCashoutFailed': 'Request failed. Please try again later.',
     // Multi Session Lobby
     'sessionMinPlayers': 'At least 2 players required.',
@@ -2345,7 +2429,8 @@ class AppLocalizations {
     'sessionPlayersCount': '{current} / {max}',
     'sessionParticipantsLabel': 'Participants',
     'sessionStarting': 'Starting...',
-    'sessionWaitingForHost': 'Game will start automatically when the host begins.',
+    'sessionWaitingForHost':
+        'Game will start automatically when the host begins.',
     'sessionHostBadge': 'Host',
     'sessionMeBadge': 'Me',
     'sessionWaitingSlot': 'Waiting...',
@@ -2390,7 +2475,8 @@ class AppLocalizations {
     'proMonthlyPrice': '₩29,000 / month',
     'proSubscribingLabel': 'Subscribed',
     'proStartButton': 'Start PRO Subscription',
-    'proLegalText': '• Subscriptions are managed via App Store / Google Play.\n• Auto-renews unless cancelled 24h before billing date.\n• Refunds follow each store\'s policy.',
+    'proLegalText':
+        '• Subscriptions are managed via App Store / Google Play.\n• Auto-renews unless cancelled 24h before billing date.\n• Refunds follow each store\'s policy.',
     'reportReasonPrivacy': 'Privacy Violation',
     'reportSelectReason': 'Please select a reason.',
     'reportMinLength': 'Please enter at least 10 characters.',
@@ -2398,7 +2484,8 @@ class AppLocalizations {
     'reportDetailPlaceholder': 'Describe the issue in detail.',
     'reportFalseWarning': 'False reports may result in service restrictions.',
     'reportSubmitLabel': 'Submit Report',
-    'reportSuccessWithNote': 'Report submitted. We will review and take action.',
+    'reportSuccessWithNote':
+        'Report submitted. We will review and take action.',
     // Profile condition labels
     'conditionAttendanceDays': 'Attendance Days',
     'conditionEvalScore90': 'Popularity Score 90+',
@@ -2506,6 +2593,9 @@ class AppLocalizations {
     'homeFeaturedNoData': 'おすすめコンテンツはまだありません。',
     'homeFeaturedEvalScore': '★ AIスコア:',
     'homeTrendingNoData': '現在トレンドコンテンツはありません。',
+    'homeRecentContentsTitle': '新着作品',
+    'homeRecentNoData': '最近登録された作品はありません。',
+    'homeRecentLoadFailed': '新着作品の読み込みに失敗しました。',
     'homeFeaturedLoadFailed': 'データの読み込みに失敗しました。',
     'homeTrendingLoadFailed': 'トレンドコンテンツの読み込みに失敗しました。',
     // Auth
@@ -2518,7 +2608,8 @@ class AppLocalizations {
     'authAnonymousButton': '🛠 ローカルテスト（匿名）',
     'authTermsText': '登録することで、利用規約とプライバシーポリシーに同意したことになります。',
     'authDuplicateAccountTitle': 'アカウントが既に存在します',
-    'authDuplicateAccountContent': 'このソーシャルアカウント{emailStr}は既に別の方法で登録されています。\n\n元の方法でサインインしてソーシャルアカウントを連携してください。',
+    'authDuplicateAccountContent':
+        'このソーシャルアカウント{emailStr}は既に別の方法で登録されています。\n\n元の方法でサインインしてソーシャルアカウントを連携してください。',
     'authDuplicateLinkButton': 'メールでサインイン',
     'authSocialLinked': 'ソーシャルアカウントを連携しました。',
     'authOnboardingTitle': 'アカウント設定',
@@ -2591,7 +2682,8 @@ class AppLocalizations {
     'storeCharBgmTab': 'キャラクターBGM',
     'storeVoiceConceptTab': 'ボイスコンセプト',
     'storePhoneRequiredTitle': '電話番号認証が必要',
-    'storePhoneRequiredContent': '決済には電話番号認証が必要です。\nプロフィール > 連携アカウントから認証してください。',
+    'storePhoneRequiredContent':
+        '決済には電話番号認証が必要です。\nプロフィール > 連携アカウントから認証してください。',
     'storePurchaseConfirmTitle': '購入',
     'storePurchaseGemLabel': '{amount}ジェム',
     'storePurchaseCoinLabel': '{amount}コイン',
@@ -3007,7 +3099,10 @@ class AppLocalizations {
     'efh_description': 'イベントの詳細',
     'efh_summary': 'イベントの簡単なまとめ（100文字以内）',
     // Navigation Bar
-    'navHome': 'ホーム', 'navCreator': '創作', 'navStore': 'ストア', 'navProfile': 'プロフィール',
+    'navHome': 'ホーム',
+    'navCreator': '創作',
+    'navStore': 'ストア',
+    'navProfile': 'プロフィール',
     'navDeletionPending': '退会処理中',
     'navDeletionPendingDesc': '退会リクエストが受理されました。\n完了まで最大7日かかります。',
     'navLogout': 'ログアウト',
@@ -3065,7 +3160,8 @@ class AppLocalizations {
     'myPageDisagreeButton': 'いいえ',
     // Linked Accounts Screen
     'linkedUnlinkTitle': '{label} 連携解除',
-    'linkedUnlinkContent': '{label} アカウントの連携を解除しますか？\n解除後はこのアカウントでログインできなくなります。',
+    'linkedUnlinkContent':
+        '{label} アカウントの連携を解除しますか？\n解除後はこのアカウントでログインできなくなります。',
     'linkedUnlinkButton': '解除',
     'linkedUnlinkSuccess': '{label} の連携を解除しました。',
     'linkedGoogleSuccess': 'Googleアカウントを連携しました。',
@@ -3231,6 +3327,9 @@ class AppLocalizations {
     'homeFeaturedNoData': '暂无精选内容。',
     'homeFeaturedEvalScore': '★ AI评分:',
     'homeTrendingNoData': '当前暂无热门内容。',
+    'homeRecentContentsTitle': '新上架作品',
+    'homeRecentNoData': '暂无新上架作品。',
+    'homeRecentLoadFailed': '无法加载新作品。',
     'homeFeaturedLoadFailed': '加载数据失败。',
     'homeTrendingLoadFailed': '加载热门内容失败。',
     // Auth
@@ -3243,7 +3342,8 @@ class AppLocalizations {
     'authAnonymousButton': '🛠 本地测试（匿名）',
     'authTermsText': '注册即表示您同意服务条款和隐私政策。',
     'authDuplicateAccountTitle': '账户已存在',
-    'authDuplicateAccountContent': '此社交账户{emailStr}已以其他方式注册。\n\n请使用原始方式登录以关联社交账户。',
+    'authDuplicateAccountContent':
+        '此社交账户{emailStr}已以其他方式注册。\n\n请使用原始方式登录以关联社交账户。',
     'authDuplicateLinkButton': '邮箱登录',
     'authSocialLinked': '社交账户已关联。',
     'authOnboardingTitle': '账户设置',
