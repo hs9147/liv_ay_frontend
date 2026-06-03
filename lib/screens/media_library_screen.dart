@@ -328,7 +328,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                     if (ctx.mounted) Navigator.pop(ctx);
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                             content: Text(AppLocalizations.of(context).mediaUrlCopied)),
                       );
                     }

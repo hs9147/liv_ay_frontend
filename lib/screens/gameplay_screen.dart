@@ -903,7 +903,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
           case GameErrorType.rateLimit:
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                   content: Text(AppLocalizations.of(context).gameRateLimitError)),
             );
           case GameErrorType.firstPolicyRejected:
@@ -911,7 +911,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 widget.conflictResolution == 'first') {
               // 선착순 정책: 다른 플레이어가 먼저 제출 → 대기 상태로 전환
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                     content:
                         Text(AppLocalizations.of(context).gameFirstPolicyRejected)),
               );

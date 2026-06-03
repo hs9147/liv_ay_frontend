@@ -312,7 +312,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               } catch (_) {
                 if (ctx.mounted) setSheet(() => _obLoading = false);
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(AppLocalizations.of(context).authAdultVerifyFailed)));
                 }
               }
