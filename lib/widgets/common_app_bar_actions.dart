@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/creator_provider.dart';
 import '../screens/media_library_screen.dart';
@@ -24,7 +25,7 @@ class CommonAppBarActions extends ConsumerWidget {
         if (showLibraryIcon)
           IconButton(
             icon: const Icon(Icons.photo_library_outlined),
-            tooltip: '미디어 보관함',
+            tooltip: AppLocalizations.of(context).mediaLibraryTooltip,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const MediaLibraryScreen()),
