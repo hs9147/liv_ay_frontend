@@ -295,33 +295,33 @@ Future<void> _onNewContent() async {
                                 },
                                 itemBuilder: (_) => [
                                   if (status == 'published')
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'unpublish',
                                       child: Text(AppLocalizations.of(_).creatorMenuUnpublish,
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   if (status == 'registered' && isCreator)
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'publish',
                                       child: Text(AppLocalizations.of(_).creatorMenuPublish,
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   if (status == 'registered')
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'copy',
                                       child: Text(AppLocalizations.of(_).creatorMenuCopyLink,
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'duplicate',
                                     child: Text(AppLocalizations.of(_).creatorMenuDuplicate,
                                         style: const TextStyle(
                                             color: Colors.white)),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'delete',
                                     child: Text(AppLocalizations.of(_).creatorMenuDelete,
                                         style: const TextStyle(
