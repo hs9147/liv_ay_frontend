@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
+import '../providers/locale_provider.dart';
 import '../providers/user_provider.dart';
 
 class LanguageSettingsScreen extends ConsumerStatefulWidget {
@@ -43,21 +45,22 @@ class _LanguageSettingsScreenState
       ref
           .read(userProvider.notifier)
           .updateLanguage(uiLanguage: _uiLanguage, gameLanguage: _gameLanguage);
+      await ref.read(localeProvider.notifier).setLocale(Locale(_uiLanguage));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('언어 설정이 저장되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).langSettingsSaved)),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '저장에 실패했습니다.';
+          : AppLocalizations.of(context).authGenericError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('저장에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).authGenericError)),
         );
       }
     } finally {
@@ -69,7 +72,7 @@ class _LanguageSettingsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('언어 설정'),
+        title: Text(AppLocalizations.of(context).langSettingsTitle),
         backgroundColor: Colors.black,
         actions: [
           if (_saving)
@@ -84,9 +87,9 @@ class _LanguageSettingsScreenState
           else
             TextButton(
               onPressed: _save,
-              child: const Text(
-                '저장',
-                style: TextStyle(color: Colors.purpleAccent, fontSize: 15),
+              child: Text(
+                AppLocalizations.of(context).save,
+                style: const TextStyle(color: Colors.purpleAccent, fontSize: 15),
               ),
             ),
         ],
@@ -96,8 +99,8 @@ class _LanguageSettingsScreenState
           const SizedBox(height: 8),
           _SectionHeader(
             icon: Icons.phone_android_outlined,
-            title: '앱 UI 언어',
-            subtitle: '앱 메뉴, 버튼 등의 표시 언어',
+            title: AppLocalizations.of(context).langSettingsUiLanguage,
+            subtitle: AppLocalizations.of(context).profileLanguageSettingsSubtitle,
           ),
           ..._supported.map(
             (lang) => _LanguageTile(
