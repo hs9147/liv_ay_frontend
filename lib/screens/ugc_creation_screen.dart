@@ -2808,7 +2808,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       Text(AppLocalizations.of(context).ugcGameModeLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SegmentedButton<String>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(value: 'sync', label: Text(AppLocalizations.of(context).ugcGameModeRealtime, style: const TextStyle(fontSize: 12))),
                           ButtonSegment(value: 'async', label: Text(AppLocalizations.of(context).ugcGameModeTurn, style: const TextStyle(fontSize: 12))),
                         ],
@@ -3051,7 +3051,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       Text(AppLocalizations.of(context).ugcCharacterSelectionLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SegmentedButton<String>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(value: 'player', label: Text(AppLocalizations.of(context).ugcCharacterSelectionPlayer, style: const TextStyle(fontSize: 12))),
                           ButtonSegment(value: 'random', label: Text(AppLocalizations.of(context).ugcCharacterSelectionRandom, style: const TextStyle(fontSize: 12))),
                         ],
