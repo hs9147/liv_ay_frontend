@@ -205,10 +205,10 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(context).mediaApplyConfirm.replaceAll('{typeLabel}', typeLabel),
+        title: Text(AppLocalizations.of(context).mediaApplyConfirm(typeLabel),
             style: const TextStyle(color: Colors.white)),
         content: Text(
-          AppLocalizations.of(context).mediaApplyConfirm.replaceAll('{typeLabel}', typeLabel),
+          AppLocalizations.of(context).mediaApplyConfirm(typeLabel),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -231,7 +231,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       await apiClient.applyMedia(id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).mediaApplySuccess.replaceAll('{typeLabel}', typeLabel))),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaApplySuccess(typeLabel))),
         );
       }
     } on DioException catch (e) {

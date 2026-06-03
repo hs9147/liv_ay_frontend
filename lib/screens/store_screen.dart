@@ -111,7 +111,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: Text(name, style: const TextStyle(color: Colors.white)),
-        content: Text(AppLocalizations.of(context).storeShopItemPurchaseConfirm.replaceAll('{gemCost}', '$gemCost'),
+        content: Text(AppLocalizations.of(context).storeShopItemPurchaseConfirm('$gemCost'),
             style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
@@ -214,7 +214,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       return;
     }
     final label =
-        type.startsWith('gem') ? AppLocalizations.of(context).storePurchaseGemLabel.replaceAll('{amount}', '$amount') : AppLocalizations.of(context).storePurchaseCoinLabel.replaceAll('{amount}', '$amount');
+        type.startsWith('gem') ? AppLocalizations.of(context).storePurchaseGemLabel('$amount') : AppLocalizations.of(context).storePurchaseCoinLabel('$amount');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -222,7 +222,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         title: Text(AppLocalizations.of(context).storePurchaseConfirmTitle,
             style: TextStyle(color: Colors.white)),
         content: Text(
-          AppLocalizations.of(context).storePurchaseConfirmContent.replaceAll('{label}', label).replaceAll('{cashCost}', '$cashCost'),
+          AppLocalizations.of(context).storePurchaseConfirmContent('$cashCost', label),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -486,7 +486,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).storeAdWatchRemaining.replaceAll('{count}', '$adViewsLeft'),
+              Text(AppLocalizations.of(context).storeAdWatchRemaining('$adViewsLeft'),
                   style: const TextStyle(
                       color: Colors.white54, fontSize: 12)),
             ],
