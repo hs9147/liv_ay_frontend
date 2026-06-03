@@ -1100,7 +1100,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         maxChildSize: 0.9,
         builder: (_, controller) => Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
                 AppLocalizations.of(context).ugcCoverPickerTitle,
@@ -1126,7 +1126,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           (item['type'] as String? ?? '') == 'cover')
                       .toList();
                   if (imageItems.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(AppLocalizations.of(context).ugcCoverPickerEmpty,
                           style: TextStyle(color: Colors.white54)),
                     );
@@ -2977,7 +2977,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       children: [
                         Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -3011,7 +3011,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             opacity: _individualActivityAllowed ? 1.0 : 0.35,
                             child: Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -3321,7 +3321,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               const SizedBox(height: 4),
               _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
               if (_audioCatalog.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     AppLocalizations.of(context).ugcBgmShopNote,
@@ -3605,7 +3605,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 56,
                     child: Text(AppLocalizations.of(context).ugcEventStageRange, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                   ),
@@ -3626,7 +3626,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
                   child: Text(AppLocalizations.of(context).ugcEventPriority, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
@@ -3731,7 +3731,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ],
         );
 
-    Widget noCondition() => const Padding(
+    Widget noCondition() => Padding(
           padding: EdgeInsets.symmetric(vertical: 2),
           child: Text(AppLocalizations.of(context).ugcEventTriggersNoCondition, style: const TextStyle(color: Colors.white24, fontSize: 11)),
         );
@@ -3914,7 +3914,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     style: const TextStyle(color: Colors.white, fontSize: 12),
                     maxLength: 200,
                     maxLines: 1,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: AppLocalizations.of(context).ugcTriggerResultHint,
                       hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                       filled: true,
@@ -4051,7 +4051,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     child: TextFormField(
                       initialValue: item.locationKeyword,
                       style: const TextStyle(color: Colors.white, fontSize: 12),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: AppLocalizations.of(context).ugcTriggerLocationHint,
                         hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                         filled: true,
@@ -4085,7 +4085,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 child: TextFormField(
                   initialValue: ev.triggers.currentTime,
                   style: const TextStyle(color: Colors.white, fontSize: 12),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).ugcTriggerTimeHint,
                     hintStyle: TextStyle(color: Colors.white24, fontSize: 11),
                     filled: true,
@@ -4414,7 +4414,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
                   child: Text(AppLocalizations.of(context).ugcGenderLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
@@ -4438,7 +4438,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
                   child: Text(AppLocalizations.of(context).ugcAgeGroupLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
@@ -4512,7 +4512,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             // 톤
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
                   child: Text(AppLocalizations.of(context).ugcVoiceToneLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
@@ -4541,7 +4541,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             // 피치 슬라이더 (-3 ~ +3)
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
                   child: Text(AppLocalizations.of(context).ugcVoicePitchLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
@@ -4575,7 +4575,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             // 속도 슬라이더 (0.85 ~ 1.15)
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 56,
                   child: Text(AppLocalizations.of(context).ugcVoiceSpeedLabel, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
@@ -4890,7 +4890,7 @@ class _MediaPickerDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
             child: Text(AppLocalizations.of(context).ugcMediaPickerTitle,
                 style: TextStyle(
@@ -4899,7 +4899,7 @@ class _MediaPickerDialog extends StatelessWidget {
                     fontWeight: FontWeight.bold)),
           ),
           if (images.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(32),
               child: Text(AppLocalizations.of(context).ugcMediaPickerEmpty,
                   style: TextStyle(color: Colors.white54)),

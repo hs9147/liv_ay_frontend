@@ -1150,7 +1150,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             Positioned.fill(
               child: Container(
                 color: Colors.black.withValues(alpha: 0.6),
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
