@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -14,6 +13,7 @@ import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
+import 'content_search_screen.dart';
 import 'gameplay_screen.dart';
 import 'media_library_screen.dart';
 import 'multi_session_lobby_screen.dart';
@@ -29,66 +29,13 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocus = FocusNode();
-  String _searchQuery = '';
-  bool _searchFocused = false;
   bool _dailyClaimed = false;
   List<Map<String, dynamic>> _myRegisteredWorks = [];
-  List<String> _recentSearches = [];
-  int _searchTab = 0; // 0: 인기 검색어, 1: 작가 순위
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      final q = _searchController.text.trim();
-      if (q != _searchQuery) setState(() => _searchQuery = q);
-    });
-    _searchFocus.addListener(() {
-      setState(() => _searchFocused = _searchFocus.hasFocus);
-    });
     _loadRegisteredWorks();
-    _loadRecentSearches();
-  }
-
-  Future<void> _loadRecentSearches() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (mounted) {
-      setState(() {
-        _recentSearches = prefs.getStringList('recent_searches') ?? [];
-      });
-    }
-  }
-
-  Future<void> _addRecentSearch(String q) async {
-    if (q.trim().isEmpty) return;
-    final updated =
-        [q, ..._recentSearches.where((s) => s != q)].take(10).toList();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('recent_searches', updated);
-    if (mounted) setState(() => _recentSearches = updated);
-  }
-
-  Future<void> _removeRecentSearch(String q) async {
-    final updated = _recentSearches.where((s) => s != q).toList();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('recent_searches', updated);
-    if (mounted) setState(() => _recentSearches = updated);
-  }
-
-  Future<void> _clearRecentSearches() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('recent_searches');
-    if (mounted) setState(() => _recentSearches = []);
-  }
-
-  void _submitSearch(String q) {
-    if (q.trim().isEmpty) return;
-    _searchFocus.unfocus();
-    setState(() => _searchQuery = q.trim());
-    _searchController.text = q.trim();
-    _addRecentSearch(q.trim());
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -110,8 +57,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
-    _searchController.dispose();
-    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -560,6 +505,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onRefresh: () async {
           ref.invalidate(featuredContentsProvider);
           ref.invalidate(trendingContentsProvider);
+          ref.invalidate(recentContentsProvider);
           ref.invalidate(gameSessionsProvider);
           await Future.wait([
             ref.read(userProvider.notifier).fetchMe(),
@@ -609,10 +555,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         color: Colors.purpleAccent),
                   ),
                 ),
-                const SizedBox(height: 12),
-                _buildTrendingSection(context, trendingAsync),
-                const SizedBox(height: 40),
-              ],
+              ),
+              const SizedBox(height: 12),
+              _buildTrendingSection(context, trendingAsync),
+              _buildRecentSection(),
             ],
           ),
         ),
@@ -622,30 +568,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // =========================================================================
 
-  Widget _searchTabButton(int index, String label) {
-    final selected = _searchTab == index;
+  Widget _buildSearchBar() {
     return GestureDetector(
-      onTap: () => setState(() => _searchTab = index),
-      child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected
-              ? Colors.purpleAccent.withOpacity(0.2)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? Colors.purpleAccent : Colors.white24,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.purpleAccent : Colors.white54,
-            fontSize: 13,
-            fontWeight:
-                selected ? FontWeight.bold : FontWeight.normal,
-          ),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContentSearchScreen(onPlay: _startNewGame),
         ),
       ),
     );
@@ -675,7 +603,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         fillColor: const Color(0xFF2A2A3E),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
         ),
         contentPadding: const EdgeInsets.symmetric(vertical: 0),
       ),
@@ -1047,12 +974,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 style: const TextStyle(
                     color: Colors.white54, fontSize: 12),
               ),
-              trailing: const Icon(Icons.play_arrow,
-                  color: Colors.purpleAccent),
-              onTap: () => _startNewGame(content.contentId),
-              onLongPress: () => _showContentOptions(context, content),
-            );
-          },
+            ),
+            const SizedBox(height: 12),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: list.length,
+              separatorBuilder: (_, __) =>
+                  const Divider(color: Colors.white12),
+              itemBuilder: (context, index) {
+                final content = list[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: content.thumbnailUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: CachedNetworkImage(
+                            imageUrl: content.thumbnailUrl!,
+                            cacheKey: '${content.contentId}_thumb',
+                            width: 52,
+                            height: 52,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => const Icon(
+                                Icons.image,
+                                color: Colors.white24,
+                                size: 52),
+                          ),
+                        )
+                      : const Icon(Icons.image,
+                          color: Colors.white24, size: 52),
+                  title: Text(content.title,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold)),
+                  subtitle: Text(
+                    content.synopsis,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.play_arrow,
+                      color: Colors.purpleAccent),
+                  onTap: () => _startNewGame(content.contentId),
+                  onLongPress: () =>
+                      _showContentOptions(context, content),
+                );
+              },
+            ),
+            const SizedBox(height: 40),
+          ],
         );
       },
     );

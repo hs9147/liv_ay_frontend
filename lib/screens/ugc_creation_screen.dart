@@ -932,6 +932,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       onGenerate: (style) => apiClient.generateImage({
         'content_id': _contentId!,
         'character_id': charId,
+        'target': 'character',
         'style': style,
       }),
     );
