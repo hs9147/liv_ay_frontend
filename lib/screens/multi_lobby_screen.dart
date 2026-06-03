@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
 import 'multi_gameplay_screen.dart';
@@ -43,7 +44,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   // 사용 가능 캐릭터 목록
   List<Map<String, dynamic>> _characters = [];
-  bool _loadingCharacters = false;
 
   @override
   void initState() {
