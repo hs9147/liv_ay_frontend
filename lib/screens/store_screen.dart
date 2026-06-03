@@ -8,7 +8,6 @@ import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
 import '../widgets/common_app_bar_actions.dart';
-import 'transactions_screen.dart';
 import 'pro_subscription_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
@@ -82,16 +81,21 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(context).storePhoneRequiredTitle,
-            style: TextStyle(color: Colors.white)),
-        content: Text(AppLocalizations.of(context).storePhoneRequiredContent,
+        title: Text(
+          AppLocalizations.of(context).storePhoneRequiredTitle,
+          style: TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).storePhoneRequiredContent,
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).confirm,
-                style: TextStyle(color: Colors.purpleAccent)),
+            child: Text(
+              AppLocalizations.of(context).confirm,
+              style: TextStyle(color: Colors.purpleAccent),
+            ),
           ),
         ],
       ),
@@ -111,17 +115,25 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: Text(name, style: const TextStyle(color: Colors.white)),
-        content: Text(AppLocalizations.of(context).storeShopItemPurchaseConfirm('$gemCost'),
-            style: const TextStyle(color: Colors.white70)),
+        content: Text(
+          AppLocalizations.of(context).storeShopItemPurchaseConfirm('$gemCost'),
+          style: const TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).cancel, style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).storePurchaseButton, style: TextStyle(color: Colors.black)),
+            child: Text(
+              AppLocalizations.of(context).storePurchaseButton,
+              style: TextStyle(color: Colors.black),
+            ),
           ),
         ],
       ),
@@ -132,10 +144,15 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       if (!mounted) return;
       ref.invalidate(userProvider);
       setState(() => _shopOwned[itemId] = true);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(res['message'] as String? ?? AppLocalizations.of(context).storePurchaseSuccess),
-        backgroundColor: Colors.green.shade700,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            res['message'] as String? ??
+                AppLocalizations.of(context).storePurchaseSuccess,
+          ),
+          backgroundColor: Colors.green.shade700,
+        ),
+      );
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
@@ -150,7 +167,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       final res = await apiClient.getProducts();
       setState(() {
         _products = List<Map<String, dynamic>>.from(
-            (res['products'] as List?) ?? []);
+          (res['products'] as List?) ?? [],
+        );
         _isLoadingProducts = false;
       });
     } catch (_) {
@@ -164,14 +182,17 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       onRewardGranted: () {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).storeAdRewardGranted)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).storeAdRewardGranted),
+          ),
         );
         setState(() => _isAdProcessing = false);
       },
       onError: (msg) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
         setState(() => _isAdProcessing = false);
         adManager.loadAd();
       },
@@ -183,7 +204,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).storeExchangeInvalidAmount)),
+          content: Text(
+            AppLocalizations.of(context).storeExchangeInvalidAmount,
+          ),
+        ),
       );
       return;
     }
@@ -193,8 +217,11 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  res['message'] as String? ?? AppLocalizations.of(context).storeExchangeSuccess)),
+            content: Text(
+              res['message'] as String? ??
+                  AppLocalizations.of(context).storeExchangeSuccess,
+            ),
+          ),
         );
       }
     } on DioException catch (e) {
@@ -202,41 +229,47 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).storeExchangeFailed;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
-  Future<void> _buyCashProduct(
-      String type, int amount, int cashCost) async {
+  Future<void> _buyCashProduct(String type, int amount, int cashCost) async {
     if (!ref.read(userProvider).isPhoneVerified) {
       _showPhoneRequiredDialog();
       return;
     }
-    final label =
-        type.startsWith('gem') ? AppLocalizations.of(context).storePurchaseGemLabel('$amount') : AppLocalizations.of(context).storePurchaseCoinLabel('$amount');
+    final label = type.startsWith('gem')
+        ? AppLocalizations.of(context).storePurchaseGemLabel('$amount')
+        : AppLocalizations.of(context).storePurchaseCoinLabel('$amount');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(context).storePurchaseConfirmTitle,
-            style: TextStyle(color: Colors.white)),
+        title: Text(
+          AppLocalizations.of(context).storePurchaseConfirmTitle,
+          style: TextStyle(color: Colors.white),
+        ),
         content: Text(
-          AppLocalizations.of(context).storePurchaseConfirmContent('$cashCost', label),
+          AppLocalizations.of(
+            context,
+          ).storePurchaseConfirmContent('$cashCost', label),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).cancel,
-                style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).storePurchaseButton,
-                style: TextStyle(color: Colors.black)),
+            child: Text(
+              AppLocalizations.of(context).storePurchaseButton,
+              style: TextStyle(color: Colors.black),
+            ),
           ),
         ],
       ),
@@ -250,7 +283,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       ref.invalidate(userProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(res['message'] as String? ?? AppLocalizations.of(context).storePurchaseSuccess),
+          content: Text(
+            res['message'] as String? ??
+                AppLocalizations.of(context).storePurchaseSuccess,
+          ),
           backgroundColor: Colors.green.shade700,
         ),
       );
@@ -259,8 +295,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).storePurchaseFailed;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
@@ -304,29 +339,42 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!user.isAdDisabled) ...[
-                    _buildSectionTitle(AppLocalizations.of(context).storeAdSectionTitle),
+                    _buildSectionTitle(
+                      AppLocalizations.of(context).storeAdSectionTitle,
+                    ),
                     const SizedBox(height: 12),
                     _buildAdCard(user),
                     const SizedBox(height: 28),
                   ],
-                  _buildSectionTitle(AppLocalizations.of(context).storeGemExchangeTitle),
+                  _buildSectionTitle(
+                    AppLocalizations.of(context).storeGemExchangeTitle,
+                  ),
                   const SizedBox(height: 12),
                   _buildExchangeCard(user),
                   const SizedBox(height: 28),
-                  _buildSectionTitle(AppLocalizations.of(context).storeGemPackagesTitle),
+                  _buildSectionTitle(
+                    AppLocalizations.of(context).storeGemPackagesTitle,
+                  ),
                   const SizedBox(height: 12),
                   _buildProductsSection(),
                   const SizedBox(height: 28),
-                  _buildSectionTitle(AppLocalizations.of(context).storeProSubscriptionTitle),
+                  _buildSectionTitle(
+                    AppLocalizations.of(context).storeProSubscriptionTitle,
+                  ),
                   const SizedBox(height: 12),
                   _buildProSubscriptionCard(user),
                   if (user.isProCreator) ...[
                     const SizedBox(height: 28),
-                    _buildSectionTitle(AppLocalizations.of(context).storeProCashStoreTitle),
+                    _buildSectionTitle(
+                      AppLocalizations.of(context).storeProCashStoreTitle,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       AppLocalizations.of(context).storeProCashStoreSubtitle,
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     _buildProCashStore(),
@@ -350,7 +398,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
     if (isLoading) {
       return const Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent));
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      );
     }
     if (items.isEmpty) {
       return RefreshIndicator(
@@ -362,8 +411,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           child: SizedBox(
             height: 300,
             child: Center(
-              child: Text(AppLocalizations.of(context).storeNoShopItems,
-                  style: TextStyle(color: Colors.white38)),
+              child: Text(
+                AppLocalizations.of(context).storeNoShopItems,
+                style: TextStyle(color: Colors.white38),
+              ),
             ),
           ),
         ),
@@ -393,8 +444,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     final name = item['name'] as String? ?? '';
     final description = item['description'] as String? ?? '';
     final gemCost = item['gem_cost'] as int? ?? 0;
-    final isOwned = _shopOwned[itemId] == true ||
-        (item['owned'] == true);
+    final isOwned = _shopOwned[itemId] == true || (item['owned'] == true);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -402,28 +452,30 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         color: const Color(0xFF1A1A2E),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isOwned
-              ? Colors.green.withValues(alpha: 0.6)
-              : Colors.white12,
+          color: isOwned ? Colors.green.withValues(alpha: 0.6) : Colors.white12,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis),
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 6),
           Expanded(
-            child: Text(description,
-                style:
-                    const TextStyle(color: Colors.white54, fontSize: 12),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              description,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -433,14 +485,15 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 backgroundColor: isOwned
                     ? Colors.grey.shade800
                     : (userGems >= gemCost
-                        ? Colors.cyanAccent
-                        : Colors.grey.shade700),
+                          ? Colors.cyanAccent
+                          : Colors.grey.shade700),
                 padding: const EdgeInsets.symmetric(vertical: 8),
               ),
-              onPressed:
-                  isOwned ? null : () => _purchaseShopItem(item),
+              onPressed: isOwned ? null : () => _purchaseShopItem(item),
               child: Text(
-                isOwned ? AppLocalizations.of(context).storeShopItemOwned : '💎 $gemCost',
+                isOwned
+                    ? AppLocalizations.of(context).storeShopItemOwned
+                    : '💎 $gemCost',
                 style: TextStyle(
                   color: isOwned ? Colors.white38 : Colors.black,
                   fontWeight: FontWeight.bold,
@@ -455,11 +508,14 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(title,
-        style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: Colors.white));
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+      ),
+    );
   }
 
   Widget _buildAdCard(UserState user) {
@@ -471,8 +527,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E2C),
         borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: Colors.purple.withValues(alpha: 0.5)),
+        border: Border.all(color: Colors.purple.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -480,30 +535,42 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).storeAdWatchTitle,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15)),
+              Text(
+                AppLocalizations.of(context).storeAdWatchTitle,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).storeAdWatchRemaining('$adViewsLeft'),
-                  style: const TextStyle(
-                      color: Colors.white54, fontSize: 12)),
+              Text(
+                AppLocalizations.of(
+                  context,
+                ).storeAdWatchRemaining('$adViewsLeft'),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
             ],
           ),
           ElevatedButton(
             onPressed: canWatch ? _watchAd : null,
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent,
-                disabledBackgroundColor: Colors.grey.shade800),
+              backgroundColor: Colors.purpleAccent,
+              disabledBackgroundColor: Colors.grey.shade800,
+            ),
             child: _isAdProcessing
                 ? const SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2))
-                : Text(AppLocalizations.of(context).storeAdWatchButton,
-                    style: TextStyle(color: Colors.white)),
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Text(
+                    AppLocalizations.of(context).storeAdWatchButton,
+                    style: TextStyle(color: Colors.white),
+                  ),
           ),
         ],
       ),
@@ -516,8 +583,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E2C),
         borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: Colors.cyan.withValues(alpha: 0.5)),
+        border: Border.all(color: Colors.cyan.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,12 +591,17 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(AppLocalizations.of(context).storeExchangeGemsOwned,
-                  style: TextStyle(color: Colors.white70)),
-              Text('💎 ${user.gems}',
-                  style: const TextStyle(
-                      color: Colors.cyanAccent,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                AppLocalizations.of(context).storeExchangeGemsOwned,
+                style: TextStyle(color: Colors.white70),
+              ),
+              Text(
+                '💎 ${user.gems}',
+                style: const TextStyle(
+                  color: Colors.cyanAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -543,19 +614,24 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   enabled: user.gems > 0,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).storeExchangeGemsHint,
-                    hintStyle:
-                        const TextStyle(color: Colors.white38),
-                    suffixText: AppLocalizations.of(context).storeExchangeGemsSuffix,
-                    suffixStyle: const TextStyle(
-                        color: Colors.cyanAccent),
+                    hintText: AppLocalizations.of(
+                      context,
+                    ).storeExchangeGemsHint,
+                    hintStyle: const TextStyle(color: Colors.white38),
+                    suffixText: AppLocalizations.of(
+                      context,
+                    ).storeExchangeGemsSuffix,
+                    suffixStyle: const TextStyle(color: Colors.cyanAccent),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none),
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                   ),
                 ),
               ),
@@ -563,14 +639,20 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               ElevatedButton(
                 onPressed: user.gems > 0 ? _exchangeGems : null,
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.cyanAccent,
-                    disabledBackgroundColor: Colors.grey.shade800,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 14)),
-                child: Text(AppLocalizations.of(context).storeExchangeButton,
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold)),
+                  backgroundColor: Colors.cyanAccent,
+                  disabledBackgroundColor: Colors.grey.shade800,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.of(context).storeExchangeButton,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -582,13 +664,16 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   Widget _buildProductsSection() {
     if (_isLoadingProducts) {
       return const Center(
-          child: CircularProgressIndicator(
-              color: Colors.purpleAccent));
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      );
     }
     if (_products.isEmpty) {
       return Center(
-          child: Text(AppLocalizations.of(context).storeNoProducts,
-              style: const TextStyle(color: Colors.grey)));
+        child: Text(
+          AppLocalizations.of(context).storeNoProducts,
+          style: const TextStyle(color: Colors.grey),
+        ),
+      );
     }
     return GridView.builder(
       shrinkWrap: true,
@@ -635,34 +720,41 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             if (isPopular)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.cyanAccent,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(AppLocalizations.of(context).storeProductBestLabel,
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold)),
-              ),
-            Text('💎 $gemAmount',
-                style: const TextStyle(
-                    fontSize: 26,
+                child: Text(
+                  AppLocalizations.of(context).storeProductBestLabel,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Colors.cyanAccent)),
+                  ),
+                ),
+              ),
+            Text(
+              '💎 $gemAmount',
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: Colors.cyanAccent,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(label,
-                style: const TextStyle(
-                    color: Colors.white54, fontSize: 12)),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
             const SizedBox(height: 8),
             Text(
               '₩${_fmtPrice(priceKrw)}',
               style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16),
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
             ),
           ],
         ),
@@ -691,31 +783,39 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             end: Alignment.centerRight,
           ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: Colors.purpleAccent.withValues(alpha: 0.5)),
+          border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.workspace_premium,
-                color: Colors.purpleAccent, size: 32),
+            const Icon(
+              Icons.workspace_premium,
+              color: Colors.purpleAccent,
+              size: 32,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    user.isPro ? AppLocalizations.of(context).storeProSubscribed : AppLocalizations.of(context).storeProSubscriptionButton,
+                    user.isPro
+                        ? AppLocalizations.of(context).storeProSubscribed
+                        : AppLocalizations.of(
+                            context,
+                          ).storeProSubscriptionButton,
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                   Text(
                     user.isPro
                         ? AppLocalizations.of(context).storeProSubscribedDetail
-                        : AppLocalizations.of(context).storeProSubscriptionPrice,
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 12),
+                        : AppLocalizations.of(
+                            context,
+                          ).storeProSubscriptionPrice,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                 ],
               ),
@@ -773,25 +873,30 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1A1A2E),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: Colors.amber.withValues(alpha: 0.5)),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(icon, style: const TextStyle(fontSize: 28)),
             const SizedBox(height: 6),
-            Text(title,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15)),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(cost,
-                style: const TextStyle(
-                    color: Colors.amber,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13)),
+            Text(
+              cost,
+              style: const TextStyle(
+                color: Colors.amber,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),
@@ -799,6 +904,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   String _fmtPrice(int price) => price.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 }
