@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'linked_accounts_screen.dart';
 import 'my_page_screen.dart';
+import 'settings_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
 import 'usage_screen.dart';
@@ -15,10 +17,11 @@ class ProfileMenuScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('프로필'),
+        title: Text(l10n.profileAppbarTitle),
         backgroundColor: Colors.black,
         automaticallyImplyLeading: false,
         actions: const [CommonAppBarActions()],
@@ -29,8 +32,8 @@ class ProfileMenuScreen extends ConsumerWidget {
           _buildMenuItem(
             context,
             icon: Icons.person_outline,
-            title: '마이페이지',
-            subtitle: '프로필, 성인 인증, 회원 탈퇴',
+            title: l10n.profileMyPageTitle,
+            subtitle: l10n.profileMyPageSubtitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const MyPageScreen()),
@@ -40,8 +43,8 @@ class ProfileMenuScreen extends ConsumerWidget {
           _buildMenuItem(
             context,
             icon: Icons.link,
-            title: '연동 계정 관리',
-            subtitle: 'Google · Apple · 이메일 · 전화번호',
+            title: l10n.profileLinkedAccountsTitle,
+            subtitle: l10n.profileLinkedAccountsSubtitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const LinkedAccountsScreen()),
@@ -52,8 +55,8 @@ class ProfileMenuScreen extends ConsumerWidget {
             _buildMenuItem(
               context,
               icon: Icons.dashboard_outlined,
-              title: 'PRO 크리에이터 스튜디오',
-              subtitle: '수익 현황, 정산 신청',
+              title: l10n.profileCreatorStudioTitle,
+              subtitle: l10n.profileCreatorStudioSubtitle,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const CreatorDashboard()),
@@ -68,8 +71,8 @@ class ProfileMenuScreen extends ConsumerWidget {
           _buildMenuItem(
             context,
             icon: Icons.bar_chart_outlined,
-            title: '사용량',
-            subtitle: 'AI 기능 일일 한도 현황',
+            title: l10n.profileUsageTitle,
+            subtitle: l10n.profileUsageSubtitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const UsageScreen()),
@@ -79,11 +82,22 @@ class ProfileMenuScreen extends ConsumerWidget {
           _buildMenuItem(
             context,
             icon: Icons.receipt_long_outlined,
-            title: '거래 내역',
-            subtitle: '코인, 보석, 구매 내역',
+            title: l10n.profileTransactionsTitle,
+            subtitle: l10n.profileTransactionsSubtitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const TransactionsScreen()),
+            ),
+          ),
+          const Divider(color: Colors.white12, height: 1),
+          _buildMenuItem(
+            context,
+            icon: Icons.language_outlined,
+            title: l10n.profileLanguageSettingsTitle,
+            subtitle: l10n.profileLanguageSettingsSubtitle,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
             ),
           ),
           const Divider(color: Colors.white12, height: 1),
@@ -104,20 +118,21 @@ class ProfileMenuScreen extends ConsumerWidget {
       title: Text(
         title,
         style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
+            color: Colors.white, fontWeight: FontWeight.bold),
       ),
       subtitle: Text(
         subtitle,
         style: const TextStyle(color: Colors.white54, fontSize: 12),
       ),
       trailing: const Icon(Icons.chevron_right, color: Colors.white38),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       onTap: onTap,
     );
   }
 }
+
+// ── 크리에이터 현황 카드 ─────────────────────────────────────────
 
 class _CreatorStatusCard extends StatefulWidget {
   final String grade;
@@ -148,8 +163,9 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
 
   @override
   Widget build(BuildContext context) {
-    final gradeName = _gradeLabel(widget.grade);
-    final nextGradeName = widget.grade == 'player' ? '크리에이터' : 'PRO 크리에이터';
+    final l10n = AppLocalizations.of(context);
+    final gradeName = _gradeLabel(widget.grade, l10n);
+    final nextGradeName = widget.grade == 'player' ? l10n.profileCreatorGrade : l10n.profileProCreatorGrade;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -161,49 +177,47 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
               const Icon(Icons.star_outline, color: Colors.amber, size: 20),
               const SizedBox(width: 8),
               Text(
-                '크리에이터 현황: $gradeName',
+                '${l10n.profileCreatorStatusTitle} $gradeName',
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            '$nextGradeName 승급 조건',
+            '$nextGradeName ${l10n.profileCreatorPromotionCondition}',
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 10),
           if (_loading)
             const Center(
               child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (_status != null)
-            ..._buildConditions(_status!['conditions'] as Map<String, dynamic>? ?? {}),
+            ..._buildConditions(
+                _status!['conditions'] as Map<String, dynamic>? ?? {}),
         ],
       ),
     );
   }
 
   List<Widget> _buildConditions(Map<String, dynamic> conditions) {
-    bool allMet = conditions.values.every((c) => c['met'] == true);
+    final allMet = conditions.values.every((c) => c['met'] == true);
     final rows = conditions.entries.map((e) {
       final label = _conditionLabel(e.key);
       final current = e.value['current'];
       final required = e.value['required'];
       final met = e.value['met'] == true;
       return _ConditionRow(
-        label: label,
-        current: current?.toString() ?? '0',
-        required: required?.toString() ?? '-',
-        met: met,
-      );
+          label: label,
+          current: current?.toString() ?? '0',
+          required: required?.toString() ?? '-',
+          met: met);
     }).toList();
 
     return [
@@ -217,35 +231,35 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.purpleAccent),
           ),
-          child: const Text(
-            '크리에이터 자격 달성! 자동 승급됩니다.',
+          child: Text(
+            AppLocalizations.of(context).profileCreatorQualified,
             style: TextStyle(
-              color: Colors.purpleAccent,
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
+                color: Colors.purpleAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 13),
           ),
         ),
       ],
     ];
   }
 
-  String _gradeLabel(String grade) {
+  String _gradeLabel(String grade, AppLocalizations l10n) {
     switch (grade) {
-      case 'creator': return '크리에이터';
-      case 'pro_creator': return 'PRO 크리에이터';
-      default: return '일반 유저';
+      case 'creator': return l10n.profileCreatorGrade;
+      case 'pro_creator': return l10n.profileProCreatorGrade;
+      default: return l10n.profileNormalGrade;
     }
   }
 
   String _conditionLabel(String key) {
+    final l10n = AppLocalizations.of(context);
     switch (key) {
-      case 'attendance_days': return '출석 일수';
-      case 'eval_score_90': return '흥행 기대치 90점+';
-      case 'unique_users_10': return '고유 플레이어 10명+';
-      case 'play_count_100': return '플레이수 100회+';
-      case 'unique_users_30': return '고유 플레이어 30명+';
-      case 'rating_15_3_5': return '평가 15건 + 별점 3.5+';
+      case 'attendance_days': return l10n.conditionAttendanceDays;
+      case 'eval_score_90': return l10n.conditionEvalScore90;
+      case 'unique_users_10': return l10n.conditionUniqueUsers10;
+      case 'play_count_100': return l10n.conditionPlayCount100;
+      case 'unique_users_30': return l10n.conditionUniqueUsers30;
+      case 'rating_15_3_5': return l10n.conditionRating1535;
       default: return key;
     }
   }
@@ -277,21 +291,15 @@ class _ConditionRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              label,
+            child: Text(label,
+                style: TextStyle(
+                    color: met ? Colors.white : Colors.white70,
+                    fontSize: 13)),
+          ),
+          Text('$current / $required',
               style: TextStyle(
-                color: met ? Colors.white : Colors.white70,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Text(
-            '$current / $required',
-            style: TextStyle(
-              color: met ? Colors.greenAccent : Colors.white38,
-              fontSize: 12,
-            ),
-          ),
+                  color: met ? Colors.greenAccent : Colors.white38,
+                  fontSize: 12)),
         ],
       ),
     );

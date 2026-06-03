@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
 import '../widgets/common_app_bar_actions.dart';
-import 'transactions_screen.dart';
 import 'pro_subscription_screen.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
@@ -81,17 +81,21 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('전화번호 인증 필요',
-            style: TextStyle(color: Colors.white)),
-        content: const Text(
-          '결제를 위해 전화번호 인증이 필요합니다.\n프로필 > 연동 계정 관리에서 인증해 주세요.',
+        title: Text(
+          AppLocalizations.of(context).storePhoneRequiredTitle,
+          style: TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).storePhoneRequiredContent,
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('확인',
-                style: TextStyle(color: Colors.purpleAccent)),
+            child: Text(
+              AppLocalizations.of(context).confirm,
+              style: TextStyle(color: Colors.purpleAccent),
+            ),
           ),
         ],
       ),
@@ -111,17 +115,25 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: Text(name, style: const TextStyle(color: Colors.white)),
-        content: Text('💎 $gemCost 보석으로 구매하시겠습니까?',
-            style: const TextStyle(color: Colors.white70)),
+        content: Text(
+          AppLocalizations.of(context).storeShopItemPurchaseConfirm('$gemCost'),
+          style: const TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('구매', style: TextStyle(color: Colors.black)),
+            child: Text(
+              AppLocalizations.of(context).storePurchaseButton,
+              style: TextStyle(color: Colors.black),
+            ),
           ),
         ],
       ),
@@ -132,15 +144,20 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       if (!mounted) return;
       ref.invalidate(userProvider);
       setState(() => _shopOwned[itemId] = true);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(res['message'] as String? ?? '구매 완료!'),
-        backgroundColor: Colors.green.shade700,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            res['message'] as String? ??
+                AppLocalizations.of(context).storePurchaseSuccess,
+          ),
+          backgroundColor: Colors.green.shade700,
+        ),
+      );
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '구매에 실패했습니다.';
+          : AppLocalizations.of(context).storePurchaseFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
@@ -150,7 +167,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       final res = await apiClient.getProducts();
       setState(() {
         _products = List<Map<String, dynamic>>.from(
-            (res['products'] as List?) ?? []);
+          (res['products'] as List?) ?? [],
+        );
         _isLoadingProducts = false;
       });
     } catch (_) {
@@ -164,14 +182,17 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       onRewardGranted: () {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('🎉 20코인이 지급되었습니다!')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).storeAdRewardGranted),
+          ),
         );
         setState(() => _isAdProcessing = false);
       },
       onError: (msg) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
         setState(() => _isAdProcessing = false);
         adManager.loadAd();
       },
@@ -182,8 +203,11 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     final amount = int.tryParse(_gemExchangeCtrl.text.trim());
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('올바른 보석 수량을 입력해 주세요.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).storeExchangeInvalidAmount,
+          ),
+        ),
       );
       return;
     }
@@ -193,50 +217,59 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  res['message'] as String? ?? '교환 완료!')),
+            content: Text(
+              res['message'] as String? ??
+                  AppLocalizations.of(context).storeExchangeSuccess,
+            ),
+          ),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '교환에 실패했습니다.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+          : AppLocalizations.of(context).storeExchangeFailed;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
-  Future<void> _buyCashProduct(
-      String type, int amount, int cashCost) async {
+  Future<void> _buyCashProduct(String type, int amount, int cashCost) async {
     if (!ref.read(userProvider).isPhoneVerified) {
       _showPhoneRequiredDialog();
       return;
     }
-    final label =
-        type.startsWith('gem') ? '보석 ${amount}개' : '코인 ${amount}개';
+    final label = type.startsWith('gem')
+        ? AppLocalizations.of(context).storePurchaseGemLabel('$amount')
+        : AppLocalizations.of(context).storePurchaseCoinLabel('$amount');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('캐시 상품 구매',
-            style: TextStyle(color: Colors.white)),
+        title: Text(
+          AppLocalizations.of(context).storePurchaseConfirmTitle,
+          style: TextStyle(color: Colors.white),
+        ),
         content: Text(
-          '$cashCost 캐시로 $label를 구매하시겠습니까?',
+          AppLocalizations.of(
+            context,
+          ).storePurchaseConfirmContent('$cashCost', label),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소',
-                style: TextStyle(color: Colors.white54)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('구매',
-                style: TextStyle(color: Colors.black)),
+            child: Text(
+              AppLocalizations.of(context).storePurchaseButton,
+              style: TextStyle(color: Colors.black),
+            ),
           ),
         ],
       ),
@@ -250,7 +283,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       ref.invalidate(userProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(res['message'] as String? ?? '구매 완료!'),
+          content: Text(
+            res['message'] as String? ??
+                AppLocalizations.of(context).storePurchaseSuccess,
+          ),
           backgroundColor: Colors.green.shade700,
         ),
       );
@@ -258,9 +294,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '구매에 실패했습니다.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+          : AppLocalizations.of(context).storePurchaseFailed;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
@@ -270,7 +305,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('상점'),
+        title: Text(AppLocalizations.of(context).storeAppbarTitle),
         actions: const [CommonAppBarActions()],
         bottom: TabBar(
           controller: _tabController,
@@ -279,13 +314,13 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           indicatorColor: Colors.purpleAccent,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white38,
-          tabs: const [
-            Tab(text: '보석상'),
-            Tab(text: 'UI 세트'),
-            Tab(text: '효과음 세트'),
-            Tab(text: 'BGM 세트'),
-            Tab(text: '캐릭터 BGM'),
-            Tab(text: '음성 컨셉'),
+          tabs: [
+            Tab(text: AppLocalizations.of(context).storeGemShopTab),
+            Tab(text: AppLocalizations.of(context).storeUiSetTab),
+            Tab(text: AppLocalizations.of(context).storeSfxSetTab),
+            Tab(text: AppLocalizations.of(context).storeBgmSetTab),
+            Tab(text: AppLocalizations.of(context).storeCharBgmTab),
+            Tab(text: AppLocalizations.of(context).storeVoiceConceptTab),
           ],
         ),
       ),
@@ -304,29 +339,42 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!user.isAdDisabled) ...[
-                    _buildSectionTitle('🎥 광고 보고 무료 코인'),
+                    _buildSectionTitle(
+                      AppLocalizations.of(context).storeAdSectionTitle,
+                    ),
                     const SizedBox(height: 12),
                     _buildAdCard(user),
                     const SizedBox(height: 28),
                   ],
-                  _buildSectionTitle('🔄 보석 → 코인 교환 (1보석 = 50코인)'),
+                  _buildSectionTitle(
+                    AppLocalizations.of(context).storeGemExchangeTitle,
+                  ),
                   const SizedBox(height: 12),
                   _buildExchangeCard(user),
                   const SizedBox(height: 28),
-                  _buildSectionTitle('💎 보석 패키지 구매'),
+                  _buildSectionTitle(
+                    AppLocalizations.of(context).storeGemPackagesTitle,
+                  ),
                   const SizedBox(height: 12),
                   _buildProductsSection(),
                   const SizedBox(height: 28),
-                  _buildSectionTitle('👑 PRO 구독'),
+                  _buildSectionTitle(
+                    AppLocalizations.of(context).storeProSubscriptionTitle,
+                  ),
                   const SizedBox(height: 12),
                   _buildProSubscriptionCard(user),
                   if (user.isProCreator) ...[
                     const SizedBox(height: 28),
-                    _buildSectionTitle('💰 PRO 크리에이터 전용 캐시 상점'),
+                    _buildSectionTitle(
+                      AppLocalizations.of(context).storeProCashStoreTitle,
+                    ),
                     const SizedBox(height: 4),
-                    const Text(
-                      '콘텐츠 수익으로 받은 캐시로 보석/코인을 구매할 수 있습니다.',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    Text(
+                      AppLocalizations.of(context).storeProCashStoreSubtitle,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     _buildProCashStore(),
@@ -350,20 +398,23 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
     if (isLoading) {
       return const Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent));
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      );
     }
     if (items.isEmpty) {
       return RefreshIndicator(
         color: Colors.purpleAccent,
         backgroundColor: const Color(0xFF1E1E1E),
         onRefresh: () => _loadShopItems(category),
-        child: const SingleChildScrollView(
+        child: SingleChildScrollView(
           physics: AlwaysScrollableScrollPhysics(),
           child: SizedBox(
             height: 300,
             child: Center(
-              child: Text('상품이 없습니다.',
-                  style: TextStyle(color: Colors.white38)),
+              child: Text(
+                AppLocalizations.of(context).storeNoShopItems,
+                style: TextStyle(color: Colors.white38),
+              ),
             ),
           ),
         ),
@@ -393,8 +444,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     final name = item['name'] as String? ?? '';
     final description = item['description'] as String? ?? '';
     final gemCost = item['gem_cost'] as int? ?? 0;
-    final isOwned = _shopOwned[itemId] == true ||
-        (item['owned'] == true);
+    final isOwned = _shopOwned[itemId] == true || (item['owned'] == true);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -402,28 +452,30 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         color: const Color(0xFF1A1A2E),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isOwned
-              ? Colors.green.withValues(alpha: 0.6)
-              : Colors.white12,
+          color: isOwned ? Colors.green.withValues(alpha: 0.6) : Colors.white12,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis),
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 6),
           Expanded(
-            child: Text(description,
-                style:
-                    const TextStyle(color: Colors.white54, fontSize: 12),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              description,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -433,14 +485,15 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 backgroundColor: isOwned
                     ? Colors.grey.shade800
                     : (userGems >= gemCost
-                        ? Colors.cyanAccent
-                        : Colors.grey.shade700),
+                          ? Colors.cyanAccent
+                          : Colors.grey.shade700),
                 padding: const EdgeInsets.symmetric(vertical: 8),
               ),
-              onPressed:
-                  isOwned ? null : () => _purchaseShopItem(item),
+              onPressed: isOwned ? null : () => _purchaseShopItem(item),
               child: Text(
-                isOwned ? '보유 중' : '💎 $gemCost',
+                isOwned
+                    ? AppLocalizations.of(context).storeShopItemOwned
+                    : '💎 $gemCost',
                 style: TextStyle(
                   color: isOwned ? Colors.white38 : Colors.black,
                   fontWeight: FontWeight.bold,
@@ -455,11 +508,14 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(title,
-        style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: Colors.white));
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+      ),
+    );
   }
 
   Widget _buildAdCard(UserState user) {
@@ -471,8 +527,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E2C),
         borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: Colors.purple.withValues(alpha: 0.5)),
+        border: Border.all(color: Colors.purple.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -480,30 +535,42 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('광고 시청 시 20코인',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15)),
+              Text(
+                AppLocalizations.of(context).storeAdWatchTitle,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text('오늘 $adViewsLeft회 남음 (최대 3회/일)',
-                  style: const TextStyle(
-                      color: Colors.white54, fontSize: 12)),
+              Text(
+                AppLocalizations.of(
+                  context,
+                ).storeAdWatchRemaining('$adViewsLeft'),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
             ],
           ),
           ElevatedButton(
             onPressed: canWatch ? _watchAd : null,
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent,
-                disabledBackgroundColor: Colors.grey.shade800),
+              backgroundColor: Colors.purpleAccent,
+              disabledBackgroundColor: Colors.grey.shade800,
+            ),
             child: _isAdProcessing
                 ? const SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2))
-                : const Text('광고 보기',
-                    style: TextStyle(color: Colors.white)),
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Text(
+                    AppLocalizations.of(context).storeAdWatchButton,
+                    style: TextStyle(color: Colors.white),
+                  ),
           ),
         ],
       ),
@@ -516,8 +583,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E2C),
         borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: Colors.cyan.withValues(alpha: 0.5)),
+        border: Border.all(color: Colors.cyan.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,12 +591,17 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('보유 보석',
-                  style: TextStyle(color: Colors.white70)),
-              Text('💎 ${user.gems}',
-                  style: const TextStyle(
-                      color: Colors.cyanAccent,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                AppLocalizations.of(context).storeExchangeGemsOwned,
+                style: TextStyle(color: Colors.white70),
+              ),
+              Text(
+                '💎 ${user.gems}',
+                style: const TextStyle(
+                  color: Colors.cyanAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -543,19 +614,24 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   enabled: user.gems > 0,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: '교환할 보석 수량',
-                    hintStyle:
-                        const TextStyle(color: Colors.white38),
-                    suffixText: '보석',
-                    suffixStyle: const TextStyle(
-                        color: Colors.cyanAccent),
+                    hintText: AppLocalizations.of(
+                      context,
+                    ).storeExchangeGemsHint,
+                    hintStyle: const TextStyle(color: Colors.white38),
+                    suffixText: AppLocalizations.of(
+                      context,
+                    ).storeExchangeGemsSuffix,
+                    suffixStyle: const TextStyle(color: Colors.cyanAccent),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none),
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                   ),
                 ),
               ),
@@ -563,14 +639,20 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               ElevatedButton(
                 onPressed: user.gems > 0 ? _exchangeGems : null,
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.cyanAccent,
-                    disabledBackgroundColor: Colors.grey.shade800,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 14)),
-                child: const Text('교환',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold)),
+                  backgroundColor: Colors.cyanAccent,
+                  disabledBackgroundColor: Colors.grey.shade800,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.of(context).storeExchangeButton,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -582,13 +664,16 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   Widget _buildProductsSection() {
     if (_isLoadingProducts) {
       return const Center(
-          child: CircularProgressIndicator(
-              color: Colors.purpleAccent));
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      );
     }
     if (_products.isEmpty) {
-      return const Center(
-          child: Text('현재 구매 가능한 상품이 없습니다.',
-              style: TextStyle(color: Colors.grey)));
+      return Center(
+        child: Text(
+          AppLocalizations.of(context).storeNoProducts,
+          style: const TextStyle(color: Colors.grey),
+        ),
+      );
     }
     return GridView.builder(
       shrinkWrap: true,
@@ -635,34 +720,41 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             if (isPopular)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.cyanAccent,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Text('BEST',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold)),
-              ),
-            Text('💎 $gemAmount',
-                style: const TextStyle(
-                    fontSize: 26,
+                child: Text(
+                  AppLocalizations.of(context).storeProductBestLabel,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Colors.cyanAccent)),
+                  ),
+                ),
+              ),
+            Text(
+              '💎 $gemAmount',
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: Colors.cyanAccent,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(label,
-                style: const TextStyle(
-                    color: Colors.white54, fontSize: 12)),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
             const SizedBox(height: 8),
             Text(
               '₩${_fmtPrice(priceKrw)}',
               style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16),
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
             ),
           ],
         ),
@@ -691,31 +783,39 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             end: Alignment.centerRight,
           ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: Colors.purpleAccent.withValues(alpha: 0.5)),
+          border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.workspace_premium,
-                color: Colors.purpleAccent, size: 32),
+            const Icon(
+              Icons.workspace_premium,
+              color: Colors.purpleAccent,
+              size: 32,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    user.isPro ? 'PRO 구독 중' : 'PRO 구독하기',
+                    user.isPro
+                        ? AppLocalizations.of(context).storeProSubscribed
+                        : AppLocalizations.of(
+                            context,
+                          ).storeProSubscriptionButton,
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                   Text(
                     user.isPro
-                        ? '광고 제거 등 모든 혜택 이용 중'
-                        : '₩29,000/월 · 광고 제거 외 다수 혜택',
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 12),
+                        ? AppLocalizations.of(context).storeProSubscribedDetail
+                        : AppLocalizations.of(
+                            context,
+                          ).storeProSubscriptionPrice,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                 ],
               ),
@@ -773,25 +873,30 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1A1A2E),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: Colors.amber.withValues(alpha: 0.5)),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(icon, style: const TextStyle(fontSize: 28)),
             const SizedBox(height: 6),
-            Text(title,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15)),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(cost,
-                style: const TextStyle(
-                    color: Colors.amber,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13)),
+            Text(
+              cost,
+              style: const TextStyle(
+                color: Colors.amber,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),
@@ -799,6 +904,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   String _fmtPrice(int price) => price.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]},');
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 }

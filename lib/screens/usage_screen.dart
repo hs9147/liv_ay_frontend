@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 
 class UsageScreen extends StatefulWidget {
   const UsageScreen({super.key});
@@ -28,11 +29,12 @@ class _UsageScreenState extends State<UsageScreen> {
   }
 
   String _tierLabel(String tier) {
+    final l10n = AppLocalizations.of(context);
     switch (tier) {
-      case 'creator': return '크리에이터';
-      case 'pro_user': return '프로 유저';
-      case 'pro_creator': return '프로 크리에이터';
-      default: return '유저';
+      case 'creator': return l10n.usageGradeCreator;
+      case 'pro_user': return l10n.usageGradeProUser;
+      case 'pro_creator': return l10n.usageGradeProCreator;
+      default: return l10n.usageGradeUser;
     }
   }
 
@@ -50,15 +52,15 @@ class _UsageScreenState extends State<UsageScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F1A),
       appBar: AppBar(
-        title: const Text('사용량'),
+        title: Text(AppLocalizations.of(context).usageAppbarTitle),
         backgroundColor: Colors.black,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _usage == null
-              ? const Center(
-                  child: Text('사용량을 불러올 수 없습니다.',
-                      style: TextStyle(color: Colors.white54)))
+              ? Center(
+                  child: Text(AppLocalizations.of(context).usageLoadError,
+                      style: const TextStyle(color: Colors.white54)))
               : _buildBody(),
     );
   }
@@ -68,27 +70,28 @@ class _UsageScreenState extends State<UsageScreen> {
     final tier = data['tier'] as String? ?? 'user';
     final date = data['date'] as String? ?? '';
 
+    final l10n = AppLocalizations.of(context);
     final items = [
       _UsageItem(
-        label: '게임 진행',
+        label: l10n.usageLabelGameTurns,
         icon: Icons.games_outlined,
         color: Colors.greenAccent,
         data: data['game_next'] as Map<String, dynamic>? ?? {},
       ),
       _UsageItem(
-        label: '이미지 생성',
+        label: l10n.usageLabelImageGen,
         icon: Icons.image_outlined,
         color: Colors.blueAccent,
         data: data['image_gen'] as Map<String, dynamic>? ?? {},
       ),
       _UsageItem(
-        label: '흥행 평가',
+        label: l10n.usageLabelEval,
         icon: Icons.assessment_outlined,
         color: Colors.orangeAccent,
         data: data['content_eval'] as Map<String, dynamic>? ?? {},
       ),
       _UsageItem(
-        label: '구조 추출',
+        label: l10n.usageLabelExtract,
         icon: Icons.auto_awesome_outlined,
         color: Colors.pinkAccent,
         data: data['content_extract'] as Map<String, dynamic>? ?? {},
@@ -118,7 +121,7 @@ class _UsageScreenState extends State<UsageScreen> {
                       ),
                     ),
                     Text(
-                      '$date 일일 사용량',
+                      l10n.usageDailyLabel(date),
                       style: const TextStyle(color: Colors.white38, fontSize: 12),
                     ),
                   ],
@@ -138,9 +141,9 @@ class _UsageScreenState extends State<UsageScreen> {
         const SizedBox(height: 12),
         ...items.map(_buildUsageCard),
         const SizedBox(height: 8),
-        const Text(
-          '* 매일 자정(UTC) 초기화됩니다.',
-          style: TextStyle(color: Colors.white38, fontSize: 11),
+        Text(
+          AppLocalizations.of(context).usageDailyReset,
+          style: const TextStyle(color: Colors.white38, fontSize: 11),
           textAlign: TextAlign.center,
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 
 class ReportScreen extends StatefulWidget {
   final String contentId;
@@ -17,18 +18,18 @@ class ReportScreen extends StatefulWidget {
 }
 
 class _ReportScreenState extends State<ReportScreen> {
-  static const _reasons = [
-    '부적절한 성인 콘텐츠',
-    '욕설 / 혐오 표현',
-    '스팸 / 광고성 콘텐츠',
-    '저작권 침해',
-    '개인정보 노출',
-    '기타',
-  ];
-
   String? _selectedReason;
   final TextEditingController _descriptionCtrl = TextEditingController();
   bool _isSubmitting = false;
+
+  List<String> _reasons(AppLocalizations l10n) => [
+    l10n.reportReasonAdult,
+    l10n.reportReasonHate,
+    l10n.reportReasonSpam,
+    l10n.reportReasonCopyright,
+    l10n.reportReasonPrivacy,
+    l10n.reportReasonOther,
+  ];
 
   @override
   void dispose() {
@@ -37,16 +38,17 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (_selectedReason == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('신고 사유를 선택해 주세요.')),
+        SnackBar(content: Text(l10n.reportSelectReason)),
       );
       return;
     }
     final description = _descriptionCtrl.text.trim();
     if (description.length < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('신고 내용을 10자 이상 입력해 주세요.')),
+        SnackBar(content: Text(l10n.reportMinLength)),
       );
       return;
     }
@@ -55,14 +57,14 @@ class _ReportScreenState extends State<ReportScreen> {
       await apiClient.reportContent(widget.contentId, _selectedReason!, description);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('신고가 접수되었습니다. 검토 후 조치됩니다.')),
+        SnackBar(content: Text(l10n.reportSuccessWithNote)),
       );
       Navigator.pop(context);
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '신고 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+          : l10n.reportFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -71,8 +73,10 @@ class _ReportScreenState extends State<ReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final reasons = _reasons(l10n);
     return Scaffold(
-      appBar: AppBar(title: const Text('콘텐츠 신고')),
+      appBar: AppBar(title: Text(l10n.reportAppbarTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -94,15 +98,15 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
               const SizedBox(height: 20),
             ],
-            const Text(
-              '신고 사유를 선택해 주세요.',
-              style: TextStyle(
+            Text(
+              l10n.reportSelectReason,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
-            ..._reasons.map((reason) => RadioListTile<String>(
+            ...reasons.map((reason) => RadioListTile<String>(
                   contentPadding: EdgeInsets.zero,
                   title: Text(reason,
                       style: const TextStyle(color: Colors.white, fontSize: 14)),
@@ -112,9 +116,9 @@ class _ReportScreenState extends State<ReportScreen> {
                   onChanged: (v) => setState(() => _selectedReason = v),
                 )),
             const SizedBox(height: 20),
-            const Text(
-              '상세 내용을 입력해 주세요. (10자 이상)',
-              style: TextStyle(
+            Text(
+              l10n.reportDetailTitle,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
@@ -127,7 +131,7 @@ class _ReportScreenState extends State<ReportScreen> {
               maxLines: 4,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: '신고 내용을 자세히 설명해 주세요.',
+                hintText: l10n.reportDetailPlaceholder,
                 hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
                 filled: true,
                 fillColor: Colors.white10,
@@ -141,9 +145,9 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              '허위 신고는 서비스 이용에 제한이 생길 수 있습니다.',
-              style: TextStyle(color: Colors.white38, fontSize: 12),
+            Text(
+              l10n.reportFalseWarning,
+              style: const TextStyle(color: Colors.white38, fontSize: 12),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -162,8 +166,8 @@ class _ReportScreenState extends State<ReportScreen> {
                         child: CircularProgressIndicator(
                             color: Colors.white, strokeWidth: 2),
                       )
-                    : const Text('신고 접수',
-                        style: TextStyle(
+                    : Text(l10n.reportSubmitLabel,
+                        style: const TextStyle(
                             color: Colors.white, fontWeight: FontWeight.bold)),
               ),
             ),

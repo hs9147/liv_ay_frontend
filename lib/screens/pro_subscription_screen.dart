@@ -1,41 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/purchase_manager.dart';
 
 class ProSubscriptionScreen extends ConsumerWidget {
   const ProSubscriptionScreen({super.key});
 
-  static const _benefits = [
-    ('💰', '수익 현금화 (10,000코인 이상 시 신청 가능)'),
-    ('🚫', '광고 없는 경험 (구독 기간 동안)'),
-    ('📊', '프리미엄 크리에이터 분석 대시보드'),
-    ('🎖', '프로필 PRO 뱃지'),
-    ('⚡', '게임 턴 10% 할인 (추후 적용 예정)'),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
+    final l10n = AppLocalizations.of(context);
+
+    final benefits = [
+      ('💰', l10n.proBenefit1),
+      ('🚫', l10n.proBenefit2),
+      ('📊', l10n.proBenefit3),
+      ('🎖', l10n.proBenefit4),
+      ('⚡', l10n.proBenefit5),
+    ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PRO 구독')),
+      appBar: AppBar(title: Text(l10n.proAppbarTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildStatusCard(user),
+            _buildStatusCard(context, user),
             const SizedBox(height: 28),
-            const Text(
-              'PRO 구독 혜택',
-              style: TextStyle(
+            Text(
+              l10n.proFeaturesTitle,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            ..._benefits.map((b) => Padding(
+            ...benefits.map((b) => Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,11 +56,9 @@ class ProSubscriptionScreen extends ConsumerWidget {
             const SizedBox(height: 28),
             _buildPurchaseCard(context, user),
             const SizedBox(height: 16),
-            const Text(
-              '• 구독은 App Store / Google Play에서 관리됩니다.\n'
-              '• 다음 결제일 24시간 전까지 취소하지 않으면 자동 갱신됩니다.\n'
-              '• 환불은 각 스토어 정책을 따릅니다.',
-              style: TextStyle(
+            Text(
+              l10n.proLegalText,
+              style: const TextStyle(
                   color: Colors.white38, fontSize: 11, height: 1.7),
             ),
           ],
@@ -67,7 +67,8 @@ class ProSubscriptionScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusCard(UserState user) {
+  Widget _buildStatusCard(BuildContext context, UserState user) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -92,7 +93,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                user.isPro ? 'PRO 구독 중' : '현재 무료 플랜',
+                user.isPro ? l10n.proProPlanLabel : l10n.proFreePlanLabel,
                 style: TextStyle(
                   color: user.isPro ? Colors.purpleAccent : Colors.white,
                   fontWeight: FontWeight.bold,
@@ -100,11 +101,8 @@ class ProSubscriptionScreen extends ConsumerWidget {
                 ),
               ),
               Text(
-                user.isPro
-                    ? '모든 PRO 혜택을 이용하고 있습니다'
-                    : '구독 후 프리미엄 혜택을 누리세요',
-                style:
-                    const TextStyle(color: Colors.white54, fontSize: 13),
+                user.isPro ? l10n.proEnjoyingLabel : l10n.proUpgradePrompt,
+                style: const TextStyle(color: Colors.white54, fontSize: 13),
               ),
             ],
           ),
@@ -114,6 +112,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
   }
 
   Widget _buildPurchaseCard(BuildContext context, UserState user) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -129,12 +128,12 @@ class ProSubscriptionScreen extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          const Text('월정액 구독',
-              style: TextStyle(color: Colors.white54, fontSize: 13)),
+          Text(l10n.proMonthlyLabel,
+              style: const TextStyle(color: Colors.white54, fontSize: 13)),
           const SizedBox(height: 6),
-          const Text(
-            '₩29,000 / 월',
-            style: TextStyle(
+          Text(
+            l10n.proMonthlyPrice,
+            style: const TextStyle(
                 color: Colors.white,
                 fontSize: 30,
                 fontWeight: FontWeight.bold),
@@ -154,7 +153,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10)),
               ),
               child: Text(
-                user.isPro ? '구독 중' : 'PRO 구독 시작하기',
+                user.isPro ? l10n.proSubscribingLabel : l10n.proStartButton,
                 style: TextStyle(
                     color: user.isPro ? Colors.grey : Colors.white,
                     fontWeight: FontWeight.bold,

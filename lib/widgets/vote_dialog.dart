@@ -32,7 +32,8 @@ class VoteDialog extends StatelessWidget {
         .length;
 
     final myResponse = vote.responses[myUid];
-    final alreadyVoted = myResponse != null && myResponse != VoteResponseValue.pending;
+    final alreadyVoted =
+        myResponse != null && myResponse != VoteResponseValue.pending;
 
     return Dialog(
       backgroundColor: const Color(0xFF1A1A2E),
@@ -61,17 +62,29 @@ class VoteDialog extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _VoteCount(icon: Icons.check, color: Colors.greenAccent, count: agree),
+                _VoteCount(
+                  icon: Icons.check,
+                  color: Colors.greenAccent,
+                  count: agree,
+                ),
                 const SizedBox(width: 16),
-                _VoteCount(icon: Icons.close, color: Colors.redAccent, count: reject),
+                _VoteCount(
+                  icon: Icons.close,
+                  color: Colors.redAccent,
+                  count: reject,
+                ),
                 const SizedBox(width: 16),
-                _VoteCount(icon: Icons.hourglass_empty, color: Colors.white38, count: pending),
+                _VoteCount(
+                  icon: Icons.hourglass_empty,
+                  color: Colors.white38,
+                  count: pending,
+                ),
               ],
             ),
             const SizedBox(height: 20),
             if (alreadyVoted)
               Text(
-                '투표 완료: ${_responseLabel(myResponse!)}',
+                '투표 완료: ${_responseLabel(myResponse)}',
                 style: const TextStyle(color: Colors.white54),
               )
             else
@@ -103,7 +116,10 @@ class VoteDialog extends StatelessWidget {
             if (!alreadyVoted)
               TextButton(
                 onPressed: () => onRespond('abstain'),
-                child: const Text('기권', style: TextStyle(color: Colors.white38)),
+                child: const Text(
+                  '기권',
+                  style: TextStyle(color: Colors.white38),
+                ),
               ),
           ],
         ),
@@ -126,14 +142,18 @@ class _VoteCount extends StatelessWidget {
   final Color color;
   final int count;
 
-  const _VoteCount({required this.icon, required this.color, required this.count});
+  const _VoteCount({
+    required this.icon,
+    required this.color,
+    required this.count,
+  });
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Icon(icon, color: color, size: 16),
-          const SizedBox(width: 4),
-          Text('$count', style: TextStyle(color: color)),
-        ],
-      );
+    children: [
+      Icon(icon, color: color, size: 16),
+      const SizedBox(width: 4),
+      Text('$count', style: TextStyle(color: color)),
+    ],
+  );
 }

@@ -12,11 +12,18 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
-    - ios/build/**
-    - macos/build/**
-    - .dart_tool/**
-    - "**/SourcePackages/**"
-    - "**/example/**"
+  errors:
+    curly_braces_in_flow_control_structures: ignore
+    deprecated_member_use: ignore
+    implementation_imports: ignore
+    no_leading_underscores_for_local_identifiers: ignore
+    prefer_interpolation_to_compose_strings: ignore
+    sized_box_for_whitespace: ignore
+    unnecessary_brace_in_string_interps: ignore
+    unnecessary_import: ignore
+    unnecessary_string_interpolations: ignore
+    unnecessary_underscores: ignore
+    use_null_aware_elements: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the

@@ -6,6 +6,9 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'core/app_globals.dart';
 import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
+import 'providers/image_styles_provider.dart';
+import 'providers/locale_provider.dart';
 import 'screens/auth_screen.dart';
 import 'services/purchase_manager.dart';
 
@@ -25,15 +28,20 @@ void main() async {
   runApp(const ProviderScope(child: LivAyApp()));
 }
 
-class LivAyApp extends StatelessWidget {
+class LivAyApp extends ConsumerWidget {
   const LivAyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.read(imageStylesProvider);
+    final locale = ref.watch(localeProvider);
     return MaterialApp(
       title: 'Liv_ay',
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF121212),
         primaryColor: Colors.purpleAccent,

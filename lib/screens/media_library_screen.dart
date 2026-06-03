@@ -8,6 +8,7 @@ import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
   const MediaLibraryScreen({super.key});
@@ -22,18 +23,23 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
   bool _isLoading = true;
   late final TabController _tabController;
 
-  static const _tabs = [
-    (label: '전체', type: ''),
-    (label: '이미지', type: 'image'),
-    (label: '비디오', type: 'video'),
-    (label: '캐릭터', type: 'character'),
-    (label: '표지', type: 'cover'),
-  ];
+  static const _tabTypes = ['', 'image', 'video', 'character', 'cover'];
+
+  List<({String label, String type})> _tabsFor(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      (label: l10n.mediaTabAll, type: ''),
+      (label: l10n.mediaTabImage, type: 'image'),
+      (label: l10n.mediaTabVideo, type: 'video'),
+      (label: l10n.mediaTabCharacter, type: 'character'),
+      (label: l10n.mediaTabCover, type: 'cover'),
+    ];
+  }
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController = TabController(length: _tabTypes.length, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) _loadMedia();
     });
@@ -46,7 +52,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     super.dispose();
   }
 
-  String get _selectedType => _tabs[_tabController.index].type;
+  String get _selectedType => _tabTypes[_tabController.index];
 
   Future<void> _loadMedia() async {
     setState(() => _isLoading = true);
@@ -59,6 +65,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           (res['items'] as List?) ?? []);
       setState(() {
         _items = allItems.where((item) {
+          final url = item['url'] as String? ?? '';
+          if (url.isEmpty) return false;
           final expiresAtStr = item['expires_at'] as String? ?? '';
           if (expiresAtStr.isEmpty) return true;
           try {
@@ -71,7 +79,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('미디어를 불러오지 못했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaLoadFailed)),
         );
       }
     } finally {
@@ -85,9 +93,10 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     try {
       final expiresAt = DateTime.parse(expiresAtStr);
       final diff = expiresAt.difference(DateTime.now().toUtc());
-      if (diff.isNegative) return '만료됨';
-      if (diff.inHours > 0) return '${diff.inHours}h 남음';
-      return '${diff.inMinutes}m 남음';
+      final l10n = AppLocalizations.of(context);
+      if (diff.isNegative) return l10n.mediaExpiryExpired;
+      if (diff.inHours > 0) return '${diff.inHours}${l10n.mediaExpiryHoursLeft}';
+      return '${diff.inMinutes}${l10n.mediaExpiryMinutesLeft}';
     } catch (_) {
       return '';
     }
@@ -121,7 +130,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('갤러리에 저장되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaSavedToGallery)),
         );
       }
       try {
@@ -130,7 +139,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('다운로드에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaDownloadFailed)),
         );
       }
     }
@@ -144,21 +153,21 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: const Text('미디어 삭제',
+        title: Text(AppLocalizations.of(context).mediaDeleteConfirmTitle,
             style: TextStyle(color: Colors.white)),
         content: Text(
-          '이 ${isVideo ? '영상' : '이미지'}를 삭제하시겠습니까?',
+          isVideo ? AppLocalizations.of(context).mediaDeleteConfirmVideo : AppLocalizations.of(context).mediaDeleteConfirmImage,
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소',
+            child: Text(AppLocalizations.of(context).cancel,
                 style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제',
+            child: Text(AppLocalizations.of(context).delete,
                 style: TextStyle(color: Colors.redAccent)),
           ),
         ],
@@ -174,14 +183,14 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text(
-                  res['message'] as String? ?? '삭제되었습니다.')),
+                  res['message'] as String? ?? AppLocalizations.of(context).mediaDeleteSuccess)),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '삭제에 실패했습니다.';
+          : AppLocalizations.of(context).mediaDeleteFailed;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -190,27 +199,27 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
   Future<void> _applyMedia(Map<String, dynamic> item) async {
     final id = item['id'] as String? ?? '';
     final type = item['type'] as String? ?? '';
-    final typeLabel = type == 'cover' ? '표지' : '캐릭터 이미지';
+    final typeLabel = type == 'cover' ? AppLocalizations.of(context).mediaApplyCover : AppLocalizations.of(context).mediaApplyCharacter;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text('$typeLabel 적용',
+        title: Text(AppLocalizations.of(context).mediaApplyConfirm(typeLabel),
             style: const TextStyle(color: Colors.white)),
         content: Text(
-          '이 이미지를 현재 $typeLabel로 적용하시겠습니까?',
+          AppLocalizations.of(context).mediaApplyConfirm(typeLabel),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소',
+            child: Text(AppLocalizations.of(context).cancel,
                 style: TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('적용'),
+            child: Text(AppLocalizations.of(context).mediaApplyButton),
           ),
         ],
       ),
@@ -222,14 +231,14 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       await apiClient.applyMedia(id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$typeLabel로 적용되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaApplySuccess(typeLabel))),
         );
       }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '적용에 실패했습니다.';
+          : AppLocalizations.of(context).mediaApplyFailed;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -286,7 +295,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 if (canApply)
                   TextButton.icon(
                     icon: const Icon(Icons.check_circle_outline, size: 16),
-                    label: const Text('적용'),
+                    label: Text(AppLocalizations.of(context).mediaApplyButton),
                     style: TextButton.styleFrom(
                         foregroundColor: Colors.purpleAccent),
                     onPressed: () {
@@ -297,7 +306,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 if (isVideo)
                   TextButton.icon(
                     icon: const Icon(Icons.play_arrow, size: 16),
-                    label: const Text('영상 열기'),
+                    label: Text(AppLocalizations.of(context).mediaDetailOpenVideo),
                     style: TextButton.styleFrom(
                         foregroundColor: Colors.cyanAccent),
                     onPressed: () async {
@@ -310,7 +319,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                   ),
                 TextButton.icon(
                   icon: const Icon(Icons.copy, size: 16),
-                  label: const Text('URL 복사'),
+                  label: Text(AppLocalizations.of(context).mediaDetailCopyUrl),
                   style: TextButton.styleFrom(
                       foregroundColor: Colors.cyanAccent),
                   onPressed: () async {
@@ -319,15 +328,15 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                     if (ctx.mounted) Navigator.pop(ctx);
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('URL이 복사되었습니다.')),
+                        SnackBar(
+                            content: Text(AppLocalizations.of(context).mediaUrlCopied)),
                       );
                     }
                   },
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.download, size: 16),
-                  label: const Text('저장'),
+                  label: Text(AppLocalizations.of(context).mediaDetailDownload),
                   style: TextButton.styleFrom(
                       foregroundColor: Colors.greenAccent),
                   onPressed: () {
@@ -337,7 +346,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('닫기',
+                  child: Text(AppLocalizations.of(context).close,
                       style: TextStyle(color: Colors.white54)),
                 ),
               ],
@@ -352,7 +361,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('미디어 보관함'),
+        title: Text(AppLocalizations.of(context).mediaAppbarTitle),
         backgroundColor: Colors.black,
         actions: [
           IconButton(
@@ -367,7 +376,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           indicatorColor: Colors.purpleAccent,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white38,
-          tabs: _tabs
+          tabs: _tabsFor(context)
               .map((t) => Tab(text: t.label))
               .toList(),
         ),
@@ -377,18 +386,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
               child: CircularProgressIndicator(
                   color: Colors.purpleAccent))
           : _items.isEmpty
-              ? const Center(
+              ? Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.photo_library_outlined,
+                      const Icon(Icons.photo_library_outlined,
                           size: 64, color: Colors.white24),
-                      SizedBox(height: 12),
-                      Text('생성된 미디어가 없습니다.',
-                          style: TextStyle(color: Colors.white54)),
-                      SizedBox(height: 4),
-                      Text('게임 플레이 중 이미지/영상을 생성해 보세요.',
-                          style: TextStyle(
+                      const SizedBox(height: 12),
+                      Text(AppLocalizations.of(context).mediaEmptyStateTitle,
+                          style: const TextStyle(color: Colors.white54)),
+                      const SizedBox(height: 4),
+                      Text(AppLocalizations.of(context).mediaEmptyStateSubtitle,
+                          style: const TextStyle(
                               color: Colors.white38, fontSize: 12)),
                     ],
                   ),

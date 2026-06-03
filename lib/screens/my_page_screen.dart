@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'auth_screen.dart';
 
@@ -12,8 +13,9 @@ class MyPageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('마이페이지')),
+      appBar: AppBar(title: Text(l10n.myPageAppbarTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -27,17 +29,17 @@ class MyPageScreen extends ConsumerWidget {
                 child: Icon(Icons.person, color: Colors.white),
               ),
               title: Text(
-                user.nickname.isEmpty ? '(닉네임 없음)' : user.nickname,
+                user.nickname.isEmpty ? l10n.myPageNicknameEmpty : user.nickname,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
-                '${user.coins}코인 · ${user.gems}보석'
+                l10n.myPageCoinsGems(user.coins.toString(), user.gems.toString()) +
                 '${user.isPro ? " · PRO" : ""}',
                 style: const TextStyle(color: Colors.white54),
               ),
               trailing: IconButton(
                 icon: const Icon(Icons.edit_outlined, color: Colors.white70),
-                tooltip: '닉네임 변경',
+                tooltip: l10n.myPageNicknameTooltip,
                 onPressed: () => _showNicknameDialog(context, ref, user.nickname),
               ),
             ),
@@ -52,9 +54,9 @@ class MyPageScreen extends ConsumerWidget {
                 Icons.verified_user,
                 color: user.isAdultVerified ? Colors.green : Colors.white54,
               ),
-              title: const Text('성인 인증', style: TextStyle(color: Colors.white)),
+              title: Text(l10n.myPageAdultVerifTitle, style: const TextStyle(color: Colors.white)),
               subtitle: Text(
-                user.isAdultVerified ? '인증 완료' : '미완료 (성인 콘텐츠 접근 제한)',
+                user.isAdultVerified ? l10n.myPageAdultVerifComplete : l10n.myPageAdultVerifIncomplete,
                 style: TextStyle(
                   color: user.isAdultVerified ? Colors.green : Colors.white54,
                 ),
@@ -65,8 +67,8 @@ class MyPageScreen extends ConsumerWidget {
                       style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.purpleAccent),
                       onPressed: () => _doAdultVerify(context, ref),
-                      child: const Text('인증하기',
-                          style: TextStyle(color: Colors.white)),
+                      child: Text(l10n.myPageVerifyButton,
+                          style: const TextStyle(color: Colors.white)),
                     ),
             ),
           ),
@@ -79,11 +81,11 @@ class MyPageScreen extends ConsumerWidget {
               child: SwitchListTile(
                 secondary: const Icon(Icons.visibility_off_outlined,
                     color: Colors.purpleAccent),
-                title: const Text('NSFW 필터 해제',
-                    style: TextStyle(color: Colors.white)),
-                subtitle: const Text(
-                  '성인 콘텐츠를 피드에 표시합니다',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                title: Text(l10n.myPageNsfwTitle,
+                    style: const TextStyle(color: Colors.white)),
+                subtitle: Text(
+                  l10n.myPageNsfwDesc,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
                 ),
                 value: user.nsfwEnabled,
                 activeColor: Colors.purpleAccent,
@@ -99,7 +101,7 @@ class MyPageScreen extends ConsumerWidget {
           // 로그아웃
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.white70),
-            title: const Text('로그아웃', style: TextStyle(color: Colors.white)),
+            title: Text(l10n.myPageLogoutTitle, style: const TextStyle(color: Colors.white)),
             onTap: () => _confirmLogout(context, ref),
           ),
 
@@ -110,22 +112,23 @@ class MyPageScreen extends ConsumerWidget {
           if (!user.hasPendingWithdraw)
             ListTile(
               leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
-              title: const Text('탈퇴',
-                  style: TextStyle(color: Colors.redAccent)),
-              subtitle: const Text(
-                '탈퇴 요청 후 24시간 보류 기간이 있습니다.',
-                style: TextStyle(color: Colors.white38, fontSize: 12),
+              title: Text(l10n.myPageWithdrawTitle,
+                  style: const TextStyle(color: Colors.redAccent)),
+              subtitle: Text(
+                l10n.myPageWithdrawDesc,
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
               ),
               onTap: () => _confirmWithdraw(context, ref),
             )
           else
             ListTile(
               leading: const Icon(Icons.cancel, color: Colors.orange),
-              title: const Text('탈퇴 취소',
-                  style: TextStyle(color: Colors.orange)),
+              title: Text(
+                l10n.myPageWithdrawCancelTitle(
+                  user.withdrawRequestedAt?.toLocal().toString().split('.').first ?? ''),
+                style: const TextStyle(color: Colors.orange)),
               subtitle: Text(
-                '탈퇴 요청일: ${user.withdrawRequestedAt?.toLocal().toString().split(".").first}\n'
-                '24시간 이내 취소 가능',
+                l10n.myPageWithdrawCancelDesc,
                 style: const TextStyle(color: Colors.white38, fontSize: 12),
               ),
               onTap: () => _cancelWithdraw(context, ref),
@@ -136,22 +139,23 @@ class MyPageScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('로그아웃', style: TextStyle(color: Colors.white)),
-        content: const Text('로그아웃 하시겠습니까?',
-            style: TextStyle(color: Colors.white70)),
+        title: Text(l10n.myPageLogoutTitle, style: const TextStyle(color: Colors.white)),
+        content: Text(l10n.myPageLogoutConfirm,
+            style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('로그아웃',
-                style: TextStyle(color: Colors.white70)),
+            child: Text(l10n.myPageLogoutTitle,
+                style: const TextStyle(color: Colors.white70)),
           ),
         ],
       ),
@@ -172,32 +176,33 @@ class MyPageScreen extends ConsumerWidget {
     WidgetRef ref,
     String current,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController(text: current);
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('닉네임 변경',
-            style: TextStyle(color: Colors.white)),
+        title: Text(l10n.myPageNicknameDialogTitle,
+            style: const TextStyle(color: Colors.white)),
         content: TextField(
           controller: controller,
           maxLength: 20,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: '새 닉네임 (2~20자)',
-            hintStyle: TextStyle(color: Colors.white38),
-            counterStyle: TextStyle(color: Colors.white38),
+          decoration: InputDecoration(
+            hintText: l10n.myPageNicknameHint,
+            hintStyle: const TextStyle(color: Colors.white38),
+            counterStyle: const TextStyle(color: Colors.white38),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('변경',
-                style: TextStyle(color: Colors.purpleAccent)),
+            child: Text(l10n.myPageChangeButton,
+                style: const TextStyle(color: Colors.purpleAccent)),
           ),
         ],
       ),
@@ -208,14 +213,14 @@ class MyPageScreen extends ConsumerWidget {
       await ref.read(userProvider.notifier).fetchMe();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('닉네임이 변경되었습니다.')),
+          SnackBar(content: Text(l10n.myPageNicknameChanged)),
         );
       }
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
           ? (e.error as ApiException).message
-          : '닉네임 변경에 실패했습니다.';
+          : l10n.myPageNicknameChangeFailed;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );
@@ -231,7 +236,7 @@ class MyPageScreen extends ConsumerWidget {
       if (!context.mounted) return;
       final msg = e.error is ApiException
           ? (e.error as ApiException).message
-          : 'NSFW 설정 변경에 실패했습니다.';
+          : AppLocalizations.of(context).myPageNsfwChangeFailed;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );
@@ -239,25 +244,26 @@ class MyPageScreen extends ConsumerWidget {
   }
 
   Future<void> _doAdultVerify(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('성인 인증',
-            style: TextStyle(color: Colors.white)),
-        content: const Text(
-          '만 19세 이상이며 성인 콘텐츠 이용에 동의합니까?',
-          style: TextStyle(color: Colors.white70),
+        title: Text(l10n.myPageAdultDialogTitle,
+            style: const TextStyle(color: Colors.white)),
+        content: Text(
+          l10n.myPageAdultDialogContent,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('아니오', style: TextStyle(color: Colors.grey)),
+            child: Text(l10n.myPageDisagreeButton, style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('동의',
-                style: TextStyle(color: Colors.purpleAccent)),
+            child: Text(l10n.myPageAgreeButton,
+                style: const TextStyle(color: Colors.purpleAccent)),
           ),
         ],
       ),
@@ -268,14 +274,14 @@ class MyPageScreen extends ConsumerWidget {
       await ref.read(userProvider.notifier).fetchMe();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('성인 인증이 완료되었습니다.')),
+          SnackBar(content: Text(l10n.myPageAdultVerifComplete)),
         );
       }
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
           ? (e.error as ApiException).message
-          : '성인 인증에 실패했습니다.';
+          : l10n.myPageAdultVerifTitle;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );
@@ -283,27 +289,26 @@ class MyPageScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmWithdraw(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('탈퇴 요청',
-            style: TextStyle(color: Colors.redAccent)),
-        content: const Text(
-          '탈퇴 요청 시 24시간 후 계정이 영구 삭제되며,\n'
-          '보유 코인/보석/콘텐츠가 모두 사라집니다.\n\n'
-          '24시간 이내에는 취소할 수 있습니다.',
-          style: TextStyle(color: Colors.white70),
+        title: Text(l10n.myPageWithdrawTitle,
+            style: const TextStyle(color: Colors.redAccent)),
+        content: Text(
+          l10n.myPageWithdrawDesc,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('탈퇴 요청',
-                style: TextStyle(color: Colors.redAccent)),
+            child: Text(l10n.myPageWithdrawTitle,
+                style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -314,16 +319,14 @@ class MyPageScreen extends ConsumerWidget {
       await ref.read(userProvider.notifier).fetchMe();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text(
-                  '탈퇴 요청이 접수되었습니다. 24시간 이내 취소 가능합니다.')),
+          SnackBar(content: Text(l10n.myPageWithdrawCancelDesc)),
         );
       }
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
           ? (e.error as ApiException).message
-          : '탈퇴 요청에 실패했습니다.';
+          : l10n.myPageWithdrawTitle;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );
@@ -331,19 +334,20 @@ class MyPageScreen extends ConsumerWidget {
   }
 
   Future<void> _cancelWithdraw(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     try {
       await apiClient.cancelWithdraw();
       await ref.read(userProvider.notifier).fetchMe();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('탈퇴 요청이 취소되었습니다.')),
+          SnackBar(content: Text(l10n.navCancelDeletion)),
         );
       }
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
           ? (e.error as ApiException).message
-          : '탈퇴 취소에 실패했습니다.';
+          : l10n.navCancelDeletionError;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );

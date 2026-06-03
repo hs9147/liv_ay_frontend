@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'auth_screen.dart';
 import 'home_screen.dart';
@@ -40,11 +41,11 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
         backgroundColor: Colors.black,
         selectedItemColor: Colors.purpleAccent,
         unselectedItemColor: Colors.white54,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: '홈'),
-          BottomNavigationBarItem(icon: Icon(Icons.edit), label: '창작'),
-          BottomNavigationBarItem(icon: Icon(Icons.store), label: '상점'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: '프로필'),
+        items: [
+          BottomNavigationBarItem(icon: const Icon(Icons.home), label: AppLocalizations.of(context).navHome),
+          BottomNavigationBarItem(icon: const Icon(Icons.edit), label: AppLocalizations.of(context).navCreator),
+          BottomNavigationBarItem(icon: const Icon(Icons.store), label: AppLocalizations.of(context).navStore),
+          BottomNavigationBarItem(icon: const Icon(Icons.person), label: AppLocalizations.of(context).navProfile),
         ],
       ),
     );
@@ -67,19 +68,19 @@ class _WithdrawPendingScreen extends ConsumerWidget {
               children: [
                 const Icon(Icons.account_circle_outlined, color: Colors.white38, size: 80),
                 const SizedBox(height: 24),
-                const Text(
-                  '탈퇴 요청 처리 중',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).navDeletionPending,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  '탈퇴 요청이 접수되었습니다.\n처리 완료까지 최대 7일이 소요됩니다.',
+                Text(
+                  AppLocalizations.of(context).navDeletionPendingDesc,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white54, fontSize: 14),
+                  style: const TextStyle(color: Colors.white54, fontSize: 14),
                 ),
                 const SizedBox(height: 40),
                 SizedBox(
@@ -99,7 +100,7 @@ class _WithdrawPendingScreen extends ConsumerWidget {
                         );
                       }
                     },
-                    child: const Text('로그아웃', style: TextStyle(color: Colors.white70)),
+                    child: Text(AppLocalizations.of(context).navLogout, style: const TextStyle(color: Colors.white70)),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -117,12 +118,12 @@ class _WithdrawPendingScreen extends ConsumerWidget {
                       } catch (_) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('탈퇴 취소에 실패했습니다.')),
+                            SnackBar(content: Text(AppLocalizations.of(context).navCancelDeletionError)),
                           );
                         }
                       }
                     },
-                    child: const Text('탈퇴 취소', style: TextStyle(color: Colors.white)),
+                    child: Text(AppLocalizations.of(context).navCancelDeletion, style: const TextStyle(color: Colors.white)),
                   ),
                 ),
               ],
