@@ -278,7 +278,28 @@ class AppLocalizations {
   String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
   String get multiLobbyJoinParty => _t('multiLobbyJoinParty');
   String get multiLobbyMyParty => _t('multiLobbyMyParty');
-
+  String get multiLobbyRoomSettings => _t('multiLobbyRoomSettings');
+  String get multiLobbyGameMode => _t('multiLobbyGameMode');
+  String get multiLobbySyncMode => _t('multiLobbySyncMode');
+  String get multiLobbyAsyncMode => _t('multiLobbyAsyncMode');
+  String get multiLobbyMaxPlayers => _t('multiLobbyMaxPlayers');
+  String get multiLobbyPartySize => _t('multiLobbyPartySize');
+  String get multiLobbyTurnTimeLimit => _t('multiLobbyTurnTimeLimit');
+  String get multiLobbyNoTimeLimit => _t('multiLobbyNoTimeLimit');
+  String get multiLobbyTimeoutChange => _t('multiLobbyTimeoutChange');
+  String get multiLobbyTimeoutNone => _t('multiLobbyTimeoutNone');
+  String get multiLobbyTimeoutMinor => _t('multiLobbyTimeoutMinor');
+  String get multiLobbyTimeoutModerate => _t('multiLobbyTimeoutModerate');
+  String get multiLobbyTimeoutDrastic => _t('multiLobbyTimeoutDrastic');
+  String get multiLobbyCharacterSelection => _t('multiLobbyCharacterSelection');
+  String get multiLobbyCharSelPlayer => _t('multiLobbyCharSelPlayer');
+  String get multiLobbyCharSelRandom => _t('multiLobbyCharSelRandom');
+  String get multiLobbyCharPublic => _t('multiLobbyCharPublic');
+  String get multiLobbyAllowLateJoin => _t('multiLobbyAllowLateJoin');
+  String get multiLobbyAllowPartyChange => _t('multiLobbyAllowPartyChange');
+  String get multiLobbySelectCharacter => _t('multiLobbySelectCharacter');
+  String get multiLobbyCharacterIdHint => _t('multiLobbyCharacterIdHint');
+  String get multiLobbyJoinVotePending => _t('multiLobbyJoinVotePending');
 
   // ── AppBar / Common widgets ───────────────────────────────────────────────
   String get mediaLibraryTooltip => _t('mediaLibraryTooltip');
@@ -1577,6 +1598,28 @@ class AppLocalizations {
     'multiLobbyPartyN': '파티 {id}',
     'multiLobbyJoinParty': '파티 참여',
     'multiLobbyMyParty': '내 파티',
+    'multiLobbyRoomSettings': '방 설정',
+    'multiLobbyGameMode': '게임 모드',
+    'multiLobbySyncMode': '동기 (전원 제출)',
+    'multiLobbyAsyncMode': '비동기 (즉시 진행)',
+    'multiLobbyMaxPlayers': '최대 인원',
+    'multiLobbyPartySize': '파티 크기',
+    'multiLobbyTurnTimeLimit': '턴 제한 시간',
+    'multiLobbyNoTimeLimit': '제한 없음',
+    'multiLobbyTimeoutChange': '타임아웃 변화',
+    'multiLobbyTimeoutNone': '없음',
+    'multiLobbyTimeoutMinor': '약함',
+    'multiLobbyTimeoutModerate': '보통',
+    'multiLobbyTimeoutDrastic': '강함',
+    'multiLobbyCharacterSelection': '캐릭터 선택',
+    'multiLobbyCharSelPlayer': '직접 선택',
+    'multiLobbyCharSelRandom': '자동 배정',
+    'multiLobbyCharPublic': '캐릭터 공개',
+    'multiLobbyAllowLateJoin': '게임 중 입장 허용',
+    'multiLobbyAllowPartyChange': '게임 중 파티 이동 허용',
+    'multiLobbySelectCharacter': '캐릭터 선택',
+    'multiLobbyCharacterIdHint': '캐릭터 ID 입력',
+    'multiLobbyJoinVotePending': '합류 신청 투표 진행 중',
     'langSettingsTitle': '언어 설정',
     'langSettingsUiLanguage': 'UI 언어',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
@@ -2336,6 +2379,28 @@ class AppLocalizations {
     'multiLobbyPartyN': 'Party {id}',
     'multiLobbyJoinParty': 'Join Party',
     'multiLobbyMyParty': 'My Party',
+    'multiLobbyRoomSettings': 'Room Settings',
+    'multiLobbyGameMode': 'Game Mode',
+    'multiLobbySyncMode': 'Sync (All Submit)',
+    'multiLobbyAsyncMode': 'Async (Instant)',
+    'multiLobbyMaxPlayers': 'Max Players',
+    'multiLobbyPartySize': 'Party Size',
+    'multiLobbyTurnTimeLimit': 'Turn Time Limit',
+    'multiLobbyNoTimeLimit': 'No Limit',
+    'multiLobbyTimeoutChange': 'Timeout Effect',
+    'multiLobbyTimeoutNone': 'None',
+    'multiLobbyTimeoutMinor': 'Minor',
+    'multiLobbyTimeoutModerate': 'Moderate',
+    'multiLobbyTimeoutDrastic': 'Drastic',
+    'multiLobbyCharacterSelection': 'Character Selection',
+    'multiLobbyCharSelPlayer': 'Player Chooses',
+    'multiLobbyCharSelRandom': 'Random Assign',
+    'multiLobbyCharPublic': 'Public Characters',
+    'multiLobbyAllowLateJoin': 'Allow Late Join',
+    'multiLobbyAllowPartyChange': 'Allow Party Change',
+    'multiLobbySelectCharacter': 'Select Character',
+    'multiLobbyCharacterIdHint': 'Enter character ID',
+    'multiLobbyJoinVotePending': 'Join request vote in progress',
     // Language Settings
     'langSettingsTitle': 'Language Settings',
     'langSettingsUiLanguage': 'UI Language',
@@ -3024,6 +3089,28 @@ class AppLocalizations {
     'multiLobbyPartyN': 'パーティ{id}',
     'multiLobbyJoinParty': '参加申請',
     'multiLobbyMyParty': 'マイパーティ',
+    'multiLobbyRoomSettings': 'ルーム設定',
+    'multiLobbyGameMode': 'ゲームモード',
+    'multiLobbySyncMode': 'シンク（全員提出）',
+    'multiLobbyAsyncMode': '非同期（即時進行）',
+    'multiLobbyMaxPlayers': '最大人数',
+    'multiLobbyPartySize': 'パーティサイズ',
+    'multiLobbyTurnTimeLimit': 'ターン制限時間',
+    'multiLobbyNoTimeLimit': '制限なし',
+    'multiLobbyTimeoutChange': 'タイムアウト効果',
+    'multiLobbyTimeoutNone': 'なし',
+    'multiLobbyTimeoutMinor': '小',
+    'multiLobbyTimeoutModerate': '中',
+    'multiLobbyTimeoutDrastic': '大',
+    'multiLobbyCharacterSelection': 'キャラクター選択',
+    'multiLobbyCharSelPlayer': 'プレイヤー選択',
+    'multiLobbyCharSelRandom': 'ランダム配定',
+    'multiLobbyCharPublic': 'キャラクター公開',
+    'multiLobbyAllowLateJoin': '途中参加許可',
+    'multiLobbyAllowPartyChange': 'パーティ移動許可',
+    'multiLobbySelectCharacter': 'キャラクター選択',
+    'multiLobbyCharacterIdHint': 'キャラクターID入力',
+    'multiLobbyJoinVotePending': '参加申請投票中',
 
     // Language Settings
     'langSettingsTitle': '言語設定',
@@ -3713,6 +3800,28 @@ class AppLocalizations {
     'multiLobbyPartyN': '队伍{id}',
     'multiLobbyJoinParty': '申请加入',
     'multiLobbyMyParty': '我的队伍',
+    'multiLobbyRoomSettings': '房间设置',
+    'multiLobbyGameMode': '游戏模式',
+    'multiLobbySyncMode': '同步（全员提交）',
+    'multiLobbyAsyncMode': '异步（即时进行）',
+    'multiLobbyMaxPlayers': '最大人数',
+    'multiLobbyPartySize': '队伍人数',
+    'multiLobbyTurnTimeLimit': '回合时限',
+    'multiLobbyNoTimeLimit': '无限制',
+    'multiLobbyTimeoutChange': '超时效果',
+    'multiLobbyTimeoutNone': '无',
+    'multiLobbyTimeoutMinor': '小',
+    'multiLobbyTimeoutModerate': '中',
+    'multiLobbyTimeoutDrastic': '大',
+    'multiLobbyCharacterSelection': '角色选择',
+    'multiLobbyCharSelPlayer': '玩家选择',
+    'multiLobbyCharSelRandom': '随机分配',
+    'multiLobbyCharPublic': '角色公开',
+    'multiLobbyAllowLateJoin': '允许途中加入',
+    'multiLobbyAllowPartyChange': '允许换队伍',
+    'multiLobbySelectCharacter': '选择角色',
+    'multiLobbyCharacterIdHint': '输入角色ID',
+    'multiLobbyJoinVotePending': '加入申请投票中',
 
     // Language Settings
     'langSettingsTitle': '语言设置',

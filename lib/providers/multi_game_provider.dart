@@ -241,7 +241,17 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final token = await user.getIdToken();
+    String? token;
+    try {
+      token = await user.getIdToken(true); // 항상 최신 토큰 사용
+    } catch (e) {
+      debugPrint('SSE token refresh failed: $e');
+      Future.delayed(const Duration(seconds: 5), () {
+        if (!_disposed) _listenSse(instanceId);
+      });
+      return;
+    }
+
     _sseClient = http.Client();
 
     final request = http.Request('GET', Uri.parse(url));
@@ -251,6 +261,14 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
 
     try {
       final response = await _sseClient!.send(request);
+      if (response.statusCode != 200) {
+        debugPrint('SSE HTTP ${response.statusCode}');
+        Future.delayed(const Duration(seconds: 5), () {
+          if (!_disposed) _listenSse(instanceId);
+        });
+        return;
+      }
+
       String buffer = '';
 
       _sseSub = response.stream
@@ -260,33 +278,36 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
           buffer += chunk;
           while (buffer.contains('\n\n')) {
             final idx = buffer.indexOf('\n\n');
-            final event = buffer.substring(0, idx).trim();
+            final block = buffer.substring(0, idx).trim();
             buffer = buffer.substring(idx + 2);
-            if (event.startsWith('data: ')) {
-              final jsonStr = event.substring(6);
-              try {
-                final data = jsonDecode(jsonStr) as Map<String, dynamic>;
-                final room = MultiInstance.fromJson(data);
-                state = state.copyWith(
-                  room: () => room,
-                  isLoading: false,
-                  isWaiting: _shouldKeepWaiting(room),
-                );
-              } catch (e) {
-                debugPrint('SSE parse error: $e');
+            // SSE comment lines (keepalive) 무시
+            if (block.isEmpty || block.startsWith(':')) continue;
+            for (final line in block.split('\n')) {
+              if (line.startsWith('data: ')) {
+                final jsonStr = line.substring(6).trim();
+                if (jsonStr.isEmpty) continue;
+                try {
+                  final data = jsonDecode(jsonStr) as Map<String, dynamic>;
+                  final room = MultiInstance.fromJson(data);
+                  state = state.copyWith(
+                    room: () => room,
+                    isLoading: false,
+                    isWaiting: _shouldKeepWaiting(room),
+                  );
+                } catch (e) {
+                  debugPrint('SSE parse error: $e');
+                }
               }
             }
           }
         },
         onError: (e) {
           debugPrint('SSE error: $e');
-          // 재연결: 5초 후 재시도
           Future.delayed(const Duration(seconds: 5), () {
             if (!_disposed) _listenSse(instanceId);
           });
         },
         onDone: () {
-          // 스트림 종료 시 재연결
           Future.delayed(const Duration(seconds: 3), () {
             if (!_disposed) _listenSse(instanceId);
           });
@@ -294,6 +315,9 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
       );
     } catch (e) {
       debugPrint('SSE connection failed: $e');
+      Future.delayed(const Duration(seconds: 5), () {
+        if (!_disposed) _listenSse(instanceId);
+      });
     }
   }
 
@@ -305,14 +329,15 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
     final me = party.members[_currentUid];
     // 내가 제출하지 않았으면 대기 불필요
     if (me?.actionSubmitted != true) return false;
-    // 새 씬이 준비됐으면 대기 해제
-    if (party.currentSceneStatus == 'ready') return false;
+    // 씬 상태가 없거나 준비 완료면 대기 해제
+    final sceneStatus = party.currentSceneStatus;
+    if (sceneStatus == null || sceneStatus == 'ready') return false;
     // 비동기 모드: 내 씬 처리 중이면 대기
     if (room.gameMode == 'async') {
-      return party.currentSceneStatus == 'processing';
+      return sceneStatus == 'processing';
     }
-    // 동기 모드: 씬 처리 중 또는 아직 방 전체 큐 미완성이면 대기
-    return true;
+    // 동기 모드: 씬 처리 중이면 대기 유지
+    return sceneStatus == 'processing';
   }
 
   void _cancelSse() {
