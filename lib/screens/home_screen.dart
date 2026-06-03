@@ -641,7 +641,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: Colors.purpleAccent)))),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
                 data: (keywords) {
                   if (keywords.isEmpty) {
                     return Padding(
@@ -686,7 +686,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: Colors.purpleAccent)))),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
                 data: (authors) {
                   if (authors.isEmpty) {
                     return Padding(
@@ -736,7 +736,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final maxSlots = ref.read(userProvider).gameSlotLimit;
     return sessionsAsync.when(
       loading: () => _buildResumeShell([], maxSlots),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (sessions) =>
           _buildResumeShell(sessions.take(maxSlots).toList(), maxSlots),
     );
@@ -764,7 +764,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
             itemCount: maxSlots,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               if (i < sessions.length) {
                 return _buildResumeCard(sessions[i]);
@@ -874,7 +874,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Center(
               child: CircularProgressIndicator(
                   color: Colors.purpleAccent))),
-      error: (_, __) => SizedBox(
+      error: (_, _) => SizedBox(
           height: 200,
           child: ErrorState(
             message: AppLocalizations.of(context).homeSearchResultsError,
@@ -894,7 +894,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: list.length,
-          separatorBuilder: (_, __) =>
+          separatorBuilder: (_, _) =>
               const Divider(color: Colors.white12),
           itemBuilder: (context, index) {
             final content = list[index];
@@ -934,7 +934,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: list.length,
-              separatorBuilder: (_, __) =>
+              separatorBuilder: (_, _) =>
                   const Divider(color: Colors.white12),
               itemBuilder: (context, index) {
                 final content = list[index];
@@ -1101,7 +1101,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
             itemCount: _myRegisteredWorks.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) =>
                 _buildMyWorkCard(_myRegisteredWorks[i]),
           ),
@@ -1293,7 +1293,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Center(
               child: CircularProgressIndicator(
                   color: Colors.purpleAccent))),
-      error: (_, __) => SizedBox(
+      error: (_, _) => SizedBox(
           height: 160,
           child: ErrorState(message: AppLocalizations.of(context).homeTrendingLoadFailed)),
       data: (list) {
@@ -1313,7 +1313,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
             itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            separatorBuilder: (_, _) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
