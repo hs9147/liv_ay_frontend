@@ -357,7 +357,7 @@ Future<void> _onNewContent() async {
           backgroundColor: const Color(0xFF1E1E2C),
           title: Text(AppLocalizations.of(ctx).creatorDuplicateTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           content: Text(
-            AppLocalizations.of(ctx).creatorDuplicateSlotFull.replaceAll('{used}', '$_slotUsed').replaceAll('{max}', '$_slotMax'),
+            AppLocalizations.of(ctx).creatorDuplicateSlotFull('$_slotUsed', '$_slotMax'),
             style: const TextStyle(color: Colors.white70),
           ),
           actions: [
@@ -401,7 +401,7 @@ void _confirmAndDelete(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(ctx).creatorDeleteConfirmContent.replaceAll('{title}', title),
+            Text(AppLocalizations.of(ctx).creatorDeleteConfirmContent(title),
                 style: const TextStyle(color: Colors.white70)),
             const SizedBox(height: 12),
             Text(AppLocalizations.of(ctx).creatorDeleteWarning, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
@@ -450,7 +450,7 @@ void _confirmAndDelete(
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: Text(AppLocalizations.of(ctx).creatorPublishConfirmTitle, style: const TextStyle(color: Colors.white)),
-        content: Text(AppLocalizations.of(ctx).creatorPublishConfirmContent.replaceAll('{title}', title),
+        content: Text(AppLocalizations.of(ctx).creatorPublishConfirmContent(title),
             style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
@@ -497,7 +497,7 @@ void _confirmAndDelete(
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
         title: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmTitle, style: const TextStyle(color: Colors.white)),
-        content: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmContent.replaceAll('{title}', title),
+        content: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmContent(title),
             style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
