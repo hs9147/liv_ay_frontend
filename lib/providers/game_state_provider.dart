@@ -80,10 +80,9 @@ class GameState {
 
 // ── Notifier ────────────────────────────────────────────────────────────────────────
 
-class GameStateNotifier extends StateNotifier<GameState> {
-  final Ref _ref;
-
-  GameStateNotifier(this._ref) : super(const GameState());
+class GameStateNotifier extends AutoDisposeNotifier<GameState> {
+  @override
+  GameState build() => const GameState();
 
   /// Widget props에서 초기 상태 설정. initState()에서 호출.
   void initFromWidgetProps(
@@ -216,7 +215,7 @@ class GameStateNotifier extends StateNotifier<GameState> {
   }
 
   void _handleAudio(Map<String, dynamic> res) {
-    final audio = _ref.read(audioManagerProvider);
+    final audio = ref.read(audioManagerProvider);
     final bgm = res['bgm_hint'] as Map<String, dynamic>?;
     if (bgm != null) {
       if (bgm['action'] == 'stop') {
@@ -249,6 +248,6 @@ class GameStateNotifier extends StateNotifier<GameState> {
 // ── Provider ────────────────────────────────────────────────────────────────────────
 
 final gameStateProvider =
-    StateNotifierProvider.autoDispose<GameStateNotifier, GameState>(
-  (ref) => GameStateNotifier(ref),
+    AutoDisposeNotifierProvider<GameStateNotifier, GameState>(
+  GameStateNotifier.new,
 );

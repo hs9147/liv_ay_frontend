@@ -46,13 +46,22 @@ class MultiGameState {
 
 // ── Notifier ──────────────────────────────────────────────────
 
-class MultiGameNotifier extends StateNotifier<MultiGameState> {
-  final ApiClient _api;
+class MultiGameNotifier extends Notifier<MultiGameState> {
+  late final ApiClient _api;
   StreamSubscription<String>? _sseSub;
   http.Client? _sseClient;
   bool _disposed = false;
 
-  MultiGameNotifier(this._api) : super(const MultiGameState());
+  @override
+  MultiGameState build() {
+    _api = apiClient;
+    ref.onDispose(() {
+      _disposed = true;
+      _sseSub?.cancel();
+      _sseClient?.close();
+    });
+    return const MultiGameState();
+  }
 
   String get _currentUid => FirebaseAuth.instance.currentUser?.uid ?? '';
 
@@ -362,17 +371,11 @@ class MultiGameNotifier extends StateNotifier<MultiGameState> {
     state = const MultiGameState();
   }
 
-  @override
-  void dispose() {
-    _disposed = true;
-    _cancelSse();
-    super.dispose();
-  }
 }
 
 // ── Provider ──────────────────────────────────────────────────
 
 final multiGameProvider =
-    StateNotifierProvider<MultiGameNotifier, MultiGameState>(
-  (ref) => MultiGameNotifier(apiClient),
+    NotifierProvider<MultiGameNotifier, MultiGameState>(
+  MultiGameNotifier.new,
 );

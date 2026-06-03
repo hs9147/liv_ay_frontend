@@ -82,14 +82,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(l10n.homeMultiSessionJoinTitle, style: const TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).homeMultiSessionJoinTitle, style: const TextStyle(color: Colors.white)),
         content: TextField(
           controller: controller,
           autofocus: true,
           style: const TextStyle(color: Colors.white),
           textCapitalization: TextCapitalization.characters,
           decoration: InputDecoration(
-            hintText: l10n.homeSessionIdHint,
+            hintText: AppLocalizations.of(context).homeSessionIdHint,
             hintStyle: const TextStyle(color: Colors.white38),
             enabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.white24),
@@ -104,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -113,7 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final v = controller.text.trim();
               Navigator.pop(ctx, v.isEmpty ? null : v);
             },
-            child: Text(l10n.homeJoinButton, style: const TextStyle(color: Colors.white)),
+            child: Text(AppLocalizations.of(context).homeJoinButton, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -137,7 +137,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     Navigator.pop(context);
 
     if (!ok) {
-      final err = ref.read(multiGameProvider).error ?? l10n.homeMultiSessionJoinFailed;
+      final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).homeMultiSessionJoinFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
       return;
     }
@@ -204,7 +204,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(
             (e.error is ApiException)
                 ? (e.error as ApiException).message
-                : l10n.homeGameStartFailed,
+                : AppLocalizations.of(context).homeGameStartFailed,
           ),
         ),
       );
@@ -240,7 +240,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.homeGameSessionsLoadFailed)),
+        SnackBar(content: Text(AppLocalizations.of(context).homeGameSessionsLoadFailed)),
       );
       return;
     }
@@ -250,12 +250,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(l10n.homeGameSlotFullTitle, style: const TextStyle(color: Colors.white, fontSize: 16)),
+        title: Text(AppLocalizations.of(context).homeGameSlotFullTitle, style: const TextStyle(color: Colors.white, fontSize: 16)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.homeGameSlotFullContent, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            Text(AppLocalizations.of(context).homeGameSlotFullContent, style: const TextStyle(color: Colors.white70, fontSize: 13)),
             const SizedBox(height: 12),
             ...sessions.map((session) {
               final sId = session['session_id'] as String? ?? '';
@@ -267,7 +267,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 title: Text(title,
                     style: const TextStyle(
                         color: Colors.white, fontSize: 14)),
-                subtitle: Text('${l10n.homeGameSlotLabel} ${session['slot'] ?? '-'}',
+                subtitle: Text('${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
                     style: const TextStyle(
                         color: Colors.white54, fontSize: 12)),
                 trailing: const Icon(Icons.delete_outline,
@@ -281,7 +281,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child:
-                Text(l10n.cancel, style: const TextStyle(color: Colors.white54)),
+                Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
         ],
       ),
@@ -294,7 +294,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.homeGameStartFailed)),
+        SnackBar(content: Text(AppLocalizations.of(context).homeGameStartFailed)),
       );
       return;
     }
@@ -308,19 +308,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(l10n.homeGameDeleteTitle, style: const TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).homeGameDeleteTitle, style: const TextStyle(color: Colors.white)),
         content: Text(
-          l10n.homeGameDeleteConfirm.replaceAll('{title}', title),
+          AppLocalizations.of(context).homeGameDeleteConfirm(title),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.redAccent)),
+            child: Text(AppLocalizations.of(context).delete, style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -334,7 +334,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.homeGameDeleteFailed)),
+        SnackBar(content: Text(AppLocalizations.of(context).homeGameDeleteFailed)),
       );
     }
   }
@@ -378,7 +378,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ListTile(
               leading:
                   const Icon(Icons.play_arrow, color: Colors.purpleAccent),
-              title: Text(l10n.homeContentPlayAlone, style: const TextStyle(color: Colors.white)),
+              title: Text(AppLocalizations.of(context).homeContentPlayAlone, style: const TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 _startNewGame(content.contentId);
@@ -386,8 +386,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.group, color: Colors.cyanAccent),
-              title: Text(l10n.homeContentPlayMulti, style: const TextStyle(color: Colors.white)),
-              subtitle: Text(l10n.homeContentPlayMultiSubtitle, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+              title: Text(AppLocalizations.of(context).homeContentPlayMulti, style: const TextStyle(color: Colors.white)),
+              subtitle: Text(AppLocalizations.of(context).homeContentPlayMultiSubtitle, style: const TextStyle(color: Colors.white38, fontSize: 12)),
               onTap: () {
                 Navigator.pop(context);
                 _startMultiGame(content.contentId, content.title);
@@ -396,7 +396,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ListTile(
               leading: const Icon(Icons.flag_outlined,
                   color: Colors.redAccent),
-              title: Text(l10n.homeContentReport, style: const TextStyle(color: Colors.redAccent)),
+              title: Text(AppLocalizations.of(context).homeContentReport, style: const TextStyle(color: Colors.redAccent)),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -424,17 +424,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final trendingAsync = ref.watch(trendingContentsProvider);
     final sessionsAsync = ref.watch(gameSessionsProvider);
 
-    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.homeAppbarTitle),
+        title: Text(AppLocalizations.of(context).homeAppbarTitle),
         leadingWidth: 96,
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
               icon: const Icon(Icons.photo_library_outlined),
-              tooltip: l10n.mediaLibraryTooltip,
+              tooltip: AppLocalizations.of(context).mediaLibraryTooltip,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const MediaLibraryScreen()),
@@ -442,7 +441,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.group_add_outlined),
-              tooltip: l10n.homeJoinSessionTooltip,
+              tooltip: AppLocalizations.of(context).homeJoinSessionTooltip,
               onPressed: _showJoinSessionDialog,
             ),
           ],
@@ -487,7 +486,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
-                    l10n.homeFeaturedTitle,
+                    AppLocalizations.of(context).homeFeaturedTitle,
                     style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -500,7 +499,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
-                    l10n.homeTrendingTitle,
+                    AppLocalizations.of(context).homeTrendingTitle,
                     style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -539,7 +538,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       textInputAction: TextInputAction.search,
       onSubmitted: _submitSearch,
       decoration: InputDecoration(
-        hintText: l10n.homeSearchPlaceholder,
+        hintText: AppLocalizations.of(context).homeSearchPlaceholder,
         hintStyle: const TextStyle(color: Colors.white38),
         prefixIcon: const Icon(Icons.search, color: Colors.white38),
         suffixIcon: _searchQuery.isNotEmpty
@@ -572,14 +571,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.homeRecentSearchesTitle,
+                Text(AppLocalizations.of(context).homeRecentSearchesTitle,
                     style: TextStyle(
                         color: Colors.white70,
                         fontSize: 14,
                         fontWeight: FontWeight.bold)),
                 TextButton(
                   onPressed: _clearRecentSearches,
-                  child: Text(l10n.homeRecentSearchesClearAll,
+                  child: Text(AppLocalizations.of(context).homeRecentSearchesClearAll,
                       style:
                           TextStyle(color: Colors.white38, fontSize: 12)),
                 ),
@@ -623,9 +622,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // ── 인기 검색어 순위 / 작가 순위 탭 ──────────────────────
           Row(
             children: [
-              _searchTabButton(0, l10n.homePopularKeywordsTab),
+              _searchTabButton(0, AppLocalizations.of(context).homePopularKeywordsTab),
               const SizedBox(width: 8),
-              _searchTabButton(1, l10n.homeAuthorRankingsTab),
+              _searchTabButton(1, AppLocalizations.of(context).homeAuthorRankingsTab),
             ],
           ),
           const SizedBox(height: 12),
@@ -859,7 +858,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const Icon(Icons.add_circle_outline,
               color: Colors.white24, size: 28),
           const SizedBox(height: 4),
-          Text('${l10n.homeEmptySlotLabel} $slotNumber',
+          Text('${AppLocalizations.of(context).homeEmptySlotLabel} $slotNumber',
               style:
                   const TextStyle(color: Colors.white24, fontSize: 11)),
         ],
