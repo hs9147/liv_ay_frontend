@@ -2234,10 +2234,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Widget _buildPaidExtractionProgress() {
-    const stages = [
-      ('scene_extraction', AppLocalizations.of(context).ugcExtractProgressAnalyzingScenes),
-      ('event_determination', AppLocalizations.of(context).ugcExtractProgressAnalyzingFlow),
-      ('event_relationship', AppLocalizations.of(context).ugcExtractProgressAnalyzingRelations),
+    final l = AppLocalizations.of(context);
+    final stages = [
+      ('scene_extraction', l.ugcExtractProgressAnalyzingScenes),
+      ('event_determination', l.ugcExtractProgressAnalyzingFlow),
+      ('event_relationship', l.ugcExtractProgressAnalyzingRelations),
     ];
     const stageOrder = ['scene_extraction', 'event_determination', 'event_relationship'];
     final currentIdx = stageOrder.indexOf(_paidExtractStage);
