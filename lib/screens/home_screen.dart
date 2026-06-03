@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
@@ -204,6 +205,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  static const _kMyContentSessionsKey = 'my_content_session_ids';
+
+  Future<void> _markMyContentSession(String sessionId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_kMyContentSessionsKey) ?? [];
+    if (!ids.contains(sessionId)) {
+      ids.add(sessionId);
+      await prefs.setStringList(_kMyContentSessionsKey, ids);
+    }
+  }
+
+  Future<bool> _isMyContentSession(String sessionId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_kMyContentSessionsKey) ?? [])
+        .contains(sessionId);
+  }
+
   /// 새 게임 시작 — 항상 새 세션 생성
   Future<void> _startNewGame(String contentId, {bool isMyContent = false}) async {
     showDialog(
@@ -217,6 +235,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     try {
       final res = await apiClient.startGame(contentId, 1);
       final sessionId = res['session_id'] as String? ?? '';
+
+      if (isMyContent && sessionId.isNotEmpty) {
+        await _markMyContentSession(sessionId);
+      }
 
       if (!mounted) return;
       Navigator.pop(context);
@@ -264,12 +286,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
   Future<void> _resumeWithSession(String sessionId, String contentId) async {
+    final isMyContent = await _isMyContentSession(sessionId);
+    if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => GameplayScreen(
           contentId: contentId,
           sessionId: sessionId,
+          isMyContent: isMyContent,
         ),
       ),
     );
