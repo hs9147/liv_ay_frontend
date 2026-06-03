@@ -3707,7 +3707,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .where((e) => e.key != eventIndex && e.value.name.trim().isNotEmpty)
         .toList();
 
-    const statOptions = [
+    final statOptions = [
       ('joy', AppLocalizations.of(context).ugcEmotionJoy), ('anger', AppLocalizations.of(context).ugcEmotionAnger), ('sadness', AppLocalizations.of(context).ugcEmotionSadness), ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
       ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
       ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
