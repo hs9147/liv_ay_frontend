@@ -131,21 +131,27 @@ class TimerState {
   final bool isPaused;
   final DateTime? turnStartedAt;
   final double elapsedBeforePause;
+  final DateTime? pausedAt;
 
   const TimerState({
     this.isPaused = false,
     this.turnStartedAt,
     this.elapsedBeforePause = 0.0,
+    this.pausedAt,
   });
 
   factory TimerState.fromJson(Map<String, dynamic> json) {
     DateTime? startedAt;
-    final raw = json['turn_started_at'];
-    if (raw is String) startedAt = DateTime.tryParse(raw)?.toLocal();
+    final rawStart = json['turn_started_at'];
+    if (rawStart is String) startedAt = DateTime.tryParse(rawStart)?.toLocal();
+    DateTime? pausedAt;
+    final rawPaused = json['paused_at'];
+    if (rawPaused is String) pausedAt = DateTime.tryParse(rawPaused)?.toLocal();
     return TimerState(
       isPaused: json['is_paused'] as bool? ?? false,
       turnStartedAt: startedAt,
       elapsedBeforePause: (json['elapsed_before_pause'] as num?)?.toDouble() ?? 0.0,
+      pausedAt: pausedAt,
     );
   }
 
@@ -226,18 +232,26 @@ class RoomPlayer {
   final String uid;
   final String nickname;
   final String? partyId;
+  final DateTime? joinedAt;
 
   const RoomPlayer({
     required this.uid,
     this.nickname = '',
     this.partyId,
+    this.joinedAt,
   });
 
-  factory RoomPlayer.fromJson(Map<String, dynamic> json) => RoomPlayer(
-    uid: json['uid'] as String? ?? '',
-    nickname: json['nickname'] as String? ?? '',
-    partyId: json['party_id'] as String?,
-  );
+  factory RoomPlayer.fromJson(Map<String, dynamic> json) {
+    DateTime? joinedAt;
+    final raw = json['joined_at'];
+    if (raw is String) joinedAt = DateTime.tryParse(raw)?.toLocal();
+    return RoomPlayer(
+      uid: json['uid'] as String? ?? '',
+      nickname: json['nickname'] as String? ?? '',
+      partyId: json['party_id'] as String?,
+      joinedAt: joinedAt,
+    );
+  }
 }
 
 class MultiInstance {

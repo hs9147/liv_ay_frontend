@@ -5,18 +5,22 @@ class PartyStatusBar extends StatelessWidget {
   final Party party;
   final MultiInstance room;
   final String myUid;
+  /// 파티원 아바타 롱프레스 시 호출 (추방 투표 발의용)
+  final void Function(String memberUid)? onMemberLongPress;
 
   const PartyStatusBar({
     super.key,
     required this.party,
     required this.room,
     required this.myUid,
+    this.onMemberLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
     final activeCount = party.activeMembers.length;
-    final submittedCount = party.activeMembers.where((m) => m.actionSubmitted).length;
+    final submittedCount =
+        party.activeMembers.where((m) => m.actionSubmitted).length;
     final showSubmitCount = activeCount > 1;
 
     return Container(
@@ -25,7 +29,8 @@ class PartyStatusBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          ...party.members.values.map((m) => _buildAvatar(m)),
+          ...party.members.values
+              .map((m) => _buildAvatar(m)),
           const Spacer(),
           if (showSubmitCount) ...[
             Text(
@@ -79,18 +84,20 @@ class PartyStatusBar extends StatelessWidget {
           overlay = const Positioned(
             right: 0,
             bottom: 0,
-            child: Icon(Icons.check_circle, color: Colors.greenAccent, size: 12),
+            child: Icon(Icons.check_circle,
+                color: Colors.greenAccent, size: 12),
           );
         } else {
           overlay = const Positioned(
             right: 0,
             bottom: 0,
-            child: Icon(Icons.hourglass_empty, color: Colors.white38, size: 12),
+            child: Icon(Icons.hourglass_empty,
+                color: Colors.white38, size: 12),
           );
         }
     }
 
-    return Padding(
+    final avatar = Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Stack(
         children: [
@@ -112,5 +119,13 @@ class PartyStatusBar extends StatelessWidget {
         ],
       ),
     );
+
+    if (onMemberLongPress != null && !isMe) {
+      return GestureDetector(
+        onLongPress: () => onMemberLongPress!(member.uid),
+        child: avatar,
+      );
+    }
+    return avatar;
   }
 }

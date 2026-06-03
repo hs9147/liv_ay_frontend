@@ -425,16 +425,17 @@ class _MultiSessionLobbyScreenState
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 34,
               height: 34,
               child: Icon(Icons.person_outline,
                   color: Colors.white24, size: 22),
             ),
-            SizedBox(width: 12),
-            Text(AppLocalizations.of(context).sessionWaitingSlot, style: const TextStyle(color: Colors.white24)),
+            const SizedBox(width: 12),
+            Text(AppLocalizations.of(context).sessionWaitingSlot,
+                style: const TextStyle(color: Colors.white24)),
           ],
         ),
       );

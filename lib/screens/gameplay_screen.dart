@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
+import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
 import '../widgets/fullscreen_media_overlay.dart';
@@ -29,6 +30,7 @@ class GameplayScreen extends ConsumerStatefulWidget {
   final String? hostUid;
   final String? myUid;
   final String? conflictResolution; // 'host' | 'majority' | 'first'
+  final bool isMyContent;
 
   const GameplayScreen({
     super.key,
@@ -41,6 +43,7 @@ class GameplayScreen extends ConsumerStatefulWidget {
     this.hostUid,
     this.myUid,
     this.conflictResolution,
+    this.isMyContent = false,
   });
 
   @override
@@ -58,17 +61,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
   String _currentBgUrl = '';
   // 화풍 선택
-  List<Map<String, dynamic>> _imageStyles = const [];
   String _selectedStyle = 'anime';
   // 멀티플레이어 Firestore 구독
   StreamSubscription<DocumentSnapshot>? _firestoreSub;
+
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    _loadImageStyles();
     _loadSavedStyle();
     if (widget.isMulti) _subscribeFirestore();
     Future.microtask(() async {
@@ -356,22 +358,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     ];
   }
 
-  Future<void> _loadImageStyles() async {
-    try {
-      final res = await apiClient.getImageStyles();
-      final list = (res['styles'] as List?) ?? [];
-      if (mounted && list.isNotEmpty) {
-        setState(() =>
-            _imageStyles = list.cast<Map<String, dynamic>>());
-      }
-    } catch (_) {
-      if (mounted && _imageStyles.isEmpty) {
-        setState(() => _imageStyles =
-            List<Map<String, dynamic>>.from(_fallbackStyles(context)));
-      }
-    }
-  }
-
   Future<void> _loadSavedStyle() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_stylePrefKey) ?? 'anime';
@@ -386,8 +372,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // ── 이미지/영상 생성 ────────────────────────────────────────
 
   Future<String?> _showStylePickerDialog() {
-    final styles = _imageStyles.isNotEmpty
-        ? _imageStyles
+    final loaded = ref.read(imageStylesProvider).value ?? [];
+    final styles = loaded.isNotEmpty
+        ? loaded
         : List<Map<String, dynamic>>.from(_fallbackStyles(context));
     return showDialog<String>(
       context: context,
@@ -534,8 +521,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Widget _buildStyleChip() {
-    final styles = _imageStyles.isNotEmpty
-        ? _imageStyles
+    final _loadedStyles = ref.read(imageStylesProvider).value ?? [];
+    final styles = _loadedStyles.isNotEmpty
+        ? _loadedStyles
         : List<Map<String, dynamic>>.from(_fallbackStyles(context));
     final currentLabel = styles
         .firstWhere(
@@ -620,6 +608,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     required IconData icon,
     required String cost,
     required VoidCallback? onTap,
+    bool isLoading = false,
   }) {
     final disabled = onTap == null;
     return Material(
@@ -633,9 +622,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon,
-                  color: disabled ? Colors.white24 : Colors.cyanAccent,
-                  size: 18),
+              if (isLoading)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                      color: Colors.cyanAccent, strokeWidth: 2),
+                )
+              else
+                Icon(icon,
+                    color: disabled ? Colors.white24 : Colors.cyanAccent,
+                    size: 18),
               const SizedBox(width: 4),
               Text(cost,
                   style: TextStyle(
@@ -735,12 +732,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final region = site?['region']?.toString() ?? '';
     final place = site?['place']?.toString() ?? '';
 
+    final stageRaw = (worldState['stage'] as num?)?.toDouble() ?? 0.0;
+    final stageNames = EventStage.values.map((s) => s.label).toList();
+    final stageIdx = stageRaw.floor().clamp(0, stageNames.length - 1);
+    final stageName = stageNames[stageIdx];
+
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
     final finishedIds = List<String>.from(worldState['finished_event_ids'] ?? []);
     final possibleIds = List<String>.from(worldState['possible_event_ids'] ?? []);
-
-    final stageNames = EventStage.values.map((s) => s.label).toList();
 
     showModalBottomSheet(
       context: context,
@@ -767,6 +767,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             _debugSection(AppLocalizations.of(context).gameDebugTimePlaceSection, [
               '시간: ${timeStr.isEmpty ? AppLocalizations.of(context).gameDebugUnset : timeStr}',
               '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? AppLocalizations.of(context).gameDebugUnset : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
+              '스테이지: $stageName (${stageRaw.toStringAsFixed(1)})',
             ]),
             const SizedBox(height: 10),
             _debugSection(AppLocalizations.of(context).gameDebugEventsSection, [
@@ -1183,6 +1184,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   _buildMediaGenButton(
                     icon: Icons.image_outlined,
                     cost: '2💎',
+                    isLoading: _isGeneratingMedia,
                     onTap: (_isGeneratingMedia ||
                             _isGeneratingVideo ||
                             isWaitingAI)
@@ -1191,15 +1193,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   ),
                   const SizedBox(width: 6),
                   _buildVideoGenButton(isWaitingAI),
-                  if (_isGeneratingMedia) ...[
-                    const SizedBox(width: 6),
-                    const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                          color: Colors.cyanAccent, strokeWidth: 2),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -1213,31 +1206,33 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Material(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
+                  if (widget.isMyContent) ...[
+                    Material(
+                      color: Colors.black.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(20),
-                      onTap: _showDebugSheet,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 7),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.bug_report_outlined,
-                                color: Colors.cyanAccent, size: 18),
-                            const SizedBox(width: 4),
-                            Text(AppLocalizations.of(context).gameDebugButton,
-                                style: const TextStyle(
-                                    color: Colors.cyanAccent,
-                                    fontSize: 11)),
-                          ],
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: _showDebugSheet,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 7),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.bug_report_outlined,
+                                  color: Colors.cyanAccent, size: 18),
+                              const SizedBox(width: 4),
+                              Text(AppLocalizations.of(context).gameDebugButton,
+                                  style: const TextStyle(
+                                      color: Colors.cyanAccent,
+                                      fontSize: 11)),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
+                  ],
                   Material(
                     color: Colors.black.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(20),

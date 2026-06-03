@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
@@ -26,6 +27,21 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   final _codeController = TextEditingController();
   String? _myUid;
 
+  // 방 설정 기본값
+  String _gameMode = 'sync';
+  int _turnTimeLimit = 0;
+  String _timeoutChange = 'none';
+  int _maxPlayers = 10;
+  int _partySizeLimit = 4;
+  bool _allowLateJoin = false;
+  bool _allowPartyChange = true;
+  String _characterSelection = 'player';
+  bool _characterSelectionPublic = true;
+
+  // 사용 가능 캐릭터 목록
+  List<Map<String, dynamic>> _characters = [];
+  bool _loadingCharacters = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,6 +55,19 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           .read(multiGameProvider.notifier)
           .joinRoomById(widget.instanceId!);
     }
+    _loadCharacters();
+  }
+
+  Future<void> _loadCharacters() async {
+    if (_loadingCharacters) return;
+    setState(() => _loadingCharacters = true);
+    try {
+      final detail = await apiClient.getContentDetail(widget.contentId);
+      final chars =
+          (detail['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (mounted) setState(() => _characters = chars);
+    } catch (_) {}
+    if (mounted) setState(() => _loadingCharacters = false);
   }
 
   @override
@@ -51,25 +80,30 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   void _copyCode(String code) {
     Clipboard.setData(ClipboardData(text: code));
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).multiLobbyInviteCopied)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).multiLobbyInviteCopied)),
+    );
   }
 
   Future<void> _joinByCode() async {
     final code = _codeController.text.trim().toUpperCase();
     if (code.length != 6) return;
-    final ok = await ref.read(multiGameProvider.notifier).joinRoomByCode(code);
+    final ok =
+        await ref.read(multiGameProvider.notifier).joinRoomByCode(code);
     if (!ok && mounted) {
-      final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).multiLobbyJoinError;
+      final err = ref.read(multiGameProvider).error ??
+          AppLocalizations.of(context).multiLobbyJoinError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
     }
   }
 
   Future<void> _createParty() async {
-    final partyId = await ref.read(multiGameProvider.notifier).createParty();
+    final partyId =
+        await ref.read(multiGameProvider.notifier).createParty();
     if (partyId == null && mounted) {
-      final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).multiLobbyCreateError;
+      final err = ref.read(multiGameProvider).error ??
+          AppLocalizations.of(context).multiLobbyCreateError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
     }
@@ -91,6 +125,142 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           instanceId: instanceId,
           partyId: partyId,
         ),
+      ),
+    );
+  }
+
+  void _showRoomSettings() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _RoomSettingsSheet(
+        gameMode: _gameMode,
+        turnTimeLimit: _turnTimeLimit,
+        timeoutChange: _timeoutChange,
+        maxPlayers: _maxPlayers,
+        partySizeLimit: _partySizeLimit,
+        allowLateJoin: _allowLateJoin,
+        allowPartyChange: _allowPartyChange,
+        characterSelection: _characterSelection,
+        characterSelectionPublic: _characterSelectionPublic,
+        onApply: (cfg) {
+          setState(() {
+            _gameMode = cfg['game_mode'] as String;
+            _turnTimeLimit = cfg['turn_time_limit'] as int;
+            _timeoutChange = cfg['timeout_change'] as String;
+            _maxPlayers = cfg['max_players'] as int;
+            _partySizeLimit = cfg['party_size_limit'] as int;
+            _allowLateJoin = cfg['allow_late_join'] as bool;
+            _allowPartyChange = cfg['allow_party_change'] as bool;
+            _characterSelection = cfg['character_selection'] as String;
+            _characterSelectionPublic =
+                cfg['character_selection_public'] as bool;
+          });
+        },
+      ),
+    );
+  }
+
+  Future<void> _createRoom() async {
+    final result = await ref.read(multiGameProvider.notifier).createRoom({
+      'content_id': widget.contentId,
+      'game_mode': _gameMode,
+      'turn_time_limit': _turnTimeLimit,
+      'timeout_change': _timeoutChange,
+      'max_players': _maxPlayers,
+      'party_size_limit': _partySizeLimit,
+      'allow_late_join': _allowLateJoin,
+      'allow_party_change': _allowPartyChange,
+      'character_selection': _characterSelection,
+      'character_selection_public': _characterSelectionPublic,
+    });
+    if (result == null && mounted) {
+      final err = ref.read(multiGameProvider).error ??
+          AppLocalizations.of(context).multiLobbyRoomCreateError;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(err)));
+    }
+  }
+
+  Future<void> _selectCharacter(
+      MultiInstance room, String partyId) async {
+    final chars = _characters;
+    if (chars.isEmpty) {
+      // 직접 입력 폼
+      _showCharacterInputDialog(room, partyId);
+      return;
+    }
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _CharacterPickerSheet(
+        characters: chars,
+        currentCharacterId:
+            room.parties[partyId]?.members[_myUid ?? '']?.characterId,
+        onSelect: (charId) async {
+          await ref
+              .read(multiGameProvider.notifier)
+              .selectCharacter(charId);
+        },
+      ),
+    );
+  }
+
+  void _showCharacterInputDialog(MultiInstance room, String partyId) {
+    final ctrl = TextEditingController(
+      text:
+          room.parties[partyId]?.members[_myUid ?? '']?.characterId ?? '',
+    );
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: Text(
+          AppLocalizations.of(context).multiLobbySelectCharacter,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: TextField(
+          controller: ctrl,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context).multiLobbyCharacterIdHint,
+            hintStyle: const TextStyle(color: Colors.white38),
+            filled: true,
+            fillColor: Colors.white10,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final charId = ctrl.text.trim();
+              if (charId.isNotEmpty) {
+                await ref
+                    .read(multiGameProvider.notifier)
+                    .selectCharacter(charId);
+              }
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF7B2FBE)),
+            child: Text(AppLocalizations.of(context).confirm),
+          ),
+        ],
       ),
     );
   }
@@ -120,7 +290,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       backgroundColor: const Color(0xFF0A0A0F),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle, style: const TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle,
+            style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           if (room != null)
@@ -145,6 +316,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // 새 방 만들기
           ElevatedButton.icon(
             icon: const Icon(Icons.add),
             label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
@@ -152,26 +324,24 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               minimumSize: const Size.fromHeight(48),
               backgroundColor: const Color(0xFF7B2FBE),
             ),
-            onPressed: () async {
-              final result = await ref
-                  .read(multiGameProvider.notifier)
-                  .createRoom({
-                'content_id': widget.contentId,
-                'game_mode': 'sync',
-                'max_players': 10,
-                'party_size_limit': 5,
-                'allow_party_change': true,
-                'character_selection': 'player',
-                'character_selection_public': true,
-              });
-              if (result == null && mounted) {
-                final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).multiLobbyRoomCreateError;
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(err)));
-              }
-            },
+            onPressed: _createRoom,
+          ),
+          const SizedBox(height: 8),
+          // 방 설정 버튼
+          OutlinedButton.icon(
+            icon: const Icon(Icons.settings, color: Colors.white70, size: 18),
+            label: Text(
+              AppLocalizations.of(context).multiLobbyRoomSettings,
+              style: const TextStyle(color: Colors.white70),
+            ),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(40),
+              side: const BorderSide(color: Colors.white24),
+            ),
+            onPressed: _showRoomSettings,
           ),
           const SizedBox(height: 24),
+          // 코드 입장
           Row(
             children: [
               Expanded(
@@ -187,7 +357,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  style: const TextStyle(color: Colors.white, letterSpacing: 2),
+                  style: const TextStyle(
+                      color: Colors.white, letterSpacing: 2),
                   textCapitalization: TextCapitalization.characters,
                   maxLength: 6,
                 ),
@@ -197,9 +368,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 onPressed: _joinByCode,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2D6BE4),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 14),
                 ),
-                child: Text(AppLocalizations.of(context).multiLobbyEnterButton),
+                child: Text(
+                    AppLocalizations.of(context).multiLobbyEnterButton),
               ),
             ],
           ),
@@ -221,12 +394,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         // 방 코드 배너
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          padding:
+              const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           color: Colors.white10,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(AppLocalizations.of(context).multiLobbyInviteCode + ': ', style: const TextStyle(color: Colors.white54)),
+              Text(
+                '${AppLocalizations.of(context).multiLobbyInviteCode}: ',
+                style: const TextStyle(color: Colors.white54),
+              ),
               Text(
                 room.roomCode,
                 style: const TextStyle(
@@ -239,19 +416,26 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => _copyCode(room.roomCode),
-                child: const Icon(Icons.copy, color: Colors.white38, size: 18),
+                child: const Icon(Icons.copy,
+                    color: Colors.white38, size: 18),
               ),
             ],
           ),
         ),
 
+        // 방 정보 바
+        _buildRoomInfoBar(room),
+
         // 참가자 현황
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
             children: [
               Text(
-                AppLocalizations.of(context).multiLobbyParticipants(room.totalPlayers.toString(), room.maxPlayers.toString()),
+                AppLocalizations.of(context).multiLobbyParticipants(
+                    room.totalPlayers.toString(),
+                    room.maxPlayers.toString()),
                 style: const TextStyle(color: Colors.white70),
               ),
             ],
@@ -263,27 +447,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
-              // 파티 미소속 플레이어
               _buildUnassignedPlayers(room, uid),
-
               const SizedBox(height: 8),
-
-              // 각 파티
               ...room.parties.entries.map((e) => _buildPartyCard(
-                    room,
-                    e.key,
-                    e.value,
-                    uid,
-                    myPartyId,
-                  )),
-
+                    room, e.key, e.value, uid, myPartyId)),
               const SizedBox(height: 8),
-
-              // 새 파티 만들기 버튼 (파티 미소속인 경우)
               if (myPartyId == null)
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.group_add, color: Colors.white70),
-                  label: Text(AppLocalizations.of(context).multiLobbyNewParty,
+                  icon: const Icon(Icons.group_add,
+                      color: Colors.white70),
+                  label: Text(
+                      AppLocalizations.of(context).multiLobbyNewParty,
                       style: const TextStyle(color: Colors.white70)),
                   onPressed: _createParty,
                   style: OutlinedButton.styleFrom(
@@ -291,7 +465,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     minimumSize: const Size.fromHeight(44),
                   ),
                 ),
-
               const SizedBox(height: 24),
             ],
           ),
@@ -308,18 +481,55 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 backgroundColor: const Color(0xFF7B2FBE),
                 disabledBackgroundColor: Colors.white12,
               ),
-              child: Text(AppLocalizations.of(context).multiLobbyStartGame,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(
+                AppLocalizations.of(context).multiLobbyStartGame,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
       ],
     );
   }
 
+  Widget _buildRoomInfoBar(MultiInstance room) {
+    final modeLabel = room.gameMode == 'sync'
+        ? AppLocalizations.of(context).multiLobbySyncMode
+        : AppLocalizations.of(context).multiLobbyAsyncMode;
+    final timerLabel = room.turnTimeLimit > 0
+        ? '${room.turnTimeLimit}s'
+        : AppLocalizations.of(context).multiLobbyNoTimeLimit;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      color: Colors.white.withOpacity(0.04),
+      child: Row(
+        children: [
+          _infoChip(Icons.sync, modeLabel),
+          const SizedBox(width: 12),
+          _infoChip(Icons.timer, timerLabel),
+          const SizedBox(width: 12),
+          _infoChip(Icons.people,
+              '${AppLocalizations.of(context).multiLobbyPartySize}: ${room.partySizeLimit}'),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoChip(IconData icon, String label) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white38, size: 13),
+          const SizedBox(width: 4),
+          Text(label,
+              style:
+                  const TextStyle(color: Colors.white54, fontSize: 11)),
+        ],
+      );
+
   Widget _buildUnassignedPlayers(MultiInstance room, String myUid) {
-    final unassigned = room.roomPlayers.values
-        .where((p) => p.partyId == null)
-        .toList();
+    final unassigned =
+        room.roomPlayers.values.where((p) => p.partyId == null).toList();
     if (unassigned.isEmpty) return const SizedBox.shrink();
     return Card(
       color: Colors.white10,
@@ -330,15 +540,19 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(AppLocalizations.of(context).multiLobbyNoParty,
-                style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                style:
+                    const TextStyle(color: Colors.white54, fontSize: 12)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: unassigned
                   .map((p) => Chip(
                         label: Text(
-                          p.nickname.isNotEmpty ? p.nickname : p.uid.substring(0, 6),
-                          style: const TextStyle(color: Colors.white),
+                          p.nickname.isNotEmpty
+                              ? p.nickname
+                              : p.uid.substring(0, 6),
+                          style:
+                              const TextStyle(color: Colors.white),
                         ),
                         backgroundColor: Colors.white10,
                       ))
@@ -360,6 +574,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final isMyParty = myPartyId == partyId;
     final isFull = party.members.length >= room.partySizeLimit;
     final canJoin = myPartyId == null && !isFull;
+    final pendingVote = party.pendingVote;
+    final isJoinVote = pendingVote?.type == VoteType.join;
 
     return Card(
       color: isMyParty ? const Color(0xFF1E1040) : Colors.white10,
@@ -378,37 +594,73 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             Row(
               children: [
                 Text(
-                  AppLocalizations.of(context).multiLobbyPartyN(partyId.substring(0, 4)),
+                  AppLocalizations.of(context)
+                      .multiLobbyPartyN(partyId.substring(0, 4)),
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+                      color: Colors.white, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '${party.members.length}/${room.partySizeLimit}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: const TextStyle(
+                      color: Colors.white54, fontSize: 12),
                 ),
                 const Spacer(),
                 if (canJoin)
                   TextButton(
                     onPressed: () => _joinParty(partyId),
-                    child: Text(AppLocalizations.of(context).multiLobbyJoinParty,
-                        style: const TextStyle(color: Color(0xFF7B2FBE))),
+                    child: Text(
+                        AppLocalizations.of(context).multiLobbyJoinParty,
+                        style: const TextStyle(
+                            color: Color(0xFF7B2FBE))),
                   ),
                 if (isMyParty)
                   Chip(
-                    label: Text(AppLocalizations.of(context).multiLobbyMyParty, style: const TextStyle(color: Colors.white, fontSize: 11)),
-                    backgroundColor: Color(0xFF7B2FBE),
+                    label: Text(
+                        AppLocalizations.of(context).multiLobbyMyParty,
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 11)),
+                    backgroundColor: const Color(0xFF7B2FBE),
                     padding: EdgeInsets.zero,
                   ),
               ],
             ),
+
+            // 합류 투표 대기 알림
+            if (isMyParty && isJoinVote)
+              Container(
+                margin: const EdgeInsets.only(top: 6, bottom: 4),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.orangeAccent.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                      color: Colors.orangeAccent.withOpacity(0.4)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.how_to_vote,
+                        color: Colors.orangeAccent, size: 14),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .multiLobbyJoinVotePending,
+                        style: const TextStyle(
+                            color: Colors.orangeAccent, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
+              runSpacing: 6,
               children: party.members.values
-                  .map((m) => _buildMemberChip(room, m))
+                  .map((m) => _buildMemberChip(room, m, isMyParty, partyId))
                   .toList(),
             ),
           ],
@@ -417,23 +669,378 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     );
   }
 
-  Widget _buildMemberChip(MultiInstance room, PartyMember member) {
+  Widget _buildMemberChip(
+      MultiInstance room, PartyMember member, bool isMyParty, String partyId) {
     final player = room.roomPlayers[member.uid];
     final name = player?.nickname.isNotEmpty == true
         ? player!.nickname
         : member.uid.substring(0, 6);
     final charId = member.characterId;
+    final isMe = member.uid == (_myUid ?? '');
     Color color = Colors.white10;
     if (member.status == MemberStatus.active && charId != null) {
       color = const Color(0xFF1A3A1A);
     }
-    return Chip(
-      label: Text(
-        charId != null ? '$name\n$charId' : name,
-        style: const TextStyle(color: Colors.white, fontSize: 11),
-        textAlign: TextAlign.center,
+
+    return GestureDetector(
+      onTap: isMe &&
+              isMyParty &&
+              room.characterSelection == 'player' &&
+              room.status == InstanceStatus.waiting
+          ? () => _selectCharacter(room, partyId)
+          : null,
+      child: Chip(
+        label: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(name,
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 11)),
+            if (charId != null)
+              Text(charId,
+                  style: const TextStyle(
+                      color: Colors.greenAccent, fontSize: 10))
+            else if (isMe &&
+                isMyParty &&
+                room.characterSelection == 'player' &&
+                room.status == InstanceStatus.waiting)
+              Text(
+                AppLocalizations.of(context).multiLobbySelectCharacter,
+                style: const TextStyle(
+                    color: Colors.orangeAccent, fontSize: 10),
+              ),
+          ],
+        ),
+        backgroundColor: color,
+        side: isMe
+            ? const BorderSide(color: Color(0xFF7B2FBE), width: 1)
+            : BorderSide.none,
       ),
-      backgroundColor: color,
+    );
+  }
+}
+
+// ── Room Settings Bottom Sheet ────────────────────────────────────────────────
+
+class _RoomSettingsSheet extends StatefulWidget {
+  final String gameMode;
+  final int turnTimeLimit;
+  final String timeoutChange;
+  final int maxPlayers;
+  final int partySizeLimit;
+  final bool allowLateJoin;
+  final bool allowPartyChange;
+  final String characterSelection;
+  final bool characterSelectionPublic;
+  final void Function(Map<String, dynamic>) onApply;
+
+  const _RoomSettingsSheet({
+    required this.gameMode,
+    required this.turnTimeLimit,
+    required this.timeoutChange,
+    required this.maxPlayers,
+    required this.partySizeLimit,
+    required this.allowLateJoin,
+    required this.allowPartyChange,
+    required this.characterSelection,
+    required this.characterSelectionPublic,
+    required this.onApply,
+  });
+
+  @override
+  State<_RoomSettingsSheet> createState() => _RoomSettingsSheetState();
+}
+
+class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
+  late String _gameMode;
+  late int _turnTimeLimit;
+  late String _timeoutChange;
+  late int _maxPlayers;
+  late int _partySizeLimit;
+  late bool _allowLateJoin;
+  late bool _allowPartyChange;
+  late String _characterSelection;
+  late bool _characterSelectionPublic;
+
+  @override
+  void initState() {
+    super.initState();
+    _gameMode = widget.gameMode;
+    _turnTimeLimit = widget.turnTimeLimit;
+    _timeoutChange = widget.timeoutChange;
+    _maxPlayers = widget.maxPlayers;
+    _partySizeLimit = widget.partySizeLimit;
+    _allowLateJoin = widget.allowLateJoin;
+    _allowPartyChange = widget.allowPartyChange;
+    _characterSelection = widget.characterSelection;
+    _characterSelectionPublic = widget.characterSelectionPublic;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+        left: 20, right: 20, top: 16,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36, height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.multiLobbyRoomSettings,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+
+            // 게임 모드
+            _sectionLabel(l10n.multiLobbyGameMode),
+            Row(
+              children: [
+                _modeChip('sync', l10n.multiLobbySyncMode),
+                const SizedBox(width: 8),
+                _modeChip('async', l10n.multiLobbyAsyncMode),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // 최대 인원
+            _sectionLabel('${l10n.multiLobbyMaxPlayers}: $_maxPlayers'),
+            Slider(
+              value: _maxPlayers.toDouble(),
+              min: 2, max: 20,
+              divisions: 18,
+              activeColor: const Color(0xFF7B2FBE),
+              onChanged: (v) => setState(() => _maxPlayers = v.round()),
+            ),
+
+            // 파티 크기
+            _sectionLabel('${l10n.multiLobbyPartySize}: $_partySizeLimit'),
+            Slider(
+              value: _partySizeLimit.toDouble(),
+              min: 1, max: 5,
+              divisions: 4,
+              activeColor: const Color(0xFF7B2FBE),
+              onChanged: (v) => setState(() => _partySizeLimit = v.round()),
+            ),
+
+            // 턴 제한 시간
+            _sectionLabel(
+                '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit == 0 ? l10n.multiLobbyNoTimeLimit : "${_turnTimeLimit}s"}'),
+            Slider(
+              value: _turnTimeLimit.toDouble(),
+              min: 0, max: 300,
+              divisions: 30,
+              activeColor: const Color(0xFF7B2FBE),
+              onChanged: (v) => setState(() => _turnTimeLimit = v.round()),
+            ),
+
+            // 타임아웃 변화
+            if (_turnTimeLimit > 0) ...[
+              _sectionLabel(l10n.multiLobbyTimeoutChange),
+              Wrap(
+                spacing: 8,
+                children: [
+                  _timeoutChip('none', l10n.multiLobbyTimeoutNone),
+                  _timeoutChip('minor', l10n.multiLobbyTimeoutMinor),
+                  _timeoutChip('moderate', l10n.multiLobbyTimeoutModerate),
+                  _timeoutChip('drastic', l10n.multiLobbyTimeoutDrastic),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
+
+            // 캐릭터 선택
+            _sectionLabel(l10n.multiLobbyCharacterSelection),
+            Row(
+              children: [
+                _charSelChip('player', l10n.multiLobbyCharSelPlayer),
+                const SizedBox(width: 8),
+                _charSelChip('random', l10n.multiLobbyCharSelRandom),
+              ],
+            ),
+            if (_characterSelection == 'player') ...[
+              const SizedBox(height: 6),
+              _switchRow(l10n.multiLobbyCharPublic, _characterSelectionPublic,
+                  (v) => setState(() => _characterSelectionPublic = v)),
+            ],
+            const SizedBox(height: 4),
+
+            // 토글들
+            _switchRow(l10n.multiLobbyAllowLateJoin, _allowLateJoin,
+                (v) => setState(() => _allowLateJoin = v)),
+            _switchRow(l10n.multiLobbyAllowPartyChange, _allowPartyChange,
+                (v) => setState(() => _allowPartyChange = v)),
+
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  widget.onApply({
+                    'game_mode': _gameMode,
+                    'turn_time_limit': _turnTimeLimit,
+                    'timeout_change': _timeoutChange,
+                    'max_players': _maxPlayers,
+                    'party_size_limit': _partySizeLimit,
+                    'allow_late_join': _allowLateJoin,
+                    'allow_party_change': _allowPartyChange,
+                    'character_selection': _characterSelection,
+                    'character_selection_public': _characterSelectionPublic,
+                  });
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF7B2FBE),
+                    padding: const EdgeInsets.symmetric(vertical: 14)),
+                child: Text(AppLocalizations.of(context).confirm),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionLabel(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(text,
+            style: const TextStyle(color: Colors.white70, fontSize: 13)),
+      );
+
+  Widget _modeChip(String value, String label) => ChoiceChip(
+        label: Text(label),
+        selected: _gameMode == value,
+        onSelected: (_) => setState(() => _gameMode = value),
+        selectedColor: const Color(0xFF7B2FBE),
+        labelStyle: TextStyle(
+            color: _gameMode == value ? Colors.white : Colors.white54),
+        backgroundColor: Colors.white10,
+      );
+
+  Widget _timeoutChip(String value, String label) => ChoiceChip(
+        label: Text(label),
+        selected: _timeoutChange == value,
+        onSelected: (_) => setState(() => _timeoutChange = value),
+        selectedColor: const Color(0xFF7B2FBE),
+        labelStyle: TextStyle(
+            color:
+                _timeoutChange == value ? Colors.white : Colors.white54),
+        backgroundColor: Colors.white10,
+      );
+
+  Widget _charSelChip(String value, String label) => ChoiceChip(
+        label: Text(label),
+        selected: _characterSelection == value,
+        onSelected: (_) => setState(() => _characterSelection = value),
+        selectedColor: const Color(0xFF7B2FBE),
+        labelStyle: TextStyle(
+            color:
+                _characterSelection == value ? Colors.white : Colors.white54),
+        backgroundColor: Colors.white10,
+      );
+
+  Widget _switchRow(String label, bool value, ValueChanged<bool> onChanged) =>
+      Row(
+        children: [
+          Expanded(
+            child: Text(label,
+                style:
+                    const TextStyle(color: Colors.white70, fontSize: 13)),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: const Color(0xFF7B2FBE),
+          ),
+        ],
+      );
+}
+
+// ── Character Picker Bottom Sheet ─────────────────────────────────────────────
+
+class _CharacterPickerSheet extends StatelessWidget {
+  final List<Map<String, dynamic>> characters;
+  final String? currentCharacterId;
+  final Future<void> Function(String) onSelect;
+
+  const _CharacterPickerSheet({
+    required this.characters,
+    this.currentCharacterId,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 36, height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            AppLocalizations.of(context).multiLobbySelectCharacter,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          ...characters.map((char) {
+            final charId = char['character_id'] as String? ?? '';
+            final charName = char['name'] as String? ?? charId;
+            final isSelected = charId == currentCharacterId;
+            return ListTile(
+              leading: CircleAvatar(
+                backgroundColor: isSelected
+                    ? const Color(0xFF7B2FBE)
+                    : Colors.white12,
+                child: Text(
+                  charName.isNotEmpty ? charName[0].toUpperCase() : '?',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+              title: Text(charName,
+                  style: const TextStyle(color: Colors.white)),
+              subtitle: Text(charId,
+                  style: const TextStyle(
+                      color: Colors.white38, fontSize: 11)),
+              trailing: isSelected
+                  ? const Icon(Icons.check_circle,
+                      color: Color(0xFF7B2FBE))
+                  : null,
+              onTap: () async {
+                await onSelect(charId);
+                if (context.mounted) Navigator.pop(context);
+              },
+            );
+          }),
+        ],
+      ),
     );
   }
 }

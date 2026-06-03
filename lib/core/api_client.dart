@@ -654,10 +654,12 @@ class ApiClient {
     String partyId, {
     int? choiceId,
     String? customText,
-  }) async => await _post(
-    '/multi/$instanceId/party/$partyId/next',
-    data: {'choice_id': choiceId, 'custom_text': customText},
-  );
+  }) async {
+    final body = <String, dynamic>{};
+    if (choiceId != null) body['choice_id'] = choiceId;
+    if (customText != null && customText.isNotEmpty) body['custom_text'] = customText;
+    return await _post('/multi/$instanceId/party/$partyId/next', data: body);
+  }
 
   Future<Map<String, dynamic>> processMultiTimeout(
     String instanceId,

@@ -205,7 +205,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
-  Future<void> _startNewGame(String contentId) async {
+  Future<void> _startNewGame(String contentId, {bool isMyContent = false}) async {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -229,6 +229,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             initialScene: res['first_scene'] as Map<String, dynamic>?,
             initialUnlockedCharacters:
                 List<String>.from(res['unlocked_characters'] ?? []),
+            isMyContent: isMyContent,
           ),
         ),
       );
@@ -1233,7 +1234,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _startNewGame(contentId),
+                  onTap: () => _startNewGame(contentId, isMyContent: true),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
