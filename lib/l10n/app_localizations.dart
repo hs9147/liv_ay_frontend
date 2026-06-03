@@ -52,6 +52,155 @@ class AppLocalizations {
   String get public => _t('public');
   String get private => _t('private');
 
+  // ── Navigation Bar ──────────────────────────────────────────────────────────
+  String get navHome => _t('navHome');
+  String get navCreator => _t('navCreator');
+  String get navStore => _t('navStore');
+  String get navProfile => _t('navProfile');
+  String get navDeletionPending => _t('navDeletionPending');
+  String get navDeletionPendingDesc => _t('navDeletionPendingDesc');
+  String get navLogout => _t('navLogout');
+  String get navCancelDeletion => _t('navCancelDeletion');
+  String get navCancelDeletionError => _t('navCancelDeletionError');
+
+  // ── Usage Screen ─────────────────────────────────────────────────────────────
+  String get usageAppbarTitle => _t('usageAppbarTitle');
+  String get usageLoadError => _t('usageLoadError');
+  String get usageLabelGameTurns => _t('usageLabelGameTurns');
+  String get usageLabelImageGen => _t('usageLabelImageGen');
+  String get usageLabelEval => _t('usageLabelEval');
+  String get usageLabelExtract => _t('usageLabelExtract');
+  String usageDailyLabel(String date) => _f('usageDailyLabel', {'date': date});
+  String get usageDailyReset => _t('usageDailyReset');
+  String get usageGradeUser => _t('usageGradeUser');
+  String get usageGradeCreator => _t('usageGradeCreator');
+  String get usageGradeProUser => _t('usageGradeProUser');
+  String get usageGradeProCreator => _t('usageGradeProCreator');
+
+  // ── Transactions Screen ───────────────────────────────────────────────────────
+  String get transAppbarTitle => _t('transAppbarTitle');
+  String get transEmpty => _t('transEmpty');
+  String get transDailyBonus => _t('transDailyBonus');
+  String get transAdWatch => _t('transAdWatch');
+  String get transGameTurn => _t('transGameTurn');
+  String get transGemToCoin => _t('transGemToCoin');
+  String get transPurchase => _t('transPurchase');
+  String get transCreatorRevenue => _t('transCreatorRevenue');
+  String get transCashout => _t('transCashout');
+
+  // ── My Page Screen ────────────────────────────────────────────────────────────
+  String get myPageAppbarTitle => _t('myPageAppbarTitle');
+  String get myPageNicknameEmpty => _t('myPageNicknameEmpty');
+  String myPageCoinsGems(String coins, String gems) =>
+      _f('myPageCoinsGems', {'coins': coins, 'gems': gems});
+  String get myPageNicknameTooltip => _t('myPageNicknameTooltip');
+  String get myPageAdultVerifTitle => _t('myPageAdultVerifTitle');
+  String get myPageAdultVerifComplete => _t('myPageAdultVerifComplete');
+  String get myPageAdultVerifIncomplete => _t('myPageAdultVerifIncomplete');
+  String get myPageVerifyButton => _t('myPageVerifyButton');
+  String get myPageNsfwTitle => _t('myPageNsfwTitle');
+  String get myPageNsfwDesc => _t('myPageNsfwDesc');
+  String get myPageLogoutTitle => _t('myPageLogoutTitle');
+  String get myPageWithdrawTitle => _t('myPageWithdrawTitle');
+  String get myPageWithdrawDesc => _t('myPageWithdrawDesc');
+  String myPageWithdrawCancelTitle(String date) =>
+      _f('myPageWithdrawCancelTitle', {'date': date});
+  String get myPageWithdrawCancelDesc => _t('myPageWithdrawCancelDesc');
+  String get myPageLogoutConfirm => _t('myPageLogoutConfirm');
+  String get myPageNicknameDialogTitle => _t('myPageNicknameDialogTitle');
+  String get myPageNicknameHint => _t('myPageNicknameHint');
+  String get myPageChangeButton => _t('myPageChangeButton');
+  String get myPageNicknameChanged => _t('myPageNicknameChanged');
+  String get myPageNicknameChangeFailed => _t('myPageNicknameChangeFailed');
+  String get myPageNsfwChangeFailed => _t('myPageNsfwChangeFailed');
+  String get myPageAdultDialogTitle => _t('myPageAdultDialogTitle');
+  String get myPageAdultDialogContent => _t('myPageAdultDialogContent');
+  String get myPageAgreeButton => _t('myPageAgreeButton');
+  String get myPageDisagreeButton => _t('myPageDisagreeButton');
+
+  // ── Linked Accounts Screen ────────────────────────────────────────────────────
+  String linkedUnlinkTitle(String label) => _f('linkedUnlinkTitle', {'label': label});
+  String linkedUnlinkContent(String label) => _f('linkedUnlinkContent', {'label': label});
+  String get linkedUnlinkButton => _t('linkedUnlinkButton');
+  String linkedUnlinkSuccess(String label) => _f('linkedUnlinkSuccess', {'label': label});
+  String get linkedGoogleSuccess => _t('linkedGoogleSuccess');
+  String linkedGoogleError(String err) => _f('linkedGoogleError', {'err': err});
+  String get linkedAppleSuccess => _t('linkedAppleSuccess');
+  String linkedAppleError(String err) => _f('linkedAppleError', {'err': err});
+  String get linkedEmailSuccess => _t('linkedEmailSuccess');
+  String get linkedPhoneSuccess => _t('linkedPhoneSuccess');
+  String linkedPhoneVerifCodeSent(String phone) => _f('linkedPhoneVerifCodeSent', {'phone': phone});
+  String get linkedPhoneVerified => _t('linkedPhoneVerified');
+  String get linkedInvalidCode => _t('linkedInvalidCode');
+  String get linkedEmailTitle => _t('linkedEmailTitle');
+  String get linkedEmailField => _t('linkedEmailField');
+  String get linkedPasswordField => _t('linkedPasswordField');
+  String get linkedLinkButton => _t('linkedLinkButton');
+  String get linkedPhoneTitle => _t('linkedPhoneTitle');
+  String get linkedPhoneField => _t('linkedPhoneField');
+  String get linkedPhoneFormat => _t('linkedPhoneFormat');
+  String get linkedCodeField => _t('linkedCodeField');
+  String get linkedVerifyButton => _t('linkedVerifyButton');
+  String get linkedSendCodeButton => _t('linkedSendCodeButton');
+  String get linkedReenterPhone => _t('linkedReenterPhone');
+  String get linkedAlreadyLinked => _t('linkedAlreadyLinked');
+  String get linkedCredentialTaken => _t('linkedCredentialTaken');
+
+  // ── Creator Dashboard ─────────────────────────────────────────────────────────
+  String get dashAppbarTitle => _t('dashAppbarTitle');
+  String get dashLoadError => _t('dashLoadError');
+  String get dashRevenueInfoTitle => _t('dashRevenueInfoTitle');
+  String dashRevenueRate(String rate) => _f('dashRevenueRate', {'rate': rate});
+  String get dashRevenueRule1 => _t('dashRevenueRule1');
+  String get dashRevenueRule2 => _t('dashRevenueRule2');
+  String get dashRevenueRule3 => _t('dashRevenueRule3');
+  String get dashCurrentRankLabel => _t('dashCurrentRankLabel');
+  String dashTopRank(String rank) => _f('dashTopRank', {'rank': rank});
+  String dashAppliedRate(String rate) => _f('dashAppliedRate', {'rate': rate});
+  String dashNextRankSteps(String steps) => _f('dashNextRankSteps', {'steps': steps});
+  String get dashCashableLabel => _t('dashCashableLabel');
+  String dashCashableAmount(String amount) => _f('dashCashableAmount', {'amount': amount});
+  String get dashPendingLabel => _t('dashPendingLabel');
+  String dashPendingAmount(String amount) => _f('dashPendingAmount', {'amount': amount});
+  String get dashExcludedLabel => _t('dashExcludedLabel');
+  String dashExcludedAmount(String amount) => _f('dashExcludedAmount', {'amount': amount});
+  String get dashCashoutNeedsPro => _t('dashCashoutNeedsPro');
+  String dashCashoutMinAmount(String amount) => _f('dashCashoutMinAmount', {'amount': amount});
+  String get dashCashoutButton => _t('dashCashoutButton');
+  String get dashProBenefit => _t('dashProBenefit');
+  String get dashCashoutDialogTitle => _t('dashCashoutDialogTitle');
+  String dashCashoutAmount(String amount) => _f('dashCashoutAmount', {'amount': amount});
+  String get dashCashoutPayday => _t('dashCashoutPayday');
+  String get dashBankCodeLabel => _t('dashBankCodeLabel');
+  String get dashBankCodeHint => _t('dashBankCodeHint');
+  String get dashAccountLabel => _t('dashAccountLabel');
+  String get dashAccountHint => _t('dashAccountHint');
+  String get dashSubmitButton => _t('dashSubmitButton');
+  String get dashValidationError => _t('dashValidationError');
+  String get dashCashoutSuccess => _t('dashCashoutSuccess');
+  String get dashCashoutFailed => _t('dashCashoutFailed');
+
+  // ── Multi Lobby Screen ────────────────────────────────────────────────────────
+  String get multiLobbyAppbarTitle => _t('multiLobbyAppbarTitle');
+  String get multiLobbyInviteCopied => _t('multiLobbyInviteCopied');
+  String get multiLobbyJoinError => _t('multiLobbyJoinError');
+  String get multiLobbyCreateError => _t('multiLobbyCreateError');
+  String get multiLobbyRoomCreateError => _t('multiLobbyRoomCreateError');
+  String get multiLobbyInviteTooltip => _t('multiLobbyInviteTooltip');
+  String get multiLobbyNewRoom => _t('multiLobbyNewRoom');
+  String get multiLobbyJoinCodeHint => _t('multiLobbyJoinCodeHint');
+  String get multiLobbyEnterButton => _t('multiLobbyEnterButton');
+  String get multiLobbyInviteCode => _t('multiLobbyInviteCode');
+  String multiLobbyParticipants(String current, String max) =>
+      _f('multiLobbyParticipants', {'current': current, 'max': max});
+  String get multiLobbyNewParty => _t('multiLobbyNewParty');
+  String get multiLobbyStartGame => _t('multiLobbyStartGame');
+  String get multiLobbyNoParty => _t('multiLobbyNoParty');
+  String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
+  String get multiLobbyJoinParty => _t('multiLobbyJoinParty');
+  String get multiLobbyMyParty => _t('multiLobbyMyParty');
+
+
   // ── AppBar / Common widgets ───────────────────────────────────────────────
   String get mediaLibraryTooltip => _t('mediaLibraryTooltip');
 
@@ -2226,6 +2375,142 @@ class AppLocalizations {
     'ef_description': '説明', 'ef_summary': 'まとめ',
     'efh_description': 'イベントの詳細',
     'efh_summary': 'イベントの簡単なまとめ（100文字以内）',
+    // Navigation Bar
+    'navHome': 'ホーム', 'navCreator': '創作', 'navStore': 'ストア', 'navProfile': 'プロフィール',
+    'navDeletionPending': '退会処理中',
+    'navDeletionPendingDesc': '退会リクエストが受理されました。\n完了まで最大7日かかります。',
+    'navLogout': 'ログアウト',
+    'navCancelDeletion': '退会取消',
+    'navCancelDeletionError': '退会取消に失敗しました。',
+    // Usage Screen
+    'usageAppbarTitle': '使用量',
+    'usageLoadError': '使用量を読み込めませんでした。',
+    'usageLabelGameTurns': 'ゲーム進行',
+    'usageLabelImageGen': '画像生成',
+    'usageLabelEval': '評価',
+    'usageLabelExtract': '構造抽出',
+    'usageDailyLabel': '{date} 日別使用量',
+    'usageDailyReset': '* 毎日深夜(UTC)にリセットされます。',
+    'usageGradeUser': 'ユーザー',
+    'usageGradeCreator': 'クリエイター',
+    'usageGradeProUser': 'Proユーザー',
+    'usageGradeProCreator': 'Proクリエイター',
+    // Transactions Screen
+    'transAppbarTitle': '取引履歴',
+    'transEmpty': '取引履歴がありません。',
+    'transDailyBonus': '出席ボーナス',
+    'transAdWatch': '広告視聴',
+    'transGameTurn': 'ゲームターン消費',
+    'transGemToCoin': 'ジェム→コイン交換',
+    'transPurchase': 'ジェム購入',
+    'transCreatorRevenue': 'クリエイター収益',
+    'transCashout': '出金申請',
+    // My Page Screen
+    'myPageAppbarTitle': 'マイページ',
+    'myPageNicknameEmpty': '(ニックネームなし)',
+    'myPageCoinsGems': '{coins}コイン・{gems}ジェム',
+    'myPageNicknameTooltip': 'ニックネーム変更',
+    'myPageAdultVerifTitle': '年齢認証',
+    'myPageAdultVerifComplete': '認証済み',
+    'myPageAdultVerifIncomplete': '未認証 (成人コンテンツ制限中)',
+    'myPageVerifyButton': '認証する',
+    'myPageNsfwTitle': 'NSFWフィルター解除',
+    'myPageNsfwDesc': '成人コンテンツをフィードに表示',
+    'myPageLogoutTitle': 'ログアウト',
+    'myPageWithdrawTitle': 'アカウント削除',
+    'myPageWithdrawDesc': '削除リクエスト後24時間の保留期間があります。',
+    'myPageWithdrawCancelTitle': '削除取消\nリクエスト日: {date}',
+    'myPageWithdrawCancelDesc': '24時間以内に取消可能',
+    'myPageLogoutConfirm': 'ログアウトしますか？',
+    'myPageNicknameDialogTitle': 'ニックネーム変更',
+    'myPageNicknameHint': '新しいニックネーム (2～20文字)',
+    'myPageChangeButton': '変更',
+    'myPageNicknameChanged': 'ニックネームを変更しました。',
+    'myPageNicknameChangeFailed': 'ニックネームの変更に失敗しました。',
+    'myPageNsfwChangeFailed': 'NSFW設定の変更に失敗しました。',
+    'myPageAdultDialogTitle': '年齢認証',
+    'myPageAdultDialogContent': '19歳以上であり、成人コンテンツの利用に同意しますか？',
+    'myPageAgreeButton': '同意',
+    'myPageDisagreeButton': 'いいえ',
+    // Linked Accounts Screen
+    'linkedUnlinkTitle': '{label} 連携解除',
+    'linkedUnlinkContent': '{label} アカウントの連携を解除しますか？\n解除後はこのアカウントでログインできなくなります。',
+    'linkedUnlinkButton': '解除',
+    'linkedUnlinkSuccess': '{label} の連携を解除しました。',
+    'linkedGoogleSuccess': 'Googleアカウントを連携しました。',
+    'linkedGoogleError': 'Googleエラー: {err}',
+    'linkedAppleSuccess': 'Appleアカウントを連携しました。',
+    'linkedAppleError': 'Appleエラー: {err}',
+    'linkedEmailSuccess': 'メールアカウントを連携しました。',
+    'linkedPhoneSuccess': '電話番号を連携しました。',
+    'linkedPhoneVerifCodeSent': '{phone}に認証コードを送信しました。',
+    'linkedPhoneVerified': '電話番号を連携しました。',
+    'linkedInvalidCode': '認証コードが正しくありません。',
+    'linkedEmailTitle': 'メール/パスワード連携',
+    'linkedEmailField': 'メールアドレス',
+    'linkedPasswordField': 'パスワード (6文字以上)',
+    'linkedLinkButton': '連携する',
+    'linkedPhoneTitle': '電話番号連携',
+    'linkedPhoneField': '+821012345678 (E.164形式)',
+    'linkedPhoneFormat': '国番号を含めてください (例: +821012345678)',
+    'linkedCodeField': '6桁認証コード',
+    'linkedVerifyButton': '認証する',
+    'linkedSendCodeButton': '認証コード送信',
+    'linkedReenterPhone': '番号再入力',
+    'linkedAlreadyLinked': 'すでに連携済みのアカウントです。',
+    'linkedCredentialTaken': 'この認証情報は他のアカウントと連携されています。',
+    // Creator Dashboard
+    'dashAppbarTitle': 'クリエイタースタジオ',
+    'dashLoadError': 'データの読み込みに失敗しました。\n',
+    'dashRevenueInfoTitle': '📝 収益精算について',
+    'dashRevenueRate': 'コンテンツでのコイン消費量の{rate}%がキャッシュとして精算されます。',
+    'dashRevenueRule1': '収益発生から14日後に精算申請が可能です。',
+    'dashRevenueRule2': '申請された金額は翌月10日に一括支払われます。',
+    'dashRevenueRule3': '異常消費(アービング)は精算対象外となります。',
+    'dashCurrentRankLabel': 'クリエイターランキング',
+    'dashTopRank': 'Top {rank}',
+    'dashAppliedRate': '適用収益率: {rate}%',
+    'dashNextRankSteps': '次のランクまで{steps}ステップ',
+    'dashCashableLabel': '出金可能キャッシュ',
+    'dashCashableAmount': '{amount} キャッシュ',
+    'dashPendingLabel': '精算待ち',
+    'dashPendingAmount': '+{amount} キャッシュ',
+    'dashExcludedLabel': '精算除外',
+    'dashExcludedAmount': '-{amount} キャッシュ',
+    'dashCashoutNeedsPro': '出金申請 (PROクリエイター必要)',
+    'dashCashoutMinAmount': '最低10,000キャッシュ必要 (現在: {amount})',
+    'dashCashoutButton': '収益出金申請',
+    'dashProBenefit': 'PRO加入で出金申請・広告非表示特典',
+    'dashCashoutDialogTitle': '収益出金申請',
+    'dashCashoutAmount': '出金申請金額: {amount} キャッシュ',
+    'dashCashoutPayday': '支払いは翌月10日に処理されます。',
+    'dashBankCodeLabel': '銀行コード',
+    'dashBankCodeHint': '例: 004 (KB), 020 (Woori)',
+    'dashAccountLabel': '口座番号',
+    'dashAccountHint': '数字のみ (例: 12345678901234)',
+    'dashSubmitButton': '申請する',
+    'dashValidationError': '銀行コードと口座番号を入力してください。',
+    'dashCashoutSuccess': '✅ 申請が完了しました。翌月10日に支払われます。',
+    'dashCashoutFailed': '申請に失敗しました。後でもう一度お試しください。',
+    // Multi Lobby Screen
+    'multiLobbyAppbarTitle': 'マルチプレイロビー',
+    'multiLobbyInviteCopied': '招待コードをコピーしました。',
+    'multiLobbyJoinError': '入室失敗',
+    'multiLobbyCreateError': 'パーティ作成失敗',
+    'multiLobbyRoomCreateError': 'ルーム作成失敗',
+    'multiLobbyInviteTooltip': '招待コードをコピー',
+    'multiLobbyNewRoom': '新しいルームを作成',
+    'multiLobbyJoinCodeHint': '招待コード (6桁)',
+    'multiLobbyEnterButton': '入室',
+    'multiLobbyInviteCode': '招待コード: ',
+    'multiLobbyParticipants': '参加者 {current}/{max}',
+    'multiLobbyNewParty': '新しいパーティを作成',
+    'multiLobbyStartGame': 'ゲーム開始',
+    'multiLobbyNoParty': 'パーティなし',
+    'multiLobbyPartyN': 'パーティ{id}',
+    'multiLobbyJoinParty': '参加申請',
+    'multiLobbyMyParty': 'マイパーティ',
+
     // Language Settings
     'langSettingsTitle': '言語設定',
     'langSettingsUiLanguage': 'UI言語',
@@ -2772,6 +3057,142 @@ class AppLocalizations {
     'ef_description': '描述', 'ef_summary': '摘要',
     'efh_description': '事件详情',
     'efh_summary': '事件简短摘要（100字以内）',
+    // Navigation Bar
+    'navHome': '首页', 'navCreator': '创作', 'navStore': '商店', 'navProfile': '个人',
+    'navDeletionPending': '注销请求处理中',
+    'navDeletionPendingDesc': '注销请求已提交。\n最多需要7天完成处理。',
+    'navLogout': '退出登录',
+    'navCancelDeletion': '取消注销',
+    'navCancelDeletionError': '取消注销失败。',
+    // Usage Screen
+    'usageAppbarTitle': '使用量',
+    'usageLoadError': '无法加载使用量数据。',
+    'usageLabelGameTurns': '游戏进行',
+    'usageLabelImageGen': '图像生成',
+    'usageLabelEval': '评分评估',
+    'usageLabelExtract': '结构提取',
+    'usageDailyLabel': '{date} 每日使用量',
+    'usageDailyReset': '* 每天UTC午夜重置。',
+    'usageGradeUser': '用户',
+    'usageGradeCreator': '创作者',
+    'usageGradeProUser': 'Pro用户',
+    'usageGradeProCreator': 'Pro创作者',
+    // Transactions Screen
+    'transAppbarTitle': '交易记录',
+    'transEmpty': '暂无交易记录。',
+    'transDailyBonus': '每日签到奖励',
+    'transAdWatch': '观看广告',
+    'transGameTurn': '游戏回合消耗',
+    'transGemToCoin': '宝石→金币兑换',
+    'transPurchase': '宝石购买',
+    'transCreatorRevenue': '创作者收益',
+    'transCashout': '提现申请',
+    // My Page Screen
+    'myPageAppbarTitle': '个人中心',
+    'myPageNicknameEmpty': '(无昵称)',
+    'myPageCoinsGems': '{coins}金币 · {gems}宝石',
+    'myPageNicknameTooltip': '修改昵称',
+    'myPageAdultVerifTitle': '成人认证',
+    'myPageAdultVerifComplete': '已认证',
+    'myPageAdultVerifIncomplete': '未认证（成人内容受限）',
+    'myPageVerifyButton': '认证',
+    'myPageNsfwTitle': '关闭NSFW过滤',
+    'myPageNsfwDesc': '在信息流中显示成人内容',
+    'myPageLogoutTitle': '退出登录',
+    'myPageWithdrawTitle': '注销账户',
+    'myPageWithdrawDesc': '提交注销申请后有24小时等待期。',
+    'myPageWithdrawCancelTitle': '取消注销\n申请日期: {date}',
+    'myPageWithdrawCancelDesc': '24小时内可取消',
+    'myPageLogoutConfirm': '确定要退出登录吗？',
+    'myPageNicknameDialogTitle': '修改昵称',
+    'myPageNicknameHint': '新昵称（2~20个字符）',
+    'myPageChangeButton': '修改',
+    'myPageNicknameChanged': '昵称已更新。',
+    'myPageNicknameChangeFailed': '昵称更新失败。',
+    'myPageNsfwChangeFailed': 'NSFW设置更新失败。',
+    'myPageAdultDialogTitle': '成人认证',
+    'myPageAdultDialogContent': '您是否年满19岁并同意访问成人内容？',
+    'myPageAgreeButton': '同意',
+    'myPageDisagreeButton': '否',
+    // Linked Accounts Screen
+    'linkedUnlinkTitle': '解除{label}关联',
+    'linkedUnlinkContent': '确定解除{label}账户关联？\n解除后将无法使用该账户登录。',
+    'linkedUnlinkButton': '解除',
+    'linkedUnlinkSuccess': '{label}账户关联已解除。',
+    'linkedGoogleSuccess': 'Google账户已关联。',
+    'linkedGoogleError': 'Google错误: {err}',
+    'linkedAppleSuccess': 'Apple账户已关联。',
+    'linkedAppleError': 'Apple错误: {err}',
+    'linkedEmailSuccess': '邮箱账户已关联。',
+    'linkedPhoneSuccess': '手机号已关联。',
+    'linkedPhoneVerifCodeSent': '验证码已发送至{phone}。',
+    'linkedPhoneVerified': '手机号已关联。',
+    'linkedInvalidCode': '验证码不正确。',
+    'linkedEmailTitle': '关联邮箱/密码',
+    'linkedEmailField': '邮箱',
+    'linkedPasswordField': '密码（至少6位）',
+    'linkedLinkButton': '关联',
+    'linkedPhoneTitle': '关联手机号',
+    'linkedPhoneField': '+821012345678（E.164格式）',
+    'linkedPhoneFormat': '请包含国家代码，例: +821012345678',
+    'linkedCodeField': '6位验证码',
+    'linkedVerifyButton': '验证',
+    'linkedSendCodeButton': '发送验证码',
+    'linkedReenterPhone': '重新输入号码',
+    'linkedAlreadyLinked': '该账户已被关联。',
+    'linkedCredentialTaken': '此凭据已与其他账户关联。',
+    // Creator Dashboard
+    'dashAppbarTitle': '创作者工作室',
+    'dashLoadError': '数据加载失败。\n',
+    'dashRevenueInfoTitle': '📝 收益结算说明',
+    'dashRevenueRate': '您内容产生的金币消耗量的{rate}%将以现金结算。',
+    'dashRevenueRule1': '收益累积14天后可申请结算。',
+    'dashRevenueRule2': '申请金额于次月10日统一支付。',
+    'dashRevenueRule3': '异常消费（刷量）将按结算规定排除。',
+    'dashCurrentRankLabel': '创作者排名',
+    'dashTopRank': 'Top {rank}',
+    'dashAppliedRate': '适用收益率: {rank}%',
+    'dashNextRankSteps': '距下一级别{steps}步',
+    'dashCashableLabel': '可提现余额',
+    'dashCashableAmount': '{amount} Cash',
+    'dashPendingLabel': '待结算',
+    'dashPendingAmount': '+{amount} Cash',
+    'dashExcludedLabel': '已排除结算',
+    'dashExcludedAmount': '-{amount} Cash',
+    'dashCashoutNeedsPro': '提现申请（需要PRO创作者等级）',
+    'dashCashoutMinAmount': '最低需10,000 Cash（当前: {amount}）',
+    'dashCashoutButton': '申请提现',
+    'dashProBenefit': 'PRO订阅可享提现申请及去广告特权',
+    'dashCashoutDialogTitle': '提现申请',
+    'dashCashoutAmount': '申请金额: {amount} Cash',
+    'dashCashoutPayday': '款项将于次月10日处理。',
+    'dashBankCodeLabel': '银行代码',
+    'dashBankCodeHint': '例: 004 (KB), 020 (Woori)',
+    'dashAccountLabel': '账户号码',
+    'dashAccountHint': '仅数字（例: 12345678901234）',
+    'dashSubmitButton': '提交',
+    'dashValidationError': '请输入银行代码和账户号码。',
+    'dashCashoutSuccess': '✅ 申请已提交。款项将于次月10日支付。',
+    'dashCashoutFailed': '申请失败，请稍后重试。',
+    // Multi Lobby Screen
+    'multiLobbyAppbarTitle': '多人游戏大厅',
+    'multiLobbyInviteCopied': '邀请码已复制。',
+    'multiLobbyJoinError': '加入失败',
+    'multiLobbyCreateError': '组队失败',
+    'multiLobbyRoomCreateError': '房间创建失败',
+    'multiLobbyInviteTooltip': '复制邀请码',
+    'multiLobbyNewRoom': '创建新房间',
+    'multiLobbyJoinCodeHint': '邀请码（6位）',
+    'multiLobbyEnterButton': '进入',
+    'multiLobbyInviteCode': '邀请码: ',
+    'multiLobbyParticipants': '参与者 {current}/{max}',
+    'multiLobbyNewParty': '创建新队伍',
+    'multiLobbyStartGame': '开始游戏',
+    'multiLobbyNoParty': '未加入队伍',
+    'multiLobbyPartyN': '队伍{id}',
+    'multiLobbyJoinParty': '申请加入',
+    'multiLobbyMyParty': '我的队伍',
+
     // Language Settings
     'langSettingsTitle': '语言设置',
     'langSettingsUiLanguage': 'UI语言',
