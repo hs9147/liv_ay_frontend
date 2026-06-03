@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/api_client.dart';
-import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
 import 'multi_gameplay_screen.dart';
@@ -26,6 +25,10 @@ class MultiLobbyScreen extends ConsumerStatefulWidget {
 class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   final _codeController = TextEditingController();
   String? _myUid;
+  List<Map<String, dynamic>> _contentCharacters = [];
+  bool _loadingCharacters = false;
+  List<Map<String, dynamic>> _publicRooms = [];
+  bool _loadingPublicRooms = false;
 
   // 방 설정 기본값
   String _gameMode = 'sync';
@@ -55,19 +58,21 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           .read(multiGameProvider.notifier)
           .joinRoomById(widget.instanceId!);
     }
-    _loadCharacters();
+    _loadPublicRooms();
   }
 
-  Future<void> _loadCharacters() async {
-    if (_loadingCharacters) return;
-    setState(() => _loadingCharacters = true);
+  Future<void> _loadPublicRooms() async {
+    if (_loadingPublicRooms) return;
+    setState(() => _loadingPublicRooms = true);
     try {
-      final detail = await apiClient.getContentDetail(widget.contentId);
-      final chars =
-          (detail['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-      if (mounted) setState(() => _characters = chars);
-    } catch (_) {}
-    if (mounted) setState(() => _loadingCharacters = false);
+      final rooms = await apiClient.getPublicRooms(widget.contentId);
+      if (mounted) {
+        setState(() => _publicRooms = rooms.cast<Map<String, dynamic>>());
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingPublicRooms = false);
+    }
   }
 
   @override
@@ -115,6 +120,82 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Future<void> _startGame(String instanceId) async {
     await ref.read(multiGameProvider.notifier).startGame();
+  }
+
+  Future<void> _loadCharacters() async {
+    if (_loadingCharacters || _contentCharacters.isNotEmpty) return;
+    setState(() => _loadingCharacters = true);
+    try {
+      final detail = await apiClient.getContentDetail(widget.contentId);
+      final chars = (detail['characters'] as List?)
+              ?.map((e) => Map<String, dynamic>.from(e as Map))
+              .toList() ??
+          [];
+      if (mounted) setState(() => _contentCharacters = chars);
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingCharacters = false);
+    }
+  }
+
+  Future<void> _showCharacterPicker() async {
+    if (_contentCharacters.isEmpty) await _loadCharacters();
+    if (!mounted || _contentCharacters.isEmpty) return;
+
+    final charId = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      builder: (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              '캐릭터 선택',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: _contentCharacters.length,
+              itemBuilder: (ctx, i) {
+                final c = _contentCharacters[i];
+                final cId = c['character_id'] as String? ?? '';
+                final stat = c['static'] as Map<String, dynamic>? ?? {};
+                final name = stat['name'] as String? ?? cId;
+                final isProtag = c['is_protagonist'] as bool? ?? false;
+                return ListTile(
+                  title: Text(name, style: const TextStyle(color: Colors.white)),
+                  subtitle: isProtag
+                      ? const Text('주인공', style: TextStyle(color: Colors.amber, fontSize: 11))
+                      : null,
+                  onTap: () => Navigator.pop(ctx, cId),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (charId != null && mounted) {
+      await ref.read(multiGameProvider.notifier).selectCharacter(charId);
+    }
+  }
+
+  String _myCharacterLabel(Party party, String uid) {
+    final charId = party.members[uid]?.characterId;
+    if (charId == null) return '캐릭터 선택';
+    final c = _contentCharacters.firstWhere(
+      (c) => c['character_id'] == charId,
+      orElse: () => {},
+    );
+    final name = (c['static'] as Map<String, dynamic>?)?['name'] as String?;
+    return name ?? charId;
   }
 
   void _goToGame(String instanceId, String partyId) {
@@ -311,12 +392,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   }
 
   Widget _buildJoinOrCreate() {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 새 방 만들기
+          const SizedBox(height: 16),
           ElevatedButton.icon(
             icon: const Icon(Icons.add),
             label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
@@ -376,7 +457,103 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+
+          // 공개 방 목록
+          Row(
+            children: [
+              const Text('입장 가능한 방',
+                  style: TextStyle(color: Colors.white54, fontSize: 13)),
+              const Spacer(),
+              if (_loadingPublicRooms)
+                const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white38))
+              else
+                IconButton(
+                  icon: const Icon(Icons.refresh, color: Colors.white38, size: 18),
+                  onPressed: _loadPublicRooms,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+            ],
+          ),
+          if (_publicRooms.isEmpty && !_loadingPublicRooms)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('대기 중인 방이 없습니다.',
+                  style: TextStyle(color: Colors.white24, fontSize: 12)),
+            )
+          else
+            ..._publicRooms.map(_buildPublicRoomCard),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPublicRoomCard(Map<String, dynamic> room) {
+    final instanceId = room['instance_id'] as String? ?? '';
+    final roomCode = room['room_code'] as String? ?? '';
+    final players = (room['room_players'] as Map?)?.length ?? 0;
+    final maxPlayers = room['max_players'] as int? ?? 0;
+    final gameMode = room['game_mode'] as String? ?? 'sync';
+    final modeLabel = gameMode == 'sync' ? '동기' : '비동기';
+    final modeColor = gameMode == 'sync' ? Colors.blueAccent : Colors.orangeAccent;
+    final isFull = maxPlayers > 0 && players >= maxPlayers;
+
+    return Card(
+      color: Colors.white10,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        title: Row(
+          children: [
+            Text(
+              roomCode,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: modeColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                modeLabel,
+                style: TextStyle(color: modeColor, fontSize: 10),
+              ),
+            ),
+          ],
+        ),
+        subtitle: Text(
+          '$players / $maxPlayers 명',
+          style: const TextStyle(color: Colors.white54, fontSize: 12),
+        ),
+        trailing: ElevatedButton(
+          onPressed: isFull
+              ? null
+              : () async {
+                  final ok = await ref
+                      .read(multiGameProvider.notifier)
+                      .joinRoomById(instanceId);
+                  if (!ok && mounted) {
+                    final err = ref.read(multiGameProvider).error ?? '입장 실패';
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(err)));
+                  }
+                },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2D6BE4),
+            disabledBackgroundColor: Colors.white12,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
+          child: Text(isFull ? '만원' : '입장'),
+        ),
       ),
     );
   }
@@ -423,10 +600,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ),
         ),
 
-        // 방 정보 바
-        _buildRoomInfoBar(room),
-
-        // 참가자 현황
+        // 참가자 현황 + 게임 모드 배지
         Padding(
           padding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -437,6 +611,25 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     room.totalPlayers.toString(),
                     room.maxPlayers.toString()),
                 style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: room.gameMode == 'sync'
+                      ? Colors.blueAccent.withOpacity(0.15)
+                      : Colors.orangeAccent.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  room.gameMode == 'sync' ? '동기 모드' : '비동기 모드',
+                  style: TextStyle(
+                    color: room.gameMode == 'sync'
+                        ? Colors.blueAccent
+                        : Colors.orangeAccent,
+                    fontSize: 11,
+                  ),
+                ),
               ),
             ],
           ),
@@ -663,6 +856,20 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   .map((m) => _buildMemberChip(room, m, isMyParty, partyId))
                   .toList(),
             ),
+            if (isMyParty && room.characterSelection == 'player') ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.face, size: 16, color: Color(0xFF7B2FBE)),
+                  label: Text(
+                    _myCharacterLabel(party, myUid),
+                    style: const TextStyle(color: Color(0xFF7B2FBE), fontSize: 12),
+                  ),
+                  onPressed: _showCharacterPicker,
+                ),
+              ),
+            ],
           ],
         ),
       ),
