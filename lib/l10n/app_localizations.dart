@@ -1,0 +1,3739 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+/// Supported: ko · en · ja · zh
+/// Usage: final l10n = AppLocalizations.of(context);
+class AppLocalizations {
+  AppLocalizations(this.locale);
+  final Locale locale;
+
+  static AppLocalizations of(BuildContext context) =>
+      Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = [
+    _AppLocalizationsDelegate(),
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ];
+
+  static const List<Locale> supportedLocales = [
+    Locale('ko'), Locale('en'), Locale('ja'), Locale('zh'),
+  ];
+
+  String _t(String key) =>
+      _l[locale.languageCode]?[key] ?? _l['ko']![key] ?? key;
+
+  String _f(String key, Map<String, String> args) {
+    var s = _t(key);
+    args.forEach((k, v) => s = s.replaceAll('{$k}', v));
+    return s;
+  }
+
+  // ── Common ────────────────────────────────────────────────────────────────
+  String get cancel => _t('cancel');
+  String get confirm => _t('confirm');
+  String get delete => _t('delete');
+  String get close => _t('close');
+  String get save => _t('save');
+  String get retry => _t('retry');
+  String get none => _t('none');
+  String get later => _t('later');
+  String get complete => _t('complete');
+  String get allowed => _t('allowed');
+  String get denied => _t('denied');
+  String get possible => _t('possible');
+  String get impossible => _t('impossible');
+  String get public => _t('public');
+  String get private => _t('private');
+
+  // ── Navigation Bar ──────────────────────────────────────────────────────────
+  String get navHome => _t('navHome');
+  String get navCreator => _t('navCreator');
+  String get navStore => _t('navStore');
+  String get navProfile => _t('navProfile');
+  String get navDeletionPending => _t('navDeletionPending');
+  String get navDeletionPendingDesc => _t('navDeletionPendingDesc');
+  String get navLogout => _t('navLogout');
+  String get navCancelDeletion => _t('navCancelDeletion');
+  String get navCancelDeletionError => _t('navCancelDeletionError');
+
+  // ── Usage Screen ─────────────────────────────────────────────────────────────
+  String get usageAppbarTitle => _t('usageAppbarTitle');
+  String get usageLoadError => _t('usageLoadError');
+  String get usageLabelGameTurns => _t('usageLabelGameTurns');
+  String get usageLabelImageGen => _t('usageLabelImageGen');
+  String get usageLabelEval => _t('usageLabelEval');
+  String get usageLabelExtract => _t('usageLabelExtract');
+  String usageDailyLabel(String date) => _f('usageDailyLabel', {'date': date});
+  String get usageDailyReset => _t('usageDailyReset');
+  String get usageGradeUser => _t('usageGradeUser');
+  String get usageGradeCreator => _t('usageGradeCreator');
+  String get usageGradeProUser => _t('usageGradeProUser');
+  String get usageGradeProCreator => _t('usageGradeProCreator');
+
+  // ── Transactions Screen ───────────────────────────────────────────────────────
+  String get transAppbarTitle => _t('transAppbarTitle');
+  String get transEmpty => _t('transEmpty');
+  String get transDailyBonus => _t('transDailyBonus');
+  String get transAdWatch => _t('transAdWatch');
+  String get transGameTurn => _t('transGameTurn');
+  String get transGemToCoin => _t('transGemToCoin');
+  String get transPurchase => _t('transPurchase');
+  String get transCreatorRevenue => _t('transCreatorRevenue');
+  String get transCashout => _t('transCashout');
+
+  // ── My Page Screen ────────────────────────────────────────────────────────────
+  String get myPageAppbarTitle => _t('myPageAppbarTitle');
+  String get myPageNicknameEmpty => _t('myPageNicknameEmpty');
+  String myPageCoinsGems(String coins, String gems) =>
+      _f('myPageCoinsGems', {'coins': coins, 'gems': gems});
+  String get myPageNicknameTooltip => _t('myPageNicknameTooltip');
+  String get myPageAdultVerifTitle => _t('myPageAdultVerifTitle');
+  String get myPageAdultVerifComplete => _t('myPageAdultVerifComplete');
+  String get myPageAdultVerifIncomplete => _t('myPageAdultVerifIncomplete');
+  String get myPageVerifyButton => _t('myPageVerifyButton');
+  String get myPageNsfwTitle => _t('myPageNsfwTitle');
+  String get myPageNsfwDesc => _t('myPageNsfwDesc');
+  String get myPageLogoutTitle => _t('myPageLogoutTitle');
+  String get myPageWithdrawTitle => _t('myPageWithdrawTitle');
+  String get myPageWithdrawDesc => _t('myPageWithdrawDesc');
+  String myPageWithdrawCancelTitle(String date) =>
+      _f('myPageWithdrawCancelTitle', {'date': date});
+  String get myPageWithdrawCancelDesc => _t('myPageWithdrawCancelDesc');
+  String get myPageLogoutConfirm => _t('myPageLogoutConfirm');
+  String get myPageNicknameDialogTitle => _t('myPageNicknameDialogTitle');
+  String get myPageNicknameHint => _t('myPageNicknameHint');
+  String get myPageChangeButton => _t('myPageChangeButton');
+  String get myPageNicknameChanged => _t('myPageNicknameChanged');
+  String get myPageNicknameChangeFailed => _t('myPageNicknameChangeFailed');
+  String get myPageNsfwChangeFailed => _t('myPageNsfwChangeFailed');
+  String get myPageAdultDialogTitle => _t('myPageAdultDialogTitle');
+  String get myPageAdultDialogContent => _t('myPageAdultDialogContent');
+  String get myPageAgreeButton => _t('myPageAgreeButton');
+  String get myPageDisagreeButton => _t('myPageDisagreeButton');
+
+  // ── Linked Accounts Screen ────────────────────────────────────────────────────
+  String linkedUnlinkTitle(String label) => _f('linkedUnlinkTitle', {'label': label});
+  String linkedUnlinkContent(String label) => _f('linkedUnlinkContent', {'label': label});
+  String get linkedUnlinkButton => _t('linkedUnlinkButton');
+  String linkedUnlinkSuccess(String label) => _f('linkedUnlinkSuccess', {'label': label});
+  String get linkedGoogleSuccess => _t('linkedGoogleSuccess');
+  String linkedGoogleError(String err) => _f('linkedGoogleError', {'err': err});
+  String get linkedAppleSuccess => _t('linkedAppleSuccess');
+  String linkedAppleError(String err) => _f('linkedAppleError', {'err': err});
+  String get linkedEmailSuccess => _t('linkedEmailSuccess');
+  String get linkedPhoneSuccess => _t('linkedPhoneSuccess');
+  String linkedPhoneVerifCodeSent(String phone) => _f('linkedPhoneVerifCodeSent', {'phone': phone});
+  String get linkedPhoneVerified => _t('linkedPhoneVerified');
+  String get linkedInvalidCode => _t('linkedInvalidCode');
+  String get linkedEmailTitle => _t('linkedEmailTitle');
+  String get linkedEmailField => _t('linkedEmailField');
+  String get linkedPasswordField => _t('linkedPasswordField');
+  String get linkedLinkButton => _t('linkedLinkButton');
+  String get linkedPhoneTitle => _t('linkedPhoneTitle');
+  String get linkedPhoneField => _t('linkedPhoneField');
+  String get linkedPhoneFormat => _t('linkedPhoneFormat');
+  String get linkedCodeField => _t('linkedCodeField');
+  String get linkedVerifyButton => _t('linkedVerifyButton');
+  String get linkedSendCodeButton => _t('linkedSendCodeButton');
+  String get linkedReenterPhone => _t('linkedReenterPhone');
+  String get linkedAlreadyLinked => _t('linkedAlreadyLinked');
+  String get linkedCredentialTaken => _t('linkedCredentialTaken');
+  String get linkedAppbarTitle => _t('linkedAppbarTitle');
+  String get linkedInfoText => _t('linkedInfoText');
+  String get linkedStatusLinked => _t('linkedStatusLinked');
+  String get linkedStatusNotLinked => _t('linkedStatusNotLinked');
+  String get linkedLastProviderTooltip => _t('linkedLastProviderTooltip');
+  String get linkedEmailProviderLabel => _t('linkedEmailProviderLabel');
+  String get linkedPhoneProviderLabel => _t('linkedPhoneProviderLabel');
+
+  // ── Creator Dashboard ─────────────────────────────────────────────────────────
+  String get dashAppbarTitle => _t('dashAppbarTitle');
+  String get dashLoadError => _t('dashLoadError');
+  String get dashRevenueInfoTitle => _t('dashRevenueInfoTitle');
+  String dashRevenueRate(String rate) => _f('dashRevenueRate', {'rate': rate});
+  String get dashRevenueRule1 => _t('dashRevenueRule1');
+  String get dashRevenueRule2 => _t('dashRevenueRule2');
+  String get dashRevenueRule3 => _t('dashRevenueRule3');
+  String get dashCurrentRankLabel => _t('dashCurrentRankLabel');
+  String dashTopRank(String rank) => _f('dashTopRank', {'rank': rank});
+  String dashAppliedRate(String rate) => _f('dashAppliedRate', {'rate': rate});
+  String dashNextRankSteps(String steps) => _f('dashNextRankSteps', {'steps': steps});
+  String get dashCashableLabel => _t('dashCashableLabel');
+  String dashCashableAmount(String amount) => _f('dashCashableAmount', {'amount': amount});
+  String get dashPendingLabel => _t('dashPendingLabel');
+  String dashPendingAmount(String amount) => _f('dashPendingAmount', {'amount': amount});
+  String get dashExcludedLabel => _t('dashExcludedLabel');
+  String dashExcludedAmount(String amount) => _f('dashExcludedAmount', {'amount': amount});
+  String get dashCashoutNeedsPro => _t('dashCashoutNeedsPro');
+  String dashCashoutMinAmount(String amount) => _f('dashCashoutMinAmount', {'amount': amount});
+  String get dashCashoutButton => _t('dashCashoutButton');
+  String get dashProBenefit => _t('dashProBenefit');
+  String get dashCashoutDialogTitle => _t('dashCashoutDialogTitle');
+  String dashCashoutAmount(String amount) => _f('dashCashoutAmount', {'amount': amount});
+  String get dashCashoutPayday => _t('dashCashoutPayday');
+  String get dashBankCodeLabel => _t('dashBankCodeLabel');
+  String get dashBankCodeHint => _t('dashBankCodeHint');
+  String get dashAccountLabel => _t('dashAccountLabel');
+  String get dashAccountHint => _t('dashAccountHint');
+  String get dashSubmitButton => _t('dashSubmitButton');
+  String get dashValidationError => _t('dashValidationError');
+  String get dashCashoutSuccess => _t('dashCashoutSuccess');
+  String get dashCashoutFailed => _t('dashCashoutFailed');
+  // Profile condition labels
+  String get conditionAttendanceDays => _t('conditionAttendanceDays');
+  String get conditionEvalScore90 => _t('conditionEvalScore90');
+  String get conditionUniqueUsers10 => _t('conditionUniqueUsers10');
+  String get conditionPlayCount100 => _t('conditionPlayCount100');
+  String get conditionUniqueUsers30 => _t('conditionUniqueUsers30');
+  String get conditionRating1535 => _t('conditionRating1535');
+  // Multi Session Lobby
+  String get sessionMinPlayers => _t('sessionMinPlayers');
+  String get sessionStartFailed => _t('sessionStartFailed');
+  String get sessionIdCopied => _t('sessionIdCopied');
+  String get sessionContentLabel => _t('sessionContentLabel');
+  String get sessionIdLabel => _t('sessionIdLabel');
+  String get sessionCopyButton => _t('sessionCopyButton');
+  String get sessionConflictLabel => _t('sessionConflictLabel');
+  String sessionPlayersCount(String current, String max) => _f('sessionPlayersCount', {'current': current, 'max': max});
+  String get sessionParticipantsLabel => _t('sessionParticipantsLabel');
+  String get sessionStarting => _t('sessionStarting');
+  String get sessionWaitingForHost => _t('sessionWaitingForHost');
+  String get sessionHostBadge => _t('sessionHostBadge');
+  String get sessionMeBadge => _t('sessionMeBadge');
+  String get sessionWaitingSlot => _t('sessionWaitingSlot');
+  // Report Screen
+  String get reportAppbarTitle => _t('reportAppbarTitle');
+  String get reportTargetTypeContent => _t('reportTargetTypeContent');
+  String get reportTargetTypeComment => _t('reportTargetTypeComment');
+  String get reportTargetTypeUser => _t('reportTargetTypeUser');
+  String get reportReasonSpam => _t('reportReasonSpam');
+  String get reportReasonHate => _t('reportReasonHate');
+  String get reportReasonAdult => _t('reportReasonAdult');
+  String get reportReasonCopyright => _t('reportReasonCopyright');
+  String get reportReasonOther => _t('reportReasonOther');
+  String get reportReasonPrivacy => _t('reportReasonPrivacy');
+  String get reportSelectReason => _t('reportSelectReason');
+  String get reportMinLength => _t('reportMinLength');
+  String get reportDetailTitle => _t('reportDetailTitle');
+  String get reportDetailPlaceholder => _t('reportDetailPlaceholder');
+  String get reportFalseWarning => _t('reportFalseWarning');
+  String get reportSubmitLabel => _t('reportSubmitLabel');
+  String get reportSuccessWithNote => _t('reportSuccessWithNote');
+  String get reportDetailHint => _t('reportDetailHint');
+  String get reportSubmitButton => _t('reportSubmitButton');
+  String get reportSuccess => _t('reportSuccess');
+  String get reportFailed => _t('reportFailed');
+  String get reportTypeLabel => _t('reportTypeLabel');
+  String get reportReasonLabel => _t('reportReasonLabel');
+  String get reportDetailLabel => _t('reportDetailLabel');
+  // Pro Subscription Screen
+  String get proAppbarTitle => _t('proAppbarTitle');
+  String get proCurrentPlan => _t('proCurrentPlan');
+  String get proUserPlan => _t('proUserPlan');
+  String get proCreatorPlan => _t('proCreatorPlan');
+  String get proProUserPlan => _t('proProUserPlan');
+  String get proProCreatorPlan => _t('proProCreatorPlan');
+  String get proSubscribeButton => _t('proSubscribeButton');
+  String get proManageButton => _t('proManageButton');
+  String get proLoadError => _t('proLoadError');
+  String get proFeaturesTitle => _t('proFeaturesTitle');
+  String get proBenefit1 => _t('proBenefit1');
+  String get proBenefit2 => _t('proBenefit2');
+  String get proBenefit3 => _t('proBenefit3');
+  String get proBenefit4 => _t('proBenefit4');
+  String get proBenefit5 => _t('proBenefit5');
+  String get proProPlanLabel => _t('proProPlanLabel');
+  String get proFreePlanLabel => _t('proFreePlanLabel');
+  String get proEnjoyingLabel => _t('proEnjoyingLabel');
+  String get proUpgradePrompt => _t('proUpgradePrompt');
+  String get proMonthlyLabel => _t('proMonthlyLabel');
+  String get proMonthlyPrice => _t('proMonthlyPrice');
+  String get proSubscribingLabel => _t('proSubscribingLabel');
+  String get proStartButton => _t('proStartButton');
+  String get proLegalText => _t('proLegalText');
+
+  // ── Multi Lobby Screen ────────────────────────────────────────────────────────
+  String get multiLobbyAppbarTitle => _t('multiLobbyAppbarTitle');
+  String get multiLobbyInviteCopied => _t('multiLobbyInviteCopied');
+  String get multiLobbyJoinError => _t('multiLobbyJoinError');
+  String get multiLobbyCreateError => _t('multiLobbyCreateError');
+  String get multiLobbyRoomCreateError => _t('multiLobbyRoomCreateError');
+  String get multiLobbyInviteTooltip => _t('multiLobbyInviteTooltip');
+  String get multiLobbyNewRoom => _t('multiLobbyNewRoom');
+  String get multiLobbyJoinCodeHint => _t('multiLobbyJoinCodeHint');
+  String get multiLobbyEnterButton => _t('multiLobbyEnterButton');
+  String get multiLobbyInviteCode => _t('multiLobbyInviteCode');
+  String multiLobbyParticipants(String current, String max) =>
+      _f('multiLobbyParticipants', {'current': current, 'max': max});
+  String get multiLobbyNewParty => _t('multiLobbyNewParty');
+  String get multiLobbyStartGame => _t('multiLobbyStartGame');
+  String get multiLobbyNoParty => _t('multiLobbyNoParty');
+  String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
+  String get multiLobbyJoinParty => _t('multiLobbyJoinParty');
+  String get multiLobbyMyParty => _t('multiLobbyMyParty');
+
+
+  // ── AppBar / Common widgets ───────────────────────────────────────────────
+  String get mediaLibraryTooltip => _t('mediaLibraryTooltip');
+
+  // ── Home ──────────────────────────────────────────────────────────────────
+  String get homeAppbarTitle => _t('homeAppbarTitle');
+  String get homeJoinSessionTooltip => _t('homeJoinSessionTooltip');
+  String get homeSearchPlaceholder => _t('homeSearchPlaceholder');
+  String get homeMultiSessionStartFailed => _t('homeMultiSessionStartFailed');
+  String get homeMultiSessionJoinTitle => _t('homeMultiSessionJoinTitle');
+  String get homeSessionIdHint => _t('homeSessionIdHint');
+  String get homeJoinButton => _t('homeJoinButton');
+  String get homeMultiSessionJoinFailed => _t('homeMultiSessionJoinFailed');
+  String get homeGameStartFailed => _t('homeGameStartFailed');
+  String get homeGameSessionsLoadFailed => _t('homeGameSessionsLoadFailed');
+  String get homeGameSlotFullTitle => _t('homeGameSlotFullTitle');
+  String get homeGameSlotFullContent => _t('homeGameSlotFullContent');
+  String get homeGameSlotLabel => _t('homeGameSlotLabel');
+  String get homeGameDeleteTitle => _t('homeGameDeleteTitle');
+  String homeGameDeleteConfirm(String title) =>
+      _f('homeGameDeleteConfirm', {'title': title});
+  String get homeGameDeleteFailed => _t('homeGameDeleteFailed');
+  String get homeContentPlayAlone => _t('homeContentPlayAlone');
+  String get homeContentPlayMulti => _t('homeContentPlayMulti');
+  String get homeContentPlayMultiSubtitle => _t('homeContentPlayMultiSubtitle');
+  String get homeContentReport => _t('homeContentReport');
+  String get homeFeaturedTitle => _t('homeFeaturedTitle');
+  String get homeTrendingTitle => _t('homeTrendingTitle');
+  String get homeTrendingPlays => _t('homeTrendingPlays');
+  String get homeRecentSearchesTitle => _t('homeRecentSearchesTitle');
+  String get homeRecentSearchesClearAll => _t('homeRecentSearchesClearAll');
+  String get homePopularKeywordsTab => _t('homePopularKeywordsTab');
+  String get homeAuthorRankingsTab => _t('homeAuthorRankingsTab');
+  String get homePopularKeywordsNoData => _t('homePopularKeywordsNoData');
+  String get homeAuthorRankingsNoData => _t('homeAuthorRankingsNoData');
+  String get homeAuthorWorksLabel => _t('homeAuthorWorksLabel');
+  String get homeResumeSectionTitle => _t('homeResumeSectionTitle');
+  String get homeEmptySlotLabel => _t('homeEmptySlotLabel');
+  String get homeTurnsProgress => _t('homeTurnsProgress');
+  String get homeSearchResultsError => _t('homeSearchResultsError');
+  String get homeSearchResultsEmpty => _t('homeSearchResultsEmpty');
+  String get homeDailyRewardTitle => _t('homeDailyRewardTitle');
+  String get homeDailyRewardButton => _t('homeDailyRewardButton');
+  String get homeDailyRewardSuccess => _t('homeDailyRewardSuccess');
+  String get homeDailyRewardAlreadyClaimed => _t('homeDailyRewardAlreadyClaimed');
+  String get homeFirstContentBanner => _t('homeFirstContentBanner');
+  String get homeMyWorksSectionTitle => _t('homeMyWorksSectionTitle');
+  String get homeFeaturedNoData => _t('homeFeaturedNoData');
+  String get homeFeaturedEvalScore => _t('homeFeaturedEvalScore');
+  String get homeTrendingNoData => _t('homeTrendingNoData');
+  String get homeFeaturedLoadFailed => _t('homeFeaturedLoadFailed');
+  String get homeTrendingLoadFailed => _t('homeTrendingLoadFailed');
+
+  // ── Auth ──────────────────────────────────────────────────────────────────
+  String get authTagline => _t('authTagline');
+  String get authGoogleButton => _t('authGoogleButton');
+  String get authAppleButton => _t('authAppleButton');
+  String get authDividerText => _t('authDividerText');
+  String get authEmailButton => _t('authEmailButton');
+  String get authPhoneButton => _t('authPhoneButton');
+  String get authAnonymousButton => _t('authAnonymousButton');
+  String get authTermsText => _t('authTermsText');
+  String get authDuplicateAccountTitle => _t('authDuplicateAccountTitle');
+  String authDuplicateAccountContent(String emailStr) =>
+      _f('authDuplicateAccountContent', {'emailStr': emailStr});
+  String get authDuplicateLinkButton => _t('authDuplicateLinkButton');
+  String get authSocialLinked => _t('authSocialLinked');
+  String get authOnboardingTitle => _t('authOnboardingTitle');
+  String get authOnboardingSubtitle => _t('authOnboardingSubtitle');
+  String get authOnboardingLater => _t('authOnboardingLater');
+  String get authOnboardingPhoneTitle => _t('authOnboardingPhoneTitle');
+  String get authOnboardingPhoneSubtitle => _t('authOnboardingPhoneSubtitle');
+  String get authPhoneFormat => _t('authPhoneFormat');
+  String get authOtpLabel => _t('authOtpLabel');
+  String get authOtpSendButton => _t('authOtpSendButton');
+  String get authOtpConfirmButton => _t('authOtpConfirmButton');
+  String get authOnboardingAdultTitle => _t('authOnboardingAdultTitle');
+  String get authOnboardingAdultSubtitle => _t('authOnboardingAdultSubtitle');
+  String get authAdultVerifyTitle => _t('authAdultVerifyTitle');
+  String get authAdultVerifyContent => _t('authAdultVerifyContent');
+  String get authAdultVerifyNo => _t('authAdultVerifyNo');
+  String get authAdultVerifyYes => _t('authAdultVerifyYes');
+  String get authAdultVerifyFailed => _t('authAdultVerifyFailed');
+  String get authNicknameTitle => _t('authNicknameTitle');
+  String get authNicknameContent => _t('authNicknameContent');
+  String get authNicknamePlaceholder => _t('authNicknamePlaceholder');
+  String get authNicknameStartButton => _t('authNicknameStartButton');
+  String get authEmailLoginTitle => _t('authEmailLoginTitle');
+  String get authEmailSignupTitle => _t('authEmailSignupTitle');
+  String get authEmailLabel => _t('authEmailLabel');
+  String get authPasswordLabel => _t('authPasswordLabel');
+  String get authSigninButton => _t('authSigninButton');
+  String get authSignupButton => _t('authSignupButton');
+  String get authSwitchToSignup => _t('authSwitchToSignup');
+  String get authSwitchToSignin => _t('authSwitchToSignin');
+  String get authEmailNotFound => _t('authEmailNotFound');
+  String get authWrongPassword => _t('authWrongPassword');
+  String get authEmailAlreadyInUse => _t('authEmailAlreadyInUse');
+  String get authInvalidEmail => _t('authInvalidEmail');
+  String get authWeakPassword => _t('authWeakPassword');
+  String get authTooManyRequests => _t('authTooManyRequests');
+  String get authGenericError => _t('authGenericError');
+  String get authPhoneLoginTitle => _t('authPhoneLoginTitle');
+  String get authPhoneFormatNote => _t('authPhoneFormatNote');
+  String authPhoneOtpSent(String phone) =>
+      _f('authPhoneOtpSent', {'phone': phone});
+  String get authPhoneRetry => _t('authPhoneRetry');
+  String get authRegistrationError => _t('authRegistrationError');
+  String get authDefaultUsername => _t('authDefaultUsername');
+
+  // ── Profile ───────────────────────────────────────────────────────────────
+  String get profileAppbarTitle => _t('profileAppbarTitle');
+  String get profileMyPageTitle => _t('profileMyPageTitle');
+  String get profileMyPageSubtitle => _t('profileMyPageSubtitle');
+  String get profileLinkedAccountsTitle => _t('profileLinkedAccountsTitle');
+  String get profileLinkedAccountsSubtitle => _t('profileLinkedAccountsSubtitle');
+  String get profileCreatorStudioTitle => _t('profileCreatorStudioTitle');
+  String get profileCreatorStudioSubtitle => _t('profileCreatorStudioSubtitle');
+  String get profileCreatorStatusTitle => _t('profileCreatorStatusTitle');
+  String get profileCreatorPromotionCondition => _t('profileCreatorPromotionCondition');
+  String get profileNormalGrade => _t('profileNormalGrade');
+  String get profileCreatorGrade => _t('profileCreatorGrade');
+  String get profileProCreatorGrade => _t('profileProCreatorGrade');
+  String get profileCreatorQualified => _t('profileCreatorQualified');
+  String get profileUsageTitle => _t('profileUsageTitle');
+  String get profileUsageSubtitle => _t('profileUsageSubtitle');
+  String get profileTransactionsTitle => _t('profileTransactionsTitle');
+  String get profileTransactionsSubtitle => _t('profileTransactionsSubtitle');
+  String get profileLanguageSettingsTitle => _t('profileLanguageSettingsTitle');
+  String get profileLanguageSettingsSubtitle => _t('profileLanguageSettingsSubtitle');
+
+  // ── Store ─────────────────────────────────────────────────────────────────
+  String get storeAppbarTitle => _t('storeAppbarTitle');
+  String get storeGemShopTab => _t('storeGemShopTab');
+  String get storeUiSetTab => _t('storeUiSetTab');
+  String get storeSfxSetTab => _t('storeSfxSetTab');
+  String get storeBgmSetTab => _t('storeBgmSetTab');
+  String get storeCharBgmTab => _t('storeCharBgmTab');
+  String get storeVoiceConceptTab => _t('storeVoiceConceptTab');
+  String get storePhoneRequiredTitle => _t('storePhoneRequiredTitle');
+  String get storePhoneRequiredContent => _t('storePhoneRequiredContent');
+  String get storePurchaseConfirmTitle => _t('storePurchaseConfirmTitle');
+  String storePurchaseGemLabel(String amount) =>
+      _f('storePurchaseGemLabel', {'amount': amount});
+  String storePurchaseCoinLabel(String amount) =>
+      _f('storePurchaseCoinLabel', {'amount': amount});
+  String storePurchaseConfirmContent(String cashCost, String label) =>
+      _f('storePurchaseConfirmContent', {'cashCost': cashCost, 'label': label});
+  String get storePurchaseButton => _t('storePurchaseButton');
+  String get storePurchaseSuccess => _t('storePurchaseSuccess');
+  String get storePurchaseFailed => _t('storePurchaseFailed');
+  String get storeAdSectionTitle => _t('storeAdSectionTitle');
+  String get storeGemExchangeTitle => _t('storeGemExchangeTitle');
+  String get storeGemPackagesTitle => _t('storeGemPackagesTitle');
+  String get storeProSubscriptionTitle => _t('storeProSubscriptionTitle');
+  String get storeProCashStoreTitle => _t('storeProCashStoreTitle');
+  String get storeProCashStoreSubtitle => _t('storeProCashStoreSubtitle');
+  String get storeAdWatchTitle => _t('storeAdWatchTitle');
+  String storeAdWatchRemaining(String count) =>
+      _f('storeAdWatchRemaining', {'count': count});
+  String get storeAdWatchButton => _t('storeAdWatchButton');
+  String get storeAdRewardGranted => _t('storeAdRewardGranted');
+  String get storeExchangeGemsOwned => _t('storeExchangeGemsOwned');
+  String get storeExchangeGemsHint => _t('storeExchangeGemsHint');
+  String get storeExchangeGemsSuffix => _t('storeExchangeGemsSuffix');
+  String get storeExchangeButton => _t('storeExchangeButton');
+  String get storeExchangeInvalidAmount => _t('storeExchangeInvalidAmount');
+  String get storeExchangeSuccess => _t('storeExchangeSuccess');
+  String get storeExchangeFailed => _t('storeExchangeFailed');
+  String get storeNoProducts => _t('storeNoProducts');
+  String get storeNoShopItems => _t('storeNoShopItems');
+  String get storeShopItemOwned => _t('storeShopItemOwned');
+  String get storeProductBestLabel => _t('storeProductBestLabel');
+  String get storeProSubscriptionButton => _t('storeProSubscriptionButton');
+  String get storeProSubscribed => _t('storeProSubscribed');
+  String get storeProSubscribedDetail => _t('storeProSubscribedDetail');
+  String get storeProSubscriptionPrice => _t('storeProSubscriptionPrice');
+  String storeShopItemPurchaseConfirm(String gemCost) =>
+      _f('storeShopItemPurchaseConfirm', {'gemCost': gemCost});
+
+  // ── Creator ───────────────────────────────────────────────────────────────
+  String get creatorAppbarTitle => _t('creatorAppbarTitle');
+  String get creatorNewContentButton => _t('creatorNewContentButton');
+  String creatorSlotLimitWarning(String used, String max) =>
+      _f('creatorSlotLimitWarning', {'used': used, 'max': max});
+  String get creatorMyWorksTitle => _t('creatorMyWorksTitle');
+  String get creatorNoWorksTitle => _t('creatorNoWorksTitle');
+  String get creatorNoWorksSubtitle => _t('creatorNoWorksSubtitle');
+  String get creatorFirstContentBonus => _t('creatorFirstContentBonus');
+  String get creatorSlotFullTitle => _t('creatorSlotFullTitle');
+  String get creatorSlotFullContent => _t('creatorSlotFullContent');
+  String get creatorDuplicateTitle => _t('creatorDuplicateTitle');
+  String creatorDuplicateSlotFull(String used, String max) =>
+      _f('creatorDuplicateSlotFull', {'used': used, 'max': max});
+  String creatorDuplicateSuccess(String title) =>
+      _f('creatorDuplicateSuccess', {'title': title});
+  String get creatorDuplicateFailed => _t('creatorDuplicateFailed');
+  String get creatorStatusDraft => _t('creatorStatusDraft');
+  String get creatorStatusSaved => _t('creatorStatusSaved');
+  String get creatorStatusRegistered => _t('creatorStatusRegistered');
+  String get creatorStatusPublished => _t('creatorStatusPublished');
+  String get creatorStatusCheckNeeded => _t('creatorStatusCheckNeeded');
+  String get creatorStatusEvalScore => _t('creatorStatusEvalScore');
+  String get creatorMenuUnpublish => _t('creatorMenuUnpublish');
+  String get creatorMenuPublish => _t('creatorMenuPublish');
+  String get creatorMenuCopyLink => _t('creatorMenuCopyLink');
+  String get creatorMenuDuplicate => _t('creatorMenuDuplicate');
+  String get creatorMenuDelete => _t('creatorMenuDelete');
+  String get creatorDeleteConfirmTitle => _t('creatorDeleteConfirmTitle');
+  String creatorDeleteConfirmContent(String title) =>
+      _f('creatorDeleteConfirmContent', {'title': title});
+  String get creatorDeleteWarning => _t('creatorDeleteWarning');
+  String get creatorDeleteSuccess => _t('creatorDeleteSuccess');
+  String get creatorDeleteFailed => _t('creatorDeleteFailed');
+  String get creatorPublishConfirmTitle => _t('creatorPublishConfirmTitle');
+  String creatorPublishConfirmContent(String title) =>
+      _f('creatorPublishConfirmContent', {'title': title});
+  String get creatorPublishButton => _t('creatorPublishButton');
+  String get creatorPublishSuccess => _t('creatorPublishSuccess');
+  String get creatorPublishFailed => _t('creatorPublishFailed');
+  String get creatorUnpublishConfirmTitle => _t('creatorUnpublishConfirmTitle');
+  String creatorUnpublishConfirmContent(String title) =>
+      _f('creatorUnpublishConfirmContent', {'title': title});
+  String get creatorUnpublishButton => _t('creatorUnpublishButton');
+  String get creatorUnpublishSuccess => _t('creatorUnpublishSuccess');
+  String get creatorUnpublishFailed => _t('creatorUnpublishFailed');
+  String get creatorLinkCopied => _t('creatorLinkCopied');
+  String get creatorWorksLoadFailed => _t('creatorWorksLoadFailed');
+
+  // ── Gameplay ──────────────────────────────────────────────────────────────
+  String get gameEndConfirmTitle => _t('gameEndConfirmTitle');
+  String get gameEndConfirmContent => _t('gameEndConfirmContent');
+  String get gameContinuePlaying => _t('gameContinuePlaying');
+  String get gameEndButton => _t('gameEndButton');
+  String get gameGenericError => _t('gameGenericError');
+  String get gameMatchRateTitle => _t('gameMatchRateTitle');
+  String get gameHintTitle => _t('gameHintTitle');
+  String get gameHintInsufficientCoin => _t('gameHintInsufficientCoin');
+  String get gameHintFailed => _t('gameHintFailed');
+  String get gameChoiceConservative => _t('gameChoiceConservative');
+  String get gameChoiceProgressive => _t('gameChoiceProgressive');
+  String get gameChoiceMovement => _t('gameChoiceMovement');
+  String get gameChoiceCost => _t('gameChoiceCost');
+  String get gameHintCost => _t('gameHintCost');
+  String get gameCustomInputHint => _t('gameCustomInputHint');
+  String get gameStylePickerTitle => _t('gameStylePickerTitle');
+  String get gameStyleAnime => _t('gameStyleAnime');
+  String get gameStyleWebtoon => _t('gameStyleWebtoon');
+  String get gameStyleSemiRealistic => _t('gameStyleSemiRealistic');
+  String get gameStyleRealistic => _t('gameStyleRealistic');
+  String get gameImageGenFailed => _t('gameImageGenFailed');
+  String get gameVideoGenFailed => _t('gameVideoGenFailed');
+  String get gameVideoGenErrorContent => _t('gameVideoGenErrorContent');
+  String get gameLoadingText => _t('gameLoadingText');
+  String get gameInsufficientGem => _t('gameInsufficientGem');
+  String get gameInsufficientCoin => _t('gameInsufficientCoin');
+  String get gameStorePopupTitle => _t('gameStorePopupTitle');
+  String get gameStorePopupCharge => _t('gameStorePopupCharge');
+  String get gameRateLimitError => _t('gameRateLimitError');
+  String get gameFirstPolicyRejected => _t('gameFirstPolicyRejected');
+  String get gamePermissionDenied => _t('gamePermissionDenied');
+  String get gameNetworkError => _t('gameNetworkError');
+  String get gameRatingDialogTitle => _t('gameRatingDialogTitle');
+  String get gameRatingLater => _t('gameRatingLater');
+  String get gameVideoMaxTime => _t('gameVideoMaxTime');
+  String get gameMultiWaiting => _t('gameMultiWaiting');
+  String gameMultiWaitingCount(String count, String total) =>
+      _f('gameMultiWaitingCount', {'count': count, 'total': total});
+  String get gameDebugTitle => _t('gameDebugTitle');
+  String get gameDebugButton => _t('gameDebugButton');
+  String get gameDebugTimePlaceSection => _t('gameDebugTimePlaceSection');
+  String get gameDebugUnset => _t('gameDebugUnset');
+  String get gameDebugEventsSection => _t('gameDebugEventsSection');
+  String get gameDebugCharSection => _t('gameDebugCharSection');
+  String get gameDebugAudioSection => _t('gameDebugAudioSection');
+  String get gameConflictHostText => _t('gameConflictHostText');
+  String get gameConflictMajorityText => _t('gameConflictMajorityText');
+  String get gameConflictFirstText => _t('gameConflictFirstText');
+  String get gameTtsNotSupported => _t('gameTtsNotSupported');
+
+  // ── Media Library ─────────────────────────────────────────────────────────
+  String get mediaAppbarTitle => _t('mediaAppbarTitle');
+  String get mediaTabAll => _t('mediaTabAll');
+  String get mediaTabImage => _t('mediaTabImage');
+  String get mediaTabVideo => _t('mediaTabVideo');
+  String get mediaTabCharacter => _t('mediaTabCharacter');
+  String get mediaTabCover => _t('mediaTabCover');
+  String get mediaLoadFailed => _t('mediaLoadFailed');
+  String get mediaExpiryExpired => _t('mediaExpiryExpired');
+  String get mediaExpiryHoursLeft => _t('mediaExpiryHoursLeft');
+  String get mediaExpiryMinutesLeft => _t('mediaExpiryMinutesLeft');
+  String get mediaSavedToGallery => _t('mediaSavedToGallery');
+  String get mediaDownloadFailed => _t('mediaDownloadFailed');
+  String get mediaDeleteConfirmTitle => _t('mediaDeleteConfirmTitle');
+  String get mediaDeleteConfirmImage => _t('mediaDeleteConfirmImage');
+  String get mediaDeleteConfirmVideo => _t('mediaDeleteConfirmVideo');
+  String get mediaDeleteSuccess => _t('mediaDeleteSuccess');
+  String get mediaDeleteFailed => _t('mediaDeleteFailed');
+  String get mediaApplyCover => _t('mediaApplyCover');
+  String get mediaApplyCharacter => _t('mediaApplyCharacter');
+  String mediaApplyConfirm(String typeLabel) =>
+      _f('mediaApplyConfirm', {'typeLabel': typeLabel});
+  String get mediaApplyButton => _t('mediaApplyButton');
+  String mediaApplySuccess(String typeLabel) =>
+      _f('mediaApplySuccess', {'typeLabel': typeLabel});
+  String get mediaApplyFailed => _t('mediaApplyFailed');
+  String get mediaDetailOpenVideo => _t('mediaDetailOpenVideo');
+  String get mediaDetailCopyUrl => _t('mediaDetailCopyUrl');
+  String get mediaDetailDownload => _t('mediaDetailDownload');
+  String get mediaUrlCopied => _t('mediaUrlCopied');
+  String get mediaEmptyStateTitle => _t('mediaEmptyStateTitle');
+  String get mediaEmptyStateSubtitle => _t('mediaEmptyStateSubtitle');
+
+  // ── UGC Creation ──────────────────────────────────────────────────────────
+  String get ugcAppbarTitleNew => _t('ugcAppbarTitleNew');
+  String get ugcAppbarTitleEdit => _t('ugcAppbarTitleEdit');
+  String get ugcSaveTooltip => _t('ugcSaveTooltip');
+  String get ugcSavePublishedTooltip => _t('ugcSavePublishedTooltip');
+  String get ugcDeleteTooltip => _t('ugcDeleteTooltip');
+  String get ugcTitleLabel => _t('ugcTitleLabel');
+  String get ugcTitleHint => _t('ugcTitleHint');
+  String get ugcSynopsisLabel => _t('ugcSynopsisLabel');
+  String get ugcSynopsisHint => _t('ugcSynopsisHint');
+  String get ugcContextLabel => _t('ugcContextLabel');
+  String ugcContextHint(int min) => _f('ugcContextHint', {'min': '$min'});
+  String get ugcEraLabel => _t('ugcEraLabel');
+  String get ugcEraHint => _t('ugcEraHint');
+  String get ugcCoverImageExistingButton => _t('ugcCoverImageExistingButton');
+  String get ugcCoverImageNewButton => _t('ugcCoverImageNewButton');
+  String get ugcFreeExtractButton => _t('ugcFreeExtractButton');
+  String get ugcExtractingButton => _t('ugcExtractingButton');
+  String get ugcPaidExtractButton => _t('ugcPaidExtractButton');
+  String get ugcExtractionFastDesc => _t('ugcExtractionFastDesc');
+  String get ugcExtractionPrecisionDesc => _t('ugcExtractionPrecisionDesc');
+  String get ugcParticipantsHeader => _t('ugcParticipantsHeader');
+  String get ugcMaxPlayersLabel => _t('ugcMaxPlayersLabel');
+  String get ugcPlayersSuffix => _t('ugcPlayersSuffix');
+  String get ugcGameModeLabel => _t('ugcGameModeLabel');
+  String get ugcGameModeRealtime => _t('ugcGameModeRealtime');
+  String get ugcGameModeTurn => _t('ugcGameModeTurn');
+  String get ugcTurnLimitLabel => _t('ugcTurnLimitLabel');
+  String get ugcTimeoutChangeLabel => _t('ugcTimeoutChangeLabel');
+  String get ugcTimeoutChangeNone => _t('ugcTimeoutChangeNone');
+  String get ugcTimeoutChangeMinor => _t('ugcTimeoutChangeMinor');
+  String get ugcTimeoutChangeModerate => _t('ugcTimeoutChangeModerate');
+  String get ugcTimeoutChangeDrastic => _t('ugcTimeoutChangeDrastic');
+  String get ugcGameRulesLabel => _t('ugcGameRulesLabel');
+  String get ugcGameRulesHint => _t('ugcGameRulesHint');
+  String get ugcLateJoinLabel => _t('ugcLateJoinLabel');
+  String get ugcPartyLimitLabel => _t('ugcPartyLimitLabel');
+  String get ugcPartySoloPlay => _t('ugcPartySoloPlay');
+  String get ugcPartyMembersSuffix => _t('ugcPartyMembersSuffix');
+  String get ugcPartyChangeLabel => _t('ugcPartyChangeLabel');
+  String get ugcIndividualActivityLabel => _t('ugcIndividualActivityLabel');
+  String get ugcIndividualActivityDesc => _t('ugcIndividualActivityDesc');
+  String get ugcTempSoloLabel => _t('ugcTempSoloLabel');
+  String get ugcTempSoloDesc => _t('ugcTempSoloDesc');
+  String get ugcCharacterSelectionLabel => _t('ugcCharacterSelectionLabel');
+  String get ugcCharacterSelectionPlayer => _t('ugcCharacterSelectionPlayer');
+  String get ugcCharacterSelectionRandom => _t('ugcCharacterSelectionRandom');
+  String get ugcCharacterPublicLabel => _t('ugcCharacterPublicLabel');
+  String get ugcCharactersSection => _t('ugcCharactersSection');
+  String get ugcCountSuffix => _t('ugcCountSuffix');
+  String get ugcRelationshipsSection => _t('ugcRelationshipsSection');
+  String get ugcEventsSection => _t('ugcEventsSection');
+  String get ugcAudioSection => _t('ugcAudioSection');
+  String get ugcEvalButton => _t('ugcEvalButton');
+  String get ugcValidationTitleEmpty => _t('ugcValidationTitleEmpty');
+  String ugcValidationCharName(int i) =>
+      _f('ugcValidationCharName', {'index': '${i + 1}'});
+  String ugcValidationSynopsisShort(int min, int current) =>
+      _f('ugcValidationSynopsisShort', {'min': '$min', 'current': '$current'});
+  String ugcValidationContextShort(int min, int current) =>
+      _f('ugcValidationContextShort', {'min': '$min', 'current': '$current'});
+  String get ugcTimeLimitUnlimited => _t('ugcTimeLimitUnlimited');
+  String get ugcTimeLimitMinSuffix => _t('ugcTimeLimitMinSuffix');
+  String get ugcTimeLimitHourSuffix => _t('ugcTimeLimitHourSuffix');
+  String get ugcTimeReevalNow => _t('ugcTimeReevalNow');
+  String ugcTimeMinutesAfter(String min, String time) =>
+      _f('ugcTimeMinutesAfter', {'min': min, 'time': time});
+  String ugcTimeHoursAfter(String h, String m, String time) =>
+      _f('ugcTimeHoursAfter', {'h': h, 'm': m, 'time': time});
+  String get ugcUnownedItemsTitle => _t('ugcUnownedItemsTitle');
+  String get ugcUnownedItemsDesc => _t('ugcUnownedItemsDesc');
+  String get ugcUnownedItemsExclude => _t('ugcUnownedItemsExclude');
+  String get ugcDeleteTitle => _t('ugcDeleteTitle');
+  String get ugcDeleteContent => _t('ugcDeleteContent');
+  String get ugcDeleteWarning => _t('ugcDeleteWarning');
+  String get ugcDeleteSuccess => _t('ugcDeleteSuccess');
+  String get ugcCoverPickerTitle => _t('ugcCoverPickerTitle');
+  String get ugcCoverPickerEmpty => _t('ugcCoverPickerEmpty');
+  String get ugcCoverGenTitle => _t('ugcCoverGenTitle');
+  String get ugcCoverGenCharacters => _t('ugcCoverGenCharacters');
+  String get ugcCoverGenMaxChars => _t('ugcCoverGenMaxChars');
+  String get ugcCoverGenStyleLabel => _t('ugcCoverGenStyleLabel');
+  String get ugcCoverGenGenerate => _t('ugcCoverGenGenerate');
+  String get ugcCharImageGenStyleSelect => _t('ugcCharImageGenStyleSelect');
+  String get ugcCharImageGenLoading => _t('ugcCharImageGenLoading');
+  String get ugcCharImageModTitle => _t('ugcCharImageModTitle');
+  String get ugcCharImageModQuestion => _t('ugcCharImageModQuestion');
+  String get ugcCharImageModButton => _t('ugcCharImageModButton');
+  String get ugcMediaLibError => _t('ugcMediaLibError');
+  String get ugcExtractExistingDisabled => _t('ugcExtractExistingDisabled');
+  String get ugcExtractNoTitle => _t('ugcExtractNoTitle');
+  String ugcExtractSynopsisShort(int min) =>
+      _f('ugcExtractSynopsisShort', {'min': '$min'});
+  String ugcExtractContextShort(int min) =>
+      _f('ugcExtractContextShort', {'min': '$min'});
+  String get ugcExtractOverlapTitle => _t('ugcExtractOverlapTitle');
+  String get ugcExtractOverlapContent => _t('ugcExtractOverlapContent');
+  String get ugcExtractButton => _t('ugcExtractButton');
+  String get ugcExtractResultSaved => _t('ugcExtractResultSaved');
+  String get ugcExtractError => _t('ugcExtractError');
+  String get ugcExtractPaidTitle => _t('ugcExtractPaidTitle');
+  String get ugcExtractPaidConfirmExisting => _t('ugcExtractPaidConfirmExisting');
+  String get ugcExtractPaidConfirmNew => _t('ugcExtractPaidConfirmNew');
+  String get ugcExtractPaidButton => _t('ugcExtractPaidButton');
+  String get ugcExtractProgressAnalyzingScenes => _t('ugcExtractProgressAnalyzingScenes');
+  String get ugcExtractProgressAnalyzingFlow => _t('ugcExtractProgressAnalyzingFlow');
+  String get ugcExtractProgressAnalyzingRelations => _t('ugcExtractProgressAnalyzingRelations');
+  String get ugcExtractProgressTitle => _t('ugcExtractProgressTitle');
+  String get ugcExtractProgressCharUnit => _t('ugcExtractProgressCharUnit');
+  String get ugcExtractProgressSceneUnit => _t('ugcExtractProgressSceneUnit');
+  String get ugcExtractCompleteTitle => _t('ugcExtractCompleteTitle');
+  String ugcExtractCompleteMessage(int events, int chars) =>
+      _f('ugcExtractCompleteMessage', {'events': '$events', 'chars': '$chars'});
+  String get ugcExtractWarningTitle => _t('ugcExtractWarningTitle');
+  String get ugcExtractWarningDesc => _t('ugcExtractWarningDesc');
+  String get ugcExtractPaidError => _t('ugcExtractPaidError');
+  String get ugcGemInsufficient => _t('ugcGemInsufficient');
+  String get ugcEvalErrorScoreTooLow => _t('ugcEvalErrorScoreTooLow');
+  String get ugcEvalErrorNetwork => _t('ugcEvalErrorNetwork');
+  String get ugcAutoSaveError => _t('ugcAutoSaveError');
+  String get ugcSaveError => _t('ugcSaveError');
+  String get ugcCharIdError => _t('ugcCharIdError');
+  String get ugcContentLoadError => _t('ugcContentLoadError');
+  String get ugcImageGenError => _t('ugcImageGenError');
+  String get ugcRegisterSuccess => _t('ugcRegisterSuccess');
+  String get ugcRegisterError => _t('ugcRegisterError');
+  String get ugcAutoSaveSuccess => _t('ugcAutoSaveSuccess');
+  String get ugcSavePublishedTitle => _t('ugcSavePublishedTitle');
+  String get ugcSavePublishedDesc => _t('ugcSavePublishedDesc');
+  String get ugcSavePublishedButton => _t('ugcSavePublishedButton');
+  String get ugcSavePublishedSuccess => _t('ugcSavePublishedSuccess');
+  String get ugcCharNameHint => _t('ugcCharNameHint');
+  String get ugcGenderLabel => _t('ugcGenderLabel');
+  String get ugcGenderUnknown => _t('ugcGenderUnknown');
+  String get ugcGenderMale => _t('ugcGenderMale');
+  String get ugcGenderFemale => _t('ugcGenderFemale');
+  String get ugcAgeGroupLabel => _t('ugcAgeGroupLabel');
+  String get ugcAgeGroupUnknown => _t('ugcAgeGroupUnknown');
+  String get ugcAgeGroupChild => _t('ugcAgeGroupChild');
+  String get ugcAgeGroupTeen => _t('ugcAgeGroupTeen');
+  String get ugcAgeGroupYoungAdult => _t('ugcAgeGroupYoungAdult');
+  String get ugcAgeGroupAdult => _t('ugcAgeGroupAdult');
+  String get ugcAgeGroupMiddle => _t('ugcAgeGroupMiddle');
+  String get ugcAgeGroupOld => _t('ugcAgeGroupOld');
+  String get ugcVoiceSettingsTitle => _t('ugcVoiceSettingsTitle');
+  String get ugcVoiceToneLabel => _t('ugcVoiceToneLabel');
+  String get ugcVoiceToneEnergetic => _t('ugcVoiceToneEnergetic');
+  String get ugcVoiceToneCold => _t('ugcVoiceToneCold');
+  String get ugcVoiceToneAffectionate => _t('ugcVoiceToneAffectionate');
+  String get ugcVoiceToneSickly => _t('ugcVoiceToneSickly');
+  String get ugcVoiceToneCalm => _t('ugcVoiceToneCalm');
+  String get ugcVoiceToneRough => _t('ugcVoiceToneRough');
+  String get ugcVoiceToneNoble => _t('ugcVoiceToneNoble');
+  String get ugcVoiceToneMysterious => _t('ugcVoiceToneMysterious');
+  String get ugcVoicePitchLabel => _t('ugcVoicePitchLabel');
+  String get ugcVoiceSpeedLabel => _t('ugcVoiceSpeedLabel');
+  String get ugcEmotionBgmTitle => _t('ugcEmotionBgmTitle');
+  String get ugcEmotionJoy => _t('ugcEmotionJoy');
+  String get ugcEmotionAnger => _t('ugcEmotionAnger');
+  String get ugcEmotionSadness => _t('ugcEmotionSadness');
+  String get ugcEmotionPleasure => _t('ugcEmotionPleasure');
+  String get ugcRequiredAppearanceLabel => _t('ugcRequiredAppearanceLabel');
+  String get ugcPlayableLabel => _t('ugcPlayableLabel');
+  String get ugcCharImageGenButtonNew => _t('ugcCharImageGenButtonNew');
+  String get ugcCharImageGenButtonRegen => _t('ugcCharImageGenButtonRegen');
+  String get ugcCharDeleteTooltip => _t('ugcCharDeleteTooltip');
+  String get ugcCharProtagonistMarker => _t('ugcCharProtagonistMarker');
+  String get ugcBehavioralInfo => _t('ugcBehavioralInfo');
+  String get ugcAddFieldButton => _t('ugcAddFieldButton');
+  String get ugcRelationshipAffection => _t('ugcRelationshipAffection');
+  String get ugcRelationshipHostility => _t('ugcRelationshipHostility');
+  String get ugcRelationshipTrust => _t('ugcRelationshipTrust');
+  String get ugcRelationshipFear => _t('ugcRelationshipFear');
+  String get ugcEventNameLabel => _t('ugcEventNameLabel');
+  String get ugcEventNameHint => _t('ugcEventNameHint');
+  String get ugcEventStageRange => _t('ugcEventStageRange');
+  String get ugcEventPriority => _t('ugcEventPriority');
+  String get ugcEventRequiredChars => _t('ugcEventRequiredChars');
+  String get ugcEventTriggersTitle => _t('ugcEventTriggersTitle');
+  String get ugcEventTriggersEventStages => _t('ugcEventTriggersEventStages');
+  String get ugcEventTriggersEventResults => _t('ugcEventTriggersEventResults');
+  String get ugcEventTriggersCharStates => _t('ugcEventTriggersCharStates');
+  String get ugcEventTriggersCharRelations => _t('ugcEventTriggersCharRelations');
+  String get ugcEventTriggersCharLocations => _t('ugcEventTriggersCharLocations');
+  String get ugcEventTriggersTime => _t('ugcEventTriggersTime');
+  String get ugcEventTriggersRequiredChars => _t('ugcEventTriggersRequiredChars');
+  String get ugcEventTriggersForbiddenChars => _t('ugcEventTriggersForbiddenChars');
+  String get ugcEventTriggersNoCondition => _t('ugcEventTriggersNoCondition');
+  String get ugcTriggerCharDropdown => _t('ugcTriggerCharDropdown');
+  String get ugcTriggerEventDropdown => _t('ugcTriggerEventDropdown');
+  String get ugcTriggerTimeHint => _t('ugcTriggerTimeHint');
+  String get ugcTriggerLocationHint => _t('ugcTriggerLocationHint');
+  String get ugcTriggerResultHint => _t('ugcTriggerResultHint');
+  String get ugcTriggerMinLabel => _t('ugcTriggerMinLabel');
+  String get ugcTriggerMaxLabel => _t('ugcTriggerMaxLabel');
+  String get ugcMainThemeBgm => _t('ugcMainThemeBgm');
+  String get ugcBgmNone => _t('ugcBgmNone');
+  String get ugcBgmShopNote => _t('ugcBgmShopNote');
+  String ugcUnownedItemMsg(String name) =>
+      _f('ugcUnownedItemMsg', {'name': name});
+  String get ugcUnownedItemPriceLabel => _t('ugcUnownedItemPriceLabel');
+  String get ugcUnownedItemPurchase => _t('ugcUnownedItemPurchase');
+  String get ugcUnownedItemPurchaseSuccess => _t('ugcUnownedItemPurchaseSuccess');
+  String get ugcUnownedItemPurchaseError => _t('ugcUnownedItemPurchaseError');
+  String get ugcMediaPickerTitle => _t('ugcMediaPickerTitle');
+  String get ugcMediaPickerEmpty => _t('ugcMediaPickerEmpty');
+  String get ugcCharNameEmpty => _t('ugcCharNameEmpty');
+  String get ugcEvalScoreTotal => _t('ugcEvalScoreTotal');
+  String get ugcEvalResultMasterpiece => _t('ugcEvalResultMasterpiece');
+  String get ugcEvalResultPass => _t('ugcEvalResultPass');
+  String get ugcEvalResultFail => _t('ugcEvalResultFail');
+  String get ugcEvalScoreOriginality => _t('ugcEvalScoreOriginality');
+  String get ugcEvalScoreImmersion => _t('ugcEvalScoreImmersion');
+  String get ugcEvalScoreCharacter => _t('ugcEvalScoreCharacter');
+  String get ugcEvalScoreInteractivity => _t('ugcEvalScoreInteractivity');
+  String get ugcEvalScoreSuffix => _t('ugcEvalScoreSuffix');
+  String get ugcEvalRegisterButton => _t('ugcEvalRegisterButton');
+  String get ugcEvalReevalTimeLabel => _t('ugcEvalReevalTimeLabel');
+  String get ugcEvalReevalLater => _t('ugcEvalReevalLater');
+
+  // Dynamic field labels (used by _kCharStaticFields / _kCharBehavioralFields / _kEventOptionalFields)
+  String charFieldLabel(String key) => _t('cf_$key');
+  String charFieldHint(String key) => _t('cfh_$key');
+  String eventFieldLabel(String key) => _t('ef_$key');
+  String eventFieldHint(String key) => _t('efh_$key');
+
+  // ── Language Settings ─────────────────────────────────────────────────────
+  String get langSettingsTitle => _t('langSettingsTitle');
+  String get langSettingsUiLanguage => _t('langSettingsUiLanguage');
+  String get langKo => _t('langKo');
+  String get langEn => _t('langEn');
+  String get langJa => _t('langJa');
+  String get langZh => _t('langZh');
+  String get langSettingsSaved => _t('langSettingsSaved');
+
+  // ── String data ───────────────────────────────────────────────────────────
+  static const Map<String, Map<String, String>> _l = {
+    'ko': _ko,
+    'en': _en,
+    'ja': _ja,
+    'zh': _zh,
+  };
+
+  // placeholder — filled in subsequent steps
+  static const Map<String, String> _ko = {
+    'cancel': '취소', 'confirm': '확인', 'delete': '삭제', 'close': '닫기',
+    'save': '저장', 'retry': '재시도', 'none': '없음', 'later': '나중에',
+    'complete': '완료', 'allowed': '허용', 'denied': '불허',
+    'possible': '가능', 'impossible': '불가',
+    'public': '공개', 'private': '비공개',
+    'mediaLibraryTooltip': '미디어 보관함',
+    'homeAppbarTitle': 'Liv_ay 로비',
+    'homeJoinSessionTooltip': '멀티 세션 참여',
+    'homeSearchPlaceholder': '콘텐츠 검색...',
+    'homeMultiSessionStartFailed': '멀티 세션 생성에 실패했습니다.',
+    'homeMultiSessionJoinTitle': '멀티 세션 참여',
+    'homeSessionIdHint': '세션 ID를 입력하세요',
+    'homeJoinButton': '참여',
+    'homeMultiSessionJoinFailed': '세션 참여에 실패했습니다.',
+    'homeGameStartFailed': '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'homeGameSessionsLoadFailed': '진행 중인 게임 목록을 불러오지 못했습니다.',
+    'homeGameSlotFullTitle': '게임 슬롯이 가득 찼습니다',
+    'homeGameSlotFullContent': '삭제할 게임을 선택해 주세요.',
+    'homeGameSlotLabel': '슬롯',
+    'homeGameDeleteTitle': '게임 삭제',
+    'homeGameDeleteConfirm': '"{title}" 게임을 삭제하시겠습니까?\n진행 내용이 모두 사라집니다.',
+    'homeGameDeleteFailed': '삭제에 실패했습니다.',
+    'homeContentPlayAlone': '혼자 플레이',
+    'homeContentPlayMulti': '함께 플레이 (멀티)',
+    'homeContentPlayMultiSubtitle': '최대 10인 실시간 동반 플레이',
+    'homeContentReport': '신고하기',
+    'homeFeaturedTitle': '🏆 오늘의 기대작',
+    'homeTrendingTitle': '🔥 최신 인기작',
+    'homeTrendingPlays': '회',
+    'homeRecentSearchesTitle': '최근 검색어',
+    'homeRecentSearchesClearAll': '전체 삭제',
+    'homePopularKeywordsTab': '인기 검색어 순위',
+    'homeAuthorRankingsTab': '작가 순위',
+    'homePopularKeywordsNoData': '인기 검색어 정보가 없습니다.',
+    'homeAuthorRankingsNoData': '작가 순위 정보가 없습니다.',
+    'homeAuthorWorksLabel': '작품',
+    'homeResumeSectionTitle': '▶ 이어하기',
+    'homeEmptySlotLabel': '빈 슬롯',
+    'homeTurnsProgress': '턴 진행',
+    'homeSearchResultsError': '검색 중 오류가 발생했습니다.',
+    'homeSearchResultsEmpty': '검색 결과가 없습니다.',
+    'homeDailyRewardTitle': '오늘의 출석 보상',
+    'homeDailyRewardButton': '50 코인 받기',
+    'homeDailyRewardSuccess': '50 코인을 받았습니다!',
+    'homeDailyRewardAlreadyClaimed': '이미 오늘 출석 보상을 수령하셨습니다.',
+    'homeFirstContentBanner': '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
+    'homeMyWorksSectionTitle': '✏️ 나의 작품',
+    'homeFeaturedNoData': '현재 등록된 기대작이 없습니다.',
+    'homeFeaturedEvalScore': '★ AI 기대치:',
+    'homeTrendingNoData': '현재 핫한 인기작이 없습니다.',
+    'homeFeaturedLoadFailed': '데이터를 불러오지 못했습니다.',
+    'homeTrendingLoadFailed': '인기작을 불러오지 못했습니다.',
+    'authTagline': 'AI와 함께 만들어가는 비주얼 노벨',
+    'authGoogleButton': 'Google로 계속하기',
+    'authAppleButton': 'Apple로 계속하기',
+    'authDividerText': '또는',
+    'authEmailButton': '이메일로 로그인',
+    'authPhoneButton': '전화번호로 로그인',
+    'authAnonymousButton': '🛠 로컬 테스트 (익명 로그인)',
+    'authTermsText': '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
+    'authDuplicateAccountTitle': '이미 가입된 계정',
+    'authDuplicateAccountContent': '이 소셜 계정{emailStr}은 이미 다른 방식으로 가입되어 있습니다.\n\n기존 방식으로 로그인하면 소셜 계정이 자동으로 연결됩니다.',
+    'authDuplicateLinkButton': '이메일로 로그인',
+    'authSocialLinked': '소셜 계정이 연결되었습니다.',
+    'authOnboardingTitle': '인증 설정',
+    'authOnboardingSubtitle': '마이페이지에서 언제든지 완료할 수 있습니다.',
+    'authOnboardingLater': '나중에 하기',
+    'authOnboardingPhoneTitle': '전화번호 인증',
+    'authOnboardingPhoneSubtitle': '상점 결제에 필요합니다',
+    'authPhoneFormat': '+821012345678 (E.164 형식)',
+    'authOtpLabel': '6자리 인증 코드',
+    'authOtpSendButton': '인증 코드 받기',
+    'authOtpConfirmButton': '인증하기',
+    'authOnboardingAdultTitle': '성인 인증',
+    'authOnboardingAdultSubtitle': '성인 콘텐츠 접근에 필요합니다',
+    'authAdultVerifyTitle': '성인 인증',
+    'authAdultVerifyContent': '만 19세 이상이며 성인 콘텐츠 이용에 동의합니까?',
+    'authAdultVerifyNo': '아니오',
+    'authAdultVerifyYes': '동의',
+    'authAdultVerifyFailed': '성인 인증에 실패했습니다. 다시 시도해 주세요.',
+    'authNicknameTitle': '환영합니다! 🎉',
+    'authNicknameContent': '사용할 닉네임을 입력해 주세요.',
+    'authNicknamePlaceholder': '닉네임 (최대 12자)',
+    'authNicknameStartButton': '시작하기',
+    'authEmailLoginTitle': '이메일 로그인',
+    'authEmailSignupTitle': '이메일 회원가입',
+    'authEmailLabel': '이메일',
+    'authPasswordLabel': '비밀번호',
+    'authSigninButton': '로그인',
+    'authSignupButton': '가입하기',
+    'authSwitchToSignup': '계정이 없어요 → 회원가입',
+    'authSwitchToSignin': '이미 계정이 있어요 → 로그인',
+    'authEmailNotFound': '등록된 계정이 없습니다.',
+    'authWrongPassword': '이메일 또는 비밀번호가 올바르지 않습니다.',
+    'authEmailAlreadyInUse': '이미 사용 중인 이메일입니다.',
+    'authInvalidEmail': '올바른 이메일 형식이 아닙니다.',
+    'authWeakPassword': '비밀번호는 6자 이상이어야 합니다.',
+    'authTooManyRequests': '잠시 후 다시 시도해 주세요.',
+    'authGenericError': '오류가 발생했습니다.',
+    'authPhoneLoginTitle': '전화번호 로그인',
+    'authPhoneFormatNote': '국가코드 포함 입력 예: +821012345678',
+    'authPhoneOtpSent': '{phone}으로 인증 코드를 발송했습니다.',
+    'authPhoneRetry': '번호 다시 입력',
+    'authRegistrationError': '회원가입 중 서버 오류가 발생했습니다.',
+    'authDefaultUsername': '뉴비',
+    'profileAppbarTitle': '프로필',
+    'profileMyPageTitle': '마이페이지',
+    'profileMyPageSubtitle': '프로필, 성인 인증, 회원 탈퇴',
+    'profileLinkedAccountsTitle': '연동 계정 관리',
+    'profileLinkedAccountsSubtitle': 'Google · Apple · 이메일 · 전화번호',
+    'profileCreatorStudioTitle': 'PRO 크리에이터 스튜디오',
+    'profileCreatorStudioSubtitle': '수익 현황, 정산 신청',
+    'profileCreatorStatusTitle': '크리에이터 현황:',
+    'profileCreatorPromotionCondition': '승급 조건',
+    'profileNormalGrade': '일반 유저',
+    'profileCreatorGrade': '크리에이터',
+    'profileProCreatorGrade': 'PRO 크리에이터',
+    'profileCreatorQualified': '크리에이터 자격 달성! 자동 승급됩니다.',
+    'profileUsageTitle': '사용량',
+    'profileUsageSubtitle': 'AI 기능 일일 한도 현황',
+    'profileTransactionsTitle': '거래 내역',
+    'profileTransactionsSubtitle': '코인, 보석, 구매 내역',
+    'profileLanguageSettingsTitle': '언어 설정',
+    'profileLanguageSettingsSubtitle': 'UI 언어, AI 생성 텍스트 언어',
+    'storeAppbarTitle': '상점',
+    'storeGemShopTab': '보석상',
+    'storeUiSetTab': 'UI 세트',
+    'storeSfxSetTab': '효과음 세트',
+    'storeBgmSetTab': 'BGM 세트',
+    'storeCharBgmTab': '캐릭터 BGM',
+    'storeVoiceConceptTab': '음성 컨셉',
+    'storePhoneRequiredTitle': '전화번호 인증 필요',
+    'storePhoneRequiredContent': '결제를 위해 전화번호 인증이 필요합니다.\n프로필 > 연동 계정 관리에서 인증해 주세요.',
+    'storePurchaseConfirmTitle': '캐시 상품 구매',
+    'storePurchaseGemLabel': '보석 {amount}개',
+    'storePurchaseCoinLabel': '코인 {amount}개',
+    'storePurchaseConfirmContent': '{cashCost} 캐시로 {label}를 구매하시겠습니까?',
+    'storePurchaseButton': '구매',
+    'storePurchaseSuccess': '구매 완료!',
+    'storePurchaseFailed': '구매에 실패했습니다.',
+    'storeAdSectionTitle': '🎥 광고 보고 무료 코인',
+    'storeGemExchangeTitle': '🔄 보석 → 코인 교환 (1보석 = 50코인)',
+    'storeGemPackagesTitle': '💎 보석 패키지 구매',
+    'storeProSubscriptionTitle': '👑 PRO 구독',
+    'storeProCashStoreTitle': '💰 PRO 크리에이터 전용 캐시 상점',
+    'storeProCashStoreSubtitle': '콘텐츠 수익으로 받은 캐시로 보석/코인을 구매할 수 있습니다.',
+    'storeAdWatchTitle': '광고 시청 시 20코인',
+    'storeAdWatchRemaining': '오늘 {count}회 남음 (최대 3회/일)',
+    'storeAdWatchButton': '광고 보기',
+    'storeAdRewardGranted': '🎉 20코인이 지급되었습니다!',
+    'storeExchangeGemsOwned': '보유 보석',
+    'storeExchangeGemsHint': '교환할 보석 수량',
+    'storeExchangeGemsSuffix': '보석',
+    'storeExchangeButton': '교환',
+    'storeExchangeInvalidAmount': '올바른 보석 수량을 입력해 주세요.',
+    'storeExchangeSuccess': '교환 완료!',
+    'storeExchangeFailed': '교환에 실패했습니다.',
+    'storeNoProducts': '현재 구매 가능한 상품이 없습니다.',
+    'storeNoShopItems': '상품이 없습니다.',
+    'storeShopItemOwned': '보유 중',
+    'storeProductBestLabel': 'BEST',
+    'storeProSubscriptionButton': 'PRO 구독하기',
+    'storeProSubscribed': 'PRO 구독 중',
+    'storeProSubscribedDetail': '광고 제거 등 모든 혜택 이용 중',
+    'storeProSubscriptionPrice': '₩29,000/월 · 광고 제거 외 다수 혜택',
+    'storeShopItemPurchaseConfirm': '💎 {gemCost} 보석으로 구매하시겠습니까?',
+    'creatorAppbarTitle': '창작 스튜디오',
+    'creatorNewContentButton': '새로 작성하기',
+    'creatorSlotLimitWarning': '작성 가능 콘텐츠 {used}/{max}개 사용 중. 기존 콘텐츠를 삭제하면 새로 작성할 수 있습니다.',
+    'creatorMyWorksTitle': '나의 작품',
+    'creatorNoWorksTitle': '아직 작성한 작품이 없습니다.',
+    'creatorNoWorksSubtitle': '새로 작성하기로 첫 번째 작품을 만들어 보세요!',
+    'creatorFirstContentBonus': '첫 콘텐츠 게시 시 100코인,\n90점 달성 시 추가 200코인을 지급합니다.',
+    'creatorSlotFullTitle': '작성 제한',
+    'creatorSlotFullContent': '가능한 작성 슬롯이 가득 찼습니다.\n새로운 콘텐츠를 작성하려면 기존 콘텐츠를 삭제해주세요.',
+    'creatorDuplicateTitle': '복제 불가',
+    'creatorDuplicateSlotFull': '슬롯이 가득 찼습니다. ({used}/{max})\n기존 콘텐츠를 삭제한 후 복제할 수 있습니다.',
+    'creatorDuplicateSuccess': '"{title}" 복제가 완료되었습니다.',
+    'creatorDuplicateFailed': '복제에 실패했습니다.',
+    'creatorStatusDraft': '임시저장',
+    'creatorStatusSaved': '저장됨',
+    'creatorStatusRegistered': '작품등록',
+    'creatorStatusPublished': '공개중',
+    'creatorStatusCheckNeeded': '확인필요',
+    'creatorStatusEvalScore': '평가',
+    'creatorMenuUnpublish': '비공개 전환',
+    'creatorMenuPublish': '공개하기',
+    'creatorMenuCopyLink': '링크 복사',
+    'creatorMenuDuplicate': '복제하기',
+    'creatorMenuDelete': '삭제하기',
+    'creatorDeleteConfirmTitle': '작품 삭제',
+    'creatorDeleteConfirmContent': '"{title}"을 삭제하시겠습니까?',
+    'creatorDeleteWarning': '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
+    'creatorDeleteSuccess': '삭제되었습니다.',
+    'creatorDeleteFailed': '삭제에 실패했습니다.',
+    'creatorPublishConfirmTitle': '공개하기',
+    'creatorPublishConfirmContent': '"{title}"을 공개하시겠습니까?',
+    'creatorPublishButton': '공개',
+    'creatorPublishSuccess': '공개되었습니다.',
+    'creatorPublishFailed': '공개에 실패했습니다.',
+    'creatorUnpublishConfirmTitle': '비공개하기',
+    'creatorUnpublishConfirmContent': '"{title}"을 비공개로 전환하시겠습니까?',
+    'creatorUnpublishButton': '비공개',
+    'creatorUnpublishSuccess': '비공개로 전환되었습니다.',
+    'creatorUnpublishFailed': '비공개 전환에 실패했습니다.',
+    'creatorLinkCopied': '복사되었습니다.',
+    'creatorWorksLoadFailed': '작품 목록을 불러오지 못했습니다.',
+    'gameEndConfirmTitle': '게임 종료',
+    'gameEndConfirmContent': '지금 종료하면 원작 일치율을 확인할 수 있습니다.\n정말 종료하시겠습니까?',
+    'gameContinuePlaying': '계속 플레이',
+    'gameEndButton': '종료',
+    'gameGenericError': '오류가 발생했습니다.',
+    'gameMatchRateTitle': '원작 일치율',
+    'gameHintTitle': '💡 힌트',
+    'gameHintInsufficientCoin': '코인이 부족합니다.',
+    'gameHintFailed': '힌트를 가져올 수 없습니다.',
+    'gameChoiceConservative': '🟢 안정',
+    'gameChoiceProgressive': '🔴 모험',
+    'gameChoiceMovement': '➡️ 이동',
+    'gameChoiceCost': '🪙 2',
+    'gameHintCost': '🪙 1',
+    'gameCustomInputHint': '직접 입력 (🪙 10)',
+    'gameStylePickerTitle': '화풍 선택',
+    'gameStyleAnime': '애니',
+    'gameStyleWebtoon': '웹툰',
+    'gameStyleSemiRealistic': '세미리얼',
+    'gameStyleRealistic': '리얼',
+    'gameImageGenFailed': '이미지 생성에 실패했습니다.',
+    'gameVideoGenFailed': '생성 실패',
+    'gameVideoGenErrorContent': '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
+    'gameLoadingText': 'AI가 이야기를 이어가고 있습니다...',
+    'gameInsufficientGem': '보석이 부족합니다. 상점으로 이동할까요?',
+    'gameInsufficientCoin': '코인이 부족합니다. 상점으로 이동할까요?',
+    'gameStorePopupTitle': '알림',
+    'gameStorePopupCharge': '충전하기',
+    'gameRateLimitError': '요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.',
+    'gameFirstPolicyRejected': '다른 플레이어가 먼저 선택했습니다.',
+    'gamePermissionDenied': '권한이 없습니다.',
+    'gameNetworkError': '네트워크 오류가 발생했습니다.',
+    'gameRatingDialogTitle': '이 이야기, 마음에 드시나요?',
+    'gameRatingLater': '나중에',
+    'gameVideoMaxTime': '최대 5분...',
+    'gameMultiWaiting': '다른 플레이어의 제출을 기다리는 중...',
+    'gameMultiWaitingCount': '{count}/{total}명 제출 완료',
+    'gameDebugTitle': '🛠 디버그 정보',
+    'gameDebugButton': '디버그',
+    'gameDebugTimePlaceSection': '시간/장소',
+    'gameDebugUnset': '미설정',
+    'gameDebugEventsSection': '사건 현황',
+    'gameDebugCharSection': '캐릭터 상태',
+    'gameDebugAudioSection': '오디오',
+    'gameConflictHostText': '호스트의 선택이 결과를 결정합니다.',
+    'gameConflictMajorityText': '전원 제출 후 가장 많은 선택이 확정됩니다.',
+    'gameConflictFirstText': '가장 먼저 제출한 플레이어의 선택이 확정됩니다.',
+    'gameTtsNotSupported': '음성 지원 준비 중입니다.',
+    'mediaAppbarTitle': '미디어 보관함',
+    'mediaTabAll': '전체', 'mediaTabImage': '이미지',
+    'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
+    'mediaTabCover': '표지',
+    'mediaLoadFailed': '미디어를 불러오지 못했습니다.',
+    'mediaExpiryExpired': '만료됨',
+    'mediaExpiryHoursLeft': 'h 남음',
+    'mediaExpiryMinutesLeft': 'm 남음',
+    'mediaSavedToGallery': '갤러리에 저장되었습니다.',
+    'mediaDownloadFailed': '다운로드에 실패했습니다.',
+    'mediaDeleteConfirmTitle': '미디어 삭제',
+    'mediaDeleteConfirmImage': '이 이미지를 삭제하시겠습니까?',
+    'mediaDeleteConfirmVideo': '이 영상를 삭제하시겠습니까?',
+    'mediaDeleteSuccess': '삭제되었습니다.',
+    'mediaDeleteFailed': '삭제에 실패했습니다.',
+    'mediaApplyCover': '표지',
+    'mediaApplyCharacter': '캐릭터 이미지',
+    'mediaApplyConfirm': '이 이미지를 현재 {typeLabel}로 적용하시겠습니까?',
+    'mediaApplyButton': '적용',
+    'mediaApplySuccess': '{typeLabel}로 적용되었습니다.',
+    'mediaApplyFailed': '적용에 실패했습니다.',
+    'mediaDetailOpenVideo': '영상 열기',
+    'mediaDetailCopyUrl': 'URL 복사',
+    'mediaDetailDownload': '저장',
+    'mediaUrlCopied': 'URL이 복사되었습니다.',
+    'mediaEmptyStateTitle': '생성된 미디어가 없습니다.',
+    'mediaEmptyStateSubtitle': '게임 플레이 중 이미지/영상을 생성해 보세요.',
+    'ugcAppbarTitleNew': '새로운 이야기 생성',
+    'ugcAppbarTitleEdit': '작품 편집',
+    'ugcSaveTooltip': '임시저장',
+    'ugcSavePublishedTooltip': '수정본 저장',
+    'ugcDeleteTooltip': '작품 삭제',
+    'ugcTitleLabel': '콘텐츠 제목',
+    'ugcTitleHint': '예: 달빛 아래 검사',
+    'ugcSynopsisLabel': '시노프시스 (한 줄 요약)',
+    'ugcSynopsisHint': '흥미를 유발할 짧은 설명을 입력해 주세요.',
+    'ugcContextLabel': '세계관 및 설정 (Context)',
+    'ugcContextHint': '전체 이야기와 배경 설정을 자세히 적어주세요. AI 평가의 핵심 데이터입니다. (최소 {min}자)',
+    'ugcEraLabel': '시대 배경 (era)',
+    'ugcEraHint': '예: 조선시대 중기, 근미래 디스토피아, 현대 한국 (미입력 시 "현대")',
+    'ugcCoverImageExistingButton': '커버 이미지 다시 생성하기 (💎 1)',
+    'ugcCoverImageNewButton': '커버 이미지 생성 (💎 1)',
+    'ugcFreeExtractButton': '무료 추출',
+    'ugcExtractingButton': '분석 중...',
+    'ugcPaidExtractButton': '정밀 추출  ◆ 1보석',
+    'ugcExtractionFastDesc': '빠른 분석, 보석 불필요',
+    'ugcExtractionPrecisionDesc': '씬 단위 정밀 분석, 긴 소설에 권장',
+    'ugcParticipantsHeader': '참가자 설정',
+    'ugcMaxPlayersLabel': '참가자 수',
+    'ugcPlayersSuffix': '명',
+    'ugcGameModeLabel': '게임방식',
+    'ugcGameModeRealtime': '실시간',
+    'ugcGameModeTurn': '턴제',
+    'ugcTurnLimitLabel': '턴 제한시간',
+    'ugcTimeoutChangeLabel': '제한시간 초과시 변화',
+    'ugcTimeoutChangeNone': '없음',
+    'ugcTimeoutChangeMinor': '경미',
+    'ugcTimeoutChangeModerate': '일반',
+    'ugcTimeoutChangeDrastic': '급격',
+    'ugcGameRulesLabel': '진행규칙',
+    'ugcGameRulesHint': '멀티플레이 진행 방식, 금지 행동, 특별 규칙 등을 입력하세요.',
+    'ugcLateJoinLabel': '게임 개시 후 입장',
+    'ugcPartyLimitLabel': '파티제한',
+    'ugcPartySoloPlay': '개인플레이',
+    'ugcPartyMembersSuffix': '명',
+    'ugcPartyChangeLabel': '게임중 파티변경',
+    'ugcIndividualActivityLabel': '개별 활동 허용',
+    'ugcIndividualActivityDesc': '파티별로 독립된 사건을 진행합니다.',
+    'ugcTempSoloLabel': '일시 솔로 전환 허용',
+    'ugcTempSoloDesc': '파티원이 일시적으로 솔로로 독립 행동 가능.',
+    'ugcCharacterSelectionLabel': '캐릭터 선택',
+    'ugcCharacterSelectionPlayer': '플레이어',
+    'ugcCharacterSelectionRandom': '랜덤',
+    'ugcCharacterPublicLabel': '캐릭터 선택 공개',
+    'ugcCharactersSection': '캐릭터',
+    'ugcCountSuffix': '개',
+    'ugcRelationshipsSection': '인물관계',
+    'ugcEventsSection': '사건',
+    'ugcAudioSection': '🎵 오디오 설정',
+    'ugcEvalButton': '무료 흥행 기대치 평가받기',
+    'ugcValidationTitleEmpty': '콘텐츠 제목을 입력해 주세요.',
+    'ugcValidationCharName': '캐릭터 {index}의 이름을 입력해 주세요.',
+    'ugcValidationSynopsisShort': '시노프시스는 최소 {min}자 이상 입력해 주세요. (현재 {current}자)',
+    'ugcValidationContextShort': '세계란 설정은 최소 {min}자 이상 입력해 주세요. (현재 {current}자)',
+    'ugcTimeLimitUnlimited': '제한 없음',
+    'ugcTimeLimitMinSuffix': '분',
+    'ugcTimeLimitHourSuffix': '시간',
+    'ugcTimeReevalNow': '지금 재평가 가능',
+    'ugcTimeMinutesAfter': '{min}분 후 ({time})',
+    'ugcTimeHoursAfter': '{h}시간 {m}분 후 ({time})',
+    'ugcUnownedItemsTitle': '미구입 상품 포함',
+    'ugcUnownedItemsDesc': '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
+    'ugcUnownedItemsExclude': '제외하고 진행',
+    'ugcDeleteTitle': '작품 삭제',
+    'ugcDeleteContent': '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
+    'ugcDeleteWarning': '⚠️ 이 콘텐츠에서 생성한 표지 이미지 및 캐릭터 이미지는 재사용이 불가하며, 보존 기한 이후 자동 삭제됩니다.',
+    'ugcDeleteSuccess': '작품이 삭제되었습니다.',
+    'ugcCoverPickerTitle': '표지 이미지 선택',
+    'ugcCoverPickerEmpty': '생성된 표지 이미지가 없습니다.',
+    'ugcCoverGenTitle': '표지 이미지 생성',
+    'ugcCoverGenCharacters': '등장 캐릭터',
+    'ugcCoverGenMaxChars': '(최대 3명)',
+    'ugcCoverGenStyleLabel': '스타일',
+    'ugcCoverGenGenerate': '생성',
+    'ugcCharImageGenStyleSelect': '스타일을 선택하세요',
+    'ugcCharImageGenLoading': '이미지 생성 중...',
+    'ugcCharImageModTitle': '캐릭터 이미지 수정',
+    'ugcCharImageModQuestion': '캐릭터 이미지를 수정하시겠습니까?',
+    'ugcCharImageModButton': '수정하기',
+    'ugcMediaLibError': '미디어 보관함을 불러오지 못했습니다.',
+    'ugcExtractExistingDisabled': '기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.',
+    'ugcExtractNoTitle': '콘텐츠 제목을 먼저 입력해 주세요.',
+    'ugcExtractSynopsisShort': '시노프시스는 최소 {min}자 이상 입력해 주세요.',
+    'ugcExtractContextShort': '세계관 설정은 최소 {min}자 이상 입력해 주세요.',
+    'ugcExtractOverlapTitle': '구조 정보 덮어쓰기',
+    'ugcExtractOverlapContent': '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.',
+    'ugcExtractButton': '추출하기',
+    'ugcExtractResultSaved': '추출 결과가 저장되었습니다.',
+    'ugcExtractError': '구조 추출에 실패했습니다.',
+    'ugcExtractPaidTitle': '정밀 추출',
+    'ugcExtractPaidConfirmExisting': '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n정밀 추출 시 보석 1개가 소모됩니다.',
+    'ugcExtractPaidConfirmNew': '씬 단위 정밀 분석을 실행합니다.\n보석 1개가 소모됩니다. 계속하시겠습니까?',
+    'ugcExtractPaidButton': '추출하기 (◆ 1보석)',
+    'ugcExtractProgressAnalyzingScenes': '장면을 분석하는 중…',
+    'ugcExtractProgressAnalyzingFlow': '이야기 흐름을 파악하는 중…',
+    'ugcExtractProgressAnalyzingRelations': '사건 관계를 정리하는 중…',
+    'ugcExtractProgressTitle': 'Context 정밀 분석 중',
+    'ugcExtractProgressCharUnit': '자',
+    'ugcExtractProgressSceneUnit': '씬',
+    'ugcExtractCompleteTitle': '분석 완료',
+    'ugcExtractCompleteMessage': '사건 {events}개, 캐릭터 {chars}명이 저장되었습니다.',
+    'ugcExtractWarningTitle': '추출 완료',
+    'ugcExtractWarningDesc': 'AI 추출 결과를 입력 폼에 반영했습니다.',
+    'ugcExtractPaidError': '정밀 추출에 실패했습니다.',
+    'ugcGemInsufficient': '보석이 부족합니다. (1보석 필요)',
+    'ugcEvalErrorScoreTooLow': '60점 미만입니다. 재평가 가능 시간을 확인하세요.',
+    'ugcEvalErrorNetwork': '네트워크 오류가 발생했습니다.',
+    'ugcAutoSaveError': '자동 저장에 실패했습니다.',
+    'ugcSaveError': '콘텐츠 저장에 실패했습니다.',
+    'ugcCharIdError': '캐릭터 ID를 가져오지 못했습니다.',
+    'ugcContentLoadError': '콘텐츠를 불러오지 못했습니다.',
+    'ugcImageGenError': '이미지 생성에 실패했습니다.',
+    'ugcRegisterSuccess': '비공개로 등록되었습니다.',
+    'ugcRegisterError': '등록에 실패했습니다.',
+    'ugcAutoSaveSuccess': '임시저장되었습니다.',
+    'ugcSavePublishedTitle': '수정본 저장',
+    'ugcSavePublishedDesc': '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
+    'ugcSavePublishedButton': '저장',
+    'ugcSavePublishedSuccess': '저장되었습니다. 공개가 취소되었습니다.',
+    'ugcCharNameHint': '캐릭터 이름',
+    'ugcGenderLabel': '성별',
+    'ugcGenderUnknown': '미지정',
+    'ugcGenderMale': '남성',
+    'ugcGenderFemale': '여성',
+    'ugcAgeGroupLabel': '연령대',
+    'ugcAgeGroupUnknown': '불명',
+    'ugcAgeGroupChild': '아동',
+    'ugcAgeGroupTeen': '청소년',
+    'ugcAgeGroupYoungAdult': '청년',
+    'ugcAgeGroupAdult': '성인',
+    'ugcAgeGroupMiddle': '중년',
+    'ugcAgeGroupOld': '고령',
+    'ugcVoiceSettingsTitle': '음성 설정 (TTS)',
+    'ugcVoiceToneLabel': '톤',
+    'ugcVoiceToneEnergetic': '활발',
+    'ugcVoiceToneCold': '냉정',
+    'ugcVoiceToneAffectionate': '다정',
+    'ugcVoiceToneSickly': '병약',
+    'ugcVoiceToneCalm': '차분',
+    'ugcVoiceToneRough': '거침',
+    'ugcVoiceToneNoble': '고상',
+    'ugcVoiceToneMysterious': '신비',
+    'ugcVoicePitchLabel': '피치',
+    'ugcVoiceSpeedLabel': '속도',
+    'ugcEmotionBgmTitle': '감정별 BGM',
+    'ugcEmotionJoy': '기쁨',
+    'ugcEmotionAnger': '분노',
+    'ugcEmotionSadness': '슬픔',
+    'ugcEmotionPleasure': '즐거움',
+    'ugcRequiredAppearanceLabel': '등장 필수',
+    'ugcPlayableLabel': '플레이 가능',
+    'ugcCharImageGenButtonNew': 'AI로 캐릭터 이미지 생성 (💎 1)',
+    'ugcCharImageGenButtonRegen': '이미지 다시 생성 (💎 1)',
+    'ugcCharDeleteTooltip': '캐릭터 삭제',
+    'ugcCharProtagonistMarker': '(주인공)',
+    'ugcBehavioralInfo': '행동정보',
+    'ugcAddFieldButton': '항목 추가',
+    'ugcRelationshipAffection': '호의',
+    'ugcRelationshipHostility': '적대',
+    'ugcRelationshipTrust': '신뢰',
+    'ugcRelationshipFear': '두려움',
+    'ugcEventNameLabel': '사건명',
+    'ugcEventNameHint': '예: 첫 문담',
+    'ugcEventStageRange': '발생 구간',
+    'ugcEventPriority': '중요도',
+    'ugcEventRequiredChars': '필수 등장인물',
+    'ugcEventTriggersTitle': '발생조건',
+    'ugcEventTriggersEventStages': '사건 진행단계 조건',
+    'ugcEventTriggersEventResults': '사건 진행결과 조건',
+    'ugcEventTriggersCharStates': '캐릭터 상태 조건',
+    'ugcEventTriggersCharRelations': '캐릭터 관계 조건',
+    'ugcEventTriggersCharLocations': '캐릭터 위치 조건',
+    'ugcEventTriggersTime': '시간 조건',
+    'ugcEventTriggersRequiredChars': '등장 필요 캐릭터',
+    'ugcEventTriggersForbiddenChars': '등장 불가 캐릭터',
+    'ugcEventTriggersNoCondition': '조건 없음',
+    'ugcTriggerCharDropdown': '캐릭터',
+    'ugcTriggerEventDropdown': '사건 선택',
+    'ugcTriggerTimeHint': '예: 밤, 아침, 여름',
+    'ugcTriggerLocationHint': '위치 키워드',
+    'ugcTriggerResultHint': '결과 내용 (200자)',
+    'ugcTriggerMinLabel': '최소',
+    'ugcTriggerMaxLabel': '최대',
+    'ugcMainThemeBgm': '메인 테마 BGM',
+    'ugcBgmNone': '없음',
+    'ugcBgmShopNote': '상점에서 BGM 세트를 구매하면 선택할 수 있습니다.',
+    'ugcUnownedItemMsg': '"{name}"은(는) 구매가 필요한 상품입니다.',
+    'ugcUnownedItemPriceLabel': '가격: 💎',
+    'ugcUnownedItemPurchase': '구매하기',
+    'ugcUnownedItemPurchaseSuccess': '구매 완료!',
+    'ugcUnownedItemPurchaseError': '구매에 실패했습니다.',
+    'ugcMediaPickerTitle': '캐릭터 이미지 선택',
+    'ugcMediaPickerEmpty': '저장된 캐릭터 이미지가 없습니다.',
+    'ugcCharNameEmpty': '이름 없음',
+    'ugcEvalScoreTotal': '/ 100',
+    'ugcEvalResultMasterpiece': '🏆 기대작 선정 조건 달성!',
+    'ugcEvalResultPass': '✅ 등록 가능',
+    'ugcEvalResultFail': '❌ 등록 불가 (60점 미만)',
+    'ugcEvalScoreOriginality': '독창성',
+    'ugcEvalScoreImmersion': '몰입도',
+    'ugcEvalScoreCharacter': '캐릭터 매력',
+    'ugcEvalScoreInteractivity': '상호작용성',
+    'ugcEvalScoreSuffix': '점',
+    'ugcEvalRegisterButton': '작품 등록하기',
+    'ugcEvalReevalTimeLabel': '재평가 가능 시각',
+    'ugcEvalReevalLater': '재평가는 1시간 이후에 가능합니다.',
+    'cf_personality': '성격', 'cf_speechStyle': '말투',
+    'cf_appearance': '외형', 'cf_face': '얼굴',
+    'cf_bodyType': '체형', 'cf_skinTone': '피부톤',
+    'cf_atmosphere': '분위기', 'cf_job': '직업',
+    'cf_secret': '비밀(서사)', 'cf_hidden': '비밀(AI)',
+    'cf_forbidden': '절대금지', 'cf_talent': '재능',
+    'cf_background': '배경', 'cf_goals': '목표',
+    'cf_plans': '계획', 'cf_tasks': '임무',
+    'cf_values': '가치관', 'cf_restrictions': '제약',
+    'cf_desires': '욕망', 'cf_abilities': '능력',
+    'cf_trauma': '트라우마',
+    'cfh_personality': '예: 냉소하고 분석적, 따뜻하고 열정적',
+    'cfh_speechStyle': '예: 존댓말, 반말, 전문용어 자주 사용',
+    'cfh_appearance': '예: 빨간 머리카락, 큰 키, 검은 눈동자',
+    'cfh_face': '예: 날카로운 눈매, 부드러운 인상',
+    'cfh_bodyType': '예: 날씬하고 키가 큰 편',
+    'cfh_skinTone': '예: 밝은 살구색, 다크 브라운',
+    'cfh_atmosphere': '예: 차갑고 귀족적인 인상',
+    'cfh_job': '예: 형사, 의사, 학생',
+    'cfh_secret': '스토리 속 숨겨진 비밀',
+    'cfh_hidden': 'AI만 인지하는 숨겨진 사실',
+    'cfh_forbidden': 'AI가 절대 시키지 않을 행동/발언',
+    'cfh_talent': '특기, 재능, 특수한 능력',
+    'cfh_background': '캐릭터의 과거와 출신',
+    'cfh_goals': '현재 추구하는 목적',
+    'cfh_plans': '추진 중인 계획',
+    'cfh_tasks': '주어진 임무',
+    'cfh_values': '중요하게 여기는 가치',
+    'cfh_restrictions': '행동을 제한하는 요소',
+    'cfh_desires': '깊은 욕구 또는 집착',
+    'cfh_abilities': '스킬, 능력, 특수 기술',
+    'cfh_trauma': '마음의 상처 또는 트라우마',
+    'ef_description': '설명', 'ef_summary': '요약',
+    'efh_description': '사건 내용',
+    'efh_summary': '간결한 사건 요약 (100자 이내)',
+    // Navigation Bar
+    'navHome': '홈', 'navCreator': '창작', 'navStore': '상점', 'navProfile': '프로필',
+    'navDeletionPending': '탈퇴 요청 처리 중',
+    'navDeletionPendingDesc': '탈퇴 요청이 접수되었습니다.\n처리 완료까지 최대 7일이 소요됩니다.',
+    'navLogout': '로그아웃',
+    'navCancelDeletion': '탈퇴 취소',
+    'navCancelDeletionError': '탈퇴 취소에 실패했습니다.',
+    // Usage Screen
+    'usageAppbarTitle': '사용량',
+    'usageLoadError': '사용량을 불러올 수 없습니다.',
+    'usageLabelGameTurns': '게임 진행',
+    'usageLabelImageGen': '이미지 생성',
+    'usageLabelEval': '흥행 평가',
+    'usageLabelExtract': '구조 추출',
+    'usageDailyLabel': '{date} 일일 사용량',
+    'usageDailyReset': '* 매일 자정(UTC) 초기화됩니다.',
+    'usageGradeUser': '유저',
+    'usageGradeCreator': '크리에이터',
+    'usageGradeProUser': '프로 유저',
+    'usageGradeProCreator': '프로 크리에이터',
+    // Transactions Screen
+    'transAppbarTitle': '거래 내역',
+    'transEmpty': '거래 내역이 없습니다.',
+    'transDailyBonus': '출석 보너스',
+    'transAdWatch': '광고 시청',
+    'transGameTurn': '게임 턴 소비',
+    'transGemToCoin': '보석 → 코인 교환',
+    'transPurchase': '보석 구매',
+    'transCreatorRevenue': '크리에이터 수익',
+    'transCashout': '현금화 신청',
+    // My Page Screen
+    'myPageAppbarTitle': '마이페이지',
+    'myPageNicknameEmpty': '(닉네임 없음)',
+    'myPageCoinsGems': '{coins}코인 · {gems}보석',
+    'myPageNicknameTooltip': '닉네임 변경',
+    'myPageAdultVerifTitle': '성인 인증',
+    'myPageAdultVerifComplete': '인증 완료',
+    'myPageAdultVerifIncomplete': '미완료 (성인 콘텐츠 접근 제한)',
+    'myPageVerifyButton': '인증하기',
+    'myPageNsfwTitle': 'NSFW 필터 해제',
+    'myPageNsfwDesc': '성인 콘텐츠를 피드에 표시합니다',
+    'myPageLogoutTitle': '로그아웃',
+    'myPageWithdrawTitle': '탈퇴',
+    'myPageWithdrawDesc': '탈퇴 요청 후 24시간 보류 기간이 있습니다.',
+    'myPageWithdrawCancelTitle': '탈퇴 취소\n탈퇴 요청일: {date}',
+    'myPageWithdrawCancelDesc': '24시간 이내 취소 가능',
+    'myPageLogoutConfirm': '로그아웃 하시겠습니까?',
+    'myPageNicknameDialogTitle': '닉네임 변경',
+    'myPageNicknameHint': '새 닉네임 (2~20자)',
+    'myPageChangeButton': '변경',
+    'myPageNicknameChanged': '닉네임이 변경되었습니다.',
+    'myPageNicknameChangeFailed': '닉네임 변경에 실패했습니다.',
+    'myPageNsfwChangeFailed': 'NSFW 설정 변경에 실패했습니다.',
+    'myPageAdultDialogTitle': '성인 인증',
+    'myPageAdultDialogContent': '만 19세 이상이며 성인 콘텐츠 이용에 동의합니까?',
+    'myPageAgreeButton': '동의',
+    'myPageDisagreeButton': '아니오',
+    // Linked Accounts Screen
+    'linkedUnlinkTitle': '{label} 연결 해제',
+    'linkedUnlinkContent': '{label} 연결을 해제하시겠습니까?',
+    'linkedUnlinkButton': '해제',
+    'linkedUnlinkSuccess': '{label} 연결이 해제되었습니다.',
+    'linkedGoogleSuccess': 'Google 계정이 연결되었습니다.',
+    'linkedGoogleError': 'Google 연결 실패: {err}',
+    'linkedAppleSuccess': 'Apple 계정이 연결되었습니다.',
+    'linkedAppleError': 'Apple 연결 실패: {err}',
+    'linkedEmailSuccess': '이메일이 연결되었습니다.',
+    'linkedPhoneSuccess': '전화번호가 연결되었습니다.',
+    'linkedPhoneVerifCodeSent': '{phone}으로 인증 코드를 발송했습니다.',
+    'linkedPhoneVerified': '전화번호 인증이 완료되었습니다.',
+    'linkedInvalidCode': '인증 코드가 올바르지 않습니다.',
+    'linkedEmailTitle': '이메일/비밀번호 연결',
+    'linkedEmailField': '이메일',
+    'linkedPasswordField': '비밀번호',
+    'linkedLinkButton': '연결',
+    'linkedPhoneTitle': '전화번호 연결',
+    'linkedPhoneField': '전화번호',
+    'linkedPhoneFormat': '예: +821012345678',
+    'linkedCodeField': '인증 코드',
+    'linkedVerifyButton': '인증',
+    'linkedSendCodeButton': '코드 발송',
+    'linkedReenterPhone': '전화번호 다시 입력',
+    'linkedAlreadyLinked': '이미 연결된 계정입니다.',
+    'linkedCredentialTaken': '이미 다른 계정에 사용 중인 인증 정보입니다.',
+    'linkedAppbarTitle': '연동 계정 관리',
+    'linkedInfoText': '연동된 계정으로 로그인할 수 있습니다.\n마지막 남은 연동 계정은 해제할 수 없습니다.',
+    'linkedStatusLinked': '연동됨',
+    'linkedStatusNotLinked': '연동되지 않음',
+    'linkedLastProviderTooltip': '마지막 연동 계정은 해제할 수 없습니다',
+    'linkedEmailProviderLabel': '이메일/비밀번호',
+    'linkedPhoneProviderLabel': '전화번호',
+    // Creator Dashboard
+    'dashAppbarTitle': '크리에이터 스튜디오',
+    'dashLoadError': '데이터를 불러올 수 없습니다.',
+    'dashRevenueInfoTitle': '📝 수익 정산 안내',
+    'dashRevenueRate': '내 콘텐츠에서 발생한 코인 소비량의 {rate}%가 캐시로 정산됩니다.',
+    'dashRevenueRule1': '수익 적립 시점 기준 14일 후부터 정산 신청이 가능합니다.',
+    'dashRevenueRule2': '정산 신청된 금액은 익월 10일에 일괄 지급됩니다.',
+    'dashRevenueRule3': '비정상적인 소비(어비징) 내역은 정산 기준에 따라 제외됩니다.',
+    'dashCurrentRankLabel': '현재 크리에이터 랝킹',
+    'dashTopRank': 'Top {rank} 위',
+    'dashAppliedRate': '적용 수익률: {rate}%',
+    'dashNextRankSteps': '다음 등급까지 {steps}계단',
+    'dashCashableLabel': '현금화 가능 캐시',
+    'dashCashableAmount': '{amount} 캐시',
+    'dashPendingLabel': '정산 대기 내역',
+    'dashPendingAmount': '+{amount} 캐시',
+    'dashExcludedLabel': '정산 제외 내역',
+    'dashExcludedAmount': '-{amount} 캐시',
+    'dashCashoutNeedsPro': '현금화 신청 (PRO 크리에이터 등급 필요)',
+    'dashCashoutMinAmount': '최소 10,000캐시 이상 필요 (현재 {amount})',
+    'dashCashoutButton': '수익 현금화 신청',
+    'dashProBenefit': 'PRO 구독 시 현금화 신청 및 광고 제거 혜택',
+    'dashCashoutDialogTitle': '수익 현금화 신청',
+    'dashCashoutAmount': '현금화 신청 금액: {amount} 캐시',
+    'dashCashoutPayday': '지급은 익월 10일에 수리됩니다.',
+    'dashBankCodeLabel': '은행 코드',
+    'dashBankCodeHint': '예: 004 (국민), 020 (우리)',
+    'dashAccountLabel': '계좌번호',
+    'dashAccountHint': '숫자만 입력 (예: 12345678901234)',
+    'dashSubmitButton': '신청하기',
+    'dashValidationError': '은행 코드와 계좌번호를 모두 입력해 주세요.',
+    'dashCashoutSuccess': '✅ 현금화 신청이 완료되었습니다. 익월 10일에 지급됩니다.',
+    'dashCashoutFailed': '신청에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    // Multi Session Lobby
+    'sessionMinPlayers': '최소 2명이 필요합니다.',
+    'sessionStartFailed': '게임 시작에 실패했습니다.',
+    'sessionIdCopied': '세션 ID가 복사되었습니다.',
+    'sessionContentLabel': '콘텐츠',
+    'sessionIdLabel': '세션 ID',
+    'sessionCopyButton': '복사',
+    'sessionConflictLabel': '충돌 해결',
+    'sessionPlayersCount': '{current} / {max}명',
+    'sessionParticipantsLabel': '참여자',
+    'sessionStarting': '시작 중...',
+    'sessionWaitingForHost': '호스트가 게임을 시작하면 자동으로 시작됩니다.',
+    'sessionHostBadge': '호스트',
+    'sessionMeBadge': '나',
+    'sessionWaitingSlot': '대기 중...',
+    // Report Screen
+    'reportAppbarTitle': '신고',
+    'reportTargetTypeContent': '콘텐츠',
+    'reportTargetTypeComment': '댓글',
+    'reportTargetTypeUser': '유저',
+    'reportReasonSpam': '스팸',
+    'reportReasonHate': '혐오 발언',
+    'reportReasonAdult': '성인 콘텐츠',
+    'reportReasonCopyright': '저작권 침해',
+    'reportReasonOther': '기타',
+    'reportDetailHint': '상세 내용을 입력해 주세요 (선택)',
+    'reportSubmitButton': '신고 제출',
+    'reportSuccess': '신고가 접수되었습니다.',
+    'reportFailed': '신고에 실패했습니다.',
+    'reportTypeLabel': '신고 유형',
+    'reportReasonLabel': '신고 사유',
+    'reportDetailLabel': '상세 내용',
+    // Pro Subscription Screen
+    'proAppbarTitle': 'PRO 구독',
+    'proCurrentPlan': '현재 등급',
+    'proUserPlan': '일반 유저',
+    'proCreatorPlan': '크리에이터',
+    'proProUserPlan': 'PRO 유저',
+    'proProCreatorPlan': 'PRO 크리에이터',
+    'proSubscribeButton': '구독하기',
+    'proManageButton': '구독 관리',
+    'proLoadError': '구독 정보를 불러올 수 없습니다.',
+    'proFeaturesTitle': '혜택',
+    'proBenefit1': '수익 현금화 (10,000코인 이상 시 신청 가능)',
+    'proBenefit2': '광고 없는 경험 (구독 기간 동안)',
+    'proBenefit3': '프리미엄 크리에이터 분석 대시보드',
+    'proBenefit4': '프로필 PRO 뱃지',
+    'proBenefit5': '게임 턴 10% 할인 (추후 적용 예정)',
+    'proProPlanLabel': 'PRO 구독 중',
+    'proFreePlanLabel': '현재 무료 플랜',
+    'proEnjoyingLabel': '모든 PRO 혜택을 이용하고 있습니다',
+    'proUpgradePrompt': '구독 후 프리미엄 혜택을 누리세요',
+    'proMonthlyLabel': '월정액 구독',
+    'proMonthlyPrice': '₩29,000 / 월',
+    'proSubscribingLabel': '구독 중',
+    'proStartButton': 'PRO 구독 시작하기',
+    'proLegalText': '• 구독은 App Store / Google Play에서 관리됩니다.\n• 다음 결제일 24시간 전까지 취소하지 않으면 자동 갱신됩니다.\n• 환불은 각 스토어 정책을 따릅니다.',
+    'reportReasonPrivacy': '개인정보 노출',
+    'reportSelectReason': '신고 사유를 선택해 주세요.',
+    'reportMinLength': '신고 내용을 10자 이상 입력해 주세요.',
+    'reportDetailTitle': '상세 내용을 입력해 주세요. (10자 이상)',
+    'reportDetailPlaceholder': '신고 내용을 자세히 설명해 주세요.',
+    'reportFalseWarning': '허위 신고는 서비스 이용에 제한이 생길 수 있습니다.',
+    'reportSubmitLabel': '신고 접수',
+    'reportSuccessWithNote': '신고가 접수되었습니다. 검토 후 조치됩니다.',
+    // Profile condition labels
+    'conditionAttendanceDays': '출석 일수',
+    'conditionEvalScore90': '흥행 기대치 90점+',
+    'conditionUniqueUsers10': '고유 플레이어 10명+',
+    'conditionPlayCount100': '플레이수 100회+',
+    'conditionUniqueUsers30': '고유 플레이어 30명+',
+    'conditionRating1535': '평가 15건 + 별점 3.5+',
+    // Multi Lobby Screen
+    'multiLobbyAppbarTitle': '멀티플레이 로비',
+    'multiLobbyInviteCopied': '초대 코드가 복사되었습니다.',
+    'multiLobbyJoinError': '세션 참여에 실패했습니다.',
+    'multiLobbyCreateError': '세션 생성에 실패했습니다.',
+    'multiLobbyRoomCreateError': '방 생성에 실패했습니다.',
+    'multiLobbyInviteTooltip': '초대 코드 복사',
+    'multiLobbyNewRoom': '새 방 만들기',
+    'multiLobbyJoinCodeHint': '초대 코드를 입력하세요',
+    'multiLobbyEnterButton': '입장',
+    'multiLobbyInviteCode': '초대 코드',
+    'multiLobbyParticipants': '{current}/{max}명',
+    'multiLobbyNewParty': '새 파티 만들기',
+    'multiLobbyStartGame': '게임 시작',
+    'multiLobbyNoParty': '아직 파티가 없습니다',
+    'multiLobbyPartyN': '파티 {id}',
+    'multiLobbyJoinParty': '파티 참여',
+    'multiLobbyMyParty': '내 파티',
+    'langSettingsTitle': '언어 설정',
+    'langSettingsUiLanguage': 'UI 언어',
+    'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
+    'langSettingsSaved': '언어 설정이 저장되었습니다.',
+  };
+  static const Map<String, String> _en = {
+    // Common
+    'cancel': 'Cancel', 'confirm': 'OK', 'delete': 'Delete', 'close': 'Close',
+    'save': 'Save', 'retry': 'Retry', 'none': 'None', 'later': 'Later',
+    'complete': 'Done', 'allowed': 'Allowed', 'denied': 'Denied',
+    'possible': 'Allowed', 'impossible': 'Not Allowed',
+    'public': 'Public', 'private': 'Private',
+    // AppBar
+    'mediaLibraryTooltip': 'Media Library',
+    // Home
+    'homeAppbarTitle': 'Liv_ay Lobby',
+    'homeJoinSessionTooltip': 'Join Multi Session',
+    'homeSearchPlaceholder': 'Search content...',
+    'homeMultiSessionStartFailed': 'Failed to create multi session.',
+    'homeMultiSessionJoinTitle': 'Join Multi Session',
+    'homeSessionIdHint': 'Enter Session ID',
+    'homeJoinButton': 'Join',
+    'homeMultiSessionJoinFailed': 'Failed to join session.',
+    'homeGameStartFailed': 'Failed to start game. Please try again.',
+    'homeGameSessionsLoadFailed': 'Failed to load game list.',
+    'homeGameSlotFullTitle': 'Game Slots Full',
+    'homeGameSlotFullContent': 'Please select a game to delete.',
+    'homeGameSlotLabel': 'Slot',
+    'homeGameDeleteTitle': 'Delete Game',
+    'homeGameDeleteConfirm': 'Delete "{title}"?\nAll progress will be lost.',
+    'homeGameDeleteFailed': 'Failed to delete.',
+    'homeContentPlayAlone': 'Play Solo',
+    'homeContentPlayMulti': 'Play Together (Multi)',
+    'homeContentPlayMultiSubtitle': 'Up to 10 players in real-time',
+    'homeContentReport': 'Report',
+    'homeFeaturedTitle': '🏆 Today\'s Featured',
+    'homeTrendingTitle': '🔥 Trending Now',
+    'homeTrendingPlays': ' plays',
+    'homeRecentSearchesTitle': 'Recent Searches',
+    'homeRecentSearchesClearAll': 'Clear All',
+    'homePopularKeywordsTab': 'Popular Keywords',
+    'homeAuthorRankingsTab': 'Author Rankings',
+    'homePopularKeywordsNoData': 'No popular keyword data.',
+    'homeAuthorRankingsNoData': 'No author ranking data.',
+    'homeAuthorWorksLabel': 'works',
+    'homeResumeSectionTitle': '▶ Continue',
+    'homeEmptySlotLabel': 'Empty Slot',
+    'homeTurnsProgress': 'Turns',
+    'homeSearchResultsError': 'An error occurred while searching.',
+    'homeSearchResultsEmpty': 'No results found.',
+    'homeDailyRewardTitle': 'Daily Login Reward',
+    'homeDailyRewardButton': 'Claim 50 Coins',
+    'homeDailyRewardSuccess': 'You received 50 coins!',
+    'homeDailyRewardAlreadyClaimed': 'Already claimed today\'s reward.',
+    'homeFirstContentBanner': 'Publish your first content and earn 100 coins!',
+    'homeMyWorksSectionTitle': '✏️ My Works',
+    'homeFeaturedNoData': 'No featured content yet.',
+    'homeFeaturedEvalScore': '★ AI Score:',
+    'homeTrendingNoData': 'No trending content right now.',
+    'homeFeaturedLoadFailed': 'Failed to load data.',
+    'homeTrendingLoadFailed': 'Failed to load trending content.',
+    // Auth
+    'authTagline': 'Visual Novel Created with AI',
+    'authGoogleButton': 'Continue with Google',
+    'authAppleButton': 'Continue with Apple',
+    'authDividerText': 'or',
+    'authEmailButton': 'Sign in with Email',
+    'authPhoneButton': 'Sign in with Phone',
+    'authAnonymousButton': '🛠 Local Test (Anonymous)',
+    'authTermsText': 'By signing up, you agree to the Terms of Service and Privacy Policy.',
+    'authDuplicateAccountTitle': 'Account Already Exists',
+    'authDuplicateAccountContent': 'This social account{emailStr} is already registered differently.\n\nSign in with the original method to link your social account.',
+    'authDuplicateLinkButton': 'Sign in with Email',
+    'authSocialLinked': 'Social account linked.',
+    'authOnboardingTitle': 'Account Setup',
+    'authOnboardingSubtitle': 'You can complete this anytime in My Page.',
+    'authOnboardingLater': 'Later',
+    'authOnboardingPhoneTitle': 'Phone Verification',
+    'authOnboardingPhoneSubtitle': 'Required for store payments',
+    'authPhoneFormat': '+821012345678 (E.164 format)',
+    'authOtpLabel': '6-digit verification code',
+    'authOtpSendButton': 'Send Code',
+    'authOtpConfirmButton': 'Verify',
+    'authOnboardingAdultTitle': 'Age Verification',
+    'authOnboardingAdultSubtitle': 'Required for adult content',
+    'authAdultVerifyTitle': 'Age Verification',
+    'authAdultVerifyContent': 'Are you 19 or older and agree to access adult content?',
+    'authAdultVerifyNo': 'No',
+    'authAdultVerifyYes': 'Agree',
+    'authAdultVerifyFailed': 'Age verification failed. Please try again.',
+    'authNicknameTitle': 'Welcome! 🎉',
+    'authNicknameContent': 'Please enter your nickname.',
+    'authNicknamePlaceholder': 'Nickname (max 12 chars)',
+    'authNicknameStartButton': 'Get Started',
+    'authEmailLoginTitle': 'Email Sign In',
+    'authEmailSignupTitle': 'Email Sign Up',
+    'authEmailLabel': 'Email',
+    'authPasswordLabel': 'Password',
+    'authSigninButton': 'Sign In',
+    'authSignupButton': 'Sign Up',
+    'authSwitchToSignup': 'No account? → Sign Up',
+    'authSwitchToSignin': 'Already have an account? → Sign In',
+    'authEmailNotFound': 'No account found.',
+    'authWrongPassword': 'Incorrect email or password.',
+    'authEmailAlreadyInUse': 'Email already in use.',
+    'authInvalidEmail': 'Invalid email format.',
+    'authWeakPassword': 'Password must be at least 6 characters.',
+    'authTooManyRequests': 'Too many attempts. Please try again later.',
+    'authGenericError': 'An error occurred.',
+    'authPhoneLoginTitle': 'Phone Sign In',
+    'authPhoneFormatNote': 'Include country code, e.g. +821012345678',
+    'authPhoneOtpSent': 'Code sent to {phone}.',
+    'authPhoneRetry': 'Re-enter number',
+    'authRegistrationError': 'Server error during registration.',
+    'authDefaultUsername': 'Newbie',
+    // Profile
+    'profileAppbarTitle': 'Profile',
+    'profileMyPageTitle': 'My Page',
+    'profileMyPageSubtitle': 'Profile, age verification, account deletion',
+    'profileLinkedAccountsTitle': 'Linked Accounts',
+    'profileLinkedAccountsSubtitle': 'Google · Apple · Email · Phone',
+    'profileCreatorStudioTitle': 'PRO Creator Studio',
+    'profileCreatorStudioSubtitle': 'Revenue, settlement request',
+    'profileCreatorStatusTitle': 'Creator Status:',
+    'profileCreatorPromotionCondition': 'Promotion Conditions',
+    'profileNormalGrade': 'Regular User',
+    'profileCreatorGrade': 'Creator',
+    'profileProCreatorGrade': 'PRO Creator',
+    'profileCreatorQualified': 'Creator status achieved! Auto-promoted.',
+    'profileUsageTitle': 'Usage',
+    'profileUsageSubtitle': 'Daily AI feature limit status',
+    'profileTransactionsTitle': 'Transactions',
+    'profileTransactionsSubtitle': 'Coins, gems, purchase history',
+    'profileLanguageSettingsTitle': 'Language Settings',
+    'profileLanguageSettingsSubtitle': 'UI language, AI text language',
+    // Store
+    'storeAppbarTitle': 'Store',
+    'storeGemShopTab': 'Gem Shop',
+    'storeUiSetTab': 'UI Set',
+    'storeSfxSetTab': 'SFX Set',
+    'storeBgmSetTab': 'BGM Set',
+    'storeCharBgmTab': 'Character BGM',
+    'storeVoiceConceptTab': 'Voice Concept',
+    'storePhoneRequiredTitle': 'Phone Verification Required',
+    'storePhoneRequiredContent': 'Phone verification is required for payments.\nGo to Profile > Linked Accounts to verify.',
+    'storePurchaseConfirmTitle': 'Purchase',
+    'storePurchaseGemLabel': '{amount} Gems',
+    'storePurchaseCoinLabel': '{amount} Coins',
+    'storePurchaseConfirmContent': 'Purchase {label} for {cashCost} cash?',
+    'storePurchaseButton': 'Buy',
+    'storePurchaseSuccess': 'Purchase complete!',
+    'storePurchaseFailed': 'Purchase failed.',
+    'storeAdSectionTitle': '🎥 Free Coins from Ads',
+    'storeGemExchangeTitle': '🔄 Gems → Coins (1 Gem = 50 Coins)',
+    'storeGemPackagesTitle': '💎 Gem Packages',
+    'storeProSubscriptionTitle': '👑 PRO Subscription',
+    'storeProCashStoreTitle': '💰 PRO Creator Cash Store',
+    'storeProCashStoreSubtitle': 'Use content revenue cash to buy gems/coins.',
+    'storeAdWatchTitle': '20 Coins per Ad',
+    'storeAdWatchRemaining': '{count} left today (max 3/day)',
+    'storeAdWatchButton': 'Watch Ad',
+    'storeAdRewardGranted': '🎉 20 coins granted!',
+    'storeExchangeGemsOwned': 'Gems Owned',
+    'storeExchangeGemsHint': 'Gems to exchange',
+    'storeExchangeGemsSuffix': 'Gems',
+    'storeExchangeButton': 'Exchange',
+    'storeExchangeInvalidAmount': 'Please enter a valid gem amount.',
+    'storeExchangeSuccess': 'Exchange complete!',
+    'storeExchangeFailed': 'Exchange failed.',
+    'storeNoProducts': 'No products available.',
+    'storeNoShopItems': 'No items available.',
+    'storeShopItemOwned': 'Owned',
+    'storeProductBestLabel': 'BEST',
+    'storeProSubscriptionButton': 'Subscribe to PRO',
+    'storeProSubscribed': 'PRO Active',
+    'storeProSubscribedDetail': 'Enjoying all benefits including ad removal',
+    'storeProSubscriptionPrice': '₩29,000/mo · Ad-free & more',
+    'storeShopItemPurchaseConfirm': '💎 Purchase for {gemCost} gems?',
+    // Creator
+    'creatorAppbarTitle': 'Creation Studio',
+    'creatorNewContentButton': 'Create New',
+    'creatorSlotLimitWarning': '{used}/{max} content slots used. Delete existing content to create more.',
+    'creatorMyWorksTitle': 'My Works',
+    'creatorNoWorksTitle': 'No works yet.',
+    'creatorNoWorksSubtitle': 'Create your first work!',
+    'creatorFirstContentBonus': 'Earn 100 coins on first publish,\n+200 coins on reaching score 90.',
+    'creatorSlotFullTitle': 'Slot Limit Reached',
+    'creatorSlotFullContent': 'All slots are full.\nDelete existing content to create new.',
+    'creatorDuplicateTitle': 'Cannot Duplicate',
+    'creatorDuplicateSlotFull': 'Slots full ({used}/{max}).\nDelete content first.',
+    'creatorDuplicateSuccess': '"{title}" duplicated.',
+    'creatorDuplicateFailed': 'Duplication failed.',
+    'creatorStatusDraft': 'Draft',
+    'creatorStatusSaved': 'Saved',
+    'creatorStatusRegistered': 'Registered',
+    'creatorStatusPublished': 'Published',
+    'creatorStatusCheckNeeded': 'Review Needed',
+    'creatorStatusEvalScore': 'Score',
+    'creatorMenuUnpublish': 'Unpublish',
+    'creatorMenuPublish': 'Publish',
+    'creatorMenuCopyLink': 'Copy Link',
+    'creatorMenuDuplicate': 'Duplicate',
+    'creatorMenuDelete': 'Delete',
+    'creatorDeleteConfirmTitle': 'Delete Work',
+    'creatorDeleteConfirmContent': 'Delete "{title}"?',
+    'creatorDeleteWarning': '⚠️ Cover and character images from this content cannot be reused and will be auto-deleted after retention period.',
+    'creatorDeleteSuccess': 'Deleted.',
+    'creatorDeleteFailed': 'Failed to delete.',
+    'creatorPublishConfirmTitle': 'Publish',
+    'creatorPublishConfirmContent': 'Publish "{title}"?',
+    'creatorPublishButton': 'Publish',
+    'creatorPublishSuccess': 'Published.',
+    'creatorPublishFailed': 'Failed to publish.',
+    'creatorUnpublishConfirmTitle': 'Unpublish',
+    'creatorUnpublishConfirmContent': 'Unpublish "{title}"?',
+    'creatorUnpublishButton': 'Unpublish',
+    'creatorUnpublishSuccess': 'Set to private.',
+    'creatorUnpublishFailed': 'Failed to unpublish.',
+    'creatorLinkCopied': 'Copied.',
+    'creatorWorksLoadFailed': 'Failed to load works.',
+    // Gameplay
+    'gameEndConfirmTitle': 'End Game',
+    'gameEndConfirmContent': 'Ending now lets you see the canon match rate.\nAre you sure?',
+    'gameContinuePlaying': 'Keep Playing',
+    'gameEndButton': 'End',
+    'gameGenericError': 'An error occurred.',
+    'gameMatchRateTitle': 'Canon Match Rate',
+    'gameHintTitle': '💡 Hint',
+    'gameHintInsufficientCoin': 'Not enough coins.',
+    'gameHintFailed': 'Could not get hint.',
+    'gameChoiceConservative': '🟢 Safe',
+    'gameChoiceProgressive': '🔴 Bold',
+    'gameChoiceMovement': '➡️ Move',
+    'gameChoiceCost': '🪙 2',
+    'gameHintCost': '🪙 1',
+    'gameCustomInputHint': 'Custom input (🪙 10)',
+    'gameStylePickerTitle': 'Select Style',
+    'gameStyleAnime': 'Anime',
+    'gameStyleWebtoon': 'Webtoon',
+    'gameStyleSemiRealistic': 'Semi-Realistic',
+    'gameStyleRealistic': 'Realistic',
+    'gameImageGenFailed': 'Image generation failed.',
+    'gameVideoGenFailed': 'Generation Failed',
+    'gameVideoGenErrorContent': 'Video generation failed.\nGems have been automatically refunded.',
+    'gameLoadingText': 'AI is continuing the story...',
+    'gameInsufficientGem': 'Not enough gems. Go to the store?',
+    'gameInsufficientCoin': 'Not enough coins. Go to the store?',
+    'gameStorePopupTitle': 'Notice',
+    'gameStorePopupCharge': 'Charge',
+    'gameRateLimitError': 'Request limit exceeded. Please try again later.',
+    'gameFirstPolicyRejected': 'Another player submitted first.',
+    'gamePermissionDenied': 'Permission denied.',
+    'gameNetworkError': 'A network error occurred.',
+    'gameRatingDialogTitle': 'Enjoying this story?',
+    'gameRatingLater': 'Later',
+    'gameVideoMaxTime': 'Up to 5 min...',
+    'gameMultiWaiting': 'Waiting for other players...',
+    'gameMultiWaitingCount': '{count}/{total} submitted',
+    'gameDebugTitle': '🛠 Debug Info',
+    'gameDebugButton': 'Debug',
+    'gameDebugTimePlaceSection': 'Time / Location',
+    'gameDebugUnset': 'Unset',
+    'gameDebugEventsSection': 'Event Status',
+    'gameDebugCharSection': 'Character Status',
+    'gameDebugAudioSection': 'Audio',
+    'gameConflictHostText': 'Host\'s choice determines the result.',
+    'gameConflictMajorityText': 'Most-voted choice is confirmed after all submit.',
+    'gameConflictFirstText': 'First submitted choice is confirmed.',
+    'gameTtsNotSupported': 'Voice support coming soon.',
+    // Media Library
+    'mediaAppbarTitle': 'Media Library',
+    'mediaTabAll': 'All', 'mediaTabImage': 'Images',
+    'mediaTabVideo': 'Videos', 'mediaTabCharacter': 'Characters',
+    'mediaTabCover': 'Covers',
+    'mediaLoadFailed': 'Failed to load media.',
+    'mediaExpiryExpired': 'Expired',
+    'mediaExpiryHoursLeft': 'h left',
+    'mediaExpiryMinutesLeft': 'm left',
+    'mediaSavedToGallery': 'Saved to gallery.',
+    'mediaDownloadFailed': 'Download failed.',
+    'mediaDeleteConfirmTitle': 'Delete Media',
+    'mediaDeleteConfirmImage': 'Delete this image?',
+    'mediaDeleteConfirmVideo': 'Delete this video?',
+    'mediaDeleteSuccess': 'Deleted.',
+    'mediaDeleteFailed': 'Failed to delete.',
+    'mediaApplyCover': 'Cover',
+    'mediaApplyCharacter': 'Character Image',
+    'mediaApplyConfirm': 'Apply this image as {typeLabel}?',
+    'mediaApplyButton': 'Apply',
+    'mediaApplySuccess': 'Applied as {typeLabel}.',
+    'mediaApplyFailed': 'Failed to apply.',
+    'mediaDetailOpenVideo': 'Open Video',
+    'mediaDetailCopyUrl': 'Copy URL',
+    'mediaDetailDownload': 'Save',
+    'mediaUrlCopied': 'URL copied.',
+    'mediaEmptyStateTitle': 'No generated media.',
+    'mediaEmptyStateSubtitle': 'Generate images/videos during gameplay.',
+    // UGC
+    'ugcAppbarTitleNew': 'Create New Story',
+    'ugcAppbarTitleEdit': 'Edit Work',
+    'ugcSaveTooltip': 'Save Draft',
+    'ugcSavePublishedTooltip': 'Save Changes',
+    'ugcDeleteTooltip': 'Delete Work',
+    'ugcTitleLabel': 'Content Title',
+    'ugcTitleHint': 'e.g. Knight Under the Moonlight',
+    'ugcSynopsisLabel': 'Synopsis',
+    'ugcSynopsisHint': 'Enter a short description to spark interest.',
+    'ugcContextLabel': 'World Setting (Context)',
+    'ugcContextHint': 'Describe the world and background in detail. Min {min} characters.',
+    'ugcEraLabel': 'Era / Time Period',
+    'ugcEraHint': 'e.g. Joseon mid-period, near-future dystopia, modern Korea',
+    'ugcCoverImageExistingButton': 'Regenerate Cover (💎 1)',
+    'ugcCoverImageNewButton': 'Generate Cover (💎 1)',
+    'ugcFreeExtractButton': 'Free Extract',
+    'ugcExtractingButton': 'Analyzing...',
+    'ugcPaidExtractButton': 'Precision Extract  ◆ 1 Gem',
+    'ugcExtractionFastDesc': 'Quick analysis, no gem required',
+    'ugcExtractionPrecisionDesc': 'Scene-level analysis, recommended for long novels',
+    'ugcParticipantsHeader': 'Player Settings',
+    'ugcMaxPlayersLabel': 'Players',
+    'ugcPlayersSuffix': ' players',
+    'ugcGameModeLabel': 'Game Mode',
+    'ugcGameModeRealtime': 'Real-time',
+    'ugcGameModeTurn': 'Turn-based',
+    'ugcTurnLimitLabel': 'Turn Time Limit',
+    'ugcTimeoutChangeLabel': 'On Timeout',
+    'ugcTimeoutChangeNone': 'None',
+    'ugcTimeoutChangeMinor': 'Minor',
+    'ugcTimeoutChangeModerate': 'Moderate',
+    'ugcTimeoutChangeDrastic': 'Drastic',
+    'ugcGameRulesLabel': 'Game Rules',
+    'ugcGameRulesHint': 'Enter multiplayer rules, prohibited actions, special rules, etc.',
+    'ugcLateJoinLabel': 'Late Join',
+    'ugcPartyLimitLabel': 'Party Size',
+    'ugcPartySoloPlay': 'Solo Play',
+    'ugcPartyMembersSuffix': ' members',
+    'ugcPartyChangeLabel': 'Party Change During Game',
+    'ugcIndividualActivityLabel': 'Individual Activity',
+    'ugcIndividualActivityDesc': 'Each party handles independent events.',
+    'ugcTempSoloLabel': 'Temp Solo Allowed',
+    'ugcTempSoloDesc': 'Party members can temporarily act solo.',
+    'ugcCharacterSelectionLabel': 'Character Selection',
+    'ugcCharacterSelectionPlayer': 'Player Choice',
+    'ugcCharacterSelectionRandom': 'Random',
+    'ugcCharacterPublicLabel': 'Character Selection Public',
+    'ugcCharactersSection': 'Characters',
+    'ugcCountSuffix': '',
+    'ugcRelationshipsSection': 'Relationships',
+    'ugcEventsSection': 'Events',
+    'ugcAudioSection': '🎵 Audio Settings',
+    'ugcEvalButton': 'Free Hit Potential Evaluation',
+    'ugcValidationTitleEmpty': 'Please enter a content title.',
+    'ugcValidationCharName': 'Please enter a name for Character {index}.',
+    'ugcValidationSynopsisShort': 'Synopsis must be at least {min} characters. (Current: {current})',
+    'ugcValidationContextShort': 'World setting must be at least {min} characters. (Current: {current})',
+    'ugcTimeLimitUnlimited': 'No Limit',
+    'ugcTimeLimitMinSuffix': ' min',
+    'ugcTimeLimitHourSuffix': ' hr',
+    'ugcTimeReevalNow': 'Re-evaluation available now',
+    'ugcTimeMinutesAfter': '{min} min later ({time})',
+    'ugcTimeHoursAfter': '{h}h {m}m later ({time})',
+    'ugcUnownedItemsTitle': 'Unowned Items Included',
+    'ugcUnownedItemsDesc': 'Some audio items are not purchased.\nProceed excluding unavailable items?',
+    'ugcUnownedItemsExclude': 'Exclude & Continue',
+    'ugcDeleteTitle': 'Delete Work',
+    'ugcDeleteContent': 'Delete this work?\nThis cannot be undone.',
+    'ugcDeleteWarning': '⚠️ Cover and character images cannot be reused and will be auto-deleted after the retention period.',
+    'ugcDeleteSuccess': 'Work deleted.',
+    'ugcCoverPickerTitle': 'Select Cover Image',
+    'ugcCoverPickerEmpty': 'No cover images generated.',
+    'ugcCoverGenTitle': 'Generate Cover Image',
+    'ugcCoverGenCharacters': 'Featured Characters',
+    'ugcCoverGenMaxChars': '(max 3)',
+    'ugcCoverGenStyleLabel': 'Style',
+    'ugcCoverGenGenerate': 'Generate',
+    'ugcCharImageGenStyleSelect': 'Select a style',
+    'ugcCharImageGenLoading': 'Generating image...',
+    'ugcCharImageModTitle': 'Modify Character Image',
+    'ugcCharImageModQuestion': 'Modify the character image?',
+    'ugcCharImageModButton': 'Modify',
+    'ugcMediaLibError': 'Failed to load media library.',
+    'ugcExtractExistingDisabled': 'Re-extraction for existing content will be supported after character edit API.',
+    'ugcExtractNoTitle': 'Please enter a content title first.',
+    'ugcExtractSynopsisShort': 'Synopsis must be at least {min} characters.',
+    'ugcExtractContextShort': 'World setting must be at least {min} characters.',
+    'ugcExtractOverlapTitle': 'Overwrite Structure',
+    'ugcExtractOverlapContent': 'Replace current characters, relationships, and events with AI extraction results.',
+    'ugcExtractButton': 'Extract',
+    'ugcExtractResultSaved': 'Extraction results saved.',
+    'ugcExtractError': 'Structure extraction failed.',
+    'ugcExtractPaidTitle': 'Precision Extract',
+    'ugcExtractPaidConfirmExisting': 'Current content will be replaced with AI results.\n1 gem will be consumed.',
+    'ugcExtractPaidConfirmNew': 'Scene-level precision analysis will run.\n1 gem will be consumed. Continue?',
+    'ugcExtractPaidButton': 'Extract (◆ 1 Gem)',
+    'ugcExtractProgressAnalyzingScenes': 'Analyzing scenes…',
+    'ugcExtractProgressAnalyzingFlow': 'Analyzing story flow…',
+    'ugcExtractProgressAnalyzingRelations': 'Organizing event relationships…',
+    'ugcExtractProgressTitle': 'Precision Analysis in Progress',
+    'ugcExtractProgressCharUnit': ' chars',
+    'ugcExtractProgressSceneUnit': ' scenes',
+    'ugcExtractCompleteTitle': 'Analysis Complete',
+    'ugcExtractCompleteMessage': '{events} events, {chars} characters saved.',
+    'ugcExtractWarningTitle': 'Extraction Complete',
+    'ugcExtractWarningDesc': 'AI extraction results applied to form.',
+    'ugcExtractPaidError': 'Precision extraction failed.',
+    'ugcGemInsufficient': 'Not enough gems. (1 gem required)',
+    'ugcEvalErrorScoreTooLow': 'Score below 60. Check re-evaluation time.',
+    'ugcEvalErrorNetwork': 'A network error occurred.',
+    'ugcAutoSaveError': 'Auto-save failed.',
+    'ugcSaveError': 'Failed to save content.',
+    'ugcCharIdError': 'Failed to get character ID.',
+    'ugcContentLoadError': 'Failed to load content.',
+    'ugcImageGenError': 'Image generation failed.',
+    'ugcRegisterSuccess': 'Registered as private.',
+    'ugcRegisterError': 'Registration failed.',
+    'ugcAutoSaveSuccess': 'Draft saved.',
+    'ugcSavePublishedTitle': 'Save Changes',
+    'ugcSavePublishedDesc': 'Editing a published work sets it to saved and unpublishes it. Continue?',
+    'ugcSavePublishedButton': 'Save',
+    'ugcSavePublishedSuccess': 'Saved. Publication cancelled.',
+    'ugcCharNameHint': 'Character name',
+    'ugcGenderLabel': 'Gender',
+    'ugcGenderUnknown': 'Unspecified',
+    'ugcGenderMale': 'Male',
+    'ugcGenderFemale': 'Female',
+    'ugcAgeGroupLabel': 'Age Group',
+    'ugcAgeGroupUnknown': 'Unknown',
+    'ugcAgeGroupChild': 'Child',
+    'ugcAgeGroupTeen': 'Teen',
+    'ugcAgeGroupYoungAdult': 'Young Adult',
+    'ugcAgeGroupAdult': 'Adult',
+    'ugcAgeGroupMiddle': 'Middle-aged',
+    'ugcAgeGroupOld': 'Senior',
+    'ugcVoiceSettingsTitle': 'Voice Settings (TTS)',
+    'ugcVoiceToneLabel': 'Tone',
+    'ugcVoiceToneEnergetic': 'Energetic',
+    'ugcVoiceToneCold': 'Cold',
+    'ugcVoiceToneAffectionate': 'Warm',
+    'ugcVoiceToneSickly': 'Sickly',
+    'ugcVoiceToneCalm': 'Calm',
+    'ugcVoiceToneRough': 'Rough',
+    'ugcVoiceToneNoble': 'Noble',
+    'ugcVoiceToneMysterious': 'Mysterious',
+    'ugcVoicePitchLabel': 'Pitch',
+    'ugcVoiceSpeedLabel': 'Speed',
+    'ugcEmotionBgmTitle': 'Emotion BGM',
+    'ugcEmotionJoy': 'Joy',
+    'ugcEmotionAnger': 'Anger',
+    'ugcEmotionSadness': 'Sadness',
+    'ugcEmotionPleasure': 'Pleasure',
+    'ugcRequiredAppearanceLabel': 'Required',
+    'ugcPlayableLabel': 'Playable',
+    'ugcCharImageGenButtonNew': 'Generate Character Image (💎 1)',
+    'ugcCharImageGenButtonRegen': 'Regenerate Image (💎 1)',
+    'ugcCharDeleteTooltip': 'Delete Character',
+    'ugcCharProtagonistMarker': '(Protagonist)',
+    'ugcBehavioralInfo': 'Behavioral Info',
+    'ugcAddFieldButton': 'Add Field',
+    'ugcRelationshipAffection': 'Affection',
+    'ugcRelationshipHostility': 'Hostility',
+    'ugcRelationshipTrust': 'Trust',
+    'ugcRelationshipFear': 'Fear',
+    'ugcEventNameLabel': 'Event Name',
+    'ugcEventNameHint': 'e.g. First Meeting',
+    'ugcEventStageRange': 'Stage Range',
+    'ugcEventPriority': 'Priority',
+    'ugcEventRequiredChars': 'Required Characters',
+    'ugcEventTriggersTitle': 'Trigger Conditions',
+    'ugcEventTriggersEventStages': 'Event Stage Conditions',
+    'ugcEventTriggersEventResults': 'Event Result Conditions',
+    'ugcEventTriggersCharStates': 'Character State Conditions',
+    'ugcEventTriggersCharRelations': 'Character Relation Conditions',
+    'ugcEventTriggersCharLocations': 'Character Location Conditions',
+    'ugcEventTriggersTime': 'Time Condition',
+    'ugcEventTriggersRequiredChars': 'Required Characters',
+    'ugcEventTriggersForbiddenChars': 'Forbidden Characters',
+    'ugcEventTriggersNoCondition': 'No Condition',
+    'ugcTriggerCharDropdown': 'Character',
+    'ugcTriggerEventDropdown': 'Select Event',
+    'ugcTriggerTimeHint': 'e.g. night, morning, summer',
+    'ugcTriggerLocationHint': 'Location keyword',
+    'ugcTriggerResultHint': 'Result content (200 chars)',
+    'ugcTriggerMinLabel': 'Min',
+    'ugcTriggerMaxLabel': 'Max',
+    'ugcMainThemeBgm': 'Main Theme BGM',
+    'ugcBgmNone': 'None',
+    'ugcBgmShopNote': 'Purchase BGM sets in the store to select.',
+    'ugcUnownedItemMsg': '"{name}" requires purchase.',
+    'ugcUnownedItemPriceLabel': 'Price: 💎',
+    'ugcUnownedItemPurchase': 'Purchase',
+    'ugcUnownedItemPurchaseSuccess': 'Purchase complete!',
+    'ugcUnownedItemPurchaseError': 'Purchase failed.',
+    'ugcMediaPickerTitle': 'Select Character Image',
+    'ugcMediaPickerEmpty': 'No saved character images.',
+    'ugcCharNameEmpty': 'No name',
+    'ugcEvalScoreTotal': '/ 100',
+    'ugcEvalResultMasterpiece': '🏆 Featured criteria met!',
+    'ugcEvalResultPass': '✅ Eligible for registration',
+    'ugcEvalResultFail': '❌ Ineligible (below 60)',
+    'ugcEvalScoreOriginality': 'Originality',
+    'ugcEvalScoreImmersion': 'Immersion',
+    'ugcEvalScoreCharacter': 'Character Appeal',
+    'ugcEvalScoreInteractivity': 'Interactivity',
+    'ugcEvalScoreSuffix': 'pts',
+    'ugcEvalRegisterButton': 'Register Work',
+    'ugcEvalReevalTimeLabel': 'Re-evaluation available at',
+    'ugcEvalReevalLater': 'Re-evaluation available after 1 hour.',
+    // Character field labels
+    'cf_personality': 'Personality', 'cf_speechStyle': 'Speech Style',
+    'cf_appearance': 'Appearance', 'cf_face': 'Face',
+    'cf_bodyType': 'Body Type', 'cf_skinTone': 'Skin Tone',
+    'cf_atmosphere': 'Atmosphere', 'cf_job': 'Job',
+    'cf_secret': 'Secret (Narrative)', 'cf_hidden': 'Secret (AI)',
+    'cf_forbidden': 'Absolute Prohibition', 'cf_talent': 'Talent',
+    'cf_background': 'Background', 'cf_goals': 'Goals',
+    'cf_plans': 'Plans', 'cf_tasks': 'Tasks',
+    'cf_values': 'Values', 'cf_restrictions': 'Restrictions',
+    'cf_desires': 'Desires', 'cf_abilities': 'Abilities',
+    'cf_trauma': 'Trauma',
+    // Character field hints
+    'cfh_personality': 'e.g. cynical, analytical; warm, passionate',
+    'cfh_speechStyle': 'e.g. formal, casual, technical jargon',
+    'cfh_appearance': 'e.g. red hair, tall, dark eyes',
+    'cfh_face': 'e.g. sharp eyes, gentle impression',
+    'cfh_bodyType': 'e.g. slim and tall',
+    'cfh_skinTone': 'e.g. light peach, dark brown',
+    'cfh_atmosphere': 'e.g. cold and aristocratic',
+    'cfh_job': 'e.g. detective, doctor, student',
+    'cfh_secret': 'Hidden secret in the story',
+    'cfh_hidden': 'Hidden fact known only to AI',
+    'cfh_forbidden': 'Actions/speech AI must never perform',
+    'cfh_talent': 'Special talents or abilities',
+    'cfh_background': "Character's past and origin",
+    'cfh_goals': 'Current objectives',
+    'cfh_plans': 'Plans in progress',
+    'cfh_tasks': 'Assigned tasks',
+    'cfh_values': 'Important values',
+    'cfh_restrictions': 'Factors limiting behavior',
+    'cfh_desires': 'Deep desires or obsessions',
+    'cfh_abilities': 'Skills and special abilities',
+    'cfh_trauma': 'Emotional wounds or trauma',
+    // Event field labels/hints
+    'ef_description': 'Description', 'ef_summary': 'Summary',
+    'efh_description': 'Event details',
+    'efh_summary': 'Brief event summary (under 100 chars)',
+    // Navigation Bar
+    'navHome': 'Home', 'navCreator': 'Create', 'navStore': 'Store', 'navProfile': 'Profile',
+    'navDeletionPending': 'Withdrawal Pending',
+    'navDeletionPendingDesc': 'Your withdrawal request has been submitted.\nProcessing may take up to 7 days.',
+    'navLogout': 'Logout',
+    'navCancelDeletion': 'Cancel Withdrawal',
+    'navCancelDeletionError': 'Failed to cancel withdrawal.',
+    // Usage Screen
+    'usageAppbarTitle': 'Usage',
+    'usageLoadError': 'Failed to load usage data.',
+    'usageLabelGameTurns': 'Game Turns',
+    'usageLabelImageGen': 'Image Generation',
+    'usageLabelEval': 'Content Evaluation',
+    'usageLabelExtract': 'Content Extraction',
+    'usageDailyLabel': '{date} Daily Usage',
+    'usageDailyReset': '* Resets daily at midnight (UTC).',
+    'usageGradeUser': 'User',
+    'usageGradeCreator': 'Creator',
+    'usageGradeProUser': 'Pro User',
+    'usageGradeProCreator': 'Pro Creator',
+    // Transactions Screen
+    'transAppbarTitle': 'Transactions',
+    'transEmpty': 'No transactions found.',
+    'transDailyBonus': 'Daily Bonus',
+    'transAdWatch': 'Ad Watched',
+    'transGameTurn': 'Game Turn',
+    'transGemToCoin': 'Gems → Coins',
+    'transPurchase': 'Purchase',
+    'transCreatorRevenue': 'Creator Revenue',
+    'transCashout': 'Cashout',
+    // My Page Screen
+    'myPageAppbarTitle': 'My Page',
+    'myPageNicknameEmpty': '(No nickname)',
+    'myPageCoinsGems': '{coins} coins · {gems} gems',
+    'myPageNicknameTooltip': 'Change Nickname',
+    'myPageAdultVerifTitle': 'Age Verification',
+    'myPageAdultVerifComplete': 'Verified',
+    'myPageAdultVerifIncomplete': 'Unverified (adult content restricted)',
+    'myPageVerifyButton': 'Verify',
+    'myPageNsfwTitle': 'Disable NSFW Filter',
+    'myPageNsfwDesc': 'Show adult content in your feed',
+    'myPageLogoutTitle': 'Logout',
+    'myPageWithdrawTitle': 'Withdraw',
+    'myPageWithdrawDesc': 'There is a 24-hour holding period after requesting withdrawal.',
+    'myPageWithdrawCancelTitle': 'Cancel Withdrawal\nRequested: {date}',
+    'myPageWithdrawCancelDesc': 'Cancellable within 24 hours',
+    'myPageLogoutConfirm': 'Are you sure you want to logout?',
+    'myPageNicknameDialogTitle': 'Change Nickname',
+    'myPageNicknameHint': 'New nickname (2–20 characters)',
+    'myPageChangeButton': 'Change',
+    'myPageNicknameChanged': 'Nickname updated.',
+    'myPageNicknameChangeFailed': 'Failed to change nickname.',
+    'myPageNsfwChangeFailed': 'Failed to update NSFW setting.',
+    'myPageAdultDialogTitle': 'Age Verification',
+    'myPageAdultDialogContent': 'Are you 19 or older and consent to adult content?',
+    'myPageAgreeButton': 'Agree',
+    'myPageDisagreeButton': 'No',
+    // Linked Accounts Screen
+    'linkedUnlinkTitle': 'Unlink {label}',
+    'linkedUnlinkContent': 'Are you sure you want to unlink {label}?',
+    'linkedUnlinkButton': 'Unlink',
+    'linkedUnlinkSuccess': '{label} unlinked.',
+    'linkedGoogleSuccess': 'Google account linked.',
+    'linkedGoogleError': 'Google link failed: {err}',
+    'linkedAppleSuccess': 'Apple account linked.',
+    'linkedAppleError': 'Apple link failed: {err}',
+    'linkedEmailSuccess': 'Email linked.',
+    'linkedPhoneSuccess': 'Phone number linked.',
+    'linkedPhoneVerifCodeSent': 'Verification code sent to {phone}.',
+    'linkedPhoneVerified': 'Phone number verified.',
+    'linkedInvalidCode': 'Invalid verification code.',
+    'linkedEmailTitle': 'Link Email/Password',
+    'linkedEmailField': 'Email',
+    'linkedPasswordField': 'Password',
+    'linkedLinkButton': 'Link',
+    'linkedPhoneTitle': 'Link Phone Number',
+    'linkedPhoneField': 'Phone Number',
+    'linkedPhoneFormat': 'e.g. +821012345678',
+    'linkedCodeField': 'Verification Code',
+    'linkedVerifyButton': 'Verify',
+    'linkedSendCodeButton': 'Send Code',
+    'linkedReenterPhone': 'Re-enter phone number',
+    'linkedAppbarTitle': 'Linked Accounts',
+    'linkedInfoText': 'You can sign in with linked accounts.\nThe last linked account cannot be removed.',
+    'linkedStatusLinked': 'Linked',
+    'linkedStatusNotLinked': 'Not linked',
+    'linkedLastProviderTooltip': 'Cannot remove the last linked account',
+    'linkedEmailProviderLabel': 'Email/Password',
+    'linkedPhoneProviderLabel': 'Phone Number',
+    'linkedAlreadyLinked': 'Account already linked.',
+    'linkedCredentialTaken': 'Credentials already used by another account.',
+    // Creator Dashboard
+    'dashAppbarTitle': 'Creator Studio',
+    'dashLoadError': 'Failed to load data.',
+    'dashRevenueInfoTitle': '📝 Revenue Policy',
+    'dashRevenueRate': '{rate}% of coin consumption in your content is settled as cash.',
+    'dashRevenueRule1': 'Settlement requests available 14 days after accrual.',
+    'dashRevenueRule2': 'Approved amounts are paid on the 10th of the following month.',
+    'dashRevenueRule3': 'Abusive consumption is excluded per settlement policy.',
+    'dashCurrentRankLabel': 'Current Creator Ranking',
+    'dashTopRank': 'Top {rank}',
+    'dashAppliedRate': 'Rate: {rate}%',
+    'dashNextRankSteps': '{steps} steps to next rank',
+    'dashCashableLabel': 'Cashable',
+    'dashCashableAmount': '{amount} cash',
+    'dashPendingLabel': 'Pending',
+    'dashPendingAmount': '+{amount} cash',
+    'dashExcludedLabel': 'Excluded',
+    'dashExcludedAmount': '-{amount} cash',
+    'dashCashoutNeedsPro': 'Cashout (PRO Creator required)',
+    'dashCashoutMinAmount': 'Minimum 10,000 cash required (current: {amount})',
+    'dashCashoutButton': 'Request Cashout',
+    'dashProBenefit': 'PRO subscription unlocks cashout and ad removal',
+    'dashCashoutDialogTitle': 'Request Cashout',
+    'dashCashoutAmount': 'Amount: {amount} cash',
+    'dashCashoutPayday': 'Payment processed on the 10th of next month.',
+    'dashBankCodeLabel': 'Bank Code',
+    'dashBankCodeHint': 'e.g. 004 (Kookmin), 020 (Woori)',
+    'dashAccountLabel': 'Account Number',
+    'dashAccountHint': 'Numbers only (e.g. 12345678901234)',
+    'dashSubmitButton': 'Submit',
+    'dashValidationError': 'Please fill in both bank code and account number.',
+    'dashCashoutSuccess': '✅ Cashout requested. Payment on the 10th of next month.',
+    'dashCashoutFailed': 'Request failed. Please try again later.',
+    // Multi Session Lobby
+    'sessionMinPlayers': 'At least 2 players required.',
+    'sessionStartFailed': 'Failed to start game.',
+    'sessionIdCopied': 'Session ID copied.',
+    'sessionContentLabel': 'Content',
+    'sessionIdLabel': 'Session ID',
+    'sessionCopyButton': 'Copy',
+    'sessionConflictLabel': 'Conflict Resolution',
+    'sessionPlayersCount': '{current} / {max}',
+    'sessionParticipantsLabel': 'Participants',
+    'sessionStarting': 'Starting...',
+    'sessionWaitingForHost': 'Game will start automatically when the host begins.',
+    'sessionHostBadge': 'Host',
+    'sessionMeBadge': 'Me',
+    'sessionWaitingSlot': 'Waiting...',
+    // Report Screen
+    'reportAppbarTitle': 'Report',
+    'reportTargetTypeContent': 'Content',
+    'reportTargetTypeComment': 'Comment',
+    'reportTargetTypeUser': 'User',
+    'reportReasonSpam': 'Spam',
+    'reportReasonHate': 'Hate Speech',
+    'reportReasonAdult': 'Adult Content',
+    'reportReasonCopyright': 'Copyright Violation',
+    'reportReasonOther': 'Other',
+    'reportDetailHint': 'Add details (optional)',
+    'reportSubmitButton': 'Submit Report',
+    'reportSuccess': 'Report submitted.',
+    'reportFailed': 'Failed to submit report.',
+    'reportTypeLabel': 'Report Type',
+    'reportReasonLabel': 'Reason',
+    'reportDetailLabel': 'Details',
+    // Pro Subscription Screen
+    'proAppbarTitle': 'PRO Subscription',
+    'proCurrentPlan': 'Current Plan',
+    'proUserPlan': 'User',
+    'proCreatorPlan': 'Creator',
+    'proProUserPlan': 'PRO User',
+    'proProCreatorPlan': 'PRO Creator',
+    'proSubscribeButton': 'Subscribe',
+    'proManageButton': 'Manage Subscription',
+    'proLoadError': 'Failed to load subscription info.',
+    'proFeaturesTitle': 'Benefits',
+    'proBenefit1': 'Revenue cashout (10,000 coins or more)',
+    'proBenefit2': 'Ad-free experience (during subscription)',
+    'proBenefit3': 'Premium creator analytics dashboard',
+    'proBenefit4': 'PRO profile badge',
+    'proBenefit5': '10% discount on game turns (coming soon)',
+    'proProPlanLabel': 'PRO Active',
+    'proFreePlanLabel': 'Free Plan',
+    'proEnjoyingLabel': 'Enjoying all PRO benefits',
+    'proUpgradePrompt': 'Subscribe to unlock premium benefits',
+    'proMonthlyLabel': 'Monthly Subscription',
+    'proMonthlyPrice': '₩29,000 / month',
+    'proSubscribingLabel': 'Subscribed',
+    'proStartButton': 'Start PRO Subscription',
+    'proLegalText': '• Subscriptions are managed via App Store / Google Play.\n• Auto-renews unless cancelled 24h before billing date.\n• Refunds follow each store\'s policy.',
+    'reportReasonPrivacy': 'Privacy Violation',
+    'reportSelectReason': 'Please select a reason.',
+    'reportMinLength': 'Please enter at least 10 characters.',
+    'reportDetailTitle': 'Add details (10+ characters)',
+    'reportDetailPlaceholder': 'Describe the issue in detail.',
+    'reportFalseWarning': 'False reports may result in service restrictions.',
+    'reportSubmitLabel': 'Submit Report',
+    'reportSuccessWithNote': 'Report submitted. We will review and take action.',
+    // Profile condition labels
+    'conditionAttendanceDays': 'Attendance Days',
+    'conditionEvalScore90': 'Popularity Score 90+',
+    'conditionUniqueUsers10': 'Unique Players 10+',
+    'conditionPlayCount100': 'Play Count 100+',
+    'conditionUniqueUsers30': 'Unique Players 30+',
+    'conditionRating1535': 'Ratings 15+ & Score 3.5+',
+    // Multi Lobby Screen
+    'multiLobbyAppbarTitle': 'Multiplayer Lobby',
+    'multiLobbyInviteCopied': 'Invite code copied.',
+    'multiLobbyJoinError': 'Failed to join session.',
+    'multiLobbyCreateError': 'Failed to create session.',
+    'multiLobbyRoomCreateError': 'Failed to create room.',
+    'multiLobbyInviteTooltip': 'Copy invite code',
+    'multiLobbyNewRoom': 'New Room',
+    'multiLobbyJoinCodeHint': 'Enter invite code',
+    'multiLobbyEnterButton': 'Enter',
+    'multiLobbyInviteCode': 'Invite Code',
+    'multiLobbyParticipants': '{current}/{max}',
+    'multiLobbyNewParty': 'New Party',
+    'multiLobbyStartGame': 'Start Game',
+    'multiLobbyNoParty': 'No parties yet',
+    'multiLobbyPartyN': 'Party {id}',
+    'multiLobbyJoinParty': 'Join Party',
+    'multiLobbyMyParty': 'My Party',
+    // Language Settings
+    'langSettingsTitle': 'Language Settings',
+    'langSettingsUiLanguage': 'UI Language',
+    'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
+    'langSettingsSaved': 'Language settings saved.',
+  };
+  static const Map<String, String> _ja = {
+    // Common
+    'cancel': 'キャンセル', 'confirm': 'OK', 'delete': '削除', 'close': '閉じる',
+    'save': '保存', 'retry': '再試行', 'none': 'なし', 'later': '後で',
+    'complete': '完了', 'allowed': '許可', 'denied': '拒否',
+    'possible': '可能', 'impossible': '不可',
+    'public': '公開', 'private': '非公開',
+    // AppBar
+    'mediaLibraryTooltip': 'メディアライブラリ',
+    // Home
+    'homeAppbarTitle': 'Liv_ay ロビー',
+    'homeJoinSessionTooltip': 'マルチセッションに参加',
+    'homeSearchPlaceholder': 'コンテンツを検索...',
+    'homeMultiSessionStartFailed': 'マルチセッションの作成に失敗しました。',
+    'homeMultiSessionJoinTitle': 'マルチセッションに参加',
+    'homeSessionIdHint': 'セッションIDを入力',
+    'homeJoinButton': '参加',
+    'homeMultiSessionJoinFailed': 'セッションへの参加に失敗しました。',
+    'homeGameStartFailed': 'ゲームの開始に失敗しました。再試行してください。',
+    'homeGameSessionsLoadFailed': 'ゲームリストの読み込みに失敗しました。',
+    'homeGameSlotFullTitle': 'ゲームスロットが満杯',
+    'homeGameSlotFullContent': '削除するゲームを選択してください。',
+    'homeGameSlotLabel': 'スロット',
+    'homeGameDeleteTitle': 'ゲームを削除',
+    'homeGameDeleteConfirm': '「{title}」を削除しますか？\nすべての進行が消えます。',
+    'homeGameDeleteFailed': '削除に失敗しました。',
+    'homeContentPlayAlone': 'ソロプレイ',
+    'homeContentPlayMulti': 'マルチプレイ',
+    'homeContentPlayMultiSubtitle': 'リアルタイムで最大10人',
+    'homeContentReport': '報告',
+    'homeFeaturedTitle': '🏆 今日のおすすめ',
+    'homeTrendingTitle': '🔥 トレンド',
+    'homeTrendingPlays': ' プレイ',
+    'homeRecentSearchesTitle': '最近の検索',
+    'homeRecentSearchesClearAll': '全て削除',
+    'homePopularKeywordsTab': '人気キーワード',
+    'homeAuthorRankingsTab': '作者ランキング',
+    'homePopularKeywordsNoData': '人気キーワードデータがありません。',
+    'homeAuthorRankingsNoData': '作者ランキングデータがありません。',
+    'homeAuthorWorksLabel': '作品',
+    'homeResumeSectionTitle': '▶ 続きから',
+    'homeEmptySlotLabel': '空きスロット',
+    'homeTurnsProgress': 'ターン',
+    'homeSearchResultsError': '検索中にエラーが発生しました。',
+    'homeSearchResultsEmpty': '結果が見つかりません。',
+    'homeDailyRewardTitle': '毎日ログイン報酬',
+    'homeDailyRewardButton': '50コインを受け取る',
+    'homeDailyRewardSuccess': '50コインを受け取りました！',
+    'homeDailyRewardAlreadyClaimed': '本日の報酬は受け取り済みです。',
+    'homeFirstContentBanner': '最初のコンテンツを公開して100コインを獲得！',
+    'homeMyWorksSectionTitle': '✏️ 自分の作品',
+    'homeFeaturedNoData': 'おすすめコンテンツはまだありません。',
+    'homeFeaturedEvalScore': '★ AIスコア:',
+    'homeTrendingNoData': '現在トレンドコンテンツはありません。',
+    'homeFeaturedLoadFailed': 'データの読み込みに失敗しました。',
+    'homeTrendingLoadFailed': 'トレンドコンテンツの読み込みに失敗しました。',
+    // Auth
+    'authTagline': 'AIで作るビジュアルノベル',
+    'authGoogleButton': 'Googleで続ける',
+    'authAppleButton': 'Appleで続ける',
+    'authDividerText': 'または',
+    'authEmailButton': 'メールでサインイン',
+    'authPhoneButton': '電話番号でサインイン',
+    'authAnonymousButton': '🛠 ローカルテスト（匿名）',
+    'authTermsText': '登録することで、利用規約とプライバシーポリシーに同意したことになります。',
+    'authDuplicateAccountTitle': 'アカウントが既に存在します',
+    'authDuplicateAccountContent': 'このソーシャルアカウント{emailStr}は既に別の方法で登録されています。\n\n元の方法でサインインしてソーシャルアカウントを連携してください。',
+    'authDuplicateLinkButton': 'メールでサインイン',
+    'authSocialLinked': 'ソーシャルアカウントを連携しました。',
+    'authOnboardingTitle': 'アカウント設定',
+    'authOnboardingSubtitle': 'マイページからいつでも設定できます。',
+    'authOnboardingLater': '後で',
+    'authOnboardingPhoneTitle': '電話番号認証',
+    'authOnboardingPhoneSubtitle': 'ストア決済に必要',
+    'authPhoneFormat': '+81901234567（E.164形式）',
+    'authOtpLabel': '6桁の認証コード',
+    'authOtpSendButton': 'コードを送信',
+    'authOtpConfirmButton': '認証',
+    'authOnboardingAdultTitle': '年齢確認',
+    'authOnboardingAdultSubtitle': '成人コンテンツに必要',
+    'authAdultVerifyTitle': '年齢確認',
+    'authAdultVerifyContent': '18歳以上で、成人コンテンツへのアクセスに同意しますか？',
+    'authAdultVerifyNo': 'いいえ',
+    'authAdultVerifyYes': '同意する',
+    'authAdultVerifyFailed': '年齢確認に失敗しました。再試行してください。',
+    'authNicknameTitle': 'ようこそ！🎉',
+    'authNicknameContent': 'ニックネームを入力してください。',
+    'authNicknamePlaceholder': 'ニックネーム（12文字以内）',
+    'authNicknameStartButton': '始める',
+    'authEmailLoginTitle': 'メールサインイン',
+    'authEmailSignupTitle': 'メール登録',
+    'authEmailLabel': 'メール',
+    'authPasswordLabel': 'パスワード',
+    'authSigninButton': 'サインイン',
+    'authSignupButton': '登録',
+    'authSwitchToSignup': 'アカウントがない → 登録',
+    'authSwitchToSignin': 'アカウントがある → サインイン',
+    'authEmailNotFound': 'アカウントが見つかりません。',
+    'authWrongPassword': 'メールまたはパスワードが正しくありません。',
+    'authEmailAlreadyInUse': 'このメールは既に使用されています。',
+    'authInvalidEmail': 'メール形式が正しくありません。',
+    'authWeakPassword': 'パスワードは6文字以上必要です。',
+    'authTooManyRequests': '試行回数が多すぎます。後でお試しください。',
+    'authGenericError': 'エラーが発生しました。',
+    'authPhoneLoginTitle': '電話番号サインイン',
+    'authPhoneFormatNote': '国番号を含めてください（例：+81901234567）',
+    'authPhoneOtpSent': '{phone}にコードを送信しました。',
+    'authPhoneRetry': '番号を再入力',
+    'authRegistrationError': '登録中にサーバーエラーが発生しました。',
+    'authDefaultUsername': '新規ユーザー',
+    // Profile
+    'profileAppbarTitle': 'プロフィール',
+    'profileMyPageTitle': 'マイページ',
+    'profileMyPageSubtitle': 'プロフィール・年齢確認・アカウント削除',
+    'profileLinkedAccountsTitle': '連携アカウント',
+    'profileLinkedAccountsSubtitle': 'Google・Apple・メール・電話',
+    'profileCreatorStudioTitle': 'PROクリエイタースタジオ',
+    'profileCreatorStudioSubtitle': '収益・精算申請',
+    'profileCreatorStatusTitle': 'クリエイターステータス:',
+    'profileCreatorPromotionCondition': '昇格条件',
+    'profileNormalGrade': '一般ユーザー',
+    'profileCreatorGrade': 'クリエイター',
+    'profileProCreatorGrade': 'PROクリエイター',
+    'profileCreatorQualified': 'クリエイター資格達成！自動昇格。',
+    'profileUsageTitle': '利用状況',
+    'profileUsageSubtitle': '1日のAI機能使用量',
+    'profileTransactionsTitle': '取引履歴',
+    'profileTransactionsSubtitle': 'コイン・ジェム・購入履歴',
+    'profileLanguageSettingsTitle': '言語設定',
+    'profileLanguageSettingsSubtitle': 'UI言語・AIテキスト言語',
+    // Store
+    'storeAppbarTitle': 'ストア',
+    'storeGemShopTab': 'ジェムショップ',
+    'storeUiSetTab': 'UIセット',
+    'storeSfxSetTab': 'SFXセット',
+    'storeBgmSetTab': 'BGMセット',
+    'storeCharBgmTab': 'キャラクターBGM',
+    'storeVoiceConceptTab': 'ボイスコンセプト',
+    'storePhoneRequiredTitle': '電話番号認証が必要',
+    'storePhoneRequiredContent': '決済には電話番号認証が必要です。\nプロフィール > 連携アカウントから認証してください。',
+    'storePurchaseConfirmTitle': '購入',
+    'storePurchaseGemLabel': '{amount}ジェム',
+    'storePurchaseCoinLabel': '{amount}コイン',
+    'storePurchaseConfirmContent': '{label}を{cashCost}キャッシュで購入しますか？',
+    'storePurchaseButton': '購入',
+    'storePurchaseSuccess': '購入完了！',
+    'storePurchaseFailed': '購入に失敗しました。',
+    'storeAdSectionTitle': '🎥 広告でコイン獲得',
+    'storeGemExchangeTitle': '🔄 ジェム → コイン（1ジェム = 50コイン）',
+    'storeGemPackagesTitle': '💎 ジェムパッケージ',
+    'storeProSubscriptionTitle': '👑 PROサブスクリプション',
+    'storeProCashStoreTitle': '💰 PROクリエイターキャッシュストア',
+    'storeProCashStoreSubtitle': 'コンテンツ収益キャッシュでジェム・コインを購入。',
+    'storeAdWatchTitle': '広告1本で20コイン',
+    'storeAdWatchRemaining': '本日残り{count}回（最大3回/日）',
+    'storeAdWatchButton': '広告を見る',
+    'storeAdRewardGranted': '🎉 20コイン付与！',
+    'storeExchangeGemsOwned': '所持ジェム',
+    'storeExchangeGemsHint': '交換するジェム数',
+    'storeExchangeGemsSuffix': 'ジェム',
+    'storeExchangeButton': '交換',
+    'storeExchangeInvalidAmount': '有効なジェム数を入力してください。',
+    'storeExchangeSuccess': '交換完了！',
+    'storeExchangeFailed': '交換に失敗しました。',
+    'storeNoProducts': '利用可能な商品がありません。',
+    'storeNoShopItems': '利用可能なアイテムがありません。',
+    'storeShopItemOwned': '所持済み',
+    'storeProductBestLabel': 'BEST',
+    'storeProSubscriptionButton': 'PROに登録',
+    'storeProSubscribed': 'PRO有効',
+    'storeProSubscribedDetail': '広告削除を含む全特典を享受中',
+    'storeProSubscriptionPrice': '¥2,900/月・広告なし＆さらに多くの特典',
+    'storeShopItemPurchaseConfirm': '💎 {gemCost}ジェムで購入しますか？',
+    // Creator
+    'creatorAppbarTitle': '創作スタジオ',
+    'creatorNewContentButton': '新規作成',
+    'creatorSlotLimitWarning': 'コンテンツスロット{used}/{max}使用中。新規作成にはコンテンツを削除してください。',
+    'creatorMyWorksTitle': '自分の作品',
+    'creatorNoWorksTitle': 'まだ作品がありません。',
+    'creatorNoWorksSubtitle': '最初の作品を作りましょう！',
+    'creatorFirstContentBonus': '初回公開で100コイン、スコア90達成で+200コイン獲得。',
+    'creatorSlotFullTitle': 'スロット上限に達しました',
+    'creatorSlotFullContent': 'スロットが全て埋まっています。\n新規作成にはコンテンツを削除してください。',
+    'creatorDuplicateTitle': '複製できません',
+    'creatorDuplicateSlotFull': 'スロットが満杯です（{used}/{max}）。\n先にコンテンツを削除してください。',
+    'creatorDuplicateSuccess': '「{title}」を複製しました。',
+    'creatorDuplicateFailed': '複製に失敗しました。',
+    'creatorStatusDraft': '下書き',
+    'creatorStatusSaved': '保存済み',
+    'creatorStatusRegistered': '登録済み',
+    'creatorStatusPublished': '公開中',
+    'creatorStatusCheckNeeded': '要確認',
+    'creatorStatusEvalScore': 'スコア',
+    'creatorMenuUnpublish': '非公開にする',
+    'creatorMenuPublish': '公開する',
+    'creatorMenuCopyLink': 'リンクをコピー',
+    'creatorMenuDuplicate': '複製',
+    'creatorMenuDelete': '削除',
+    'creatorDeleteConfirmTitle': '作品を削除',
+    'creatorDeleteConfirmContent': '「{title}」を削除しますか？',
+    'creatorDeleteWarning': '⚠️ このコンテンツのカバー・キャラクター画像は再利用できず、保存期間後に自動削除されます。',
+    'creatorDeleteSuccess': '削除しました。',
+    'creatorDeleteFailed': '削除に失敗しました。',
+    'creatorPublishConfirmTitle': '公開',
+    'creatorPublishConfirmContent': '「{title}」を公開しますか？',
+    'creatorPublishButton': '公開',
+    'creatorPublishSuccess': '公開しました。',
+    'creatorPublishFailed': '公開に失敗しました。',
+    'creatorUnpublishConfirmTitle': '非公開',
+    'creatorUnpublishConfirmContent': '「{title}」を非公開にしますか？',
+    'creatorUnpublishButton': '非公開にする',
+    'creatorUnpublishSuccess': '非公開にしました。',
+    'creatorUnpublishFailed': '非公開設定に失敗しました。',
+    'creatorLinkCopied': 'コピーしました。',
+    'creatorWorksLoadFailed': '作品の読み込みに失敗しました。',
+    // Gameplay
+    'gameEndConfirmTitle': 'ゲーム終了',
+    'gameEndConfirmContent': '今終了するとカノン一致率を確認できます。\n本当によろしいですか？',
+    'gameContinuePlaying': 'プレイを続ける',
+    'gameEndButton': '終了',
+    'gameGenericError': 'エラーが発生しました。',
+    'gameMatchRateTitle': 'カノン一致率',
+    'gameHintTitle': '💡 ヒント',
+    'gameHintInsufficientCoin': 'コインが不足しています。',
+    'gameHintFailed': 'ヒントを取得できませんでした。',
+    'gameChoiceConservative': '🟢 安全',
+    'gameChoiceProgressive': '🔴 大胆',
+    'gameChoiceMovement': '➡️ 移動',
+    'gameChoiceCost': '🪙 2',
+    'gameHintCost': '🪙 1',
+    'gameCustomInputHint': 'カスタム入力（🪙 10）',
+    'gameStylePickerTitle': 'スタイルを選択',
+    'gameStyleAnime': 'アニメ',
+    'gameStyleWebtoon': 'ウェブトゥーン',
+    'gameStyleSemiRealistic': 'セミリアル',
+    'gameStyleRealistic': 'リアル',
+    'gameImageGenFailed': '画像生成に失敗しました。',
+    'gameVideoGenFailed': '生成失敗',
+    'gameVideoGenErrorContent': '動画生成に失敗しました。\nジェムは自動的に返還されました。',
+    'gameLoadingText': 'AIがストーリーを続けています...',
+    'gameInsufficientGem': 'ジェムが不足しています。ストアへ移動しますか？',
+    'gameInsufficientCoin': 'コインが不足しています。ストアへ移動しますか？',
+    'gameStorePopupTitle': 'お知らせ',
+    'gameStorePopupCharge': 'チャージ',
+    'gameRateLimitError': 'リクエスト制限を超えました。後でお試しください。',
+    'gameFirstPolicyRejected': '他のプレイヤーが先に送信しました。',
+    'gamePermissionDenied': 'アクセス権限がありません。',
+    'gameNetworkError': 'ネットワークエラーが発生しました。',
+    'gameRatingDialogTitle': 'ストーリーを楽しんでいますか？',
+    'gameRatingLater': 'あとで',
+    'gameVideoMaxTime': '最大5分...',
+    'gameMultiWaiting': '他のプレイヤーを待っています...',
+    'gameMultiWaitingCount': '{count}/{total} 送信済み',
+    'gameDebugTitle': '🛠 デバッグ情報',
+    'gameDebugButton': 'デバッグ',
+    'gameDebugTimePlaceSection': '時間・場所',
+    'gameDebugUnset': '未設定',
+    'gameDebugEventsSection': 'イベント状況',
+    'gameDebugCharSection': 'キャラクター状態',
+    'gameDebugAudioSection': 'オーディオ',
+    'gameConflictHostText': 'ホストの選択が結果を決定します。',
+    'gameConflictMajorityText': '全員送信後、最多得票の選択が確定します。',
+    'gameConflictFirstText': '最初に送信された選択が確定します。',
+    'gameTtsNotSupported': 'ボイス機能は近日対応予定。',
+    // Media Library
+    'mediaAppbarTitle': 'メディアライブラリ',
+    'mediaTabAll': '全て', 'mediaTabImage': '画像',
+    'mediaTabVideo': '動画', 'mediaTabCharacter': 'キャラクター',
+    'mediaTabCover': 'カバー',
+    'mediaLoadFailed': 'メディアの読み込みに失敗しました。',
+    'mediaExpiryExpired': '期限切れ',
+    'mediaExpiryHoursLeft': '時間残り',
+    'mediaExpiryMinutesLeft': '分残り',
+    'mediaSavedToGallery': 'ギャラリーに保存しました。',
+    'mediaDownloadFailed': 'ダウンロードに失敗しました。',
+    'mediaDeleteConfirmTitle': 'メディアを削除',
+    'mediaDeleteConfirmImage': 'この画像を削除しますか？',
+    'mediaDeleteConfirmVideo': 'この動画を削除しますか？',
+    'mediaDeleteSuccess': '削除しました。',
+    'mediaDeleteFailed': '削除に失敗しました。',
+    'mediaApplyCover': 'カバー',
+    'mediaApplyCharacter': 'キャラクター画像',
+    'mediaApplyConfirm': 'この画像を{typeLabel}として適用しますか？',
+    'mediaApplyButton': '適用',
+    'mediaApplySuccess': '{typeLabel}として適用しました。',
+    'mediaApplyFailed': '適用に失敗しました。',
+    'mediaDetailOpenVideo': '動画を開く',
+    'mediaDetailCopyUrl': 'URLをコピー',
+    'mediaDetailDownload': '保存',
+    'mediaUrlCopied': 'URLをコピーしました。',
+    'mediaEmptyStateTitle': '生成されたメディアがありません。',
+    'mediaEmptyStateSubtitle': 'ゲームプレイ中に画像・動画を生成してください。',
+    // UGC
+    'ugcAppbarTitleNew': '新規ストーリー作成',
+    'ugcAppbarTitleEdit': '作品編集',
+    'ugcSaveTooltip': '下書き保存',
+    'ugcSavePublishedTooltip': '変更を保存',
+    'ugcDeleteTooltip': '作品を削除',
+    'ugcTitleLabel': 'コンテンツタイトル',
+    'ugcTitleHint': '例：月明かりの騎士',
+    'ugcSynopsisLabel': 'あらすじ',
+    'ugcSynopsisHint': '興味を引く簡単な説明を入力してください。',
+    'ugcContextLabel': '世界観（コンテキスト）',
+    'ugcContextHint': '世界観と背景を詳しく記述してください。最低{min}文字。',
+    'ugcEraLabel': '時代・時期',
+    'ugcEraHint': '例：中世日本、近未来ディストピア、現代',
+    'ugcCoverImageExistingButton': 'カバー再生成（💎 1）',
+    'ugcCoverImageNewButton': 'カバー生成（💎 1）',
+    'ugcFreeExtractButton': '無料抽出',
+    'ugcExtractingButton': '分析中...',
+    'ugcPaidExtractButton': '精密抽出  ◆ 1ジェム',
+    'ugcExtractionFastDesc': '高速分析、ジェム不要',
+    'ugcExtractionPrecisionDesc': 'シーンレベル分析、長編小説に推奨',
+    'ugcParticipantsHeader': 'プレイヤー設定',
+    'ugcMaxPlayersLabel': 'プレイヤー数',
+    'ugcPlayersSuffix': ' 人',
+    'ugcGameModeLabel': 'ゲームモード',
+    'ugcGameModeRealtime': 'リアルタイム',
+    'ugcGameModeTurn': 'ターン制',
+    'ugcTurnLimitLabel': 'ターン制限時間',
+    'ugcTimeoutChangeLabel': '時間切れ時',
+    'ugcTimeoutChangeNone': 'なし',
+    'ugcTimeoutChangeMinor': '軽微',
+    'ugcTimeoutChangeModerate': '中程度',
+    'ugcTimeoutChangeDrastic': '大幅',
+    'ugcGameRulesLabel': 'ゲームルール',
+    'ugcGameRulesHint': 'マルチプレイルール、禁止行動、特別ルールなどを入力してください。',
+    'ugcLateJoinLabel': '途中参加',
+    'ugcPartyLimitLabel': 'パーティ人数',
+    'ugcPartySoloPlay': 'ソロプレイ',
+    'ugcPartyMembersSuffix': ' 名',
+    'ugcPartyChangeLabel': 'ゲーム中のパーティ変更',
+    'ugcIndividualActivityLabel': '個別行動',
+    'ugcIndividualActivityDesc': '各パーティが独立したイベントを処理します。',
+    'ugcTempSoloLabel': '一時ソロ許可',
+    'ugcTempSoloDesc': 'パーティメンバーが一時的にソロ行動できます。',
+    'ugcCharacterSelectionLabel': 'キャラクター選択',
+    'ugcCharacterSelectionPlayer': 'プレイヤー選択',
+    'ugcCharacterSelectionRandom': 'ランダム',
+    'ugcCharacterPublicLabel': 'キャラクター選択を公開',
+    'ugcCharactersSection': 'キャラクター',
+    'ugcCountSuffix': '',
+    'ugcRelationshipsSection': '関係性',
+    'ugcEventsSection': 'イベント',
+    'ugcAudioSection': '🎵 オーディオ設定',
+    'ugcEvalButton': '無料ヒット可能性評価',
+    'ugcValidationTitleEmpty': 'コンテンツタイトルを入力してください。',
+    'ugcValidationCharName': 'キャラクター{index}の名前を入力してください。',
+    'ugcValidationSynopsisShort': 'あらすじは最低{min}文字必要です。（現在：{current}）',
+    'ugcValidationContextShort': '世界観は最低{min}文字必要です。（現在：{current}）',
+    'ugcTimeLimitUnlimited': '制限なし',
+    'ugcTimeLimitMinSuffix': ' 分',
+    'ugcTimeLimitHourSuffix': ' 時間',
+    'ugcTimeReevalNow': '再評価が可能です',
+    'ugcTimeMinutesAfter': '{min}分後（{time}）',
+    'ugcTimeHoursAfter': '{h}時間{m}分後（{time}）',
+    'ugcUnownedItemsTitle': '未購入アイテムあり',
+    'ugcUnownedItemsDesc': '一部のオーディオアイテムが未購入です。\n利用不可のアイテムを除いて続行しますか？',
+    'ugcUnownedItemsExclude': '除外して続行',
+    'ugcDeleteTitle': '作品を削除',
+    'ugcDeleteContent': 'この作品を削除しますか？\nこの操作は取り消せません。',
+    'ugcDeleteWarning': '⚠️ カバーとキャラクター画像は再利用できず、保存期間後に自動削除されます。',
+    'ugcDeleteSuccess': '作品を削除しました。',
+    'ugcCoverPickerTitle': 'カバー画像を選択',
+    'ugcCoverPickerEmpty': 'カバー画像がありません。',
+    'ugcCoverGenTitle': 'カバー画像を生成',
+    'ugcCoverGenCharacters': '登場キャラクター',
+    'ugcCoverGenMaxChars': '（最大3人）',
+    'ugcCoverGenStyleLabel': 'スタイル',
+    'ugcCoverGenGenerate': '生成',
+    'ugcCharImageGenStyleSelect': 'スタイルを選択',
+    'ugcCharImageGenLoading': '画像を生成中...',
+    'ugcCharImageModTitle': 'キャラクター画像を修正',
+    'ugcCharImageModQuestion': 'キャラクター画像を修正しますか？',
+    'ugcCharImageModButton': '修正',
+    'ugcMediaLibError': 'メディアライブラリの読み込みに失敗しました。',
+    'ugcExtractExistingDisabled': '既存コンテンツの再抽出はキャラクター編集API後に対応予定。',
+    'ugcExtractNoTitle': 'まずコンテンツタイトルを入力してください。',
+    'ugcExtractSynopsisShort': 'あらすじは最低{min}文字必要です。',
+    'ugcExtractContextShort': '世界観は最低{min}文字必要です。',
+    'ugcExtractOverlapTitle': '構造を上書き',
+    'ugcExtractOverlapContent': '現在のキャラクター・関係性・イベントをAI抽出結果で置き換えます。',
+    'ugcExtractButton': '抽出',
+    'ugcExtractResultSaved': '抽出結果を保存しました。',
+    'ugcExtractError': '構造抽出に失敗しました。',
+    'ugcExtractPaidTitle': '精密抽出',
+    'ugcExtractPaidConfirmExisting': '現在のコンテンツがAI結果で置き換えられます。\n1ジェムが消費されます。',
+    'ugcExtractPaidConfirmNew': 'シーンレベルの精密分析を実行します。\n1ジェムが消費されます。続行しますか？',
+    'ugcExtractPaidButton': '抽出（◆ 1ジェム）',
+    'ugcExtractProgressAnalyzingScenes': 'シーンを分析中…',
+    'ugcExtractProgressAnalyzingFlow': 'ストーリーフローを分析中…',
+    'ugcExtractProgressAnalyzingRelations': 'イベント関係を整理中…',
+    'ugcExtractProgressTitle': '精密分析中',
+    'ugcExtractProgressCharUnit': ' 文字',
+    'ugcExtractProgressSceneUnit': ' シーン',
+    'ugcExtractCompleteTitle': '分析完了',
+    'ugcExtractCompleteMessage': '{events}イベント、{chars}キャラクターを保存しました。',
+    'ugcExtractWarningTitle': '抽出完了',
+    'ugcExtractWarningDesc': 'AI抽出結果をフォームに適用しました。',
+    'ugcExtractPaidError': '精密抽出に失敗しました。',
+    'ugcGemInsufficient': 'ジェムが不足しています。（1ジェム必要）',
+    'ugcEvalErrorScoreTooLow': 'スコアが60未満です。再評価時間を確認してください。',
+    'ugcEvalErrorNetwork': 'ネットワークエラーが発生しました。',
+    'ugcAutoSaveError': '自動保存に失敗しました。',
+    'ugcSaveError': 'コンテンツの保存に失敗しました。',
+    'ugcCharIdError': 'キャラクターIDの取得に失敗しました。',
+    'ugcContentLoadError': 'コンテンツの読み込みに失敗しました。',
+    'ugcImageGenError': '画像生成に失敗しました。',
+    'ugcRegisterSuccess': '非公開として登録しました。',
+    'ugcRegisterError': '登録に失敗しました。',
+    'ugcAutoSaveSuccess': '下書きを保存しました。',
+    'ugcSavePublishedTitle': '変更を保存',
+    'ugcSavePublishedDesc': '公開中の作品を編集すると保存済みになり非公開になります。続行しますか？',
+    'ugcSavePublishedButton': '保存',
+    'ugcSavePublishedSuccess': '保存しました。公開をキャンセルしました。',
+    'ugcCharNameHint': 'キャラクター名',
+    'ugcGenderLabel': '性別',
+    'ugcGenderUnknown': '未指定',
+    'ugcGenderMale': '男性',
+    'ugcGenderFemale': '女性',
+    'ugcAgeGroupLabel': '年齢層',
+    'ugcAgeGroupUnknown': '不明',
+    'ugcAgeGroupChild': '子供',
+    'ugcAgeGroupTeen': 'ティーン',
+    'ugcAgeGroupYoungAdult': '若者',
+    'ugcAgeGroupAdult': '大人',
+    'ugcAgeGroupMiddle': '中年',
+    'ugcAgeGroupOld': '高齢者',
+    'ugcVoiceSettingsTitle': '音声設定（TTS）',
+    'ugcVoiceToneLabel': 'トーン',
+    'ugcVoiceToneEnergetic': '元気',
+    'ugcVoiceToneCold': '冷静',
+    'ugcVoiceToneAffectionate': '温かい',
+    'ugcVoiceToneSickly': '病的',
+    'ugcVoiceToneCalm': '穏やか',
+    'ugcVoiceToneRough': '荒々しい',
+    'ugcVoiceToneNoble': '気高い',
+    'ugcVoiceToneMysterious': '神秘的',
+    'ugcVoicePitchLabel': 'ピッチ',
+    'ugcVoiceSpeedLabel': 'スピード',
+    'ugcEmotionBgmTitle': '感情BGM',
+    'ugcEmotionJoy': '喜び',
+    'ugcEmotionAnger': '怒り',
+    'ugcEmotionSadness': '悲しみ',
+    'ugcEmotionPleasure': '楽しみ',
+    'ugcRequiredAppearanceLabel': '必須',
+    'ugcPlayableLabel': 'プレイ可能',
+    'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎 1）',
+    'ugcCharImageGenButtonRegen': '画像再生成（💎 1）',
+    'ugcCharDeleteTooltip': 'キャラクターを削除',
+    'ugcCharProtagonistMarker': '（主人公）',
+    'ugcBehavioralInfo': '行動情報',
+    'ugcAddFieldButton': 'フィールドを追加',
+    'ugcRelationshipAffection': '愛情',
+    'ugcRelationshipHostility': '敵意',
+    'ugcRelationshipTrust': '信頼',
+    'ugcRelationshipFear': '恐れ',
+    'ugcEventNameLabel': 'イベント名',
+    'ugcEventNameHint': '例：初めての出会い',
+    'ugcEventStageRange': 'ステージ範囲',
+    'ugcEventPriority': '優先度',
+    'ugcEventRequiredChars': '必須キャラクター',
+    'ugcEventTriggersTitle': 'トリガー条件',
+    'ugcEventTriggersEventStages': 'イベントステージ条件',
+    'ugcEventTriggersEventResults': 'イベント結果条件',
+    'ugcEventTriggersCharStates': 'キャラクター状態条件',
+    'ugcEventTriggersCharRelations': 'キャラクター関係条件',
+    'ugcEventTriggersCharLocations': 'キャラクター位置条件',
+    'ugcEventTriggersTime': '時間条件',
+    'ugcEventTriggersRequiredChars': '必須キャラクター',
+    'ugcEventTriggersForbiddenChars': '禁止キャラクター',
+    'ugcEventTriggersNoCondition': '条件なし',
+    'ugcTriggerCharDropdown': 'キャラクター',
+    'ugcTriggerEventDropdown': 'イベントを選択',
+    'ugcTriggerTimeHint': '例：夜、朝、夏',
+    'ugcTriggerLocationHint': '場所キーワード',
+    'ugcTriggerResultHint': '結果内容（200文字）',
+    'ugcTriggerMinLabel': '最小',
+    'ugcTriggerMaxLabel': '最大',
+    'ugcMainThemeBgm': 'メインテーマBGM',
+    'ugcBgmNone': 'なし',
+    'ugcBgmShopNote': 'ストアでBGMセットを購入して選択できます。',
+    'ugcUnownedItemMsg': '「{name}」は購入が必要です。',
+    'ugcUnownedItemPriceLabel': '価格: 💎',
+    'ugcUnownedItemPurchase': '購入',
+    'ugcUnownedItemPurchaseSuccess': '購入完了！',
+    'ugcUnownedItemPurchaseError': '購入に失敗しました。',
+    'ugcMediaPickerTitle': 'キャラクター画像を選択',
+    'ugcMediaPickerEmpty': '保存されたキャラクター画像がありません。',
+    'ugcCharNameEmpty': '名前なし',
+    'ugcEvalScoreTotal': '/ 100',
+    'ugcEvalResultMasterpiece': '🏆 おすすめ基準達成！',
+    'ugcEvalResultPass': '✅ 登録資格あり',
+    'ugcEvalResultFail': '❌ 資格なし（60未満）',
+    'ugcEvalScoreOriginality': '独創性',
+    'ugcEvalScoreImmersion': '没入感',
+    'ugcEvalScoreCharacter': 'キャラクター魅力',
+    'ugcEvalScoreInteractivity': 'インタラクティブ性',
+    'ugcEvalScoreSuffix': '点',
+    'ugcEvalRegisterButton': '作品を登録',
+    'ugcEvalReevalTimeLabel': '再評価可能時刻',
+    'ugcEvalReevalLater': '1時間後に再評価できます。',
+    // Character field labels
+    'cf_personality': '性格', 'cf_speechStyle': '話し方',
+    'cf_appearance': '外見', 'cf_face': '顔',
+    'cf_bodyType': '体型', 'cf_skinTone': '肌色',
+    'cf_atmosphere': '雰囲気', 'cf_job': '職業',
+    'cf_secret': '秘密（物語）', 'cf_hidden': '秘密（AI）',
+    'cf_forbidden': '絶対禁止', 'cf_talent': '才能',
+    'cf_background': '背景', 'cf_goals': '目標',
+    'cf_plans': '計画', 'cf_tasks': 'タスク',
+    'cf_values': '価値観', 'cf_restrictions': '制限',
+    'cf_desires': '欲望', 'cf_abilities': '能力',
+    'cf_trauma': 'トラウマ',
+    // Character field hints
+    'cfh_personality': '例：皮肉屋、分析的；温かい、情熱的',
+    'cfh_speechStyle': '例：丁寧語、タメ口、専門用語',
+    'cfh_appearance': '例：赤い髪、高身長、黒い瞳',
+    'cfh_face': '例：鋭い目、優しい印象',
+    'cfh_bodyType': '例：細身で背が高い',
+    'cfh_skinTone': '例：白い肌、小麦色の肌',
+    'cfh_atmosphere': '例：冷たく高貴な雰囲気',
+    'cfh_job': '例：探偵、医師、学生',
+    'cfh_secret': '物語の中で隠された秘密',
+    'cfh_hidden': 'AIのみが知る隠された事実',
+    'cfh_forbidden': 'AIが絶対に行ってはいけない行動・発言',
+    'cfh_talent': '特別な才能や能力',
+    'cfh_background': 'キャラクターの過去と出自',
+    'cfh_goals': '現在の目標',
+    'cfh_plans': '進行中の計画',
+    'cfh_tasks': '割り当てられたタスク',
+    'cfh_values': '大切にする価値観',
+    'cfh_restrictions': '行動を制限する要因',
+    'cfh_desires': '深い欲望や執着',
+    'cfh_abilities': 'スキルと特殊能力',
+    'cfh_trauma': '心の傷やトラウマ',
+    // Event field labels/hints
+    'ef_description': '説明', 'ef_summary': 'まとめ',
+    'efh_description': 'イベントの詳細',
+    'efh_summary': 'イベントの簡単なまとめ（100文字以内）',
+    // Navigation Bar
+    'navHome': 'ホーム', 'navCreator': '創作', 'navStore': 'ストア', 'navProfile': 'プロフィール',
+    'navDeletionPending': '退会処理中',
+    'navDeletionPendingDesc': '退会リクエストが受理されました。\n完了まで最大7日かかります。',
+    'navLogout': 'ログアウト',
+    'navCancelDeletion': '退会取消',
+    'navCancelDeletionError': '退会取消に失敗しました。',
+    // Usage Screen
+    'usageAppbarTitle': '使用量',
+    'usageLoadError': '使用量を読み込めませんでした。',
+    'usageLabelGameTurns': 'ゲーム進行',
+    'usageLabelImageGen': '画像生成',
+    'usageLabelEval': '評価',
+    'usageLabelExtract': '構造抽出',
+    'usageDailyLabel': '{date} 日別使用量',
+    'usageDailyReset': '* 毎日深夜(UTC)にリセットされます。',
+    'usageGradeUser': 'ユーザー',
+    'usageGradeCreator': 'クリエイター',
+    'usageGradeProUser': 'Proユーザー',
+    'usageGradeProCreator': 'Proクリエイター',
+    // Transactions Screen
+    'transAppbarTitle': '取引履歴',
+    'transEmpty': '取引履歴がありません。',
+    'transDailyBonus': '出席ボーナス',
+    'transAdWatch': '広告視聴',
+    'transGameTurn': 'ゲームターン消費',
+    'transGemToCoin': 'ジェム→コイン交換',
+    'transPurchase': 'ジェム購入',
+    'transCreatorRevenue': 'クリエイター収益',
+    'transCashout': '出金申請',
+    // My Page Screen
+    'myPageAppbarTitle': 'マイページ',
+    'myPageNicknameEmpty': '(ニックネームなし)',
+    'myPageCoinsGems': '{coins}コイン・{gems}ジェム',
+    'myPageNicknameTooltip': 'ニックネーム変更',
+    'myPageAdultVerifTitle': '年齢認証',
+    'myPageAdultVerifComplete': '認証済み',
+    'myPageAdultVerifIncomplete': '未認証 (成人コンテンツ制限中)',
+    'myPageVerifyButton': '認証する',
+    'myPageNsfwTitle': 'NSFWフィルター解除',
+    'myPageNsfwDesc': '成人コンテンツをフィードに表示',
+    'myPageLogoutTitle': 'ログアウト',
+    'myPageWithdrawTitle': 'アカウント削除',
+    'myPageWithdrawDesc': '削除リクエスト後24時間の保留期間があります。',
+    'myPageWithdrawCancelTitle': '削除取消\nリクエスト日: {date}',
+    'myPageWithdrawCancelDesc': '24時間以内に取消可能',
+    'myPageLogoutConfirm': 'ログアウトしますか？',
+    'myPageNicknameDialogTitle': 'ニックネーム変更',
+    'myPageNicknameHint': '新しいニックネーム (2～20文字)',
+    'myPageChangeButton': '変更',
+    'myPageNicknameChanged': 'ニックネームを変更しました。',
+    'myPageNicknameChangeFailed': 'ニックネームの変更に失敗しました。',
+    'myPageNsfwChangeFailed': 'NSFW設定の変更に失敗しました。',
+    'myPageAdultDialogTitle': '年齢認証',
+    'myPageAdultDialogContent': '19歳以上であり、成人コンテンツの利用に同意しますか？',
+    'myPageAgreeButton': '同意',
+    'myPageDisagreeButton': 'いいえ',
+    // Linked Accounts Screen
+    'linkedUnlinkTitle': '{label} 連携解除',
+    'linkedUnlinkContent': '{label} アカウントの連携を解除しますか？\n解除後はこのアカウントでログインできなくなります。',
+    'linkedUnlinkButton': '解除',
+    'linkedUnlinkSuccess': '{label} の連携を解除しました。',
+    'linkedGoogleSuccess': 'Googleアカウントを連携しました。',
+    'linkedGoogleError': 'Googleエラー: {err}',
+    'linkedAppleSuccess': 'Appleアカウントを連携しました。',
+    'linkedAppleError': 'Appleエラー: {err}',
+    'linkedEmailSuccess': 'メールアカウントを連携しました。',
+    'linkedPhoneSuccess': '電話番号を連携しました。',
+    'linkedPhoneVerifCodeSent': '{phone}に認証コードを送信しました。',
+    'linkedPhoneVerified': '電話番号を連携しました。',
+    'linkedInvalidCode': '認証コードが正しくありません。',
+    'linkedEmailTitle': 'メール/パスワード連携',
+    'linkedEmailField': 'メールアドレス',
+    'linkedPasswordField': 'パスワード (6文字以上)',
+    'linkedLinkButton': '連携する',
+    'linkedPhoneTitle': '電話番号連携',
+    'linkedPhoneField': '+821012345678 (E.164形式)',
+    'linkedPhoneFormat': '国番号を含めてください (例: +821012345678)',
+    'linkedCodeField': '6桁認証コード',
+    'linkedVerifyButton': '認証する',
+    'linkedSendCodeButton': '認証コード送信',
+    'linkedReenterPhone': '番号再入力',
+    'linkedAlreadyLinked': 'すでに連携済みのアカウントです。',
+    'linkedCredentialTaken': 'この認証情報は他のアカウントと連携されています。',
+    'linkedAppbarTitle': 'アカウント連携',
+    'linkedInfoText': '連携済みのアカウントでログインできます。\n最後の連携アカウントは解除できません。',
+    'linkedStatusLinked': '連携済み',
+    'linkedStatusNotLinked': '未連携',
+    'linkedLastProviderTooltip': '最後の連携アカウントは解除できません',
+    'linkedEmailProviderLabel': 'メール/パスワード',
+    'linkedPhoneProviderLabel': '電話番号',
+    // Creator Dashboard
+    'dashAppbarTitle': 'クリエイタースタジオ',
+    'dashLoadError': 'データの読み込みに失敗しました。\n',
+    'dashRevenueInfoTitle': '📝 収益精算について',
+    'dashRevenueRate': 'コンテンツでのコイン消費量の{rate}%がキャッシュとして精算されます。',
+    'dashRevenueRule1': '収益発生から14日後に精算申請が可能です。',
+    'dashRevenueRule2': '申請された金額は翌月10日に一括支払われます。',
+    'dashRevenueRule3': '異常消費(アービング)は精算対象外となります。',
+    'dashCurrentRankLabel': 'クリエイターランキング',
+    'dashTopRank': 'Top {rank}',
+    'dashAppliedRate': '適用収益率: {rate}%',
+    'dashNextRankSteps': '次のランクまで{steps}ステップ',
+    'dashCashableLabel': '出金可能キャッシュ',
+    'dashCashableAmount': '{amount} キャッシュ',
+    'dashPendingLabel': '精算待ち',
+    'dashPendingAmount': '+{amount} キャッシュ',
+    'dashExcludedLabel': '精算除外',
+    'dashExcludedAmount': '-{amount} キャッシュ',
+    'dashCashoutNeedsPro': '出金申請 (PROクリエイター必要)',
+    'dashCashoutMinAmount': '最低10,000キャッシュ必要 (現在: {amount})',
+    'dashCashoutButton': '収益出金申請',
+    'dashProBenefit': 'PRO加入で出金申請・広告非表示特典',
+    'dashCashoutDialogTitle': '収益出金申請',
+    'dashCashoutAmount': '出金申請金額: {amount} キャッシュ',
+    'dashCashoutPayday': '支払いは翌月10日に処理されます。',
+    'dashBankCodeLabel': '銀行コード',
+    'dashBankCodeHint': '例: 004 (KB), 020 (Woori)',
+    'dashAccountLabel': '口座番号',
+    'dashAccountHint': '数字のみ (例: 12345678901234)',
+    'dashSubmitButton': '申請する',
+    'dashValidationError': '銀行コードと口座番号を入力してください。',
+    'dashCashoutSuccess': '✅ 申請が完了しました。翌月10日に支払われます。',
+    'dashCashoutFailed': '申請に失敗しました。後でもう一度お試しください。',
+    // Multi Lobby Screen
+    'multiLobbyAppbarTitle': 'マルチプレイロビー',
+    'multiLobbyInviteCopied': '招待コードをコピーしました。',
+    'multiLobbyJoinError': '入室失敗',
+    'multiLobbyCreateError': 'パーティ作成失敗',
+    'multiLobbyRoomCreateError': 'ルーム作成失敗',
+    'multiLobbyInviteTooltip': '招待コードをコピー',
+    'multiLobbyNewRoom': '新しいルームを作成',
+    'multiLobbyJoinCodeHint': '招待コード (6桁)',
+    'multiLobbyEnterButton': '入室',
+    'multiLobbyInviteCode': '招待コード: ',
+    'multiLobbyParticipants': '参加者 {current}/{max}',
+    'multiLobbyNewParty': '新しいパーティを作成',
+    'multiLobbyStartGame': 'ゲーム開始',
+    'multiLobbyNoParty': 'パーティなし',
+    'multiLobbyPartyN': 'パーティ{id}',
+    'multiLobbyJoinParty': '参加申請',
+    'multiLobbyMyParty': 'マイパーティ',
+
+    // Language Settings
+    'langSettingsTitle': '言語設定',
+    'langSettingsUiLanguage': 'UI言語',
+    'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
+    'langSettingsSaved': '言語設定を保存しました。',
+  };
+  static const Map<String, String> _zh = {
+    // Common
+    'cancel': '取消', 'confirm': '确定', 'delete': '删除', 'close': '关闭',
+    'save': '保存', 'retry': '重试', 'none': '无', 'later': '稍后',
+    'complete': '完成', 'allowed': '允许', 'denied': '拒绝',
+    'possible': '可以', 'impossible': '不可以',
+    'public': '公开', 'private': '私密',
+    // AppBar
+    'mediaLibraryTooltip': '媒体库',
+    // Home
+    'homeAppbarTitle': 'Liv_ay 大厅',
+    'homeJoinSessionTooltip': '加入多人会话',
+    'homeSearchPlaceholder': '搜索内容...',
+    'homeMultiSessionStartFailed': '创建多人会话失败。',
+    'homeMultiSessionJoinTitle': '加入多人会话',
+    'homeSessionIdHint': '输入会话ID',
+    'homeJoinButton': '加入',
+    'homeMultiSessionJoinFailed': '加入会话失败。',
+    'homeGameStartFailed': '游戏启动失败，请重试。',
+    'homeGameSessionsLoadFailed': '加载游戏列表失败。',
+    'homeGameSlotFullTitle': '游戏槽位已满',
+    'homeGameSlotFullContent': '请选择要删除的游戏。',
+    'homeGameSlotLabel': '槽位',
+    'homeGameDeleteTitle': '删除游戏',
+    'homeGameDeleteConfirm': '删除「{title}」？\n所有进度将丢失。',
+    'homeGameDeleteFailed': '删除失败。',
+    'homeContentPlayAlone': '单人游戏',
+    'homeContentPlayMulti': '多人游戏',
+    'homeContentPlayMultiSubtitle': '实时最多10人',
+    'homeContentReport': '举报',
+    'homeFeaturedTitle': '🏆 今日精选',
+    'homeTrendingTitle': '🔥 热门内容',
+    'homeTrendingPlays': ' 次游玩',
+    'homeRecentSearchesTitle': '最近搜索',
+    'homeRecentSearchesClearAll': '全部清除',
+    'homePopularKeywordsTab': '热门关键词',
+    'homeAuthorRankingsTab': '作者排行',
+    'homePopularKeywordsNoData': '暂无热门关键词数据。',
+    'homeAuthorRankingsNoData': '暂无作者排行数据。',
+    'homeAuthorWorksLabel': '作品',
+    'homeResumeSectionTitle': '▶ 继续游戏',
+    'homeEmptySlotLabel': '空槽位',
+    'homeTurnsProgress': '回合',
+    'homeSearchResultsError': '搜索时发生错误。',
+    'homeSearchResultsEmpty': '未找到相关结果。',
+    'homeDailyRewardTitle': '每日登录奖励',
+    'homeDailyRewardButton': '领取50金币',
+    'homeDailyRewardSuccess': '获得50金币！',
+    'homeDailyRewardAlreadyClaimed': '今日奖励已领取。',
+    'homeFirstContentBanner': '发布您的第一个内容获得100金币！',
+    'homeMyWorksSectionTitle': '✏️ 我的作品',
+    'homeFeaturedNoData': '暂无精选内容。',
+    'homeFeaturedEvalScore': '★ AI评分:',
+    'homeTrendingNoData': '当前暂无热门内容。',
+    'homeFeaturedLoadFailed': '加载数据失败。',
+    'homeTrendingLoadFailed': '加载热门内容失败。',
+    // Auth
+    'authTagline': 'AI创作的视觉小说',
+    'authGoogleButton': '使用Google继续',
+    'authAppleButton': '使用Apple继续',
+    'authDividerText': '或',
+    'authEmailButton': '邮箱登录',
+    'authPhoneButton': '手机号登录',
+    'authAnonymousButton': '🛠 本地测试（匿名）',
+    'authTermsText': '注册即表示您同意服务条款和隐私政策。',
+    'authDuplicateAccountTitle': '账户已存在',
+    'authDuplicateAccountContent': '此社交账户{emailStr}已以其他方式注册。\n\n请使用原始方式登录以关联社交账户。',
+    'authDuplicateLinkButton': '邮箱登录',
+    'authSocialLinked': '社交账户已关联。',
+    'authOnboardingTitle': '账户设置',
+    'authOnboardingSubtitle': '您可以随时在个人页面完成此设置。',
+    'authOnboardingLater': '稍后',
+    'authOnboardingPhoneTitle': '手机验证',
+    'authOnboardingPhoneSubtitle': '商店付款必须验证',
+    'authPhoneFormat': '+8613012345678（E.164格式）',
+    'authOtpLabel': '6位验证码',
+    'authOtpSendButton': '发送验证码',
+    'authOtpConfirmButton': '验证',
+    'authOnboardingAdultTitle': '年龄验证',
+    'authOnboardingAdultSubtitle': '成人内容必须验证',
+    'authAdultVerifyTitle': '年龄验证',
+    'authAdultVerifyContent': '您是否已满18岁并同意访问成人内容？',
+    'authAdultVerifyNo': '否',
+    'authAdultVerifyYes': '同意',
+    'authAdultVerifyFailed': '年龄验证失败，请重试。',
+    'authNicknameTitle': '欢迎！🎉',
+    'authNicknameContent': '请输入您的昵称。',
+    'authNicknamePlaceholder': '昵称（最多12个字符）',
+    'authNicknameStartButton': '开始',
+    'authEmailLoginTitle': '邮箱登录',
+    'authEmailSignupTitle': '邮箱注册',
+    'authEmailLabel': '邮箱',
+    'authPasswordLabel': '密码',
+    'authSigninButton': '登录',
+    'authSignupButton': '注册',
+    'authSwitchToSignup': '没有账户？→ 注册',
+    'authSwitchToSignin': '已有账户？→ 登录',
+    'authEmailNotFound': '未找到账户。',
+    'authWrongPassword': '邮箱或密码错误。',
+    'authEmailAlreadyInUse': '该邮箱已被使用。',
+    'authInvalidEmail': '邮箱格式不正确。',
+    'authWeakPassword': '密码至少需要6个字符。',
+    'authTooManyRequests': '尝试次数过多，请稍后再试。',
+    'authGenericError': '发生错误。',
+    'authPhoneLoginTitle': '手机号登录',
+    'authPhoneFormatNote': '请包含国家代码，例如：+8613012345678',
+    'authPhoneOtpSent': '验证码已发送至{phone}。',
+    'authPhoneRetry': '重新输入号码',
+    'authRegistrationError': '注册时发生服务器错误。',
+    'authDefaultUsername': '新用户',
+    // Profile
+    'profileAppbarTitle': '个人资料',
+    'profileMyPageTitle': '我的页面',
+    'profileMyPageSubtitle': '资料、年龄验证、账户删除',
+    'profileLinkedAccountsTitle': '关联账户',
+    'profileLinkedAccountsSubtitle': 'Google · Apple · 邮箱 · 手机',
+    'profileCreatorStudioTitle': 'PRO创作者工作室',
+    'profileCreatorStudioSubtitle': '收益、结算申请',
+    'profileCreatorStatusTitle': '创作者状态:',
+    'profileCreatorPromotionCondition': '晋升条件',
+    'profileNormalGrade': '普通用户',
+    'profileCreatorGrade': '创作者',
+    'profileProCreatorGrade': 'PRO创作者',
+    'profileCreatorQualified': '已达到创作者资格！自动晋升。',
+    'profileUsageTitle': '使用情况',
+    'profileUsageSubtitle': '每日AI功能使用限额状态',
+    'profileTransactionsTitle': '交易记录',
+    'profileTransactionsSubtitle': '金币、宝石、购买记录',
+    'profileLanguageSettingsTitle': '语言设置',
+    'profileLanguageSettingsSubtitle': 'UI语言、AI文本语言',
+    // Store
+    'storeAppbarTitle': '商店',
+    'storeGemShopTab': '宝石商店',
+    'storeUiSetTab': 'UI套装',
+    'storeSfxSetTab': '音效套装',
+    'storeBgmSetTab': 'BGM套装',
+    'storeCharBgmTab': '角色BGM',
+    'storeVoiceConceptTab': '语音概念',
+    'storePhoneRequiredTitle': '需要手机验证',
+    'storePhoneRequiredContent': '付款需要手机验证。\n请在个人资料 > 关联账户中验证。',
+    'storePurchaseConfirmTitle': '购买',
+    'storePurchaseGemLabel': '{amount}宝石',
+    'storePurchaseCoinLabel': '{amount}金币',
+    'storePurchaseConfirmContent': '用{cashCost}现金购买{label}吗？',
+    'storePurchaseButton': '购买',
+    'storePurchaseSuccess': '购买完成！',
+    'storePurchaseFailed': '购买失败。',
+    'storeAdSectionTitle': '🎥 看广告获得金币',
+    'storeGemExchangeTitle': '🔄 宝石 → 金币（1宝石 = 50金币）',
+    'storeGemPackagesTitle': '💎 宝石套餐',
+    'storeProSubscriptionTitle': '👑 PRO订阅',
+    'storeProCashStoreTitle': '💰 PRO创作者现金商店',
+    'storeProCashStoreSubtitle': '使用内容收益现金购买宝石/金币。',
+    'storeAdWatchTitle': '每个广告20金币',
+    'storeAdWatchRemaining': '今日剩余{count}次（每日最多3次）',
+    'storeAdWatchButton': '观看广告',
+    'storeAdRewardGranted': '🎉 获得20金币！',
+    'storeExchangeGemsOwned': '拥有宝石',
+    'storeExchangeGemsHint': '要兑换的宝石数量',
+    'storeExchangeGemsSuffix': '宝石',
+    'storeExchangeButton': '兑换',
+    'storeExchangeInvalidAmount': '请输入有效的宝石数量。',
+    'storeExchangeSuccess': '兑换完成！',
+    'storeExchangeFailed': '兑换失败。',
+    'storeNoProducts': '暂无可用商品。',
+    'storeNoShopItems': '暂无可用物品。',
+    'storeShopItemOwned': '已拥有',
+    'storeProductBestLabel': '最佳',
+    'storeProSubscriptionButton': '订阅PRO',
+    'storeProSubscribed': 'PRO已激活',
+    'storeProSubscribedDetail': '享受包括去广告在内的所有权益',
+    'storeProSubscriptionPrice': '¥29/月·无广告及更多',
+    'storeShopItemPurchaseConfirm': '💎 花费{gemCost}宝石购买吗？',
+    // Creator
+    'creatorAppbarTitle': '创作工作室',
+    'creatorNewContentButton': '新建',
+    'creatorSlotLimitWarning': '内容槽位已用{used}/{max}。删除现有内容以新建。',
+    'creatorMyWorksTitle': '我的作品',
+    'creatorNoWorksTitle': '还没有作品。',
+    'creatorNoWorksSubtitle': '创建您的第一个作品！',
+    'creatorFirstContentBonus': '首次发布获得100金币，达到评分90再获+200金币。',
+    'creatorSlotFullTitle': '槽位已满',
+    'creatorSlotFullContent': '所有槽位已满。\n请删除现有内容后再新建。',
+    'creatorDuplicateTitle': '无法复制',
+    'creatorDuplicateSlotFull': '槽位已满（{used}/{max}）。\n请先删除内容。',
+    'creatorDuplicateSuccess': '已复制「{title}」。',
+    'creatorDuplicateFailed': '复制失败。',
+    'creatorStatusDraft': '草稿',
+    'creatorStatusSaved': '已保存',
+    'creatorStatusRegistered': '已注册',
+    'creatorStatusPublished': '已发布',
+    'creatorStatusCheckNeeded': '需要审核',
+    'creatorStatusEvalScore': '评分',
+    'creatorMenuUnpublish': '取消发布',
+    'creatorMenuPublish': '发布',
+    'creatorMenuCopyLink': '复制链接',
+    'creatorMenuDuplicate': '复制',
+    'creatorMenuDelete': '删除',
+    'creatorDeleteConfirmTitle': '删除作品',
+    'creatorDeleteConfirmContent': '删除「{title}」吗？',
+    'creatorDeleteWarning': '⚠️ 此内容的封面和角色图片无法重复使用，保存期结束后将自动删除。',
+    'creatorDeleteSuccess': '已删除。',
+    'creatorDeleteFailed': '删除失败。',
+    'creatorPublishConfirmTitle': '发布',
+    'creatorPublishConfirmContent': '发布「{title}」吗？',
+    'creatorPublishButton': '发布',
+    'creatorPublishSuccess': '已发布。',
+    'creatorPublishFailed': '发布失败。',
+    'creatorUnpublishConfirmTitle': '取消发布',
+    'creatorUnpublishConfirmContent': '取消发布「{title}」吗？',
+    'creatorUnpublishButton': '取消发布',
+    'creatorUnpublishSuccess': '已设为私密。',
+    'creatorUnpublishFailed': '取消发布失败。',
+    'creatorLinkCopied': '已复制。',
+    'creatorWorksLoadFailed': '加载作品失败。',
+    // Gameplay
+    'gameEndConfirmTitle': '结束游戏',
+    'gameEndConfirmContent': '现在结束可以查看正典匹配率。\n确定要结束吗？',
+    'gameContinuePlaying': '继续游戏',
+    'gameEndButton': '结束',
+    'gameGenericError': '发生错误。',
+    'gameMatchRateTitle': '正典匹配率',
+    'gameHintTitle': '💡 提示',
+    'gameHintInsufficientCoin': '金币不足。',
+    'gameHintFailed': '无法获取提示。',
+    'gameChoiceConservative': '🟢 安全',
+    'gameChoiceProgressive': '🔴 大胆',
+    'gameChoiceMovement': '➡️ 移动',
+    'gameChoiceCost': '🪙 2',
+    'gameHintCost': '🪙 1',
+    'gameCustomInputHint': '自定义输入（🪙 10）',
+    'gameStylePickerTitle': '选择风格',
+    'gameStyleAnime': '动漫',
+    'gameStyleWebtoon': '漫画',
+    'gameStyleSemiRealistic': '半写实',
+    'gameStyleRealistic': '写实',
+    'gameImageGenFailed': '图片生成失败。',
+    'gameVideoGenFailed': '生成失败',
+    'gameVideoGenErrorContent': '视频生成失败。\n宝石已自动退还。',
+    'gameLoadingText': 'AI正在继续故事...',
+    'gameInsufficientGem': '宝石不足。去商店吗？',
+    'gameInsufficientCoin': '金币不足。去商店吗？',
+    'gameStorePopupTitle': '提示',
+    'gameStorePopupCharge': '充值',
+    'gameRateLimitError': '请求超出限制，请稍后再试。',
+    'gameFirstPolicyRejected': '其他玩家先行提交。',
+    'gamePermissionDenied': '权限被拒绝。',
+    'gameNetworkError': '发生网络错误。',
+    'gameRatingDialogTitle': '喜欢这个故事吗？',
+    'gameRatingLater': '稍后',
+    'gameVideoMaxTime': '最多5分钟...',
+    'gameMultiWaiting': '等待其他玩家...',
+    'gameMultiWaitingCount': '{count}/{total} 已提交',
+    'gameDebugTitle': '🛠 调试信息',
+    'gameDebugButton': '调试',
+    'gameDebugTimePlaceSection': '时间/地点',
+    'gameDebugUnset': '未设置',
+    'gameDebugEventsSection': '事件状态',
+    'gameDebugCharSection': '角色状态',
+    'gameDebugAudioSection': '音频',
+    'gameConflictHostText': '主机的选择决定结果。',
+    'gameConflictMajorityText': '所有人提交后，得票最多的选择确定。',
+    'gameConflictFirstText': '第一个提交的选择确定。',
+    'gameTtsNotSupported': '语音功能即将推出。',
+    // Media Library
+    'mediaAppbarTitle': '媒体库',
+    'mediaTabAll': '全部', 'mediaTabImage': '图片',
+    'mediaTabVideo': '视频', 'mediaTabCharacter': '角色',
+    'mediaTabCover': '封面',
+    'mediaLoadFailed': '加载媒体失败。',
+    'mediaExpiryExpired': '已过期',
+    'mediaExpiryHoursLeft': '小时后',
+    'mediaExpiryMinutesLeft': '分钟后',
+    'mediaSavedToGallery': '已保存到相册。',
+    'mediaDownloadFailed': '下载失败。',
+    'mediaDeleteConfirmTitle': '删除媒体',
+    'mediaDeleteConfirmImage': '删除此图片吗？',
+    'mediaDeleteConfirmVideo': '删除此视频吗？',
+    'mediaDeleteSuccess': '已删除。',
+    'mediaDeleteFailed': '删除失败。',
+    'mediaApplyCover': '封面',
+    'mediaApplyCharacter': '角色图片',
+    'mediaApplyConfirm': '将此图片应用为{typeLabel}吗？',
+    'mediaApplyButton': '应用',
+    'mediaApplySuccess': '已应用为{typeLabel}。',
+    'mediaApplyFailed': '应用失败。',
+    'mediaDetailOpenVideo': '打开视频',
+    'mediaDetailCopyUrl': '复制URL',
+    'mediaDetailDownload': '保存',
+    'mediaUrlCopied': 'URL已复制。',
+    'mediaEmptyStateTitle': '暂无生成的媒体。',
+    'mediaEmptyStateSubtitle': '在游戏过程中生成图片/视频。',
+    // UGC
+    'ugcAppbarTitleNew': '创建新故事',
+    'ugcAppbarTitleEdit': '编辑作品',
+    'ugcSaveTooltip': '保存草稿',
+    'ugcSavePublishedTooltip': '保存更改',
+    'ugcDeleteTooltip': '删除作品',
+    'ugcTitleLabel': '内容标题',
+    'ugcTitleHint': '例：月光下的骑士',
+    'ugcSynopsisLabel': '简介',
+    'ugcSynopsisHint': '输入一段激发兴趣的简短描述。',
+    'ugcContextLabel': '世界观（背景设定）',
+    'ugcContextHint': '详细描述世界观和背景。最少{min}个字符。',
+    'ugcEraLabel': '时代/时期',
+    'ugcEraHint': '例：中世纪、近未来反乌托邦、现代中国',
+    'ugcCoverImageExistingButton': '重新生成封面（💎 1）',
+    'ugcCoverImageNewButton': '生成封面（💎 1）',
+    'ugcFreeExtractButton': '免费提取',
+    'ugcExtractingButton': '分析中...',
+    'ugcPaidExtractButton': '精密提取  ◆ 1宝石',
+    'ugcExtractionFastDesc': '快速分析，无需宝石',
+    'ugcExtractionPrecisionDesc': '场景级分析，推荐用于长篇小说',
+    'ugcParticipantsHeader': '玩家设置',
+    'ugcMaxPlayersLabel': '玩家数量',
+    'ugcPlayersSuffix': ' 人',
+    'ugcGameModeLabel': '游戏模式',
+    'ugcGameModeRealtime': '实时',
+    'ugcGameModeTurn': '回合制',
+    'ugcTurnLimitLabel': '回合时间限制',
+    'ugcTimeoutChangeLabel': '超时处理',
+    'ugcTimeoutChangeNone': '无',
+    'ugcTimeoutChangeMinor': '轻微',
+    'ugcTimeoutChangeModerate': '中等',
+    'ugcTimeoutChangeDrastic': '剧烈',
+    'ugcGameRulesLabel': '游戏规则',
+    'ugcGameRulesHint': '输入多人游戏规则、禁止行为、特殊规则等。',
+    'ugcLateJoinLabel': '中途加入',
+    'ugcPartyLimitLabel': '队伍人数',
+    'ugcPartySoloPlay': '单人游戏',
+    'ugcPartyMembersSuffix': ' 名',
+    'ugcPartyChangeLabel': '游戏中更换队伍',
+    'ugcIndividualActivityLabel': '个人行动',
+    'ugcIndividualActivityDesc': '每个队伍处理独立事件。',
+    'ugcTempSoloLabel': '允许临时单人',
+    'ugcTempSoloDesc': '队伍成员可以临时单独行动。',
+    'ugcCharacterSelectionLabel': '角色选择',
+    'ugcCharacterSelectionPlayer': '玩家选择',
+    'ugcCharacterSelectionRandom': '随机',
+    'ugcCharacterPublicLabel': '角色选择公开',
+    'ugcCharactersSection': '角色',
+    'ugcCountSuffix': '',
+    'ugcRelationshipsSection': '关系',
+    'ugcEventsSection': '事件',
+    'ugcAudioSection': '🎵 音频设置',
+    'ugcEvalButton': '免费评估爆款潜力',
+    'ugcValidationTitleEmpty': '请输入内容标题。',
+    'ugcValidationCharName': '请输入角色{index}的名字。',
+    'ugcValidationSynopsisShort': '简介至少需要{min}个字符。（当前：{current}）',
+    'ugcValidationContextShort': '世界观至少需要{min}个字符。（当前：{current}）',
+    'ugcTimeLimitUnlimited': '无限制',
+    'ugcTimeLimitMinSuffix': ' 分钟',
+    'ugcTimeLimitHourSuffix': ' 小时',
+    'ugcTimeReevalNow': '现在可以重新评估',
+    'ugcTimeMinutesAfter': '{min}分钟后（{time}）',
+    'ugcTimeHoursAfter': '{h}小时{m}分钟后（{time}）',
+    'ugcUnownedItemsTitle': '包含未购买物品',
+    'ugcUnownedItemsDesc': '部分音频物品未购买。\n排除不可用物品后继续吗？',
+    'ugcUnownedItemsExclude': '排除并继续',
+    'ugcDeleteTitle': '删除作品',
+    'ugcDeleteContent': '删除此作品吗？\n此操作无法撤销。',
+    'ugcDeleteWarning': '⚠️ 封面和角色图片无法重复使用，保存期结束后将自动删除。',
+    'ugcDeleteSuccess': '作品已删除。',
+    'ugcCoverPickerTitle': '选择封面图片',
+    'ugcCoverPickerEmpty': '暂无封面图片。',
+    'ugcCoverGenTitle': '生成封面图片',
+    'ugcCoverGenCharacters': '登场角色',
+    'ugcCoverGenMaxChars': '（最多3个）',
+    'ugcCoverGenStyleLabel': '风格',
+    'ugcCoverGenGenerate': '生成',
+    'ugcCharImageGenStyleSelect': '选择风格',
+    'ugcCharImageGenLoading': '正在生成图片...',
+    'ugcCharImageModTitle': '修改角色图片',
+    'ugcCharImageModQuestion': '修改角色图片吗？',
+    'ugcCharImageModButton': '修改',
+    'ugcMediaLibError': '加载媒体库失败。',
+    'ugcExtractExistingDisabled': '现有内容的重新提取将在角色编辑API后支持。',
+    'ugcExtractNoTitle': '请先输入内容标题。',
+    'ugcExtractSynopsisShort': '简介至少需要{min}个字符。',
+    'ugcExtractContextShort': '世界观至少需要{min}个字符。',
+    'ugcExtractOverlapTitle': '覆盖结构',
+    'ugcExtractOverlapContent': '用AI提取结果替换当前角色、关系和事件。',
+    'ugcExtractButton': '提取',
+    'ugcExtractResultSaved': '提取结果已保存。',
+    'ugcExtractError': '结构提取失败。',
+    'ugcExtractPaidTitle': '精密提取',
+    'ugcExtractPaidConfirmExisting': '当前内容将被AI结果替换。\n将消耗1宝石。',
+    'ugcExtractPaidConfirmNew': '将进行场景级精密分析。\n将消耗1宝石。继续吗？',
+    'ugcExtractPaidButton': '提取（◆ 1宝石）',
+    'ugcExtractProgressAnalyzingScenes': '正在分析场景…',
+    'ugcExtractProgressAnalyzingFlow': '正在分析故事流程…',
+    'ugcExtractProgressAnalyzingRelations': '正在整理事件关系…',
+    'ugcExtractProgressTitle': '精密分析中',
+    'ugcExtractProgressCharUnit': ' 字符',
+    'ugcExtractProgressSceneUnit': ' 场景',
+    'ugcExtractCompleteTitle': '分析完成',
+    'ugcExtractCompleteMessage': '已保存{events}个事件、{chars}个角色。',
+    'ugcExtractWarningTitle': '提取完成',
+    'ugcExtractWarningDesc': 'AI提取结果已应用到表单。',
+    'ugcExtractPaidError': '精密提取失败。',
+    'ugcGemInsufficient': '宝石不足。（需要1宝石）',
+    'ugcEvalErrorScoreTooLow': '评分低于60，请查看重新评估时间。',
+    'ugcEvalErrorNetwork': '发生网络错误。',
+    'ugcAutoSaveError': '自动保存失败。',
+    'ugcSaveError': '保存内容失败。',
+    'ugcCharIdError': '获取角色ID失败。',
+    'ugcContentLoadError': '加载内容失败。',
+    'ugcImageGenError': '图片生成失败。',
+    'ugcRegisterSuccess': '已注册为私密。',
+    'ugcRegisterError': '注册失败。',
+    'ugcAutoSaveSuccess': '草稿已保存。',
+    'ugcSavePublishedTitle': '保存更改',
+    'ugcSavePublishedDesc': '编辑已发布的作品将使其变为已保存并取消发布。继续吗？',
+    'ugcSavePublishedButton': '保存',
+    'ugcSavePublishedSuccess': '已保存。发布已取消。',
+    'ugcCharNameHint': '角色名称',
+    'ugcGenderLabel': '性别',
+    'ugcGenderUnknown': '未指定',
+    'ugcGenderMale': '男',
+    'ugcGenderFemale': '女',
+    'ugcAgeGroupLabel': '年龄段',
+    'ugcAgeGroupUnknown': '未知',
+    'ugcAgeGroupChild': '儿童',
+    'ugcAgeGroupTeen': '青少年',
+    'ugcAgeGroupYoungAdult': '青年',
+    'ugcAgeGroupAdult': '成人',
+    'ugcAgeGroupMiddle': '中年',
+    'ugcAgeGroupOld': '老年',
+    'ugcVoiceSettingsTitle': '语音设置（TTS）',
+    'ugcVoiceToneLabel': '音调',
+    'ugcVoiceToneEnergetic': '活泼',
+    'ugcVoiceToneCold': '冷淡',
+    'ugcVoiceToneAffectionate': '温暖',
+    'ugcVoiceToneSickly': '病弱',
+    'ugcVoiceToneCalm': '平静',
+    'ugcVoiceToneRough': '粗犷',
+    'ugcVoiceToneNoble': '高贵',
+    'ugcVoiceToneMysterious': '神秘',
+    'ugcVoicePitchLabel': '音高',
+    'ugcVoiceSpeedLabel': '语速',
+    'ugcEmotionBgmTitle': '情感BGM',
+    'ugcEmotionJoy': '喜悦',
+    'ugcEmotionAnger': '愤怒',
+    'ugcEmotionSadness': '悲伤',
+    'ugcEmotionPleasure': '愉悦',
+    'ugcRequiredAppearanceLabel': '必须',
+    'ugcPlayableLabel': '可操控',
+    'ugcCharImageGenButtonNew': '生成角色图片（💎 1）',
+    'ugcCharImageGenButtonRegen': '重新生成图片（💎 1）',
+    'ugcCharDeleteTooltip': '删除角色',
+    'ugcCharProtagonistMarker': '（主角）',
+    'ugcBehavioralInfo': '行为信息',
+    'ugcAddFieldButton': '添加字段',
+    'ugcRelationshipAffection': '好感',
+    'ugcRelationshipHostility': '敌意',
+    'ugcRelationshipTrust': '信任',
+    'ugcRelationshipFear': '恐惧',
+    'ugcEventNameLabel': '事件名称',
+    'ugcEventNameHint': '例：初次相遇',
+    'ugcEventStageRange': '阶段范围',
+    'ugcEventPriority': '优先级',
+    'ugcEventRequiredChars': '必须角色',
+    'ugcEventTriggersTitle': '触发条件',
+    'ugcEventTriggersEventStages': '事件阶段条件',
+    'ugcEventTriggersEventResults': '事件结果条件',
+    'ugcEventTriggersCharStates': '角色状态条件',
+    'ugcEventTriggersCharRelations': '角色关系条件',
+    'ugcEventTriggersCharLocations': '角色位置条件',
+    'ugcEventTriggersTime': '时间条件',
+    'ugcEventTriggersRequiredChars': '必须角色',
+    'ugcEventTriggersForbiddenChars': '禁止角色',
+    'ugcEventTriggersNoCondition': '无条件',
+    'ugcTriggerCharDropdown': '角色',
+    'ugcTriggerEventDropdown': '选择事件',
+    'ugcTriggerTimeHint': '例：夜晚、早晨、夏天',
+    'ugcTriggerLocationHint': '位置关键词',
+    'ugcTriggerResultHint': '结果内容（200字）',
+    'ugcTriggerMinLabel': '最小',
+    'ugcTriggerMaxLabel': '最大',
+    'ugcMainThemeBgm': '主题BGM',
+    'ugcBgmNone': '无',
+    'ugcBgmShopNote': '在商店购买BGM套装后可选择。',
+    'ugcUnownedItemMsg': '「{name}」需要购买。',
+    'ugcUnownedItemPriceLabel': '价格: 💎',
+    'ugcUnownedItemPurchase': '购买',
+    'ugcUnownedItemPurchaseSuccess': '购买完成！',
+    'ugcUnownedItemPurchaseError': '购买失败。',
+    'ugcMediaPickerTitle': '选择角色图片',
+    'ugcMediaPickerEmpty': '暂无保存的角色图片。',
+    'ugcCharNameEmpty': '无名称',
+    'ugcEvalScoreTotal': '/ 100',
+    'ugcEvalResultMasterpiece': '🏆 达到精选标准！',
+    'ugcEvalResultPass': '✅ 符合注册资格',
+    'ugcEvalResultFail': '❌ 不符合资格（低于60）',
+    'ugcEvalScoreOriginality': '原创性',
+    'ugcEvalScoreImmersion': '沉浸感',
+    'ugcEvalScoreCharacter': '角色魅力',
+    'ugcEvalScoreInteractivity': '互动性',
+    'ugcEvalScoreSuffix': '分',
+    'ugcEvalRegisterButton': '注册作品',
+    'ugcEvalReevalTimeLabel': '可重新评估时间',
+    'ugcEvalReevalLater': '1小时后可重新评估。',
+    // Character field labels
+    'cf_personality': '性格', 'cf_speechStyle': '说话方式',
+    'cf_appearance': '外貌', 'cf_face': '脸部',
+    'cf_bodyType': '体型', 'cf_skinTone': '肤色',
+    'cf_atmosphere': '氛围', 'cf_job': '职业',
+    'cf_secret': '秘密（故事）', 'cf_hidden': '秘密（AI）',
+    'cf_forbidden': '绝对禁止', 'cf_talent': '才能',
+    'cf_background': '背景', 'cf_goals': '目标',
+    'cf_plans': '计划', 'cf_tasks': '任务',
+    'cf_values': '价值观', 'cf_restrictions': '限制',
+    'cf_desires': '欲望', 'cf_abilities': '能力',
+    'cf_trauma': '创伤',
+    // Character field hints
+    'cfh_personality': '例：愤世嫉俗、分析型；温暖、热情',
+    'cfh_speechStyle': '例：正式、随意、专业术语',
+    'cfh_appearance': '例：红发、高个子、黑眼睛',
+    'cfh_face': '例：锐利的眼神、温柔的印象',
+    'cfh_bodyType': '例：纤细高挑',
+    'cfh_skinTone': '例：白皙、小麦色',
+    'cfh_atmosphere': '例：冷酷高贵的气质',
+    'cfh_job': '例：侦探、医生、学生',
+    'cfh_secret': '故事中隐藏的秘密',
+    'cfh_hidden': 'AI独知的隐藏事实',
+    'cfh_forbidden': 'AI绝对不能执行的行为/言语',
+    'cfh_talent': '特殊才能或能力',
+    'cfh_background': '角色的过去和出身',
+    'cfh_goals': '当前目标',
+    'cfh_plans': '进行中的计划',
+    'cfh_tasks': '分配的任务',
+    'cfh_values': '重视的价值观',
+    'cfh_restrictions': '限制行为的因素',
+    'cfh_desires': '深层欲望或执念',
+    'cfh_abilities': '技能和特殊能力',
+    'cfh_trauma': '心理创伤',
+    // Event field labels/hints
+    'ef_description': '描述', 'ef_summary': '摘要',
+    'efh_description': '事件详情',
+    'efh_summary': '事件简短摘要（100字以内）',
+    // Navigation Bar
+    'navHome': '首页', 'navCreator': '创作', 'navStore': '商店', 'navProfile': '个人',
+    'navDeletionPending': '注销请求处理中',
+    'navDeletionPendingDesc': '注销请求已提交。\n最多需要7天完成处理。',
+    'navLogout': '退出登录',
+    'navCancelDeletion': '取消注销',
+    'navCancelDeletionError': '取消注销失败。',
+    // Usage Screen
+    'usageAppbarTitle': '使用量',
+    'usageLoadError': '无法加载使用量数据。',
+    'usageLabelGameTurns': '游戏进行',
+    'usageLabelImageGen': '图像生成',
+    'usageLabelEval': '评分评估',
+    'usageLabelExtract': '结构提取',
+    'usageDailyLabel': '{date} 每日使用量',
+    'usageDailyReset': '* 每天UTC午夜重置。',
+    'usageGradeUser': '用户',
+    'usageGradeCreator': '创作者',
+    'usageGradeProUser': 'Pro用户',
+    'usageGradeProCreator': 'Pro创作者',
+    // Transactions Screen
+    'transAppbarTitle': '交易记录',
+    'transEmpty': '暂无交易记录。',
+    'transDailyBonus': '每日签到奖励',
+    'transAdWatch': '观看广告',
+    'transGameTurn': '游戏回合消耗',
+    'transGemToCoin': '宝石→金币兑换',
+    'transPurchase': '宝石购买',
+    'transCreatorRevenue': '创作者收益',
+    'transCashout': '提现申请',
+    // My Page Screen
+    'myPageAppbarTitle': '个人中心',
+    'myPageNicknameEmpty': '(无昵称)',
+    'myPageCoinsGems': '{coins}金币 · {gems}宝石',
+    'myPageNicknameTooltip': '修改昵称',
+    'myPageAdultVerifTitle': '成人认证',
+    'myPageAdultVerifComplete': '已认证',
+    'myPageAdultVerifIncomplete': '未认证（成人内容受限）',
+    'myPageVerifyButton': '认证',
+    'myPageNsfwTitle': '关闭NSFW过滤',
+    'myPageNsfwDesc': '在信息流中显示成人内容',
+    'myPageLogoutTitle': '退出登录',
+    'myPageWithdrawTitle': '注销账户',
+    'myPageWithdrawDesc': '提交注销申请后有24小时等待期。',
+    'myPageWithdrawCancelTitle': '取消注销\n申请日期: {date}',
+    'myPageWithdrawCancelDesc': '24小时内可取消',
+    'myPageLogoutConfirm': '确定要退出登录吗？',
+    'myPageNicknameDialogTitle': '修改昵称',
+    'myPageNicknameHint': '新昵称（2~20个字符）',
+    'myPageChangeButton': '修改',
+    'myPageNicknameChanged': '昵称已更新。',
+    'myPageNicknameChangeFailed': '昵称更新失败。',
+    'myPageNsfwChangeFailed': 'NSFW设置更新失败。',
+    'myPageAdultDialogTitle': '成人认证',
+    'myPageAdultDialogContent': '您是否年满19岁并同意访问成人内容？',
+    'myPageAgreeButton': '同意',
+    'myPageDisagreeButton': '否',
+    // Linked Accounts Screen
+    'linkedUnlinkTitle': '解除{label}关联',
+    'linkedUnlinkContent': '确定解除{label}账户关联？\n解除后将无法使用该账户登录。',
+    'linkedUnlinkButton': '解除',
+    'linkedUnlinkSuccess': '{label}账户关联已解除。',
+    'linkedGoogleSuccess': 'Google账户已关联。',
+    'linkedGoogleError': 'Google错误: {err}',
+    'linkedAppleSuccess': 'Apple账户已关联。',
+    'linkedAppleError': 'Apple错误: {err}',
+    'linkedEmailSuccess': '邮箱账户已关联。',
+    'linkedPhoneSuccess': '手机号已关联。',
+    'linkedPhoneVerifCodeSent': '验证码已发送至{phone}。',
+    'linkedPhoneVerified': '手机号已关联。',
+    'linkedInvalidCode': '验证码不正确。',
+    'linkedEmailTitle': '关联邮箱/密码',
+    'linkedEmailField': '邮箱',
+    'linkedPasswordField': '密码（至少6位）',
+    'linkedLinkButton': '关联',
+    'linkedPhoneTitle': '关联手机号',
+    'linkedPhoneField': '+821012345678（E.164格式）',
+    'linkedPhoneFormat': '请包含国家代码，例: +821012345678',
+    'linkedCodeField': '6位验证码',
+    'linkedVerifyButton': '验证',
+    'linkedSendCodeButton': '发送验证码',
+    'linkedReenterPhone': '重新输入号码',
+    'linkedAlreadyLinked': '该账户已被关联。',
+    'linkedCredentialTaken': '此凭据已与其他账户关联。',
+    'linkedAppbarTitle': '已连接账户',
+    'linkedInfoText': '可以使用已连接的账户登录。\n最后一个连接的账户无法断开。',
+    'linkedStatusLinked': '已连接',
+    'linkedStatusNotLinked': '未连接',
+    'linkedLastProviderTooltip': '最后一个连接的账户无法断开',
+    'linkedEmailProviderLabel': '邮箱/密码',
+    'linkedPhoneProviderLabel': '手机号码',
+    // Creator Dashboard
+    'dashAppbarTitle': '创作者工作室',
+    'dashLoadError': '数据加载失败。\n',
+    'dashRevenueInfoTitle': '📝 收益结算说明',
+    'dashRevenueRate': '您内容产生的金币消耗量的{rate}%将以现金结算。',
+    'dashRevenueRule1': '收益累积14天后可申请结算。',
+    'dashRevenueRule2': '申请金额于次月10日统一支付。',
+    'dashRevenueRule3': '异常消费（刷量）将按结算规定排除。',
+    'dashCurrentRankLabel': '创作者排名',
+    'dashTopRank': 'Top {rank}',
+    'dashAppliedRate': '适用收益率: {rank}%',
+    'dashNextRankSteps': '距下一级别{steps}步',
+    'dashCashableLabel': '可提现余额',
+    'dashCashableAmount': '{amount} Cash',
+    'dashPendingLabel': '待结算',
+    'dashPendingAmount': '+{amount} Cash',
+    'dashExcludedLabel': '已排除结算',
+    'dashExcludedAmount': '-{amount} Cash',
+    'dashCashoutNeedsPro': '提现申请（需要PRO创作者等级）',
+    'dashCashoutMinAmount': '最低需10,000 Cash（当前: {amount}）',
+    'dashCashoutButton': '申请提现',
+    'dashProBenefit': 'PRO订阅可享提现申请及去广告特权',
+    'dashCashoutDialogTitle': '提现申请',
+    'dashCashoutAmount': '申请金额: {amount} Cash',
+    'dashCashoutPayday': '款项将于次月10日处理。',
+    'dashBankCodeLabel': '银行代码',
+    'dashBankCodeHint': '例: 004 (KB), 020 (Woori)',
+    'dashAccountLabel': '账户号码',
+    'dashAccountHint': '仅数字（例: 12345678901234）',
+    'dashSubmitButton': '提交',
+    'dashValidationError': '请输入银行代码和账户号码。',
+    'dashCashoutSuccess': '✅ 申请已提交。款项将于次月10日支付。',
+    'dashCashoutFailed': '申请失败，请稍后重试。',
+    // Multi Lobby Screen
+    'multiLobbyAppbarTitle': '多人游戏大厅',
+    'multiLobbyInviteCopied': '邀请码已复制。',
+    'multiLobbyJoinError': '加入失败',
+    'multiLobbyCreateError': '组队失败',
+    'multiLobbyRoomCreateError': '房间创建失败',
+    'multiLobbyInviteTooltip': '复制邀请码',
+    'multiLobbyNewRoom': '创建新房间',
+    'multiLobbyJoinCodeHint': '邀请码（6位）',
+    'multiLobbyEnterButton': '进入',
+    'multiLobbyInviteCode': '邀请码: ',
+    'multiLobbyParticipants': '参与者 {current}/{max}',
+    'multiLobbyNewParty': '创建新队伍',
+    'multiLobbyStartGame': '开始游戏',
+    'multiLobbyNoParty': '未加入队伍',
+    'multiLobbyPartyN': '队伍{id}',
+    'multiLobbyJoinParty': '申请加入',
+    'multiLobbyMyParty': '我的队伍',
+
+    // Language Settings
+    'langSettingsTitle': '语言设置',
+    'langSettingsUiLanguage': 'UI语言',
+    'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
+    'langSettingsSaved': '语言设置已保存。',
+  };
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) =>
+      const ['ko', 'en', 'ja', 'zh'].contains(locale.languageCode);
+
+  @override
+  Future<AppLocalizations> load(Locale locale) =>
+      SynchronousFuture(AppLocalizations(locale));
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
