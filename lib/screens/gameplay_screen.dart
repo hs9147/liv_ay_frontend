@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -31,7 +30,7 @@ class GameplayScreen extends ConsumerStatefulWidget {
   final String? hostUid;
   final String? myUid;
   final String? conflictResolution; // 'host' | 'majority' | 'first'
-  final String? authorUid;
+  final bool isMyContent;
 
   const GameplayScreen({
     super.key,
@@ -44,7 +43,7 @@ class GameplayScreen extends ConsumerStatefulWidget {
     this.hostUid,
     this.myUid,
     this.conflictResolution,
-    this.authorUid,
+    this.isMyContent = false,
   });
 
   @override
@@ -66,12 +65,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // 멀티플레이어 Firestore 구독
   StreamSubscription<DocumentSnapshot>? _firestoreSub;
 
-  bool get _isAuthor {
-    final authorUid = widget.authorUid;
-    if (authorUid == null || authorUid.isEmpty) return false;
-    final myUid = widget.myUid ?? FirebaseAuth.instance.currentUser?.uid ?? '';
-    return myUid == authorUid;
-  }
 
   @override
   void initState() {
@@ -1213,7 +1206,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (_isAuthor) ...[
+                  if (widget.isMyContent) ...[
                     Material(
                       color: Colors.black.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(20),

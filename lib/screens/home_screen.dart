@@ -205,7 +205,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
-  Future<void> _startNewGame(String contentId, {String? authorUid}) async {
+  Future<void> _startNewGame(String contentId, {bool isMyContent = false}) async {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -229,7 +229,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             initialScene: res['first_scene'] as Map<String, dynamic>?,
             initialUnlockedCharacters:
                 List<String>.from(res['unlocked_characters'] ?? []),
-            authorUid: authorUid,
+            isMyContent: isMyContent,
           ),
         ),
       );
@@ -263,15 +263,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
-  Future<void> _resumeWithSession(String sessionId, String contentId,
-      {String? authorUid}) async {
+  Future<void> _resumeWithSession(String sessionId, String contentId) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => GameplayScreen(
           contentId: contentId,
           sessionId: sessionId,
-          authorUid: authorUid,
         ),
       ),
     );
@@ -432,7 +430,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               title: Text(l10n.homeContentPlayAlone, style: const TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
-                _startNewGame(content.contentId, authorUid: content.authorUid);
+                _startNewGame(content.contentId);
               },
             ),
             ListTile(
@@ -834,7 +832,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildResumeCard(Map<String, dynamic> session) {
     final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
-    final authorUid = session['author_uid'] as String?;
     final title = session['content_title'] as String? ??
         session['title'] as String? ??
         contentId;
@@ -843,8 +840,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         0;
 
     return GestureDetector(
-      onTap: () => _resumeWithSession(sessionId, contentId,
-          authorUid: authorUid),
+      onTap: () => _resumeWithSession(sessionId, contentId),
       child: Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
@@ -1023,8 +1019,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   trailing: const Icon(Icons.play_arrow,
                       color: Colors.purpleAccent),
-                  onTap: () => _startNewGame(content.contentId,
-                      authorUid: content.authorUid),
+                  onTap: () => _startNewGame(content.contentId),
                   onLongPress: () =>
                       _showContentOptions(context, content),
                 );
@@ -1239,7 +1234,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _startNewGame(contentId),
+                  onTap: () => _startNewGame(contentId, isMyContent: true),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -1285,8 +1280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
-            onTap: () => _startNewGame(content.contentId,
-                authorUid: content.authorUid),
+            onTap: () => _startNewGame(content.contentId),
             onLongPress: () => _showContentOptions(context, content),
             child: Container(
               height: 220,
@@ -1371,8 +1365,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
-                onTap: () => _startNewGame(content.contentId,
-                    authorUid: content.authorUid),
+                onTap: () => _startNewGame(content.contentId),
                 onLongPress: () =>
                     _showContentOptions(context, content),
                 child: Container(

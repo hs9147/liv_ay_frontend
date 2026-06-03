@@ -11,7 +11,7 @@ const _kRecentSearchKey = 'recent_search_history';
 const _kMaxHistory = 10;
 
 class ContentSearchScreen extends ConsumerStatefulWidget {
-  final void Function(String contentId, {String? authorUid}) onPlay;
+  final void Function(String contentId) onPlay;
 
   const ContentSearchScreen({super.key, required this.onPlay});
 
@@ -83,7 +83,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
 
   void _onPlay(ContentSummary content) {
     _saveHistory(_query.isNotEmpty ? _query : content.title);
-    widget.onPlay(content.contentId, authorUid: content.authorUid);
+    widget.onPlay(content.contentId);
   }
 
   @override
