@@ -2865,7 +2865,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           dropdownColor: const Color(0xFF1E1E2C),
                           style: const TextStyle(color: Colors.white, fontSize: 13),
                           underline: const SizedBox(),
-                          items: const [
+                          items: [
                             DropdownMenuItem(value: 'none', child: Text(AppLocalizations.of(context).ugcTimeoutChangeNone)),
                             DropdownMenuItem(value: 'minor', child: Text(AppLocalizations.of(context).ugcTimeoutChangeMinor)),
                             DropdownMenuItem(value: 'moderate', child: Text(AppLocalizations.of(context).ugcTimeoutChangeModerate)),
@@ -3585,9 +3585,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.add, size: 14, color: Colors.white24),
-                        SizedBox(width: 4),
+                      children: [
+                        const Icon(Icons.add, size: 14, color: Colors.white24),
+                        const SizedBox(width: 4),
                         Text(AppLocalizations.of(context).ugcAddFieldButton, style: const TextStyle(color: Colors.white38, fontSize: 12)),
                       ],
                     ),
@@ -4423,7 +4423,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
+                  items: [
                     DropdownMenuItem(value: 'unknown', child: Text(AppLocalizations.of(context).ugcGenderUnknown)),
                     DropdownMenuItem(value: 'male', child: Text(AppLocalizations.of(context).ugcGenderMale)),
                     DropdownMenuItem(value: 'female', child: Text(AppLocalizations.of(context).ugcGenderFemale)),
@@ -4447,7 +4447,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   dropdownColor: const Color(0xFF2A2A3C),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                   underline: const SizedBox(),
-                  items: const [
+                  items: [
                     DropdownMenuItem(value: '불명', child: Text(AppLocalizations.of(context).ugcAgeGroupUnknown)),
                     DropdownMenuItem(value: '아동', child: Text(AppLocalizations.of(context).ugcAgeGroupChild)),
                     DropdownMenuItem(value: '청소년', child: Text(AppLocalizations.of(context).ugcAgeGroupTeen)),
