@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'core/app_globals.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+import 'providers/image_styles_provider.dart';
 import 'providers/locale_provider.dart';
 import 'screens/auth_screen.dart';
 import 'services/purchase_manager.dart';
@@ -32,6 +33,7 @@ class LivAyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.read(imageStylesProvider);
     final locale = ref.watch(localeProvider);
     return MaterialApp(
       title: 'Liv_ay',

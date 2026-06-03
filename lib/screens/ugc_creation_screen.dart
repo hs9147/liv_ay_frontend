@@ -9,6 +9,7 @@ import '../core/api_client.dart';
 import '../core/ugc_pref_keys.dart';
 import '../l10n/app_localizations.dart';
 import '../models/event_enums.dart';
+import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
 
@@ -33,6 +34,7 @@ class _CharacterInput {
   // Static fields
   List<String> titles = [];   // 호칭 목록 (예: ["공주님", "전하"])
   String name;
+  String race;
   String personality;
   String speechStyle;
   String gender;
@@ -72,6 +74,7 @@ class _CharacterInput {
 
   _CharacterInput({
     this.name = '',
+    this.race = 'human',
     this.personality = '',
     this.speechStyle = '',
     this.gender = 'unknown',
@@ -172,6 +175,7 @@ class _EventInput {
 
 // ── 캐릭터 선택 가능 필드 목록 (key, label, hint) ────────────────────────────────
 const _kCharStaticFields = [
+  ('race', '종족', '예: 인간, 엘프, 드래곤'),
   ('personality', '성격', '예: 냉소하고 분석적, 따뜻하고 열정적'),
   ('speechStyle', '말투', '예: 존댓말, 반말, 전문용어 자주 사용'),
   ('appearance', '외형', '예: 빨간 머리카락, 큰 키, 검은 눈동자'),
@@ -519,6 +523,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
           final ci = _CharacterInput(
             name: _asString(st['name']),
+            race: _asString(st['race']).isEmpty ? 'human' : _asString(st['race']),
             gender: st['gender'] as String? ?? 'unknown',
             age: st['age'] as int?,
             personality: _asString(st['personality']),
@@ -604,7 +609,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
       final bg = data['background'] as Map<String, dynamic>?;
-      _coverImageUrl = bg?['image_url'] as String?;
+      _coverImageUrl = data['thumbnail_url'] as String? ?? bg?['image_url'] as String?;
       _maxPlayers = ((data['max_players'] as int?) ?? 1).clamp(1, 10);
       final rawMode = data['game_mode'] as String? ?? 'sync';
       _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
@@ -689,7 +694,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'age': c.age,
           'height': null,
           'weight': null,
-          'race': 'human',
+          'race': c.race.trim().isEmpty ? 'human' : c.race.trim(),
           'personality': c.personality.trim(),
           if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
           if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
@@ -736,6 +741,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (c.characterId != null) 'character_id': c.characterId,
       'static': {
         'name': c.name.trim(),
+        'race': c.race.trim().isEmpty ? 'human' : c.race.trim(),
         'gender': c.gender,
         'personality': c.personality.trim(),
         'speech_style': c.speechStyle.trim(),
@@ -1177,18 +1183,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     final l10nStyles = AppLocalizations.of(context);
-    List<Map<String, dynamic>> styles = [
+    final _fallback = [
       {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
     ];
-    try {
-      final res = await apiClient.getImageStyles();
-      final list = (res['styles'] as List?)?.cast<Map<String, dynamic>>();
-      if (list != null && list.isNotEmpty) styles = list;
-    } catch (_) {}
-    if (!mounted) return;
+    final _loaded = ref.read(imageStylesProvider).value ?? [];
+    final List<Map<String, dynamic>> styles =
+        _loaded.isNotEmpty ? _loaded : _fallback;
 
     String selectedStyle = 'anime';
     final Set<String> selectedIds = {};
@@ -1452,19 +1455,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required Future<Map<String, dynamic>> Function(String style) onGenerate,
   }) async {
     final l10nStyles = AppLocalizations.of(context);
-    List<Map<String, dynamic>> styles = [
+    final _fallback2 = [
       {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
     ];
+    final _loaded2 = ref.read(imageStylesProvider).value ?? [];
+    final List<Map<String, dynamic>> styles =
+        _loaded2.isNotEmpty ? _loaded2 : _fallback2;
     String selectedStyle = 'anime';
-
-    try {
-      final res = await apiClient.getImageStyles();
-      final list = (res['styles'] as List?)?.cast<Map<String, dynamic>>();
-      if (list != null && list.isNotEmpty) styles = list;
-    } catch (_) {}
 
     if (!mounted) return null;
 
@@ -4170,6 +4170,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 캐릭터 필드 get/set 헬퍼 ─────────────────────────────────────────────────
   String _getCharField(_CharacterInput c, String key) {
     switch (key) {
+      case 'race': return c.race;
       case 'personality': return c.personality;
       case 'speechStyle': return c.speechStyle;
       case 'appearance': return c.appearance;
@@ -4197,6 +4198,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   void _setCharField(_CharacterInput c, String key, String value) {
     switch (key) {
+      case 'race': c.race = value; break;
       case 'personality': c.personality = value; break;
       case 'speechStyle': c.speechStyle = value; break;
       case 'appearance': c.appearance = value; break;
