@@ -2234,10 +2234,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Widget _buildPaidExtractionProgress() {
-    const stages = [
-      ('scene_extraction', AppLocalizations.of(context).ugcExtractProgressAnalyzingScenes),
-      ('event_determination', AppLocalizations.of(context).ugcExtractProgressAnalyzingFlow),
-      ('event_relationship', AppLocalizations.of(context).ugcExtractProgressAnalyzingRelations),
+    final l = AppLocalizations.of(context);
+    final stages = [
+      ('scene_extraction', l.ugcExtractProgressAnalyzingScenes),
+      ('event_determination', l.ugcExtractProgressAnalyzingFlow),
+      ('event_relationship', l.ugcExtractProgressAnalyzingRelations),
     ];
     const stageOrder = ['scene_extraction', 'event_determination', 'event_relationship'];
     final currentIdx = stageOrder.indexOf(_paidExtractStage);
@@ -2807,7 +2808,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       Text(AppLocalizations.of(context).ugcGameModeLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SegmentedButton<String>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(value: 'sync', label: Text(AppLocalizations.of(context).ugcGameModeRealtime, style: const TextStyle(fontSize: 12))),
                           ButtonSegment(value: 'async', label: Text(AppLocalizations.of(context).ugcGameModeTurn, style: const TextStyle(fontSize: 12))),
                         ],
@@ -3050,7 +3051,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       Text(AppLocalizations.of(context).ugcCharacterSelectionLabel, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       const Spacer(),
                       SegmentedButton<String>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(value: 'player', label: Text(AppLocalizations.of(context).ugcCharacterSelectionPlayer, style: const TextStyle(fontSize: 12))),
                           ButtonSegment(value: 'random', label: Text(AppLocalizations.of(context).ugcCharacterSelectionRandom, style: const TextStyle(fontSize: 12))),
                         ],
@@ -3706,7 +3707,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .where((e) => e.key != eventIndex && e.value.name.trim().isNotEmpty)
         .toList();
 
-    const statOptions = [
+    final statOptions = [
       ('joy', AppLocalizations.of(context).ugcEmotionJoy), ('anger', AppLocalizations.of(context).ugcEmotionAnger), ('sadness', AppLocalizations.of(context).ugcEmotionSadness), ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
       ('stress', '스트레스'), ('madness', '광기'), ('lethargy', '무기력'),
       ('stamina', '체력'), ('fatigue', '피로'), ('injury', '부상'),
