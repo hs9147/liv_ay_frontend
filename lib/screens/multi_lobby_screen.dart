@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
 import 'multi_gameplay_screen.dart';
@@ -51,7 +52,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   void _copyCode(String code) {
     Clipboard.setData(ClipboardData(text: code));
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('초대 코드가 복사되었습니다.')));
+        .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).multiLobbyInviteCopied)));
   }
 
   Future<void> _joinByCode() async {
@@ -59,7 +60,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     if (code.length != 6) return;
     final ok = await ref.read(multiGameProvider.notifier).joinRoomByCode(code);
     if (!ok && mounted) {
-      final err = ref.read(multiGameProvider).error ?? '입장 실패';
+      final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).multiLobbyJoinError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
     }
@@ -68,7 +69,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   Future<void> _createParty() async {
     final partyId = await ref.read(multiGameProvider.notifier).createParty();
     if (partyId == null && mounted) {
-      final err = ref.read(multiGameProvider).error ?? '파티 생성 실패';
+      final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).multiLobbyCreateError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
     }
@@ -119,13 +120,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       backgroundColor: const Color(0xFF0A0A0F),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('멀티플레이 로비', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle, style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           if (room != null)
             IconButton(
               icon: const Icon(Icons.copy, color: Colors.white70),
-              tooltip: '초대 코드 복사',
+              tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
               onPressed: () => _copyCode(room.roomCode),
             ),
         ],
@@ -146,7 +147,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         children: [
           ElevatedButton.icon(
             icon: const Icon(Icons.add),
-            label: const Text('새 방 만들기'),
+            label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               backgroundColor: const Color(0xFF7B2FBE),
@@ -164,7 +165,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 'character_selection_public': true,
               });
               if (result == null && mounted) {
-                final err = ref.read(multiGameProvider).error ?? '방 생성 실패';
+                final err = ref.read(multiGameProvider).error ?? AppLocalizations.of(context).multiLobbyRoomCreateError;
                 ScaffoldMessenger.of(context)
                     .showSnackBar(SnackBar(content: Text(err)));
               }
@@ -177,7 +178,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 child: TextField(
                   controller: _codeController,
                   decoration: InputDecoration(
-                    hintText: '초대 코드 (6자리)',
+                    hintText: AppLocalizations.of(context).multiLobbyJoinCodeHint,
                     hintStyle: const TextStyle(color: Colors.white38),
                     filled: true,
                     fillColor: Colors.white10,
@@ -198,7 +199,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   backgroundColor: const Color(0xFF2D6BE4),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
-                child: const Text('입장'),
+                child: Text(AppLocalizations.of(context).multiLobbyEnterButton),
               ),
             ],
           ),
@@ -225,7 +226,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('초대 코드: ', style: TextStyle(color: Colors.white54)),
+              Text(AppLocalizations.of(context).multiLobbyInviteCode + ': ', style: const TextStyle(color: Colors.white54)),
               Text(
                 room.roomCode,
                 style: const TextStyle(
@@ -250,7 +251,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           child: Row(
             children: [
               Text(
-                '참가자 ${room.totalPlayers}/${room.maxPlayers}',
+                AppLocalizations.of(context).multiLobbyParticipants(room.totalPlayers.toString(), room.maxPlayers.toString()),
                 style: const TextStyle(color: Colors.white70),
               ),
             ],
@@ -282,8 +283,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               if (myPartyId == null)
                 OutlinedButton.icon(
                   icon: const Icon(Icons.group_add, color: Colors.white70),
-                  label: const Text('새 파티 만들기',
-                      style: TextStyle(color: Colors.white70)),
+                  label: Text(AppLocalizations.of(context).multiLobbyNewParty,
+                      style: const TextStyle(color: Colors.white70)),
                   onPressed: _createParty,
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Colors.white24),
@@ -307,8 +308,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 backgroundColor: const Color(0xFF7B2FBE),
                 disabledBackgroundColor: Colors.white12,
               ),
-              child: const Text('게임 시작',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(AppLocalizations.of(context).multiLobbyStartGame,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
       ],
@@ -328,8 +329,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('파티 미소속',
-                style: TextStyle(color: Colors.white54, fontSize: 12)),
+            Text(AppLocalizations.of(context).multiLobbyNoParty,
+                style: const TextStyle(color: Colors.white54, fontSize: 12)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -377,7 +378,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             Row(
               children: [
                 Text(
-                  '파티 ${partyId.substring(0, 4)}',
+                  AppLocalizations.of(context).multiLobbyPartyN(partyId.substring(0, 4)),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -392,12 +393,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 if (canJoin)
                   TextButton(
                     onPressed: () => _joinParty(partyId),
-                    child: const Text('합류 신청',
-                        style: TextStyle(color: Color(0xFF7B2FBE))),
+                    child: Text(AppLocalizations.of(context).multiLobbyJoinParty,
+                        style: const TextStyle(color: Color(0xFF7B2FBE))),
                   ),
                 if (isMyParty)
-                  const Chip(
-                    label: Text('내 파티', style: TextStyle(color: Colors.white, fontSize: 11)),
+                  Chip(
+                    label: Text(AppLocalizations.of(context).multiLobbyMyParty, style: const TextStyle(color: Colors.white, fontSize: 11)),
                     backgroundColor: Color(0xFF7B2FBE),
                     padding: EdgeInsets.zero,
                   ),
