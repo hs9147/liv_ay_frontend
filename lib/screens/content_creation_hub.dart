@@ -293,37 +293,37 @@ Future<void> _onNewContent() async {
                                     _confirmAndDelete(context, id: id, title: title);
                                   }
                                 },
-                                itemBuilder: (_) => [
+                                itemBuilder: (menuCtx) => [
                                   if (status == 'published')
                                     PopupMenuItem(
                                       value: 'unpublish',
-                                      child: Text(AppLocalizations.of(_).creatorMenuUnpublish,
+                                      child: Text(AppLocalizations.of(menuCtx).creatorMenuUnpublish,
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   if (status == 'registered' && isCreator)
                                     PopupMenuItem(
                                       value: 'publish',
-                                      child: Text(AppLocalizations.of(_).creatorMenuPublish,
+                                      child: Text(AppLocalizations.of(menuCtx).creatorMenuPublish,
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   if (status == 'registered')
                                     PopupMenuItem(
                                       value: 'copy',
-                                      child: Text(AppLocalizations.of(_).creatorMenuCopyLink,
+                                      child: Text(AppLocalizations.of(menuCtx).creatorMenuCopyLink,
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
                                   PopupMenuItem(
                                     value: 'duplicate',
-                                    child: Text(AppLocalizations.of(_).creatorMenuDuplicate,
+                                    child: Text(AppLocalizations.of(menuCtx).creatorMenuDuplicate,
                                         style: const TextStyle(
                                             color: Colors.white)),
                                   ),
                                   PopupMenuItem(
                                     value: 'delete',
-                                    child: Text(AppLocalizations.of(_).creatorMenuDelete,
+                                    child: Text(AppLocalizations.of(menuCtx).creatorMenuDelete,
                                         style: const TextStyle(
                                             color: Colors.redAccent)),
                                   ),
