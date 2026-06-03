@@ -12,6 +12,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'main_navigation.dart';
 
@@ -65,7 +66,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         await FirebaseAuth.instance.currentUser?.linkWithCredential(cred);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('소셜 계정이 연결되었습니다.')),
+            SnackBar(content: Text(AppLocalizations.of(context).authSocialLinked)),
           );
         }
       } on FirebaseAuthException catch (_) {}
@@ -93,24 +94,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('이미 가입된 계정',
+        title: Text(AppLocalizations.of(context).authDuplicateAccountTitle,
             style: TextStyle(color: Colors.white)),
         content: Text(
-          '이 소셜 계정$emailStr은 이미 다른 방식으로 가입되어 있습니다.\n\n'
-          '기존 방식으로 로그인하면 소셜 계정이 자동으로 연결됩니다.',
+          AppLocalizations.of(context).authDuplicateAccountContent.replaceAll('{emailStr}', emailStr),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child:
-                const Text('취소', style: TextStyle(color: Colors.grey)),
+            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.purpleAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('이메일로 로그인',
+            child: Text(AppLocalizations.of(context).authDuplicateLinkButton,
                 style: TextStyle(color: Colors.white)),
           ),
         ],
@@ -243,21 +242,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               context: context,
               builder: (dialogCtx) => AlertDialog(
                 backgroundColor: const Color(0xFF1E1E1E),
-                title: const Text('성인 인증',
+                title: Text(AppLocalizations.of(context).authAdultVerifyTitle,
                     style: TextStyle(color: Colors.white)),
-                content: const Text(
-                  '만 19세 이상이며 성인 콘텐츠 이용에 동의합니까?',
-                  style: TextStyle(color: Colors.white70),
+                content: Text(
+                  AppLocalizations.of(context).authAdultVerifyContent,
+                  style: const TextStyle(color: Colors.white70),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogCtx, false),
-                    child: const Text('아니오',
+                    child: Text(AppLocalizations.of(context).authAdultVerifyNo,
                         style: TextStyle(color: Colors.grey)),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(dialogCtx, true),
-                    child: const Text('동의',
+                    child: Text(AppLocalizations.of(context).authAdultVerifyYes,
                         style: TextStyle(color: Colors.purpleAccent)),
                   ),
                 ],
@@ -276,7 +275,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (ctx.mounted) setSheet(() => _obLoading = false);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('성인 인증에 실패했습니다. 다시 시도해 주세요.')));
+                      content: Text(AppLocalizations.of(context).authAdultVerifyFailed)));
                 }
               }
             }
@@ -297,9 +296,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      '인증 설정',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.of(context).authOnboardingTitle,
+                      style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
                           fontWeight: FontWeight.bold),
@@ -307,14 +306,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const Spacer(),
                     TextButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('나중에 하기',
+                      child: Text(AppLocalizations.of(context).authOnboardingLater,
                           style: TextStyle(color: Colors.white54)),
                     ),
                   ],
                 ),
-                const Text(
-                  '마이페이지에서 언제든지 완료할 수 있습니다.',
-                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                Text(
+                  AppLocalizations.of(context).authOnboardingSubtitle,
+                  style: const TextStyle(color: Colors.white38, fontSize: 12),
                 ),
                 const SizedBox(height: 20),
                 // ── 전화번호 인증 ────────────────────────────────────────────
@@ -339,7 +338,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                   : Colors.white70,
                               size: 20),
                           const SizedBox(width: 8),
-                          const Text('전화번호 인증',
+                          Text(AppLocalizations.of(context).authOnboardingPhoneTitle,
                               style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold)),
@@ -350,20 +349,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Text('상점 결제에 필요합니다',
+                      Text(AppLocalizations.of(context).authOnboardingPhoneSubtitle,
                           style: TextStyle(
                               color: Colors.white38, fontSize: 12)),
                       if (!_obPhoneDone) ...[
                         const SizedBox(height: 12),
                         _sheetField(
-                          '+821012345678 (E.164 형식)',
+                          AppLocalizations.of(context).authPhoneFormat,
                           controller: phoneCtrl,
                           keyboardType: TextInputType.phone,
                         ),
                         if (otpSent) ...[
                           const SizedBox(height: 8),
                           _sheetField(
-                            '6자리 인증 코드',
+                            AppLocalizations.of(context).authOtpLabel,
                             controller: otpCtrl,
                             keyboardType: TextInputType.number,
                           ),
@@ -426,11 +425,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('성인 인증',
+                            Text(AppLocalizations.of(context).authOnboardingAdultTitle,
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold)),
-                            Text('성인 콘텐츠 접근에 필요합니다',
+                            Text(AppLocalizations.of(context).authOnboardingAdultSubtitle,
                                 style: TextStyle(
                                     color: Colors.white38, fontSize: 12)),
                           ],
@@ -442,7 +441,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       else
                         TextButton(
                           onPressed: _obLoading ? null : verifyAdult,
-                          child: const Text('인증하기',
+                          child: Text(AppLocalizations.of(context).authOtpConfirmButton,
                               style:
                                   TextStyle(color: Colors.purpleAccent)),
                         ),
@@ -457,7 +456,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.purpleAccent),
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('완료',
+                    child: Text(AppLocalizations.of(context).complete,
                         style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -670,7 +669,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               _goToMain();
             } on FirebaseAuthException catch (e) {
               // guard: sheet may have been swiped away before the error arrived
-              if (ctx.mounted) setSheet(() => sheetError = _emailError(e.code));
+              if (ctx.mounted) setSheet(() => sheetError = _emailError(e.code, AppLocalizations.of(ctx)));
               if (mounted) setState(() => _loadingMethod = null);
             } catch (_) {
               if (ctx.mounted) setSheet(() => sheetError = '오류가 발생했습니다.');
@@ -688,17 +687,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isRegister ? '이메일 회원가입' : '이메일 로그인',
+                Text(isRegister ? AppLocalizations.of(context).authEmailSignupTitle : AppLocalizations.of(context).authEmailLoginTitle,
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
-                _sheetField('이메일',
+                _sheetField(AppLocalizations.of(context).authEmailLabel,
                     controller: emailCtrl,
                     keyboardType: TextInputType.emailAddress),
                 const SizedBox(height: 12),
-                _sheetField('비밀번호',
+                _sheetField(AppLocalizations.of(context).authPasswordLabel,
                     controller: pwCtrl, obscure: true),
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
@@ -721,7 +720,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                                 color: Colors.white, strokeWidth: 2))
-                        : Text(isRegister ? '가입하기' : '로그인',
+                        : Text(isRegister ? AppLocalizations.of(context).authSignupButton : AppLocalizations.of(context).authSigninButton,
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold)),
@@ -732,8 +731,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       setSheet(() => isRegister = !isRegister),
                   child: Text(
                     isRegister
-                        ? '이미 계정이 있어요 → 로그인'
-                        : '계정이 없어요 → 회원가입',
+                        ? AppLocalizations.of(context).authSwitchToSignin
+                        : AppLocalizations.of(context).authSwitchToSignup,
                     style: const TextStyle(
                         color: Colors.white54, fontSize: 13),
                   ),
@@ -749,23 +748,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     pwCtrl.dispose();
   }
 
-  String _emailError(String code) {
+  String _emailError(String code, AppLocalizations l10n) {
     switch (code) {
       case 'user-not-found':
-        return '등록된 계정이 없습니다.';
+        return l10n.authEmailNotFound;
       case 'wrong-password':
       case 'invalid-credential':
-        return '이메일 또는 비밀번호가 올바르지 않습니다.';
+        return l10n.authWrongPassword;
       case 'email-already-in-use':
-        return '이미 사용 중인 이메일입니다.';
+        return l10n.authEmailAlreadyInUse;
       case 'invalid-email':
-        return '올바른 이메일 형식이 아닙니다.';
+        return l10n.authInvalidEmail;
       case 'weak-password':
-        return '비밀번호는 6자 이상이어야 합니다.';
+        return l10n.authWeakPassword;
       case 'too-many-requests':
-        return '잠시 후 다시 시도해 주세요.';
+        return l10n.authTooManyRequests;
       default:
-        return '오류가 발생했습니다. ($code)';
+        return '${l10n.authGenericError} ($code)';
     }
   }
 
@@ -896,27 +895,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('전화번호 로그인',
+                Text(AppLocalizations.of(context).authPhoneLoginTitle,
                     style: TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
                 if (!otpSent) ...[
-                  _sheetField('+821012345678 (E.164 형식)',
+                  _sheetField(AppLocalizations.of(context).authPhoneFormat,
                       controller: phoneCtrl,
                       keyboardType: TextInputType.phone),
                   const SizedBox(height: 4),
-                  const Text(
-                    '국가코드 포함 입력 예: +821012345678',
-                    style: TextStyle(color: Colors.white38, fontSize: 11),
+                  Text(
+                    AppLocalizations.of(context).authPhoneFormatNote,
+                    style: const TextStyle(color: Colors.white38, fontSize: 11),
                   ),
                 ] else ...[
-                  Text('${phoneCtrl.text}으로 인증 코드를 발송했습니다.',
+                  Text(AppLocalizations.of(context).authPhoneOtpSent.replaceAll('{phone}', phoneCtrl.text),
                       style: const TextStyle(
                           color: Colors.white70, fontSize: 13)),
                   const SizedBox(height: 12),
-                  _sheetField('6자리 인증 코드',
+                  _sheetField(AppLocalizations.of(context).authOtpLabel,
                       controller: otpCtrl,
                       keyboardType: TextInputType.number),
                 ],
@@ -941,7 +940,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                                 color: Colors.white, strokeWidth: 2))
-                        : Text(otpSent ? '인증하기' : '인증 코드 받기',
+                        : Text(otpSent ? AppLocalizations.of(context).authOtpConfirmButton : AppLocalizations.of(context).authOtpSendButton,
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold)),
@@ -955,7 +954,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               otpSent = false;
                               otpCtrl.clear();
                             }),
-                    child: const Text('번호 다시 입력',
+                    child: Text(AppLocalizations.of(context).authPhoneRetry,
                         style:
                             TextStyle(color: Colors.white54, fontSize: 13)),
                   ),
@@ -1004,13 +1003,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('환영합니다! 🎉',
+        title: Text(AppLocalizations.of(context).authNicknameTitle,
             style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('사용할 닉네임을 입력해 주세요.',
+            Text(AppLocalizations.of(context).authNicknameContent,
                 style: TextStyle(color: Colors.white70, fontSize: 14)),
             const SizedBox(height: 16),
             TextField(
@@ -1019,7 +1018,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               maxLength: 12,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: '닉네임 (최대 12자)',
+                hintText: AppLocalizations.of(context).authNicknamePlaceholder,
                 hintStyle: const TextStyle(color: Colors.white38),
                 counterStyle: const TextStyle(color: Colors.white38),
                 filled: true,
@@ -1043,7 +1042,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 backgroundColor: Colors.purpleAccent),
             onPressed: () =>
                 Navigator.pop(ctx, _nicknameCtrl.text.trim()),
-            child: const Text('시작하기',
+            child: Text(AppLocalizations.of(context).authNicknameStartButton,
                 style: TextStyle(color: Colors.white))),
         ],
       ),
@@ -1103,15 +1102,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       letterSpacing: 2),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'AI와 함께 만들어가는 비주얼 노벨',
-                  style: TextStyle(color: Colors.white54, fontSize: 14),
+                Text(
+                  AppLocalizations.of(context).authTagline,
+                  style: const TextStyle(color: Colors.white54, fontSize: 14),
                 ),
                 const SizedBox(height: 56),
 
                 _buildBtn(
                   method: 'google',
-                  label: 'Google로 계속하기',
+                  label: AppLocalizations.of(context).authGoogleButton,
                   icon: Icons.g_mobiledata_rounded,
                   iconColor: Colors.redAccent,
                   bg: Colors.white,
@@ -1122,7 +1121,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(height: 12),
                   _buildBtn(
                     method: 'apple',
-                    label: 'Apple로 계속하기',
+                    label: AppLocalizations.of(context).authAppleButton,
                     icon: Icons.apple,
                     iconColor: Colors.white,
                     bg: Colors.black,
@@ -1132,24 +1131,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                 ],
 
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Row(
                     children: [
-                      Expanded(child: Divider(color: Colors.white24)),
+                      const Expanded(child: Divider(color: Colors.white24)),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12),
-                        child: Text('또는',
-                            style: TextStyle(color: Colors.white38)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(AppLocalizations.of(context).authDividerText,
+                            style: const TextStyle(color: Colors.white38)),
                       ),
-                      Expanded(child: Divider(color: Colors.white24)),
+                      const Expanded(child: Divider(color: Colors.white24)),
                     ],
                   ),
                 ),
 
                 _buildBtn(
                   method: 'email',
-                  label: '이메일로 로그인',
+                  label: AppLocalizations.of(context).authEmailButton,
                   icon: Icons.email_outlined,
                   iconColor: Colors.purpleAccent,
                   bg: const Color(0xFF1E1E2C),
@@ -1161,7 +1160,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
                 _buildBtn(
                   method: 'phone',
-                  label: '전화번호로 로그인',
+                  label: AppLocalizations.of(context).authPhoneButton,
                   icon: Icons.phone_android,
                   iconColor: Colors.greenAccent,
                   bg: const Color(0xFF1E1E2C),
@@ -1186,7 +1185,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             height: 18,
                             child: CircularProgressIndicator(
                                 color: Colors.orange, strokeWidth: 2))
-                        : const Text('🛠 로컬 테스트 (익명 로그인)',
+                        : Text(AppLocalizations.of(context).authAnonymousButton,
                             style: TextStyle(
                                 color: Colors.orange, fontSize: 14)),
                   ),
@@ -1201,9 +1200,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ],
 
                 const SizedBox(height: 28),
-                const Text(
-                  '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
-                  style: TextStyle(color: Colors.white30, fontSize: 11),
+                Text(
+                  AppLocalizations.of(context).authTermsText,
+                  style: const TextStyle(color: Colors.white30, fontSize: 11),
                   textAlign: TextAlign.center,
                 ),
               ],
