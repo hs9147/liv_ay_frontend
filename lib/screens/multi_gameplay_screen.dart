@@ -422,25 +422,36 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            scene.situation,
-            style: const TextStyle(
-                color: Colors.white70, fontSize: 13, height: 1.5),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.white12),
-            ),
-            child: Text(
-              scene.dialogue,
+          // 상황 설명
+          if (scene.situation.isNotEmpty) ...[
+            Text(
+              scene.situation,
               style: const TextStyle(
-                  color: Colors.white, fontSize: 15, height: 1.6),
+                color: Colors.white70,
+                fontSize: 13,
+                height: 1.5,
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+          ],
+          // 대화
+          if (scene.dialogue.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: Text(
+                scene.dialogue,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  height: 1.6,
+                ),
+              ),
+            ),
         ],
       ),
     );
