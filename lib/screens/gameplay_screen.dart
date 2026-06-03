@@ -7,6 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../models/event_enums.dart';
 import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
@@ -145,21 +146,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('게임 종료',
+        title: Text(AppLocalizations.of(context).gameEndConfirmTitle,
             style: TextStyle(color: Colors.white)),
-        content: const Text(
-          '지금 종료하면 원작 일치율을 확인할 수 있습니다.\n정말 종료하시겠습니까?',
+        content: Text(AppLocalizations.of(context).gameEndConfirmContent,
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('계속 플레이',
+            child: Text(AppLocalizations.of(context).gameContinuePlaying,
                 style: TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('종료'),
+            child: Text(AppLocalizations.of(context).gameEndButton),
           ),
         ],
       ),
@@ -174,7 +174,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '오류가 발생했습니다.';
+          : AppLocalizations.of(context).gameGenericError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -189,7 +189,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('원작 일치율',
+        title: Text(AppLocalizations.of(context).gameMatchRateTitle,
             style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -214,7 +214,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               Navigator.pop(ctx);
               Navigator.pop(context);
             },
-            child: const Text('확인'),
+            child: Text(AppLocalizations.of(context).confirm),
           ),
         ],
       ),
@@ -226,15 +226,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
     Color badgeColor;
     String badgeLabel;
+    final l10n = AppLocalizations.of(context);
     if (choice.choiceType == 'conservative') {
       badgeColor = Colors.green;
-      badgeLabel = '🟢 안정';
+      badgeLabel = l10n.gameChoiceConservative;
     } else if (choice.choiceType == 'progressive') {
       badgeColor = Colors.red;
-      badgeLabel = '🔴 모험';
+      badgeLabel = l10n.gameChoiceProgressive;
     } else {
       badgeColor = Colors.blue;
-      badgeLabel = '➡️ 이동';
+      badgeLabel = l10n.gameChoiceMovement;
     }
 
     return Padding(
@@ -279,7 +280,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             color: Colors.white, fontSize: 15),
                       ),
                     ),
-                    const Text('🪙 2',
+                    Text(AppLocalizations.of(context).gameChoiceCost,
                         style: TextStyle(
                             color: Colors.white, fontSize: 11)),
                   ],
@@ -297,7 +298,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   Icon(Icons.lightbulb,
                       color: isWaitingAI ? Colors.grey : Colors.amber,
                       size: 20),
-                  Text('🪙 1',
+                  Text(AppLocalizations.of(context).gameHintCost,
                       style: TextStyle(
                           color: isWaitingAI ? Colors.grey : Colors.white,
                           fontSize: 10)),
@@ -318,8 +319,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: const Color(0xFF1E1E1E),
-          title:
-              const Text('💡 힌트', style: TextStyle(color: Colors.white)),
+          title: Text(AppLocalizations.of(context).gameHintTitle,
+              style: const TextStyle(color: Colors.white)),
           content: Text(
             res['hint'] as String? ?? '',
             style: const TextStyle(color: Colors.white70),
@@ -327,7 +328,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('확인'),
+              child: Text(AppLocalizations.of(context).confirm),
             ),
           ],
         ),
@@ -336,7 +337,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       if (!mounted) return;
       final code = e.response?.statusCode;
       final msg =
-          code == 402 ? '코인이 부족합니다.' : '힌트를 가져올 수 없습니다.';
+          code == 402 ? AppLocalizations.of(context).gameHintInsufficientCoin : AppLocalizations.of(context).gameHintFailed;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -345,12 +346,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // ── 화풍 로드/저장 ─────────────────────────────────────────
 
   static const _stylePrefKey = 'game_scene_style';
-  static const _fallbackStyles = [
-    {'id': 'anime', 'label': '애니'},
-    {'id': 'webtoon', 'label': '웹툰'},
-    {'id': 'semi_realistic', 'label': '세미리얼'},
-    {'id': 'realistic', 'label': '리얼'},
-  ];
+  List<Map<String, dynamic>> _fallbackStyles(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      {'id': 'anime', 'label': l10n.gameStyleAnime},
+      {'id': 'webtoon', 'label': l10n.gameStyleWebtoon},
+      {'id': 'semi_realistic', 'label': l10n.gameStyleSemiRealistic},
+      {'id': 'realistic', 'label': l10n.gameStyleRealistic},
+    ];
+  }
 
   Future<void> _loadImageStyles() async {
     try {
@@ -363,7 +367,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     } catch (_) {
       if (mounted && _imageStyles.isEmpty) {
         setState(() => _imageStyles =
-            List<Map<String, dynamic>>.from(_fallbackStyles));
+            List<Map<String, dynamic>>.from(_fallbackStyles(context)));
       }
     }
   }
@@ -384,12 +388,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Future<String?> _showStylePickerDialog() {
     final styles = _imageStyles.isNotEmpty
         ? _imageStyles
-        : List<Map<String, dynamic>>.from(_fallbackStyles);
+        : List<Map<String, dynamic>>.from(_fallbackStyles(context));
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('화풍 선택',
+        title: Text(AppLocalizations.of(context).gameStylePickerTitle,
             style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -412,7 +416,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('취소',
+            child: Text(AppLocalizations.of(context).cancel,
                 style: TextStyle(color: Colors.white54)),
           ),
         ],
@@ -438,16 +442,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('생성 실패',
+        title: Text(AppLocalizations.of(context).gameVideoGenFailed,
             style: TextStyle(color: Colors.white)),
-        content: const Text(
-          '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
-          style: TextStyle(color: Colors.white70),
+        content: Text(
+          AppLocalizations.of(context).gameVideoGenErrorContent,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('닫기',
+            child: Text(AppLocalizations.of(context).close,
                 style: TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
@@ -455,7 +459,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               Navigator.pop(ctx);
               _generateSceneVideo();
             },
-            child: const Text('재시도'),
+            child: Text(AppLocalizations.of(context).retry),
           ),
         ],
       ),
@@ -484,10 +488,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       if (!mounted) return;
       if (e.error is ApiException &&
           (e.error as ApiException).statusCode == 402) {
-        _showStorePopup('보석이 부족합니다. 상점으로 이동할까요?');
+        _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('이미지 생성에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).gameImageGenFailed)),
         );
       }
     } finally {
@@ -520,7 +524,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       if (!mounted) return;
       if (e.error is ApiException &&
           (e.error as ApiException).statusCode == 402) {
-        _showStorePopup('보석이 부족합니다. 상점으로 이동할까요?');
+        _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
       } else {
         _showVideoErrorDialog();
       }
@@ -532,7 +536,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Widget _buildStyleChip() {
     final styles = _imageStyles.isNotEmpty
         ? _imageStyles
-        : List<Map<String, dynamic>>.from(_fallbackStyles);
+        : List<Map<String, dynamic>>.from(_fallbackStyles(context));
     final currentLabel = styles
         .firstWhere(
           (s) => (s['id'] as String?) == _selectedStyle,
@@ -600,7 +604,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     size: 18),
               const SizedBox(width: 4),
               Text(
-                _isGeneratingVideo ? '최대 5분...' : '10💎',
+                _isGeneratingVideo ? AppLocalizations.of(context).gameVideoMaxTime : '10💎',
                 style: TextStyle(
                     color: disabled ? Colors.white24 : Colors.white70,
                     fontSize: 11),
@@ -654,9 +658,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text(
-          '이 이야기, 마음에 드시나요?',
-          style: TextStyle(color: Colors.white),
+        title: Text(
+          AppLocalizations.of(context).gameRatingDialogTitle,
+          style: const TextStyle(color: Colors.white),
         ),
         content: RatingStarsWidget(
           contentId: widget.contentId,
@@ -678,7 +682,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               }
             },
             child:
-                const Text('나중에', style: TextStyle(color: Colors.grey)),
+                Text(AppLocalizations.of(context).gameRatingLater,
+                    style: const TextStyle(color: Colors.grey)),
           ),
         ],
       ),
@@ -692,20 +697,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('알림'),
+        title: Text(AppLocalizations.of(context).gameStorePopupTitle),
         content:
             Text(message, style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('취소')),
+              child: Text(AppLocalizations.of(context).cancel)),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const StoreScreen()));
             },
-            child: const Text('충전하기'),
+            child: Text(AppLocalizations.of(context).gameStorePopupCharge),
           )
         ],
       ),
@@ -753,18 +758,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           controller: controller,
           padding: const EdgeInsets.all(16),
           children: [
-            const Center(
-              child: Text('🛠 디버그 정보',
-                  style: TextStyle(color: Colors.cyanAccent,
+            Center(
+              child: Text(AppLocalizations.of(context).gameDebugTitle,
+                  style: const TextStyle(color: Colors.cyanAccent,
                       fontWeight: FontWeight.bold, fontSize: 16)),
             ),
             const SizedBox(height: 12),
-            _debugSection('시간/장소', [
-              '시간: ${timeStr.isEmpty ? "미설정" : timeStr}',
-              '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? "미설정" : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
+            _debugSection(AppLocalizations.of(context).gameDebugTimePlaceSection, [
+              '시간: ${timeStr.isEmpty ? AppLocalizations.of(context).gameDebugUnset : timeStr}',
+              '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? AppLocalizations.of(context).gameDebugUnset : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
             ]),
             const SizedBox(height: 10),
-            _debugSection('사건 현황', [
+            _debugSection(AppLocalizations.of(context).gameDebugEventsSection, [
               for (final entry in eventsState.entries)
                 () {
                   final ev = entry.value as Map? ?? {};
@@ -786,7 +791,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 '발생가능: ${possibleIds.join(", ")}',
             ]),
             const SizedBox(height: 10),
-            _debugSection('캐릭터 상태', [
+            _debugSection(AppLocalizations.of(context).gameDebugCharSection, [
               for (final entry in charStates.entries)
                 () {
                   final cs = entry.value as Map? ?? {};
@@ -812,7 +817,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 }(),
             ]),
             const SizedBox(height: 10),
-            _debugSection('오디오', [
+            _debugSection(AppLocalizations.of(context).gameDebugAudioSection, [
               () {
                 final bgm = debugState['bgm_hint'] as Map?;
                 if (bgm == null) return '🎵 BGM: 없음';
@@ -892,13 +897,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       if (error != null && error != prev?.fatalError) {
         switch (error) {
           case GameErrorType.insufficientCoin:
-            _showStorePopup('코인이 부족합니다. 상점으로 이동할까요?');
+            _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
           case GameErrorType.insufficientGem:
-            _showStorePopup('보석이 부족합니다. 상점으로 이동할까요?');
+            _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
           case GameErrorType.rateLimit:
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                  content: Text('요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.')),
+                  content: Text(AppLocalizations.of(context).gameRateLimitError)),
             );
           case GameErrorType.firstPolicyRejected:
             if (widget.isMulti &&
@@ -907,17 +912,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                     content:
-                        Text('다른 플레이어가 먼저 선택했습니다.')),
+                        Text(AppLocalizations.of(context).gameFirstPolicyRejected)),
               );
               ref.read(gameStateProvider.notifier).setWaiting();
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('권한이 없습니다.')),
+                SnackBar(content: Text(AppLocalizations.of(context).gamePermissionDenied)),
               );
             }
           case GameErrorType.network:
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('네트워크 오류가 발생했습니다.')),
+              SnackBar(content: Text(AppLocalizations.of(context).gameNetworkError)),
             );
         }
       }
@@ -1043,9 +1048,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 child: GestureDetector(
                                   onTap: () =>
                                       ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
-                                              content: Text(
-                                                  '음성 지원 준비 중입니다.'))),
+                                          .showSnackBar(SnackBar(
+                                              content: Text(AppLocalizations.of(context)
+                                                  .gameTtsNotSupported))),
                                   child: const Icon(
                                       Icons.volume_up_outlined,
                                       color: Colors.white38,
@@ -1078,7 +1083,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               enabled: !isWaitingAI,
                               style: const TextStyle(color: Colors.white),
                               decoration: InputDecoration(
-                                hintText: '직접 입력 (🪙 10)',
+                                hintText: AppLocalizations.of(context).gameCustomInputHint,
                                 hintStyle: const TextStyle(
                                     color: Colors.white),
                                 filled: true,
@@ -1152,7 +1157,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           color: Colors.purpleAccent),
                       SizedBox(height: 20),
                       Text(
-                        'AI가 이야기를 이어가고 있습니다...',
+                        AppLocalizations.of(context).gameLoadingText,
                         style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -1214,17 +1219,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
                       onTap: _showDebugSheet,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 7),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.bug_report_outlined,
+                            const Icon(Icons.bug_report_outlined,
                                 color: Colors.cyanAccent, size: 18),
-                            SizedBox(width: 4),
-                            Text('디버그',
-                                style: TextStyle(
+                            const SizedBox(width: 4),
+                            Text(AppLocalizations.of(context).gameDebugButton,
+                                style: const TextStyle(
                                     color: Colors.cyanAccent,
                                     fontSize: 11)),
                           ],
@@ -1257,7 +1262,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '종료',
+                              AppLocalizations.of(context).gameEndButton,
                               style: TextStyle(
                                 color: (gameState.isEndingGame ||
                                         isWaitingAI)
@@ -1304,14 +1309,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       const CircularProgressIndicator(
                           color: Colors.purpleAccent),
                       const SizedBox(height: 20),
-                      const Text(
-                        '다른 플레이어의 제출을 기다리는 중...',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).gameMultiWaiting,
+                        style: const TextStyle(
                             color: Colors.white, fontSize: 15),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${gameState.actionQueue.length}/${widget.multiPlayers.length}명 제출 완료',
+                        AppLocalizations.of(context).gameMultiWaitingCount(
+                          gameState.actionQueue.length.toString(),
+                          widget.multiPlayers.length.toString(),
+                        ),
                         style: const TextStyle(
                             color: Colors.white54, fontSize: 13),
                       ),
@@ -1328,18 +1336,19 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // ── 멀티: 충돌 해결 정책 힌트 ─────────────────────────────────
 
   Widget _buildConflictHint(String resolution) {
+    final l10n = AppLocalizations.of(context);
     String icon;
     String text;
     switch (resolution) {
       case 'host':
         icon = '👑';
-        text = '호스트의 선택이 결과를 결정합니다.';
+        text = l10n.gameConflictHostText;
       case 'majority':
         icon = '🗳';
-        text = '전원 제출 후 가장 많은 선택이 확정됩니다.';
+        text = l10n.gameConflictMajorityText;
       case 'first':
         icon = '⚡';
-        text = '가장 먼저 제출한 플레이어의 선택이 확정됩니다.';
+        text = l10n.gameConflictFirstText;
       default:
         return const SizedBox.shrink();
     }

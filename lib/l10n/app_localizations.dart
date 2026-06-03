@@ -314,10 +314,13 @@ class AppLocalizations {
   String get gamePermissionDenied => _t('gamePermissionDenied');
   String get gameNetworkError => _t('gameNetworkError');
   String get gameRatingDialogTitle => _t('gameRatingDialogTitle');
+  String get gameRatingLater => _t('gameRatingLater');
+  String get gameVideoMaxTime => _t('gameVideoMaxTime');
   String get gameMultiWaiting => _t('gameMultiWaiting');
   String gameMultiWaitingCount(String count, String total) =>
       _f('gameMultiWaitingCount', {'count': count, 'total': total});
   String get gameDebugTitle => _t('gameDebugTitle');
+  String get gameDebugButton => _t('gameDebugButton');
   String get gameDebugTimePlaceSection => _t('gameDebugTimePlaceSection');
   String get gameDebugUnset => _t('gameDebugUnset');
   String get gameDebugEventsSection => _t('gameDebugEventsSection');
@@ -846,9 +849,12 @@ class AppLocalizations {
     'gamePermissionDenied': '권한이 없습니다.',
     'gameNetworkError': '네트워크 오류가 발생했습니다.',
     'gameRatingDialogTitle': '이 이야기, 마음에 드시나요?',
+    'gameRatingLater': '나중에',
+    'gameVideoMaxTime': '최대 5분...',
     'gameMultiWaiting': '다른 플레이어의 제출을 기다리는 중...',
     'gameMultiWaitingCount': '{count}/{total}명 제출 완료',
     'gameDebugTitle': '🛠 디버그 정보',
+    'gameDebugButton': '디버그',
     'gameDebugTimePlaceSection': '시간/장소',
     'gameDebugUnset': '미설정',
     'gameDebugEventsSection': '사건 현황',
@@ -1383,9 +1389,12 @@ class AppLocalizations {
     'gamePermissionDenied': 'Permission denied.',
     'gameNetworkError': 'A network error occurred.',
     'gameRatingDialogTitle': 'Enjoying this story?',
+    'gameRatingLater': 'Later',
+    'gameVideoMaxTime': 'Up to 5 min...',
     'gameMultiWaiting': 'Waiting for other players...',
     'gameMultiWaitingCount': '{count}/{total} submitted',
     'gameDebugTitle': '🛠 Debug Info',
+    'gameDebugButton': 'Debug',
     'gameDebugTimePlaceSection': 'Time / Location',
     'gameDebugUnset': 'Unset',
     'gameDebugEventsSection': 'Event Status',
@@ -1926,9 +1935,12 @@ class AppLocalizations {
     'gamePermissionDenied': 'アクセス権限がありません。',
     'gameNetworkError': 'ネットワークエラーが発生しました。',
     'gameRatingDialogTitle': 'ストーリーを楽しんでいますか？',
+    'gameRatingLater': 'あとで',
+    'gameVideoMaxTime': '最大5分...',
     'gameMultiWaiting': '他のプレイヤーを待っています...',
     'gameMultiWaitingCount': '{count}/{total} 送信済み',
     'gameDebugTitle': '🛠 デバッグ情報',
+    'gameDebugButton': 'デバッグ',
     'gameDebugTimePlaceSection': '時間・場所',
     'gameDebugUnset': '未設定',
     'gameDebugEventsSection': 'イベント状況',
@@ -2469,9 +2481,12 @@ class AppLocalizations {
     'gamePermissionDenied': '权限被拒绝。',
     'gameNetworkError': '发生网络错误。',
     'gameRatingDialogTitle': '喜欢这个故事吗？',
+    'gameRatingLater': '稍后',
+    'gameVideoMaxTime': '最多5分钟...',
     'gameMultiWaiting': '等待其他玩家...',
     'gameMultiWaitingCount': '{count}/{total} 已提交',
     'gameDebugTitle': '🛠 调试信息',
+    'gameDebugButton': '调试',
     'gameDebugTimePlaceSection': '时间/地点',
     'gameDebugUnset': '未设置',
     'gameDebugEventsSection': '事件状态',
