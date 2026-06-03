@@ -35,6 +35,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   String? _myUid;
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
+  final Set<String> _resolvedVoteIds = {};
 
   @override
   void initState() {
@@ -116,6 +117,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         _showVoteDialog(vote, uid);
       }
 
+      // 투표 결과 알림
+      for (final v in p.activeVotes.values) {
+        if (v.status != VoteStatus.pending && !_resolvedVoteIds.contains(v.voteId)) {
+          _resolvedVoteIds.add(v.voteId);
+          if (mounted) _showVoteResultSnackbar(v);
+        }
+      }
+
       // 턴 변경 시에만 타이머 재시작 (build 내 호출 방지)
       if (timeLimitSec > 0 && p.turnCount != _lastTurnCount) {
         _lastTurnCount = p.turnCount;
@@ -189,15 +198,41 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           ],
                         ),
                       )
-                    : displayScene != null
-                        ? _buildSceneView(displayScene, state.isWaiting)
-                        : const SizedBox.shrink(),
+                    : party.currentSceneStatus == 'error'
+                        ? const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.error_outline, color: Colors.redAccent, size: 40),
+                                SizedBox(height: 12),
+                                Text(
+                                  '씬 생성에 실패했습니다.',
+                                  style: TextStyle(color: Colors.redAccent),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  '행동을 다시 제출해 주세요.',
+                                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          )
+                        : displayScene != null
+                            ? _buildSceneView(displayScene, state.isWaiting)
+                            : const SizedBox.shrink(),
               ),
 
               // 행동 입력 / 대기 상태
               if (displayScene != null)
                 _buildActionArea(displayScene, myMember, party, room, state.isWaiting),
             ],
+          ),
+
+          // 액션 메뉴 (솔로 전환, 추방 투표)
+          Positioned(
+            left: 16,
+            top: 96,
+            child: _buildActionsMenu(room, party, uid),
           ),
 
           // 채팅 버튼 (미읽음 뱃지 포함)
@@ -516,6 +551,98 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showVoteResultSnackbar(PartyVote vote) {
+    final isExpel = vote.type == VoteType.expel;
+    final approved = vote.status == VoteStatus.approved;
+    final label = isExpel ? '추방 투표' : '합류 신청';
+    final result = approved ? '승인됨' : '거부됨';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$label $result'),
+        backgroundColor: approved ? Colors.green.shade800 : Colors.red.shade800,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  Widget _buildActionsMenu(MultiInstance room, Party party, String uid) {
+    final myMember = party.members[uid];
+    final isSolo = myMember?.status == MemberStatus.solo;
+    final soloEnabled = room.individualActivityAllowed || room.tempSoloAllowed;
+    final otherMembers = party.members.values
+        .where((m) => m.uid != uid && m.isActive)
+        .toList();
+
+    if (!soloEnabled && otherMembers.isEmpty) return const SizedBox.shrink();
+
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert, color: Colors.white54),
+      color: const Color(0xFF1A1A2E),
+      itemBuilder: (_) => [
+        if (soloEnabled)
+          PopupMenuItem(
+            value: 'solo',
+            child: Row(
+              children: [
+                Icon(
+                  isSolo ? Icons.group : Icons.person,
+                  color: isSolo ? Colors.greenAccent : Colors.orangeAccent,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isSolo ? '파티 복귀' : '솔로 전환',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        if (otherMembers.isNotEmpty)
+          const PopupMenuItem(
+            value: 'expel',
+            child: Row(
+              children: [
+                Icon(Icons.person_remove, color: Colors.redAccent, size: 18),
+                SizedBox(width: 8),
+                Text('추방 투표', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+      ],
+      onSelected: (value) async {
+        if (value == 'solo') {
+          await ref.read(multiGameProvider.notifier).toggleSolo();
+        } else if (value == 'expel') {
+          _showExpelDialog(otherMembers, room);
+        }
+      },
+    );
+  }
+
+  void _showExpelDialog(List<PartyMember> members, MultiInstance room) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: const Text('추방 투표', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: members.map((m) {
+            final nick = room.roomPlayers[m.uid]?.nickname ?? '';
+            final label = nick.isNotEmpty ? nick : m.uid.substring(0, 8);
+            return ListTile(
+              title: Text(label, style: const TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(context);
+                ref.read(multiGameProvider.notifier).proposeExpel(m.uid);
+              },
+            );
+          }).toList(),
+        ),
       ),
     );
   }

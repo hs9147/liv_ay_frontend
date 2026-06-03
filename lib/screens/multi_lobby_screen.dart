@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../core/api_client.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
 import 'multi_gameplay_screen.dart';
@@ -24,6 +25,8 @@ class MultiLobbyScreen extends ConsumerStatefulWidget {
 class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   final _codeController = TextEditingController();
   String? _myUid;
+  List<Map<String, dynamic>> _contentCharacters = [];
+  bool _loadingCharacters = false;
 
   @override
   void initState() {
@@ -80,6 +83,82 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Future<void> _startGame(String instanceId) async {
     await ref.read(multiGameProvider.notifier).startGame();
+  }
+
+  Future<void> _loadCharacters() async {
+    if (_loadingCharacters || _contentCharacters.isNotEmpty) return;
+    setState(() => _loadingCharacters = true);
+    try {
+      final detail = await apiClient.getContentDetail(widget.contentId);
+      final chars = (detail['characters'] as List?)
+              ?.map((e) => Map<String, dynamic>.from(e as Map))
+              .toList() ??
+          [];
+      if (mounted) setState(() => _contentCharacters = chars);
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingCharacters = false);
+    }
+  }
+
+  Future<void> _showCharacterPicker() async {
+    if (_contentCharacters.isEmpty) await _loadCharacters();
+    if (!mounted || _contentCharacters.isEmpty) return;
+
+    final charId = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      builder: (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              '캐릭터 선택',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: _contentCharacters.length,
+              itemBuilder: (ctx, i) {
+                final c = _contentCharacters[i];
+                final cId = c['character_id'] as String? ?? '';
+                final stat = c['static'] as Map<String, dynamic>? ?? {};
+                final name = stat['name'] as String? ?? cId;
+                final isProtag = c['is_protagonist'] as bool? ?? false;
+                return ListTile(
+                  title: Text(name, style: const TextStyle(color: Colors.white)),
+                  subtitle: isProtag
+                      ? const Text('주인공', style: TextStyle(color: Colors.amber, fontSize: 11))
+                      : null,
+                  onTap: () => Navigator.pop(ctx, cId),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (charId != null && mounted) {
+      await ref.read(multiGameProvider.notifier).selectCharacter(charId);
+    }
+  }
+
+  String _myCharacterLabel(Party party, String uid) {
+    final charId = party.members[uid]?.characterId;
+    if (charId == null) return '캐릭터 선택';
+    final c = _contentCharacters.firstWhere(
+      (c) => c['character_id'] == charId,
+      orElse: () => {},
+    );
+    final name = (c['static'] as Map<String, dynamic>?)?['name'] as String?;
+    return name ?? charId;
   }
 
   void _goToGame(String instanceId, String partyId) {
@@ -410,6 +489,20 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   .map((m) => _buildMemberChip(room, m))
                   .toList(),
             ),
+            if (isMyParty && room.characterSelection == 'player') ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.face, size: 16, color: Color(0xFF7B2FBE)),
+                  label: Text(
+                    _myCharacterLabel(party, myUid),
+                    style: const TextStyle(color: Color(0xFF7B2FBE), fontSize: 12),
+                  ),
+                  onPressed: _showCharacterPicker,
+                ),
+              ),
+            ],
           ],
         ),
       ),
