@@ -173,7 +173,7 @@ class _EventInput {
   _EventTriggers triggers = _EventTriggers();
   EventPriority priority = EventPriority.main; // 0=긴급 1=메인 2=서브 3=일상
   bool allowRepeat = false;
-  List<String> requiredCharacters = [];
+  List<String> onstageCharacters = [];
   final Set<String> expandedFields = {};
 }
 
@@ -622,8 +622,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               (ev['is_key_event'] == true ? 2 : 1);
           evt.priority = EventPriority.values[rawPriority];
           evt.allowRepeat = ev['allow_repeat'] as bool? ?? false;
-          evt.requiredCharacters =
-              (ev['required_characters'] as List?)
+          evt.onstageCharacters =
+              (ev['onstage_characters'] as List?)
                   ?.map((e) => e.toString())
                   .toList() ??
               [];
@@ -859,7 +859,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'triggers': _buildTriggersMap(e.value.triggers),
             'priority': e.value.priority.index,
             'allow_repeat': e.value.allowRepeat,
-            'required_characters': e.value.requiredCharacters,
+            'onstage_characters': e.value.onstageCharacters,
           },
         )
         .toList();
@@ -2279,8 +2279,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   )
             ..priority = EventPriority.values[priority]
             ..allowRepeat = data['allow_repeat'] as bool? ?? false
-            ..requiredCharacters =
-                (data['required_characters'] as List?)
+            ..onstageCharacters =
+                (data['onstage_characters'] as List?)
                     ?.map((e) => e.toString())
                     .toList() ??
                 [];
@@ -4452,7 +4452,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   children: [
                     const SizedBox(height: 6),
                     Text(
-                      AppLocalizations.of(context).ugcEventRequiredChars,
+                      AppLocalizations.of(context).ugcEventOnstageChars,
                       style: const TextStyle(
                         color: Colors.white54,
                         fontSize: 12,
@@ -4462,7 +4462,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     Wrap(
                       spacing: 6,
                       children: charNames.map((name) {
-                        final selected = ev.requiredCharacters.contains(name);
+                        final selected = ev.onstageCharacters.contains(name);
                         return FilterChip(
                           label: Text(
                             name,
@@ -4472,9 +4472,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           onSelected: (on) {
                             setState(() {
                               if (on) {
-                                ev.requiredCharacters.add(name);
+                                ev.onstageCharacters.add(name);
                               } else {
-                                ev.requiredCharacters.remove(name);
+                                ev.onstageCharacters.remove(name);
                               }
                             });
                             _scheduleSave();
