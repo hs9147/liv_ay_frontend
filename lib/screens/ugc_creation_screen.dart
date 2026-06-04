@@ -1303,7 +1303,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
+        builder: (ctx, setSheet) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             20,
             16,
@@ -1618,7 +1618,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
       builder: (ctx) {
         return StatefulBuilder(
-          builder: (ctx, setSheet) => Padding(
+          builder: (ctx, setSheet) => SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               mainAxisSize: MainAxisSize.min,

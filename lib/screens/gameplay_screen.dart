@@ -402,26 +402,28 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           AppLocalizations.of(context).gameStylePickerTitle,
           style: TextStyle(color: Colors.white),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final s in styles)
-              ListTile(
-                dense: true,
-                title: Text(
-                  s['label'] as String? ?? s['id'] as String? ?? '',
-                  style: const TextStyle(color: Colors.white),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final s in styles)
+                ListTile(
+                  dense: true,
+                  title: Text(
+                    s['label'] as String? ?? s['id'] as String? ?? '',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  trailing: _selectedStyle == (s['id'] as String? ?? '')
+                      ? const Icon(
+                          Icons.check,
+                          color: Colors.purpleAccent,
+                          size: 18,
+                        )
+                      : null,
+                  onTap: () => Navigator.pop(ctx, s['id'] as String?),
                 ),
-                trailing: _selectedStyle == (s['id'] as String? ?? '')
-                    ? const Icon(
-                        Icons.check,
-                        color: Colors.purpleAccent,
-                        size: 18,
-                      )
-                    : null,
-                onTap: () => Navigator.pop(ctx, s['id'] as String?),
-              ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
