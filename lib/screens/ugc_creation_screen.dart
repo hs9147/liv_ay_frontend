@@ -197,7 +197,7 @@ const _kCharBehavioralFields = [
   ('background', '배경', '캐릭터의 과거와 출신'),
   ('goals', '목표', '현재 추구하는 목적'),
   ('plans', '계획', '추진 중인 계획'),
-  ('tasks', '임무', '주어진 임무'),
+  ('tasks', '할일', '지금 할 일'),
   ('values', '가치관', '중요하게 여기는 가치'),
   ('restrictions', '제약', '행동을 제한하는 요소'),
   ('desires', '욕망', '깊은 욕구 또는 집착'),
