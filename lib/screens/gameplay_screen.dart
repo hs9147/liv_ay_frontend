@@ -402,26 +402,28 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           AppLocalizations.of(context).gameStylePickerTitle,
           style: TextStyle(color: Colors.white),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final s in styles)
-              ListTile(
-                dense: true,
-                title: Text(
-                  s['label'] as String? ?? s['id'] as String? ?? '',
-                  style: const TextStyle(color: Colors.white),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final s in styles)
+                ListTile(
+                  dense: true,
+                  title: Text(
+                    s['label'] as String? ?? s['id'] as String? ?? '',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  trailing: _selectedStyle == (s['id'] as String? ?? '')
+                      ? const Icon(
+                          Icons.check,
+                          color: Colors.purpleAccent,
+                          size: 18,
+                        )
+                      : null,
+                  onTap: () => Navigator.pop(ctx, s['id'] as String?),
                 ),
-                trailing: _selectedStyle == (s['id'] as String? ?? '')
-                    ? const Icon(
-                        Icons.check,
-                        color: Colors.purpleAccent,
-                        size: 18,
-                      )
-                    : null,
-                onTap: () => Navigator.pop(ctx, s['id'] as String?),
-              ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -804,6 +806,93 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       worldState['possible_event_ids'] ?? [],
     );
 
+    // state_changes / stage_advances
+    final stateChanges = debugState['state_changes'] as Map? ?? {};
+    final stageAdvances = debugState['stage_advances'] as List? ?? [];
+
+    String signed(dynamic v) {
+      final n = num.tryParse(v?.toString() ?? '0') ?? 0;
+      return n >= 0 ? '+$n' : '$n';
+    }
+
+    // state_changes 섹션 라인 구성
+    final scLines = <String>[];
+    final scOutcome = stateChanges['outcome_description']?.toString() ?? '';
+    final scCharStates = stateChanges['char_states'] as Map? ?? {};
+    final scEventUpdates = stateChanges['event_updates'] as Map? ?? {};
+    final scTime = stateChanges['current_time'] as Map?;
+    final scSite = stateChanges['current_site'] as Map?;
+
+    if (scOutcome.isNotEmpty) scLines.add('결과: $scOutcome');
+    if (scTime != null) {
+      final tv = [scTime['year'], scTime['date'], scTime['day_of_week'], scTime['time_period']]
+          .where((v) => v != null && v.toString().isNotEmpty)
+          .join(' ');
+      if (tv.isNotEmpty) scLines.add('시간→ $tv');
+    }
+    if (scSite != null) {
+      final sv = [scSite['region'], scSite['place']]
+          .where((v) => v != null && v.toString().isNotEmpty)
+          .join(' > ');
+      if (sv.isNotEmpty) scLines.add('장소→ $sv');
+    }
+    for (final entry in scCharStates.entries) {
+      final cs = entry.value as Map? ?? {};
+      final parts = <String>[];
+      final emoDelta = cs['emotion_delta'] as Map? ?? {};
+      final menDelta = cs['mental_delta'] as Map? ?? {};
+      final phyDelta = cs['physical_delta'] as Map? ?? {};
+      final relDelta = cs['relationship_delta'] as Map? ?? {};
+      final loc = cs['location'] as Map?;
+      final app = cs['appearance'] as Map?;
+      final secret = cs['reveal_secret']?.toString() ?? '';
+
+      final nonZeroEmo = emoDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+      if (nonZeroEmo.isNotEmpty) parts.add('감정(${nonZeroEmo.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+      final nonZeroMen = menDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+      if (nonZeroMen.isNotEmpty) parts.add('정신(${nonZeroMen.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+      final nonZeroPhy = phyDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+      if (nonZeroPhy.isNotEmpty) parts.add('신체(${nonZeroPhy.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+      for (final rel in relDelta.entries) {
+        final relMap = rel.value as Map? ?? {};
+        final nonZero = relMap.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+        if (nonZero.isNotEmpty) {
+          parts.add('→${rel.key}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+        }
+      }
+      if (loc != null) {
+        final locStr = [loc['region'], loc['place']]
+            .where((v) => v != null && v.toString().isNotEmpty)
+            .join(' > ');
+        if (locStr.isNotEmpty) parts.add('위치→$locStr');
+      }
+      if (app != null) {
+        final appParts = <String>[];
+        if (app['outfit'] != null && app['outfit'].toString().isNotEmpty) appParts.add('복장:${app['outfit']}');
+        if (app['hair'] != null && app['hair'].toString().isNotEmpty) appParts.add('헤어:${app['hair']}');
+        if (appParts.isNotEmpty) parts.add('외형(${appParts.join('/')})');
+      }
+      if (secret.isNotEmpty) parts.add('비밀:$secret');
+      scLines.add('${entry.key}: ${parts.isEmpty ? '변화없음' : parts.join(' / ')}');
+    }
+    final activated = scEventUpdates.entries
+        .where((e) => (e.value as Map?)?['activate'] == true)
+        .map((e) => e.key)
+        .toList();
+    if (activated.isNotEmpty) scLines.add('사건활성화: ${activated.join(", ")}');
+    if (scLines.isEmpty) scLines.add('변화 없음');
+
+    // stage_advances 섹션 라인 구성
+    final saLines = stageAdvances.isEmpty
+        ? ['단계 변경 없음']
+        : stageAdvances.map((item) {
+            final m = item as Map? ?? {};
+            final evId = m['event_id']?.toString() ?? '?';
+            final prev = m['prev_stage'];
+            final curr = m['curr_stage'];
+            return '$evId: ${prev}단계 → ${curr}단계';
+          }).toList();
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -841,14 +930,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               for (final entry in eventsState.entries)
                 () {
                   final ev = entry.value as Map? ?? {};
-                  final stageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
-                  final stageIdx = stageRaw.floor().clamp(
-                    0,
-                    stageNames.length - 1,
-                  );
-                  final stageName = stageNames[stageIdx];
-                  final summariesCount =
-                      (ev['stage_summaries'] as List?)?.length ?? 0;
+                  final evStageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
+                  final evStageIdx = evStageRaw.floor().clamp(0, stageNames.length - 1);
+                  final evStageName = stageNames[evStageIdx];
+                  final stageSummary = ev['stage_summary']?.toString() ?? '';
+                  final similarity = (ev['similarity'] as num?)?.toDouble();
                   final flag = activeIds.contains(entry.key)
                       ? '🟡 활성'
                       : finishedIds.contains(entry.key)
@@ -856,7 +942,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       : possibleIds.contains(entry.key)
                       ? '🔵 가능'
                       : '⚪ 미시작';
-                  return '$flag [${entry.key}] $stageName(${stageRaw.toStringAsFixed(1)}) 요약${summariesCount}개';
+                  final simStr = similarity != null ? ' 유사도:${similarity.toStringAsFixed(2)}' : '';
+                  final summaryStr = stageSummary.isNotEmpty ? ' "$stageSummary"' : '';
+                  return '$flag [${entry.key}] $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
                 }(),
               if (possibleIds.isNotEmpty) '발생가능: ${possibleIds.join(", ")}',
             ]),
@@ -922,6 +1010,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     .join('\n');
               }(),
             ]),
+            const SizedBox(height: 10),
+            _debugSection('상태 변화 (raw)', scLines),
+            const SizedBox(height: 10),
+            _debugSection('스테이지 변화', saLines),
           ],
         ),
       ),

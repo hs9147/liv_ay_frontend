@@ -308,39 +308,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           AppLocalizations.of(context).homeGameSlotFullTitle,
           style: const TextStyle(color: Colors.white, fontSize: 16),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context).homeGameSlotFullContent,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
-            ),
-            const SizedBox(height: 12),
-            ...sessions.map((session) {
-              final sId = session['session_id'] as String? ?? '';
-              final title =
-                  session['content_title'] as String? ??
-                  session['title'] as String? ??
-                  sId;
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  title,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context).homeGameSlotFullContent,
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 280),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ...sessions.map((session) {
+                        final sId = session['session_id'] as String? ?? '';
+                        final title =
+                            session['content_title'] as String? ??
+                            session['title'] as String? ??
+                            sId;
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            title,
+                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            '${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
+                            style: const TextStyle(color: Colors.white54, fontSize: 12),
+                          ),
+                          trailing: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.redAccent,
+                          ),
+                          onTap: () => Navigator.pop(ctx, sId),
+                        );
+                      }),
+                    ],
+                  ),
                 ),
-                subtitle: Text(
-                  '${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
-                ),
-                trailing: const Icon(
-                  Icons.delete_outline,
-                  color: Colors.redAccent,
-                ),
-                onTap: () => Navigator.pop(ctx, sId),
-              );
-            }),
-          ],
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
