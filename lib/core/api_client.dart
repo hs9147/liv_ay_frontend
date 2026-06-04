@@ -469,6 +469,8 @@ class ApiClient {
       await _get('/credit/transactions', query: {'page': page, 'size': 20});
   Future<Map<String, dynamic>> getRevenue() async =>
       await _get('/credit/revenue');
+  Future<Map<String, dynamic>> getCashRate() async =>
+      await _get('/credit/cash-rate');
   Future<Map<String, dynamic>> requestCashout(
     Map<String, dynamic> data,
   ) async => await _post('/credit/cashout', data: data);
