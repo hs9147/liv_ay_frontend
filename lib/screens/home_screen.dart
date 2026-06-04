@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -17,6 +19,7 @@ import '../providers/multi_game_provider.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
 import 'ugc_creation_screen.dart';
+import 'content_search_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -26,7 +29,25 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _dailyClaimed = false;
+  String? _claimedKstDate;
+  Timer? _midnightTimer;
+
+  static String _todayKst() {
+    final now = DateTime.now().toUtc().add(const Duration(hours: 9));
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  bool get _dailyClaimed => _claimedKstDate == _todayKst();
+
+  void _markClaimedAndScheduleReset() {
+    _claimedKstDate = _todayKst();
+    _midnightTimer?.cancel();
+    final now = DateTime.now().toUtc().add(const Duration(hours: 9));
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(nextMidnight.difference(now), () {
+      if (mounted) setState(() => _claimedKstDate = null);
+    });
+  }
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
   String _searchQuery = '';
@@ -65,6 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _midnightTimer?.cancel();
     _searchController.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -621,29 +643,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // =========================================================================
 
   Widget _buildSearchBar() {
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocus,
-      style: const TextStyle(color: Colors.white),
-      textInputAction: TextInputAction.search,
-      onSubmitted: _submitSearch,
-      decoration: InputDecoration(
-        hintText: AppLocalizations.of(context).homeSearchPlaceholder,
-        hintStyle: const TextStyle(color: Colors.white38),
-        prefixIcon: const Icon(Icons.search, color: Colors.white38),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                icon: const Icon(Icons.close, color: Colors.white38),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() => _searchQuery = '');
-                },
-              )
-            : null,
-        filled: true,
-        fillColor: const Color(0xFF2A2A3E),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        contentPadding: const EdgeInsets.symmetric(vertical: 0),
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContentSearchScreen(
+            onPlay: (contentId) => _startNewGame(contentId),
+          ),
+        ),
+      ),
+      child: AbsorbPointer(
+        child: TextField(
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context).homeSearchPlaceholder,
+            hintStyle: const TextStyle(color: Colors.white38),
+            prefixIcon: const Icon(Icons.search, color: Colors.white38),
+            filled: true,
+            fillColor: const Color(0xFF2A2A3E),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            contentPadding: const EdgeInsets.symmetric(vertical: 0),
+          ),
+        ),
       ),
     );
   }
@@ -973,7 +994,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               .syncBalance(res['coin_balance'] as int);
                         }
                         if (context.mounted) {
-                          setState(() => _dailyClaimed = true);
+                          setState(_markClaimedAndScheduleReset);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -989,7 +1010,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         if (e.error is ApiException &&
                             (e.error as ApiException).statusCode == 429) {
                           if (context.mounted) {
-                            setState(() => _dailyClaimed = true);
+                            setState(_markClaimedAndScheduleReset);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
