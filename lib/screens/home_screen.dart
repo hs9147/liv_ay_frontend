@@ -19,6 +19,7 @@ import '../providers/multi_game_provider.dart';
 import 'report_screen.dart';
 import 'store_screen.dart';
 import 'ugc_creation_screen.dart';
+import 'content_search_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -629,29 +630,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // =========================================================================
 
   Widget _buildSearchBar() {
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocus,
-      style: const TextStyle(color: Colors.white),
-      textInputAction: TextInputAction.search,
-      onSubmitted: _submitSearch,
-      decoration: InputDecoration(
-        hintText: AppLocalizations.of(context).homeSearchPlaceholder,
-        hintStyle: const TextStyle(color: Colors.white38),
-        prefixIcon: const Icon(Icons.search, color: Colors.white38),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                icon: const Icon(Icons.close, color: Colors.white38),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() => _searchQuery = '');
-                },
-              )
-            : null,
-        filled: true,
-        fillColor: const Color(0xFF2A2A3E),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        contentPadding: const EdgeInsets.symmetric(vertical: 0),
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContentSearchScreen(
+            onPlay: (contentId) => _startNewGame(contentId),
+          ),
+        ),
+      ),
+      child: AbsorbPointer(
+        child: TextField(
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context).homeSearchPlaceholder,
+            hintStyle: const TextStyle(color: Colors.white38),
+            prefixIcon: const Icon(Icons.search, color: Colors.white38),
+            filled: true,
+            fillColor: const Color(0xFF2A2A3E),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            contentPadding: const EdgeInsets.symmetric(vertical: 0),
+          ),
+        ),
       ),
     );
   }
