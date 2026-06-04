@@ -5498,11 +5498,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           minimumSize: const Size(0, 32),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: () => setState(() {
-                          if (_maxPlayers == 1) {
-                            // 싱글: 이미 주인공이면 해제 불가
+                      if (_maxPlayers == 1) ...[
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          onTap: () => setState(() {
                             if (!c.isProtagonist) {
                               for (final ch in _characters) {
                                 ch.isProtagonist = false;
@@ -5510,37 +5509,34 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               c.isProtagonist = true;
                               _scheduleSave();
                             }
-                          } else {
-                            c.isProtagonist = !c.isProtagonist;
-                            _scheduleSave();
-                          }
-                        }),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: Checkbox(
-                                value: c.isProtagonist,
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                activeColor: Colors.purpleAccent,
-                                side: const BorderSide(color: Colors.white38),
-                                onChanged: (_) {},
+                          }),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: Checkbox(
+                                  value: c.isProtagonist,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  activeColor: Colors.purpleAccent,
+                                  side: const BorderSide(color: Colors.white38),
+                                  onChanged: (_) {},
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Text(
-                              '주인공',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
+                              const SizedBox(width: 6),
+                              const Text(
+                                '주인공',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
