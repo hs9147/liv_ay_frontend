@@ -2999,26 +2999,47 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        if (_coverImageUrl != null) ...[
-                          GestureDetector(
-                            onTap: _openCoverImagePicker,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: CachedNetworkImage(
-                                imageUrl: _coverImageUrl!,
-                                cacheKey: _coverImageUrl.hashCode.toString(),
-                                width: 56,
-                                height: 84,
-                                fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.white24,
-                                ),
-                              ),
-                            ),
+                        // 이제 if 문 없이 항상 GestureDetector와 SizedBox를 렌더링합니다.
+                        GestureDetector(
+                          onTap: _openCoverImagePicker, // 기본 이미지를 눌러도 이미지 피커가 열리도록 유지
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: _coverImageUrl != null
+                                ? CachedNetworkImage(
+                                    imageUrl: _coverImageUrl!,
+                                    cacheKey: _coverImageUrl.hashCode.toString(),
+                                    width: 80,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                    errorWidget: (_, __, ___) => const Icon(
+                                      Icons.broken_image,
+                                      color: Colors.white24,
+                                    ),
+                                  )
+                                : const SizedBox(
+                                    width: 80,
+                                    height: 120,
+                                    // [방법 1] 별도 이미지 파일 없이 깔끔한 다크톤 아이콘 상자 표시
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(color: Colors.white10),
+                                      child: Icon(
+                                        Icons.image,
+                                        color: Colors.white38,
+                                        size: 24,
+                                      ),
+                                    ),
+                                    
+                                    // [방법 2] 만약 준비된 기본 이미지 파일이 있다면 아래 코드를 사용하세요.
+                                    // Image.asset(
+                                    //   'assets/images/default_cover.png', // 실제 에셋 경로
+                                    //   width: 80,
+                                    //   height: 120,
+                                    //   fit: BoxFit.cover,
+                                    // ),
+                                  ),
                           ),
-                          const SizedBox(width: 10),
-                        ],
+                        ),
+                        const SizedBox(width: 10), // 이미지와 버튼 사이 여백 상시 유지
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: (_isLoading || _contentId == null)
@@ -3031,24 +3052,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             ),
                             label: Text(
                               _coverImageUrl != null
-                                  ? AppLocalizations.of(
-                                      context,
-                                    ).ugcCoverImageExistingButton
-                                  : AppLocalizations.of(
-                                      context,
-                                    ).ugcCoverImageNewButton,
+                                  ? AppLocalizations.of(context).ugcCoverImageExistingButton
+                                  : AppLocalizations.of(context).ugcCoverImageNewButton,
                               style: const TextStyle(color: Colors.amberAccent),
                             ),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: Colors.amberAccent),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ],                    ),
                     const SizedBox(height: 12),
                     if (_isPaidExtracting)
                       _buildPaidExtractionProgress()
