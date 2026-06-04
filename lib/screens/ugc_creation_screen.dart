@@ -73,6 +73,7 @@ class _CharacterInput {
   // Multiplayer fields
   bool requiredAppearance = false;
   bool isPlayable = true;
+  bool isProtagonist = false;
   final Set<String> expandedFields = {};
 
   _CharacterInput({
@@ -224,7 +225,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final _eraCtrl = TextEditingController();
   final _gameRulesCtrl = TextEditingController();
 
-  final List<_CharacterInput> _characters = [_CharacterInput()];
+  final List<_CharacterInput> _characters = [_CharacterInput()..isProtagonist = true];
   final List<_RelationshipInput> _relationships = [];
   final List<_EventInput> _events = [];
 
@@ -565,7 +566,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     []
                 ..requiredAppearance =
                     st['required_appearance'] as bool? ?? false
-                ..isPlayable = st['is_playable'] as bool? ?? true;
+                ..isPlayable = st['is_playable'] as bool? ?? true
+                ..isProtagonist = c['is_protagonist'] as bool? ?? false;
           if (voice != null) {
             final tone = voice['tone'] as String? ?? '활발';
             ci.voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
@@ -775,7 +777,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'trauma': c.trauma.trim(),
         },
         'relationships': {},
-        'is_protagonist': _maxPlayers == 1 && i == 0,
+        'is_protagonist': c.isProtagonist,
       };
     });
   }
@@ -5364,7 +5366,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Text(
-                  '캐릭터 ${i + 1}${(_maxPlayers == 1 && i == 0) ? " ${AppLocalizations.of(context).ugcCharProtagonistMarker}" : ""}',
+                  c.name.trim().isEmpty
+                      ? '캐릭터 ${i + 1}'
+                      : c.name.trim(),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -5463,6 +5467,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       OutlinedButton.icon(
                         onPressed: _isLoading ? null : () => _openImageGen(i),
@@ -5493,6 +5498,49 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           minimumSize: const Size(0, 32),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        onTap: () => setState(() {
+                          if (_maxPlayers == 1) {
+                            // 싱글: 이미 주인공이면 해제 불가
+                            if (!c.isProtagonist) {
+                              for (final ch in _characters) {
+                                ch.isProtagonist = false;
+                              }
+                              c.isProtagonist = true;
+                              _scheduleSave();
+                            }
+                          } else {
+                            c.isProtagonist = !c.isProtagonist;
+                            _scheduleSave();
+                          }
+                        }),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: Checkbox(
+                                value: c.isProtagonist,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                activeColor: Colors.purpleAccent,
+                                side: const BorderSide(color: Colors.white38),
+                                onChanged: (_) {},
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              '주인공',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -5504,7 +5552,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               label: '${AppLocalizations.of(context).ugcCharNameHint} *',
               hint: AppLocalizations.of(context).ugcCharNameHint,
               initialValue: c.name,
-              onChanged: (v) => c.name = v,
+              onChanged: (v) => setState(() => c.name = v),
             ),
             if (c.titles.isNotEmpty) ...[
               const SizedBox(height: 6),
