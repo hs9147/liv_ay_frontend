@@ -77,7 +77,7 @@ class _CharacterInput {
 
   _CharacterInput({
     this.name = '',
-    this.race = 'human',
+    this.race = '',
     this.personality = '',
     this.speechStyle = '',
     this.gender = 'unknown',
