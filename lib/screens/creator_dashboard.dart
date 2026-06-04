@@ -145,13 +145,17 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final revenueAsync = ref.watch(revenueProvider);
+    final cashRateAsync = user.isProCreator ? ref.watch(cashRateProvider) : null;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).dashAppbarTitle),
       ),
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(revenueProvider),
+        onRefresh: () async {
+          ref.invalidate(revenueProvider);
+          if (user.isProCreator) ref.invalidate(cashRateProvider);
+        },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16.0),
@@ -186,6 +190,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                       pendingAmount,
                       excludedAmount,
                       user.isProCreator),
+                  if (user.isProCreator && cashRateAsync != null) ...[
+                    const SizedBox(height: 16),
+                    _buildCashRateCard(cashRateAsync),
+                  ],
                   if (!user.isProCreator) ...[
                     const SizedBox(height: 16),
                     _buildProBanner(context),
@@ -331,6 +339,78 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           )
         ],
       ),
+    );
+  }
+
+  Widget _buildCashRateCard(AsyncValue<Map<String, dynamic>> cashRateAsync) {
+    return Card(
+      color: const Color(0xFF1E1E1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: cashRateAsync.when(
+          loading: () => const Center(
+              child: CircularProgressIndicator(color: Colors.purpleAccent)),
+          error: (_, __) => Text(
+            '캐시 시세를 불러올 수 없습니다.',
+            style: const TextStyle(color: Colors.red, fontSize: 13),
+          ),
+          data: (data) {
+            final double cashRate = (data['cash_rate_krw'] as num?)?.toDouble() ?? 0;
+            final int revenueRate = data['revenue_rate'] as int? ?? 0;
+            final double royalty = (data['expected_royalty_krw'] as num?)?.toDouble() ?? 0;
+            final String date = data['date'] as String? ?? '';
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.monetization_on, color: Colors.amber, size: 18),
+                    const SizedBox(width: 6),
+                    const Text('캐시 시세',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    const Spacer(),
+                    Text('기준일: $date',
+                        style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _cashRateRow('캐시 시세', '${cashRate.toStringAsFixed(2)} KRW / 보석'),
+                const SizedBox(height: 6),
+                _cashRateRow('수익률', '$revenueRate%'),
+                const SizedBox(height: 6),
+                _cashRateRow(
+                  '예상 로열티',
+                  '${royalty.toStringAsFixed(4)} KRW / 보석',
+                  highlight: true,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '* 보석 1개 소비 시 크리에이터에게 귀속되는 예상 금액입니다.\n* 매일 자정 업데이트됩니다.',
+                  style: TextStyle(color: Colors.white38, fontSize: 11),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _cashRateRow(String label, String value, {bool highlight = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        Text(
+          value,
+          style: TextStyle(
+            color: highlight ? Colors.purpleAccent : Colors.white,
+            fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
+            fontSize: 13,
+          ),
+        ),
+      ],
     );
   }
 
