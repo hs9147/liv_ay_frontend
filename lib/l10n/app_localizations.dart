@@ -1383,7 +1383,7 @@ class AppLocalizations {
     'ugcEventNameHint': '예: 첫 문담',
     'ugcEventStageRange': '발생 구간',
     'ugcEventPriority': '중요도',
-    'ugcEventRequiredChars': '등장인물',
+    'ugcEventOnstageChars': '등장인물',
     'ugcEventTriggersTitle': '발생조건',
     'ugcEventTriggersEventStages': '사건 진행단계 조건',
     'ugcEventTriggersEventResults': '사건 진행결과 조건',
