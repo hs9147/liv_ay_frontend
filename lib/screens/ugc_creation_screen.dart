@@ -5501,28 +5501,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       if (_maxPlayers == 1) ...[
                         const SizedBox(height: 8),
                         GestureDetector(
-                          onTap: () => setState(() {
+                          // 1. Row 내부의 투명한 빈 공간을 눌러도 터치가 완벽하게 인식되도록 설정
+                          behavior: HitTestBehavior.opaque, 
+                          onTap: () {
                             if (!c.isProtagonist) {
-                              for (final ch in _characters) {
-                                ch.isProtagonist = false;
-                              }
-                              c.isProtagonist = true;
-                              _scheduleSave();
+                              setState(() {
+                                // 모든 캐릭터의 주인공 플래그를 해제하고 현재 캐릭터만 지정
+                                for (final ch in _characters) {
+                                  ch.isProtagonist = false;
+                                }
+                                c.isProtagonist = true;
+                              });
+                              // 💡 UI 상태 변경과 직접 상관없는 저장 로직은 setState 외부에서 실행하는 것이 깔끔합니다.
+                              _scheduleSave(); 
                             }
-                          }),
+                          },
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: Checkbox(
-                                  value: c.isProtagonist,
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  activeColor: Colors.purpleAccent,
-                                  side: const BorderSide(color: Colors.white38),
-                                  onChanged: (_) {},
+                              // 2. 체크박스가 자체적으로 터치 이벤트를 먹어버리는 현상을 방지
+                              IgnorePointer(
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: Checkbox(
+                                    value: c.isProtagonist,
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    activeColor: Colors.purpleAccent,
+                                    side: const BorderSide(color: Colors.white38),
+                                    // IgnorePointer 덕분에 이 onChanged는 호출되지 않고 부모 onTap으로 전달됩니다.
+                                    onChanged: (_) {}, 
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 6),
