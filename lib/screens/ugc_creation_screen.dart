@@ -5526,9 +5526,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 }
                                 c.isProtagonist = true;
                               });
-                              // 💡 UI 상태 변경과 직접 상관없는 저장 로직은 setState 외부에서 실행하는 것이 깔끔합니다.
-                              _scheduleSave(); 
                             }
+                            else {
+                              setState(() {
+                                c.isProtagonist = false;
+                              });
+                              _scheduleSave();
+                            }
+                            // 💡 UI 상태 변경과 직접 상관없는 저장 로직은 setState 외부에서 실행하는 것이 깔끔합니다.
+                            _scheduleSave(); 
                           },
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
