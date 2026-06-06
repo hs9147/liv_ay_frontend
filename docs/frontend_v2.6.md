@@ -110,7 +110,7 @@ interface SceneExtractedEvent {
   }>;
 
   // ── 캐릭터 행동맥락 ────────────────────────────────────────────
-  character_actions: Record<string, {
+  character_behavioral: Record<string, {
     background?: string;
     values?: string;
     restrictions?: string;
@@ -472,7 +472,7 @@ export interface SceneExtractedEvent {
   character_locations: Array<{ character_name: string; location_keyword: string }>;
   character_states: Array<{ character_name: string; stat: string; min_value: number | null; max_value: number | null }>;
   character_relations: Array<{ char_a: string; char_b: string; relation: 'affection'|'hostility'|'trust'|'fear'; min_value: number | null; max_value: number | null }>;
-  character_actions: Record<string, { background?: string; values?: string; restrictions?: string; desires?: string; abilities?: string; trauma?: string }>;
+  character_behavioral: Record<string, { background?: string; values?: string; restrictions?: string; desires?: string; abilities?: string; trauma?: string }>;
   world_state: { era?: string; period?: string; date?: string; time_of_day?: string; region?: string; place?: string };
 }
 

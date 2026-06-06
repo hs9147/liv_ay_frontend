@@ -64,7 +64,7 @@ Authorization: Bearer {token}
 ```ts
 interface ExtractResponse {
   characters: CharacterCreateRequest[];
-  character_relationships: CharacterRelationship[];
+  initial_behavioral: CharacterRelationship[];
   events: Event[];
   warnings: string[];
   audio_recommendations: AudioRecommendation;
@@ -263,7 +263,7 @@ interface SceneExtractedEvent {
   }>;
 
   // ── 캐릭터 행동맥락 (사건 내 등장 인물별) ─────────────
-  character_actions: Record<string, {
+  character_behavioral: Record<string, {
     background?: string;    // 배경
     values?: string;        // 가치관
     restrictions?: string;  // 제약
@@ -578,7 +578,7 @@ export interface ContentStructureExtractRequest {
 
 export interface FreeExtractResponse {
   characters: CharacterCreateRequest[];
-  character_relationships: CharacterRelationship[];
+  initial_behavioral: CharacterRelationship[];
   events: Event[];
   warnings: string[];
   audio_recommendations: AudioRecommendation;
@@ -639,7 +639,7 @@ export interface SceneExtractedEvent {
     min_value: number | null;
     max_value: number | null;
   }>;
-  character_actions: Record<string, {
+  character_behavioral: Record<string, {
     background?: string;
     values?: string;
     restrictions?: string;

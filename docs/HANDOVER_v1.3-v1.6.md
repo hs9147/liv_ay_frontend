@@ -120,7 +120,7 @@ grep -r 'cloud_firestore\|FirebaseFirestore' lib/
 - **PopScope 래핑:** 뒤로가기 시 `_saveDraftToApi()` 자동 호출
 - **AppBar 임시저장 버튼:** `_draftContentId != null`일 때 저장 아이콘 버튼 노출
 - `_saveDraftToApi()`: `apiClient.updateContent(_draftContentId!, _buildUpdatePayload())` 호출
-- `_buildUpdatePayload()`: `{title, synopsis, context, characters, character_relationships, events}` 수집
+- `_buildUpdatePayload()`: `{title, synopsis, context, characters, initial_behavioral, events}` 수집
 
 ---
 

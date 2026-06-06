@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'core/app_globals.dart';
-import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/image_styles_provider.dart';
 import 'providers/locale_provider.dart';
@@ -14,10 +12,6 @@ import 'services/purchase_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
 
   // google_mobile_ads / in_app_purchase 는 웹 미지원 — 모바일에서만 초기화
   if (!kIsWeb) {

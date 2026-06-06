@@ -6,7 +6,7 @@ The Flutter creation screen now calls:
 
 - `POST /api/v1/content/extract-structure`
 - Request: `title`, `synopsis`, `context`, `max_characters`, `max_events`
-- Response used by frontend: `characters`, `character_relationships`, `events`, `warnings`
+- Response used by frontend: `characters`, `initial_behavioral`, `events`, `warnings`
 
 The frontend has been updated to match the current backend models:
 
@@ -31,7 +31,7 @@ Plain `subscription.plan == "pro"` should remain a subscription flag only. The f
 
 ### 1. Add characters to content update
 
-Current `PATCH /api/v1/content/{content_id}` supports `title`, `synopsis`, `context`, `is_adult`, `character_relationships`, and `events`, but not `characters`.
+Current `PATCH /api/v1/content/{content_id}` supports `title`, `synopsis`, `context`, `is_adult`, `initial_behavioral`, and `events`, but not `characters`.
 
 Please add:
 
@@ -43,7 +43,7 @@ class ContentUpdateRequest(BaseModel):
     is_adult: Optional[bool] = None
     characters: Optional[list[CharacterCreateRequest]] = None
     background: Optional[BackgroundCreateRequest] = None
-    character_relationships: Optional[list[CharacterRelationship]] = None
+    initial_behavioral: Optional[list[CharacterRelationship]] = None
     events: Optional[list[Event]] = None
 ```
 
@@ -61,7 +61,7 @@ Until this API is available, the frontend blocks AI structure re-extraction on a
 
 ### 2. Make detail response model include structure fields
 
-`ContentService.get_content_detail()` already returns `character_relationships` and `events`, but `ContentDetail` does not declare them.
+`ContentService.get_content_detail()` already returns `initial_behavioral` and `events`, but `ContentDetail` does not declare them.
 
 Please update `ContentDetail`:
 
@@ -74,7 +74,7 @@ class ContentDetail(BaseModel):
     context: str
     characters: list[Character]
     background: Optional[Background]
-    character_relationships: list[CharacterRelationship] = Field(default_factory=list)
+    initial_behavioral: list[CharacterRelationship] = Field(default_factory=list)
     events: list[Event] = Field(default_factory=list)
     is_adult: bool
     avg_rating: float
@@ -92,10 +92,10 @@ Please keep `POST /api/v1/content/extract-structure` response compatible with `C
 - `characters[].internal.appearance`
 - `characters[].internal.speech_style`
 - `characters[].internal.base_image_url`
-- `character_relationships[].char_a`
-- `character_relationships[].char_b`
-- `character_relationships[].favor`
-- `character_relationships[].hostility`
+- `initial_behavioral[].char_a`
+- `initial_behavioral[].char_b`
+- `initial_behavioral[].favor`
+- `initial_behavioral[].hostility`
 - `events[].event_id`
 - `events[].name`
 - `events[].description`
@@ -108,7 +108,7 @@ Avoid adding frontend-only fields such as `relation_type`, `description` on rela
 ### 4. Suggested acceptance checks
 
 - `POST /content/extract-structure` returns a response that validates as `ContentStructureExtractResponse`.
-- `PATCH /content/{content_id}` with `characters`, `character_relationships`, and `events` updates the unpublished draft.
+- `PATCH /content/{content_id}` with `characters`, `initial_behavioral`, and `events` updates the unpublished draft.
 - `GET /content/{content_id}` returns the updated characters, relationships, and events.
 - Existing character image URLs stored in `internal.base_image_url` survive character updates when the character name is unchanged.
 - RAG re-index runs after updates to `context`, `characters`, or `events`.
