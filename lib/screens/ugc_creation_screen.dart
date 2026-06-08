@@ -1922,7 +1922,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _extractStructureFromContext() async {
     if (_isLoading || _isExtractingStructure) return;
 
-    if (widget.contentId != null && _contentStatus != 'draft') {
+    if (widget.contentId != null && _contentStatus == 'registered') {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -2057,7 +2057,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _extractStructurePaid() async {
     if (_isLoading || _isExtractingStructure || _isPaidExtracting) return;
 
-    if (widget.contentId != null && _contentStatus != 'draft') {
+    if (widget.contentId != null && _contentStatus == 'registered') {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -3018,7 +3018,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
 
     if (confirmed != true || !mounted) return;
-    setState(() => _editUnlocked = true);
+    if (_contentId == null) {
+      setState(() => _editUnlocked = true);
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.unregisterContent(_contentId!);
+      if (mounted) {
+        setState(() {
+          _contentStatus = 'saved';
+          _editUnlocked = true;
+        });
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : AppLocalizations.of(context).ugcRegisterError;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
