@@ -703,7 +703,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
           ? rawTimeout
           : 'none';
-      _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
+      _gameRulesCtrl.text = _capLength(
+        (data['game_rules'] as String?) ?? '',
+        300,
+      );
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
       _partySizeLimit = ((data['party_size_limit'] as int?) ?? 1).clamp(1, 5);
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
@@ -2367,6 +2370,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return text.isEmpty ? fallback : text;
   }
 
+  /// 입력 필드의 최대 글자 수를 넘는 내용을 잘라낸다 (불러오기 시 초과 데이터 방지)
+  String _capLength(String value, int maxLength) =>
+      value.length > maxLength ? value.substring(0, maxLength) : value;
+
   static const _kValidAgeGroups = {'불명', '아동', '청소년', '청년', '성인', '중년', '고령'};
 
   String _validAgeGroup(dynamic value) {
@@ -2412,7 +2419,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ..eventId = m['event_id']?.toString() ?? ''
           ..eventName = m['event_name']?.toString() ?? ''
           ..stage = (m['stage'] as int?) ?? 0
-          ..result = m['result']?.toString() ?? '';
+          ..result = _capLength(m['result']?.toString() ?? '', 200);
       }).toList()
       ..characterStates = ((data['character_states'] as List?) ?? []).map((
         item,
@@ -2481,7 +2488,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ..eventId = m['event_id']?.toString() ?? ''
           ..eventName = m['event_name']?.toString() ?? ''
           ..stage = (m['stage'] as num?)?.toInt() ?? 0
-          ..result = m['result']?.toString() ?? '';
+          ..result = _capLength(m['result']?.toString() ?? '', 200);
       }).toList()
       ..characterStates = ((data['character_states'] as List?) ?? []).map((
         item,
@@ -3544,7 +3551,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '\${_gameRulesCtrl.text.length}/300',
+                                '${_gameRulesCtrl.text.length}/300',
                                 style: const TextStyle(
                                   color: Colors.white38,
                                   fontSize: 11,
