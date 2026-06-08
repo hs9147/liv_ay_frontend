@@ -1150,6 +1150,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             content: Text(AppLocalizations.of(context).ugcRegisterSuccess),
           ),
         );
+        // 첫 등록 보상(코인 지급) 및 first_content_posted 갱신을 반영해
+        // 홈 화면의 첫 콘텐츠 안내 배너가 즉시 사라지도록 동기화
+        ref.read(userProvider.notifier).fetchMe();
       }
     } on DioException catch (e) {
       if (!mounted) return;
