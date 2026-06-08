@@ -238,6 +238,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   int _paidExtractCharCount = 0;
   bool _isPublished = false;
   bool _hasChanges = false;
+  bool _editUnlocked = false;
   String? _contentId;
   String _contentStatus = 'draft';
   Map<String, dynamic>? _evalResult;
@@ -1170,6 +1171,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
+
+  bool get _isRegistrationLocked => _contentStatus == 'registered' && !_editUnlocked;
 
   bool get _hasStructureInput {
     final hasCharacters = _characters.any(
@@ -2907,6 +2910,45 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _confirmUnlockEdit() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(
+          AppLocalizations.of(context).ugcUnlockEditTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).ugcUnlockEditDesc,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orangeAccent,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(context).ugcUnlockEditButton,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _editUnlocked = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
@@ -2941,7 +2983,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
           backgroundColor: Colors.black,
           actions: [
-            if (_isPublished && _hasChanges) ...[
+            if (_isRegistrationLocked) ...[
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, color: Colors.cyanAccent),
+                tooltip: AppLocalizations.of(context).ugcUnlockEditTooltip,
+                onPressed: _isLoading ? null : _confirmUnlockEdit,
+              ),
+            ] else if (_isPublished && _hasChanges) ...[
               IconButton(
                 icon: const Icon(
                   Icons.save_outlined,
@@ -2969,7 +3017,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ? const Center(
                 child: CircularProgressIndicator(color: Colors.purpleAccent),
               )
-            : SingleChildScrollView(
+            : AbsorbPointer(
+                absorbing: _isRegistrationLocked,
+                child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3887,6 +3937,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       _buildResultCard(),
                   ],
                 ),
+              ),
               ),
       ),
     );

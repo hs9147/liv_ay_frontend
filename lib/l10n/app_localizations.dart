@@ -656,6 +656,7 @@ class AppLocalizations {
   String get ugcAppbarTitleEdit => _t('ugcAppbarTitleEdit');
   String get ugcSaveTooltip => _t('ugcSaveTooltip');
   String get ugcSavePublishedTooltip => _t('ugcSavePublishedTooltip');
+  String get ugcUnlockEditTooltip => _t('ugcUnlockEditTooltip');
   String get ugcDeleteTooltip => _t('ugcDeleteTooltip');
   String get ugcTitleLabel => _t('ugcTitleLabel');
   String get ugcTitleHint => _t('ugcTitleHint');
@@ -786,6 +787,9 @@ class AppLocalizations {
   String get ugcSavePublishedDesc => _t('ugcSavePublishedDesc');
   String get ugcSavePublishedButton => _t('ugcSavePublishedButton');
   String get ugcSavePublishedSuccess => _t('ugcSavePublishedSuccess');
+  String get ugcUnlockEditTitle => _t('ugcUnlockEditTitle');
+  String get ugcUnlockEditDesc => _t('ugcUnlockEditDesc');
+  String get ugcUnlockEditButton => _t('ugcUnlockEditButton');
   String get ugcCharNameHint => _t('ugcCharNameHint');
   String get ugcGenderLabel => _t('ugcGenderLabel');
   String get ugcGenderUnknown => _t('ugcGenderUnknown');
@@ -1214,6 +1218,7 @@ class AppLocalizations {
     'ugcAppbarTitleEdit': '작품 편집',
     'ugcSaveTooltip': '저장하기',
     'ugcSavePublishedTooltip': '수정본 저장',
+    'ugcUnlockEditTooltip': '작품 수정',
     'ugcDeleteTooltip': '작품 삭제',
     'ugcTitleLabel': '콘텐츠 제목',
     'ugcTitleHint': '예: 달빛 아래 검사',
@@ -1337,6 +1342,9 @@ class AppLocalizations {
     'ugcSavePublishedDesc': '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
     'ugcSavePublishedButton': '저장',
     'ugcSavePublishedSuccess': '저장되었습니다. 공개가 취소되었습니다.',
+    'ugcUnlockEditTitle': '작품 수정',
+    'ugcUnlockEditDesc': '등록상태가 해제됩니다. 수정을 진행하시겠습니까?',
+    'ugcUnlockEditButton': '수정하기',
     'ugcCharNameHint': '캐릭터 이름',
     'ugcGenderLabel': '성별',
     'ugcGenderUnknown': '미지정',
@@ -2027,6 +2035,7 @@ class AppLocalizations {
     'ugcAppbarTitleEdit': 'Edit Work',
     'ugcSaveTooltip': 'Save Draft',
     'ugcSavePublishedTooltip': 'Save Changes',
+    'ugcUnlockEditTooltip': 'Edit Work',
     'ugcDeleteTooltip': 'Delete Work',
     'ugcTitleLabel': 'Content Title',
     'ugcTitleHint': 'e.g. Knight Under the Moonlight',
@@ -2158,6 +2167,10 @@ class AppLocalizations {
         'Editing a published work sets it to saved and unpublishes it. Continue?',
     'ugcSavePublishedButton': 'Save',
     'ugcSavePublishedSuccess': 'Saved. Publication cancelled.',
+    'ugcUnlockEditTitle': 'Edit Work',
+    'ugcUnlockEditDesc':
+        'Registration status will be cancelled. Continue editing?',
+    'ugcUnlockEditButton': 'Edit',
     'ugcCharNameHint': 'Character name',
     'ugcGenderLabel': 'Gender',
     'ugcGenderUnknown': 'Unspecified',
@@ -2855,6 +2868,7 @@ class AppLocalizations {
     'ugcAppbarTitleEdit': '作品編集',
     'ugcSaveTooltip': '下書き保存',
     'ugcSavePublishedTooltip': '変更を保存',
+    'ugcUnlockEditTooltip': '作品を編集',
     'ugcDeleteTooltip': '作品を削除',
     'ugcTitleLabel': 'コンテンツタイトル',
     'ugcTitleHint': '例：月明かりの騎士',
@@ -2973,6 +2987,9 @@ class AppLocalizations {
     'ugcSavePublishedDesc': '公開中の作品を編集すると保存済みになり非公開になります。続行しますか？',
     'ugcSavePublishedButton': '保存',
     'ugcSavePublishedSuccess': '保存しました。公開をキャンセルしました。',
+    'ugcUnlockEditTitle': '作品を編集',
+    'ugcUnlockEditDesc': '登録状態が解除されます。編集を続行しますか？',
+    'ugcUnlockEditButton': '編集する',
     'ugcCharNameHint': 'キャラクター名',
     'ugcGenderLabel': '性別',
     'ugcGenderUnknown': '未指定',
@@ -3588,6 +3605,7 @@ class AppLocalizations {
     'ugcAppbarTitleEdit': '编辑作品',
     'ugcSaveTooltip': '保存草稿',
     'ugcSavePublishedTooltip': '保存更改',
+    'ugcUnlockEditTooltip': '修改作品',
     'ugcDeleteTooltip': '删除作品',
     'ugcTitleLabel': '内容标题',
     'ugcTitleHint': '例：月光下的骑士',
@@ -3706,6 +3724,9 @@ class AppLocalizations {
     'ugcSavePublishedDesc': '编辑已发布的作品将使其变为已保存并取消发布。继续吗？',
     'ugcSavePublishedButton': '保存',
     'ugcSavePublishedSuccess': '已保存。发布已取消。',
+    'ugcUnlockEditTitle': '修改作品',
+    'ugcUnlockEditDesc': '注册状态将被解除。要继续修改吗？',
+    'ugcUnlockEditButton': '修改',
     'ugcCharNameHint': '角色名称',
     'ugcGenderLabel': '性别',
     'ugcGenderUnknown': '未指定',
