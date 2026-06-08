@@ -336,6 +336,15 @@ class ApiClient {
       await _post('/content/$id/register');
   Future<Map<String, dynamic>> unregisterContent(String id) async =>
       await _post('/content/$id/unregister');
+  Future<Map<String, dynamic>> mergeCharacters(
+    String contentId, {
+    required String charAId,
+    required String charBId,
+  }) async =>
+      await _post('/content/$contentId/characters/merge', data: {
+        'char_a_id': charAId,
+        'char_b_id': charBId,
+      });
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;

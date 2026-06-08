@@ -1144,6 +1144,109 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _mergeCharacter(int sourceIndex) async {
+    if (_contentId == null) return;
+    final source = _characters[sourceIndex];
+    if (source.characterId == null || source.characterId!.isEmpty) return;
+
+    // 병합 대상(B) 후보: source 제외, characterId 있는 캐릭터만
+    final targets = _characters
+        .where((c) => c != source &&
+            c.characterId != null &&
+            c.characterId!.isNotEmpty)
+        .toList();
+    if (targets.isEmpty) return;
+
+    // Step 1: B 캐릭터 선택
+    final l10n = AppLocalizations.of(context);
+    final target = await showDialog<_CharacterInput>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: Text(
+          l10n.ugcCharMergeSelectTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        children: targets
+            .map(
+              (c) => SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, c),
+                child: Text(
+                  c.name.trim().isEmpty ? '(이름 없음)' : c.name.trim(),
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+    if (target == null || !mounted) return;
+
+    final aName = source.name.trim().isEmpty ? '(이름 없음)' : source.name.trim();
+    final bName = target.name.trim().isEmpty ? '(이름 없음)' : target.name.trim();
+
+    // Step 2: 확인 다이얼로그
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: Text(
+          l10n.ugcCharMergeConfirmTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          l10n.ugcCharMergeConfirmBody(aName, bName),
+          style: const TextStyle(color: Colors.white70, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel,
+                style: const TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepOrangeAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.ugcCharMergeConfirmButton,
+                style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    // Step 3: API 호출
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.mergeCharacters(
+        _contentId!,
+        charAId: source.characterId!,
+        charBId: target.characterId!,
+      );
+      if (!mounted) return;
+      // 서버에서 전체 데이터 재로드 (이벤트 참조 변경 포함)
+      await _loadExistingContent(contentId: _contentId!);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.ugcCharMergeSuccess)),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final code = e.response?.statusCode;
+      final msg = code == 400
+          ? l10n.ugcCharMergeError400
+          : code == 403
+              ? l10n.ugcCharMergeError403
+              : (e.error is ApiException)
+                  ? (e.error as ApiException).message
+                  : l10n.ugcCharMergeErrorNetwork;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _registerContent() async {
     if (_contentId == null) return;
     setState(() => _isLoading = true);
@@ -5567,16 +5670,58 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
                 const Spacer(),
                 if (_characters.length > 1)
-                  IconButton(
+                  PopupMenuButton<String>(
                     icon: const Icon(
-                      Icons.delete_outline,
-                      color: Colors.redAccent,
+                      Icons.more_vert,
+                      color: Colors.white54,
                       size: 20,
                     ),
-                    tooltip: AppLocalizations.of(context).ugcCharDeleteTooltip,
+                    color: const Color(0xFF2A2A3C),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () => setState(() => _characters.removeAt(i)),
+                    onSelected: (action) {
+                      if (action == 'delete') {
+                        setState(() => _characters.removeAt(i));
+                      } else if (action == 'merge') {
+                        _mergeCharacter(i);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      if (c.characterId != null &&
+                          c.characterId!.isNotEmpty &&
+                          _characters.any((other) =>
+                              other != c &&
+                              other.characterId != null &&
+                              other.characterId!.isNotEmpty))
+                        PopupMenuItem(
+                          value: 'merge',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.merge_type,
+                                  size: 18, color: Colors.cyanAccent),
+                              const SizedBox(width: 8),
+                              Text(
+                                AppLocalizations.of(context).ugcCharMergeAction,
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.delete_outline,
+                                size: 18, color: Colors.redAccent),
+                            const SizedBox(width: 8),
+                            Text(
+                              AppLocalizations.of(context).ugcCharDeleteAction,
+                              style: const TextStyle(color: Colors.redAccent),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),

@@ -825,6 +825,17 @@ class AppLocalizations {
   String get ugcCharImageGenButtonNew => _t('ugcCharImageGenButtonNew');
   String get ugcCharImageGenButtonRegen => _t('ugcCharImageGenButtonRegen');
   String get ugcCharDeleteTooltip => _t('ugcCharDeleteTooltip');
+  String get ugcCharMergeAction => _t('ugcCharMergeAction');
+  String get ugcCharDeleteAction => _t('ugcCharDeleteAction');
+  String get ugcCharMergeSelectTitle => _t('ugcCharMergeSelectTitle');
+  String get ugcCharMergeConfirmTitle => _t('ugcCharMergeConfirmTitle');
+  String ugcCharMergeConfirmBody(String a, String b) =>
+      _f('ugcCharMergeConfirmBody', {'a': a, 'b': b});
+  String get ugcCharMergeConfirmButton => _t('ugcCharMergeConfirmButton');
+  String get ugcCharMergeSuccess => _t('ugcCharMergeSuccess');
+  String get ugcCharMergeError400 => _t('ugcCharMergeError400');
+  String get ugcCharMergeError403 => _t('ugcCharMergeError403');
+  String get ugcCharMergeErrorNetwork => _t('ugcCharMergeErrorNetwork');
   String get ugcCharProtagonistMarker => _t('ugcCharProtagonistMarker');
   String get ugcBehavioralInfo => _t('ugcBehavioralInfo');
   String get ugcAddFieldButton => _t('ugcAddFieldButton');
@@ -1380,6 +1391,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': 'AI로 캐릭터 이미지 생성 (💎 1)',
     'ugcCharImageGenButtonRegen': '이미지 다시 생성 (💎 1)',
     'ugcCharDeleteTooltip': '캐릭터 삭제',
+    'ugcCharMergeAction': '다른 캐릭터로 병합',
+    'ugcCharDeleteAction': '삭제',
+    'ugcCharMergeSelectTitle': '병합할 캐릭터 선택',
+    'ugcCharMergeConfirmTitle': '캐릭터 병합',
+    'ugcCharMergeConfirmBody':
+        '{a}을(를) {b}에 병합합니다.\n\n'
+        '- {a}의 호칭, 비어있는 정보, 관계가 {b}으로 이전됩니다.\n'
+        '- 이벤트에서 {a} 참조가 {b}으로 변경됩니다.\n'
+        '- {a} 캐릭터는 삭제됩니다.\n\n'
+        '이 작업은 되돌릴 수 없습니다.',
+    'ugcCharMergeConfirmButton': '병합',
+    'ugcCharMergeSuccess': '병합 완료',
+    'ugcCharMergeError400': '캐릭터 정보를 찾을 수 없습니다.',
+    'ugcCharMergeError403': '내 작품만 수정할 수 있습니다.',
+    'ugcCharMergeErrorNetwork': '오류가 발생했습니다. 다시 시도해주세요.',
     'ugcCharProtagonistMarker': '(주인공)',
     'ugcBehavioralInfo': '행동정보',
     'ugcAddFieldButton': '항목 추가',
@@ -2205,6 +2231,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': 'Generate Character Image (💎 1)',
     'ugcCharImageGenButtonRegen': 'Regenerate Image (💎 1)',
     'ugcCharDeleteTooltip': 'Delete Character',
+    'ugcCharMergeAction': 'Merge into Another',
+    'ugcCharDeleteAction': 'Delete',
+    'ugcCharMergeSelectTitle': 'Select Target Character',
+    'ugcCharMergeConfirmTitle': 'Merge Characters',
+    'ugcCharMergeConfirmBody':
+        'Merge {a} into {b}.\n\n'
+        '- {a}\'s titles, empty fields, and relationships will be transferred to {b}.\n'
+        '- References to {a} in events will be replaced with {b}.\n'
+        '- The {a} character will be deleted.\n\n'
+        'This action cannot be undone.',
+    'ugcCharMergeConfirmButton': 'Merge',
+    'ugcCharMergeSuccess': 'Merge complete',
+    'ugcCharMergeError400': 'Character not found.',
+    'ugcCharMergeError403': 'Only your own works can be edited.',
+    'ugcCharMergeErrorNetwork': 'An error occurred. Please try again.',
     'ugcCharProtagonistMarker': '(Protagonist)',
     'ugcBehavioralInfo': 'Behavioral Info',
     'ugcAddFieldButton': 'Add Field',
@@ -3024,6 +3065,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎 1）',
     'ugcCharImageGenButtonRegen': '画像再生成（💎 1）',
     'ugcCharDeleteTooltip': 'キャラクターを削除',
+    'ugcCharMergeAction': '別のキャラクターに統合',
+    'ugcCharDeleteAction': '削除',
+    'ugcCharMergeSelectTitle': '統合先キャラクターを選択',
+    'ugcCharMergeConfirmTitle': 'キャラクター統合',
+    'ugcCharMergeConfirmBody':
+        '{a}を{b}に統合します。\n\n'
+        '- {a}の称号・不足情報・関係が{b}に引き継がれます。\n'
+        '- イベント内の{a}参照が{b}に変更されます。\n'
+        '- {a}キャラクターは削除されます。\n\n'
+        'この操作は元に戻せません。',
+    'ugcCharMergeConfirmButton': '統合',
+    'ugcCharMergeSuccess': '統合完了',
+    'ugcCharMergeError400': 'キャラクターが見つかりません。',
+    'ugcCharMergeError403': '自分の作品のみ編集できます。',
+    'ugcCharMergeErrorNetwork': 'エラーが発生しました。再試行してください。',
     'ugcCharProtagonistMarker': '（主人公）',
     'ugcBehavioralInfo': '行動情報',
     'ugcAddFieldButton': 'フィールドを追加',
@@ -3761,6 +3817,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': '生成角色图片（💎 1）',
     'ugcCharImageGenButtonRegen': '重新生成图片（💎 1）',
     'ugcCharDeleteTooltip': '删除角色',
+    'ugcCharMergeAction': '合并到其他角色',
+    'ugcCharDeleteAction': '删除',
+    'ugcCharMergeSelectTitle': '选择目标角色',
+    'ugcCharMergeConfirmTitle': '合并角色',
+    'ugcCharMergeConfirmBody':
+        '将{a}合并到{b}。\n\n'
+        '- {a}的称号、空缺信息和关系将转移到{b}。\n'
+        '- 事件中对{a}的引用将替换为{b}。\n'
+        '- {a}角色将被删除。\n\n'
+        '此操作无法撤销。',
+    'ugcCharMergeConfirmButton': '合并',
+    'ugcCharMergeSuccess': '合并完成',
+    'ugcCharMergeError400': '找不到角色信息。',
+    'ugcCharMergeError403': '只能修改自己的作品。',
+    'ugcCharMergeErrorNetwork': '发生错误，请重试。',
     'ugcCharProtagonistMarker': '（主角）',
     'ugcBehavioralInfo': '行为信息',
     'ugcAddFieldButton': '添加字段',
