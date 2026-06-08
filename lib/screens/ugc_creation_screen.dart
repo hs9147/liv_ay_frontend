@@ -585,11 +585,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             (data['initial_behavioral'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             [];
+        // 서버 응답의 char_a/char_b는 character_id로 내려온다 (이름 아님).
+        // 저장 요청 시에는 여전히 이름을 보내야 하므로, 표시/내부 보관용으로 이름으로 변환해 둔다.
+        final idToName = {
+          for (final c in _characters)
+            if (c.characterId != null && c.characterId!.isNotEmpty)
+              c.characterId!: c.name.trim(),
+        };
+        String resolveCharName(String? raw) {
+          final v = (raw ?? '').trim();
+          if (v.isEmpty) return v;
+          return idToName[v] ?? v;
+        }
+
         _relationships.clear();
         for (final r in rels) {
           final rel = _RelationshipInput();
-          rel.charA = r['char_a'] as String? ?? '';
-          rel.charB = r['char_b'] as String? ?? '';
+          rel.charA = resolveCharName(r['char_a'] as String?);
+          rel.charB = resolveCharName(r['char_b'] as String?);
           rel.subjectName = r['subject_name'] as String? ?? '';
           rel.targetName = r['target_name'] as String? ?? '';
           rel.affection = (r['affection'] ?? r['favor']) as int? ?? 0;
