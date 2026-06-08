@@ -56,7 +56,6 @@ class _CharacterInput {
   String background;
   String goals;
   String plans;
-  String tasks;
   String values;
   String restrictions;
   String desires;
@@ -99,7 +98,6 @@ class _CharacterInput {
     this.background = '',
     this.goals = '',
     this.plans = '',
-    this.tasks = '',
     this.values = '',
     this.restrictions = '',
     this.desires = '',
@@ -197,7 +195,6 @@ const _kCharBehavioralFields = [
   ('background', '배경', '캐릭터의 과거와 출신'),
   ('goals', '목표', '현재 추구하는 목적'),
   ('plans', '계획', '추진 중인 계획'),
-  ('tasks', '할일', '지금 할 일'),
   ('values', '가치관', '중요하게 여기는 가치'),
   ('restrictions', '제약', '행동을 제한하는 요소'),
   ('desires', '욕망', '깊은 욕구 또는 집착'),
@@ -241,6 +238,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   int _paidExtractCharCount = 0;
   bool _isPublished = false;
   bool _hasChanges = false;
+  bool _editUnlocked = false;
   String? _contentId;
   String _contentStatus = 'draft';
   Map<String, dynamic>? _evalResult;
@@ -297,7 +295,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     try {
       final items = await apiClient.getAudioCatalog();
       if (mounted) setState(() => _audioCatalog = items);
+      _resolveBgmFromCatalog();
     } catch (_) {}
+  }
+
+  /// url만 가진 BGM 항목을 _audioCatalog와 매칭하여 item_id 등 전체 정보로 치환
+  void _resolveBgmFromCatalog() {
+    if (_audioCatalog.isEmpty) return;
+    Map<String, dynamic>? resolve(Map<String, dynamic>? raw) {
+      if (raw == null || raw['item_id'] != null) return raw;
+      final url = raw['url'] as String?;
+      if (url == null || url.isEmpty) return raw;
+      final match = _audioCatalog.firstWhere(
+        (i) => i['url'] == url,
+        orElse: () => <String, dynamic>{},
+      );
+      return match.isEmpty ? raw : match;
+    }
+
+    setState(() {
+      _themeBgmItem = resolve(_themeBgmItem);
+      for (final c in _characters) {
+        for (final key in c.emotionBgmItems.keys.toList()) {
+          c.emotionBgmItems[key] = resolve(c.emotionBgmItems[key]);
+        }
+      }
+    });
   }
 
   /// 미구입 선택 항목 존재 시 사용자에게 확인. true → 계속 진행, false → 취소
@@ -508,7 +531,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (!mounted) return;
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
-      _contextCtrl.text = data['context'] as String? ?? '';
+      _contextCtrl.text = _capLength(
+        data['context'] as String? ?? '',
+        ref.read(userProvider).contextMaxLength,
+      );
       _contentId = id;
       _contentStatus =
           data['status'] as String? ??
@@ -552,7 +578,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   background: _asString(beh['background']),
                   goals: _asString(beh['goals'] ?? beh['purpose']),
                   plans: _asString(beh['plans']),
-                  tasks: _asString(beh['tasks']),
                   values: _asString(beh['values']),
                   restrictions: _asString(beh['restrictions']),
                   desires: _asString(beh['desires']),
@@ -585,11 +610,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             (data['initial_behavioral'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             [];
+        // 서버 응답의 char_a/char_b는 character_id로 내려온다 (이름 아님).
+        // 저장 요청 시에는 여전히 이름을 보내야 하므로, 표시/내부 보관용으로 이름으로 변환해 둔다.
+        final idToName = {
+          for (final c in _characters)
+            if (c.characterId != null && c.characterId!.isNotEmpty)
+              c.characterId!: c.name.trim(),
+        };
+        String resolveCharName(String? raw) {
+          final v = (raw ?? '').trim();
+          if (v.isEmpty) return v;
+          return idToName[v] ?? v;
+        }
+
         _relationships.clear();
         for (final r in rels) {
           final rel = _RelationshipInput();
-          rel.charA = r['char_a'] as String? ?? '';
-          rel.charB = r['char_b'] as String? ?? '';
+          rel.charA = resolveCharName(r['char_a'] as String?);
+          rel.charB = resolveCharName(r['char_b'] as String?);
           rel.subjectName = r['subject_name'] as String? ?? '';
           rel.targetName = r['target_name'] as String? ?? '';
           rel.affection = (r['affection'] ?? r['favor']) as int? ?? 0;
@@ -598,6 +636,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           rel.fear = r['fear'] as int? ?? 0;
           _relationships.add(rel);
         }
+      }
+
+      final audioSettings = data['audio_settings'] as Map<String, dynamic>?;
+      if (audioSettings != null) {
+        final themeBgm = audioSettings['theme_bgm'] as Map<String, dynamic>?;
+        final themeUrl = themeBgm?['url'] as String?;
+        _themeBgmItem = (themeUrl != null && themeUrl.isNotEmpty)
+            ? {'url': themeUrl}
+            : null;
+        final charBgm =
+            audioSettings['character_bgm'] as Map<String, dynamic>?;
+        if (charBgm != null) {
+          for (final c in _characters) {
+            final key = c.characterId ?? c.name.trim();
+            final emotions = charBgm[key] as Map<String, dynamic>?;
+            for (final emotion in c.emotionBgmItems.keys.toList()) {
+              final url =
+                  (emotions?[emotion] as Map<String, dynamic>?)?['url']
+                      as String?;
+              c.emotionBgmItems[emotion] = (url != null && url.isNotEmpty)
+                  ? {'url': url}
+                  : null;
+            }
+          }
+        }
+        _resolveBgmFromCatalog();
       }
 
       final evts =
@@ -642,7 +706,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
           ? rawTimeout
           : 'none';
-      _gameRulesCtrl.text = (data['game_rules'] as String?) ?? '';
+      _gameRulesCtrl.text = _capLength(
+        (data['game_rules'] as String?) ?? '',
+        300,
+      );
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
       _partySizeLimit = ((data['party_size_limit'] as int?) ?? 1).clamp(1, 5);
       _allowPartyChange = (data['allow_party_change'] as bool?) ?? false;
@@ -769,7 +836,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'background': c.background.trim(),
           'goals': c.goals.trim(),
           'plans': c.plans.trim(),
-          'tasks': c.tasks.trim(),
           'values': c.values.trim(),
           'restrictions': c.restrictions.trim(),
           'desires': c.desires.trim(),
@@ -807,12 +873,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               if (c.titles.isNotEmpty) 'titles': c.titles,
               if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
                 'base_image_url': c.imageUrl,
+              'voice_profile': {
+                'tone': c.voiceSettings.tone,
+                'pitch': c.voiceSettings.pitch,
+                'speed': c.voiceSettings.speed,
+              },
+              'is_playable': c.isPlayable,
             },
             'behavioral': {
               'background': c.background.trim(),
               'goals': c.goals.trim(),
               'plans': c.plans.trim(),
-              'tasks': c.tasks.trim(),
               'values': c.values.trim(),
               'restrictions': c.restrictions.trim(),
               'desires': c.desires.trim(),
@@ -1085,6 +1156,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             content: Text(AppLocalizations.of(context).ugcRegisterSuccess),
           ),
         );
+        // 첫 등록 보상(코인 지급) 및 first_content_posted 갱신을 반영해
+        // 홈 화면의 첫 콘텐츠 안내 배너가 즉시 사라지도록 동기화
+        ref.read(userProvider.notifier).fetchMe();
+        // 등록 성공 시 홈 화면으로 이동
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } on DioException catch (e) {
       if (!mounted) return;
@@ -1163,6 +1239,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
+
+  bool get _isRegistrationLocked => _contentStatus == 'registered' && !_editUnlocked;
 
   bool get _hasStructureInput {
     final hasCharacters = _characters.any(
@@ -2206,7 +2284,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
-            tasks: _asString(beh['tasks']),
             values: _asString(beh['values'] ?? dyn['values']),
             restrictions: _asString(beh['restrictions']),
             desires: _asString(beh['desires']),
@@ -2296,6 +2373,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return text.isEmpty ? fallback : text;
   }
 
+  /// 입력 필드의 최대 글자 수를 넘는 내용을 잘라낸다 (불러오기 시 초과 데이터 방지)
+  String _capLength(String value, int maxLength) =>
+      value.length > maxLength ? value.substring(0, maxLength) : value;
+
   static const _kValidAgeGroups = {'불명', '아동', '청소년', '청년', '성인', '중년', '고령'};
 
   String _validAgeGroup(dynamic value) {
@@ -2341,7 +2422,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ..eventId = m['event_id']?.toString() ?? ''
           ..eventName = m['event_name']?.toString() ?? ''
           ..stage = (m['stage'] as int?) ?? 0
-          ..result = m['result']?.toString() ?? '';
+          ..result = _capLength(m['result']?.toString() ?? '', 200);
       }).toList()
       ..characterStates = ((data['character_states'] as List?) ?? []).map((
         item,
@@ -2410,7 +2491,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ..eventId = m['event_id']?.toString() ?? ''
           ..eventName = m['event_name']?.toString() ?? ''
           ..stage = (m['stage'] as num?)?.toInt() ?? 0
-          ..result = m['result']?.toString() ?? '';
+          ..result = _capLength(m['result']?.toString() ?? '', 200);
       }).toList()
       ..characterStates = ((data['character_states'] as List?) ?? []).map((
         item,
@@ -2901,6 +2982,45 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _confirmUnlockEdit() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(
+          AppLocalizations.of(context).ugcUnlockEditTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).ugcUnlockEditDesc,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orangeAccent,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(context).ugcUnlockEditButton,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _editUnlocked = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
@@ -2935,7 +3055,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
           backgroundColor: Colors.black,
           actions: [
-            if (_isPublished && _hasChanges) ...[
+            if (_isRegistrationLocked) ...[
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, color: Colors.cyanAccent),
+                tooltip: AppLocalizations.of(context).ugcUnlockEditTooltip,
+                onPressed: _isLoading ? null : _confirmUnlockEdit,
+              ),
+            ] else if (_isPublished && _hasChanges) ...[
               IconButton(
                 icon: const Icon(
                   Icons.save_outlined,
@@ -2963,7 +3089,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ? const Center(
                 child: CircularProgressIndicator(color: Colors.purpleAccent),
               )
-            : SingleChildScrollView(
+            : AbsorbPointer(
+                absorbing: _isRegistrationLocked,
+                child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2988,6 +3116,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ).ugcContextHint(_kContextMinLength),
                       controller: _contextCtrl,
                       maxLines: 6,
+                      maxLength: user.contextMaxLength,
                       counter: _buildCounter(contextLen, _kContextMinLength),
                     ),
                     const SizedBox(height: 16),
@@ -3426,7 +3555,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '\${_gameRulesCtrl.text.length}/300',
+                                '${_gameRulesCtrl.text.length}/300',
                                 style: const TextStyle(
                                   color: Colors.white38,
                                   fontSize: 11,
@@ -3882,6 +4011,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ],
                 ),
               ),
+              ),
       ),
     );
   }
@@ -4133,6 +4263,52 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         : r.charB.isNotEmpty
         ? r.charB
         : '?';
+    final charNames = _characters
+        .map((c) => c.name.trim())
+        .where((n) => n.isNotEmpty)
+        .toList();
+
+    Widget relCharDropdown({
+      required String value,
+      required String hintLabel,
+      required Color color,
+      required ValueChanged<String?> onChanged,
+    }) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withOpacity(0.4)),
+      ),
+      child: DropdownButton<String>(
+        value: charNames.contains(value) ? value : null,
+        hint: Text(
+          hintLabel,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        dropdownColor: const Color(0xFF2A2A3C),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+        ),
+        underline: const SizedBox(),
+        isDense: true,
+        items: charNames
+            .map((n) => DropdownMenuItem(value: n, child: Text(n)))
+            .toList(),
+        onChanged: (v) {
+          if (v == null) return;
+          setState(() => onChanged(v));
+          _scheduleSave();
+        },
+      ),
+    );
+
     return Card(
       key: ObjectKey(r),
       color: const Color(0xFF1E1E2C),
@@ -4149,25 +4325,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.purpleAccent.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Colors.purpleAccent.withOpacity(0.4),
-                          ),
-                        ),
-                        child: Text(
-                          subjectLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      Flexible(
+                        child: relCharDropdown(
+                          value: r.charA,
+                          hintLabel: subjectLabel,
+                          color: Colors.purpleAccent,
+                          onChanged: (v) {
+                            r.charA = v ?? '';
+                            r.subjectName = v ?? '';
+                          },
                         ),
                       ),
                       const Padding(
@@ -4178,25 +4344,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           size: 14,
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.cyanAccent.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Colors.cyanAccent.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Text(
-                          targetLabel,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      Flexible(
+                        child: relCharDropdown(
+                          value: r.charB,
+                          hintLabel: targetLabel,
+                          color: Colors.cyanAccent,
+                          onChanged: (v) {
+                            r.charB = v ?? '';
+                            r.targetName = v ?? '';
+                          },
                         ),
                       ),
                     ],
@@ -5226,8 +5382,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         return c.goals;
       case 'plans':
         return c.plans;
-      case 'tasks':
-        return c.tasks;
       case 'values':
         return c.values;
       case 'restrictions':
@@ -5292,9 +5446,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         break;
       case 'plans':
         c.plans = value;
-        break;
-      case 'tasks':
-        c.tasks = value;
         break;
       case 'values':
         c.values = value;
@@ -6079,6 +6230,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required String hint,
     required TextEditingController controller,
     int maxLines = 1,
+    int? maxLength,
     Widget? counter,
   }) {
     return Column(
@@ -6089,6 +6241,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         TextField(
           controller: controller,
           maxLines: maxLines,
+          maxLength: maxLength,
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: hint,
