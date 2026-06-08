@@ -56,7 +56,6 @@ class _CharacterInput {
   String background;
   String goals;
   String plans;
-  String tasks;
   String values;
   String restrictions;
   String desires;
@@ -99,7 +98,6 @@ class _CharacterInput {
     this.background = '',
     this.goals = '',
     this.plans = '',
-    this.tasks = '',
     this.values = '',
     this.restrictions = '',
     this.desires = '',
@@ -197,7 +195,6 @@ const _kCharBehavioralFields = [
   ('background', '배경', '캐릭터의 과거와 출신'),
   ('goals', '목표', '현재 추구하는 목적'),
   ('plans', '계획', '추진 중인 계획'),
-  ('tasks', '할일', '지금 할 일'),
   ('values', '가치관', '중요하게 여기는 가치'),
   ('restrictions', '제약', '행동을 제한하는 요소'),
   ('desires', '욕망', '깊은 욕구 또는 집착'),
@@ -552,7 +549,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   background: _asString(beh['background']),
                   goals: _asString(beh['goals'] ?? beh['purpose']),
                   plans: _asString(beh['plans']),
-                  tasks: _asString(beh['tasks']),
                   values: _asString(beh['values']),
                   restrictions: _asString(beh['restrictions']),
                   desires: _asString(beh['desires']),
@@ -782,7 +778,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'background': c.background.trim(),
           'goals': c.goals.trim(),
           'plans': c.plans.trim(),
-          'tasks': c.tasks.trim(),
           'values': c.values.trim(),
           'restrictions': c.restrictions.trim(),
           'desires': c.desires.trim(),
@@ -825,7 +820,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               'background': c.background.trim(),
               'goals': c.goals.trim(),
               'plans': c.plans.trim(),
-              'tasks': c.tasks.trim(),
               'values': c.values.trim(),
               'restrictions': c.restrictions.trim(),
               'desires': c.desires.trim(),
@@ -2219,7 +2213,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             background: _asString(beh['background']),
             goals: _asString(beh['goals'] ?? beh['purpose']),
             plans: _asString(beh['plans']),
-            tasks: _asString(beh['tasks']),
             values: _asString(beh['values'] ?? dyn['values']),
             restrictions: _asString(beh['restrictions']),
             desires: _asString(beh['desires']),
@@ -5239,8 +5232,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         return c.goals;
       case 'plans':
         return c.plans;
-      case 'tasks':
-        return c.tasks;
       case 'values':
         return c.values;
       case 'restrictions':
@@ -5305,9 +5296,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         break;
       case 'plans':
         c.plans = value;
-        break;
-      case 'tasks':
-        c.tasks = value;
         break;
       case 'values':
         c.values = value;
