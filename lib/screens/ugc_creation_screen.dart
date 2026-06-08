@@ -295,7 +295,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     try {
       final items = await apiClient.getAudioCatalog();
       if (mounted) setState(() => _audioCatalog = items);
+      _resolveBgmFromCatalog();
     } catch (_) {}
+  }
+
+  /// url만 가진 BGM 항목을 _audioCatalog와 매칭하여 item_id 등 전체 정보로 치환
+  void _resolveBgmFromCatalog() {
+    if (_audioCatalog.isEmpty) return;
+    Map<String, dynamic>? resolve(Map<String, dynamic>? raw) {
+      if (raw == null || raw['item_id'] != null) return raw;
+      final url = raw['url'] as String?;
+      if (url == null || url.isEmpty) return raw;
+      final match = _audioCatalog.firstWhere(
+        (i) => i['url'] == url,
+        orElse: () => <String, dynamic>{},
+      );
+      return match.isEmpty ? raw : match;
+    }
+
+    setState(() {
+      _themeBgmItem = resolve(_themeBgmItem);
+      for (final c in _characters) {
+        for (final key in c.emotionBgmItems.keys.toList()) {
+          c.emotionBgmItems[key] = resolve(c.emotionBgmItems[key]);
+        }
+      }
+    });
   }
 
   /// 미구입 선택 항목 존재 시 사용자에게 확인. true → 계속 진행, false → 취소
@@ -610,6 +635,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
 
+      final audioSettings = data['audio_settings'] as Map<String, dynamic>?;
+      if (audioSettings != null) {
+        final themeBgm = audioSettings['theme_bgm'] as Map<String, dynamic>?;
+        final themeUrl = themeBgm?['url'] as String?;
+        _themeBgmItem = (themeUrl != null && themeUrl.isNotEmpty)
+            ? {'url': themeUrl}
+            : null;
+        final charBgm =
+            audioSettings['character_bgm'] as Map<String, dynamic>?;
+        if (charBgm != null) {
+          for (final c in _characters) {
+            final key = c.characterId ?? c.name.trim();
+            final emotions = charBgm[key] as Map<String, dynamic>?;
+            for (final emotion in c.emotionBgmItems.keys.toList()) {
+              final url =
+                  (emotions?[emotion] as Map<String, dynamic>?)?['url']
+                      as String?;
+              c.emotionBgmItems[emotion] = (url != null && url.isNotEmpty)
+                  ? {'url': url}
+                  : null;
+            }
+          }
+        }
+        _resolveBgmFromCatalog();
+      }
+
       final evts =
           (data['events'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       if (evts.isNotEmpty) {
@@ -816,6 +867,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               if (c.titles.isNotEmpty) 'titles': c.titles,
               if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
                 'base_image_url': c.imageUrl,
+              'voice_profile': {
+                'tone': c.voiceSettings.tone,
+                'pitch': c.voiceSettings.pitch,
+                'speed': c.voiceSettings.speed,
+              },
+              'is_playable': c.isPlayable,
             },
             'behavioral': {
               'background': c.background.trim(),
