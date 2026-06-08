@@ -3089,11 +3089,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ? const Center(
                 child: CircularProgressIndicator(color: Colors.purpleAccent),
               )
-            : AbsorbPointer(
-                absorbing: _isRegistrationLocked,
+            : GestureDetector(
+                // 등록 상태에서 아무 항목을 탭하면 수정 잠금 해제 다이얼로그 표시
+                onTap: _isRegistrationLocked ? _confirmUnlockEdit : null,
                 child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
-                child: Column(
+                child: AbsorbPointer(
+                  absorbing: _isRegistrationLocked,
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildTextField(
@@ -4009,6 +4012,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     else
                       _buildResultCard(),
                   ],
+                ),
                 ),
               ),
               ),
