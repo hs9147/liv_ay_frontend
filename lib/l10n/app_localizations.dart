@@ -825,6 +825,17 @@ class AppLocalizations {
   String get ugcCharImageGenButtonNew => _t('ugcCharImageGenButtonNew');
   String get ugcCharImageGenButtonRegen => _t('ugcCharImageGenButtonRegen');
   String get ugcCharDeleteTooltip => _t('ugcCharDeleteTooltip');
+  String get ugcCharMergeAction => _t('ugcCharMergeAction');
+  String get ugcCharDeleteAction => _t('ugcCharDeleteAction');
+  String get ugcCharMergeSelectTitle => _t('ugcCharMergeSelectTitle');
+  String get ugcCharMergeConfirmTitle => _t('ugcCharMergeConfirmTitle');
+  String ugcCharMergeConfirmBody(String a, String b) =>
+      _f('ugcCharMergeConfirmBody', {'a': a, 'b': b});
+  String get ugcCharMergeConfirmButton => _t('ugcCharMergeConfirmButton');
+  String get ugcCharMergeSuccess => _t('ugcCharMergeSuccess');
+  String get ugcCharMergeError400 => _t('ugcCharMergeError400');
+  String get ugcCharMergeError403 => _t('ugcCharMergeError403');
+  String get ugcCharMergeErrorNetwork => _t('ugcCharMergeErrorNetwork');
   String get ugcCharProtagonistMarker => _t('ugcCharProtagonistMarker');
   String get ugcBehavioralInfo => _t('ugcBehavioralInfo');
   String get ugcAddFieldButton => _t('ugcAddFieldButton');
@@ -1302,7 +1313,7 @@ class AppLocalizations {
     'ugcCharImageModQuestion': '캐릭터 이미지를 수정하시겠습니까?',
     'ugcCharImageModButton': '수정하기',
     'ugcMediaLibError': '미디어 보관함을 불러오지 못했습니다.',
-    'ugcExtractExistingDisabled': '기존 작품의 구조 재추출은 백엔드 캐릭터 수정 API 반영 후 지원됩니다.',
+    'ugcExtractExistingDisabled': '등록된 작품은 수정 불가합니다.',
     'ugcExtractNoTitle': '콘텐츠 제목을 먼저 입력해 주세요.',
     'ugcExtractSynopsisShort': '시노프시스는 최소 {min}자 이상 입력해 주세요.',
     'ugcExtractContextShort': '세계관 설정은 최소 {min}자 이상 입력해 주세요.',
@@ -1343,7 +1354,7 @@ class AppLocalizations {
     'ugcSavePublishedButton': '저장',
     'ugcSavePublishedSuccess': '저장되었습니다. 공개가 취소되었습니다.',
     'ugcUnlockEditTitle': '작품 수정',
-    'ugcUnlockEditDesc': '수정 후 저장하면 등록상태가 해제됩니다. 수정을 진행하시겠습니까?',
+    'ugcUnlockEditDesc': '수정하기를 선택하면 등록이 해제됩니다. 진행하시겠습니까?',
     'ugcUnlockEditButton': '수정하기',
     'ugcCharNameHint': '캐릭터 이름',
     'ugcGenderLabel': '성별',
@@ -1380,6 +1391,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': 'AI로 캐릭터 이미지 생성 (💎 1)',
     'ugcCharImageGenButtonRegen': '이미지 다시 생성 (💎 1)',
     'ugcCharDeleteTooltip': '캐릭터 삭제',
+    'ugcCharMergeAction': '다른 캐릭터로 병합',
+    'ugcCharDeleteAction': '삭제',
+    'ugcCharMergeSelectTitle': '병합할 캐릭터 선택',
+    'ugcCharMergeConfirmTitle': '캐릭터 병합',
+    'ugcCharMergeConfirmBody':
+        '{a}을(를) {b}에 병합합니다.\n\n'
+        '- {a}의 호칭, 비어있는 정보, 관계가 {b}으로 이전됩니다.\n'
+        '- 이벤트에서 {a} 참조가 {b}으로 변경됩니다.\n'
+        '- {a} 캐릭터는 삭제됩니다.\n\n'
+        '이 작업은 되돌릴 수 없습니다.',
+    'ugcCharMergeConfirmButton': '병합',
+    'ugcCharMergeSuccess': '병합 완료',
+    'ugcCharMergeError400': '캐릭터 정보를 찾을 수 없습니다.',
+    'ugcCharMergeError403': '내 작품만 수정할 수 있습니다.',
+    'ugcCharMergeErrorNetwork': '오류가 발생했습니다. 다시 시도해주세요.',
     'ugcCharProtagonistMarker': '(주인공)',
     'ugcBehavioralInfo': '행동정보',
     'ugcAddFieldButton': '항목 추가',
@@ -2122,8 +2148,7 @@ class AppLocalizations {
     'ugcCharImageModQuestion': 'Modify the character image?',
     'ugcCharImageModButton': 'Modify',
     'ugcMediaLibError': 'Failed to load media library.',
-    'ugcExtractExistingDisabled':
-        'Re-extraction for existing content will be supported after character edit API.',
+    'ugcExtractExistingDisabled': 'Registered works cannot be modified.',
     'ugcExtractNoTitle': 'Please enter a content title first.',
     'ugcExtractSynopsisShort': 'Synopsis must be at least {min} characters.',
     'ugcExtractContextShort':
@@ -2169,7 +2194,7 @@ class AppLocalizations {
     'ugcSavePublishedSuccess': 'Saved. Publication cancelled.',
     'ugcUnlockEditTitle': 'Edit Work',
     'ugcUnlockEditDesc':
-        'If you edit and save, registration status will be cancelled. Continue editing?',
+        'Selecting Edit will unregister the work. Do you want to proceed?',
     'ugcUnlockEditButton': 'Edit',
     'ugcCharNameHint': 'Character name',
     'ugcGenderLabel': 'Gender',
@@ -2206,6 +2231,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': 'Generate Character Image (💎 1)',
     'ugcCharImageGenButtonRegen': 'Regenerate Image (💎 1)',
     'ugcCharDeleteTooltip': 'Delete Character',
+    'ugcCharMergeAction': 'Merge into Another',
+    'ugcCharDeleteAction': 'Delete',
+    'ugcCharMergeSelectTitle': 'Select Target Character',
+    'ugcCharMergeConfirmTitle': 'Merge Characters',
+    'ugcCharMergeConfirmBody':
+        'Merge {a} into {b}.\n\n'
+        '- {a}\'s titles, empty fields, and relationships will be transferred to {b}.\n'
+        '- References to {a} in events will be replaced with {b}.\n'
+        '- The {a} character will be deleted.\n\n'
+        'This action cannot be undone.',
+    'ugcCharMergeConfirmButton': 'Merge',
+    'ugcCharMergeSuccess': 'Merge complete',
+    'ugcCharMergeError400': 'Character not found.',
+    'ugcCharMergeError403': 'Only your own works can be edited.',
+    'ugcCharMergeErrorNetwork': 'An error occurred. Please try again.',
     'ugcCharProtagonistMarker': '(Protagonist)',
     'ugcBehavioralInfo': 'Behavioral Info',
     'ugcAddFieldButton': 'Add Field',
@@ -2948,7 +2988,7 @@ class AppLocalizations {
     'ugcCharImageModQuestion': 'キャラクター画像を修正しますか？',
     'ugcCharImageModButton': '修正',
     'ugcMediaLibError': 'メディアライブラリの読み込みに失敗しました。',
-    'ugcExtractExistingDisabled': '既存コンテンツの再抽出はキャラクター編集API後に対応予定。',
+    'ugcExtractExistingDisabled': '登録済みの作品は修正できません。',
     'ugcExtractNoTitle': 'まずコンテンツタイトルを入力してください。',
     'ugcExtractSynopsisShort': 'あらすじは最低{min}文字必要です。',
     'ugcExtractContextShort': '世界観は最低{min}文字必要です。',
@@ -2988,7 +3028,7 @@ class AppLocalizations {
     'ugcSavePublishedButton': '保存',
     'ugcSavePublishedSuccess': '保存しました。公開をキャンセルしました。',
     'ugcUnlockEditTitle': '作品を編集',
-    'ugcUnlockEditDesc': '編集後に保存すると登録状態が解除されます。編集を続行しますか？',
+    'ugcUnlockEditDesc': '編集を選択すると登録が解除されます。続行しますか？',
     'ugcUnlockEditButton': '編集する',
     'ugcCharNameHint': 'キャラクター名',
     'ugcGenderLabel': '性別',
@@ -3025,6 +3065,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎 1）',
     'ugcCharImageGenButtonRegen': '画像再生成（💎 1）',
     'ugcCharDeleteTooltip': 'キャラクターを削除',
+    'ugcCharMergeAction': '別のキャラクターに統合',
+    'ugcCharDeleteAction': '削除',
+    'ugcCharMergeSelectTitle': '統合先キャラクターを選択',
+    'ugcCharMergeConfirmTitle': 'キャラクター統合',
+    'ugcCharMergeConfirmBody':
+        '{a}を{b}に統合します。\n\n'
+        '- {a}の称号・不足情報・関係が{b}に引き継がれます。\n'
+        '- イベント内の{a}参照が{b}に変更されます。\n'
+        '- {a}キャラクターは削除されます。\n\n'
+        'この操作は元に戻せません。',
+    'ugcCharMergeConfirmButton': '統合',
+    'ugcCharMergeSuccess': '統合完了',
+    'ugcCharMergeError400': 'キャラクターが見つかりません。',
+    'ugcCharMergeError403': '自分の作品のみ編集できます。',
+    'ugcCharMergeErrorNetwork': 'エラーが発生しました。再試行してください。',
     'ugcCharProtagonistMarker': '（主人公）',
     'ugcBehavioralInfo': '行動情報',
     'ugcAddFieldButton': 'フィールドを追加',
@@ -3685,7 +3740,7 @@ class AppLocalizations {
     'ugcCharImageModQuestion': '修改角色图片吗？',
     'ugcCharImageModButton': '修改',
     'ugcMediaLibError': '加载媒体库失败。',
-    'ugcExtractExistingDisabled': '现有内容的重新提取将在角色编辑API后支持。',
+    'ugcExtractExistingDisabled': '已注册的作品无法修改。',
     'ugcExtractNoTitle': '请先输入内容标题。',
     'ugcExtractSynopsisShort': '简介至少需要{min}个字符。',
     'ugcExtractContextShort': '世界观至少需要{min}个字符。',
@@ -3725,7 +3780,7 @@ class AppLocalizations {
     'ugcSavePublishedButton': '保存',
     'ugcSavePublishedSuccess': '已保存。发布已取消。',
     'ugcUnlockEditTitle': '修改作品',
-    'ugcUnlockEditDesc': '修改后保存将解除注册状态。要继续修改吗？',
+    'ugcUnlockEditDesc': '选择修改将解除注册。要继续吗？',
     'ugcUnlockEditButton': '修改',
     'ugcCharNameHint': '角色名称',
     'ugcGenderLabel': '性别',
@@ -3762,6 +3817,21 @@ class AppLocalizations {
     'ugcCharImageGenButtonNew': '生成角色图片（💎 1）',
     'ugcCharImageGenButtonRegen': '重新生成图片（💎 1）',
     'ugcCharDeleteTooltip': '删除角色',
+    'ugcCharMergeAction': '合并到其他角色',
+    'ugcCharDeleteAction': '删除',
+    'ugcCharMergeSelectTitle': '选择目标角色',
+    'ugcCharMergeConfirmTitle': '合并角色',
+    'ugcCharMergeConfirmBody':
+        '将{a}合并到{b}。\n\n'
+        '- {a}的称号、空缺信息和关系将转移到{b}。\n'
+        '- 事件中对{a}的引用将替换为{b}。\n'
+        '- {a}角色将被删除。\n\n'
+        '此操作无法撤销。',
+    'ugcCharMergeConfirmButton': '合并',
+    'ugcCharMergeSuccess': '合并完成',
+    'ugcCharMergeError400': '找不到角色信息。',
+    'ugcCharMergeError403': '只能修改自己的作品。',
+    'ugcCharMergeErrorNetwork': '发生错误，请重试。',
     'ugcCharProtagonistMarker': '（主角）',
     'ugcBehavioralInfo': '行为信息',
     'ugcAddFieldButton': '添加字段',
