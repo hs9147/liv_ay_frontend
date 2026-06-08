@@ -4190,6 +4190,52 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         : r.charB.isNotEmpty
         ? r.charB
         : '?';
+    final charNames = _characters
+        .map((c) => c.name.trim())
+        .where((n) => n.isNotEmpty)
+        .toList();
+
+    Widget relCharDropdown({
+      required String value,
+      required String hintLabel,
+      required Color color,
+      required ValueChanged<String?> onChanged,
+    }) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withOpacity(0.4)),
+      ),
+      child: DropdownButton<String>(
+        value: charNames.contains(value) ? value : null,
+        hint: Text(
+          hintLabel,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        dropdownColor: const Color(0xFF2A2A3C),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+        ),
+        underline: const SizedBox(),
+        isDense: true,
+        items: charNames
+            .map((n) => DropdownMenuItem(value: n, child: Text(n)))
+            .toList(),
+        onChanged: (v) {
+          if (v == null) return;
+          setState(() => onChanged(v));
+          _scheduleSave();
+        },
+      ),
+    );
+
     return Card(
       key: ObjectKey(r),
       color: const Color(0xFF1E1E2C),
@@ -4206,25 +4252,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.purpleAccent.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Colors.purpleAccent.withOpacity(0.4),
-                          ),
-                        ),
-                        child: Text(
-                          subjectLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      Flexible(
+                        child: relCharDropdown(
+                          value: r.charA,
+                          hintLabel: subjectLabel,
+                          color: Colors.purpleAccent,
+                          onChanged: (v) {
+                            r.charA = v ?? '';
+                            r.subjectName = v ?? '';
+                          },
                         ),
                       ),
                       const Padding(
@@ -4235,25 +4271,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           size: 14,
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.cyanAccent.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Colors.cyanAccent.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Text(
-                          targetLabel,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      Flexible(
+                        child: relCharDropdown(
+                          value: r.charB,
+                          hintLabel: targetLabel,
+                          color: Colors.cyanAccent,
+                          onChanged: (v) {
+                            r.charB = v ?? '';
+                            r.targetName = v ?? '';
+                          },
                         ),
                       ),
                     ],
