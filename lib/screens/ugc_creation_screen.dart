@@ -531,7 +531,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (!mounted) return;
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
-      _contextCtrl.text = data['context'] as String? ?? '';
+      _contextCtrl.text = _capLength(
+        data['context'] as String? ?? '',
+        ref.read(userProvider).contextMaxLength,
+      );
       _contentId = id;
       _contentStatus =
           data['status'] as String? ??
@@ -3113,6 +3116,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ).ugcContextHint(_kContextMinLength),
                       controller: _contextCtrl,
                       maxLines: 6,
+                      maxLength: user.contextMaxLength,
                       counter: _buildCounter(contextLen, _kContextMinLength),
                     ),
                     const SizedBox(height: 16),
@@ -6226,6 +6230,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required String hint,
     required TextEditingController controller,
     int maxLines = 1,
+    int? maxLength,
     Widget? counter,
   }) {
     return Column(
@@ -6236,6 +6241,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         TextField(
           controller: controller,
           maxLines: maxLines,
+          maxLength: maxLength,
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: hint,
