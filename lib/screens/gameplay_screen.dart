@@ -57,6 +57,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   bool _isGeneratingMedia = false;
   bool _isGeneratingVideo = false;
   bool _isRatingPopupOpen = false;
+  // 힌트 생성 중인 선택지 id (로딩 표시 및 선택 비활성화에 사용)
+  String? _loadingHintChoiceId;
   // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
   String _currentBgUrl = '';
   // 화풍 선택
@@ -228,6 +230,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // ── 선택지 카드 ────────────────────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
+    final isLoadingHint = _loadingHintChoiceId == choice.id;
+    final disabled = isWaitingAI || _loadingHintChoiceId != null;
     Color badgeColor;
     String badgeLabel;
     final l10n = AppLocalizations.of(context);
@@ -250,7 +254,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: isWaitingAI
+                onPressed: disabled
                     ? null
                     : () => ref
                           .read(gameStateProvider.notifier)
@@ -302,21 +306,30 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             ),
           ),
           GestureDetector(
-            onTap: isWaitingAI ? null : () => _showHint(choice),
+            onTap: disabled ? null : () => _showHint(choice),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.lightbulb,
-                    color: isWaitingAI ? Colors.grey : Colors.amber,
-                    size: 20,
-                  ),
+                  isLoadingHint
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.amber,
+                          ),
+                        )
+                      : Icon(
+                          Icons.lightbulb,
+                          color: disabled ? Colors.grey : Colors.amber,
+                          size: 20,
+                        ),
                   Text(
                     AppLocalizations.of(context).gameHintCost,
                     style: TextStyle(
-                      color: isWaitingAI ? Colors.grey : Colors.white,
+                      color: disabled ? Colors.grey : Colors.white,
                       fontSize: 10,
                     ),
                   ),
@@ -330,6 +343,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Future<void> _showHint(Choice choice) async {
+    if (_loadingHintChoiceId != null) return;
+    setState(() => _loadingHintChoiceId = choice.id);
     try {
       final res = await apiClient.getChoiceHint(widget.sessionId, choice.id);
       if (!mounted) return;
@@ -360,6 +375,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           ? AppLocalizations.of(context).gameHintInsufficientCoin
           : AppLocalizations.of(context).gameHintFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _loadingHintChoiceId = null);
     }
   }
 
