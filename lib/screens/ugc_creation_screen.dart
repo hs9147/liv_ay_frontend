@@ -607,9 +607,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
 
-      if (data.containsKey('initial_behavioral')) {
+      if (data.containsKey('initial_relations')) {
         final rels =
-            (data['initial_behavioral'] as List?)
+            (data['initial_relations'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             [];
         _relationships.clear();
@@ -2949,7 +2949,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'characters': draft
         ? _buildCharactersDraftPayload()
         : _buildCharactersPayload(),
-    'initial_behavioral': _buildRelationshipsPayload(),
+    'initial_relations': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
     'is_adult': false,
     'audio_settings': _buildAudioSettingsPayload(),
