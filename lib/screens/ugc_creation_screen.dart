@@ -3141,10 +3141,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
     setState(() => _isLoading = true);
     try {
-      await apiClient.unregisterContent(_contentId!);
+      await apiClient.unpublishContent(_contentId!);
       if (mounted) {
         setState(() {
           _contentStatus = 'saved';
+          _isPublished = false;
           _editUnlocked = true;
         });
       }
