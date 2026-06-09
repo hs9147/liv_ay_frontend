@@ -5888,40 +5888,81 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                       ] else ...[
                         const SizedBox(height: 8),
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            setState(() {
-                              c.isPlayable = !c.isPlayable;
-                            });
-                            _scheduleSave();
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IgnorePointer(
-                                child: SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: Checkbox(
-                                    value: c.isPlayable,
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    activeColor: Colors.cyanAccent,
-                                    side: const BorderSide(color: Colors.white38),
-                                    onChanged: (_) {},
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() {
+                                  c.isPlayable = !c.isPlayable;
+                                });
+                                _scheduleSave();
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IgnorePointer(
+                                    child: SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: Checkbox(
+                                        value: c.isPlayable,
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        activeColor: Colors.cyanAccent,
+                                        side: const BorderSide(color: Colors.white38),
+                                        onChanged: (_) {},
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    AppLocalizations.of(context).ugcPlayableLabel,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                AppLocalizations.of(context).ugcPlayableLabel,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                ),
+                            ),
+                            const SizedBox(width: 12),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() {
+                                  c.requiredAppearance = !c.requiredAppearance;
+                                });
+                                _scheduleSave();
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IgnorePointer(
+                                    child: SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: Checkbox(
+                                        value: c.requiredAppearance,
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        activeColor: Colors.orangeAccent,
+                                        side: const BorderSide(color: Colors.white38),
+                                        onChanged: (_) {},
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    AppLocalizations.of(context).ugcRequiredAppearanceLabel,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ],
@@ -6324,25 +6365,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ],
                 ),
               ),
-            if (_maxPlayers >= 2) ...[
-              const Divider(color: Colors.white12, height: 20),
-              Row(
-                children: [
-                  Text(
-                    AppLocalizations.of(context).ugcRequiredAppearanceLabel,
-                    style: const TextStyle(color: Colors.white54, fontSize: 13),
-                  ),
-                  const Spacer(),
-                  Switch(
-                    value: c.requiredAppearance,
-                    onChanged: (v) => setState(() {
-                      c.requiredAppearance = v;
-                    }),
-                    activeColor: Colors.orangeAccent,
-                  ),
-                ],
-              ),
-            ],
           ],
         ),
       ),
