@@ -605,9 +605,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
 
-      if (data.containsKey('initial_behavioral')) {
+      if (data.containsKey('initial_relations')) {
         final rels =
-            (data['initial_behavioral'] as List?)
+            (data['initial_relations'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             [];
         // 서버 응답의 char_a/char_b는 character_id로 내려온다 (이름 아님).
@@ -2948,7 +2948,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'characters': draft
         ? _buildCharactersDraftPayload()
         : _buildCharactersPayload(),
-    'initial_behavioral': _buildRelationshipsPayload(),
+    'initial_relations': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
     'is_adult': false,
     'audio_settings': _buildAudioSettingsPayload(),
