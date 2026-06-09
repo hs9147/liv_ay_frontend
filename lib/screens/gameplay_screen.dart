@@ -789,9 +789,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   void _showDebugSheet() {
-    final debugState = ref.read(gameStateProvider).debugState;
+    final gameState = ref.read(gameStateProvider);
+    final debugState = gameState.debugState;
+    final charIdToName = gameState.charIdToName;
+    final protagonistCharId = gameState.protagonistCharId;
+    final playerNickname = ref.read(userProvider).nickname;
     final worldState = debugState['world_state'] as Map? ?? {};
     final charStates = debugState['char_states'] as Map? ?? {};
+
+    // character_id → 표시 이름
+    // 주인공/플레이어: 닉네임, 임시 캐릭터: role_hint (임시)
+    String resolveChar(String id, [Map? cs]) {
+      if (protagonistCharId != null && id == protagonistCharId && playerNickname.isNotEmpty) {
+        return playerNickname;
+      }
+      if (charIdToName.containsKey(id)) return charIdToName[id]!;
+      final hint = cs?['role_hint']?.toString() ?? '';
+      return hint.isNotEmpty ? '$hint (임시)' : id;
+    }
 
     final ct = worldState['current_time'];
     String timeStr;
@@ -890,7 +905,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         if (appParts.isNotEmpty) parts.add('외형(${appParts.join('/')})');
       }
       if (secret.isNotEmpty) parts.add('비밀:$secret');
-      scLines.add('${entry.key}: ${parts.isEmpty ? '변화없음' : parts.join(' / ')}');
+      scLines.add('${resolveChar(entry.key, cs)}: ${parts.isEmpty ? '변화없음' : parts.join(' / ')}');
     }
     final activated = scEventUpdates.entries
         .where((e) => (e.value as Map?)?['activate'] == true)
@@ -994,7 +1009,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     if (phyStr.isNotEmpty) '신체($phyStr)',
                     if (locStr.isNotEmpty) '위치($locStr)',
                   ];
-                  return '${entry.key}: ${parts.join(' / ')}';
+                  return '${resolveChar(entry.key, cs)}: ${parts.join(' / ')}';
                 }(),
             ]),
             const SizedBox(height: 10),
@@ -1003,6 +1018,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               for (final charEntry in charStates.entries) {
                 final cs = charEntry.value as Map? ?? {};
                 final rels = cs['relationships'] as Map? ?? {};
+                final charName = resolveChar(charEntry.key, cs);
                 for (final relEntry in rels.entries) {
                   final rv = relEntry.value as Map? ?? {};
                   final parts = <String>[];
@@ -1015,7 +1031,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   if (trust != null) parts.add('신뢰$trust');
                   if (fear != null) parts.add('두려움$fear');
                   if (parts.isNotEmpty) {
-                    lines.add('${charEntry.key}→${relEntry.key}: ${parts.join(' ')}');
+                    final targetName = resolveChar(relEntry.key);
+                    lines.add('$charName→$targetName: ${parts.join(' ')}');
                   }
                 }
               }

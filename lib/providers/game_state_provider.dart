@@ -24,6 +24,7 @@ class GameState {
   final bool isEndingGame;
   final List<String> unlockedCharacters;
   final Map<String, String> charIdToName;
+  final String? protagonistCharId;
   final Map<String, dynamic> debugState;
   final bool shouldShowRating;
   final GameErrorType? fatalError;
@@ -39,6 +40,7 @@ class GameState {
     this.isEndingGame = false,
     this.unlockedCharacters = const [],
     this.charIdToName = const {},
+    this.protagonistCharId,
     this.debugState = const {},
     this.shouldShowRating = false,
     this.fatalError,
@@ -54,6 +56,7 @@ class GameState {
     bool? isEndingGame,
     List<String>? unlockedCharacters,
     Map<String, String>? charIdToName,
+    String? Function()? protagonistCharId,
     Map<String, dynamic>? debugState,
     bool? shouldShowRating,
     GameErrorType? Function()? fatalError,
@@ -68,6 +71,7 @@ class GameState {
       isEndingGame: isEndingGame ?? this.isEndingGame,
       unlockedCharacters: unlockedCharacters ?? this.unlockedCharacters,
       charIdToName: charIdToName ?? this.charIdToName,
+      protagonistCharId: protagonistCharId != null ? protagonistCharId() : this.protagonistCharId,
       debugState: debugState ?? this.debugState,
       shouldShowRating: shouldShowRating ?? this.shouldShowRating,
       fatalError: fatalError != null ? fatalError() : this.fatalError,
@@ -202,15 +206,22 @@ class GameStateNotifier extends Notifier<GameState> {
       final detail = await apiClient.getContentDetail(contentId);
       final characters = (detail['characters'] as List?) ?? [];
       final map = <String, String>{};
+      String? protagonistId;
       for (final char in characters) {
         final id = char['character_id'] as String? ?? '';
         final name =
             ((char['static'] ?? char['external']) as Map?)?['name']
                 as String? ??
             id;
-        if (id.isNotEmpty) map[id] = name;
+        if (id.isNotEmpty) {
+          map[id] = name;
+          if (char['is_protagonist'] == true) protagonistId = id;
+        }
       }
-      state = state.copyWith(charIdToName: map);
+      state = state.copyWith(
+        charIdToName: map,
+        protagonistCharId: () => protagonistId,
+      );
     } catch (_) {}
   }
 
