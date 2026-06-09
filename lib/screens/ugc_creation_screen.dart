@@ -898,11 +898,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   List<Map<String, dynamic>> _buildRelationshipsPayload() {
+    final nameToId = {
+      for (final c in _characters)
+        if (c.name.trim().isNotEmpty && c.characterId != null && c.characterId!.isNotEmpty)
+          c.name.trim(): c.characterId!,
+    };
     return _relationships
         .map(
           (r) => {
-            'char_a': r.charA.trim(),
-            'char_b': r.charB.trim(),
+            'char_a': nameToId[r.charA.trim()] ?? r.charA.trim(),
+            'char_b': nameToId[r.charB.trim()] ?? r.charB.trim(),
             if (r.subjectName.isNotEmpty) 'subject_name': r.subjectName,
             if (r.targetName.isNotEmpty) 'target_name': r.targetName,
             'affection': r.affection,
