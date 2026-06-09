@@ -720,6 +720,33 @@ class ApiClient {
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>
       '$baseUrl/multi/room/$instanceId/stream';
+
+  // ── TTS 합성 ─────────────────────────────────────────────
+  /// tts_configs 항목의 text / voice_profile 을 그대로 넘겨 WAV 바이트를 반환.
+  Future<List<int>> synthesizeTts({
+    required String text,
+    String tone = '차분',
+    double pitch = 0.0,
+    double speed = 1.0,
+    String language = 'ko',
+  }) async {
+    final token = await _getToken();
+    final res = await _dio.post(
+      '/audio/tts',
+      data: {
+        'text': text,
+        'tone': tone,
+        'pitch': pitch,
+        'speed': speed,
+        'language': language,
+      },
+      options: Options(
+        headers: {'Authorization': 'Bearer $token'},
+        responseType: ResponseType.bytes,
+      ),
+    );
+    return res.data as List<int>;
+  }
 }
 
 final apiClient = ApiClient(); // 전역 싱글턴 인스턴스
