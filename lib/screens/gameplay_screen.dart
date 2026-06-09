@@ -998,6 +998,30 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 }(),
             ]),
             const SizedBox(height: 10),
+            _debugSection('캐릭터 관계', () {
+              final lines = <String>[];
+              for (final charEntry in charStates.entries) {
+                final cs = charEntry.value as Map? ?? {};
+                final rels = cs['relationships'] as Map? ?? {};
+                for (final relEntry in rels.entries) {
+                  final rv = relEntry.value as Map? ?? {};
+                  final parts = <String>[];
+                  final affection = rv['호의'] ?? rv['affection'];
+                  final hostility = rv['악의'] ?? rv['hostility'];
+                  final trust = rv['신뢰'] ?? rv['trust'];
+                  final fear = rv['두려움'] ?? rv['fear'];
+                  if (affection != null) parts.add('호의$affection');
+                  if (hostility != null) parts.add('악의$hostility');
+                  if (trust != null) parts.add('신뢰$trust');
+                  if (fear != null) parts.add('두려움$fear');
+                  if (parts.isNotEmpty) {
+                    lines.add('${charEntry.key}→${relEntry.key}: ${parts.join(' ')}');
+                  }
+                }
+              }
+              return lines.isEmpty ? ['관계 데이터 없음'] : lines;
+            }()),
+            const SizedBox(height: 10),
             _debugSection(AppLocalizations.of(context).gameDebugAudioSection, [
               () {
                 final bgm = debugState['bgm_hint'] as Map?;
