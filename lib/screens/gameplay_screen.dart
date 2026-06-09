@@ -58,7 +58,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   bool _isGeneratingVideo = false;
   bool _isRatingPopupOpen = false;
   // 힌트 생성 중인 선택지 id (로딩 표시 및 선택 비활성화에 사용)
-  String? _loadingHintChoiceId;
+  int? _loadingHintChoiceId;
   // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
   String _currentBgUrl = '';
   // 화풍 선택
