@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/content_summary.dart';
 import '../core/api_client.dart';
+import 'user_provider.dart';
 
 // 오늘의 기대작 (90점 이상, 랜덤 셔플) Provider
 final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
-  final data = await apiClient.getContentList(featured: true);
+  final user = ref.watch(userProvider);
+  final adult = user.isAdultVerified && user.nsfwEnabled;
+  final data = await apiClient.getContentList(featured: true, adult: adult);
   final items = (data['items'] as List?) ?? [];
   return items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
@@ -13,7 +16,9 @@ final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
 
 // 최신 인기작 (최대 7일 연장) Provider
 final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
-  final data = await apiClient.getContentList(trending: true);
+  final user = ref.watch(userProvider);
+  final adult = user.isAdultVerified && user.nsfwEnabled;
+  final data = await apiClient.getContentList(trending: true, adult: adult);
   final items = (data['items'] as List?) ?? [];
   return items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
@@ -32,7 +37,9 @@ final gameSessionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) as
 final contentSearchProvider =
     FutureProvider.family<List<ContentSummary>, String>((ref, q) async {
   if (q.trim().isEmpty) return [];
-  final data = await apiClient.getContentList(q: q.trim());
+  final user = ref.watch(userProvider);
+  final adult = user.isAdultVerified && user.nsfwEnabled;
+  final data = await apiClient.getContentList(q: q.trim(), adult: adult);
   final items = (data['items'] as List?) ?? [];
   return items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
@@ -41,7 +48,9 @@ final contentSearchProvider =
 
 // 최근 등록 콘텐츠 Provider
 final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
-  final data = await apiClient.getContentList(page: 1, size: 10);
+  final user = ref.watch(userProvider);
+  final adult = user.isAdultVerified && user.nsfwEnabled;
+  final data = await apiClient.getContentList(page: 1, size: 10, adult: adult);
   final items = (data['items'] as List?) ?? [];
   return items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
