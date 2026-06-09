@@ -109,8 +109,6 @@ class _CharacterInput {
 class _RelationshipInput {
   String charA = '';
   String charB = '';
-  String subjectName = ''; // 표시용 이름 (char_a)
-  String targetName = ''; // 표시용 이름 (char_b)
   int affection = 0; // 호의 0-100
   int hostility = 0; // 적대 0-100
   int trust = 0; // 신뢰 0-100
@@ -607,9 +605,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
 
-      if (data.containsKey('initial_behavioral')) {
+      if (data.containsKey('initial_relations')) {
         final rels =
-            (data['initial_behavioral'] as List?)
+            (data['initial_relations'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             [];
         _relationships.clear();
@@ -617,8 +615,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final rel = _RelationshipInput();
           rel.charA = (r['char_a'] as String? ?? '').trim();
           rel.charB = (r['char_b'] as String? ?? '').trim();
-          rel.subjectName = r['subject_name'] as String? ?? '';
-          rel.targetName = r['target_name'] as String? ?? '';
           rel.affection = (r['affection'] ?? r['favor']) as int? ?? 0;
           rel.hostility = r['hostility'] as int? ?? 0;
           rel.trust = (r['trust'] ?? r['credity']) as int? ?? 0;
@@ -890,8 +886,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           (r) => {
             'char_a': r.charA.trim(),
             'char_b': r.charB.trim(),
-            if (r.subjectName.isNotEmpty) 'subject_name': r.subjectName,
-            if (r.targetName.isNotEmpty) 'target_name': r.targetName,
             'affection': r.affection,
             'hostility': r.hostility,
             'trust': r.trust,
@@ -2949,7 +2943,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     'characters': draft
         ? _buildCharactersDraftPayload()
         : _buildCharactersPayload(),
-    'initial_behavioral': _buildRelationshipsPayload(),
+    'initial_relations': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
     'is_adult': false,
     'audio_settings': _buildAudioSettingsPayload(),
@@ -4392,14 +4386,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
-    final subjectLabel = r.subjectName.isNotEmpty
-        ? r.subjectName
-        : r.charA.isNotEmpty
-        ? r.charA
-        : '?';
-    final targetLabel = r.targetName.isNotEmpty
-        ? r.targetName
-        : r.charB.isNotEmpty
+    final subjectLabel = r.charA.isNotEmpty ? r.charA : '?';
+    final targetLabel = r.charB.isNotEmpty
         ? r.charB
         : '?';
     final charNames = _characters
@@ -4471,7 +4459,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           color: Colors.purpleAccent,
                           onChanged: (v) {
                             r.charA = v ?? '';
-                            r.subjectName = v ?? '';
                           },
                         ),
                       ),
@@ -4490,7 +4477,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           color: Colors.cyanAccent,
                           onChanged: (v) {
                             r.charB = v ?? '';
-                            r.targetName = v ?? '';
                           },
                         ),
                       ),
