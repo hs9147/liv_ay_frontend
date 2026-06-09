@@ -5844,8 +5844,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       if (_maxPlayers == 1) ...[
                         const SizedBox(height: 8),
                         GestureDetector(
-                          // 1. Row 내부의 투명한 빈 공간을 눌러도 터치가 완벽하게 인식되도록 설정
-                          behavior: HitTestBehavior.opaque, 
+                          // Row 내부의 투명한 빈 공간을 눌러도 터치가 완벽하게 인식되도록 설정
+                          behavior: HitTestBehavior.opaque,
                           onTap: () {
                             if (!c.isProtagonist) {
                               setState(() {
@@ -5855,19 +5855,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 }
                                 c.isProtagonist = true;
                               });
+                              _scheduleSave();
                             }
-                            else {
-                              setState(() {
-                                c.isProtagonist = false;
-                              });
-                            }
-                            // 💡 UI 상태 변경과 직접 상관없는 저장 로직은 setState 외부에서 실행하는 것이 깔끔합니다.
-                            _scheduleSave(); 
                           },
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // 2. 체크박스가 자체적으로 터치 이벤트를 먹어버리는 현상을 방지
+                              // 체크박스가 자체적으로 터치 이벤트를 먹어버리는 현상을 방지
                               IgnorePointer(
                                 child: SizedBox(
                                   width: 18,
@@ -5877,8 +5871,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                     activeColor: Colors.purpleAccent,
                                     side: const BorderSide(color: Colors.white38),
-                                    // IgnorePointer 덕분에 이 onChanged는 호출되지 않고 부모 onTap으로 전달됩니다.
-                                    onChanged: (_) {}, 
+                                    onChanged: (_) {},
                                   ),
                                 ),
                               ),
@@ -5886,6 +5879,43 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               const Text(
                                 '주인공',
                                 style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            setState(() {
+                              c.isPlayable = !c.isPlayable;
+                            });
+                            _scheduleSave();
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IgnorePointer(
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: Checkbox(
+                                    value: c.isPlayable,
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    activeColor: Colors.cyanAccent,
+                                    side: const BorderSide(color: Colors.white38),
+                                    onChanged: (_) {},
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                AppLocalizations.of(context).ugcPlayableLabel,
+                                style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 12,
                                 ),
@@ -6309,22 +6339,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       c.requiredAppearance = v;
                     }),
                     activeColor: Colors.orangeAccent,
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Text(
-                    AppLocalizations.of(context).ugcPlayableLabel,
-                    style: const TextStyle(color: Colors.white54, fontSize: 13),
-                  ),
-                  const Spacer(),
-                  Switch(
-                    value: c.isPlayable,
-                    onChanged: (v) => setState(() {
-                      c.isPlayable = v;
-                    }),
-                    activeColor: Colors.cyanAccent,
                   ),
                 ],
               ),
