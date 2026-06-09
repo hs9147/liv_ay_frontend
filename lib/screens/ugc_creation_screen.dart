@@ -227,6 +227,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final List<_EventInput> _events = [];
 
   bool _isLoading = false;
+  bool _isGeneratingCover = false;
+  final Set<int> _generatingCharacterIndices = {};
   bool _isExtractingStructure = false;
   bool _isPaidExtracting = false;
   String _paidExtractStage =
@@ -1080,18 +1082,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return;
     }
 
-    final url = await _showStylePickerAndGenerate(
-      title: '${c.name} ${AppLocalizations.of(context).ugcCoverGenTitle}',
-      onGenerate: (style) => apiClient.generateImage({
-        'content_id': _contentId!,
-        'character_id': charId,
-        'target': 'character',
-        'style': style,
-      }),
-    );
-    if (url != null && url.isNotEmpty && mounted) {
-      setState(() => c.imageUrl = url);
-      await _refreshContent();
+    if (mounted) setState(() => _generatingCharacterIndices.add(index));
+    try {
+      final url = await _showStylePickerAndGenerate(
+        title: '${c.name} ${AppLocalizations.of(context).ugcCoverGenTitle}',
+        onGenerate: (style) => apiClient.generateImage({
+          'content_id': _contentId!,
+          'character_id': charId,
+          'target': 'character',
+          'style': style,
+        }),
+      );
+      if (url != null && url.isNotEmpty && mounted) {
+        setState(() => c.imageUrl = url);
+        await _refreshContent();
+      }
+    } finally {
+      if (mounted) setState(() => _generatingCharacterIndices.remove(index));
     }
   }
 
@@ -1703,6 +1710,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (confirmed != true || !mounted) return;
 
+    if (mounted) setState(() => _isGeneratingCover = true);
+
     // 생성 중 로딩 다이얼로그
     showDialog(
       context: context,
@@ -1754,11 +1763,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           context,
         ).showSnackBar(SnackBar(content: Text(msg)));
       }
+      if (mounted) setState(() => _isGeneratingCover = false);
       return;
     }
     if (mounted) Navigator.of(context, rootNavigator: true).pop();
 
-    if (generatedUrl == null || !mounted) return;
+    if (generatedUrl == null || !mounted) {
+      if (mounted) setState(() => _isGeneratingCover = false);
+      return;
+    }
 
     // 전체화면 오버레이로 결과 표시 — 적용(true) or 닫기(null)
     final applied = await FullscreenMediaOverlay.show(
@@ -1768,6 +1781,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       showApply: true,
     );
 
+    if (mounted) setState(() => _isGeneratingCover = false);
     if (applied == true && mounted) {
       setState(() => _coverImageUrl = generatedUrl);
       await _refreshContent();
@@ -3298,14 +3312,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         const SizedBox(width: 10), // 이미지와 버튼 사이 여백 상시 유지
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: (_isLoading || _contentId == null)
+                            onPressed: (_isLoading || _isGeneratingCover || _contentId == null)
                                 ? null
                                 : _openCoverImageGen,
-                            icon: const Icon(
-                              Icons.image_outlined,
-                              color: Colors.amberAccent,
-                              size: 18,
-                            ),
+                            icon: _isGeneratingCover
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.amberAccent,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.image_outlined,
+                                    color: Colors.amberAccent,
+                                    size: 18,
+                                  ),
                             label: Text(
                               _coverImageUrl != null
                                   ? AppLocalizations.of(context).ugcCoverImageExistingButton
@@ -5805,12 +5828,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: _isLoading ? null : () => _openImageGen(i),
-                        icon: const Icon(
-                          Icons.auto_awesome,
-                          color: Colors.cyanAccent,
-                          size: 16,
-                        ),
+                        onPressed: (_isLoading || _generatingCharacterIndices.contains(i))
+                            ? null
+                            : () => _openImageGen(i),
+                        icon: _generatingCharacterIndices.contains(i)
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.cyanAccent,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.auto_awesome,
+                                color: Colors.cyanAccent,
+                                size: 16,
+                              ),
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
                               ? AppLocalizations.of(
