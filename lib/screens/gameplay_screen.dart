@@ -792,11 +792,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final gameState = ref.read(gameStateProvider);
     final debugState = gameState.debugState;
     final charIdToName = gameState.charIdToName;
+    final protagonistCharId = gameState.protagonistCharId;
+    final playerNickname = ref.read(userProvider).nickname;
     final worldState = debugState['world_state'] as Map? ?? {};
     final charStates = debugState['char_states'] as Map? ?? {};
 
-    // character_id → 표시 이름 (임시 캐릭터는 role_hint (임시))
+    // character_id → 표시 이름
+    // 주인공/플레이어: 닉네임, 임시 캐릭터: role_hint (임시)
     String resolveChar(String id, [Map? cs]) {
+      if (protagonistCharId != null && id == protagonistCharId && playerNickname.isNotEmpty) {
+        return playerNickname;
+      }
       if (charIdToName.containsKey(id)) return charIdToName[id]!;
       final hint = cs?['role_hint']?.toString() ?? '';
       return hint.isNotEmpty ? '$hint (임시)' : id;
