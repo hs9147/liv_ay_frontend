@@ -236,6 +236,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _paidExtractionComplete = false;
   int _paidExtractEventCount = 0;
   int _paidExtractCharCount = 0;
+  bool _isAdult = false;
+  bool? _isAppropriate;
   bool _isPublished = false;
   bool _hasChanges = false;
   bool _editUnlocked = false;
@@ -584,6 +586,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           data['status'] as String? ??
           ((data['is_published'] as bool? ?? false) ? 'published' : 'saved');
       _isPublished = _contentStatus == 'published';
+      final adultVerified = ref.read(userProvider).isAdultVerified;
+      _isAdult = adultVerified && (data['is_adult'] as bool? ?? false);
+      _isAppropriate = data['is_appropriate'] as bool?;
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -3276,6 +3281,33 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       controller: _synopsisCtrl,
                       counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                     ),
+                    const SizedBox(height: 12),
+                    if (user.isAdultVerified)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'NSFW (성인용 작품)',
+                                style: TextStyle(color: Colors.white70, fontSize: 14),
+                              ),
+                              const Text(
+                                '성인 전용 내용이 포함된 경우 활성화하세요.',
+                                style: TextStyle(color: Colors.white38, fontSize: 11),
+                              ),
+                            ],
+                          ),
+                          Switch(
+                            value: _isAdult,
+                            onChanged: _editUnlocked || _contentStatus == 'draft' || _contentStatus == 'saved'
+                                ? (v) => setState(() { _isAdult = v; _hasChanges = true; })
+                                : null,
+                            activeColor: Colors.redAccent,
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       label: AppLocalizations.of(context).ugcContextLabel,
@@ -6558,6 +6590,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final int total = _evalResult!['total'] as int? ?? 0;
     final bool isPass = total >= 60;
     final bool isMasterpiece = total >= 90;
+    final bool isAppropriate = _isAppropriate != false;
+    final bool canRegister = isPass && isAppropriate;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -6614,7 +6648,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             _evalResult!['interactivity'] as int?,
           ),
           const SizedBox(height: 24),
-          if (isPass) ...[
+          if (_isAppropriate != null)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('콘텐츠 적합성', style: TextStyle(color: Colors.white70)),
+                Row(
+                  children: [
+                    Icon(
+                      isAppropriate ? Icons.check_circle : Icons.cancel,
+                      color: isAppropriate ? Colors.greenAccent : Colors.redAccent,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isAppropriate ? '적합' : '부적합',
+                      style: TextStyle(
+                        color: isAppropriate ? Colors.greenAccent : Colors.redAccent,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          const SizedBox(height: 24),
+          if (canRegister) ...[
             SizedBox(
               width: double.infinity,
               height: 45,
@@ -6645,6 +6704,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Column(
               children: [
                 const SizedBox(height: 8),
+                if (!isAppropriate)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '비성인작에 성인 전용 내용이 포함되어 등록할 수 없습니다.\nNSFW 설정을 확인해 주세요.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                    ),
+                  ),
                 if (_nextEvaluationAt != null) ...[
                   Text(
                     AppLocalizations.of(context).ugcEvalReevalTimeLabel,
