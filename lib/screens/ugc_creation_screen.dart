@@ -257,6 +257,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
+  bool _isAdult = false;
   String _conflictResolution = 'host';
   String _backgroundTimeOfDay = 'midnight';
   String _backgroundSpecial = 'none';
@@ -466,6 +467,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (title == null || title.isEmpty) return;
     if (!mounted) return;
 
+    final resume = await _confirmResumeDraft();
+    if (resume != true) {
+      await _clearDraft();
+      return;
+    }
+    if (!mounted) return;
+
     _titleCtrl.text = title;
     _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
     _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';
@@ -474,6 +482,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       charactersJson: prefs.getString(_kPrefCharacters),
       relationshipsJson: prefs.getString(_kPrefRelationships),
       eventsJson: prefs.getString(_kPrefEvents),
+    );
+  }
+
+  /// 임시저장된 작품이 있을 때 이어서 작성할지, 새로 작성할지 사용자에게 확인합니다.
+  Future<bool?> _confirmResumeDraft() {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: Text(
+          AppLocalizations.of(ctx).ugcDraftFoundTitle,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          AppLocalizations.of(ctx).ugcDraftFoundDesc,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(ctx).ugcDraftFoundNew,
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(ctx).ugcDraftFoundResume,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -707,6 +751,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : 'player';
       _characterSelectionPublic =
           (data['character_selection_public'] as bool?) ?? true;
+      _isAdult = (data['is_adult'] as bool?) ?? false;
       _eraCtrl.text = (bg?['era'] as String?) ?? '';
       _backgroundTimeOfDay = bg?['time_of_day'] as String? ?? 'midnight';
       _backgroundSpecial = bg?['special'] as String? ?? 'none';
@@ -2945,7 +2990,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         : _buildCharactersPayload(),
     'initial_relations': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
-    'is_adult': false,
+    'is_adult': _isAdult,
     'audio_settings': _buildAudioSettingsPayload(),
     'max_players': _maxPlayers,
     'game_mode': _gameMode,
@@ -3241,6 +3286,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       maxLines: 6,
                       maxLength: user.contextMaxLength,
                       counter: _buildCounter(contextLen, _kContextMinLength),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context).ugcNsfwLabel,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                AppLocalizations.of(context).ugcNsfwDesc,
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: _isAdult,
+                          onChanged: (v) => setState(() {
+                            _isAdult = v;
+                            _scheduleSave();
+                          }),
+                          activeColor: Colors.redAccent,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
