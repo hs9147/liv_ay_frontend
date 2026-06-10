@@ -664,6 +664,8 @@ class AppLocalizations {
   String get ugcSynopsisHint => _t('ugcSynopsisHint');
   String get ugcContextLabel => _t('ugcContextLabel');
   String ugcContextHint(int min) => _f('ugcContextHint', {'min': '$min'});
+  String get ugcNsfwLabel => _t('ugcNsfwLabel');
+  String get ugcNsfwDesc => _t('ugcNsfwDesc');
   String get ugcEraLabel => _t('ugcEraLabel');
   String get ugcEraHint => _t('ugcEraHint');
   String get ugcCoverImageExistingButton => _t('ugcCoverImageExistingButton');
@@ -724,6 +726,10 @@ class AppLocalizations {
   String get ugcUnownedItemsTitle => _t('ugcUnownedItemsTitle');
   String get ugcUnownedItemsDesc => _t('ugcUnownedItemsDesc');
   String get ugcUnownedItemsExclude => _t('ugcUnownedItemsExclude');
+  String get ugcDraftFoundTitle => _t('ugcDraftFoundTitle');
+  String get ugcDraftFoundDesc => _t('ugcDraftFoundDesc');
+  String get ugcDraftFoundResume => _t('ugcDraftFoundResume');
+  String get ugcDraftFoundNew => _t('ugcDraftFoundNew');
   String get ugcDeleteTitle => _t('ugcDeleteTitle');
   String get ugcDeleteContent => _t('ugcDeleteContent');
   String get ugcDeleteWarning => _t('ugcDeleteWarning');
@@ -1237,6 +1243,8 @@ class AppLocalizations {
     'ugcSynopsisHint': '흥미를 유발할 짧은 설명을 입력해 주세요.',
     'ugcContextLabel': '세계관 및 설정 (Context)',
     'ugcContextHint': '전체 이야기와 배경 설정을 자세히 적어주세요. AI 평가의 핵심 데이터입니다. (최소 {min}자)',
+    'ugcNsfwLabel': '성인(NSFW) 콘텐츠',
+    'ugcNsfwDesc': '선정적이거나 폭력적인 내용이 포함된 작품인 경우 켜주세요.',
     'ugcEraLabel': '시대 배경 (era)',
     'ugcEraHint': '예: 조선시대 중기, 근미래 디스토피아, 현대 한국 (미입력 시 "현대")',
     'ugcCoverImageExistingButton': '커버 이미지 다시 생성하기 (💎 1)',
@@ -1295,6 +1303,10 @@ class AppLocalizations {
     'ugcUnownedItemsDesc':
         '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
     'ugcUnownedItemsExclude': '제외하고 진행',
+    'ugcDraftFoundTitle': '작성 중인 작품',
+    'ugcDraftFoundDesc': '작성 중인 작품이 있습니다. 수정하시겠습니까?',
+    'ugcDraftFoundResume': '계속 작성',
+    'ugcDraftFoundNew': '새로 작성',
     'ugcDeleteTitle': '작품 삭제',
     'ugcDeleteContent': '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
     'ugcDeleteWarning':
@@ -2070,6 +2082,8 @@ class AppLocalizations {
     'ugcContextLabel': 'World Setting (Context)',
     'ugcContextHint':
         'Describe the world and background in detail. Min {min} characters.',
+    'ugcNsfwLabel': 'Adult (NSFW) Content',
+    'ugcNsfwDesc': 'Turn this on if the work contains sexual or violent content.',
     'ugcEraLabel': 'Era / Time Period',
     'ugcEraHint': 'e.g. Joseon mid-period, near-future dystopia, modern Korea',
     'ugcCoverImageExistingButton': 'Regenerate Cover (💎 1)',
@@ -2130,6 +2144,10 @@ class AppLocalizations {
     'ugcUnownedItemsDesc':
         'Some audio items are not purchased.\nProceed excluding unavailable items?',
     'ugcUnownedItemsExclude': 'Exclude & Continue',
+    'ugcDraftFoundTitle': 'Draft in Progress',
+    'ugcDraftFoundDesc': 'You have a work in progress. Would you like to continue editing it?',
+    'ugcDraftFoundResume': 'Continue Editing',
+    'ugcDraftFoundNew': 'Start New',
     'ugcDeleteTitle': 'Delete Work',
     'ugcDeleteContent': 'Delete this work?\nThis cannot be undone.',
     'ugcDeleteWarning':
@@ -2916,6 +2934,8 @@ class AppLocalizations {
     'ugcSynopsisHint': '興味を引く簡単な説明を入力してください。',
     'ugcContextLabel': '世界観（コンテキスト）',
     'ugcContextHint': '世界観と背景を詳しく記述してください。最低{min}文字。',
+    'ugcNsfwLabel': '成人向け（NSFW）コンテンツ',
+    'ugcNsfwDesc': '性的または暴力的な内容が含まれる作品の場合はオンにしてください。',
     'ugcEraLabel': '時代・時期',
     'ugcEraHint': '例：中世日本、近未来ディストピア、現代',
     'ugcCoverImageExistingButton': 'カバー再生成（💎 1）',
@@ -2971,6 +2991,10 @@ class AppLocalizations {
     'ugcUnownedItemsTitle': '未購入アイテムあり',
     'ugcUnownedItemsDesc': '一部のオーディオアイテムが未購入です。\n利用不可のアイテムを除いて続行しますか？',
     'ugcUnownedItemsExclude': '除外して続行',
+    'ugcDraftFoundTitle': '作成中の作品',
+    'ugcDraftFoundDesc': '作成中の作品があります。続けて編集しますか？',
+    'ugcDraftFoundResume': '続けて作成',
+    'ugcDraftFoundNew': '新規作成',
     'ugcDeleteTitle': '作品を削除',
     'ugcDeleteContent': 'この作品を削除しますか？\nこの操作は取り消せません。',
     'ugcDeleteWarning': '⚠️ カバーとキャラクター画像は再利用できず、保存期間後に自動削除されます。',
@@ -3668,6 +3692,8 @@ class AppLocalizations {
     'ugcSynopsisHint': '输入一段激发兴趣的简短描述。',
     'ugcContextLabel': '世界观（背景设定）',
     'ugcContextHint': '详细描述世界观和背景。最少{min}个字符。',
+    'ugcNsfwLabel': '成人(NSFW)内容',
+    'ugcNsfwDesc': '如果作品包含色情或暴力内容，请打开此选项。',
     'ugcEraLabel': '时代/时期',
     'ugcEraHint': '例：中世纪、近未来反乌托邦、现代中国',
     'ugcCoverImageExistingButton': '重新生成封面（💎 1）',
@@ -3723,6 +3749,10 @@ class AppLocalizations {
     'ugcUnownedItemsTitle': '包含未购买物品',
     'ugcUnownedItemsDesc': '部分音频物品未购买。\n排除不可用物品后继续吗？',
     'ugcUnownedItemsExclude': '排除并继续',
+    'ugcDraftFoundTitle': '正在编写的作品',
+    'ugcDraftFoundDesc': '存在正在编写的作品。是否继续编辑？',
+    'ugcDraftFoundResume': '继续编写',
+    'ugcDraftFoundNew': '新建',
     'ugcDeleteTitle': '删除作品',
     'ugcDeleteContent': '删除此作品吗？\n此操作无法撤销。',
     'ugcDeleteWarning': '⚠️ 封面和角色图片无法重复使用，保存期结束后将自动删除。',
