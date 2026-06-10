@@ -82,19 +82,18 @@
 
 ---
 
-## `initial_behavioral[]`
+## `initial_relations[]`
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `char_a` | `string` | 주체 `character_id` |
-| `char_b` | `string` | 대상 `character_id` |
-| `subject_name` | `string` | 주체 표시용 이름 |
-| `target_name` | `string` | 대상 표시용 이름 |
+| `char_a` | `string` | 주체 캐릭터 이름 |
+| `char_b` | `string` | 대상 캐릭터 이름 |
 | `affection` | `number` | 호의 (0~100) |
 | `hostility` | `number` | 적대 (0~100) |
 | `trust` | `number` | 신뢰 (0~100) |
 | `fear` | `number` | 두려움 (0~100) |
 
+> `char_a`/`char_b`는 `character_id`가 아닌 캐릭터 이름(name)으로 제공됩니다.
 > 관계는 방향이 있습니다. `(char_a → char_b)`와 `(char_b → char_a)`는 별도 항목입니다.
 
 ---

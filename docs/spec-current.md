@@ -167,7 +167,7 @@ class UserState {
 
 `/auth/me` 응답 매핑: `coin → coins`, `gem → gems`, `subscription_plan == 'pro' → isPro`
 
-### GameState (`game_state_provider.dart`) — 싱글플레이
+### GameState (`game_state_provider.dart`) — 싱글/멀티 공용
 
 ```dart
 class GameState {
@@ -176,9 +176,13 @@ class GameState {
   final bool isProcessing, isEndingGame;
   final List<String> unlockedCharacters;
   final Map<String, String> charIdToName;
+  final String? protagonistCharId;        // 주인공 character_id (디버그 표시용)
   final Map<String, dynamic> debugState;  // debug 패널용
   final bool shouldShowRating;
   final GameErrorType? fatalError;
+  // 멀티플레이어 전용
+  final bool isWaiting;          // 다른 플레이어 제출 대기 중
+  final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
 }
 ```
 
@@ -231,19 +235,23 @@ class ContentSummary {
 class GameScene {
   final String sceneId, sessionId, situation, dialogue, backgroundImageUrl;
   final String? outcomeDescription;
+  final String? aiUnderstood;          // AI가 이해한 유저 행동 요약 (situation 아래 표시)
   final List<CharacterOnScene> charactersOnScene;
   final List<Choice>? choices;
   final Map<String, dynamic>? bgmHint;
   final List<String> sfxHints;
   final List<Map<String, dynamic>> ttsConfigs;
+  final int coinBalance;
+  final int turnCount;
 }
 
 class Choice {
   final int id;
   final String text;
-  final String? choiceType;    // 'conservative' | 'progressive'
+  final String? choiceType;    // 'conservative' | 'progressive' | 'move'
   final int? estimatedChange;
   final double? estimatedRisk;
+  final bool isCustom;
 }
 ```
 
@@ -332,14 +340,19 @@ enum EventStage { none(0), intro(1), develop(2), crisis(3), climax(4), conclusio
 
 ```dart
 class _CharacterInput {
-  String name, personality, speechStyle, gender, ageGroup;
-  String appearance, face, bodyType, skinTone, atmosphere;
-  String hidden, forbidden, background, goals, plans, tasks;
-  String values, restrictions, desires, trauma;
+  List<String> titles;
+  String name, race, personality, speechStyle, gender, ageGroup;
+  int? age;
+  String appearance, face, bodyType, skinTone, atmosphere, job;
+  String secret, hidden, forbidden, talent;
+  String background, goals, plans, values, restrictions, desires, abilities, trauma;
   String? imageUrl, characterId;
   final _VoiceSettings voiceSettings;
   final Map<String, Map<String, dynamic>?> emotionBgmItems;  // 희/노/애/락
+  // 멀티플레이 전용
   bool requiredAppearance, isPlayable;
+  // 싱글플레이 전용 — 주인공 지정 (1명만 true)
+  bool isProtagonist;
 }
 
 class _RelationshipInput {
@@ -382,7 +395,7 @@ class _EventTriggers {
     "event_stages": [{"event_id": "...", "event_name": "...", "stage": 2}],
     "event_results": [{"event_id": "...", "event_name": "...", "stage": 5, "result": "..."}],
     "character_states": [{"character_name": "...", "stat": "joy", "min_value": 70}],
-    "character_relations": [{"char_a": "...", "char_b": "...", "relation": "호의", "min_value": 60}],
+    "character_relations": [{"char_a": "...", "char_b": "...", "relation": "affection", "min_value": 60}],
     "character_locations": [{"character_name": "...", "location_keyword": "숲"}],
     "current_time": "밤",
     "required_characters": ["이름A"],
@@ -394,7 +407,7 @@ class _EventTriggers {
 ```
 
 **stat 선택지:** `joy | anger | sadness | pleasure | stress | madness | lethargy | stamina | fatigue | injury`
-**relation 선택지:** `호의 | 악의 | 신뢰 | 두려움`
+**relation 선택지:** `affection | hostility | trust | fear`
 
 ### 임시저장 흐름
 
@@ -404,7 +417,8 @@ class _EventTriggers {
 
 ### 퍼블리시 규칙
 
-- 퍼블리시된 콘텐츠 편집 시 AI 재추출 불가 (캐릭터 변경 불가 제약)
+- `_contentStatus == 'registered'`(작품등록 완료) 콘텐츠는 `_isRegistrationLocked == true` → AI 재추출 불가, 캐릭터/이벤트 등 구조 편집 잠금
+- 잠금 해제: `_confirmUnlockEdit()` → 확인 다이얼로그 → `apiClient.unpublishContent(contentId)` 호출 → 성공 시 `_contentStatus = 'saved'`, `_isPublished = false`, `_editUnlocked = true`로 전환되어 편집 가능
 - 퍼블리시 전: `POST /content`(신규) 또는 `PATCH /content/{id}`(기존) → 저장 후 `POST /content/{id}/publish`
 - 퍼블리시 후: 수정 후 다시 퍼블리시 (자동 재평가는 없음)
 
@@ -419,10 +433,19 @@ class _EventTriggers {
   - `active_event_ids`, `finished_event_ids`, `possible_event_ids` (debug 전용)
   - `current_time`, `current_place`
   - `events` (단계별 요약 수)
-- `charStates = debugState['char_states']`에서 감정/목적 표시
+- `charStates = debugState['char_states']`에서 감정/정신/신체/위치 표시
+- `resolveChar(id, [cs])`: `character_id` → 표시 이름 변환 헬퍼
+  - `id == protagonistCharId`이고 `playerNickname`이 있으면 → 플레이어 닉네임
+  - `charIdToName`에 있으면 → 해당 이름
+  - 없으면 `cs['role_hint']` + "(임시)" 또는 `id` 그대로
+- "캐릭터 관계" 섹션: `charStates[id]['relationships']`를 순회하여 `호의/악의/신뢰/두려움` 값을 `resolveChar`로 변환한 이름과 함께 `A→B: 호의n 악의n ...` 형식으로 표시 (relationships의 키는 한글/영문 모두 허용)
 
 > `possible_event_ids`는 `debug.world_state`에서만 읽음.
 > `state_changes.possible_event_ids`는 v2.31에서 백엔드 제거 — 프론트는 영향 없음 (`?? []` 폴백).
+
+### 표시 텍스트
+
+- `situation` 아래에 `aiUnderstood`(AI가 이해한 유저 행동 요약)가 있으면 추가로 표시 (`gameAiUnderstoodPrefix` 접두사)
 
 ### Optimistic UI 패턴
 
@@ -494,7 +517,8 @@ void _listenSse(String instanceId) async {
 | v2.0 | 멀티플레이 Room/Party 시스템 (SSE, MultiInstance) |
 | v2.1 | 퍼블리시 콘텐츠 저장 흐름, unpublish API, 14일 정산 UI |
 | v2.32 | 성별(gender) UI 추가, 연령대 '고령'으로 수정, 탈퇴대기 화면 제한, 임시저장 버튼 개선 |
-| v2.31 | `trigger_hint` → `EventTriggers` 구조화 (현재 브랜치) |
+| v2.31 | `trigger_hint` → `EventTriggers` 구조화 |
+| v2.33 | 디버그 패널 캐릭터 ID→이름 변환(`resolveChar`) 및 "캐릭터 관계" 섹션 추가, 주인공 닉네임 표시; 작품 편집 화면 — 싱글플레이 주인공 해제 로직 제거, 멀티플레이 playable/등장필수 항목 표시; 게임플레이 화면 `situation` 아래 `ai_understood` 표시 (현재 브랜치) |
 
 ---
 

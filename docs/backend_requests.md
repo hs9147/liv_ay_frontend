@@ -226,18 +226,15 @@ _coverImageUrl = data['thumbnail_url'] as String? ?? bg?['image_url'] as String?
 
 ---
 
-### 3-2. `GET /game/sessions` — `author_uid` 필드
+### 3-2. ~~`GET /game/sessions` — `author_uid` 필드~~ → `is_my_content`로 대체
 
-**현황**: 홈 화면 이어하기 카드에서 `session['author_uid']`를 읽어 작가 본인 플레이 여부를 판단합니다.
+> **상태 업데이트 (2026-06-03)**: 이 항목은 `docs/backend_game_start_isauthor.md`의 `is_my_content` 방식으로 대체되었습니다.
+> 홈 화면 이어하기 카드는 `session['author_uid']`가 아닌 `session['is_my_content']`를 읽어 디버그 버튼 표시 여부를 판단합니다.
 
 ```dart
-// home_screen.dart
-final authorUid = session['author_uid'] as String?;
+// home_screen.dart _buildResumeCard()
+final isMyContent = session['is_my_content'] as bool? ?? false;
 ```
-
-**요청**: `/game/sessions` 응답의 각 세션 객체에 `author_uid` 필드 추가.
-
-> **참고**: 현재는 "내 작품" 섹션에서 직접 플레이할 때는 `isMyContent: true`로 디버그 버튼이 표시됩니다. `author_uid`는 이어하기 경로에서도 동일하게 적용하기 위한 보완입니다.
 
 ---
 
@@ -251,7 +248,7 @@ final authorUid = session['author_uid'] as String?;
   "content_id": "string",
   "content_title": "string",
   "turn_count": 0,
-  "author_uid": "string"
+  "is_my_content": true
 }
 ```
 
@@ -360,7 +357,7 @@ Cache-Control: no-cache
 |------|------|---------|
 | 신규 구현 | 멀티플레이어 Room/Party/Vote/Chat/SSE 전체 | 🔴 높음 |
 | ~~응답 필드 추가~~ | ~~`/content/{id}` → `thumbnail_url` 최상위~~ | ✅ 완료 |
-| 응답 필드 추가 | `/game/sessions` → `author_uid` | 🟡 낮음 |
+| ~~응답 필드 추가~~ | ~~`/game/sessions` → `author_uid`~~ | → `is_my_content`로 대체 (`backend_game_start_isauthor.md`) |
 | 응답 필드 추가 | `/game/next` → `debug.world_state.stage` | 🟡 낮음 |
 | 신규 필드 수신 | `/content` 캐릭터 `static.race` | 🟠 중간 |
 | 엔드포인트 확인 | `GET /image/styles` 존재 여부 | 🟠 중간 |

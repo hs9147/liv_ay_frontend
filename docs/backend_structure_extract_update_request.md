@@ -1,5 +1,17 @@
 # Backend change request: content structure extraction and editing
 
+> **2026-06 업데이트**: 아래 내용은 작성 시점 기준이며, 현재 코드 기준 데이터 모델은
+> `api_my_content_response.md` / `backend_required.md`를 따릅니다.
+> - `initial_behavioral` → `initial_relations`로 변경, `favor`/`hostility` 2종 →
+>   `affection`/`hostility`/`trust`/`fear` 4종으로 확장됨.
+> - `CharacterInternal.personality`/`appearance`/`base_image_url` 등 평면 구조 →
+>   캐릭터별 `static`/`behavioral` 중첩 구조로 변경됨 (`_buildCharactersPayload`).
+> - 항목 0(PRO 크리에이터 상태)은 `creator_grade` 필드로 반영 완료 (`user_provider.dart`).
+> - 항목 1: `PATCH /content/{id}`는 이미 `characters`/`initial_relations`/`events`를
+>   포함하여 전송 중 (`_buildUpdatePayload`). AI 재추출 차단은
+>   `_contentStatus == 'registered'`(작품등록 완료)인 경우에만 적용됨 — 일반 저장 상태에서는
+>   재추출 가능.
+
 ## Context
 
 The Flutter creation screen now calls:
