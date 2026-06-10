@@ -257,6 +257,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
+  bool _isAdult = false;
   String _conflictResolution = 'host';
   String _backgroundTimeOfDay = 'midnight';
   String _backgroundSpecial = 'none';
@@ -750,6 +751,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : 'player';
       _characterSelectionPublic =
           (data['character_selection_public'] as bool?) ?? true;
+      _isAdult = (data['is_adult'] as bool?) ?? false;
       _eraCtrl.text = (bg?['era'] as String?) ?? '';
       _backgroundTimeOfDay = bg?['time_of_day'] as String? ?? 'midnight';
       _backgroundSpecial = bg?['special'] as String? ?? 'none';
@@ -2988,7 +2990,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         : _buildCharactersPayload(),
     'initial_relations': _buildRelationshipsPayload(),
     'events': _buildEventsPayload(),
-    'is_adult': false,
+    'is_adult': _isAdult,
     'audio_settings': _buildAudioSettingsPayload(),
     'max_players': _maxPlayers,
     'game_mode': _gameMode,
@@ -3284,6 +3286,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       maxLines: 6,
                       maxLength: user.contextMaxLength,
                       counter: _buildCounter(contextLen, _kContextMinLength),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context).ugcNsfwLabel,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                AppLocalizations.of(context).ugcNsfwDesc,
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: _isAdult,
+                          onChanged: (v) => setState(() {
+                            _isAdult = v;
+                            _scheduleSave();
+                          }),
+                          activeColor: Colors.redAccent,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
