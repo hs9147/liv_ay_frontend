@@ -466,6 +466,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (title == null || title.isEmpty) return;
     if (!mounted) return;
 
+    final resume = await _confirmResumeDraft();
+    if (resume != true) {
+      await _clearDraft();
+      return;
+    }
+    if (!mounted) return;
+
     _titleCtrl.text = title;
     _synopsisCtrl.text = prefs.getString(_kPrefSynopsis) ?? '';
     _contextCtrl.text = prefs.getString(_kPrefContext) ?? '';
@@ -474,6 +481,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       charactersJson: prefs.getString(_kPrefCharacters),
       relationshipsJson: prefs.getString(_kPrefRelationships),
       eventsJson: prefs.getString(_kPrefEvents),
+    );
+  }
+
+  /// 임시저장된 작품이 있을 때 이어서 작성할지, 새로 작성할지 사용자에게 확인합니다.
+  Future<bool?> _confirmResumeDraft() {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E2C),
+        title: Text(
+          AppLocalizations.of(ctx).ugcDraftFoundTitle,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          AppLocalizations.of(ctx).ugcDraftFoundDesc,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(ctx).ugcDraftFoundNew,
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(ctx).ugcDraftFoundResume,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

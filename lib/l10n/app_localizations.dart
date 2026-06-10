@@ -724,6 +724,10 @@ class AppLocalizations {
   String get ugcUnownedItemsTitle => _t('ugcUnownedItemsTitle');
   String get ugcUnownedItemsDesc => _t('ugcUnownedItemsDesc');
   String get ugcUnownedItemsExclude => _t('ugcUnownedItemsExclude');
+  String get ugcDraftFoundTitle => _t('ugcDraftFoundTitle');
+  String get ugcDraftFoundDesc => _t('ugcDraftFoundDesc');
+  String get ugcDraftFoundResume => _t('ugcDraftFoundResume');
+  String get ugcDraftFoundNew => _t('ugcDraftFoundNew');
   String get ugcDeleteTitle => _t('ugcDeleteTitle');
   String get ugcDeleteContent => _t('ugcDeleteContent');
   String get ugcDeleteWarning => _t('ugcDeleteWarning');
@@ -1295,6 +1299,10 @@ class AppLocalizations {
     'ugcUnownedItemsDesc':
         '선택한 오디오 항목 중 구매하지 않은 상품이 있습니다.\n사용 불가 항목을 제외하고 진행하시겠습니까?',
     'ugcUnownedItemsExclude': '제외하고 진행',
+    'ugcDraftFoundTitle': '작성 중인 작품',
+    'ugcDraftFoundDesc': '작성 중인 작품이 있습니다. 수정하시겠습니까?',
+    'ugcDraftFoundResume': '계속 작성',
+    'ugcDraftFoundNew': '새로 작성',
     'ugcDeleteTitle': '작품 삭제',
     'ugcDeleteContent': '이 작품을 삭제하시겠습니까?\n삭제된 작품은 복구할 수 없습니다.',
     'ugcDeleteWarning':
@@ -2130,6 +2138,10 @@ class AppLocalizations {
     'ugcUnownedItemsDesc':
         'Some audio items are not purchased.\nProceed excluding unavailable items?',
     'ugcUnownedItemsExclude': 'Exclude & Continue',
+    'ugcDraftFoundTitle': 'Draft in Progress',
+    'ugcDraftFoundDesc': 'You have a work in progress. Would you like to continue editing it?',
+    'ugcDraftFoundResume': 'Continue Editing',
+    'ugcDraftFoundNew': 'Start New',
     'ugcDeleteTitle': 'Delete Work',
     'ugcDeleteContent': 'Delete this work?\nThis cannot be undone.',
     'ugcDeleteWarning':
@@ -2971,6 +2983,10 @@ class AppLocalizations {
     'ugcUnownedItemsTitle': '未購入アイテムあり',
     'ugcUnownedItemsDesc': '一部のオーディオアイテムが未購入です。\n利用不可のアイテムを除いて続行しますか？',
     'ugcUnownedItemsExclude': '除外して続行',
+    'ugcDraftFoundTitle': '作成中の作品',
+    'ugcDraftFoundDesc': '作成中の作品があります。続けて編集しますか？',
+    'ugcDraftFoundResume': '続けて作成',
+    'ugcDraftFoundNew': '新規作成',
     'ugcDeleteTitle': '作品を削除',
     'ugcDeleteContent': 'この作品を削除しますか？\nこの操作は取り消せません。',
     'ugcDeleteWarning': '⚠️ カバーとキャラクター画像は再利用できず、保存期間後に自動削除されます。',
@@ -3723,6 +3739,10 @@ class AppLocalizations {
     'ugcUnownedItemsTitle': '包含未购买物品',
     'ugcUnownedItemsDesc': '部分音频物品未购买。\n排除不可用物品后继续吗？',
     'ugcUnownedItemsExclude': '排除并继续',
+    'ugcDraftFoundTitle': '正在编写的作品',
+    'ugcDraftFoundDesc': '存在正在编写的作品。是否继续编辑？',
+    'ugcDraftFoundResume': '继续编写',
+    'ugcDraftFoundNew': '新建',
     'ugcDeleteTitle': '删除作品',
     'ugcDeleteContent': '删除此作品吗？\n此操作无法撤销。',
     'ugcDeleteWarning': '⚠️ 封面和角色图片无法重复使用，保存期结束后将自动删除。',
