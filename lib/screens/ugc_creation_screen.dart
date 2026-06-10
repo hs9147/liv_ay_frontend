@@ -1142,7 +1142,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         setState(() {
           _evalResult = evalRes;
           final total = evalRes['total'] as int? ?? 0;
-          if (total >= 60) _contentStatus = 'registered';
+          if (total >= 60) _contentStatus = 'saved';
           final nextAt = evalRes['next_evaluation_at'] as String?;
           if (nextAt != null) {
             _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal();

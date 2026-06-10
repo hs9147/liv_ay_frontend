@@ -575,6 +575,7 @@ class AppLocalizations {
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
   String get gameVideoGenErrorContent => _t('gameVideoGenErrorContent');
   String get gameLoadingText => _t('gameLoadingText');
+  String get gameAiUnderstoodPrefix => _t('gameAiUnderstoodPrefix');
   String get gameInsufficientGem => _t('gameInsufficientGem');
   String get gameInsufficientCoin => _t('gameInsufficientCoin');
   String get gameStorePopupTitle => _t('gameStorePopupTitle');
@@ -1166,6 +1167,7 @@ class AppLocalizations {
     'gameVideoGenFailed': '생성 실패',
     'gameVideoGenErrorContent': '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
     'gameLoadingText': 'AI가 이야기를 이어가고 있습니다...',
+    'gameAiUnderstoodPrefix': 'AI 이해: ',
     'gameInsufficientGem': '보석이 부족합니다. 상점으로 이동할까요?',
     'gameInsufficientCoin': '코인이 부족합니다. 상점으로 이동할까요?',
     'gameStorePopupTitle': '알림',
@@ -2001,6 +2003,7 @@ class AppLocalizations {
     'gameVideoGenErrorContent':
         'Video generation failed.\nGems have been automatically refunded.',
     'gameLoadingText': 'AI is continuing the story...',
+    'gameAiUnderstoodPrefix': 'AI understood: ',
     'gameInsufficientGem': 'Not enough gems. Go to the store?',
     'gameInsufficientCoin': 'Not enough coins. Go to the store?',
     'gameStorePopupTitle': 'Notice',
@@ -2855,6 +2858,7 @@ class AppLocalizations {
     'gameVideoGenFailed': '生成失敗',
     'gameVideoGenErrorContent': '動画生成に失敗しました。\nジェムは自動的に返還されました。',
     'gameLoadingText': 'AIがストーリーを続けています...',
+    'gameAiUnderstoodPrefix': 'AIの理解: ',
     'gameInsufficientGem': 'ジェムが不足しています。ストアへ移動しますか？',
     'gameInsufficientCoin': 'コインが不足しています。ストアへ移動しますか？',
     'gameStorePopupTitle': 'お知らせ',
@@ -3613,6 +3617,7 @@ class AppLocalizations {
     'gameVideoGenFailed': '生成失败',
     'gameVideoGenErrorContent': '视频生成失败。\n宝石已自动退还。',
     'gameLoadingText': 'AI正在继续故事...',
+    'gameAiUnderstoodPrefix': 'AI理解: ',
     'gameInsufficientGem': '宝石不足。去商店吗？',
     'gameInsufficientCoin': '金币不足。去商店吗？',
     'gameStorePopupTitle': '提示',
