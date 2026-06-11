@@ -1505,6 +1505,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final _fallback = [
       {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
     ];
@@ -1827,6 +1828,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final _fallback2 = [
       {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
     ];
