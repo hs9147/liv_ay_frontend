@@ -1505,9 +1505,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final _fallback = [
       {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
-      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
     ];
     final _loaded = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded.isNotEmpty
@@ -1828,9 +1828,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final _fallback2 = [
       {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
+      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
-      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
     ];
     final _loaded2 = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded2.isNotEmpty

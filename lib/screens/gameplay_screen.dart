@@ -388,9 +388,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     return [
       {'id': 'anime', 'label': l10n.gameStyleAnime},
       {'id': 'webtoon', 'label': l10n.gameStyleWebtoon},
+      {'id': 'comics', 'label': l10n.gameStyleComics},
       {'id': 'semi_realistic', 'label': l10n.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10n.gameStyleRealistic},
-      {'id': 'comics', 'label': l10n.gameStyleComics},
     ];
   }
 
