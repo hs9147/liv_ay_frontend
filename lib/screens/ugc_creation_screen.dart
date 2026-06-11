@@ -6611,13 +6611,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Widget _buildCounter(int current, int minimum) {
-    final ok = current >= minimum;
+    if (current >= minimum) return const SizedBox.shrink();
     return Align(
       alignment: Alignment.centerRight,
       child: Text(
-        '$current / $minimum${AppLocalizations.of(context).ugcTimeLimitMinSuffix} 이상',
-        style: TextStyle(
-          color: ok ? Colors.greenAccent : Colors.redAccent,
+        '$minimum${AppLocalizations.of(context).ugcExtractProgressCharUnit} 이상',
+        style: const TextStyle(
+          color: Colors.redAccent,
           fontSize: 11,
         ),
       ),
