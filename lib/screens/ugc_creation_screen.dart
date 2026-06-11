@@ -1502,6 +1502,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
+      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
     ];
     final _loaded = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded.isNotEmpty
@@ -1824,6 +1825,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
       {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
+      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
     ];
     final _loaded2 = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded2.isNotEmpty
