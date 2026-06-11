@@ -259,7 +259,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   String? _coverImageUrl;
-  bool _isAdult = false;
   String _conflictResolution = 'host';
   String _backgroundTimeOfDay = 'midnight';
   String _backgroundSpecial = 'none';
