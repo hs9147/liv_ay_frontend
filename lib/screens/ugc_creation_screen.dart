@@ -444,6 +444,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _saveDraft() async {
+    // 저장(saved) 이상으로 진행된 콘텐츠는 더 이상 "이어서 작성" 대상 임시저장이 아닙니다.
+    if (_contentStatus != 'draft') {
+      await _clearDraft();
+      return;
+    }
     if (_titleCtrl.text.trim().isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kPrefTitle, _titleCtrl.text);
@@ -1087,7 +1092,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'saved';
       _applyCharacterIdsFromResponse(res);
-      if (_contentId != null) {
+      if (_contentStatus != 'draft') {
+        await _clearDraft();
+      } else if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kPrefContentId, _contentId!);
       }
@@ -1306,6 +1313,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() => _isLoading = true);
     try {
       await apiClient.registerContent(_contentId!);
+      await _clearDraft();
       if (mounted) {
         setState(() => _contentStatus = 'registered');
         ScaffoldMessenger.of(context).showSnackBar(
