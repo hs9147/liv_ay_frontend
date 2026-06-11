@@ -1021,6 +1021,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   /// 이미지 생성 전 콘텐츠 동기화: 신규면 autoSave, 기존이면 updateContent
   Future<bool> _syncBeforeImageGen() async {
+    // 등록된 작품은 구조가 잠겨 있으므로 전체 구조 PATCH 없이 content_id만 확인합니다.
+    if (_isRegistrationLocked) return _contentId != null;
     setState(() => _isLoading = true);
     try {
       if (_contentId == null) {
@@ -1102,33 +1104,47 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _openImageGen(int index) async {
     final c = _characters[index];
-    final synced = await _syncBeforeImageGen();
-    if (!synced || !mounted) return;
 
-    final charId = c.characterId;
-    if (charId == null || charId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).ugcCharIdError)),
-      );
-      return;
-    }
-
+    // 버튼을 누르는 즉시 비활성화하고, 콘텐츠 저장은 백그라운드로 진행합니다.
     if (mounted) setState(() => _generatingCharacterIndices.add(index));
+    final syncReady = ValueNotifier<bool?>(null);
+    var syncReadyDisposed = false;
+    unawaited(_syncBeforeImageGen().then((ok) {
+      if (!syncReadyDisposed) syncReady.value = ok;
+    }));
+
     try {
       final url = await _showStylePickerAndGenerate(
         title: '${c.name} ${AppLocalizations.of(context).ugcCoverGenTitle}',
-        onGenerate: (style) => apiClient.generateImage({
-          'content_id': _contentId!,
-          'character_id': charId,
-          'target': 'character',
-          'style': style,
-        }),
+        syncReady: syncReady,
+        onGenerate: (style) {
+          final charId = c.characterId;
+          if (charId == null || charId.isEmpty) {
+            return Future<Map<String, dynamic>>.error(
+              DioException(
+                requestOptions: RequestOptions(path: ''),
+                error: ApiException(
+                  0,
+                  AppLocalizations.of(context).ugcCharIdError,
+                ),
+              ),
+            );
+          }
+          return apiClient.generateImage({
+            'content_id': _contentId!,
+            'character_id': charId,
+            'target': 'character',
+            'style': style,
+          });
+        },
       );
       if (url != null && url.isNotEmpty && mounted) {
         setState(() => c.imageUrl = url);
         await _refreshContent();
       }
     } finally {
+      syncReadyDisposed = true;
+      syncReady.dispose();
       if (mounted) setState(() => _generatingCharacterIndices.remove(index));
     }
   }
@@ -1493,8 +1509,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _openCoverImageGen() async {
-    final synced = await _syncBeforeImageGen();
-    if (!synced || !mounted) return;
+    // 버튼을 누르는 즉시 비활성화하고, 콘텐츠 저장은 백그라운드로 진행합니다.
+    if (mounted) setState(() => _isGeneratingCover = true);
+    final syncReady = ValueNotifier<bool?>(null);
+    var syncReadyDisposed = false;
+    unawaited(_syncBeforeImageGen().then((ok) {
+      if (!syncReadyDisposed) syncReady.value = ok;
+    }));
 
     // 이미지/이름이 있는 캐릭터만 선택 대상
     final selectableChars = _characters
@@ -1705,34 +1726,61 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 }).toList(),
               ),
               const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white24),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context).cancel,
-                        style: const TextStyle(color: Colors.white54),
-                      ),
+              ValueListenableBuilder<bool?>(
+                valueListenable: syncReady,
+                builder: (_, ready, __) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.white24),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context).cancel,
+                              style: const TextStyle(color: Colors.white54),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: ready == true
+                                ? () => Navigator.pop(ctx, true)
+                                : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.purpleAccent,
+                            ),
+                            child: ready == null
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    AppLocalizations.of(context).ugcCoverGenGenerate,
+                                    style: const TextStyle(color: Colors.white),
+                                  ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent,
+                    if (ready == false)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          AppLocalizations.of(context).ugcAutoSaveError,
+                          style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                        ),
                       ),
-                      child: Text(
-                        AppLocalizations.of(context).ugcCoverGenGenerate,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -1740,9 +1788,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    syncReadyDisposed = true;
+    syncReady.dispose();
 
-    if (mounted) setState(() => _isGeneratingCover = true);
+    if (confirmed != true || !mounted) {
+      if (mounted) setState(() => _isGeneratingCover = false);
+      return;
+    }
 
     // 생성 중 로딩 다이얼로그
     showDialog(
@@ -1823,6 +1875,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<String?> _showStylePickerAndGenerate({
     required String title,
     required Future<Map<String, dynamic>> Function(String style) onGenerate,
+    required ValueNotifier<bool?> syncReady,
   }) async {
     final l10nStyles = AppLocalizations.of(context);
     final _fallback2 = [
@@ -1901,34 +1954,61 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   }).toList(),
                 ),
                 const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.white24),
-                        ),
-                        child: Text(
-                          AppLocalizations.of(context).cancel,
-                          style: const TextStyle(color: Colors.white54),
-                        ),
+                ValueListenableBuilder<bool?>(
+                  valueListenable: syncReady,
+                  builder: (_, ready, __) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Colors.white24),
+                              ),
+                              child: Text(
+                                AppLocalizations.of(context).cancel,
+                                style: const TextStyle(color: Colors.white54),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: ready == true
+                                  ? () => Navigator.pop(ctx, true)
+                                  : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.purpleAccent,
+                              ),
+                              child: ready == null
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      AppLocalizations.of(context).ugcCoverGenGenerate,
+                                      style: const TextStyle(color: Colors.white),
+                                    ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purpleAccent,
+                      if (ready == false)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            AppLocalizations.of(context).ugcAutoSaveError,
+                            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                          ),
                         ),
-                        child: Text(
-                          AppLocalizations.of(context).ugcCoverGenGenerate,
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -3412,20 +3492,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             onPressed: (_isLoading || _isGeneratingCover || _contentId == null)
                                 ? null
                                 : _openCoverImageGen,
-                            icon: _isGeneratingCover
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.amberAccent,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.image_outlined,
-                                    color: Colors.amberAccent,
-                                    size: 18,
-                                  ),
+                            icon: const Icon(
+                              Icons.image_outlined,
+                              color: Colors.amberAccent,
+                              size: 18,
+                            ),
                             label: Text(
                               _coverImageUrl != null
                                   ? AppLocalizations.of(context).ugcCoverImageExistingButton
@@ -5920,20 +5991,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         onPressed: (_isLoading || _generatingCharacterIndices.contains(i))
                             ? null
                             : () => _openImageGen(i),
-                        icon: _generatingCharacterIndices.contains(i)
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.cyanAccent,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.auto_awesome,
-                                color: Colors.cyanAccent,
-                                size: 16,
-                              ),
+                        icon: const Icon(
+                          Icons.auto_awesome,
+                          color: Colors.cyanAccent,
+                          size: 16,
+                        ),
                         label: Text(
                           c.imageUrl == null || c.imageUrl!.isEmpty
                               ? AppLocalizations.of(
