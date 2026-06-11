@@ -3370,33 +3370,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       controller: _synopsisCtrl,
                       counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
                     ),
-                    const SizedBox(height: 12),
-                    if (user.isAdultVerified)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'NSFW (성인용 작품)',
-                                style: TextStyle(color: Colors.white70, fontSize: 14),
-                              ),
-                              const Text(
-                                '성인 전용 내용이 포함된 경우 활성화하세요.',
-                                style: TextStyle(color: Colors.white38, fontSize: 11),
-                              ),
-                            ],
-                          ),
-                          Switch(
-                            value: _isAdult,
-                            onChanged: _editUnlocked || _contentStatus == 'draft' || _contentStatus == 'saved'
-                                ? (v) => setState(() { _isAdult = v; _hasChanges = true; })
-                                : null,
-                            activeColor: Colors.redAccent,
-                          ),
-                        ],
-                      ),
                     const SizedBox(height: 16),
                     _buildTextField(
                       label: AppLocalizations.of(context).ugcContextLabel,
