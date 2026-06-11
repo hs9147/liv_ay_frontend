@@ -890,7 +890,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         final relMap = rel.value as Map? ?? {};
         final nonZero = relMap.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
         if (nonZero.isNotEmpty) {
-          parts.add('→${rel.key}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+          parts.add('→${resolveChar(rel.key, scCharStates[rel.key] as Map?)}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
         }
       }
       if (loc != null) {
