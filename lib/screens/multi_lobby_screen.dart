@@ -796,41 +796,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     );
   }
 
-  Widget _buildRoomInfoBar(MultiInstance room) {
-    final modeLabel = room.gameMode == 'sync'
-        ? AppLocalizations.of(context).multiLobbySyncMode
-        : AppLocalizations.of(context).multiLobbyAsyncMode;
-    final timerLabel = room.turnTimeLimit > 0
-        ? '${room.turnTimeLimit}s'
-        : AppLocalizations.of(context).multiLobbyNoTimeLimit;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      color: Colors.white.withOpacity(0.04),
-      child: Row(
-        children: [
-          _infoChip(Icons.sync, modeLabel),
-          const SizedBox(width: 12),
-          _infoChip(Icons.timer, timerLabel),
-          const SizedBox(width: 12),
-          _infoChip(Icons.people,
-              '${AppLocalizations.of(context).multiLobbyPartySize}: ${room.partySizeLimit}'),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoChip(IconData icon, String label) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: Colors.white38, size: 13),
-          const SizedBox(width: 4),
-          Text(label,
-              style:
-                  const TextStyle(color: Colors.white54, fontSize: 11)),
-        ],
-      );
-
   Widget _buildUnassignedPlayers(MultiInstance room, String myUid) {
     final unassigned =
         room.roomPlayers.values.where((p) => p.partyId == null).toList();
