@@ -395,11 +395,28 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                       ),
                     )
                   : const _PlaceholderIcon(),
-              title: Text(content.title,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold)),
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(content.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                  if (content.isMultiplayer) ...[
+                    const SizedBox(width: 6),
+                    const Icon(Icons.people,
+                        color: Colors.white38, size: 14),
+                    const SizedBox(width: 2),
+                    Text('${content.maxPlayers}',
+                        style: const TextStyle(
+                            color: Colors.white38, fontSize: 12)),
+                  ],
+                ],
+              ),
               subtitle: Text(
                 content.synopsis,
                 maxLines: 2,
