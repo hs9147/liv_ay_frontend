@@ -1262,7 +1262,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: SingleChildScrollView(
                 child: Container(
                   color: Colors.transparent,
-                  padding: const EdgeInsets.all(16).copyWith(bottom: 32),
+                  padding: const EdgeInsets.all(16).copyWith(
+                    bottom: 32 + MediaQuery.of(context).padding.bottom,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

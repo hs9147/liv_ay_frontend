@@ -678,7 +678,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     if (isAsync && isProcessing) {
       return Container(
         color: const Color(0xFF10101A),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -704,7 +705,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           .toList();
       return Container(
         color: const Color(0xFF10101A),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.fromLTRB(
+            16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -731,7 +733,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     // 입력 UI
     return Container(
       color: const Color(0xFF10101A),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.fromLTRB(
+          16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

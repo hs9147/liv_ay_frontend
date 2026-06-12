@@ -323,7 +323,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
           return Padding(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                  MediaQuery.of(ctx).padding.bottom,
               left: 24,
               right: 24,
               top: 24,
@@ -736,7 +737,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
           return Padding(
             padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                    MediaQuery.of(ctx).padding.bottom,
                 left: 24,
                 right: 24,
                 top: 24),
@@ -956,7 +958,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
           return Padding(
             padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                    MediaQuery.of(ctx).padding.bottom,
                 left: 24,
                 right: 24,
                 top: 24),
