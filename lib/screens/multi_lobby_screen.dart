@@ -641,6 +641,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
+              if (room.gameRules.isNotEmpty) _buildGameRulesCard(room),
+              if (room.gameRules.isNotEmpty) const SizedBox(height: 8),
               _buildUnassignedPlayers(room, uid),
               const SizedBox(height: 8),
               ...room.parties.entries.map((e) => _buildPartyCard(
@@ -683,6 +685,40 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildGameRulesCard(MultiInstance room) {
+    return Card(
+      color: Colors.white10,
+      margin: const EdgeInsets.only(bottom: 0),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.rule, color: Colors.white54, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  AppLocalizations.of(context).multiLobbyGameRules,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              room.gameRules,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

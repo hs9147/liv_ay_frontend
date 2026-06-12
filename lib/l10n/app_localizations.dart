@@ -287,6 +287,7 @@ class AppLocalizations {
   String multiLobbyParticipants(String current, String max) =>
       _f('multiLobbyParticipants', {'current': current, 'max': max});
   String get multiLobbyNewParty => _t('multiLobbyNewParty');
+  String get multiLobbyGameRules => _t('multiLobbyGameRules');
   String get multiLobbyStartGame => _t('multiLobbyStartGame');
   String get multiLobbyNoParty => _t('multiLobbyNoParty');
   String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
@@ -1727,6 +1728,7 @@ class AppLocalizations {
     'multiLobbyInviteCode': '초대 코드',
     'multiLobbyParticipants': '{current}/{max}명',
     'multiLobbyNewParty': '새 파티 만들기',
+    'multiLobbyGameRules': '게임 규칙',
     'multiLobbyStartGame': '게임 시작',
     'multiLobbyNoParty': '아직 파티가 없습니다',
     'multiLobbyPartyN': '파티 {id}',
@@ -2595,6 +2597,7 @@ class AppLocalizations {
     'multiLobbyInviteCode': 'Invite Code',
     'multiLobbyParticipants': '{current}/{max}',
     'multiLobbyNewParty': 'New Party',
+    'multiLobbyGameRules': 'Game Rules',
     'multiLobbyStartGame': 'Start Game',
     'multiLobbyNoParty': 'No parties yet',
     'multiLobbyPartyN': 'Party {id}',
@@ -3359,6 +3362,7 @@ class AppLocalizations {
     'multiLobbyInviteCode': '招待コード: ',
     'multiLobbyParticipants': '参加者 {current}/{max}',
     'multiLobbyNewParty': '新しいパーティを作成',
+    'multiLobbyGameRules': 'ゲームルール',
     'multiLobbyStartGame': 'ゲーム開始',
     'multiLobbyNoParty': 'パーティなし',
     'multiLobbyPartyN': 'パーティ{id}',
@@ -4119,6 +4123,7 @@ class AppLocalizations {
     'multiLobbyInviteCode': '邀请码: ',
     'multiLobbyParticipants': '参与者 {current}/{max}',
     'multiLobbyNewParty': '创建新队伍',
+    'multiLobbyGameRules': '游戏规则',
     'multiLobbyStartGame': '开始游戏',
     'multiLobbyNoParty': '未加入队伍',
     'multiLobbyPartyN': '队伍{id}',

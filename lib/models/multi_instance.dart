@@ -291,6 +291,7 @@ class MultiInstance {
   final List<QueueItem> turnQueue;
   final bool individualActivityAllowed;
   final bool tempSoloAllowed;
+  final String gameRules;
 
   const MultiInstance({
     required this.instanceId,
@@ -312,6 +313,7 @@ class MultiInstance {
     this.turnQueue = const [],
     this.individualActivityAllowed = false,
     this.tempSoloAllowed = false,
+    this.gameRules = '',
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -354,6 +356,7 @@ class MultiInstance {
       turnQueue: turnQueue,
       individualActivityAllowed: json['individual_activity_allowed'] as bool? ?? false,
       tempSoloAllowed: json['temp_solo_allowed'] as bool? ?? false,
+      gameRules: json['game_rules'] as String? ?? '',
     );
   }
 
