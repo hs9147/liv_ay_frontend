@@ -180,6 +180,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).gameGenericError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 
