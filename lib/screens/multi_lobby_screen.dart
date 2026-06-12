@@ -563,9 +563,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final uid = _myUid ?? '';
     final myPartyId = room.myPartyId(uid);
     final isHost = room.isHost(uid);
+    // character_selection == "player"인 경우, 모든 파티원이 캐릭터를
+    // 선택해야 게임 시작 버튼이 활성화된다. ("random"이면 시작 시 자동 배정)
+    final allCharactersSelected = room.characterSelection != 'player' ||
+        room.parties.values.every((party) => party.members.values
+            .where((m) => m.status == MemberStatus.active)
+            .every((m) => m.characterId != null));
     final canStart = isHost &&
         room.status == InstanceStatus.waiting &&
-        room.roomPlayers.isNotEmpty;
+        room.roomPlayers.isNotEmpty &&
+        allCharactersSelected;
 
     return Column(
       children: [
@@ -672,18 +679,34 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         if (isHost)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: ElevatedButton(
-              onPressed: canStart ? () => _startGame(room.instanceId) : null,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                backgroundColor: const Color(0xFF7B2FBE),
-                disabledBackgroundColor: Colors.white12,
-              ),
-              child: Text(
-                AppLocalizations.of(context).multiLobbyStartGame,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+            child: Column(
+              children: [
+                if (!allCharactersSelected &&
+                    room.status == InstanceStatus.waiting)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .multiLobbyCharacterSelectionPending,
+                      style: const TextStyle(
+                          color: Colors.orangeAccent, fontSize: 12),
+                    ),
+                  ),
+                ElevatedButton(
+                  onPressed:
+                      canStart ? () => _startGame(room.instanceId) : null,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    backgroundColor: const Color(0xFF7B2FBE),
+                    disabledBackgroundColor: Colors.white12,
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).multiLobbyStartGame,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
             ),
           ),
       ],

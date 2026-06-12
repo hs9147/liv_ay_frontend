@@ -315,6 +315,8 @@ class AppLocalizations {
   String get multiLobbyAllowLateJoin => _t('multiLobbyAllowLateJoin');
   String get multiLobbyAllowPartyChange => _t('multiLobbyAllowPartyChange');
   String get multiLobbySelectCharacter => _t('multiLobbySelectCharacter');
+  String get multiLobbyCharacterSelectionPending =>
+      _t('multiLobbyCharacterSelectionPending');
   String get multiLobbyCharacterIdHint => _t('multiLobbyCharacterIdHint');
   String get multiLobbyJoinVotePending => _t('multiLobbyJoinVotePending');
 
@@ -1758,6 +1760,7 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': '게임 중 입장 허용',
     'multiLobbyAllowPartyChange': '게임 중 파티 이동 허용',
     'multiLobbySelectCharacter': '캐릭터 선택',
+    'multiLobbyCharacterSelectionPending': '모든 파티원이 캐릭터를 선택해야 게임을 시작할 수 있습니다.',
     'multiLobbyCharacterIdHint': '캐릭터 ID 입력',
     'multiLobbyJoinVotePending': '합류 신청 투표 진행 중',
     'langSettingsTitle': '언어 설정',
@@ -2631,6 +2634,8 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': 'Allow Late Join',
     'multiLobbyAllowPartyChange': 'Allow Party Change',
     'multiLobbySelectCharacter': 'Select Character',
+    'multiLobbyCharacterSelectionPending':
+        'All party members must select a character before the game can start.',
     'multiLobbyCharacterIdHint': 'Enter character ID',
     'multiLobbyJoinVotePending': 'Join request vote in progress',
     // Language Settings
@@ -3400,6 +3405,7 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': '途中参加許可',
     'multiLobbyAllowPartyChange': 'パーティ移動許可',
     'multiLobbySelectCharacter': 'キャラクター選択',
+    'multiLobbyCharacterSelectionPending': '全パーティメンバーがキャラクターを選択するとゲームを開始できます。',
     'multiLobbyCharacterIdHint': 'キャラクターID入力',
     'multiLobbyJoinVotePending': '参加申請投票中',
 
@@ -4163,6 +4169,7 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': '允许途中加入',
     'multiLobbyAllowPartyChange': '允许换队伍',
     'multiLobbySelectCharacter': '选择角色',
+    'multiLobbyCharacterSelectionPending': '所有队伍成员都选择角色后才能开始游戏。',
     'multiLobbyCharacterIdHint': '输入角色ID',
     'multiLobbyJoinVotePending': '加入申请投票中',
 
