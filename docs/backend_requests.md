@@ -351,6 +351,35 @@ Cache-Control: no-cache
 
 ---
 
+## 9. `GET /game/sessions` — 멀티플레이 세션 정보 추가 요청
+
+**배경**: 홈 화면 "이어하기" 목록이 멀티플레이 세션도 함께 표시하고, 아래 3가지 동작을 지원해야 합니다.
+
+1. 참가자 수(`max_players`)에 따라 싱글/멀티 플레이로 진입
+2. "게임 종료"(파티 영구 탈퇴)한 멀티플레이는 이어하기 목록에서 제외
+3. "잠시 나가기"(임시 퇴장)한 멀티플레이는 탭 시 해당 룸으로 복귀
+
+**요청**: `/game/sessions` 응답의 각 세션 항목에 아래 필드 추가
+
+```json
+{
+  "session_id": "string",
+  "content_id": "string",
+  "content_title": "string",
+  "turn_count": 0,
+  "is_my_content": true,
+  "instance_id": "string | null",   // 멀티플레이 룸 ID. null/누락 시 싱글 세션으로 처리
+  "status": "active | ended"        // 멀티플레이 룸 상태. "ended"면 목록에서 제외
+}
+```
+
+- `instance_id`가 있으면 프론트는 `MultiLobbyScreen(contentId, instanceId)`로 이동해 `joinRoomById`로 룸에 재입장합니다 (룸이 `active` 상태면 자동으로 게임 화면까지 복귀).
+- `status: "ended"`인 항목은 프론트에서 필터링해 숨깁니다. (현재는 `status`/`room_status` 둘 다 확인하도록 방어적으로 구현되어 있습니다.)
+
+**프론트 구현 위치**: `lib/screens/home_screen.dart` `_buildResumeSection()`, `_buildResumeCard()`, `_resumeWithSession()`
+
+---
+
 ## 요약
 
 | 구분 | 항목 | 우선순위 |
@@ -363,3 +392,4 @@ Cache-Control: no-cache
 | 엔드포인트 확인 | `GET /image/styles` 존재 여부 | 🟠 중간 |
 | 동작 확인 | 파티 참가 투표 흐름 | 🔴 높음 |
 | 동작 확인 | SSE 401 처리, 추방 발의자 응답, AI 제어 전환 | 🟠 중간 |
+| 응답 필드 추가 | `/game/sessions` → `instance_id`, `status` (멀티플레이 이어하기) | 🔴 높음 |

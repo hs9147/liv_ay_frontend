@@ -10,13 +10,14 @@ class ContentSummary {
   final int playCount;
   final String? thumbnailUrl;
   final int maxPlayers;
+  final String status; // draft | saved | registered | published
 
   ContentSummary({
     required this.contentId, required this.authorUid, this.authorNickname = '',
     required this.title,
     required this.synopsis, required this.evalScore, required this.isAdult,
     required this.isFeatured, required this.playCount, this.thumbnailUrl,
-    this.maxPlayers = 1,
+    this.maxPlayers = 1, this.status = 'published',
   });
 
   bool get isMultiplayer => maxPlayers > 1;
@@ -34,6 +35,7 @@ class ContentSummary {
       playCount: json['play_count'] ?? 0,
       thumbnailUrl: json['thumbnail_url'],
       maxPlayers: json['max_players'] ?? 1,
+      status: json['status'] ?? 'published',
     );
   }
 }
