@@ -1596,7 +1596,7 @@ class _AdultBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: const Text(
-        '19',
+        'R',
         style: TextStyle(
           color: Colors.white,
           fontSize: 10,
