@@ -949,9 +949,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     )
                   : const Icon(Icons.image, color: Colors.white24, size: 48),
-              title: Text(
-                content.title,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      content.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                    ),
+                  ),
+                  if (content.authorNickname.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      '@${content.authorNickname}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    ),
+                  ],
+                ],
               ),
               subtitle: Text(
                 content.synopsis,
@@ -1290,6 +1307,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           shadows: [Shadow(color: Colors.black, blurRadius: 10)],
                         ),
                       ),
+                      if (content.authorNickname.isNotEmpty)
+                        Text(
+                          '@${content.authorNickname}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.white70,
+                            shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                          ),
+                        ),
                       const SizedBox(height: 4),
                       Text(
                         '${AppLocalizations.of(context).homeFeaturedEvalScore} ${content.evalScore}',
@@ -1420,6 +1446,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 fontSize: 14,
                               ),
                             ),
+                            if (content.authorNickname.isNotEmpty)
+                              Text(
+                                '@${content.authorNickname}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 11,
+                                ),
+                              ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
@@ -1557,15 +1593,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             Padding(
                               padding: const EdgeInsets.all(10.0),
-                              child: Text(
-                                content.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    content.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  if (content.authorNickname.isNotEmpty)
+                                    Text(
+                                      '@${content.authorNickname}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white38,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ],
