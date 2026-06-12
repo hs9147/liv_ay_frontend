@@ -1302,6 +1302,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ],
                   ),
                 ),
+                if (content.isAdult)
+                  const Positioned(
+                    top: 10,
+                    left: 10,
+                    child: _AdultBadge(),
+                  ),
                 if (content.isMultiplayer)
                   Positioned(
                     top: 10,
@@ -1384,6 +1390,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                             ),
+                            if (content.isAdult)
+                              const Positioned(
+                                top: 6,
+                                left: 6,
+                                child: _AdultBadge(),
+                              ),
                             if (content.isMultiplayer)
                               Positioned(
                                 top: 6,
@@ -1528,6 +1540,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ),
                                   ),
+                                  if (content.isAdult)
+                                    const Positioned(
+                                      top: 6,
+                                      left: 6,
+                                      child: _AdultBadge(),
+                                    ),
                                   if (content.isMultiplayer)
                                     Positioned(
                                       top: 6,
@@ -1560,6 +1578,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 성인용(`is_adult`) 콘텐츠 썸네일에 표시하는 뱃지.
+class _AdultBadge extends StatelessWidget {
+  const _AdultBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.redAccent.withOpacity(0.85),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: const Text(
+        '19',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
