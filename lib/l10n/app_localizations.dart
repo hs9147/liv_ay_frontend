@@ -619,6 +619,8 @@ class AppLocalizations {
   String get gameMultiCustomInputHint => _t('gameMultiCustomInputHint');
   String get gameMultiReturnToParty => _t('gameMultiReturnToParty');
   String get gameMultiSwitchToSolo => _t('gameMultiSwitchToSolo');
+  String get gameMultiInactiveError => _t('gameMultiInactiveError');
+  String get gameMultiPartyPaused => _t('gameMultiPartyPaused');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1208,6 +1210,8 @@ class AppLocalizations {
     'gameMultiCustomInputHint': '직접 행동 입력...',
     'gameMultiReturnToParty': '파티로 복귀',
     'gameMultiSwitchToSolo': '솔로 전환',
+    'gameMultiInactiveError': '게임이 활성 상태가 아닙니다. 새로고침이 필요합니다.',
+    'gameMultiPartyPaused': '응답이 없어 파티가 일시 중지되었습니다. 행동을 제출하면 다시 시작됩니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -2046,6 +2050,8 @@ class AppLocalizations {
     'gameMultiCustomInputHint': 'Enter custom action...',
     'gameMultiReturnToParty': 'Return to Party',
     'gameMultiSwitchToSolo': 'Switch to Solo',
+    'gameMultiInactiveError': 'The game is not active. Please refresh.',
+    'gameMultiPartyPaused': 'The party has been paused due to repeated no responses. Submitting an action will resume it.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -2901,6 +2907,8 @@ class AppLocalizations {
     'gameMultiCustomInputHint': '行動を直接入力...',
     'gameMultiReturnToParty': 'パーティに戻る',
     'gameMultiSwitchToSolo': 'ソロに切り替え',
+    'gameMultiInactiveError': 'ゲームがアクティブではありません。更新が必要です。',
+    'gameMultiPartyPaused': '応答がないためパーティが一時停止されました。行動を送信すると再開します。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3661,6 +3669,8 @@ class AppLocalizations {
     'gameMultiCustomInputHint': '直接输入行动...',
     'gameMultiReturnToParty': '返回队伍',
     'gameMultiSwitchToSolo': '切换单人',
+    'gameMultiInactiveError': '游戏未处于活动状态，请刷新。',
+    'gameMultiPartyPaused': '由于多次无响应，队伍已暂停。提交行动后将恢复。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',

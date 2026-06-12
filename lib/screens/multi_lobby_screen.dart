@@ -96,7 +96,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final ok =
         await ref.read(multiGameProvider.notifier).joinRoomByCode(code);
     if (!ok && mounted) {
-      final err = ref.read(multiGameProvider).error ??
+      final err = ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).multiLobbyJoinError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
@@ -107,7 +107,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final partyId =
         await ref.read(multiGameProvider.notifier).createParty();
     if (partyId == null && mounted) {
-      final err = ref.read(multiGameProvider).error ??
+      final err = ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).multiLobbyCreateError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
@@ -260,7 +260,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       'character_selection_public': _characterSelectionPublic,
     });
     if (result == null && mounted) {
-      final err = ref.read(multiGameProvider).error ??
+      final err = ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).multiLobbyRoomCreateError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
@@ -542,7 +542,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                       .read(multiGameProvider.notifier)
                       .joinRoomById(instanceId);
                   if (!ok && mounted) {
-                    final err = ref.read(multiGameProvider).error ?? '입장 실패';
+                    final err =
+                        ref.read(multiGameProvider).error?.message ?? '입장 실패';
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(err)));
                   }

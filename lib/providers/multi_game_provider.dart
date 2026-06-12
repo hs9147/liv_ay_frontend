@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,12 +10,28 @@ import '../core/api_client.dart';
 import '../models/multi_instance.dart';
 import '../models/game_scene.dart';
 
+// ── Errors ────────────────────────────────────────────────────
+
+enum MultiGameErrorType {
+  insufficientCoin, // 402 또는 코인 부족
+  gameInactive,     // 400: 게임이 활성 상태가 아님
+  permissionDenied, // 403: 권한 없음 (조용히 무시)
+  network,
+}
+
+class MultiGameError {
+  final MultiGameErrorType type;
+  final String message;
+
+  const MultiGameError(this.type, this.message);
+}
+
 // ── State ─────────────────────────────────────────────────────
 
 class MultiGameState {
   final MultiInstance? room;
   final bool isLoading;
-  final String? error;
+  final MultiGameError? error;
   final bool isWaiting;        // sync 모드: 다른 파티원 제출 대기 중
   final GameScene? soloScene;  // 개인행동 중 별도 장면
 
@@ -29,7 +46,7 @@ class MultiGameState {
   MultiGameState copyWith({
     MultiInstance? Function()? room,
     bool? isLoading,
-    String? Function()? error,
+    MultiGameError? Function()? error,
     bool? isWaiting,
     GameScene? Function()? soloScene,
   }) => MultiGameState(
@@ -65,6 +82,31 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
 
   String get _currentUid => FirebaseAuth.instance.currentUser?.uid ?? '';
 
+  // ── 에러 분류 ────────────────────────────────────────────────
+
+  MultiGameError _classifyError(Object e) {
+    if (e is DioException && e.error is ApiException) {
+      final api = e.error as ApiException;
+      switch (api.statusCode) {
+        case 402:
+          return MultiGameError(MultiGameErrorType.insufficientCoin, api.message);
+        case 403:
+          return MultiGameError(MultiGameErrorType.permissionDenied, api.message);
+        case 400:
+          final isCoinError = api.message.toLowerCase().contains('coin');
+          return MultiGameError(
+            isCoinError
+                ? MultiGameErrorType.insufficientCoin
+                : MultiGameErrorType.gameInactive,
+            api.message,
+          );
+        default:
+          return MultiGameError(MultiGameErrorType.network, api.message);
+      }
+    }
+    return MultiGameError(MultiGameErrorType.network, e.toString());
+  }
+
   // ── Room 관리 ────────────────────────────────────────────────
 
   Future<String?> createRoom(Map<String, dynamic> config) async {
@@ -76,7 +118,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return instanceId;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return null;
     }
   }
@@ -90,7 +132,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return false;
     }
   }
@@ -103,7 +145,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return false;
     }
   }
@@ -115,7 +157,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.startMultiGame(instanceId);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
     }
     // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
   }
@@ -129,7 +171,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       final res = await _api.createParty(instanceId);
       return res['party_id'] as String?;
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
       return null;
     }
   }
@@ -141,7 +183,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       await _api.requestJoinParty(instanceId, partyId);
       return true;
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
       return false;
     }
   }
@@ -153,7 +195,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.leaveParty(instanceId, partyId);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -168,7 +210,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
         state = state.copyWith(soloScene: () => null);
       }
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -179,7 +221,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.selectMultiCharacter(instanceId, partyId, characterId);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -220,7 +262,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return false;
     }
   }
@@ -243,7 +285,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.proposeExpel(instanceId, partyId, targetUid);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -254,7 +296,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.respondToVote(instanceId, partyId, voteId, response);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 

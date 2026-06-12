@@ -198,7 +198,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (!ok) {
       final err =
-          ref.read(multiGameProvider).error ??
+          ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).homeMultiSessionJoinFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
       return;

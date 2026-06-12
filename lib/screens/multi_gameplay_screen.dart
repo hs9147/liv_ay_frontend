@@ -13,6 +13,7 @@ import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
 import '../l10n/app_localizations.dart';
+import 'store_screen.dart';
 
 class MultiGameplayScreen extends ConsumerStatefulWidget {
   final String instanceId;
@@ -174,6 +175,32 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         _lastTurnCount = p.turnCount;
         _startTimeoutTimer(p, timeLimitSec);
       }
+
+      // 에러 처리
+      final error = next.error;
+      if (error != null && error != prev?.error && mounted) {
+        switch (error.type) {
+          case MultiGameErrorType.insufficientCoin:
+            _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
+          case MultiGameErrorType.gameInactive:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).gameMultiInactiveError),
+              ),
+            );
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          case MultiGameErrorType.permissionDenied:
+            // 조용히 무시
+            break;
+          case MultiGameErrorType.network:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).gameNetworkError),
+              ),
+            );
+        }
+        ref.read(multiGameProvider.notifier).clearError();
+      }
     });
 
     final scene = party.displayScene;
@@ -210,6 +237,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 파티 상태 바 (내 파티 제출 현황)
               _buildPartyStatusBar(party, room, uid),
+
+              // 파티 일시 중지 안내 (응답 없음 누적)
+              if (party.status == 'paused') _buildPausedBanner(context),
 
               // 게임 모드 배지
               Align(
@@ -384,6 +414,31 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             : memberUid.substring(0, 6);
         _proposeExpel(memberUid, nick);
       },
+    );
+  }
+
+  Widget _buildPausedBanner(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.amber.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.amberAccent.withOpacity(0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.pause_circle_outline, color: Colors.amberAccent, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).gameMultiPartyPaused,
+              style: const TextStyle(color: Colors.amberAccent, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -716,6 +771,33 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _showStorePopup(String message) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(AppLocalizations.of(context).gameStorePopupTitle),
+        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const StoreScreen()),
+              );
+            },
+            child: Text(AppLocalizations.of(context).gameStorePopupCharge),
+          ),
         ],
       ),
     );
