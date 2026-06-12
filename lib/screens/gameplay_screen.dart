@@ -834,6 +834,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
 
+    final referencedSceneId = debugState['referenced_scene_id']?.toString();
+    final referencedScenePosition =
+        (debugState['referenced_scene_position'] as num?)?.toDouble();
+
     // state_changes / stage_advances
     final stateChanges = debugState['state_changes'] as Map? ?? {};
     final stageAdvances = debugState['stage_advances'] as List? ?? [];
@@ -952,6 +956,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               '시간: ${timeStr.isEmpty ? AppLocalizations.of(context).gameDebugUnset : timeStr}',
               '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? AppLocalizations.of(context).gameDebugUnset : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
               '스테이지: $stageName (${stageRaw.toStringAsFixed(1)})',
+            ]),
+            const SizedBox(height: 10),
+            _debugSection('참조 씬', [
+              '씬 ID: ${referencedSceneId ?? '없음'}',
+              if (referencedScenePosition != null)
+                '위치: ${(referencedScenePosition * 100).toStringAsFixed(1)}%',
             ]),
             const SizedBox(height: 10),
             _debugSection(AppLocalizations.of(context).gameDebugEventsSection, () {
