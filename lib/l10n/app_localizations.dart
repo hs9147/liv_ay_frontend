@@ -288,6 +288,8 @@ class AppLocalizations {
       _f('multiLobbyParticipants', {'current': current, 'max': max});
   String get multiLobbyNewParty => _t('multiLobbyNewParty');
   String get multiLobbyGameRules => _t('multiLobbyGameRules');
+  String get multiLobbyIndividualNotice => _t('multiLobbyIndividualNotice');
+  String get multiLobbyTempSoloNotice => _t('multiLobbyTempSoloNotice');
   String get multiLobbyStartGame => _t('multiLobbyStartGame');
   String get multiLobbyNoParty => _t('multiLobbyNoParty');
   String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
@@ -1729,6 +1731,8 @@ class AppLocalizations {
     'multiLobbyParticipants': '{current}/{max}명',
     'multiLobbyNewParty': '새 파티 만들기',
     'multiLobbyGameRules': '게임 규칙',
+    'multiLobbyIndividualNotice': '이 게임은 파티별로 독립된 사건이 진행됩니다. 같은 사건도 파티마다 다른 결과로 전개될 수 있습니다.',
+    'multiLobbyTempSoloNotice': '파티원은 게임 중 일시적으로 솔로로 전환해 독립 행동할 수 있습니다.',
     'multiLobbyStartGame': '게임 시작',
     'multiLobbyNoParty': '아직 파티가 없습니다',
     'multiLobbyPartyN': '파티 {id}',
@@ -2598,6 +2602,10 @@ class AppLocalizations {
     'multiLobbyParticipants': '{current}/{max}',
     'multiLobbyNewParty': 'New Party',
     'multiLobbyGameRules': 'Game Rules',
+    'multiLobbyIndividualNotice':
+        'This game progresses independently for each party. The same event may unfold differently for different parties.',
+    'multiLobbyTempSoloNotice':
+        'Party members can temporarily switch to solo to act independently during the game.',
     'multiLobbyStartGame': 'Start Game',
     'multiLobbyNoParty': 'No parties yet',
     'multiLobbyPartyN': 'Party {id}',
@@ -3363,6 +3371,10 @@ class AppLocalizations {
     'multiLobbyParticipants': '参加者 {current}/{max}',
     'multiLobbyNewParty': '新しいパーティを作成',
     'multiLobbyGameRules': 'ゲームルール',
+    'multiLobbyIndividualNotice':
+        'このゲームではパーティごとに独立した事件が進行します。同じ事件でもパーティによって結果が異なる場合があります。',
+    'multiLobbyTempSoloNotice':
+        'パーティメンバーはゲーム中に一時的にソロに切り替えて独立行動できます。',
     'multiLobbyStartGame': 'ゲーム開始',
     'multiLobbyNoParty': 'パーティなし',
     'multiLobbyPartyN': 'パーティ{id}',
@@ -4124,6 +4136,8 @@ class AppLocalizations {
     'multiLobbyParticipants': '参与者 {current}/{max}',
     'multiLobbyNewParty': '创建新队伍',
     'multiLobbyGameRules': '游戏规则',
+    'multiLobbyIndividualNotice': '本游戏中每个队伍将独立进行事件。即使是相同事件，不同队伍的结果也可能不同。',
+    'multiLobbyTempSoloNotice': '队伍成员可以在游戏中临时切换为单人模式并独立行动。',
     'multiLobbyStartGame': '开始游戏',
     'multiLobbyNoParty': '未加入队伍',
     'multiLobbyPartyN': '队伍{id}',

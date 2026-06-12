@@ -641,6 +641,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
+              if (room.individualActivityAllowed) _buildIndividualActivityNotice(room),
+              if (room.individualActivityAllowed) const SizedBox(height: 8),
               if (room.gameRules.isNotEmpty) _buildGameRulesCard(room),
               if (room.gameRules.isNotEmpty) const SizedBox(height: 8),
               _buildUnassignedPlayers(room, uid),
@@ -685,6 +687,55 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildIndividualActivityNotice(MultiInstance room) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      color: Colors.blueAccent.withOpacity(0.08),
+      margin: const EdgeInsets.only(bottom: 0),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.alt_route,
+                    color: Colors.blueAccent, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.multiLobbyIndividualNotice,
+                    style: const TextStyle(
+                        color: Colors.blueAccent, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            if (room.tempSoloAllowed) ...[
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.person,
+                      color: Colors.orangeAccent, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.multiLobbyTempSoloNotice,
+                      style: const TextStyle(
+                          color: Colors.orangeAccent, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
