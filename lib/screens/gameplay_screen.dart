@@ -794,6 +794,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final gameState = ref.read(gameStateProvider);
     final debugState = gameState.debugState;
     final charIdToName = gameState.charIdToName;
+    final eventIdToName = gameState.eventIdToName;
     final protagonistCharId = gameState.protagonistCharId;
     final playerNickname = ref.read(userProvider).nickname;
     final worldState = debugState['world_state'] as Map? ?? {};
@@ -809,6 +810,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final hint = cs?['role_hint']?.toString() ?? '';
       return hint.isNotEmpty ? '$hint (임시)' : id;
     }
+
+    // event_id → 표시 이름 (없으면 id 그대로)
+    String resolveEvent(String id) => eventIdToName[id] ?? id;
 
     final ct = worldState['current_time'];
     String timeStr;
@@ -826,10 +830,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final region = site?['region']?.toString() ?? '';
     final place = site?['place']?.toString() ?? '';
 
-    final stageRaw = (worldState['stage'] as num?)?.toDouble() ?? 0.0;
     final stageNames = EventStage.values.map((s) => s.label).toList();
-    final stageIdx = stageRaw.floor().clamp(0, stageNames.length - 1);
-    final stageName = stageNames[stageIdx];
 
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
@@ -911,7 +912,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         .where((e) => (e.value as Map?)?['activate'] == true)
         .map((e) => e.key)
         .toList();
-    if (activated.isNotEmpty) scLines.add('사건활성화: ${activated.join(", ")}');
+    if (activated.isNotEmpty) {
+      scLines.add('사건활성화: ${activated.map(resolveEvent).join(", ")}');
+    }
     if (scLines.isEmpty) scLines.add('변화 없음');
 
     // stage_advances 섹션 라인 구성
@@ -922,7 +925,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             final evId = m['event_id']?.toString() ?? '?';
             final prev = m['prev_stage'];
             final curr = m['curr_stage'];
-            return '$evId: ${prev}단계 → ${curr}단계';
+            return '${resolveEvent(evId)}: ${prev}단계 → ${curr}단계';
           }).toList();
 
     showModalBottomSheet(
@@ -955,7 +958,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             _debugSection(AppLocalizations.of(context).gameDebugTimePlaceSection, [
               '시간: ${timeStr.isEmpty ? AppLocalizations.of(context).gameDebugUnset : timeStr}',
               '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? AppLocalizations.of(context).gameDebugUnset : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
-              '스테이지: $stageName (${stageRaw.toStringAsFixed(1)})',
             ]),
             const SizedBox(height: 10),
             _debugSection('참조 씬', [
@@ -980,7 +982,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     final similarity = (ev['similarity'] as num?)?.toDouble();
                     final simStr = similarity != null ? ' 유사도:${similarity.toStringAsFixed(2)}' : '';
                     final summaryStr = stageSummary.isNotEmpty ? ' "$stageSummary"' : '';
-                    return '🟡 [${entry.key}] $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
+                    return '🟡 ${resolveEvent(entry.key)} $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
                   }(),
               ];
             }()),
