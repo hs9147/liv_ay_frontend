@@ -830,10 +830,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final region = site?['region']?.toString() ?? '';
     final place = site?['place']?.toString() ?? '';
 
-    final stageRaw = (worldState['stage'] as num?)?.toDouble() ?? 0.0;
     final stageNames = EventStage.values.map((s) => s.label).toList();
-    final stageIdx = stageRaw.floor().clamp(0, stageNames.length - 1);
-    final stageName = stageNames[stageIdx];
 
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
@@ -961,7 +958,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             _debugSection(AppLocalizations.of(context).gameDebugTimePlaceSection, [
               '시간: ${timeStr.isEmpty ? AppLocalizations.of(context).gameDebugUnset : timeStr}',
               '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? AppLocalizations.of(context).gameDebugUnset : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
-              '스테이지: $stageName (${stageRaw.toStringAsFixed(1)})',
             ]),
             const SizedBox(height: 10),
             _debugSection('참조 씬', [
