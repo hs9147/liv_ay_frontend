@@ -249,26 +249,49 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               // 파티 일시 중지 안내 (응답 없음 누적)
               if (party.status == 'paused') _buildPausedBanner(context),
 
-              // 게임 모드 배지
+              // 게임 진행현황 (참가자 수 기반 싱글/멀티 + 동기/비동기 모드 배지)
               Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: isAsync
-                          ? Colors.orangeAccent.withOpacity(0.15)
-                          : Colors.blueAccent.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      isAsync ? '비동기 모드' : '동기 모드',
-                      style: TextStyle(
-                        color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
-                        fontSize: 10,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.purpleAccent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          room.roomPlayers.length > 1
+                              ? AppLocalizations.of(context)
+                                  .gameMultiStatusMulti(
+                                      room.roomPlayers.length.toString())
+                              : AppLocalizations.of(context)
+                                  .gameMultiStatusSingle,
+                          style: const TextStyle(
+                              color: Colors.purpleAccent, fontSize: 10),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isAsync
+                              ? Colors.orangeAccent.withOpacity(0.15)
+                              : Colors.blueAccent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          isAsync ? '비동기 모드' : '동기 모드',
+                          style: TextStyle(
+                            color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

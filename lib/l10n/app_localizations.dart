@@ -615,6 +615,9 @@ class AppLocalizations {
   String get gameMultiSceneGenerating => _t('gameMultiSceneGenerating');
   String get gameMultiModeSolo => _t('gameMultiModeSolo');
   String get gameMultiModeIndividual => _t('gameMultiModeIndividual');
+  String get gameMultiStatusSingle => _t('gameMultiStatusSingle');
+  String gameMultiStatusMulti(String count) =>
+      _f('gameMultiStatusMulti', {'count': count});
   String gameMultiPartySubmit(String count, String total) =>
       _f('gameMultiPartySubmit', {'count': count, 'total': total});
   String get gameMultiProcessingStart => _t('gameMultiProcessingStart');
@@ -1218,6 +1221,8 @@ class AppLocalizations {
     'gameMultiSceneGenerating': '씬 생성 중...',
     'gameMultiModeSolo': '솔로 모드',
     'gameMultiModeIndividual': '개별 행동 모드',
+    'gameMultiStatusSingle': '싱글 플레이',
+    'gameMultiStatusMulti': '멀티 플레이 ({count}명)',
     'gameMultiPartySubmit': '파티 제출 {count}/{total}',
     'gameMultiProcessingStart': '처리 시작 중...',
     'gameMultiActionSubmitted': '행동을 제출했습니다.',
@@ -2070,6 +2075,8 @@ class AppLocalizations {
     'gameMultiSceneGenerating': 'Generating scene...',
     'gameMultiModeSolo': 'Solo Mode',
     'gameMultiModeIndividual': 'Individual Action Mode',
+    'gameMultiStatusSingle': 'Solo Play',
+    'gameMultiStatusMulti': 'Multiplayer ({count} players)',
     'gameMultiPartySubmit': 'Party Submit {count}/{total}',
     'gameMultiProcessingStart': 'Processing...',
     'gameMultiActionSubmitted': 'Action submitted.',
@@ -2942,6 +2949,8 @@ class AppLocalizations {
     'gameMultiSceneGenerating': 'シーン生成中...',
     'gameMultiModeSolo': 'ソロモード',
     'gameMultiModeIndividual': '個別行動モード',
+    'gameMultiStatusSingle': 'ソロプレイ',
+    'gameMultiStatusMulti': 'マルチプレイ（{count}人）',
     'gameMultiPartySubmit': 'パーティ提出 {count}/{total}',
     'gameMultiProcessingStart': '処理開始中...',
     'gameMultiActionSubmitted': '行動を提出しました。',
@@ -3718,6 +3727,8 @@ class AppLocalizations {
     'gameMultiSceneGenerating': '场景生成中...',
     'gameMultiModeSolo': '单人模式',
     'gameMultiModeIndividual': '个人行动模式',
+    'gameMultiStatusSingle': '单人模式',
+    'gameMultiStatusMulti': '多人模式（{count}人）',
     'gameMultiPartySubmit': '队伍提交 {count}/{total}',
     'gameMultiProcessingStart': '处理开始中...',
     'gameMultiActionSubmitted': '已提交行动。',
