@@ -151,6 +151,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     // 상태 변화 감지
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
+      // 룸 종료 감지
+      if (next.room?.status == InstanceStatus.ended &&
+          prev?.room?.status != InstanceStatus.ended &&
+          mounted) {
+        _showRoomEndedDialog();
+        return;
+      }
+
       final p = next.room?.parties[widget.partyId];
       final prevP = prev?.room?.parties[widget.partyId];
       if (p == null) return;
@@ -771,6 +779,30 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _showRoomEndedDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(AppLocalizations.of(context).gameMultiRoomEndedTitle),
+        content: Text(
+          AppLocalizations.of(context).gameMultiRoomEndedMessage,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+            child: Text(AppLocalizations.of(context).confirm),
+          ),
         ],
       ),
     );

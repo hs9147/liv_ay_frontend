@@ -621,6 +621,8 @@ class AppLocalizations {
   String get gameMultiSwitchToSolo => _t('gameMultiSwitchToSolo');
   String get gameMultiInactiveError => _t('gameMultiInactiveError');
   String get gameMultiPartyPaused => _t('gameMultiPartyPaused');
+  String get gameMultiRoomEndedTitle => _t('gameMultiRoomEndedTitle');
+  String get gameMultiRoomEndedMessage => _t('gameMultiRoomEndedMessage');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1212,6 +1214,8 @@ class AppLocalizations {
     'gameMultiSwitchToSolo': '솔로 전환',
     'gameMultiInactiveError': '게임이 활성 상태가 아닙니다. 새로고침이 필요합니다.',
     'gameMultiPartyPaused': '응답이 없어 파티가 일시 중지되었습니다. 행동을 제출하면 다시 시작됩니다.',
+    'gameMultiRoomEndedTitle': '게임 종료',
+    'gameMultiRoomEndedMessage': '이 방의 게임이 종료되었습니다. 홈으로 이동합니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -2052,6 +2056,8 @@ class AppLocalizations {
     'gameMultiSwitchToSolo': 'Switch to Solo',
     'gameMultiInactiveError': 'The game is not active. Please refresh.',
     'gameMultiPartyPaused': 'The party has been paused due to repeated no responses. Submitting an action will resume it.',
+    'gameMultiRoomEndedTitle': 'Game Ended',
+    'gameMultiRoomEndedMessage': 'This room\'s game has ended. Returning to home.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -2909,6 +2915,8 @@ class AppLocalizations {
     'gameMultiSwitchToSolo': 'ソロに切り替え',
     'gameMultiInactiveError': 'ゲームがアクティブではありません。更新が必要です。',
     'gameMultiPartyPaused': '応答がないためパーティが一時停止されました。行動を送信すると再開します。',
+    'gameMultiRoomEndedTitle': 'ゲーム終了',
+    'gameMultiRoomEndedMessage': 'この部屋のゲームは終了しました。ホームに戻ります。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3671,6 +3679,8 @@ class AppLocalizations {
     'gameMultiSwitchToSolo': '切换单人',
     'gameMultiInactiveError': '游戏未处于活动状态，请刷新。',
     'gameMultiPartyPaused': '由于多次无响应，队伍已暂停。提交行动后将恢复。',
+    'gameMultiRoomEndedTitle': '游戏结束',
+    'gameMultiRoomEndedMessage': '该房间的游戏已结束，将返回主页。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
