@@ -628,6 +628,15 @@ class AppLocalizations {
   String get gameMultiPartyPaused => _t('gameMultiPartyPaused');
   String get gameMultiRoomEndedTitle => _t('gameMultiRoomEndedTitle');
   String get gameMultiRoomEndedMessage => _t('gameMultiRoomEndedMessage');
+  String get gameMultiExitMenuTitle => _t('gameMultiExitMenuTitle');
+  String get gameMultiExitTemporary => _t('gameMultiExitTemporary');
+  String get gameMultiExitTemporaryDesc => _t('gameMultiExitTemporaryDesc');
+  String get gameMultiExitEnd => _t('gameMultiExitEnd');
+  String get gameMultiExitEndDesc => _t('gameMultiExitEndDesc');
+  String get gameMultiExitEndConfirmTitle =>
+      _t('gameMultiExitEndConfirmTitle');
+  String get gameMultiExitEndConfirmMessage =>
+      _t('gameMultiExitEndConfirmMessage');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1220,6 +1229,13 @@ class AppLocalizations {
     'gameMultiPartyPaused': '응답이 없어 파티가 일시 중지되었습니다. 행동을 제출하면 다시 시작됩니다.',
     'gameMultiRoomEndedTitle': '게임 종료',
     'gameMultiRoomEndedMessage': '이 방의 게임이 종료되었습니다. 홈으로 이동합니다.',
+    'gameMultiExitMenuTitle': '나가기',
+    'gameMultiExitTemporary': '잠시 나가기',
+    'gameMultiExitTemporaryDesc': '게임은 계속 유지됩니다. 나중에 다시 입장할 수 있습니다.',
+    'gameMultiExitEnd': '게임 종료',
+    'gameMultiExitEndDesc': '파티에서 나갑니다. 호스트인 경우 다른 플레이어에게 호스트 권한이 인계됩니다.',
+    'gameMultiExitEndConfirmTitle': '게임을 종료할까요?',
+    'gameMultiExitEndConfirmMessage': '파티에서 나가면 다시 입장하기 전까지 게임에 참여할 수 없습니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -2065,6 +2081,13 @@ class AppLocalizations {
     'gameMultiPartyPaused': 'The party has been paused due to repeated no responses. Submitting an action will resume it.',
     'gameMultiRoomEndedTitle': 'Game Ended',
     'gameMultiRoomEndedMessage': 'This room\'s game has ended. Returning to home.',
+    'gameMultiExitMenuTitle': 'Exit',
+    'gameMultiExitTemporary': 'Leave for now',
+    'gameMultiExitTemporaryDesc': 'The game stays active. You can rejoin later.',
+    'gameMultiExitEnd': 'End game',
+    'gameMultiExitEndDesc': 'Leave the party. If you are the host, host privileges will be handed over to another player.',
+    'gameMultiExitEndConfirmTitle': 'End the game?',
+    'gameMultiExitEndConfirmMessage': 'Once you leave the party, you won\'t be able to play until you rejoin.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -2930,6 +2953,13 @@ class AppLocalizations {
     'gameMultiPartyPaused': '応答がないためパーティが一時停止されました。行動を送信すると再開します。',
     'gameMultiRoomEndedTitle': 'ゲーム終了',
     'gameMultiRoomEndedMessage': 'この部屋のゲームは終了しました。ホームに戻ります。',
+    'gameMultiExitMenuTitle': '退出',
+    'gameMultiExitTemporary': '一時退出',
+    'gameMultiExitTemporaryDesc': 'ゲームはそのまま継続されます。後で再入場できます。',
+    'gameMultiExitEnd': 'ゲーム終了',
+    'gameMultiExitEndDesc': 'パーティーから退出します。ホストの場合、ホスト権限は他のプレイヤーに引き継がれます。',
+    'gameMultiExitEndConfirmTitle': 'ゲームを終了しますか？',
+    'gameMultiExitEndConfirmMessage': 'パーティーから退出すると、再入場するまでゲームに参加できません。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3699,6 +3729,13 @@ class AppLocalizations {
     'gameMultiPartyPaused': '由于多次无响应，队伍已暂停。提交行动后将恢复。',
     'gameMultiRoomEndedTitle': '游戏结束',
     'gameMultiRoomEndedMessage': '该房间的游戏已结束，将返回主页。',
+    'gameMultiExitMenuTitle': '退出',
+    'gameMultiExitTemporary': '暂时退出',
+    'gameMultiExitTemporaryDesc': '游戏将继续进行，之后可以重新进入。',
+    'gameMultiExitEnd': '结束游戏',
+    'gameMultiExitEndDesc': '将退出队伍。如果你是房主，房主权限将移交给其他玩家。',
+    'gameMultiExitEndConfirmTitle': '要结束游戏吗？',
+    'gameMultiExitEndConfirmMessage': '退出队伍后，重新加入前将无法参与游戏。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
