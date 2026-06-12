@@ -913,7 +913,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         .map((e) => e.key)
         .toList();
     if (activated.isNotEmpty) {
-      scLines.add('사건활성화: ${activated.map(resolveEvent).join(", ")}');
+      scLines.add('사건활성화: ${activated.map((id) => resolveEvent(id.toString())).join(", ")}');
     }
     if (scLines.isEmpty) scLines.add('변화 없음');
 
