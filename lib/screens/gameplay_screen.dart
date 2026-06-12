@@ -833,12 +833,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
-    final finishedIds = List<String>.from(
-      worldState['finished_event_ids'] ?? [],
-    );
-    final possibleIds = List<String>.from(
-      worldState['possible_event_ids'] ?? [],
-    );
 
     // state_changes / stage_advances
     final stateChanges = debugState['state_changes'] as Map? ?? {};
@@ -960,60 +954,64 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               '스테이지: $stageName (${stageRaw.toStringAsFixed(1)})',
             ]),
             const SizedBox(height: 10),
-            _debugSection(AppLocalizations.of(context).gameDebugEventsSection, [
-              for (final entry in eventsState.entries)
-                () {
-                  final ev = entry.value as Map? ?? {};
-                  final evStageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
-                  final evStageIdx = evStageRaw.floor().clamp(0, stageNames.length - 1);
-                  final evStageName = stageNames[evStageIdx];
-                  final stageSummary = ev['stage_summary']?.toString() ?? '';
-                  final similarity = (ev['similarity'] as num?)?.toDouble();
-                  final flag = activeIds.contains(entry.key)
-                      ? '🟡 활성'
-                      : finishedIds.contains(entry.key)
-                      ? '✅ 완료'
-                      : possibleIds.contains(entry.key)
-                      ? '🔵 가능'
-                      : '⚪ 미시작';
-                  final simStr = similarity != null ? ' 유사도:${similarity.toStringAsFixed(2)}' : '';
-                  final summaryStr = stageSummary.isNotEmpty ? ' "$stageSummary"' : '';
-                  return '$flag [${entry.key}] $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
-                }(),
-              if (possibleIds.isNotEmpty) '발생가능: ${possibleIds.join(", ")}',
-            ]),
+            _debugSection(AppLocalizations.of(context).gameDebugEventsSection, () {
+              final activeEntries = eventsState.entries
+                  .where((e) => activeIds.contains(e.key))
+                  .toList();
+              if (activeEntries.isEmpty) return ['활성화된 사건 없음'];
+              return [
+                for (final entry in activeEntries)
+                  () {
+                    final ev = entry.value as Map? ?? {};
+                    final evStageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
+                    final evStageIdx = evStageRaw.floor().clamp(0, stageNames.length - 1);
+                    final evStageName = stageNames[evStageIdx];
+                    final stageSummary = ev['stage_summary']?.toString() ?? '';
+                    final similarity = (ev['similarity'] as num?)?.toDouble();
+                    final simStr = similarity != null ? ' 유사도:${similarity.toStringAsFixed(2)}' : '';
+                    final summaryStr = stageSummary.isNotEmpty ? ' "$stageSummary"' : '';
+                    return '🟡 [${entry.key}] $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
+                  }(),
+              ];
+            }()),
             const SizedBox(height: 10),
-            _debugSection(AppLocalizations.of(context).gameDebugCharSection, [
-              for (final entry in charStates.entries)
-                () {
-                  final cs = entry.value as Map? ?? {};
-                  final emotion = cs['emotion'] as Map? ?? {};
-                  final mental = cs['mental'] as Map? ?? {};
-                  final physical = cs['physical'] as Map? ?? {};
-                  final location = cs['location'] as Map?;
-                  final emoStr = emotion.entries
-                      .map((e) => '${e.key}:${e.value}')
-                      .join('/');
-                  final menStr = mental.entries
-                      .map((e) => '${e.key}:${e.value}')
-                      .join('/');
-                  final phyStr = physical.entries
-                      .map((e) => '${e.key}:${e.value}')
-                      .join('/');
-                  final locStr = location != null
-                      ? [location['region'], location['place']]
-                            .where((v) => v != null && v.toString().isNotEmpty)
-                            .join(' > ')
-                      : '';
-                  final parts = [
-                    if (emoStr.isNotEmpty) '감정($emoStr)',
-                    if (menStr.isNotEmpty) '정신($menStr)',
-                    if (phyStr.isNotEmpty) '신체($phyStr)',
-                    if (locStr.isNotEmpty) '위치($locStr)',
-                  ];
-                  return '${resolveChar(entry.key, cs)}: ${parts.join(' / ')}';
-                }(),
-            ]),
+            _debugSection(AppLocalizations.of(context).gameDebugCharSection, () {
+              final changedEntries = charStates.entries
+                  .where((e) => scCharStates.containsKey(e.key))
+                  .toList();
+              if (changedEntries.isEmpty) return ['상태 변화 없음'];
+              return [
+                for (final entry in changedEntries)
+                  () {
+                    final cs = entry.value as Map? ?? {};
+                    final emotion = cs['emotion'] as Map? ?? {};
+                    final mental = cs['mental'] as Map? ?? {};
+                    final physical = cs['physical'] as Map? ?? {};
+                    final location = cs['location'] as Map?;
+                    final emoStr = emotion.entries
+                        .map((e) => '${e.key}:${e.value}')
+                        .join('/');
+                    final menStr = mental.entries
+                        .map((e) => '${e.key}:${e.value}')
+                        .join('/');
+                    final phyStr = physical.entries
+                        .map((e) => '${e.key}:${e.value}')
+                        .join('/');
+                    final locStr = location != null
+                        ? [location['region'], location['place']]
+                              .where((v) => v != null && v.toString().isNotEmpty)
+                              .join(' > ')
+                        : '';
+                    final parts = [
+                      if (emoStr.isNotEmpty) '감정($emoStr)',
+                      if (menStr.isNotEmpty) '정신($menStr)',
+                      if (phyStr.isNotEmpty) '신체($phyStr)',
+                      if (locStr.isNotEmpty) '위치($locStr)',
+                    ];
+                    return '${resolveChar(entry.key, cs)}: ${parts.join(' / ')}';
+                  }(),
+              ];
+            }()),
             const SizedBox(height: 10),
             _debugSection('캐릭터 관계', () {
               final lines = <String>[];
@@ -1021,7 +1019,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 final cs = charEntry.value as Map? ?? {};
                 final rels = cs['relationships'] as Map? ?? {};
                 final charName = resolveChar(charEntry.key, cs);
+                final csChange = scCharStates[charEntry.key] as Map? ?? {};
+                final relDelta = csChange['relationship_delta'] as Map? ?? {};
                 for (final relEntry in rels.entries) {
+                  final delta = relDelta[relEntry.key] as Map? ?? {};
+                  final hasChange = delta.entries
+                      .any((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+                  if (!hasChange) continue;
                   final rv = relEntry.value as Map? ?? {};
                   final parts = <String>[];
                   final affection = rv['호의'] ?? rv['affection'];
@@ -1038,7 +1042,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   }
                 }
               }
-              return lines.isEmpty ? ['관계 데이터 없음'] : lines;
+              return lines.isEmpty ? ['관계 변화 없음'] : lines;
             }()),
             const SizedBox(height: 10),
             _debugSection(AppLocalizations.of(context).gameDebugAudioSection, [
