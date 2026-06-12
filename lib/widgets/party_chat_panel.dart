@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -50,7 +51,10 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   // ── Unread ───────────────────────────────────────
   int _unreadDm = 0;
 
-  Timer? _pollTimer;
+  // ── Firestore 실시간 리스너 ─────────────────────────
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _partyChatSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub1;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub2;
 
   @override
   void initState() {
@@ -58,12 +62,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_onTabChanged);
     _loadPartyInitial();
-    _pollTimer = Timer.periodic(const Duration(seconds: 4), _onPollTick);
+    _subscribePartyChat();
   }
 
   @override
   void dispose() {
-    _pollTimer?.cancel();
+    _partyChatSub?.cancel();
+    _dmSub1?.cancel();
+    _dmSub2?.cancel();
     _tabController.dispose();
     _msgController.dispose();
     _scrollController.dispose();
@@ -78,10 +84,93 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     }
   }
 
-  void _onPollTick(Timer _) {
+  // ── Firestore 실시간 구독 ────────────────────────────
+  // 채팅 메시지는 SSE room 스트림에 포함되지 않으므로
+  // multiInstances/{id}/messages sub-collection을 직접 구독한다.
+
+  CollectionReference<Map<String, dynamic>> get _messagesCollection =>
+      FirebaseFirestore.instance
+          .collection('multiInstances')
+          .doc(widget.instanceId)
+          .collection('messages');
+
+  void _subscribePartyChat() {
+    _partyChatSub?.cancel();
+    _partyChatSub = _messagesCollection
+        .where('type', isEqualTo: 'party')
+        .where('party_id', isEqualTo: widget.partyId)
+        .orderBy('sent_at')
+        .limitToLast(100)
+        .snapshots()
+        .listen(_onPartySnapshot, onError: (_) {});
+  }
+
+  void _onPartySnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
     if (!mounted) return;
-    _pollParty();
-    if (_selectedDmUid != null) _pollDm();
+    var added = false;
+    for (final change in snapshot.docChanges) {
+      if (change.type != DocumentChangeType.added) continue;
+      final m = ChatMessage.fromFirestore(change.doc);
+      if (_seenParty.add(m.messageId)) {
+        _partyMsgs.add(m);
+        added = true;
+      }
+    }
+    if (!added) return;
+    setState(_sortParty);
+    if (_partyMsgs.isNotEmpty) _oldestPartyId = _partyMsgs.first.messageId;
+    widget.onNewMessage?.call();
+    _scrollToBottomIfNear();
+  }
+
+  void _subscribeDm(String targetUid) {
+    _cancelDmSubs();
+    _dmSub1 = _messagesCollection
+        .where('type', isEqualTo: 'dm')
+        .where('sender_uid', isEqualTo: widget.myUid)
+        .where('target_uid', isEqualTo: targetUid)
+        .orderBy('sent_at')
+        .snapshots()
+        .listen((s) => _onDmSnapshot(s, targetUid), onError: (_) {});
+    _dmSub2 = _messagesCollection
+        .where('type', isEqualTo: 'dm')
+        .where('sender_uid', isEqualTo: targetUid)
+        .where('target_uid', isEqualTo: widget.myUid)
+        .orderBy('sent_at')
+        .snapshots()
+        .listen((s) => _onDmSnapshot(s, targetUid), onError: (_) {});
+  }
+
+  void _onDmSnapshot(
+      QuerySnapshot<Map<String, dynamic>> snapshot, String targetUid) {
+    if (!mounted || _selectedDmUid != targetUid) return;
+    var added = false;
+    var newFromOther = 0;
+    for (final change in snapshot.docChanges) {
+      if (change.type != DocumentChangeType.added) continue;
+      final m = ChatMessage.fromFirestore(change.doc);
+      if (_seenDm.add(m.messageId)) {
+        _dmMsgs.add(m);
+        added = true;
+        if (m.senderUid != widget.myUid) newFromOther++;
+      }
+    }
+    if (!added) return;
+    setState(() {
+      _sortDm();
+      if (_tabController.index != 1 && newFromOther > 0) {
+        _unreadDm += newFromOther;
+      }
+    });
+    widget.onNewMessage?.call();
+    _scrollToBottomIfNear();
+  }
+
+  void _cancelDmSubs() {
+    _dmSub1?.cancel();
+    _dmSub1 = null;
+    _dmSub2?.cancel();
+    _dmSub2 = null;
   }
 
   // ── Load helpers ─────────────────────────────────
@@ -123,21 +212,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     }
   }
 
-  Future<void> _pollParty() async {
-    try {
-      final raw = await apiClient.getPartyChat(widget.instanceId, widget.partyId);
-      final list = _parseMsgs(raw);
-      final before = _partyMsgs.length;
-      if (mounted) {
-        setState(() => _addPartyMsgs(list));
-        if (_partyMsgs.length > before) {
-          widget.onNewMessage?.call();
-          _scrollToBottomIfNear();
-        }
-      }
-    } catch (_) {}
-  }
-
   Future<void> _loadDm(String targetUid) async {
     setState(() {
       _dmMsgs.clear();
@@ -156,33 +230,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     } catch (_) {
       if (mounted) setState(() => _loadingDm = false);
     }
-  }
-
-  Future<void> _pollDm() async {
-    final target = _selectedDmUid;
-    if (target == null) return;
-    try {
-      final raw = await apiClient.getDm(widget.instanceId, target);
-      final list = _parseMsgs(raw);
-      final before = _dmMsgs.length;
-      if (mounted) {
-        int newFromOther = 0;
-        for (final m in list) {
-          if (!_seenDm.contains(m.messageId) && m.senderUid != widget.myUid) {
-            newFromOther++;
-          }
-        }
-        setState(() => _addDmMsgs(list));
-        if (_dmMsgs.length > before) {
-          widget.onNewMessage?.call();
-          _scrollToBottomIfNear();
-          // Badge only when DM tab is not active
-          if (_tabController.index != 1 && newFromOther > 0) {
-            setState(() => _unreadDm += newFromOther);
-          }
-        }
-      }
-    } catch (_) {}
+    _subscribeDm(targetUid);
   }
 
   // ── Send ─────────────────────────────────────────
@@ -469,11 +517,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       dense: true,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-        onPressed: () => setState(() {
-          _selectedDmUid = null;
-          _dmMsgs.clear();
-          _seenDm.clear();
-        }),
+        onPressed: () {
+          _cancelDmSubs();
+          setState(() {
+            _selectedDmUid = null;
+            _dmMsgs.clear();
+            _seenDm.clear();
+          });
+        },
       ),
       title: Text(nick, style: const TextStyle(color: Colors.white, fontSize: 14)),
       subtitle: Text(_partyLabelFor(uid),
