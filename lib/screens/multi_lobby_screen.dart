@@ -567,7 +567,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     // 선택해야 게임 시작 버튼이 활성화된다. ("random"이면 시작 시 자동 배정)
     final allCharactersSelected = room.characterSelection != 'player' ||
         room.parties.values.every((party) => party.members.values
-            .where((m) => m.status == MemberStatus.active)
+            .where((m) => m.isActive)
             .every((m) => m.characterId != null));
     final canStart = isHost &&
         room.status == InstanceStatus.waiting &&
