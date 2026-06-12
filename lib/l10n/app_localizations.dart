@@ -864,7 +864,6 @@ class AppLocalizations {
   String get ugcEventNameHint => _t('ugcEventNameHint');
   String get ugcEventStageRange => _t('ugcEventStageRange');
   String get ugcEventPriority => _t('ugcEventPriority');
-  String get ugcEventOnstageChars => _t('ugcEventOnstageChars');
   String get ugcEventTriggersTitle => _t('ugcEventTriggersTitle');
   String get ugcEventTriggersEventStages => _t('ugcEventTriggersEventStages');
   String get ugcEventTriggersEventResults => _t('ugcEventTriggersEventResults');
@@ -1446,7 +1445,6 @@ class AppLocalizations {
     'ugcEventNameHint': '예: 첫 문담',
     'ugcEventStageRange': '발생 구간',
     'ugcEventPriority': '중요도',
-    'ugcEventOnstageChars': '등장인물',
     'ugcEventTriggersTitle': '발생조건',
     'ugcEventTriggersEventStages': '사건 진행단계 조건',
     'ugcEventTriggersEventResults': '사건 진행결과 조건',
@@ -2302,7 +2300,6 @@ class AppLocalizations {
     'ugcEventNameHint': 'e.g. First Meeting',
     'ugcEventStageRange': 'Stage Range',
     'ugcEventPriority': 'Priority',
-    'ugcEventOnstageChars': 'On-stage Characters',
     'ugcEventTriggersTitle': 'Trigger Conditions',
     'ugcEventTriggersEventStages': 'Event Stage Conditions',
     'ugcEventTriggersEventResults': 'Event Result Conditions',
@@ -3155,7 +3152,6 @@ class AppLocalizations {
     'ugcEventNameHint': '例：初めての出会い',
     'ugcEventStageRange': 'ステージ範囲',
     'ugcEventPriority': '優先度',
-    'ugcEventOnstageChars': '登場キャラクター',
     'ugcEventTriggersTitle': 'トリガー条件',
     'ugcEventTriggersEventStages': 'イベントステージ条件',
     'ugcEventTriggersEventResults': 'イベント結果条件',
@@ -3925,7 +3921,6 @@ class AppLocalizations {
     'ugcEventNameHint': '例：初次相遇',
     'ugcEventStageRange': '阶段范围',
     'ugcEventPriority': '优先级',
-    'ugcEventOnstageChars': '登場角色',
     'ugcEventTriggersTitle': '触发条件',
     'ugcEventTriggersEventStages': '事件阶段条件',
     'ugcEventTriggersEventResults': '事件结果条件',

@@ -169,7 +169,6 @@ class _EventInput {
   _EventTriggers triggers = _EventTriggers();
   EventPriority priority = EventPriority.main; // 0=긴급 1=메인 2=서브 3=일상
   bool allowRepeat = false;
-  List<String> onstageCharacters = [];
   final Set<String> expandedFields = {};
 }
 
@@ -724,11 +723,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               (ev['is_key_event'] == true ? 2 : 1);
           evt.priority = EventPriority.values[rawPriority];
           evt.allowRepeat = ev['allow_repeat'] as bool? ?? false;
-          evt.onstageCharacters =
-              (ev['onstage_characters'] as List?)
-                  ?.map((e) => e.toString())
-                  .toList() ??
-              [];
           _events.add(evt);
         }
       }
@@ -967,7 +961,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'triggers': _buildTriggersMap(e.value.triggers),
             'priority': e.value.priority.index,
             'allow_repeat': e.value.allowRepeat,
-            'onstage_characters': e.value.onstageCharacters,
           },
         )
         .toList();
@@ -2592,12 +2585,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     (data['triggers'] as Map<String, dynamic>?) ?? {},
                   )
             ..priority = EventPriority.values[priority]
-            ..allowRepeat = data['allow_repeat'] as bool? ?? false
-            ..onstageCharacters =
-                (data['onstage_characters'] as List?)
-                    ?.map((e) => e.toString())
-                    .toList() ??
-                [];
+            ..allowRepeat = data['allow_repeat'] as bool? ?? false;
         })
         .where((e) => e.name.trim().isNotEmpty)
         .toList();
@@ -4900,64 +4888,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   },
                 ),
               ],
-            ),
-            Builder(
-              builder: (context) {
-                final charNames = _characters
-                    .map((c) => c.name.trim())
-                    .where((n) => n.isNotEmpty)
-                    .toList();
-                if (charNames.isEmpty) return const SizedBox.shrink();
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 6),
-                    Text(
-                      AppLocalizations.of(context).ugcEventOnstageChars,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      children: charNames.map((name) {
-                        final selected = ev.onstageCharacters.contains(name);
-                        return FilterChip(
-                          label: Text(
-                            name,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          selected: selected,
-                          onSelected: (on) {
-                            setState(() {
-                              if (on) {
-                                ev.onstageCharacters.add(name);
-                              } else {
-                                ev.onstageCharacters.remove(name);
-                              }
-                            });
-                            _scheduleSave();
-                          },
-                          selectedColor: Colors.purpleAccent.withOpacity(0.3),
-                          backgroundColor: const Color(0xFF2A2A3C),
-                          labelStyle: TextStyle(
-                            color: selected
-                                ? Colors.purpleAccent
-                                : Colors.white54,
-                          ),
-                          side: BorderSide(
-                            color: selected
-                                ? Colors.purpleAccent
-                                : Colors.white24,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                );
-              },
             ),
           ],
         ),
