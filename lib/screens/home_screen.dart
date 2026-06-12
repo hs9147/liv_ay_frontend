@@ -198,7 +198,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (!ok) {
       final err =
-          ref.read(multiGameProvider).error ??
+          ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).homeMultiSessionJoinFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
       return;
@@ -1248,46 +1248,56 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: GestureDetector(
             onTap: () => _startNewGame(content.contentId),
             onLongPress: () => _showContentOptions(context, content),
-            child: Container(
-              height: 220,
-              decoration: BoxDecoration(
-                color: const Color(0xFF2A2A3E),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.cyanAccent, width: 2),
-                image: DecorationImage(
-                  image: NetworkImage(
-                    content.thumbnailUrl ??
-                        'https://via.placeholder.com/800x400/1E1E2C/FFFFFF?text=No+Image',
+            child: Stack(
+              children: [
+                Container(
+                  height: 220,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2A3E),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.cyanAccent, width: 2),
+                    image: DecorationImage(
+                      image: NetworkImage(
+                        content.thumbnailUrl ??
+                            'https://via.placeholder.com/800x400/1E1E2C/FFFFFF?text=No+Image',
+                      ),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomLeft,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        content.title,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${AppLocalizations.of(context).homeFeaturedEvalScore} ${content.evalScore}',
+                        style: const TextStyle(
+                          color: Colors.cyanAccent,
+                          fontWeight: FontWeight.bold,
+                          shadows: [Shadow(color: Colors.black, blurRadius: 5)],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              alignment: Alignment.bottomLeft,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    content.title,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 10)],
-                    ),
+                if (content.isMultiplayer)
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: _MultiplayerBadge(content.maxPlayers),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${AppLocalizations.of(context).homeFeaturedEvalScore} ${content.evalScore}',
-                    style: const TextStyle(
-                      color: Colors.cyanAccent,
-                      fontWeight: FontWeight.bold,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 5)],
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         );
@@ -1346,19 +1356,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(11),
-                            ),
-                            image: DecorationImage(
-                              image: NetworkImage(
-                                content.thumbnailUrl ??
-                                    'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Trending',
+                        child: Stack(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(11),
+                                ),
+                                image: DecorationImage(
+                                  image: NetworkImage(
+                                    content.thumbnailUrl ??
+                                        'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Trending',
+                                  ),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                              fit: BoxFit.cover,
                             ),
-                          ),
+                            if (content.isMultiplayer)
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: _MultiplayerBadge(content.maxPlayers),
+                              ),
+                          ],
                         ),
                       ),
                       Padding(
@@ -1474,24 +1495,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: ClipRRect(
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(11),
-                                ),
-                                child: CachedNetworkImage(
-                                  imageUrl:
-                                      content.thumbnailUrl ??
-                                      'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Recent',
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (_, _, _) => const Center(
-                                    child: Icon(
-                                      Icons.image,
-                                      color: Colors.white24,
-                                      size: 42,
+                              child: Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(11),
+                                    ),
+                                    child: CachedNetworkImage(
+                                      imageUrl:
+                                          content.thumbnailUrl ??
+                                          'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Recent',
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                      errorWidget: (_, _, _) => const Center(
+                                        child: Icon(
+                                          Icons.image,
+                                          color: Colors.white24,
+                                          size: 42,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                  if (content.isMultiplayer)
+                                    Positioned(
+                                      top: 6,
+                                      right: 6,
+                                      child: _MultiplayerBadge(content.maxPlayers),
+                                    ),
+                                ],
                               ),
                             ),
                             Padding(
@@ -1515,6 +1547,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 멀티플레이 콘텐츠(`max_players > 1`) 썸네일에 표시하는 인원수 뱃지.
+class _MultiplayerBadge extends StatelessWidget {
+  final int maxPlayers;
+
+  const _MultiplayerBadge(this.maxPlayers);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.people, color: Colors.white, size: 11),
+          const SizedBox(width: 2),
+          Text(
+            '$maxPlayers',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

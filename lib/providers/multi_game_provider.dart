@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,12 +10,28 @@ import '../core/api_client.dart';
 import '../models/multi_instance.dart';
 import '../models/game_scene.dart';
 
+// ── Errors ────────────────────────────────────────────────────
+
+enum MultiGameErrorType {
+  insufficientCoin, // 402 또는 코인 부족
+  gameInactive,     // 400: 게임이 활성 상태가 아님
+  permissionDenied, // 403: 권한 없음 (조용히 무시)
+  network,
+}
+
+class MultiGameError {
+  final MultiGameErrorType type;
+  final String message;
+
+  const MultiGameError(this.type, this.message);
+}
+
 // ── State ─────────────────────────────────────────────────────
 
 class MultiGameState {
   final MultiInstance? room;
   final bool isLoading;
-  final String? error;
+  final MultiGameError? error;
   final bool isWaiting;        // sync 모드: 다른 파티원 제출 대기 중
   final GameScene? soloScene;  // 개인행동 중 별도 장면
 
@@ -29,7 +46,7 @@ class MultiGameState {
   MultiGameState copyWith({
     MultiInstance? Function()? room,
     bool? isLoading,
-    String? Function()? error,
+    MultiGameError? Function()? error,
     bool? isWaiting,
     GameScene? Function()? soloScene,
   }) => MultiGameState(
@@ -65,6 +82,31 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
 
   String get _currentUid => FirebaseAuth.instance.currentUser?.uid ?? '';
 
+  // ── 에러 분류 ────────────────────────────────────────────────
+
+  MultiGameError _classifyError(Object e) {
+    if (e is DioException && e.error is ApiException) {
+      final api = e.error as ApiException;
+      switch (api.statusCode) {
+        case 402:
+          return MultiGameError(MultiGameErrorType.insufficientCoin, api.message);
+        case 403:
+          return MultiGameError(MultiGameErrorType.permissionDenied, api.message);
+        case 400:
+          final isCoinError = api.message.toLowerCase().contains('coin');
+          return MultiGameError(
+            isCoinError
+                ? MultiGameErrorType.insufficientCoin
+                : MultiGameErrorType.gameInactive,
+            api.message,
+          );
+        default:
+          return MultiGameError(MultiGameErrorType.network, api.message);
+      }
+    }
+    return MultiGameError(MultiGameErrorType.network, e.toString());
+  }
+
   // ── Room 관리 ────────────────────────────────────────────────
 
   Future<String?> createRoom(Map<String, dynamic> config) async {
@@ -76,7 +118,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return instanceId;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return null;
     }
   }
@@ -90,7 +132,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return false;
     }
   }
@@ -103,7 +145,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       _subscribeRoomStream(instanceId);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return false;
     }
   }
@@ -115,7 +157,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.startMultiGame(instanceId);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
     }
     // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
   }
@@ -129,7 +171,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       final res = await _api.createParty(instanceId);
       return res['party_id'] as String?;
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
       return null;
     }
   }
@@ -141,7 +183,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       await _api.requestJoinParty(instanceId, partyId);
       return true;
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
       return false;
     }
   }
@@ -153,7 +195,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.leaveParty(instanceId, partyId);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -162,9 +204,13 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return;
     try {
-      await _api.toggleSoloMode(instanceId, partyId);
+      final res = await _api.toggleSoloMode(instanceId, partyId);
+      // 파티로 복귀하면 솔로 전용 씬은 더 이상 사용하지 않음
+      if (res['status'] == 'active') {
+        state = state.copyWith(soloScene: () => null);
+      }
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -175,7 +221,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.selectMultiCharacter(instanceId, partyId, characterId);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -197,10 +243,26 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       // waiting=true: 동기 모드에서 다른 파티/파티원 대기
       // waiting=false: 비동기 모드 즉시 처리 시작 (SSE로 processing 상태 수신)
       final waiting = res['waiting'] as bool? ?? false;
-      state = state.copyWith(isLoading: false, isWaiting: waiting);
+      // 솔로 행동 응답에는 display_scene이 직접 포함되어 내려오며,
+      // solo_scenes/{uid}는 Room SSE에 포함되지 않으므로 응답을 그대로 반영한다.
+      GameScene? newSoloScene;
+      if (res['is_solo'] == true) {
+        final rawDisplayScene =
+            res['display_scene'] as Map<String, dynamic>?;
+        if (rawDisplayScene != null) {
+          try {
+            newSoloScene = GameScene.fromJson(rawDisplayScene);
+          } catch (_) {}
+        }
+      }
+      state = state.copyWith(
+        isLoading: false,
+        isWaiting: waiting,
+        soloScene: newSoloScene != null ? () => newSoloScene : null,
+      );
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: () => e.toString());
+      state = state.copyWith(isLoading: false, error: () => _classifyError(e));
       return false;
     }
   }
@@ -223,7 +285,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.proposeExpel(instanceId, partyId, targetUid);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -234,7 +296,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     try {
       await _api.respondToVote(instanceId, partyId, voteId, response);
     } catch (e) {
-      state = state.copyWith(error: () => e.toString());
+      state = state.copyWith(error: () => _classifyError(e));
     }
   }
 
@@ -339,7 +401,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     // 내가 제출하지 않았으면 대기 불필요
     if (me?.actionSubmitted != true) return false;
     // 씬 상태가 없거나 준비 완료면 대기 해제
-    final sceneStatus = party.currentSceneStatus;
+    final sceneStatus = party.displaySceneStatus;
     if (sceneStatus == null || sceneStatus == 'ready') return false;
     // 비동기 모드: 내 씬 처리 중이면 대기
     if (room.gameMode == 'async') {
@@ -362,6 +424,26 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final data = await _api.getRoom(instanceId);
     final room = MultiInstance.fromJson(data);
     state = state.copyWith(room: () => room, isLoading: false);
+    await _refreshSoloSceneIfNeeded(instanceId, room);
+  }
+
+  /// 재입장 시 내가 솔로 상태라면 마지막 솔로 씬을 별도로 조회한다.
+  /// (solo_scenes/{uid}는 Room SSE/REST 본문에 포함되지 않음)
+  Future<void> _refreshSoloSceneIfNeeded(
+      String instanceId, MultiInstance room) async {
+    final party = room.myParty(_currentUid);
+    final myStatus = party?.members[_currentUid]?.status;
+    if (myStatus != MemberStatus.solo) return;
+    try {
+      final data = await _api.getSoloScene(instanceId);
+      final rawScene = data['display_scene'] as Map<String, dynamic>? ??
+          data['scene'] as Map<String, dynamic>?;
+      if (rawScene == null) return;
+      final scene = GameScene.fromJson(rawScene);
+      state = state.copyWith(soloScene: () => scene);
+    } catch (e) {
+      debugPrint('solo scene fetch failed: $e');
+    }
   }
 
   void clearError() => state = state.copyWith(error: () => null);

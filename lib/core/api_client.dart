@@ -599,6 +599,9 @@ class ApiClient {
   Future<Map<String, dynamic>> getRoom(String instanceId) async =>
       await _get('/multi/room/$instanceId');
 
+  Future<Map<String, dynamic>> getSoloScene(String instanceId) async =>
+      await _get('/multi/$instanceId/solo-scene');
+
   Future<Map<String, dynamic>> joinRoomByCode(String roomCode) async =>
       await _post('/multi/room/join/code/$roomCode');
 

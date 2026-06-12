@@ -8,12 +8,16 @@ class ContentSummary {
   final bool isFeatured; // 기대작 여부 (90점 이상)
   final int playCount;
   final String? thumbnailUrl;
+  final int maxPlayers;
 
   ContentSummary({
     required this.contentId, required this.authorUid, required this.title,
     required this.synopsis, required this.evalScore, required this.isAdult,
     required this.isFeatured, required this.playCount, this.thumbnailUrl,
+    this.maxPlayers = 1,
   });
+
+  bool get isMultiplayer => maxPlayers > 1;
 
   factory ContentSummary.fromJson(Map<String, dynamic> json) {
     return ContentSummary(
@@ -26,6 +30,7 @@ class ContentSummary {
       isFeatured: json['is_featured'] ?? false,
       playCount: json['play_count'] ?? 0,
       thumbnailUrl: json['thumbnail_url'],
+      maxPlayers: json['max_players'] ?? 1,
     );
   }
 }

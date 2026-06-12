@@ -169,6 +169,8 @@ class Party {
   final int consecutiveNoResponse;
   final GameScene? currentScene;
   final String? currentSceneStatus; // 'ready' | 'processing' | 'error'
+  final GameScene? displayScene; // 화면 표시용 치환본 ─ 렌더링에는 항상 이걸 사용
+  final String? displaySceneStatus; // 'ready' | 'processing' | 'error'
   final TimerState timerState;
   final Map<String, PartyMember> members;
   final Map<String, PartyVote> activeVotes;
@@ -180,6 +182,8 @@ class Party {
     this.consecutiveNoResponse = 0,
     this.currentScene,
     this.currentSceneStatus,
+    this.displayScene,
+    this.displaySceneStatus,
     required this.timerState,
     required this.members,
     required this.activeVotes,
@@ -202,6 +206,16 @@ class Party {
         scene = GameScene.fromJson(rawScene);
       } catch (_) {}
     }
+    final rawDisplayScene = json['display_scene'] as Map<String, dynamic>?;
+    final displaySceneStatus = rawDisplayScene?['status'] as String?;
+    GameScene? displayScene;
+    if (rawDisplayScene != null &&
+        displaySceneStatus != 'processing' &&
+        displaySceneStatus != 'error') {
+      try {
+        displayScene = GameScene.fromJson(rawDisplayScene);
+      } catch (_) {}
+    }
     return Party(
       partyId: json['party_id'] as String? ?? '',
       status: json['status'] as String? ?? 'active',
@@ -209,6 +223,8 @@ class Party {
       consecutiveNoResponse: json['consecutive_no_response'] as int? ?? 0,
       currentScene: scene,
       currentSceneStatus: sceneStatus,
+      displayScene: displayScene,
+      displaySceneStatus: displaySceneStatus,
       timerState: TimerState.fromJson(
         json['timer_state'] as Map<String, dynamic>? ?? {},
       ),
@@ -275,6 +291,7 @@ class MultiInstance {
   final List<QueueItem> turnQueue;
   final bool individualActivityAllowed;
   final bool tempSoloAllowed;
+  final String gameRules;
 
   const MultiInstance({
     required this.instanceId,
@@ -296,6 +313,7 @@ class MultiInstance {
     this.turnQueue = const [],
     this.individualActivityAllowed = false,
     this.tempSoloAllowed = false,
+    this.gameRules = '',
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -338,6 +356,7 @@ class MultiInstance {
       turnQueue: turnQueue,
       individualActivityAllowed: json['individual_activity_allowed'] as bool? ?? false,
       tempSoloAllowed: json['temp_solo_allowed'] as bool? ?? false,
+      gameRules: json['game_rules'] as String? ?? '',
     );
   }
 

@@ -96,7 +96,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final ok =
         await ref.read(multiGameProvider.notifier).joinRoomByCode(code);
     if (!ok && mounted) {
-      final err = ref.read(multiGameProvider).error ??
+      final err = ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).multiLobbyJoinError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
@@ -107,7 +107,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final partyId =
         await ref.read(multiGameProvider.notifier).createParty();
     if (partyId == null && mounted) {
-      final err = ref.read(multiGameProvider).error ??
+      final err = ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).multiLobbyCreateError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
@@ -260,7 +260,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       'character_selection_public': _characterSelectionPublic,
     });
     if (result == null && mounted) {
-      final err = ref.read(multiGameProvider).error ??
+      final err = ref.read(multiGameProvider).error?.message ??
           AppLocalizations.of(context).multiLobbyRoomCreateError;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
@@ -542,7 +542,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                       .read(multiGameProvider.notifier)
                       .joinRoomById(instanceId);
                   if (!ok && mounted) {
-                    final err = ref.read(multiGameProvider).error ?? '입장 실패';
+                    final err =
+                        ref.read(multiGameProvider).error?.message ?? '입장 실패';
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(err)));
                   }
@@ -562,9 +563,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final uid = _myUid ?? '';
     final myPartyId = room.myPartyId(uid);
     final isHost = room.isHost(uid);
+    // character_selection == "player"인 경우, 모든 파티원이 캐릭터를
+    // 선택해야 게임 시작 버튼이 활성화된다. ("random"이면 시작 시 자동 배정)
+    final allCharactersSelected = room.characterSelection != 'player' ||
+        room.parties.values.every((party) => party.members.values
+            .where((m) => m.isActive)
+            .every((m) => m.characterId != null));
     final canStart = isHost &&
         room.status == InstanceStatus.waiting &&
-        room.roomPlayers.isNotEmpty;
+        room.roomPlayers.isNotEmpty &&
+        allCharactersSelected;
 
     return Column(
       children: [
@@ -640,6 +648,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
+              if (room.individualActivityAllowed) _buildIndividualActivityNotice(room),
+              if (room.individualActivityAllowed) const SizedBox(height: 8),
+              if (room.gameRules.isNotEmpty) _buildGameRulesCard(room),
+              if (room.gameRules.isNotEmpty) const SizedBox(height: 8),
               _buildUnassignedPlayers(room, uid),
               const SizedBox(height: 8),
               ...room.parties.entries.map((e) => _buildPartyCard(
@@ -667,21 +679,120 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         if (isHost)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: ElevatedButton(
-              onPressed: canStart ? () => _startGame(room.instanceId) : null,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                backgroundColor: const Color(0xFF7B2FBE),
-                disabledBackgroundColor: Colors.white12,
-              ),
-              child: Text(
-                AppLocalizations.of(context).multiLobbyStartGame,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+            child: Column(
+              children: [
+                if (!allCharactersSelected &&
+                    room.status == InstanceStatus.waiting)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .multiLobbyCharacterSelectionPending,
+                      style: const TextStyle(
+                          color: Colors.orangeAccent, fontSize: 12),
+                    ),
+                  ),
+                ElevatedButton(
+                  onPressed:
+                      canStart ? () => _startGame(room.instanceId) : null,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    backgroundColor: const Color(0xFF7B2FBE),
+                    disabledBackgroundColor: Colors.white12,
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).multiLobbyStartGame,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildIndividualActivityNotice(MultiInstance room) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      color: Colors.blueAccent.withOpacity(0.08),
+      margin: const EdgeInsets.only(bottom: 0),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.alt_route,
+                    color: Colors.blueAccent, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.multiLobbyIndividualNotice,
+                    style: const TextStyle(
+                        color: Colors.blueAccent, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            if (room.tempSoloAllowed) ...[
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.person,
+                      color: Colors.orangeAccent, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.multiLobbyTempSoloNotice,
+                      style: const TextStyle(
+                          color: Colors.orangeAccent, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGameRulesCard(MultiInstance room) {
+    return Card(
+      color: Colors.white10,
+      margin: const EdgeInsets.only(bottom: 0),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.rule, color: Colors.white54, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  AppLocalizations.of(context).multiLobbyGameRules,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              room.gameRules,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

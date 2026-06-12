@@ -287,6 +287,9 @@ class AppLocalizations {
   String multiLobbyParticipants(String current, String max) =>
       _f('multiLobbyParticipants', {'current': current, 'max': max});
   String get multiLobbyNewParty => _t('multiLobbyNewParty');
+  String get multiLobbyGameRules => _t('multiLobbyGameRules');
+  String get multiLobbyIndividualNotice => _t('multiLobbyIndividualNotice');
+  String get multiLobbyTempSoloNotice => _t('multiLobbyTempSoloNotice');
   String get multiLobbyStartGame => _t('multiLobbyStartGame');
   String get multiLobbyNoParty => _t('multiLobbyNoParty');
   String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
@@ -312,6 +315,8 @@ class AppLocalizations {
   String get multiLobbyAllowLateJoin => _t('multiLobbyAllowLateJoin');
   String get multiLobbyAllowPartyChange => _t('multiLobbyAllowPartyChange');
   String get multiLobbySelectCharacter => _t('multiLobbySelectCharacter');
+  String get multiLobbyCharacterSelectionPending =>
+      _t('multiLobbyCharacterSelectionPending');
   String get multiLobbyCharacterIdHint => _t('multiLobbyCharacterIdHint');
   String get multiLobbyJoinVotePending => _t('multiLobbyJoinVotePending');
 
@@ -619,6 +624,10 @@ class AppLocalizations {
   String get gameMultiCustomInputHint => _t('gameMultiCustomInputHint');
   String get gameMultiReturnToParty => _t('gameMultiReturnToParty');
   String get gameMultiSwitchToSolo => _t('gameMultiSwitchToSolo');
+  String get gameMultiInactiveError => _t('gameMultiInactiveError');
+  String get gameMultiPartyPaused => _t('gameMultiPartyPaused');
+  String get gameMultiRoomEndedTitle => _t('gameMultiRoomEndedTitle');
+  String get gameMultiRoomEndedMessage => _t('gameMultiRoomEndedMessage');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1208,6 +1217,10 @@ class AppLocalizations {
     'gameMultiCustomInputHint': '직접 행동 입력...',
     'gameMultiReturnToParty': '파티로 복귀',
     'gameMultiSwitchToSolo': '솔로 전환',
+    'gameMultiInactiveError': '게임이 활성 상태가 아닙니다. 새로고침이 필요합니다.',
+    'gameMultiPartyPaused': '응답이 없어 파티가 일시 중지되었습니다. 행동을 제출하면 다시 시작됩니다.',
+    'gameMultiRoomEndedTitle': '게임 종료',
+    'gameMultiRoomEndedMessage': '이 방의 게임이 종료되었습니다. 홈으로 이동합니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -1719,6 +1732,9 @@ class AppLocalizations {
     'multiLobbyInviteCode': '초대 코드',
     'multiLobbyParticipants': '{current}/{max}명',
     'multiLobbyNewParty': '새 파티 만들기',
+    'multiLobbyGameRules': '게임 규칙',
+    'multiLobbyIndividualNotice': '이 게임은 파티별로 독립된 사건이 진행됩니다. 같은 사건도 파티마다 다른 결과로 전개될 수 있습니다.',
+    'multiLobbyTempSoloNotice': '파티원은 게임 중 일시적으로 솔로로 전환해 독립 행동할 수 있습니다.',
     'multiLobbyStartGame': '게임 시작',
     'multiLobbyNoParty': '아직 파티가 없습니다',
     'multiLobbyPartyN': '파티 {id}',
@@ -1744,6 +1760,7 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': '게임 중 입장 허용',
     'multiLobbyAllowPartyChange': '게임 중 파티 이동 허용',
     'multiLobbySelectCharacter': '캐릭터 선택',
+    'multiLobbyCharacterSelectionPending': '모든 파티원이 캐릭터를 선택해야 게임을 시작할 수 있습니다.',
     'multiLobbyCharacterIdHint': '캐릭터 ID 입력',
     'multiLobbyJoinVotePending': '합류 신청 투표 진행 중',
     'langSettingsTitle': '언어 설정',
@@ -2046,6 +2063,10 @@ class AppLocalizations {
     'gameMultiCustomInputHint': 'Enter custom action...',
     'gameMultiReturnToParty': 'Return to Party',
     'gameMultiSwitchToSolo': 'Switch to Solo',
+    'gameMultiInactiveError': 'The game is not active. Please refresh.',
+    'gameMultiPartyPaused': 'The party has been paused due to repeated no responses. Submitting an action will resume it.',
+    'gameMultiRoomEndedTitle': 'Game Ended',
+    'gameMultiRoomEndedMessage': 'This room\'s game has ended. Returning to home.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -2583,6 +2604,11 @@ class AppLocalizations {
     'multiLobbyInviteCode': 'Invite Code',
     'multiLobbyParticipants': '{current}/{max}',
     'multiLobbyNewParty': 'New Party',
+    'multiLobbyGameRules': 'Game Rules',
+    'multiLobbyIndividualNotice':
+        'This game progresses independently for each party. The same event may unfold differently for different parties.',
+    'multiLobbyTempSoloNotice':
+        'Party members can temporarily switch to solo to act independently during the game.',
     'multiLobbyStartGame': 'Start Game',
     'multiLobbyNoParty': 'No parties yet',
     'multiLobbyPartyN': 'Party {id}',
@@ -2608,6 +2634,8 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': 'Allow Late Join',
     'multiLobbyAllowPartyChange': 'Allow Party Change',
     'multiLobbySelectCharacter': 'Select Character',
+    'multiLobbyCharacterSelectionPending':
+        'All party members must select a character before the game can start.',
     'multiLobbyCharacterIdHint': 'Enter character ID',
     'multiLobbyJoinVotePending': 'Join request vote in progress',
     // Language Settings
@@ -2901,6 +2929,10 @@ class AppLocalizations {
     'gameMultiCustomInputHint': '行動を直接入力...',
     'gameMultiReturnToParty': 'パーティに戻る',
     'gameMultiSwitchToSolo': 'ソロに切り替え',
+    'gameMultiInactiveError': 'ゲームがアクティブではありません。更新が必要です。',
+    'gameMultiPartyPaused': '応答がないためパーティが一時停止されました。行動を送信すると再開します。',
+    'gameMultiRoomEndedTitle': 'ゲーム終了',
+    'gameMultiRoomEndedMessage': 'この部屋のゲームは終了しました。ホームに戻ります。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3343,6 +3375,11 @@ class AppLocalizations {
     'multiLobbyInviteCode': '招待コード: ',
     'multiLobbyParticipants': '参加者 {current}/{max}',
     'multiLobbyNewParty': '新しいパーティを作成',
+    'multiLobbyGameRules': 'ゲームルール',
+    'multiLobbyIndividualNotice':
+        'このゲームではパーティごとに独立した事件が進行します。同じ事件でもパーティによって結果が異なる場合があります。',
+    'multiLobbyTempSoloNotice':
+        'パーティメンバーはゲーム中に一時的にソロに切り替えて独立行動できます。',
     'multiLobbyStartGame': 'ゲーム開始',
     'multiLobbyNoParty': 'パーティなし',
     'multiLobbyPartyN': 'パーティ{id}',
@@ -3368,6 +3405,7 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': '途中参加許可',
     'multiLobbyAllowPartyChange': 'パーティ移動許可',
     'multiLobbySelectCharacter': 'キャラクター選択',
+    'multiLobbyCharacterSelectionPending': '全パーティメンバーがキャラクターを選択するとゲームを開始できます。',
     'multiLobbyCharacterIdHint': 'キャラクターID入力',
     'multiLobbyJoinVotePending': '参加申請投票中',
 
@@ -3661,6 +3699,10 @@ class AppLocalizations {
     'gameMultiCustomInputHint': '直接输入行动...',
     'gameMultiReturnToParty': '返回队伍',
     'gameMultiSwitchToSolo': '切换单人',
+    'gameMultiInactiveError': '游戏未处于活动状态，请刷新。',
+    'gameMultiPartyPaused': '由于多次无响应，队伍已暂停。提交行动后将恢复。',
+    'gameMultiRoomEndedTitle': '游戏结束',
+    'gameMultiRoomEndedMessage': '该房间的游戏已结束，将返回主页。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
@@ -4099,6 +4141,9 @@ class AppLocalizations {
     'multiLobbyInviteCode': '邀请码: ',
     'multiLobbyParticipants': '参与者 {current}/{max}',
     'multiLobbyNewParty': '创建新队伍',
+    'multiLobbyGameRules': '游戏规则',
+    'multiLobbyIndividualNotice': '本游戏中每个队伍将独立进行事件。即使是相同事件，不同队伍的结果也可能不同。',
+    'multiLobbyTempSoloNotice': '队伍成员可以在游戏中临时切换为单人模式并独立行动。',
     'multiLobbyStartGame': '开始游戏',
     'multiLobbyNoParty': '未加入队伍',
     'multiLobbyPartyN': '队伍{id}',
@@ -4124,6 +4169,7 @@ class AppLocalizations {
     'multiLobbyAllowLateJoin': '允许途中加入',
     'multiLobbyAllowPartyChange': '允许换队伍',
     'multiLobbySelectCharacter': '选择角色',
+    'multiLobbyCharacterSelectionPending': '所有队伍成员都选择角色后才能开始游戏。',
     'multiLobbyCharacterIdHint': '输入角色ID',
     'multiLobbyJoinVotePending': '加入申请投票中',
 
