@@ -24,6 +24,7 @@ class GameState {
   final bool isEndingGame;
   final List<String> unlockedCharacters;
   final Map<String, String> charIdToName;
+  final Map<String, String> eventIdToName;
   final String? protagonistCharId;
   final Map<String, dynamic> debugState;
   final bool shouldShowRating;
@@ -40,6 +41,7 @@ class GameState {
     this.isEndingGame = false,
     this.unlockedCharacters = const [],
     this.charIdToName = const {},
+    this.eventIdToName = const {},
     this.protagonistCharId,
     this.debugState = const {},
     this.shouldShowRating = false,
@@ -56,6 +58,7 @@ class GameState {
     bool? isEndingGame,
     List<String>? unlockedCharacters,
     Map<String, String>? charIdToName,
+    Map<String, String>? eventIdToName,
     String? Function()? protagonistCharId,
     Map<String, dynamic>? debugState,
     bool? shouldShowRating,
@@ -71,6 +74,7 @@ class GameState {
       isEndingGame: isEndingGame ?? this.isEndingGame,
       unlockedCharacters: unlockedCharacters ?? this.unlockedCharacters,
       charIdToName: charIdToName ?? this.charIdToName,
+      eventIdToName: eventIdToName ?? this.eventIdToName,
       protagonistCharId: protagonistCharId != null ? protagonistCharId() : this.protagonistCharId,
       debugState: debugState ?? this.debugState,
       shouldShowRating: shouldShowRating ?? this.shouldShowRating,
@@ -218,8 +222,16 @@ class GameStateNotifier extends Notifier<GameState> {
           if (char['is_protagonist'] == true) protagonistId = id;
         }
       }
+      final events = (detail['events'] as List?) ?? [];
+      final eventMap = <String, String>{};
+      for (final ev in events) {
+        final id = ev['event_id'] as String? ?? '';
+        final name = ev['name'] as String? ?? '';
+        if (id.isNotEmpty && name.isNotEmpty) eventMap[id] = name;
+      }
       state = state.copyWith(
         charIdToName: map,
+        eventIdToName: eventMap,
         protagonistCharId: () => protagonistId,
       );
     } catch (_) {}
