@@ -176,8 +176,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       }
     });
 
-    final scene = party.currentScene;
-    final isProcessing = party.currentSceneStatus == 'processing';
+    final scene = party.displayScene;
+    final isProcessing = party.displaySceneStatus == 'processing';
     final myMember = party.members[uid];
     final hasSoloScene = state.soloScene != null;
     final displayScene = hasSoloScene ? state.soloScene : scene;
@@ -267,7 +267,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           ],
                         ),
                       )
-                    : party.currentSceneStatus == 'error'
+                    : party.displaySceneStatus == 'error'
                         ? const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -575,7 +575,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   ) {
     final isAsync = room.gameMode == 'async';
     final alreadySubmitted = myMember?.actionSubmitted == true;
-    final isProcessing = party.currentSceneStatus == 'processing';
+    final isProcessing = party.displaySceneStatus == 'processing';
 
     // 비동기 모드: 씬 처리 중 (제출 후 응답 대기)
     if (isAsync && isProcessing) {

@@ -162,7 +162,11 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return;
     try {
-      await _api.toggleSoloMode(instanceId, partyId);
+      final res = await _api.toggleSoloMode(instanceId, partyId);
+      // 파티로 복귀하면 솔로 전용 씬은 더 이상 사용하지 않음
+      if (res['status'] == 'active') {
+        state = state.copyWith(soloScene: () => null);
+      }
     } catch (e) {
       state = state.copyWith(error: () => e.toString());
     }
@@ -197,7 +201,23 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       // waiting=true: 동기 모드에서 다른 파티/파티원 대기
       // waiting=false: 비동기 모드 즉시 처리 시작 (SSE로 processing 상태 수신)
       final waiting = res['waiting'] as bool? ?? false;
-      state = state.copyWith(isLoading: false, isWaiting: waiting);
+      // 솔로 행동 응답에는 display_scene이 직접 포함되어 내려오며,
+      // solo_scenes/{uid}는 Room SSE에 포함되지 않으므로 응답을 그대로 반영한다.
+      GameScene? newSoloScene;
+      if (res['is_solo'] == true) {
+        final rawDisplayScene =
+            res['display_scene'] as Map<String, dynamic>?;
+        if (rawDisplayScene != null) {
+          try {
+            newSoloScene = GameScene.fromJson(rawDisplayScene);
+          } catch (_) {}
+        }
+      }
+      state = state.copyWith(
+        isLoading: false,
+        isWaiting: waiting,
+        soloScene: newSoloScene != null ? () => newSoloScene : null,
+      );
       return true;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: () => e.toString());
@@ -339,7 +359,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     // 내가 제출하지 않았으면 대기 불필요
     if (me?.actionSubmitted != true) return false;
     // 씬 상태가 없거나 준비 완료면 대기 해제
-    final sceneStatus = party.currentSceneStatus;
+    final sceneStatus = party.displaySceneStatus;
     if (sceneStatus == null || sceneStatus == 'ready') return false;
     // 비동기 모드: 내 씬 처리 중이면 대기
     if (room.gameMode == 'async') {
