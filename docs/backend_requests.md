@@ -264,13 +264,15 @@ final isMyContent = session['is_my_content'] as bool? ?? false;
   "styles": [
     { "id": "anime", "label": "애니메이션" },
     { "id": "webtoon", "label": "웹툰" },
+    { "id": "comics", "label": "코믹스" },
     { "id": "semi_realistic", "label": "반실사" },
-    { "id": "realistic", "label": "실사" }
+    { "id": "realistic", "label": "실사" },
+    { "id": "diorama", "label": "디오라마" }
   ]
 }
 ```
 
-**현황**: 앱 시작 시 한 번만 호출해 전역 캐싱합니다. 실패 시 위 4개 항목을 fallback으로 사용합니다. 엔드포인트가 존재하는지 확인 요청합니다.
+**현황**: 앱 시작 시 한 번만 호출해 전역 캐싱합니다. 실패 시 위 6개 항목을 fallback으로 사용합니다. `diorama`는 신규 추가된 화풍이므로 서버 모델 매핑에도 추가 요청합니다.
 
 ---
 

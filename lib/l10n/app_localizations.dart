@@ -577,6 +577,7 @@ class AppLocalizations {
   String get gameStyleSemiRealistic => _t('gameStyleSemiRealistic');
   String get gameStyleRealistic => _t('gameStyleRealistic');
   String get gameStyleComics => _t('gameStyleComics');
+  String get gameStyleDiorama => _t('gameStyleDiorama');
   String get gameImageGenFailed => _t('gameImageGenFailed');
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
   String get gameVideoGenErrorContent => _t('gameVideoGenErrorContent');
@@ -1185,6 +1186,7 @@ class AppLocalizations {
     'gameStyleSemiRealistic': '세미리얼',
     'gameStyleRealistic': '리얼',
     'gameStyleComics': '코믹스',
+    'gameStyleDiorama': '디오라마',
     'gameImageGenFailed': '이미지 생성에 실패했습니다.',
     'gameVideoGenFailed': '생성 실패',
     'gameVideoGenErrorContent': '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
@@ -2037,6 +2039,7 @@ class AppLocalizations {
     'gameStyleSemiRealistic': 'Semi-Realistic',
     'gameStyleRealistic': 'Realistic',
     'gameStyleComics': 'Comics',
+    'gameStyleDiorama': 'Diorama',
     'gameImageGenFailed': 'Image generation failed.',
     'gameVideoGenFailed': 'Generation Failed',
     'gameVideoGenErrorContent':
@@ -2913,6 +2916,7 @@ class AppLocalizations {
     'gameStyleSemiRealistic': 'セミリアル',
     'gameStyleRealistic': 'リアル',
     'gameStyleComics': 'アメコミ',
+    'gameStyleDiorama': 'ジオラマ',
     'gameImageGenFailed': '画像生成に失敗しました。',
     'gameVideoGenFailed': '生成失敗',
     'gameVideoGenErrorContent': '動画生成に失敗しました。\nジェムは自動的に返還されました。',
@@ -3691,6 +3695,7 @@ class AppLocalizations {
     'gameStyleSemiRealistic': '半写实',
     'gameStyleRealistic': '写实',
     'gameStyleComics': '美式漫画',
+    'gameStyleDiorama': '立体模型',
     'gameImageGenFailed': '图片生成失败。',
     'gameVideoGenFailed': '生成失败',
     'gameVideoGenErrorContent': '视频生成失败。\n宝石已自动退还。',
