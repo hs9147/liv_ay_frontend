@@ -751,7 +751,9 @@ class ApiClient {
     return res.data as List<int>;
   }
   
-  Future<Object?> _getToken() async {}
+  Future<Object?> _getToken() async {
+    return null;
+  }
 }
 
 final apiClient = ApiClient(); // 전역 싱글턴 인스턴스

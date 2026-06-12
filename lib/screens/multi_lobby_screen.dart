@@ -43,7 +43,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   bool _characterSelectionPublic = true;
 
   // 사용 가능 캐릭터 목록
-  List<Map<String, dynamic>> _characters = [];
+  final List<Map<String, dynamic>> _characters = [];
 
   @override
   void initState() {
