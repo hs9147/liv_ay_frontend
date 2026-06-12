@@ -59,6 +59,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           .joinRoomById(widget.instanceId!);
     }
     _loadPublicRooms();
+    _loadCharacters();
   }
 
   Future<void> _loadPublicRooms() async {
@@ -190,6 +191,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   String _myCharacterLabel(Party party, String uid) {
     final charId = party.members[uid]?.characterId;
     if (charId == null) return '캐릭터 선택';
+    return _charName(charId);
+  }
+
+  /// 캐릭터 ID → 이름 (없으면 ID 그대로)
+  String _charName(String charId) {
     final c = _contentCharacters.firstWhere(
       (c) => c['character_id'] == charId,
       orElse: () => {},
@@ -980,7 +986,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 style: const TextStyle(
                     color: Colors.white, fontSize: 11)),
             if (charId != null)
-              Text(charId,
+              Text(_charName(charId),
                   style: const TextStyle(
                       color: Colors.greenAccent, fontSize: 10))
             else if (isMe &&

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../providers/locale_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
 
@@ -32,6 +33,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           uiLanguage: uiLanguage, gameLanguage: gameLanguage);
       ref.read(userProvider.notifier).updateLanguage(
           uiLanguage: uiLanguage, gameLanguage: gameLanguage);
+      if (uiLanguage != null) {
+        await ref.read(localeProvider.notifier).setLocale(Locale(uiLanguage));
+      }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)

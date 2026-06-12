@@ -814,6 +814,26 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // event_id → 표시 이름 (없으면 id 그대로)
     String resolveEvent(String id) => eventIdToName[id] ?? id;
 
+    // 텍스트 내 캐릭터/사건 id를 이름으로 치환
+    String replaceIdsWithNames(String text) {
+      if (text.isEmpty) return text;
+      var result = text;
+      final idMap = <String, String>{};
+      if (protagonistCharId != null && playerNickname.isNotEmpty) {
+        idMap[protagonistCharId] = playerNickname;
+      }
+      idMap.addAll(charIdToName);
+      idMap.addAll(eventIdToName);
+      for (final entry in idMap.entries) {
+        if (entry.key.isEmpty) continue;
+        result = result.replaceAll(
+          RegExp(r'\b' + RegExp.escape(entry.key) + r'\b'),
+          entry.value,
+        );
+      }
+      return result;
+    }
+
     final ct = worldState['current_time'];
     String timeStr;
     if (ct is Map) {
@@ -978,7 +998,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     final evStageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
                     final evStageIdx = evStageRaw.floor().clamp(0, stageNames.length - 1);
                     final evStageName = stageNames[evStageIdx];
-                    final stageSummary = ev['stage_summary']?.toString() ?? '';
+                    final stageSummary =
+                        replaceIdsWithNames(ev['stage_summary']?.toString() ?? '');
                     final similarity = (ev['similarity'] as num?)?.toDouble();
                     final simStr = similarity != null ? ' 유사도:${similarity.toStringAsFixed(2)}' : '';
                     final summaryStr = stageSummary.isNotEmpty ? ' "$stageSummary"' : '';

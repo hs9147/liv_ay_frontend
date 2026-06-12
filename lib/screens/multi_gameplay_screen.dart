@@ -249,26 +249,49 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               // 파티 일시 중지 안내 (응답 없음 누적)
               if (party.status == 'paused') _buildPausedBanner(context),
 
-              // 게임 모드 배지
+              // 게임 진행현황 (참가자 수 기반 싱글/멀티 + 동기/비동기 모드 배지)
               Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: isAsync
-                          ? Colors.orangeAccent.withOpacity(0.15)
-                          : Colors.blueAccent.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      isAsync ? '비동기 모드' : '동기 모드',
-                      style: TextStyle(
-                        color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
-                        fontSize: 10,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.purpleAccent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          room.roomPlayers.length > 1
+                              ? AppLocalizations.of(context)
+                                  .gameMultiStatusMulti(
+                                      room.roomPlayers.length.toString())
+                              : AppLocalizations.of(context)
+                                  .gameMultiStatusSingle,
+                          style: const TextStyle(
+                              color: Colors.purpleAccent, fontSize: 10),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isAsync
+                              ? Colors.orangeAccent.withOpacity(0.15)
+                              : Colors.blueAccent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          isAsync ? '비동기 모드' : '동기 모드',
+                          style: TextStyle(
+                            color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -334,6 +357,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 _buildActionArea(
                     displayScene, myMember, party, room, state.isWaiting),
             ],
+          ),
+
+          // 뒤로가기 (나가기 메뉴)
+          Positioned(
+            left: 12,
+            top: 4,
+            child: FloatingActionButton.small(
+              onPressed: _showExitMenu,
+              backgroundColor: const Color(0xFF2D2D4E),
+              child: const Icon(Icons.arrow_back, color: Colors.white),
+            ),
           ),
 
           // 액션 메뉴 (솔로 전환, 추방 투표)
@@ -779,6 +813,113 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  // ── 나가기 메뉴 ───────────────────────────────────────────────
+
+  void _showExitMenu() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Text(
+                AppLocalizations.of(context).gameMultiExitMenuTitle,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            const Divider(color: Colors.white12),
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.cyanAccent),
+              title: Text(
+                AppLocalizations.of(context).gameMultiExitTemporary,
+                style: const TextStyle(color: Colors.white),
+              ),
+              subtitle: Text(
+                AppLocalizations.of(context).gameMultiExitTemporaryDesc,
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
+              ),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
+              title: Text(
+                AppLocalizations.of(context).gameMultiExitEnd,
+                style: const TextStyle(color: Colors.white),
+              ),
+              subtitle: Text(
+                AppLocalizations.of(context).gameMultiExitEndDesc,
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
+              ),
+              onTap: () {
+                Navigator.pop(ctx);
+                _confirmEndGame();
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _confirmEndGame() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: Text(
+          AppLocalizations.of(context).gameMultiExitEndConfirmTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          AppLocalizations.of(context).gameMultiExitEndConfirmMessage,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await ref.read(multiGameProvider.notifier).leaveParty();
+              if (mounted) {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              }
+            },
+            child: Text(AppLocalizations.of(context).gameMultiExitEnd),
+          ),
         ],
       ),
     );

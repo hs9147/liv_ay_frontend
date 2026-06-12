@@ -113,6 +113,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // ── 멀티플레이어 ──────────────────────────────────────────────
 
+  /// 콘텐츠 탭 시 진입 방식 결정.
+  /// max_players == 1: 혼자 플레이, max_players >= 2: 멀티 로비로 이동.
+  void _handleContentTap(ContentSummary content) {
+    if (content.isMultiplayer) {
+      _startMultiGame(content.contentId, content.title);
+    } else {
+      _startNewGame(content.contentId);
+    }
+  }
+
   /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
   Future<void> _startMultiGame(String contentId, String contentTitle) async {
     ref.read(multiGameProvider.notifier).reset();
@@ -488,17 +498,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             const Divider(color: Colors.white12),
-            ListTile(
-              leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
-              title: Text(
-                AppLocalizations.of(context).homeContentPlayAlone,
-                style: const TextStyle(color: Colors.white),
+            if (!content.isMultiplayer)
+              ListTile(
+                leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
+                title: Text(
+                  AppLocalizations.of(context).homeContentPlayAlone,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _startNewGame(content.contentId);
+                },
               ),
-              onTap: () {
-                Navigator.pop(context);
-                _startNewGame(content.contentId);
-              },
-            ),
             ListTile(
               leading: const Icon(Icons.group, color: Colors.cyanAccent),
               title: Text(
@@ -952,7 +963,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Icons.play_arrow,
                 color: Colors.purpleAccent,
               ),
-              onTap: () => _startNewGame(content.contentId),
+              onTap: () => _handleContentTap(content),
               onLongPress: () => _showContentOptions(context, content),
             );
           },
@@ -1246,7 +1257,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
-            onTap: () => _startNewGame(content.contentId),
+            onTap: () => _handleContentTap(content),
             onLongPress: () => _showContentOptions(context, content),
             child: Stack(
               children: [
@@ -1291,6 +1302,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ],
                   ),
                 ),
+                if (content.isAdult)
+                  const Positioned(
+                    top: 10,
+                    left: 10,
+                    child: _AdultBadge(),
+                  ),
                 if (content.isMultiplayer)
                   Positioned(
                     top: 10,
@@ -1343,7 +1360,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
-                onTap: () => _startNewGame(content.contentId),
+                onTap: () => _handleContentTap(content),
                 onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
@@ -1373,6 +1390,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                             ),
+                            if (content.isAdult)
+                              const Positioned(
+                                top: 6,
+                                left: 6,
+                                child: _AdultBadge(),
+                              ),
                             if (content.isMultiplayer)
                               Positioned(
                                 top: 6,
@@ -1482,7 +1505,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   itemBuilder: (context, index) {
                     final content = list[index];
                     return GestureDetector(
-                      onTap: () => _startNewGame(content.contentId),
+                      onTap: () => _handleContentTap(content),
                       onLongPress: () => _showContentOptions(context, content),
                       child: Container(
                         width: 140,
@@ -1517,6 +1540,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ),
                                   ),
+                                  if (content.isAdult)
+                                    const Positioned(
+                                      top: 6,
+                                      left: 6,
+                                      child: _AdultBadge(),
+                                    ),
                                   if (content.isMultiplayer)
                                     Positioned(
                                       top: 6,
@@ -1549,6 +1578,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 성인용(`is_adult`) 콘텐츠 썸네일에 표시하는 뱃지.
+class _AdultBadge extends StatelessWidget {
+  const _AdultBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.redAccent.withOpacity(0.85),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: const Text(
+        'R',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
