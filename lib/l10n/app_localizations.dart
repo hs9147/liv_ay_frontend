@@ -300,6 +300,7 @@ class AppLocalizations {
   String get multiLobbySyncMode => _t('multiLobbySyncMode');
   String get multiLobbyAsyncMode => _t('multiLobbyAsyncMode');
   String get multiLobbyMaxPlayers => _t('multiLobbyMaxPlayers');
+  String get multiLobbyMaxPlayersFixed => _t('multiLobbyMaxPlayersFixed');
   String get multiLobbyPartySize => _t('multiLobbyPartySize');
   String get multiLobbyTurnTimeLimit => _t('multiLobbyTurnTimeLimit');
   String get multiLobbyNoTimeLimit => _t('multiLobbyNoTimeLimit');
@@ -1766,6 +1767,7 @@ class AppLocalizations {
     'multiLobbySyncMode': '동기 (전원 제출)',
     'multiLobbyAsyncMode': '비동기 (즉시 진행)',
     'multiLobbyMaxPlayers': '최대 인원',
+    'multiLobbyMaxPlayersFixed': '콘텐츠 설정',
     'multiLobbyPartySize': '파티 크기',
     'multiLobbyTurnTimeLimit': '턴 제한 시간',
     'multiLobbyNoTimeLimit': '제한 없음',
@@ -2649,6 +2651,7 @@ class AppLocalizations {
     'multiLobbySyncMode': 'Sync (All Submit)',
     'multiLobbyAsyncMode': 'Async (Instant)',
     'multiLobbyMaxPlayers': 'Max Players',
+    'multiLobbyMaxPlayersFixed': 'Set by content',
     'multiLobbyPartySize': 'Party Size',
     'multiLobbyTurnTimeLimit': 'Turn Time Limit',
     'multiLobbyNoTimeLimit': 'No Limit',
@@ -3429,6 +3432,7 @@ class AppLocalizations {
     'multiLobbySyncMode': 'シンク（全員提出）',
     'multiLobbyAsyncMode': '非同期（即時進行）',
     'multiLobbyMaxPlayers': '最大人数',
+    'multiLobbyMaxPlayersFixed': 'コンテンツ設定',
     'multiLobbyPartySize': 'パーティサイズ',
     'multiLobbyTurnTimeLimit': 'ターン制限時間',
     'multiLobbyNoTimeLimit': '制限なし',
@@ -4202,6 +4206,7 @@ class AppLocalizations {
     'multiLobbySyncMode': '同步（全员提交）',
     'multiLobbyAsyncMode': '异步（即时进行）',
     'multiLobbyMaxPlayers': '最大人数',
+    'multiLobbyMaxPlayersFixed': '内容设置',
     'multiLobbyPartySize': '队伍人数',
     'multiLobbyTurnTimeLimit': '回合时限',
     'multiLobbyNoTimeLimit': '无限制',

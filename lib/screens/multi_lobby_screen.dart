@@ -132,7 +132,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [];
-      if (mounted) setState(() => _contentCharacters = chars);
+      // 멀티플레이 룸의 최대 인원은 콘텐츠에 설정된 max_players를 그대로 사용
+      final contentMaxPlayers = (detail['max_players'] as int?) ?? _maxPlayers;
+      if (mounted) {
+        setState(() {
+          _contentCharacters = chars;
+          _maxPlayers = contentMaxPlayers;
+        });
+      }
     } catch (_) {
     } finally {
       if (mounted) setState(() => _loadingCharacters = false);
@@ -239,7 +246,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             _gameMode = cfg['game_mode'] as String;
             _turnTimeLimit = cfg['turn_time_limit'] as int;
             _timeoutChange = cfg['timeout_change'] as String;
-            _maxPlayers = cfg['max_players'] as int;
             _partySizeLimit = cfg['party_size_limit'] as int;
             _allowLateJoin = cfg['allow_late_join'] as bool;
             _allowPartyChange = cfg['allow_party_change'] as bool;
@@ -1044,7 +1050,6 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
   late String _gameMode;
   late int _turnTimeLimit;
   late String _timeoutChange;
-  late int _maxPlayers;
   late int _partySizeLimit;
   late bool _allowLateJoin;
   late bool _allowPartyChange;
@@ -1057,7 +1062,6 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
     _gameMode = widget.gameMode;
     _turnTimeLimit = widget.turnTimeLimit;
     _timeoutChange = widget.timeoutChange;
-    _maxPlayers = widget.maxPlayers;
     _partySizeLimit = widget.partySizeLimit;
     _allowLateJoin = widget.allowLateJoin;
     _allowPartyChange = widget.allowPartyChange;
@@ -1106,15 +1110,10 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
             ),
             const SizedBox(height: 14),
 
-            // 최대 인원
-            _sectionLabel('${l10n.multiLobbyMaxPlayers}: $_maxPlayers'),
-            Slider(
-              value: _maxPlayers.toDouble(),
-              min: 2, max: 20,
-              divisions: 18,
-              activeColor: const Color(0xFF7B2FBE),
-              onChanged: (v) => setState(() => _maxPlayers = v.round()),
-            ),
+            // 최대 인원 (콘텐츠 설정값, 변경 불가)
+            _sectionLabel(
+                '${l10n.multiLobbyMaxPlayers}: ${widget.maxPlayers} (${l10n.multiLobbyMaxPlayersFixed})'),
+            const SizedBox(height: 14),
 
             // 파티 크기
             _sectionLabel('${l10n.multiLobbyPartySize}: $_partySizeLimit'),
@@ -1183,7 +1182,6 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                     'game_mode': _gameMode,
                     'turn_time_limit': _turnTimeLimit,
                     'timeout_change': _timeoutChange,
-                    'max_players': _maxPlayers,
                     'party_size_limit': _partySizeLimit,
                     'allow_late_join': _allowLateJoin,
                     'allow_party_change': _allowPartyChange,
