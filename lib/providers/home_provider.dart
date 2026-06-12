@@ -43,13 +43,14 @@ final contentSearchProvider =
       .toList();
 });
 
-// 최근 등록 콘텐츠 Provider
+// 최근 등록 콘텐츠 Provider (공개된 작품만 표시)
 final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
   final nsfwEnabled = ref.watch(userProvider.select((u) => u.nsfwEnabled));
   final data = await apiClient.getContentList(page: 1, size: 10, adult: nsfwEnabled);
   final items = (data['items'] as List?) ?? [];
   return items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
+      .where((c) => c.status == 'published')
       .toList();
 });
 
