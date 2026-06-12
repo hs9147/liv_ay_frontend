@@ -123,6 +123,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  /// 내 작품 플레이(테스트 플레이) — 콘텐츠 상세에서 max_players를 확인해
+  /// 2명 이상이면 멀티 로비로, 그 외에는 단일 플레이로 진입.
+  Future<void> _handleMyWorkPlay(String contentId, String title) async {
+    try {
+      final detail = await apiClient.getMyContentDetail(contentId);
+      final maxPlayers = (detail['max_players'] as int?) ?? 1;
+      if (maxPlayers > 1) {
+        await _startMultiGame(contentId, title);
+        return;
+      }
+    } catch (_) {}
+    await _startNewGame(contentId, isMyContent: true);
+  }
+
   /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
   Future<void> _startMultiGame(String contentId, String contentTitle) async {
     ref.read(multiGameProvider.notifier).reset();
@@ -290,12 +304,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  /// 이어하기 — /start 재호출 없이 session_id로 직접 이동
+  /// 이어하기 — /start 재호출 없이 session_id로 직접 이동.
+  /// instanceId가 있으면 멀티플레이 세션이므로 잠시 나가기한 룸으로 복귀.
   Future<void> _resumeWithSession(
     String sessionId,
     String contentId, {
     bool isMyContent = false,
+    String? instanceId,
   }) async {
+    if (instanceId != null && instanceId.isNotEmpty) {
+      ref.read(multiGameProvider.notifier).reset();
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              MultiLobbyScreen(contentId: contentId, instanceId: instanceId),
+        ),
+      );
+      if (mounted) ref.invalidate(gameSessionsProvider);
+      return;
+    }
+
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -765,8 +794,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return sessionsAsync.when(
       loading: () => _buildResumeShell([], maxSlots),
       error: (_, _) => const SizedBox.shrink(),
-      data: (sessions) =>
-          _buildResumeShell(sessions.take(maxSlots).toList(), maxSlots),
+      data: (sessions) {
+        // 게임 종료(룸 종료)된 멀티플레이 세션은 이어하기 목록에서 제외
+        final visible = sessions.where((s) {
+          final status =
+              s['status'] as String? ?? s['room_status'] as String? ?? '';
+          return status != 'ended';
+        }).toList();
+        return _buildResumeShell(visible.take(maxSlots).toList(), maxSlots);
+      },
     );
   }
 
@@ -811,6 +847,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
     final isMyContent = session['is_my_content'] as bool? ?? false;
+    final instanceId = session['instance_id'] as String?;
     final title =
         session['content_title'] as String? ??
         session['title'] as String? ??
@@ -819,8 +856,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         session['turn_count'] as int? ?? session['total_turns'] as int? ?? 0;
 
     return GestureDetector(
-      onTap: () =>
-          _resumeWithSession(sessionId, contentId, isMyContent: isMyContent),
+      onTap: () => _resumeWithSession(
+        sessionId,
+        contentId,
+        isMyContent: isMyContent,
+        instanceId: instanceId,
+      ),
       child: Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
@@ -1220,7 +1261,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _startNewGame(contentId, isMyContent: true),
+                  onTap: () => _handleMyWorkPlay(contentId, title),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
