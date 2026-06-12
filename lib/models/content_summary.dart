@@ -1,6 +1,7 @@
 class ContentSummary {
   final String contentId;
   final String authorUid;
+  final String authorNickname;
   final String title;
   final String synopsis;
   final int evalScore; // 흥행 기대치 점수
@@ -11,7 +12,8 @@ class ContentSummary {
   final int maxPlayers;
 
   ContentSummary({
-    required this.contentId, required this.authorUid, required this.title,
+    required this.contentId, required this.authorUid, this.authorNickname = '',
+    required this.title,
     required this.synopsis, required this.evalScore, required this.isAdult,
     required this.isFeatured, required this.playCount, this.thumbnailUrl,
     this.maxPlayers = 1,
@@ -23,6 +25,7 @@ class ContentSummary {
     return ContentSummary(
       contentId: json['content_id'] ?? '',
       authorUid: json['author_uid'] ?? '',
+      authorNickname: json['author_nickname'] ?? '',
       title: json['title'] ?? '',
       synopsis: json['synopsis'] ?? '',
       evalScore: json['eval_score'] ?? 0,
