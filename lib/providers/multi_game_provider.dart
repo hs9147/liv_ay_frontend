@@ -424,6 +424,26 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final data = await _api.getRoom(instanceId);
     final room = MultiInstance.fromJson(data);
     state = state.copyWith(room: () => room, isLoading: false);
+    await _refreshSoloSceneIfNeeded(instanceId, room);
+  }
+
+  /// 재입장 시 내가 솔로 상태라면 마지막 솔로 씬을 별도로 조회한다.
+  /// (solo_scenes/{uid}는 Room SSE/REST 본문에 포함되지 않음)
+  Future<void> _refreshSoloSceneIfNeeded(
+      String instanceId, MultiInstance room) async {
+    final party = room.myParty(_currentUid);
+    final myStatus = party?.members[_currentUid]?.status;
+    if (myStatus != MemberStatus.solo) return;
+    try {
+      final data = await _api.getSoloScene(instanceId);
+      final rawScene = data['display_scene'] as Map<String, dynamic>? ??
+          data['scene'] as Map<String, dynamic>?;
+      if (rawScene == null) return;
+      final scene = GameScene.fromJson(rawScene);
+      state = state.copyWith(soloScene: () => scene);
+    } catch (e) {
+      debugPrint('solo scene fetch failed: $e');
+    }
   }
 
   void clearError() => state = state.copyWith(error: () => null);
