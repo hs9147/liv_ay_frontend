@@ -1189,7 +1189,7 @@ class AppLocalizations {
     'gameStyleRealistic': '리얼',
     'gameStyleComics': '코믹스',
     'gameStyleDiorama': '디오라마',
-    'gameStylePixelArt': '픽셀 아트',
+    'gameStylePixelArt': '픽셀아트',
     'gameImageGenFailed': '이미지 생성에 실패했습니다.',
     'gameVideoGenFailed': '생성 실패',
     'gameVideoGenErrorContent': '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
