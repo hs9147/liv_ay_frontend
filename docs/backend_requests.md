@@ -268,6 +268,7 @@ final isMyContent = session['is_my_content'] as bool? ?? false;
     { "id": "semi_realistic", "label": "반실사" },
     { "id": "realistic", "label": "실사" },
     { "id": "diorama", "label": "디오라마" }
+    { "id": "pixel_art", "label": "픽셀아트" }
   ]
 }
 ```
