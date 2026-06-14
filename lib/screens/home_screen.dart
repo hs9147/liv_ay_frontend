@@ -1045,7 +1045,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Icons.play_arrow,
                 color: Colors.purpleAccent,
               ),
-              onTap: () => _runGameStart(() => _handleContentTap(content)),
+              onTap: () => _runGameStart(() async => _handleContentTap(content)),
               onLongPress: () => _showContentOptions(context, content),
             );
           },
@@ -1340,7 +1340,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
-            onTap: () => _runGameStart(() => _handleContentTap(content)),
+            onTap: () => _runGameStart(() async => _handleContentTap(content)),
             onLongPress: () => _showContentOptions(context, content),
             child: Stack(
               children: [
@@ -1452,7 +1452,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
-                onTap: () => _runGameStart(() => _handleContentTap(content)),
+                onTap: () => _runGameStart(() async => _handleContentTap(content)),
                 onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
@@ -1608,7 +1608,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     final content = list[index];
                     return GestureDetector(
                       onTap: () =>
-                          _runGameStart(() => _handleContentTap(content)),
+                          _runGameStart(() async => _handleContentTap(content)),
                       onLongPress: () => _showContentOptions(context, content),
                       child: Container(
                         width: 140,
