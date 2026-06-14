@@ -754,6 +754,7 @@ class ApiClient {
     double speed = 1.0,
     String language = 'ko',
     String gender = 'female',
+    String ageGroup = '성인',
   }) async {
     final token = await _getToken();
     final res = await _dio.post(
@@ -765,6 +766,7 @@ class ApiClient {
         'speed': speed,
         'language': language,
         'gender': gender,
+        'age_group': ageGroup,
       },
       options: Options(
         headers: {'Authorization': 'Bearer $token'},

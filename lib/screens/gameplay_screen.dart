@@ -1144,6 +1144,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           speed: (cfg['speed'] as num?)?.toDouble() ?? 1.0,
           language: cfg['language']?.toString() ?? 'ko',
           gender: cfg['gender']?.toString() ?? 'female',
+          ageGroup: cfg['age_group']?.toString() ?? '성인',
         );
         await audio.playTtsBytes(bytes);
       }
