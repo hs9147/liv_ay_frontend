@@ -1343,6 +1343,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
       {'id': 'diorama', 'label': l10nStyles.gameStyleDiorama},
       {'id': 'game_cutscene', 'label': l10nStyles.gameStyleGameCutscene},
+      {'id': 'pixel_art', 'label': l10nStyles.gameStylePixelArt},
     ];
     final _loaded = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded.isNotEmpty
@@ -1700,6 +1701,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
       {'id': 'diorama', 'label': l10nStyles.gameStyleDiorama},
       {'id': 'game_cutscene', 'label': l10nStyles.gameStyleGameCutscene},
+      {'id': 'pixel_art', 'label': l10nStyles.gameStylePixelArt},
     ];
     final _loaded2 = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded2.isNotEmpty

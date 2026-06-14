@@ -625,6 +625,12 @@ class ApiClient {
     String partyId,
   ) async => await _post('/multi/$instanceId/party/$partyId/leave');
 
+  Future<Map<String, dynamic>> kickFromParty(
+    String instanceId,
+    String partyId,
+    String targetUid,
+  ) async => await _post('/multi/$instanceId/party/$partyId/kick/$targetUid');
+
   Future<Map<String, dynamic>> toggleSoloMode(
     String instanceId,
     String partyId,
@@ -751,7 +757,9 @@ class ApiClient {
     return res.data as List<int>;
   }
   
-  Future<Object?> _getToken() async {}
+  Future<Object?> _getToken() async {
+    return null;
+  }
 }
 
 final apiClient = ApiClient(); // 전역 싱글턴 인스턴스

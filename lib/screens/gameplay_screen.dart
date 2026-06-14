@@ -394,6 +394,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       {'id': 'realistic', 'label': l10n.gameStyleRealistic},
       {'id': 'diorama', 'label': l10n.gameStyleDiorama},
       {'id': 'game_cutscene', 'label': l10n.gameStyleGameCutscene},
+      {'id': 'pixel_art', 'label': l10n.gameStylePixelArt},
     ];
   }
 
