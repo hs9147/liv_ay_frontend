@@ -50,6 +50,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
+  // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
+  bool _starting = false;
+
+  /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
+  /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
+  Future<void> _runGameStart(Future<void> Function() action) async {
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
   String _searchQuery = '';
   bool _searchFocused = false;
   List<String> _recentSearches = [];
@@ -241,14 +256,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     String contentId, {
     bool isMyContent = false,
   }) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.purpleAccent),
-      ),
-    );
-
     try {
       final res = await apiClient.startGame(
         contentId,
@@ -258,7 +265,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final sessionId = res['session_id'] as String? ?? '';
 
       if (!mounted) return;
-      Navigator.pop(context);
       await Navigator.push(
         context,
         MaterialPageRoute(
@@ -276,8 +282,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (mounted) ref.invalidate(gameSessionsProvider);
     } on DioException catch (e) {
       if (!mounted) return;
-      Navigator.pop(context);
-
       if (e.error is ApiException) {
         final code = (e.error as ApiException).statusCode;
         if (code == 402) {
@@ -536,7 +540,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  _startNewGame(content.contentId);
+                  _runGameStart(() => _startNewGame(content.contentId));
                 },
               ),
             ListTile(
@@ -551,7 +555,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               onTap: () {
                 Navigator.pop(context);
-                _startMultiGame(content.contentId, content.title);
+                _runGameStart(
+                    () => _startMultiGame(content.contentId, content.title));
               },
             ),
             ListTile(
@@ -611,71 +616,89 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         actions: const [CommonAppBarActions(showLibraryIcon: false)],
       ),
-      body: RefreshIndicator(
-        color: Colors.purpleAccent,
-        backgroundColor: const Color(0xFF1E1E1E),
-        onRefresh: () async {
-          ref.invalidate(featuredContentsProvider);
-          ref.invalidate(trendingContentsProvider);
-          ref.invalidate(recentContentsProvider);
-          ref.invalidate(gameSessionsProvider);
-          await Future.wait([
-            ref.read(userProvider.notifier).fetchMe(),
-            _loadRegisteredWorks(),
-          ]);
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: _buildSearchBar(),
-              ),
-              const SizedBox(height: 16),
-              if (_searchQuery.isNotEmpty)
-                _buildSearchResults(_searchQuery)
-              else if (_searchFocused || _recentSearches.isNotEmpty)
-                _buildSearchLanding()
-              else ...[
-                _buildBanners(context, ref, user),
-                const SizedBox(height: 16),
-                _buildResumeSection(sessionsAsync),
-                _buildMyWorksSection(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
-                    AppLocalizations.of(context).homeFeaturedTitle,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.cyanAccent,
-                    ),
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            color: Colors.purpleAccent,
+            backgroundColor: const Color(0xFF1E1E1E),
+            onRefresh: () async {
+              ref.invalidate(featuredContentsProvider);
+              ref.invalidate(trendingContentsProvider);
+              ref.invalidate(recentContentsProvider);
+              ref.invalidate(gameSessionsProvider);
+              await Future.wait([
+                ref.read(userProvider.notifier).fetchMe(),
+                _loadRegisteredWorks(),
+              ]);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: _buildSearchBar(),
                   ),
-                ),
-                const SizedBox(height: 12),
-                _buildFeaturedSection(context, featuredAsync),
-                const SizedBox(height: 32),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
-                    AppLocalizations.of(context).homeTrendingTitle,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(height: 16),
+                  if (_searchQuery.isNotEmpty)
+                    _buildSearchResults(_searchQuery)
+                  else if (_searchFocused || _recentSearches.isNotEmpty)
+                    _buildSearchLanding()
+                  else ...[
+                    _buildBanners(context, ref, user),
+                    const SizedBox(height: 16),
+                    _buildResumeSection(sessionsAsync),
+                    _buildMyWorksSection(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Text(
+                        AppLocalizations.of(context).homeFeaturedTitle,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.cyanAccent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _buildFeaturedSection(context, featuredAsync),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Text(
+                        AppLocalizations.of(context).homeTrendingTitle,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.purpleAccent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _buildTrendingSection(context, trendingAsync),
+                    _buildRecentSection(),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
+          if (_starting)
+            Positioned.fill(
+              child: AbsorbPointer(
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  child: const Center(
+                    child: CircularProgressIndicator(
                       color: Colors.purpleAccent,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                _buildTrendingSection(context, trendingAsync),
-                _buildRecentSection(),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -688,7 +711,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         context,
         MaterialPageRoute(
           builder: (_) => ContentSearchScreen(
-            onPlay: (contentId) => _startNewGame(contentId),
+            onPlay: (contentId) =>
+                _runGameStart(() => _startNewGame(contentId)),
           ),
         ),
       ),
@@ -856,12 +880,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         session['turn_count'] as int? ?? session['total_turns'] as int? ?? 0;
 
     return GestureDetector(
-      onTap: () => _resumeWithSession(
+      onTap: () => _runGameStart(() => _resumeWithSession(
         sessionId,
         contentId,
         isMyContent: isMyContent,
         instanceId: instanceId,
-      ),
+      )),
       child: Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
@@ -1021,7 +1045,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Icons.play_arrow,
                 color: Colors.purpleAccent,
               ),
-              onTap: () => _handleContentTap(content),
+              onTap: () => _runGameStart(() => _handleContentTap(content)),
               onLongPress: () => _showContentOptions(context, content),
             );
           },
@@ -1261,7 +1285,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _handleMyWorkPlay(contentId, title),
+                  onTap: () => _runGameStart(
+                      () => _handleMyWorkPlay(contentId, title)),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -1315,7 +1340,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
-            onTap: () => _handleContentTap(content),
+            onTap: () => _runGameStart(() => _handleContentTap(content)),
             onLongPress: () => _showContentOptions(context, content),
             child: Stack(
               children: [
@@ -1427,7 +1452,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
-                onTap: () => _handleContentTap(content),
+                onTap: () => _runGameStart(() => _handleContentTap(content)),
                 onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
@@ -1582,7 +1607,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   itemBuilder: (context, index) {
                     final content = list[index];
                     return GestureDetector(
-                      onTap: () => _handleContentTap(content),
+                      onTap: () =>
+                          _runGameStart(() => _handleContentTap(content)),
                       onLongPress: () => _showContentOptions(context, content),
                       child: Container(
                         width: 140,
