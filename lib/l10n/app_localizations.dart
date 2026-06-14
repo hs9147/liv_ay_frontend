@@ -416,6 +416,19 @@ class AppLocalizations {
   String get authNicknameContent => _t('authNicknameContent');
   String get authNicknamePlaceholder => _t('authNicknamePlaceholder');
   String get authNicknameStartButton => _t('authNicknameStartButton');
+  String get authBirthDateLabel => _t('authBirthDateLabel');
+  String get authBirthDateHint => _t('authBirthDateHint');
+  String get authBirthDateUnder14 => _t('authBirthDateUnder14');
+  String get authBirthDateRequired => _t('authBirthDateRequired');
+  String get authTermsCheckboxLabel => _t('authTermsCheckboxLabel');
+  String get authTermsRequiredError => _t('authTermsRequiredError');
+  String get authAdultVerifyMethodTitle => _t('authAdultVerifyMethodTitle');
+  String get authAdultVerifyPassButton => _t('authAdultVerifyPassButton');
+  String get authAdultVerifyCardButton => _t('authAdultVerifyCardButton');
+  String get authAdultVerifyConfirmButton =>
+      _t('authAdultVerifyConfirmButton');
+  String get authAdultVerifyPendingSubtitle =>
+      _t('authAdultVerifyPendingSubtitle');
   String get authEmailLoginTitle => _t('authEmailLoginTitle');
   String get authEmailSignupTitle => _t('authEmailSignupTitle');
   String get authEmailLabel => _t('authEmailLabel');
@@ -1045,6 +1058,17 @@ class AppLocalizations {
     'authNicknameContent': '사용할 닉네임을 입력해 주세요.',
     'authNicknamePlaceholder': '닉네임 (최대 12자)',
     'authNicknameStartButton': '시작하기',
+    'authBirthDateLabel': '생년월일',
+    'authBirthDateHint': '생년월일을 선택해 주세요',
+    'authBirthDateUnder14': '만 14세 이상만 가입할 수 있습니다.',
+    'authBirthDateRequired': '생년월일을 입력해 주세요.',
+    'authTermsCheckboxLabel': '이용약관 및 개인정보 처리방침에 동의합니다.',
+    'authTermsRequiredError': '이용약관에 동의해야 가입할 수 있습니다.',
+    'authAdultVerifyMethodTitle': '성인 인증 방법 선택',
+    'authAdultVerifyPassButton': '휴대폰 본인인증 (PASS)',
+    'authAdultVerifyCardButton': '신용카드 인증',
+    'authAdultVerifyConfirmButton': '인증 완료 확인',
+    'authAdultVerifyPendingSubtitle': '본인인증을 완료한 후 아래 버튼을 눌러주세요.',
     'authEmailLoginTitle': '이메일 로그인',
     'authEmailSignupTitle': '이메일 회원가입',
     'authEmailLabel': '이메일',
@@ -1899,6 +1923,19 @@ class AppLocalizations {
     'authNicknameContent': 'Please enter your nickname.',
     'authNicknamePlaceholder': 'Nickname (max 12 chars)',
     'authNicknameStartButton': 'Get Started',
+    'authBirthDateLabel': 'Date of Birth',
+    'authBirthDateHint': 'Select your date of birth',
+    'authBirthDateUnder14': 'You must be at least 14 years old to sign up.',
+    'authBirthDateRequired': 'Please enter your date of birth.',
+    'authTermsCheckboxLabel':
+        'I agree to the Terms of Service and Privacy Policy.',
+    'authTermsRequiredError': 'You must agree to the terms to sign up.',
+    'authAdultVerifyMethodTitle': 'Choose Age Verification Method',
+    'authAdultVerifyPassButton': 'Phone Verification (PASS)',
+    'authAdultVerifyCardButton': 'Credit Card Verification',
+    'authAdultVerifyConfirmButton': 'Confirm Verification',
+    'authAdultVerifyPendingSubtitle':
+        'After completing verification, tap the button below.',
     'authEmailLoginTitle': 'Email Sign In',
     'authEmailSignupTitle': 'Email Sign Up',
     'authEmailLabel': 'Email',
@@ -2789,6 +2826,17 @@ class AppLocalizations {
     'authNicknameContent': 'ニックネームを入力してください。',
     'authNicknamePlaceholder': 'ニックネーム（12文字以内）',
     'authNicknameStartButton': '始める',
+    'authBirthDateLabel': '生年月日',
+    'authBirthDateHint': '生年月日を選択してください',
+    'authBirthDateUnder14': '満14歳以上の方のみご登録いただけます。',
+    'authBirthDateRequired': '生年月日を入力してください。',
+    'authTermsCheckboxLabel': '利用規約とプライバシーポリシーに同意します。',
+    'authTermsRequiredError': '利用規約に同意する必要があります。',
+    'authAdultVerifyMethodTitle': '年齢確認方法を選択',
+    'authAdultVerifyPassButton': '携帯電話本人認証（PASS）',
+    'authAdultVerifyCardButton': 'クレジットカード認証',
+    'authAdultVerifyConfirmButton': '認証完了を確認',
+    'authAdultVerifyPendingSubtitle': '本人認証完了後、下のボタンを押してください。',
     'authEmailLoginTitle': 'メールサインイン',
     'authEmailSignupTitle': 'メール登録',
     'authEmailLabel': 'メール',
@@ -3576,6 +3624,17 @@ class AppLocalizations {
     'authNicknameContent': '请输入您的昵称。',
     'authNicknamePlaceholder': '昵称（最多12个字符）',
     'authNicknameStartButton': '开始',
+    'authBirthDateLabel': '出生日期',
+    'authBirthDateHint': '请选择您的出生日期',
+    'authBirthDateUnder14': '只有14岁以上的用户才能注册。',
+    'authBirthDateRequired': '请输入您的出生日期。',
+    'authTermsCheckboxLabel': '我同意服务条款和隐私政策。',
+    'authTermsRequiredError': '您必须同意条款才能注册。',
+    'authAdultVerifyMethodTitle': '选择年龄验证方式',
+    'authAdultVerifyPassButton': '手机实名认证（PASS）',
+    'authAdultVerifyCardButton': '信用卡验证',
+    'authAdultVerifyConfirmButton': '确认验证完成',
+    'authAdultVerifyPendingSubtitle': '完成验证后，请点击下方按钮。',
     'authEmailLoginTitle': '邮箱登录',
     'authEmailSignupTitle': '邮箱注册',
     'authEmailLabel': '邮箱',

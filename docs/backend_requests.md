@@ -385,6 +385,62 @@ Cache-Control: no-cache
 
 ---
 
+## 10. 가입 시 생년월일·14세 확인·성인 인증(PASS/신용카드) 추가
+
+### 10-1. `POST /auth/register` — `birth_date` 필드 추가
+
+프론트엔드 가입 다이얼로그에서 생년월일을 입력받고, 만 14세 이상인지 클라이언트에서 1차 검증 후 전송합니다.
+
+```json
+{
+  "nickname": "string",
+  "device_id": "string",
+  "device_locale": "ko",
+  "birth_date": "YYYY-MM-DD"
+}
+```
+
+**요청**:
+- `birth_date` 필드 수신 및 사용자 프로필에 저장.
+- 서버에서도 만 14세 미만일 경우 가입을 거부(2차 검증)하도록 처리 요청 (클라이언트 검증은 우회 가능하므로 서버 검증 필수).
+- 만 14세 미만 거부 시 응답 형식 예시: `409 Conflict` + `{ "detail": "AGE_RESTRICTION" }` (프론트에서 별도 안내 문구 처리 가능)
+
+### 10-2. 이용약관 동의
+
+가입 다이얼로그에 이용약관·개인정보처리방침 동의 체크박스를 추가했습니다 (체크 안 하면 가입 진행 불가, 프론트 단에서만 검증).
+
+**요청**: 약관 동의 이력을 서버에 기록할 필요가 있다면 `POST /auth/register`에 `terms_agreed: true`, `terms_agreed_at` 등의 필드 수신 여부 확인 요청. (현재는 프론트 전용 게이트로만 동작)
+
+### 10-3. 성인 인증 — 휴대폰 PASS / 신용카드 인증
+
+기존 `POST /auth/adult-verify` (단순 확인 다이얼로그 기반)를 실제 본인인증 연동으로 교체합니다. 프론트는 아래 2단계 흐름을 가정합니다.
+
+**1단계 — 인증 시작**
+```
+POST /auth/adult-verify/start
+Body: { "method": "pass" | "card" }
+Response: { "verification_url": "https://..." }
+```
+- 프론트는 `verification_url`을 외부 브라우저로 오픈합니다 (`url_launcher`, `LaunchMode.externalApplication`).
+- `pass`: 통신사 PASS 앱 본인인증 연동 URL (NICE/KCB 등 본인인증 제공사)
+- `card`: 신용카드 1원 인증 등 카드 기반 성인 인증 연동 URL
+
+**2단계 — 인증 완료 확인**
+```
+POST /auth/adult-verify
+Body: { "method": "pass" | "card" }
+Response: { ...adult_verified: true 등 }
+```
+- 사용자가 외부 인증을 완료한 뒤 앱으로 돌아와 "인증 완료 확인" 버튼을 누르면 호출됩니다.
+- 서버는 1단계에서 발급한 인증 세션과 실제 인증 제공사의 콜백/웹훅 결과를 매칭해 `adult_verified` 상태를 갱신해야 합니다 (프론트는 콜백 결과를 직접 받지 못하므로, 서버가 제공사 콜백을 수신해 세션 상태를 업데이트하는 구조 필요).
+
+**요청**:
+- `POST /auth/adult-verify/start` 신규 엔드포인트 구현 (PASS/카드 인증 제공사 연동 및 `verification_url` 발급)
+- `POST /auth/adult-verify`에 `method` 파라미터 수신 및 실제 인증 결과 검증 로직 추가
+- 인증 제공사 콜백/웹훅 수신 엔드포인트 구현 (서버 사이드)
+
+---
+
 ## 요약
 
 | 구분 | 항목 | 우선순위 |
@@ -398,3 +454,5 @@ Cache-Control: no-cache
 | 동작 확인 | 파티 참가 투표 흐름 | 🔴 높음 |
 | 동작 확인 | SSE 401 처리, 추방 발의자 응답, AI 제어 전환 | 🟠 중간 |
 | 응답 필드 추가 | `/game/sessions` → `instance_id`, `status` (멀티플레이 이어하기) | 🔴 높음 |
+| 신규 필드 수신 | `/auth/register` → `birth_date`, 서버 측 14세 미만 가입 거부 | 🔴 높음 |
+| 신규 구현 | `/auth/adult-verify/start` (PASS/신용카드 인증 URL 발급) + 콜백 처리 | 🔴 높음 |
