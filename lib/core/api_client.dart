@@ -625,6 +625,12 @@ class ApiClient {
     String partyId,
   ) async => await _post('/multi/$instanceId/party/$partyId/leave');
 
+  Future<Map<String, dynamic>> kickFromParty(
+    String instanceId,
+    String partyId,
+    String targetUid,
+  ) async => await _post('/multi/$instanceId/party/$partyId/kick/$targetUid');
+
   Future<Map<String, dynamic>> toggleSoloMode(
     String instanceId,
     String partyId,

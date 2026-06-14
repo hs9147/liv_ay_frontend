@@ -320,6 +320,11 @@ class AppLocalizations {
       _t('multiLobbyCharacterSelectionPending');
   String get multiLobbyCharacterIdHint => _t('multiLobbyCharacterIdHint');
   String get multiLobbyJoinVotePending => _t('multiLobbyJoinVotePending');
+  String get multiLobbyLeaveParty => _t('multiLobbyLeaveParty');
+  String get multiLobbyKickConfirmTitle => _t('multiLobbyKickConfirmTitle');
+  String multiLobbyKickConfirmContent(String nickname) =>
+      _f('multiLobbyKickConfirmContent', {'nickname': nickname});
+  String get multiLobbyKickConfirmButton => _t('multiLobbyKickConfirmButton');
 
   // ── AppBar / Common widgets ───────────────────────────────────────────────
   String get mediaLibraryTooltip => _t('mediaLibraryTooltip');
@@ -1788,6 +1793,10 @@ class AppLocalizations {
     'multiLobbyCharacterSelectionPending': '모든 파티원이 캐릭터를 선택해야 게임을 시작할 수 있습니다.',
     'multiLobbyCharacterIdHint': '캐릭터 ID 입력',
     'multiLobbyJoinVotePending': '합류 신청 투표 진행 중',
+    'multiLobbyLeaveParty': '탈퇴',
+    'multiLobbyKickConfirmTitle': '멤버 강퇴',
+    'multiLobbyKickConfirmContent': '{nickname} 님을 파티에서 강퇴하시겠습니까?',
+    'multiLobbyKickConfirmButton': '강퇴',
     'langSettingsTitle': '언어 설정',
     'langSettingsUiLanguage': 'UI 언어',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
@@ -2674,6 +2683,10 @@ class AppLocalizations {
         'All party members must select a character before the game can start.',
     'multiLobbyCharacterIdHint': 'Enter character ID',
     'multiLobbyJoinVotePending': 'Join request vote in progress',
+    'multiLobbyLeaveParty': 'Leave',
+    'multiLobbyKickConfirmTitle': 'Remove Member',
+    'multiLobbyKickConfirmContent': 'Remove {nickname} from the party?',
+    'multiLobbyKickConfirmButton': 'Remove',
     // Language Settings
     'langSettingsTitle': 'Language Settings',
     'langSettingsUiLanguage': 'UI Language',
@@ -3455,6 +3468,10 @@ class AppLocalizations {
     'multiLobbyCharacterSelectionPending': '全パーティメンバーがキャラクターを選択するとゲームを開始できます。',
     'multiLobbyCharacterIdHint': 'キャラクターID入力',
     'multiLobbyJoinVotePending': '参加申請投票中',
+    'multiLobbyLeaveParty': '脱退',
+    'multiLobbyKickConfirmTitle': 'メンバーを追放',
+    'multiLobbyKickConfirmContent': '{nickname} さんをパーティから追放しますか？',
+    'multiLobbyKickConfirmButton': '追放',
 
     // Language Settings
     'langSettingsTitle': '言語設定',
@@ -4230,6 +4247,10 @@ class AppLocalizations {
     'multiLobbyCharacterSelectionPending': '所有队伍成员都选择角色后才能开始游戏。',
     'multiLobbyCharacterIdHint': '输入角色ID',
     'multiLobbyJoinVotePending': '加入申请投票中',
+    'multiLobbyLeaveParty': '退出',
+    'multiLobbyKickConfirmTitle': '移出成员',
+    'multiLobbyKickConfirmContent': '要将 {nickname} 移出队伍吗？',
+    'multiLobbyKickConfirmButton': '移出',
 
     // Language Settings
     'langSettingsTitle': '语言设置',

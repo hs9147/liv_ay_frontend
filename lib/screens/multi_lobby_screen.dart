@@ -853,8 +853,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     String? myPartyId,
   ) {
     final isMyParty = myPartyId == partyId;
-    final isFull = party.members.length >= room.partySizeLimit;
-    final canJoin = myPartyId == null && !isFull;
+    final activeMembers = party.members.values
+        .where((m) =>
+            m.status == MemberStatus.active || m.status == MemberStatus.solo)
+        .toList();
+    final isFull = activeMembers.length >= room.partySizeLimit;
+    final isLobby = room.status == InstanceStatus.waiting;
+    final canJoin = isLobby && !isMyParty && !isFull;
     final pendingVote = party.pendingVote;
     final isJoinVote = pendingVote?.type == VoteType.join;
 
@@ -882,7 +887,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${party.members.length}/${room.partySizeLimit}',
+                  '${activeMembers.length}/${room.partySizeLimit}',
                   style: const TextStyle(
                       color: Colors.white54, fontSize: 12),
                 ),
@@ -894,6 +899,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                         AppLocalizations.of(context).multiLobbyJoinParty,
                         style: const TextStyle(
                             color: Color(0xFF7B2FBE))),
+                  ),
+                if (isMyParty && isLobby)
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(multiGameProvider.notifier).leaveParty(),
+                    child: Text(
+                        AppLocalizations.of(context).multiLobbyLeaveParty,
+                        style: const TextStyle(color: Colors.redAccent)),
                   ),
                 if (isMyParty)
                   Chip(
@@ -940,7 +953,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 6,
-              children: party.members.values
+              children: activeMembers
                   .map((m) => _buildMemberChip(room, m, isMyParty, partyId))
                   .toList(),
             ),
@@ -976,6 +989,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     if (member.status == MemberStatus.active && charId != null) {
       color = const Color(0xFF1A3A1A);
     }
+    final canKick = !isMe &&
+        room.status == InstanceStatus.waiting &&
+        room.isHost(_myUid ?? '');
 
     return GestureDetector(
       onTap: isMe &&
@@ -1010,6 +1026,40 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         side: isMe
             ? const BorderSide(color: Color(0xFF7B2FBE), width: 1)
             : BorderSide.none,
+        deleteIcon: canKick
+            ? const Icon(Icons.close, size: 16, color: Colors.redAccent)
+            : null,
+        onDeleted: canKick ? () => _confirmKick(partyId, member.uid, name) : null,
+      ),
+    );
+  }
+
+  void _confirmKick(String partyId, String targetUid, String targetName) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: Text(AppLocalizations.of(context).multiLobbyKickConfirmTitle,
+            style: const TextStyle(color: Colors.white)),
+        content: Text(
+          AppLocalizations.of(context).multiLobbyKickConfirmContent(targetName),
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              ref.read(multiGameProvider.notifier).kickMember(partyId, targetUid);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            child: Text(AppLocalizations.of(context).multiLobbyKickConfirmButton),
+          ),
+        ],
       ),
     );
   }
