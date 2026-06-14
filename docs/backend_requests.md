@@ -267,12 +267,13 @@ final isMyContent = session['is_my_content'] as bool? ?? false;
     { "id": "comics", "label": "코믹스" },
     { "id": "semi_realistic", "label": "반실사" },
     { "id": "realistic", "label": "실사" },
-    { "id": "diorama", "label": "디오라마" }
+    { "id": "diorama", "label": "디오라마" },
+    { "id": "game_cutscene", "label": "게임컷씬" }
   ]
 }
 ```
 
-**현황**: 앱 시작 시 한 번만 호출해 전역 캐싱합니다. 실패 시 위 6개 항목을 fallback으로 사용합니다. `diorama`는 신규 추가된 화풍이므로 서버 모델 매핑에도 추가 요청합니다.
+**현황**: 앱 시작 시 한 번만 호출해 전역 캐싱합니다. 실패 시 위 7개 항목을 fallback으로 사용합니다. `diorama`, `game_cutscene`은 신규 추가된 화풍이므로 서버 모델 매핑에도 추가 요청합니다.
 
 ---
 
