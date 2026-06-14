@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AudioManager {
@@ -64,6 +67,31 @@ class AudioManager {
       _bgmPlayer.setVolume(_bgmVolume);
       player.dispose();
     });
+  }
+
+  /// TTS WAV 바이트를 임시 파일로 저장 후 재생. 재생 완료까지 대기.
+  Future<void> playTtsBytes(List<int> bytes) async {
+    final dir = await getTemporaryDirectory();
+    final file = File(
+      '${dir.path}/tts_${DateTime.now().microsecondsSinceEpoch}.wav',
+    );
+    await file.writeAsBytes(bytes);
+    final player = AudioPlayer();
+    try {
+      await _bgmPlayer.setVolume(_bgmVolume * 0.2);
+      await player.setFilePath(file.path);
+      await player.setVolume(_sfxVolume);
+      await player.play();
+      await player.playerStateStream.firstWhere(
+        (s) => s.processingState == ProcessingState.completed,
+      );
+    } finally {
+      await _bgmPlayer.setVolume(_bgmVolume);
+      await player.dispose();
+      try {
+        await file.delete();
+      } catch (_) {}
+    }
   }
 
   String? get currentBgmUrl => _currentBgmUrl;
