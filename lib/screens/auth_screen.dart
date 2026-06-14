@@ -11,6 +11,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
@@ -133,6 +134,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     String? _obVerifyId;
     bool _obPhoneDone = hasPhone;
     bool _obAdultDone = false;
+    String? _obAdultMethod;
     bool _obLoading = false;
     String? _obError;
     final phoneCtrl = TextEditingController();
@@ -276,11 +278,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           }
 
           Future<void> verifyAdult() async {
-            final ok = await showDialog<bool>(
+            final method = await showDialog<String>(
               context: context,
               builder: (dialogCtx) => AlertDialog(
                 backgroundColor: const Color(0xFF1E1E1E),
-                title: Text(AppLocalizations.of(context).authAdultVerifyTitle,
+                title: Text(
+                    AppLocalizations.of(context).authAdultVerifyMethodTitle,
                     style: TextStyle(color: Colors.white)),
                 content: Text(
                   AppLocalizations.of(context).authAdultVerifyContent,
@@ -288,33 +291,64 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(dialogCtx, false),
+                    onPressed: () => Navigator.pop(dialogCtx, null),
                     child: Text(AppLocalizations.of(context).authAdultVerifyNo,
                         style: TextStyle(color: Colors.grey)),
                   ),
                   TextButton(
-                    onPressed: () => Navigator.pop(dialogCtx, true),
-                    child: Text(AppLocalizations.of(context).authAdultVerifyYes,
+                    onPressed: () => Navigator.pop(dialogCtx, 'pass'),
+                    child: Text(
+                        AppLocalizations.of(context).authAdultVerifyPassButton,
+                        style: TextStyle(color: Colors.purpleAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx, 'card'),
+                    child: Text(
+                        AppLocalizations.of(context).authAdultVerifyCardButton,
                         style: TextStyle(color: Colors.purpleAccent)),
                   ),
                 ],
               ),
             );
-            if (ok == true && ctx.mounted) {
-              setSheet(() => _obLoading = true);
-              try {
-                await apiClient.adultVerify();
-                if (ctx.mounted)
-                  setSheet(() {
-                    _obAdultDone = true;
-                    _obLoading = false;
-                  });
-              } catch (_) {
-                if (ctx.mounted) setSheet(() => _obLoading = false);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(AppLocalizations.of(context).authAdultVerifyFailed)));
-                }
+            if (method == null || !ctx.mounted) return;
+            setSheet(() => _obLoading = true);
+            try {
+              final res = await apiClient.startAdultVerify(method);
+              final url = res['verification_url'] as String?;
+              if (url != null) {
+                await launchUrl(Uri.parse(url),
+                    mode: LaunchMode.externalApplication);
+              }
+              if (ctx.mounted)
+                setSheet(() {
+                  _obAdultMethod = method;
+                  _obLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => _obLoading = false);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        AppLocalizations.of(context).authAdultVerifyFailed)));
+              }
+            }
+          }
+
+          Future<void> confirmAdultVerify() async {
+            setSheet(() => _obLoading = true);
+            try {
+              await apiClient.adultVerify(method: _obAdultMethod);
+              if (ctx.mounted)
+                setSheet(() {
+                  _obAdultDone = true;
+                  _obLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => _obLoading = false);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        AppLocalizations.of(context).authAdultVerifyFailed)));
               }
             }
           }
@@ -468,7 +502,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold)),
-                            Text(AppLocalizations.of(context).authOnboardingAdultSubtitle,
+                            Text(
+                                _obAdultMethod != null && !_obAdultDone
+                                    ? AppLocalizations.of(context)
+                                        .authAdultVerifyPendingSubtitle
+                                    : AppLocalizations.of(context)
+                                        .authOnboardingAdultSubtitle,
                                 style: TextStyle(
                                     color: Colors.white38, fontSize: 12)),
                           ],
@@ -477,6 +516,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       if (_obAdultDone)
                         const Icon(Icons.check_circle,
                             color: Colors.greenAccent, size: 20)
+                      else if (_obAdultMethod != null)
+                        TextButton(
+                          onPressed: _obLoading ? null : confirmAdultVerify,
+                          child: Text(
+                              AppLocalizations.of(context)
+                                  .authAdultVerifyConfirmButton,
+                              style:
+                                  TextStyle(color: Colors.purpleAccent)),
+                        )
                       else
                         TextButton(
                           onPressed: _obLoading ? null : verifyAdult,
@@ -518,17 +566,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   // 공통: 신규 유저 닉네임 입력 후 서버 등록
   // ───────────────────────────────────────────────────────────────────────────
   Future<bool> _handleNewUser({String? suggestedName}) async {
-    final nickname = await _showNicknameDialog(suggested: suggestedName);
+    final signup = await _showSignupDialog(suggested: suggestedName);
     if (!mounted) return false;
-    if (nickname == null) {
+    if (signup == null) {
       await FirebaseAuth.instance.signOut();
       return false;
     }
     try {
       final locale = PlatformDispatcher.instance.locale;
       await apiClient.registerUser(
-        nickname.isEmpty ? (suggestedName ?? '뉴비') : nickname,
+        signup.nickname.isEmpty ? (suggestedName ?? '뉴비') : signup.nickname,
         deviceLocale: locale.languageCode,
+        birthDate: _formatDate(signup.birthDate),
       );
     } on DioException catch (e) {
       if (!mounted) return false;
@@ -1066,57 +1115,168 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 닉네임 다이얼로그
+  // 가입 정보 다이얼로그 (닉네임 + 생년월일 + 이용약관 동의)
   // ───────────────────────────────────────────────────────────────────────────
-  Future<String?> _showNicknameDialog({String? suggested}) {
+  Future<_SignupInfo?> _showSignupDialog({String? suggested}) {
     _nicknameCtrl.text = suggested ?? '';
-    return showDialog<String>(
+    DateTime? birthDate;
+    bool termsAgreed = false;
+    String? errorText;
+
+    return showDialog<_SignupInfo>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        title: Text(AppLocalizations.of(context).authNicknameTitle,
-            style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppLocalizations.of(context).authNicknameContent,
-                style: TextStyle(color: Colors.white70, fontSize: 14)),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nicknameCtrl,
-              autofocus: true,
-              maxLength: 12,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).authNicknamePlaceholder,
-                hintStyle: const TextStyle(color: Colors.white38),
-                counterStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: const Color(0xFF2A2A2A),
-                border: OutlineInputBorder(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) {
+          Future<void> pickBirthDate() async {
+            final now = DateTime.now();
+            final picked = await showDatePicker(
+              context: ctx,
+              initialDate: DateTime(now.year - 14, now.month, now.day),
+              firstDate: DateTime(now.year - 100, now.month, now.day),
+              lastDate: now,
+            );
+            if (picked != null) setDialog(() => birthDate = picked);
+          }
+
+          void submit() {
+            if (birthDate == null) {
+              setDialog(() => errorText =
+                  AppLocalizations.of(context).authBirthDateRequired);
+              return;
+            }
+            if (!_isAtLeast14(birthDate!)) {
+              setDialog(() => errorText =
+                  AppLocalizations.of(context).authBirthDateUnder14);
+              return;
+            }
+            if (!termsAgreed) {
+              setDialog(() => errorText =
+                  AppLocalizations.of(context).authTermsRequiredError);
+              return;
+            }
+            Navigator.pop(
+              ctx,
+              _SignupInfo(
+                  nickname: _nicknameCtrl.text.trim(),
+                  birthDate: birthDate!),
+            );
+          }
+
+          return AlertDialog(
+            backgroundColor: const Color(0xFF1E1E1E),
+            title: Text(AppLocalizations.of(context).authNicknameTitle,
+                style: TextStyle(color: Colors.white)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(AppLocalizations.of(context).authNicknameContent,
+                      style: TextStyle(color: Colors.white70, fontSize: 14)),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nicknameCtrl,
+                    autofocus: true,
+                    maxLength: 12,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText:
+                          AppLocalizations.of(context).authNicknamePlaceholder,
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      counterStyle: const TextStyle(color: Colors.white38),
+                      filled: true,
+                      fillColor: const Color(0xFF2A2A2A),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide.none),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(AppLocalizations.of(context).authBirthDateLabel,
+                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: pickBirthDate,
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none),
-                contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                          color: const Color(0xFF2A2A2A),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today,
+                              color: Colors.white38, size: 18),
+                          const SizedBox(width: 10),
+                          Text(
+                            birthDate == null
+                                ? AppLocalizations.of(context)
+                                    .authBirthDateHint
+                                : _formatDate(birthDate!),
+                            style: TextStyle(
+                                color: birthDate == null
+                                    ? Colors.white38
+                                    : Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () =>
+                        setDialog(() => termsAgreed = !termsAgreed),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Checkbox(
+                          value: termsAgreed,
+                          activeColor: Colors.purpleAccent,
+                          onChanged: (v) =>
+                              setDialog(() => termsAgreed = v ?? false),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .authTermsCheckboxLabel,
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (errorText != null) ...[
+                    const SizedBox(height: 4),
+                    Text(errorText!,
+                        style: const TextStyle(
+                            color: Colors.redAccent, fontSize: 12)),
+                  ],
+                ],
               ),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, null),
-            child:
-                const Text('취소', style: TextStyle(color: Colors.grey))),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent),
-            onPressed: () =>
-                Navigator.pop(ctx, _nicknameCtrl.text.trim()),
-            child: Text(AppLocalizations.of(context).authNicknameStartButton,
-                style: TextStyle(color: Colors.white))),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, null),
+                child:
+                    const Text('취소', style: TextStyle(color: Colors.grey))),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.purpleAccent),
+                onPressed: submit,
+                child: Text(AppLocalizations.of(context).authNicknameStartButton,
+                    style: TextStyle(color: Colors.white))),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1334,4 +1494,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
 extension on GoogleSignInAuthentication {
   String? get accessToken => null;
+}
+
+/// 가입 다이얼로그에서 입력받은 닉네임 + 생년월일
+class _SignupInfo {
+  final String nickname;
+  final DateTime birthDate;
+  _SignupInfo({required this.nickname, required this.birthDate});
+}
+
+String _formatDate(DateTime date) {
+  final y = date.year.toString().padLeft(4, '0');
+  final m = date.month.toString().padLeft(2, '0');
+  final d = date.day.toString().padLeft(2, '0');
+  return '$y-$m-$d';
+}
+
+/// 만 14세 이상인지 확인
+bool _isAtLeast14(DateTime birthDate) {
+  final now = DateTime.now();
+  var age = now.year - birthDate.year;
+  if (now.month < birthDate.month ||
+      (now.month == birthDate.month && now.day < birthDate.day)) {
+    age--;
+  }
+  return age >= 14;
 }
