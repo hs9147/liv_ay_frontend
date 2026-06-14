@@ -13,6 +13,7 @@ import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
+import '../services/audio_manager.dart';
 import '../widgets/fullscreen_media_overlay.dart';
 import '../widgets/multi_player_status_bar.dart';
 import '../widgets/rating_stars.dart';
@@ -57,6 +58,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   bool _isGeneratingMedia = false;
   bool _isGeneratingVideo = false;
   bool _isRatingPopupOpen = false;
+  bool _isTtsLoading = false;
   // 힌트 생성 중인 선택지 id (로딩 표시 및 선택 비활성화에 사용)
   int? _loadingHintChoiceId;
   // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
@@ -1120,6 +1122,41 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
+  // 대사 음성(TTS) 합성 및 순차 재생
+  Future<void> _playDialogueTts(List<Map<String, dynamic>> ttsConfigs) async {
+    if (_isTtsLoading) return;
+    if (ttsConfigs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).gameTtsNotSupported)),
+      );
+      return;
+    }
+    setState(() => _isTtsLoading = true);
+    try {
+      final audio = ref.read(audioManagerProvider);
+      for (final cfg in ttsConfigs) {
+        final text = cfg['text']?.toString() ?? '';
+        if (text.isEmpty) continue;
+        final bytes = await apiClient.synthesizeTts(
+          text: text,
+          tone: cfg['tone']?.toString() ?? '차분',
+          pitch: (cfg['pitch'] as num?)?.toDouble() ?? 0.0,
+          speed: (cfg['speed'] as num?)?.toDouble() ?? 1.0,
+          language: cfg['language']?.toString() ?? 'ko',
+        );
+        await audio.playTtsBytes(bytes);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).gameGenericError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isTtsLoading = false);
+    }
+  }
+
   Widget _debugSection(String title, List<String> lines) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1369,21 +1406,22 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 right: 0,
                                 top: 0,
                                 child: GestureDetector(
-                                  onTap: () => ScaffoldMessenger.of(context)
-                                      .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            ).gameTtsNotSupported,
+                                  onTap: () =>
+                                      _playDialogueTts(activeScene.ttsConfigs),
+                                  child: _isTtsLoading
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white38,
                                           ),
+                                        )
+                                      : const Icon(
+                                          Icons.volume_up_outlined,
+                                          color: Colors.white38,
+                                          size: 18,
                                         ),
-                                      ),
-                                  child: const Icon(
-                                    Icons.volume_up_outlined,
-                                    color: Colors.white38,
-                                    size: 18,
-                                  ),
                                 ),
                               ),
                             ],
