@@ -584,6 +584,7 @@ class AppLocalizations {
   String get gameStyleRealistic => _t('gameStyleRealistic');
   String get gameStyleComics => _t('gameStyleComics');
   String get gameStyleDiorama => _t('gameStyleDiorama');
+  String get gameStyleGameCutscene => _t('gameStyleGameCutscene');
   String get gameStylePixelArt => _t('gameStylePixelArt');
   String get gameImageGenFailed => _t('gameImageGenFailed');
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
@@ -1194,6 +1195,7 @@ class AppLocalizations {
     'gameStyleRealistic': '리얼',
     'gameStyleComics': '코믹스',
     'gameStyleDiorama': '디오라마',
+    'gameStyleGameCutscene': '게임컷씬',
     'gameStylePixelArt': '픽셀아트',
     'gameImageGenFailed': '이미지 생성에 실패했습니다.',
     'gameVideoGenFailed': '생성 실패',
@@ -2053,6 +2055,7 @@ class AppLocalizations {
     'gameStyleRealistic': 'Realistic',
     'gameStyleComics': 'Comics',
     'gameStyleDiorama': 'Diorama',
+    'gameStyleGameCutscene': 'Game Cutscene',
     'gameStylePixelArt': 'Pixel Art',
     'gameImageGenFailed': 'Image generation failed.',
     'gameVideoGenFailed': 'Generation Failed',
@@ -2936,6 +2939,7 @@ class AppLocalizations {
     'gameStyleRealistic': 'リアル',
     'gameStyleComics': 'アメコミ',
     'gameStyleDiorama': 'ジオラマ',
+    'gameStyleGameCutscene': 'ゲームカットシーン',
     'gameStylePixelArt': 'ピクセルアート',
     'gameImageGenFailed': '画像生成に失敗しました。',
     'gameVideoGenFailed': '生成失敗',
@@ -3721,6 +3725,7 @@ class AppLocalizations {
     'gameStyleRealistic': '写实',
     'gameStyleComics': '美式漫画',
     'gameStyleDiorama': '立体模型',
+    'gameStyleGameCutscene': '游戏过场画面',
     'gameStylePixelArt': '像素风',
     'gameImageGenFailed': '图片生成失败。',
     'gameVideoGenFailed': '生成失败',
