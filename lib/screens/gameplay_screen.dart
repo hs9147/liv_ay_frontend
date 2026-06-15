@@ -1148,6 +1148,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         );
         await audio.playTtsBytes(bytes);
       }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      if (e.error is ApiException &&
+          (e.error as ApiException).statusCode == 402) {
+        _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).gameGenericError)),
+        );
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1410,20 +1420,32 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 child: GestureDetector(
                                   onTap: () =>
                                       _playDialogueTts(activeScene.ttsConfigs),
-                                  child: _isTtsLoading
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.white38,
-                                          ),
-                                        )
-                                      : const Icon(
-                                          Icons.volume_up_outlined,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _isTtsLoading
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white38,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.volume_up_outlined,
+                                              color: Colors.white38,
+                                              size: 18,
+                                            ),
+                                      Text(
+                                        AppLocalizations.of(context).gameTtsCost,
+                                        style: const TextStyle(
                                           color: Colors.white38,
-                                          size: 18,
+                                          fontSize: 10,
                                         ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],

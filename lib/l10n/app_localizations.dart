@@ -589,6 +589,7 @@ class AppLocalizations {
   String get gameChoiceMovement => _t('gameChoiceMovement');
   String get gameChoiceCost => _t('gameChoiceCost');
   String get gameHintCost => _t('gameHintCost');
+  String get gameTtsCost => _t('gameTtsCost');
   String get gameCustomInputHint => _t('gameCustomInputHint');
   String get gameStylePickerTitle => _t('gameStylePickerTitle');
   String get gameStyleAnime => _t('gameStyleAnime');
@@ -1211,6 +1212,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ 이동',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': '직접 입력 (🪙 10)',
     'gameStylePickerTitle': '화풍 선택',
     'gameStyleAnime': '애니',
@@ -2084,6 +2086,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ Move',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': 'Custom input (🪙 10)',
     'gameStylePickerTitle': 'Select Style',
     'gameStyleAnime': 'Anime',
@@ -2979,6 +2982,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ 移動',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': 'カスタム入力（🪙 10）',
     'gameStylePickerTitle': 'スタイルを選択',
     'gameStyleAnime': 'アニメ',
@@ -3776,6 +3780,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ 移动',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': '自定义输入（🪙 10）',
     'gameStylePickerTitle': '选择风格',
     'gameStyleAnime': '动漫',
