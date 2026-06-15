@@ -19,6 +19,9 @@ class StoreScreen extends ConsumerStatefulWidget {
 
 class _StoreScreenState extends ConsumerState<StoreScreen>
     with SingleTickerProviderStateMixin {
+  // 카테고리 탭(UI세트/효과음세트/BGM세트/캐릭터BGM/음성컨셉) 노출 여부
+  static const bool _showCategoryTabs = false;
+
   List<Map<String, dynamic>> _products = [];
   bool _isLoadingProducts = true;
   bool _isAdProcessing = false;
@@ -307,90 +310,96 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).storeAppbarTitle),
         actions: const [CommonAppBarActions()],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          indicatorColor: Colors.purpleAccent,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white38,
-          tabs: [
-            Tab(text: AppLocalizations.of(context).storeGemShopTab),
-            Tab(text: AppLocalizations.of(context).storeUiSetTab),
-            Tab(text: AppLocalizations.of(context).storeSfxSetTab),
-            Tab(text: AppLocalizations.of(context).storeBgmSetTab),
-            Tab(text: AppLocalizations.of(context).storeCharBgmTab),
-            Tab(text: AppLocalizations.of(context).storeVoiceConceptTab),
+        bottom: _showCategoryTabs
+            ? TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                indicatorColor: Colors.purpleAccent,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white38,
+                tabs: [
+                  Tab(text: AppLocalizations.of(context).storeGemShopTab),
+                  Tab(text: AppLocalizations.of(context).storeUiSetTab),
+                  Tab(text: AppLocalizations.of(context).storeSfxSetTab),
+                  Tab(text: AppLocalizations.of(context).storeBgmSetTab),
+                  Tab(text: AppLocalizations.of(context).storeCharBgmTab),
+                  Tab(text: AppLocalizations.of(context).storeVoiceConceptTab),
+                ],
+              )
+            : null,
+      ),
+      body: _showCategoryTabs
+          ? TabBarView(
+              controller: _tabController,
+              children: [
+                // Tab 0: 보석상 (기존 내용)
+                _buildGemShopTab(user),
+                // Tabs 1-5: 커스텀 아이템 탭
+                for (final (category, _) in _shopTabs)
+                  _buildShopItemTab(category, user.gems),
+              ],
+            )
+          : _buildGemShopTab(user),
+    );
+  }
+
+  Widget _buildGemShopTab(UserState user) {
+    return RefreshIndicator(
+      color: Colors.purpleAccent,
+      backgroundColor: const Color(0xFF1E1E1E),
+      onRefresh: () async => _loadProducts(),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!user.isAdDisabled) ...[
+              _buildSectionTitle(
+                AppLocalizations.of(context).storeAdSectionTitle,
+              ),
+              const SizedBox(height: 12),
+              _buildAdCard(user),
+              const SizedBox(height: 28),
+            ],
+            _buildSectionTitle(
+              AppLocalizations.of(context).storeGemExchangeTitle,
+            ),
+            const SizedBox(height: 12),
+            _buildExchangeCard(user),
+            const SizedBox(height: 28),
+            _buildSectionTitle(
+              AppLocalizations.of(context).storeGemPackagesTitle,
+            ),
+            const SizedBox(height: 12),
+            _buildProductsSection(),
+            const SizedBox(height: 28),
+            _buildSectionTitle(
+              AppLocalizations.of(context).storeProSubscriptionTitle,
+            ),
+            const SizedBox(height: 12),
+            _buildProSubscriptionCard(user),
+            if (user.isProCreator) ...[
+              const SizedBox(height: 28),
+              _buildSectionTitle(
+                AppLocalizations.of(context).storeProCashStoreTitle,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                AppLocalizations.of(context).storeProCashStoreSubtitle,
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              _buildProCashStore(),
+            ],
+            const SizedBox(height: 40),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          // Tab 0: 보석상 (기존 내용)
-          RefreshIndicator(
-            color: Colors.purpleAccent,
-            backgroundColor: const Color(0xFF1E1E1E),
-            onRefresh: () async => _loadProducts(),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!user.isAdDisabled) ...[
-                    _buildSectionTitle(
-                      AppLocalizations.of(context).storeAdSectionTitle,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildAdCard(user),
-                    const SizedBox(height: 28),
-                  ],
-                  _buildSectionTitle(
-                    AppLocalizations.of(context).storeGemExchangeTitle,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildExchangeCard(user),
-                  const SizedBox(height: 28),
-                  _buildSectionTitle(
-                    AppLocalizations.of(context).storeGemPackagesTitle,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildProductsSection(),
-                  const SizedBox(height: 28),
-                  _buildSectionTitle(
-                    AppLocalizations.of(context).storeProSubscriptionTitle,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildProSubscriptionCard(user),
-                  if (user.isProCreator) ...[
-                    const SizedBox(height: 28),
-                    _buildSectionTitle(
-                      AppLocalizations.of(context).storeProCashStoreTitle,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppLocalizations.of(context).storeProCashStoreSubtitle,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildProCashStore(),
-                  ],
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
-          ),
-          // Tabs 1-5: 커스텀 아이템 탭
-          for (final (category, _) in _shopTabs)
-            _buildShopItemTab(category, user.gems),
-        ],
-      ),
     );
   }
+
 
   Widget _buildShopItemTab(String category, int userGems) {
     final isLoading = _shopLoading[category] == true;
