@@ -34,6 +34,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   final _inputController = TextEditingController();
   bool _chatOpen = false;
   bool _hasUnread = false;
+  // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
+  bool _leavingParty = false;
   String? _myUid;
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
@@ -437,6 +439,21 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
           ),
+
+          // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
+          if (_leavingParty)
+            Positioned.fill(
+              child: AbsorbPointer(
+                child: Container(
+                  color: Colors.black.withOpacity(0.5),
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      color: Colors.purpleAccent,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -916,7 +933,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(multiGameProvider.notifier).leaveParty();
+              setState(() => _leavingParty = true);
+              try {
+                await ref.read(multiGameProvider.notifier).leaveParty();
+              } finally {
+                if (mounted) setState(() => _leavingParty = false);
+              }
               if (mounted) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
