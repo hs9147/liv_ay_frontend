@@ -1706,6 +1706,21 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ),
               ),
             ),
+
+          // 9층: 게임 종료 처리 중 — 화면 비활성화 + 로딩 표시
+          if (gameState.isEndingGame)
+            Positioned.fill(
+              child: AbsorbPointer(
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.5),
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      color: Colors.purpleAccent,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
