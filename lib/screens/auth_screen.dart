@@ -602,7 +602,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       final account = await GoogleSignIn.instance.authenticate();
       final credential = GoogleAuthProvider.credential(
         idToken: account.authentication.idToken,
-        accessToken: account.authentication.accessToken,
       );
       final UserCredential uc;
       try {
