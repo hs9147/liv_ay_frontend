@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
@@ -6,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
-import 'package:google_sign_in/src/token_types.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
@@ -28,6 +28,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   String? _loadingMethod;
   String? _verificationId;
   AuthCredential? _pendingCredential;
+  StreamSubscription<User?>? _authSub;
 
   final _nicknameCtrl = TextEditingController();
 
@@ -36,13 +37,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (FirebaseAuth.instance.currentUser != null) _goToMain();
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null && mounted && _loadingMethod == null) _goToMain();
     });
   }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _nicknameCtrl.dispose();
     super.dispose();
   }
@@ -1490,10 +1492,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       ),
     );
   }
-}
-
-extension on GoogleSignInAuthentication {
-  String? get accessToken => null;
 }
 
 /// 가입 다이얼로그에서 입력받은 닉네임 + 생년월일
