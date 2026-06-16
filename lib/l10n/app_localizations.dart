@@ -602,6 +602,9 @@ class AppLocalizations {
   String get gameImageGenFailed => _t('gameImageGenFailed');
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
   String get gameVideoGenErrorContent => _t('gameVideoGenErrorContent');
+  String get gameMediaGenConfirmTitle => _t('gameMediaGenConfirmTitle');
+  String gameMediaGenConfirmContent(String cost) =>
+      _f('gameMediaGenConfirmContent', {'cost': cost});
   String get gameLoadingText => _t('gameLoadingText');
   String get gameAiUnderstoodPrefix => _t('gameAiUnderstoodPrefix');
   String get gameInsufficientGem => _t('gameInsufficientGem');
@@ -1221,6 +1224,8 @@ class AppLocalizations {
     'gameStyleDiorama': '디오라마',
     'gameStyleGameScene': '게임장면',
     'gameStylePixelArt': '픽셀아트',
+    'gameMediaGenConfirmTitle': '비용 안내',
+    'gameMediaGenConfirmContent': '{cost} 보석이 소모됩니다. 계속하시겠습니까?',
     'gameImageGenFailed': '이미지 생성에 실패했습니다.',
     'gameVideoGenFailed': '생성 실패',
     'gameVideoGenErrorContent': '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
@@ -2094,6 +2099,8 @@ class AppLocalizations {
     'gameStyleDiorama': 'Diorama',
     'gameStyleGameScene': 'Game Scene',
     'gameStylePixelArt': 'Pixel Art',
+    'gameMediaGenConfirmTitle': 'Cost Notice',
+    'gameMediaGenConfirmContent': 'This will use {cost} gems. Continue?',
     'gameImageGenFailed': 'Image generation failed.',
     'gameVideoGenFailed': 'Generation Failed',
     'gameVideoGenErrorContent':
@@ -2989,6 +2996,8 @@ class AppLocalizations {
     'gameStyleDiorama': 'ジオラマ',
     'gameStyleGameScene': 'ゲームシーン',
     'gameStylePixelArt': 'ピクセルアート',
+    'gameMediaGenConfirmTitle': '費用案内',
+    'gameMediaGenConfirmContent': '{cost}のジェムが消費されます。続けますか？',
     'gameImageGenFailed': '画像生成に失敗しました。',
     'gameVideoGenFailed': '生成失敗',
     'gameVideoGenErrorContent': '動画生成に失敗しました。\nジェムは自動的に返還されました。',
@@ -3786,6 +3795,8 @@ class AppLocalizations {
     'gameStyleDiorama': '立体模型',
     'gameStyleGameScene': '游戏画面',
     'gameStylePixelArt': '像素风',
+    'gameMediaGenConfirmTitle': '费用说明',
+    'gameMediaGenConfirmContent': '将消耗 {cost} 宝石，是否继续？',
     'gameImageGenFailed': '图片生成失败。',
     'gameVideoGenFailed': '生成失败',
     'gameVideoGenErrorContent': '视频生成失败。\n宝石已自动退还。',

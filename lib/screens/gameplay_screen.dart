@@ -508,6 +508,38 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
+  Future<bool> _confirmMediaGen(String cost) async {
+    final l10n = AppLocalizations.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: const Color(0xFF1E1E1E),
+            title: Text(
+              l10n.gameMediaGenConfirmTitle,
+              style: const TextStyle(color: Colors.white),
+            ),
+            content: Text(
+              l10n.gameMediaGenConfirmContent(cost),
+              style: const TextStyle(color: Colors.white70),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  l10n.cancel,
+                  style: const TextStyle(color: Colors.white54),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.confirm),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _generateSceneImage() async {
     setState(() => _isGeneratingMedia = true);
     try {
@@ -639,7 +671,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: disabled ? null : _generateSceneVideo,
+        onTap: disabled
+            ? null
+            : () async {
+                if (await _confirmMediaGen('10💎')) _generateSceneVideo();
+              },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           child: Row(
@@ -1559,7 +1595,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             _isGeneratingVideo ||
                             isWaitingAI)
                         ? null
-                        : _generateSceneImage,
+                        : () async {
+                            if (await _confirmMediaGen('2💎'))
+                              _generateSceneImage();
+                          },
                   ),
                   const SizedBox(width: 6),
                   _buildVideoGenButton(isWaitingAI),
