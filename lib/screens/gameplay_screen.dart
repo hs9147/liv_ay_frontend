@@ -476,34 +476,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   void _showVideoErrorDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        title: Text(
-          AppLocalizations.of(context).gameVideoGenFailed,
-          style: TextStyle(color: Colors.white),
-        ),
-        content: Text(
-          AppLocalizations.of(context).gameVideoGenErrorContent,
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              AppLocalizations.of(context).close,
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _generateSceneVideo();
-            },
-            child: Text(AppLocalizations.of(context).retry),
-          ),
-        ],
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).gameVideoGenErrorContent),
+        duration: const Duration(seconds: 5),
       ),
     );
   }
