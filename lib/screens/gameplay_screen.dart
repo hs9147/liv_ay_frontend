@@ -1337,32 +1337,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           ),
                         ),
 
-                      if (activeScene.aiUnderstood != null &&
-                          activeScene.aiUnderstood!.isNotEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: Colors.cyanAccent.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Text(
-                            '${AppLocalizations.of(context).gameAiUnderstoodPrefix}${activeScene.aiUnderstood}',
-                            style: const TextStyle(
-                              color: Colors.cyanAccent,
-                              fontSize: 13,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-
                       if (activeScene.outcomeDescription != null &&
                           activeScene.outcomeDescription!.isNotEmpty)
                         Container(
