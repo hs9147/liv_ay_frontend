@@ -622,6 +622,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           setState(() => _loadingMethod = null);
           return;
         }
+        await _showLinkEmailPasswordSheet();
         await _showOnboardingSheet();
       } else {
         // 재로그인: /register는 멱등이므로 안전하게 호출
@@ -703,6 +704,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           setState(() => _loadingMethod = null);
           return;
         }
+        await _showLinkEmailPasswordSheet();
         await _showOnboardingSheet();
       } else {
         // 재로그인: /register는 멱등이므로 안전하게 호출
@@ -729,6 +731,152 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         setState(() => _loadingMethod = null);
       }
     }
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 소셜 가입 후 이메일 비밀번호 연동 (선택)
+  // ───────────────────────────────────────────────────────────────────────────
+  Future<void> _showLinkEmailPasswordSheet() async {
+    final email = FirebaseAuth.instance.currentUser?.email;
+    if (email == null || !mounted) return;
+
+    final alreadyLinked = FirebaseAuth.instance.currentUser!.providerData
+        .any((p) => p.providerId == 'password');
+    if (alreadyLinked) return;
+
+    final pwCtrl = TextEditingController();
+    final pwConfirmCtrl = TextEditingController();
+    String? sheetError;
+    bool loading = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Future<void> submit() async {
+            final pw = pwCtrl.text;
+            final pwConfirm = pwConfirmCtrl.text;
+            final l10n = AppLocalizations.of(context);
+            if (pw.length < 6) {
+              setSheet(() => sheetError = l10n.authWeakPassword);
+              return;
+            }
+            if (pw != pwConfirm) {
+              setSheet(() => sheetError = l10n.authPasswordMismatch);
+              return;
+            }
+            setSheet(() {
+              loading = true;
+              sheetError = null;
+            });
+            try {
+              final credential =
+                  EmailAuthProvider.credential(email: email, password: pw);
+              await FirebaseAuth.instance.currentUser
+                  ?.linkWithCredential(credential);
+              if (ctx.mounted) Navigator.pop(ctx);
+            } on FirebaseAuthException catch (e) {
+              if (ctx.mounted)
+                setSheet(() {
+                  loading = false;
+                  sheetError = e.code == 'weak-password'
+                      ? l10n.authWeakPassword
+                      : e.code == 'email-already-in-use'
+                          ? l10n.authEmailAlreadyInUse
+                          : '${l10n.authGenericError} (${e.code})';
+                });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => loading = false);
+            }
+          }
+
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                  MediaQuery.of(ctx).padding.bottom,
+              left: 24,
+              right: 24,
+              top: 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context).authLinkEmailTitle,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context).authLinkEmailSubtitle(email),
+                  style: const TextStyle(color: Colors.white54, fontSize: 13),
+                ),
+                const SizedBox(height: 20),
+                _sheetField(
+                  AppLocalizations.of(context).authPasswordLabel,
+                  controller: pwCtrl,
+                  obscure: true,
+                ),
+                const SizedBox(height: 12),
+                _sheetField(
+                  AppLocalizations.of(context).authPasswordConfirmLabel,
+                  controller: pwConfirmCtrl,
+                  obscure: true,
+                ),
+                if (sheetError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(sheetError!,
+                      style: const TextStyle(
+                          color: Colors.redAccent, fontSize: 13)),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent),
+                    onPressed: loading ? null : submit,
+                    child: loading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : Text(
+                            AppLocalizations.of(context).authLinkEmailSetButton,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                TextButton(
+                  onPressed:
+                      loading ? null : () => Navigator.pop(ctx),
+                  child: Text(
+                    AppLocalizations.of(context).authOnboardingLater,
+                    style: const TextStyle(color: Colors.white38),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    pwCtrl.dispose();
+    pwConfirmCtrl.dispose();
   }
 
   // ───────────────────────────────────────────────────────────────────────────

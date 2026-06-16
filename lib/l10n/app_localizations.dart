@@ -451,6 +451,12 @@ class AppLocalizations {
   String get authPhoneRetry => _t('authPhoneRetry');
   String get authRegistrationError => _t('authRegistrationError');
   String get authDefaultUsername => _t('authDefaultUsername');
+  String get authLinkEmailTitle => _t('authLinkEmailTitle');
+  String authLinkEmailSubtitle(String email) =>
+      _f('authLinkEmailSubtitle', {'email': email});
+  String get authLinkEmailSetButton => _t('authLinkEmailSetButton');
+  String get authPasswordConfirmLabel => _t('authPasswordConfirmLabel');
+  String get authPasswordMismatch => _t('authPasswordMismatch');
 
   // ── Profile ───────────────────────────────────────────────────────────────
   String get profileAppbarTitle => _t('profileAppbarTitle');
@@ -1090,6 +1096,11 @@ class AppLocalizations {
     'authPhoneRetry': '번호 다시 입력',
     'authRegistrationError': '회원가입 중 서버 오류가 발생했습니다.',
     'authDefaultUsername': '뉴비',
+    'authLinkEmailTitle': '이메일로도 로그인하기',
+    'authLinkEmailSubtitle': '{email}에 비밀번호를 설정하면 이메일로도 로그인할 수 있습니다.',
+    'authLinkEmailSetButton': '비밀번호 설정',
+    'authPasswordConfirmLabel': '비밀번호 확인',
+    'authPasswordMismatch': '비밀번호가 일치하지 않습니다.',
     'profileAppbarTitle': '프로필',
     'profileMyPageTitle': '마이페이지',
     'profileMyPageSubtitle': '프로필, 성인 인증, 회원 탈퇴',
@@ -1957,6 +1968,11 @@ class AppLocalizations {
     'authPhoneRetry': 'Re-enter number',
     'authRegistrationError': 'Server error during registration.',
     'authDefaultUsername': 'Newbie',
+    'authLinkEmailTitle': 'Also sign in with email',
+    'authLinkEmailSubtitle': 'Set a password to also sign in with {email}.',
+    'authLinkEmailSetButton': 'Set Password',
+    'authPasswordConfirmLabel': 'Confirm Password',
+    'authPasswordMismatch': 'Passwords do not match.',
     // Profile
     'profileAppbarTitle': 'Profile',
     'profileMyPageTitle': 'My Page',
@@ -2858,6 +2874,11 @@ class AppLocalizations {
     'authPhoneRetry': '番号を再入力',
     'authRegistrationError': '登録中にサーバーエラーが発生しました。',
     'authDefaultUsername': '新規ユーザー',
+    'authLinkEmailTitle': 'メールでもログインする',
+    'authLinkEmailSubtitle': '{email}にパスワードを設定するとメールでもログインできます。',
+    'authLinkEmailSetButton': 'パスワード設定',
+    'authPasswordConfirmLabel': 'パスワード確認',
+    'authPasswordMismatch': 'パスワードが一致しません。',
     // Profile
     'profileAppbarTitle': 'プロフィール',
     'profileMyPageTitle': 'マイページ',
@@ -3656,6 +3677,11 @@ class AppLocalizations {
     'authPhoneRetry': '重新输入号码',
     'authRegistrationError': '注册时发生服务器错误。',
     'authDefaultUsername': '新用户',
+    'authLinkEmailTitle': '同时使用邮箱登录',
+    'authLinkEmailSubtitle': '为{email}设置密码后，也可以用邮箱登录。',
+    'authLinkEmailSetButton': '设置密码',
+    'authPasswordConfirmLabel': '确认密码',
+    'authPasswordMismatch': '密码不匹配。',
     // Profile
     'profileAppbarTitle': '个人资料',
     'profileMyPageTitle': '我的页面',
