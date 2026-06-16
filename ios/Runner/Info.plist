@@ -68,5 +68,17 @@
       <string>UIInterfaceOrientationLandscapeLeft</string>
       <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
+    <key>CFBundleURLTypes</key>
+      <array>
+        <dict>
+          <key>CFBundleTypeRole</key>
+          <string>Editor</string>
+
+          <key>CFBundleURLSchemes</key>
+          <array>
+            <string>com.googleusercontent.apps.131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v</string>
+          </array>
+        </dict>
+      </array>
   </dict>
 </plist>
