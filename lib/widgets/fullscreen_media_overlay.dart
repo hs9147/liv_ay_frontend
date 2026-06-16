@@ -203,11 +203,30 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                       ],
                     ),
                   ),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: _isDownloading
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.access_time,
+                              size: 13, color: Colors.amberAccent),
+                          SizedBox(width: 4),
+                          Text(
+                            '생성 후 24시간 이내 다운로드 및 조회 가능',
+                            style: TextStyle(
+                              color: Colors.amberAccent,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              icon: _isDownloading
                               ? const SizedBox(
                                   width: 16,
                                   height: 16,
@@ -243,6 +262,8 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                           ),
                         ),
                       ],
+                        ],
+                      ),
                     ],
                   ),
                 ),
