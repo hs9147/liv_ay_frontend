@@ -842,27 +842,18 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         Expanded(
           child: _buildCashProductCard(
             icon: '💎',
-            title: '보석 11개',
-            cost: '500 캐시',
-            onTap: () => _buyCashProduct('gem_small', 11, 500),
+            title: '보석 10개',
+            cost: '1000 캐시',
+            onTap: () => _buyCashProduct('gem_small', 10, 1000),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildCashProductCard(
             icon: '💎',
-            title: '보석 120개',
+            title: '보석 60개',
             cost: '5000 캐시',
-            onTap: () => _buyCashProduct('gem_large', 120, 5000),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildCashProductCard(
-            icon: '🪙',
-            title: '코인 1200개',
-            cost: '500 캐시',
-            onTap: () => _buyCashProduct('coin_small', 1200, 500),
+            onTap: () => _buyCashProduct('gem_large', 60, 5000),
           ),
         ),
       ],

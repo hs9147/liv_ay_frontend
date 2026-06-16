@@ -1759,7 +1759,7 @@ class AppLocalizations {
     'proEnjoyingLabel': '모든 PRO 혜택을 이용하고 있습니다',
     'proUpgradePrompt': '구독 후 프리미엄 혜택을 누리세요',
     'proMonthlyLabel': '월정액 구독',
-    'proMonthlyPrice': '₩29,000 / 월',
+    'proMonthlyPrice': '₩11,000 / 월',
     'proSubscribingLabel': '구독 중',
     'proStartButton': 'PRO 구독 시작하기',
     'proLegalText':
@@ -2661,7 +2661,7 @@ class AppLocalizations {
     'proEnjoyingLabel': 'Enjoying all PRO benefits',
     'proUpgradePrompt': 'Subscribe to unlock premium benefits',
     'proMonthlyLabel': 'Monthly Subscription',
-    'proMonthlyPrice': '₩29,000 / month',
+    'proMonthlyPrice': '₩11,000 / month',
     'proSubscribingLabel': 'Subscribed',
     'proStartButton': 'Start PRO Subscription',
     'proLegalText':
