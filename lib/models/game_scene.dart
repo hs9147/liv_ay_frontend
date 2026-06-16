@@ -39,7 +39,7 @@ class GameScene {
       bgmHint: json['bgm_hint'] as Map<String, dynamic>?,
       sfxHints: (json['sfx_hints'] as List? ?? [])
           .map((e) => e is Map
-              ? (e['name'] ?? e['event'] ?? e['sfx'] ?? '')?.toString() ?? ''
+              ? (e['hint'] ?? '')?.toString() ?? ''
               : e?.toString() ?? '')
           .where((s) => s.isNotEmpty)
           .toList(),
