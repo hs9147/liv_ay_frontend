@@ -274,9 +274,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             contentId: contentId,
             sessionId: sessionId,
             initialScene: res['first_scene'] as Map<String, dynamic>?,
-            initialUnlockedCharacters: List<String>.from(
-              res['unlocked_characters'] ?? [],
-            ),
             isMyContent: isMyContent,
           ),
         ),

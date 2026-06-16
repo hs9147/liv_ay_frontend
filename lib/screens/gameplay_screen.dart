@@ -23,7 +23,6 @@ class GameplayScreen extends ConsumerStatefulWidget {
   final String contentId;
   final String sessionId;
   final Map<String, dynamic>? initialScene;
-  final List<String> initialUnlockedCharacters;
   // ── 멀티플레이어 전용 ─────────────────────────────────────────
   final bool isMulti;
   final List<String> multiPlayers;
@@ -37,7 +36,6 @@ class GameplayScreen extends ConsumerStatefulWidget {
     required this.contentId,
     required this.sessionId,
     this.initialScene,
-    this.initialUnlockedCharacters = const [],
     this.isMulti = false,
     this.multiPlayers = const [],
     this.hostUid,
@@ -81,7 +79,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         widget.sessionId,
         widget.contentId,
         widget.initialScene,
-        widget.initialUnlockedCharacters,
       );
       notifier.loadCharacterNames(widget.contentId);
       // 이어하기: initialScene 없으면 /next 호출로 현재 씬 로드
