@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
@@ -138,6 +139,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     bool _obAdultDone = false;
     String? _obAdultMethod;
     bool _obLoading = false;
+    final locale = PlatformDispatcher.instance.locale;
+    String _obDialCode = _defaultDialCode(locale.languageCode);
     String? _obError;
     final phoneCtrl = TextEditingController();
     final otpCtrl = TextEditingController();
@@ -153,8 +156,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> sendOtp() async {
-            final phone = phoneCtrl.text.trim();
-            if (phone.isEmpty) return;
+            final rawDigits =
+                phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
+            if (rawDigits.isEmpty) return;
+            final phone = _toE164(_obDialCode, rawDigits);
             if (ctx.mounted)
               setSheet(() {
                 _obLoading = true;
@@ -429,10 +434,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               color: Colors.white38, fontSize: 12)),
                       if (!_obPhoneDone) ...[
                         const SizedBox(height: 12),
-                        _sheetField(
-                          AppLocalizations.of(context).authPhoneFormat,
+                        _buildPhoneInput(
                           controller: phoneCtrl,
-                          keyboardType: TextInputType.phone,
+                          selectedDialCode: _obDialCode,
+                          onDialCodeChanged: (v) {
+                            phoneCtrl.clear();
+                            setSheet(() => _obDialCode = v);
+                          },
                         ),
                         if (otpSent) ...[
                           const SizedBox(height: 8),
@@ -1034,6 +1042,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     bool otpSent = false;
     String? sheetError;
     bool sheetLoading = false;
+    final locale = PlatformDispatcher.instance.locale;
+    String selectedDialCode = _defaultDialCode(locale.languageCode);
+    String sentDisplay = '';
 
     await showModalBottomSheet(
       context: context,
@@ -1044,8 +1055,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> sendOtp() async {
-            final phone = phoneCtrl.text.trim();
-            if (phone.isEmpty) return;
+            final rawDigits =
+                phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
+            if (rawDigits.isEmpty) return;
+            final phone = _toE164(selectedDialCode, rawDigits);
+            sentDisplay = '$selectedDialCode ${phoneCtrl.text}';
             setSheet(() {
               sheetError = null;
               sheetLoading = true;
@@ -1172,16 +1186,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
                 if (!otpSent) ...[
-                  _sheetField(AppLocalizations.of(context).authPhoneFormat,
-                      controller: phoneCtrl,
-                      keyboardType: TextInputType.phone),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppLocalizations.of(context).authPhoneFormatNote,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                  _buildPhoneInput(
+                    controller: phoneCtrl,
+                    selectedDialCode: selectedDialCode,
+                    onDialCodeChanged: (v) {
+                      phoneCtrl.clear();
+                      setSheet(() => selectedDialCode = v);
+                    },
                   ),
                 ] else ...[
-                  Text(AppLocalizations.of(context).authPhoneOtpSent(phoneCtrl.text),
+                  Text(AppLocalizations.of(context).authPhoneOtpSent(sentDisplay),
                       style: const TextStyle(
                           color: Colors.white70, fontSize: 13)),
                   const SizedBox(height: 12),
@@ -1456,6 +1470,68 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
+  Widget _buildPhoneInput({
+    required TextEditingController controller,
+    required String selectedDialCode,
+    required ValueChanged<String> onDialCodeChanged,
+  }) {
+    final cc = _countryCodes.firstWhere(
+      (c) => c.dialCode == selectedDialCode,
+      orElse: () => _countryCodes.first,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2A2A2A),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: selectedDialCode,
+              dropdownColor: const Color(0xFF2A2A2A),
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+              icon: const Icon(Icons.arrow_drop_down,
+                  color: Colors.white54, size: 20),
+              items: _countryCodes
+                  .map((c) => DropdownMenuItem(
+                        value: c.dialCode,
+                        child: Text('${c.flag} ${c.dialCode}'),
+                      ))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) onDialCodeChanged(v);
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [_PhoneFormatter(selectedDialCode, cc.maxDigits)],
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: cc.example,
+              hintStyle: const TextStyle(color: Colors.white38),
+              filled: true,
+              fillColor: const Color(0xFF2A2A2A),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   // ───────────────────────────────────────────────────────────────────────────
   // UI
   // ───────────────────────────────────────────────────────────────────────────
@@ -1664,4 +1740,91 @@ bool _isAtLeast14(DateTime birthDate) {
     age--;
   }
   return age >= 14;
+}
+
+// ─── 전화번호 입력 관련 ─────────────────────────────────────────────────────
+
+class _CountryCode {
+  final String flag;
+  final String name;
+  final String dialCode;
+  final String example;
+  final int maxDigits;
+  const _CountryCode(this.flag, this.name, this.dialCode, this.example, this.maxDigits);
+}
+
+const _countryCodes = [
+  _CountryCode('🇰🇷', 'KR', '+82', '010-1234-5678', 11),
+  _CountryCode('🇺🇸', 'US', '+1', '123-456-7890', 10),
+  _CountryCode('🇯🇵', 'JP', '+81', '090-1234-5678', 11),
+  _CountryCode('🇨🇳', 'CN', '+86', '131-1234-5678', 11),
+  _CountryCode('🇬🇧', 'GB', '+44', '7911-123456', 11),
+  _CountryCode('🇩🇪', 'DE', '+49', '151-12345678', 12),
+  _CountryCode('🇫🇷', 'FR', '+33', '6-12-34-56-78', 10),
+  _CountryCode('🇮🇳', 'IN', '+91', '98765-43210', 10),
+  _CountryCode('🇦🇺', 'AU', '+61', '412-345-678', 10),
+  _CountryCode('🇹🇼', 'TW', '+886', '912-345-678', 9),
+];
+
+String _defaultDialCode(String languageCode) {
+  switch (languageCode) {
+    case 'ko':
+      return '+82';
+    case 'ja':
+      return '+81';
+    case 'zh':
+      return '+86';
+    default:
+      return '+1';
+  }
+}
+
+String _toE164(String dialCode, String rawDigits) {
+  var digits = rawDigits;
+  const stripLeadingZero = {'+82', '+81', '+44', '+49', '+33', '+61'};
+  if (stripLeadingZero.contains(dialCode) && digits.startsWith('0')) {
+    digits = digits.substring(1);
+  }
+  return '$dialCode$digits';
+}
+
+class _PhoneFormatter extends TextInputFormatter {
+  final String dialCode;
+  final int maxDigits;
+  const _PhoneFormatter(this.dialCode, this.maxDigits);
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    var digits = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
+    if (digits.length > maxDigits) digits = digits.substring(0, maxDigits);
+    final formatted = _fmt(digits);
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+
+  String _fmt(String d) {
+    if (d.isEmpty) return '';
+    switch (dialCode) {
+      case '+82':
+        if (d.startsWith('02')) {
+          if (d.length <= 2) return d;
+          if (d.length <= 6) return '${d.substring(0, 2)}-${d.substring(2)}';
+          return '${d.substring(0, 2)}-${d.substring(2, 6)}-${d.substring(6)}';
+        }
+        if (d.length <= 3) return d;
+        if (d.length <= 7) return '${d.substring(0, 3)}-${d.substring(3)}';
+        return '${d.substring(0, 3)}-${d.substring(3, 7)}-${d.substring(7)}';
+      case '+1':
+        if (d.length <= 3) return d;
+        if (d.length <= 6) return '${d.substring(0, 3)}-${d.substring(3)}';
+        return '${d.substring(0, 3)}-${d.substring(3, 6)}-${d.substring(6)}';
+      default:
+        if (d.length <= 3) return d;
+        if (d.length <= 7) return '${d.substring(0, 3)}-${d.substring(3)}';
+        return '${d.substring(0, 3)}-${d.substring(3, 7)}-${d.substring(7)}';
+    }
+  }
 }
