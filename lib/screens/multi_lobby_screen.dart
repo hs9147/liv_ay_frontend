@@ -130,12 +130,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [];
-      // 멀티플레이 룸의 최대 인원은 콘텐츠에 설정된 max_players를 그대로 사용
       final contentMaxPlayers = (detail['max_players'] as int?) ?? _maxPlayers;
+      final contentGameMode = detail['game_mode'] as String? ?? _gameMode;
       if (mounted) {
         setState(() {
           _contentCharacters = chars;
           _maxPlayers = contentMaxPlayers;
+          _gameMode = contentGameMode;
         });
       }
     } catch (_) {
