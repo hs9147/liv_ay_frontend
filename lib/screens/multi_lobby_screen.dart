@@ -731,7 +731,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final activeMembers = party.members.values
         .where((m) =>
             m.status == MemberStatus.active || m.status == MemberStatus.solo)
-        .toList();
+        .toList()
+      ..sort((a, b) => (a.joinedAt ?? DateTime(9999))
+          .compareTo(b.joinedAt ?? DateTime(9999)));
     final isFull = activeMembers.length >= room.partySizeLimit;
     final isLobby = room.status == InstanceStatus.waiting;
     final canJoin = isLobby && !isMyParty && !isFull;
@@ -865,6 +867,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         : member.uid.substring(0, 6);
     final charId = member.characterId;
     final isMe = member.uid == (_myUid ?? '');
+    final isHost = room.isHost(member.uid);
     Color color = Colors.white10;
     if (member.status == MemberStatus.active && charId != null) {
       color = const Color(0xFF1A3A1A);
@@ -874,6 +877,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.isHost(_myUid ?? '');
 
     return Chip(
+        avatar: isHost
+            ? const Icon(Icons.star, color: Colors.amber, size: 16)
+            : null,
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
