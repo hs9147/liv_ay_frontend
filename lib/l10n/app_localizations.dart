@@ -964,11 +964,21 @@ class AppLocalizations {
   // ── Language Settings ─────────────────────────────────────────────────────
   String get langSettingsTitle => _t('langSettingsTitle');
   String get langSettingsUiLanguage => _t('langSettingsUiLanguage');
+  String get langSettingsGameLanguage => _t('langSettingsGameLanguage');
+  String get langSettingsGameLanguageSub => _t('langSettingsGameLanguageSub');
   String get langKo => _t('langKo');
   String get langEn => _t('langEn');
   String get langJa => _t('langJa');
   String get langZh => _t('langZh');
   String get langSettingsSaved => _t('langSettingsSaved');
+
+  // ── Settings Screen ───────────────────────────────────────────────────────
+  String get settingsTitle => _t('settingsTitle');
+  String get settingsVolumeSection => _t('settingsVolumeSection');
+  String get settingsSfxLabel => _t('settingsSfxLabel');
+  String get settingsLanguageSection => _t('settingsLanguageSection');
+  String get settingsGameplayLabel => _t('settingsGameplayLabel');
+  String get settingsSaveFailed => _t('settingsSaveFailed');
 
   // ── String data ───────────────────────────────────────────────────────────
   static const Map<String, Map<String, String>> _l = {
@@ -1843,8 +1853,16 @@ class AppLocalizations {
     'multiLobbyKickConfirmButton': '강퇴',
     'langSettingsTitle': '언어 설정',
     'langSettingsUiLanguage': 'UI 언어',
+    'langSettingsGameLanguage': 'AI 생성 텍스트 언어',
+    'langSettingsGameLanguageSub': 'AI가 생성하는 스토리, 대사 언어',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '언어 설정이 저장되었습니다.',
+    'settingsTitle': '설정',
+    'settingsVolumeSection': '음량',
+    'settingsSfxLabel': '효과음',
+    'settingsLanguageSection': '언어',
+    'settingsGameplayLabel': '게임플레이',
+    'settingsSaveFailed': '저장에 실패했습니다.',
   };
   static const Map<String, String> _en = {
     // Common
@@ -2756,8 +2774,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': 'Language Settings',
     'langSettingsUiLanguage': 'UI Language',
+    'langSettingsGameLanguage': 'AI Text Language',
+    'langSettingsGameLanguageSub': 'Language for AI-generated stories and dialogues',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': 'Language settings saved.',
+    'settingsTitle': 'Settings',
+    'settingsVolumeSection': 'Volume',
+    'settingsSfxLabel': 'SFX',
+    'settingsLanguageSection': 'Language',
+    'settingsGameplayLabel': 'Gameplay',
+    'settingsSaveFailed': 'Failed to save.',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -3562,8 +3588,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': '言語設定',
     'langSettingsUiLanguage': 'UI言語',
+    'langSettingsGameLanguage': 'AI生成テキスト言語',
+    'langSettingsGameLanguageSub': 'AIが生成するストーリー・台詞の言語',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '言語設定を保存しました。',
+    'settingsTitle': '設定',
+    'settingsVolumeSection': '音量',
+    'settingsSfxLabel': '効果音',
+    'settingsLanguageSection': '言語',
+    'settingsGameplayLabel': 'ゲームプレイ',
+    'settingsSaveFailed': '保存に失敗しました。',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -4361,8 +4395,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': '语言设置',
     'langSettingsUiLanguage': 'UI语言',
+    'langSettingsGameLanguage': 'AI生成文本语言',
+    'langSettingsGameLanguageSub': 'AI生成的故事和对话语言',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '语言设置已保存。',
+    'settingsTitle': '设置',
+    'settingsVolumeSection': '音量',
+    'settingsSfxLabel': '音效',
+    'settingsLanguageSection': '语言',
+    'settingsGameplayLabel': '游戏语言',
+    'settingsSaveFailed': '保存失败。',
   };
 }
 
