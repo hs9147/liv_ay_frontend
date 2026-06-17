@@ -155,6 +155,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     return name ?? charId;
   }
 
+  String _formatTimeLimit(int seconds) {
+    if (seconds >= 3600) return '${seconds ~/ 3600}시간';
+    return '${seconds ~/ 60}분';
+  }
+
   void _goToGame(String instanceId, String partyId) {
     Navigator.pushReplacement(
       context,
@@ -381,8 +386,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final players = (room['room_players'] as Map?)?.length ?? 0;
     final maxPlayers = room['max_players'] as int? ?? 0;
     final gameMode = room['game_mode'] as String? ?? 'sync';
-    final modeLabel = gameMode == 'sync' ? '동기' : '비동기';
+    final l10n = AppLocalizations.of(context);
+    final modeLabel = gameMode == 'sync' ? l10n.multiLobbySyncMode : l10n.multiLobbyAsyncMode;
     final modeColor = gameMode == 'sync' ? Colors.blueAccent : Colors.orangeAccent;
+    final turnTimeLimit = room['turn_time_limit'] as int? ?? 0;
     final isFull = maxPlayers > 0 && players >= maxPlayers;
 
     return Card(
@@ -411,6 +418,15 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 style: TextStyle(color: modeColor, fontSize: 10),
               ),
             ),
+            if (turnTimeLimit > 0) ...[
+              const SizedBox(width: 6),
+              Icon(Icons.timer, color: Colors.white38, size: 11),
+              const SizedBox(width: 2),
+              Text(
+                _formatTimeLimit(turnTimeLimit),
+                style: const TextStyle(color: Colors.white38, fontSize: 10),
+              ),
+            ],
           ],
         ),
         subtitle: Text(
@@ -517,7 +533,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  room.gameMode == 'sync' ? '동기 모드' : '비동기 모드',
+                  room.gameMode == 'sync'
+                      ? AppLocalizations.of(context).multiLobbySyncMode
+                      : AppLocalizations.of(context).multiLobbyAsyncMode,
                   style: TextStyle(
                     color: room.gameMode == 'sync'
                         ? Colors.blueAccent
@@ -526,6 +544,27 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   ),
                 ),
               ),
+              if (room.turnTimeLimit > 0) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.white10,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.timer, color: Colors.white54, size: 12),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatTimeLimit(room.turnTimeLimit),
+                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -293,6 +293,29 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           ),
                         ),
                       ),
+                      if (timeLimitSec > 0) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white10,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.timer, color: Colors.white54, size: 10),
+                              const SizedBox(width: 3),
+                              Text(
+                                timeLimitSec >= 3600
+                                    ? '${timeLimitSec ~/ 3600}시간'
+                                    : '${timeLimitSec ~/ 60}분',
+                                style: const TextStyle(color: Colors.white54, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
