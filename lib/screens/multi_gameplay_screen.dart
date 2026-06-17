@@ -957,7 +957,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               Navigator.pop(ctx);
               setState(() => _leavingParty = true);
               try {
-                await ref.read(multiGameProvider.notifier).leaveParty();
+                final room = ref.read(multiGameProvider).room;
+                final isHost = room?.isHost(_myUid ?? '') == true;
+                if (isHost) {
+                  await ref.read(multiGameProvider.notifier).endGame();
+                } else {
+                  await ref.read(multiGameProvider.notifier).leaveParty();
+                }
               } finally {
                 if (mounted) setState(() => _leavingParty = false);
               }
