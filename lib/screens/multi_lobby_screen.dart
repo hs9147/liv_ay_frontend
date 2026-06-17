@@ -784,7 +784,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   ),
                 if (isMyParty && isLobby)
                   TextButton(
-                    onPressed: () => _confirmLeaveParty(activeMembers.length <= 1),
+                    onPressed: () =>
+                        ref.read(multiGameProvider.notifier).leaveParty(),
                     child: Text(
                         AppLocalizations.of(context).multiLobbyLeaveParty,
                         style: const TextStyle(color: Colors.redAccent)),
@@ -887,39 +888,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ? const Icon(Icons.close, size: 16, color: Colors.redAccent)
             : null,
         onDeleted: canKick ? () => _confirmKick(partyId, member.uid, name) : null,
-    );
-  }
-
-  void _confirmLeaveParty(bool isSolo) {
-    final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
-        title: Text(l10n.multiLobbyLeaveConfirmTitle,
-            style: const TextStyle(color: Colors.white)),
-        content: Text(
-          isSolo
-              ? l10n.multiLobbyLeaveConfirmSoloContent
-              : l10n.multiLobbyLeaveConfirmContent,
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel,
-                style: const TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ref.read(multiGameProvider.notifier).leaveParty();
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: Text(l10n.multiLobbyLeaveParty),
-          ),
-        ],
-      ),
     );
   }
 
