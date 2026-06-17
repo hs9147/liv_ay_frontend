@@ -418,7 +418,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 style: TextStyle(color: modeColor, fontSize: 10),
               ),
             ),
-            if (turnTimeLimit > 0) ...[
+            if (turnTimeLimit > 0 && gameMode == 'sync') ...[
               const SizedBox(width: 6),
               Icon(Icons.timer, color: Colors.white38, size: 11),
               const SizedBox(width: 2),
@@ -544,7 +544,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   ),
                 ),
               ),
-              if (room.turnTimeLimit > 0) ...[
+              if (room.turnTimeLimit > 0 && room.gameMode == 'sync') ...[
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1251,36 +1251,36 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
               onChanged: (v) => setState(() => _partySizeLimit = v.round()),
             ),
 
-            // 턴 제한 시간
-            _sectionLabel(
-                '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? "${_turnTimeLimit ~/ 60}분" : "${_turnTimeLimit ~/ 3600}시간"}'),
-            Slider(
-              value: _turnTimeLimit.toDouble(),
-              min: (_gameMode == 'async' ? 60 : 300).toDouble(),
-              max: (_gameMode == 'async' ? 1800 : 86400).toDouble(),
-              divisions: _gameMode == 'async' ? 29 : 47,
-              activeColor: const Color(0xFF7B2FBE),
-              onChanged: (v) {
-                final step = _gameMode == 'async' ? 60 : 1800;
-                final min = _gameMode == 'async' ? 60 : 300;
-                var val = (v / step).round() * step;
-                if (val < min) val = min;
-                setState(() => _turnTimeLimit = val);
-              },
-            ),
+            if (_gameMode == 'sync') ...[
+              // 턴 제한 시간
+              _sectionLabel(
+                  '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? "${_turnTimeLimit ~/ 60}분" : "${_turnTimeLimit ~/ 3600}시간"}'),
+              Slider(
+                value: _turnTimeLimit.toDouble(),
+                min: 300,
+                max: 86400,
+                divisions: 47,
+                activeColor: const Color(0xFF7B2FBE),
+                onChanged: (v) {
+                  var val = (v / 1800).round() * 1800;
+                  if (val < 300) val = 300;
+                  setState(() => _turnTimeLimit = val);
+                },
+              ),
 
-            // 타임아웃 변화
-            _sectionLabel(l10n.multiLobbyTimeoutChange),
-            Wrap(
-              spacing: 8,
-              children: [
-                _timeoutChip('none', l10n.multiLobbyTimeoutNone),
-                _timeoutChip('minor', l10n.multiLobbyTimeoutMinor),
-                _timeoutChip('moderate', l10n.multiLobbyTimeoutModerate),
-                _timeoutChip('drastic', l10n.multiLobbyTimeoutDrastic),
-              ],
-            ),
-            const SizedBox(height: 14),
+              // 타임아웃 변화
+              _sectionLabel(l10n.multiLobbyTimeoutChange),
+              Wrap(
+                spacing: 8,
+                children: [
+                  _timeoutChip('none', l10n.multiLobbyTimeoutNone),
+                  _timeoutChip('minor', l10n.multiLobbyTimeoutMinor),
+                  _timeoutChip('moderate', l10n.multiLobbyTimeoutModerate),
+                  _timeoutChip('drastic', l10n.multiLobbyTimeoutDrastic),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
 
             // 캐릭터 선택
             _sectionLabel(l10n.multiLobbyCharacterSelection),
