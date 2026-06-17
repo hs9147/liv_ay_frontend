@@ -863,6 +863,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 나가기 메뉴 ───────────────────────────────────────────────
 
   void _showExitMenu() {
+    final room = ref.read(multiGameProvider).room;
+    final isHost = room?.isHost(_myUid ?? '') == true;
+    final l10n = AppLocalizations.of(context);
+
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A1A2E),
@@ -886,7 +890,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
-                AppLocalizations.of(context).gameMultiExitMenuTitle,
+                l10n.gameMultiExitMenuTitle,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -898,11 +902,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ListTile(
               leading: const Icon(Icons.logout, color: Colors.cyanAccent),
               title: Text(
-                AppLocalizations.of(context).gameMultiExitTemporary,
+                l10n.gameMultiExitTemporary,
                 style: const TextStyle(color: Colors.white),
               ),
               subtitle: Text(
-                AppLocalizations.of(context).gameMultiExitTemporaryDesc,
+                l10n.gameMultiExitTemporaryDesc,
                 style: const TextStyle(color: Colors.white38, fontSize: 12),
               ),
               onTap: () {
@@ -913,11 +917,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ListTile(
               leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
               title: Text(
-                AppLocalizations.of(context).gameMultiExitEnd,
+                isHost ? l10n.gameMultiExitEndHost : l10n.gameMultiExitEnd,
                 style: const TextStyle(color: Colors.white),
               ),
               subtitle: Text(
-                AppLocalizations.of(context).gameMultiExitEndDesc,
+                isHost ? l10n.gameMultiExitEndHostDesc : l10n.gameMultiExitEndDesc,
                 style: const TextStyle(color: Colors.white38, fontSize: 12),
               ),
               onTap: () {
@@ -933,22 +937,26 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   }
 
   void _confirmEndGame() {
+    final room = ref.read(multiGameProvider).room;
+    final isHost = room?.isHost(_myUid ?? '') == true;
+    final l10n = AppLocalizations.of(context);
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A2E),
         title: Text(
-          AppLocalizations.of(context).gameMultiExitEndConfirmTitle,
+          isHost ? l10n.gameMultiExitEndHostConfirmTitle : l10n.gameMultiExitEndConfirmTitle,
           style: const TextStyle(color: Colors.white),
         ),
         content: Text(
-          AppLocalizations.of(context).gameMultiExitEndConfirmMessage,
+          isHost ? l10n.gameMultiExitEndHostConfirmMessage : l10n.gameMultiExitEndConfirmMessage,
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel,
+            child: Text(l10n.cancel,
                 style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
@@ -957,8 +965,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               Navigator.pop(ctx);
               setState(() => _leavingParty = true);
               try {
-                final room = ref.read(multiGameProvider).room;
-                final isHost = room?.isHost(_myUid ?? '') == true;
                 if (isHost) {
                   await ref.read(multiGameProvider.notifier).endGame();
                 } else {
@@ -971,7 +977,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
-            child: Text(AppLocalizations.of(context).gameMultiExitEnd),
+            child: Text(isHost ? l10n.gameMultiExitEndHost : l10n.gameMultiExitEnd),
           ),
         ],
       ),
