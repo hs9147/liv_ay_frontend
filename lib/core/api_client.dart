@@ -644,6 +644,15 @@ class ApiClient {
     String partyId,
   ) async => await _post('/multi/$instanceId/party/$partyId/leave');
 
+  Future<Map<String, dynamic>> renameParty(
+    String instanceId,
+    String partyId,
+    String name,
+  ) async => await _post(
+    '/multi/$instanceId/party/$partyId/rename',
+    data: {'name': name},
+  );
+
   Future<Map<String, dynamic>> kickFromParty(
     String instanceId,
     String partyId,
