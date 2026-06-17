@@ -1984,18 +1984,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               opacity: 1.0,
               child: ColorFiltered(
                 colorFilter: ColorFilter.matrix(colorMatrix),
-                child: char.imageUrl.isEmpty
-                    ? const Icon(Icons.person, size: 200, color: Colors.white24)
-                    : CachedNetworkImage(
+                child: CachedNetworkImage(
                         imageUrl: char.imageUrl,
                         cacheKey: char.characterId,
                         height: MediaQuery.of(context).size.height * 0.65,
                         fit: BoxFit.contain,
-                        errorWidget: (_, __, ___) => const Icon(
-                          Icons.person_off,
-                          size: 200,
-                          color: Colors.white24,
-                        ),
+                        errorWidget: (_, __, ___) => const SizedBox.shrink(),
                       ),
               ),
             ),
