@@ -676,12 +676,6 @@ class AppLocalizations {
       _t('gameMultiExitEndConfirmTitle');
   String get gameMultiExitEndConfirmMessage =>
       _t('gameMultiExitEndConfirmMessage');
-  String get gameMultiExitEndHost => _t('gameMultiExitEndHost');
-  String get gameMultiExitEndHostDesc => _t('gameMultiExitEndHostDesc');
-  String get gameMultiExitEndHostConfirmTitle =>
-      _t('gameMultiExitEndHostConfirmTitle');
-  String get gameMultiExitEndHostConfirmMessage =>
-      _t('gameMultiExitEndHostConfirmMessage');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1313,14 +1307,10 @@ class AppLocalizations {
     'gameMultiExitMenuTitle': '나가기',
     'gameMultiExitTemporary': '잠시 나가기',
     'gameMultiExitTemporaryDesc': '게임은 계속 유지됩니다. 나중에 다시 입장할 수 있습니다.',
-    'gameMultiExitEnd': '파티 나가기',
-    'gameMultiExitEndDesc': '파티에서 나갑니다. 다시 입장하기 전까지 게임에 참여할 수 없습니다.',
-    'gameMultiExitEndConfirmTitle': '파티에서 나갈까요?',
-    'gameMultiExitEndConfirmMessage': '파티에서 나가면 다시 입장하기 전까지 게임에 참여할 수 없습니다.',
-    'gameMultiExitEndHost': '게임 종료',
-    'gameMultiExitEndHostDesc': '세션을 삭제하고 게임을 종료합니다. 모든 플레이어가 퇴장됩니다.',
-    'gameMultiExitEndHostConfirmTitle': '게임을 종료할까요?',
-    'gameMultiExitEndHostConfirmMessage': '세션이 삭제되며 모든 플레이어가 퇴장됩니다. 이 작업은 되돌릴 수 없습니다.',
+    'gameMultiExitEnd': '게임 종료',
+    'gameMultiExitEndDesc': '게임을 종료하고 이어하기 슬롯에서 삭제됩니다.',
+    'gameMultiExitEndConfirmTitle': '게임을 종료할까요?',
+    'gameMultiExitEndConfirmMessage': '게임을 종료하면 이어하기 슬롯에서 삭제됩니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -2213,14 +2203,10 @@ class AppLocalizations {
     'gameMultiExitMenuTitle': 'Exit',
     'gameMultiExitTemporary': 'Leave for now',
     'gameMultiExitTemporaryDesc': 'The game stays active. You can rejoin later.',
-    'gameMultiExitEnd': 'Leave party',
-    'gameMultiExitEndDesc': 'Leave the party. You won\'t be able to play until you rejoin.',
-    'gameMultiExitEndConfirmTitle': 'Leave the party?',
-    'gameMultiExitEndConfirmMessage': 'Once you leave the party, you won\'t be able to play until you rejoin.',
-    'gameMultiExitEndHost': 'End game',
-    'gameMultiExitEndHostDesc': 'Delete the session and end the game. All players will be removed.',
-    'gameMultiExitEndHostConfirmTitle': 'End the game?',
-    'gameMultiExitEndHostConfirmMessage': 'The session will be deleted and all players will be removed. This cannot be undone.',
+    'gameMultiExitEnd': 'End game',
+    'gameMultiExitEndDesc': 'End the game and remove it from your save slots.',
+    'gameMultiExitEndConfirmTitle': 'End the game?',
+    'gameMultiExitEndConfirmMessage': 'The game will be ended and removed from your save slots.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -3130,14 +3116,10 @@ class AppLocalizations {
     'gameMultiExitMenuTitle': '退出',
     'gameMultiExitTemporary': '一時退出',
     'gameMultiExitTemporaryDesc': 'ゲームはそのまま継続されます。後で再入場できます。',
-    'gameMultiExitEnd': 'パーティーを離れる',
-    'gameMultiExitEndDesc': 'パーティーから退出します。再入場するまでゲームに参加できません。',
-    'gameMultiExitEndConfirmTitle': 'パーティーを離れますか？',
-    'gameMultiExitEndConfirmMessage': 'パーティーから退出すると、再入場するまでゲームに参加できません。',
-    'gameMultiExitEndHost': 'ゲーム終了',
-    'gameMultiExitEndHostDesc': 'セッションを削除してゲームを終了します。全プレイヤーが退場されます。',
-    'gameMultiExitEndHostConfirmTitle': 'ゲームを終了しますか？',
-    'gameMultiExitEndHostConfirmMessage': 'セッションが削除され、全プレイヤーが退場されます。この操作は元に戻せません。',
+    'gameMultiExitEnd': 'ゲーム終了',
+    'gameMultiExitEndDesc': 'ゲームを終了し、セーブスロットから削除されます。',
+    'gameMultiExitEndConfirmTitle': 'ゲームを終了しますか？',
+    'gameMultiExitEndConfirmMessage': 'ゲームを終了すると、セーブスロットから削除されます。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3950,14 +3932,10 @@ class AppLocalizations {
     'gameMultiExitMenuTitle': '退出',
     'gameMultiExitTemporary': '暂时退出',
     'gameMultiExitTemporaryDesc': '游戏将继续进行，之后可以重新进入。',
-    'gameMultiExitEnd': '离开队伍',
-    'gameMultiExitEndDesc': '将退出队伍。重新加入前将无法参与游戏。',
-    'gameMultiExitEndConfirmTitle': '要离开队伍吗？',
-    'gameMultiExitEndConfirmMessage': '退出队伍后，重新加入前将无法参与游戏。',
-    'gameMultiExitEndHost': '结束游戏',
-    'gameMultiExitEndHostDesc': '删除会话并结束游戏。所有玩家将被移除。',
-    'gameMultiExitEndHostConfirmTitle': '要结束游戏吗？',
-    'gameMultiExitEndHostConfirmMessage': '会话将被删除，所有玩家将被移除。此操作无法撤销。',
+    'gameMultiExitEnd': '结束游戏',
+    'gameMultiExitEndDesc': '结束游戏并从存档中删除。',
+    'gameMultiExitEndConfirmTitle': '要结束游戏吗？',
+    'gameMultiExitEndConfirmMessage': '游戏将结束并从存档中删除。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
