@@ -57,6 +57,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   bool _isGeneratingVideo = false;
   bool _isRatingPopupOpen = false;
   bool _isTtsLoading = false;
+  final Map<String, List<int>> _ttsCache = {};
   // 힌트 생성 중인 선택지 id (로딩 표시 및 선택 비활성화에 사용)
   int? _loadingHintChoiceId;
   // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
@@ -1132,6 +1133,28 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
+  static String _ttsKey(Map<String, dynamic> cfg) {
+    final t = cfg['text'] ?? '';
+    final tone = cfg['tone'] ?? '차분';
+    final p = cfg['pitch'] ?? 0.0;
+    final s = cfg['speed'] ?? 1.0;
+    final l = cfg['language'] ?? 'ko';
+    final g = cfg['gender'] ?? 'female';
+    final a = cfg['age_group'] ?? '성인';
+    return '$t|$tone|$p|$s|$l|$g|$a';
+  }
+
+  int _ttsCoinCost(List<Map<String, dynamic>> ttsConfigs) {
+    int total = 0;
+    for (final cfg in ttsConfigs) {
+      if (_ttsCache.containsKey(_ttsKey(cfg))) continue;
+      final text = cfg['text']?.toString() ?? '';
+      if (text.isEmpty) continue;
+      total += ((text.length / 10).ceil()) * 2;
+    }
+    return total;
+  }
+
   // 대사 음성(TTS) 합성 및 순차 재생
   Future<void> _playDialogueTts(List<Map<String, dynamic>> ttsConfigs) async {
     if (_isTtsLoading) return;
@@ -1147,7 +1170,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       for (final cfg in ttsConfigs) {
         final text = cfg['text']?.toString() ?? '';
         if (text.isEmpty) continue;
-        final bytes = await apiClient.synthesizeTts(
+        final key = _ttsKey(cfg);
+        final cached = _ttsCache[key];
+        if (cached != null) {
+          await audio.playTtsBytes(cached);
+          continue;
+        }
+        final (bytes, _) = await apiClient.synthesizeTts(
           text: text,
           tone: cfg['tone']?.toString() ?? '차분',
           pitch: (cfg['pitch'] as num?)?.toDouble() ?? 0.0,
@@ -1156,6 +1185,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           gender: cfg['gender']?.toString() ?? 'female',
           ageGroup: cfg['age_group']?.toString() ?? '성인',
         );
+        _ttsCache[key] = bytes;
         await audio.playTtsBytes(bytes);
       }
     } on DioException catch (e) {
@@ -1232,6 +1262,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
     // 에러/레이팅 리스너 — build에서 호출해야 ref.listen이 정상 작동함
     ref.listen<GameState>(gameStateProvider, (prev, next) {
+      if (prev?.currentScene?.sceneId != next.currentScene?.sceneId) {
+        _ttsCache.clear();
+      }
       final error = next.fatalError;
       if (error != null && error != prev?.fatalError) {
         switch (error) {
@@ -1302,12 +1335,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 : const ColoredBox(color: Colors.black),
           ),
 
-          // 2층: 캐릭터
-          ...activeScene.charactersOnScene
-              .where((char) => char.imageUrl.isNotEmpty)
-              .map((char) => _buildCharacterStage(char)),
-
-          // 3층: 텍스트/UI (전체 스크롤)
+          // 2층: 텍스트/UI (전체 스크롤)
           Positioned(
             bottom: 0,
             left: 0,
@@ -1421,13 +1449,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                               color: Colors.white38,
                                               size: 18,
                                             ),
-                                      Text(
-                                        AppLocalizations.of(context).gameTtsCost,
-                                        style: const TextStyle(
-                                          color: Colors.white38,
-                                          fontSize: 10,
+                                      if (_ttsCoinCost(activeScene.ttsConfigs) > 0)
+                                        Text(
+                                          '🪙 ${_ttsCoinCost(activeScene.ttsConfigs)}',
+                                          style: const TextStyle(
+                                            color: Colors.white38,
+                                            fontSize: 10,
+                                          ),
                                         ),
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -1769,205 +1798,4 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
-  Widget _buildCharacterStage(CharacterOnScene char) {
-    Alignment targetAlignment;
-    double baseScale = 1.0;
-
-    switch (char.position) {
-      case 'far_left':
-        targetAlignment = const Alignment(-1.0, 1.0);
-        baseScale = 0.85;
-        break;
-      case 'left':
-        targetAlignment = const Alignment(-0.5, 1.0);
-        break;
-      case 'right':
-        targetAlignment = const Alignment(0.5, 1.0);
-        break;
-      case 'far_right':
-        targetAlignment = const Alignment(1.0, 1.0);
-        baseScale = 0.85;
-        break;
-      case 'center':
-      default:
-        targetAlignment = const Alignment(0.0, 1.0);
-    }
-
-    double shakeY = 0.0;
-    double scaleMod = 1.0;
-    double rotationTurns = 0.0;
-
-    List<double> colorMatrix = [
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ];
-
-    switch (char.mood) {
-      case 'angry':
-        shakeY = -20.0;
-        colorMatrix = [
-          1.2,
-          0.0,
-          0.0,
-          0.0,
-          30.0,
-          0.0,
-          0.8,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.8,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-        ];
-        break;
-      case 'sad':
-      case 'gloomy':
-        shakeY = 15.0;
-        colorMatrix = [
-          0.6,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.6,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.6,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-        ];
-        break;
-      case 'surprised':
-        scaleMod = 1.15;
-        shakeY = -15.0;
-        break;
-      case 'suspicious':
-        rotationTurns = 0.02;
-        colorMatrix = [
-          0.85,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.85,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.85,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-        ];
-        break;
-      case 'shy':
-        rotationTurns = -0.01;
-        colorMatrix = [
-          1.1,
-          0.0,
-          0.0,
-          0.0,
-          15.0,
-          0.0,
-          0.9,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.9,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          0.0,
-        ];
-        break;
-    }
-
-    final double finalScale = baseScale * scaleMod;
-
-    return AnimatedAlign(
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeInOutCubic,
-      alignment: targetAlignment,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutBack,
-        transform: Matrix4.translationValues(0, shakeY, 0),
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutBack,
-          scale: finalScale,
-          child: AnimatedRotation(
-            duration: const Duration(milliseconds: 300),
-            turns: rotationTurns,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              opacity: 1.0,
-              child: ColorFiltered(
-                colorFilter: ColorFilter.matrix(colorMatrix),
-                child: char.imageUrl.isEmpty
-                    ? const Icon(Icons.person, size: 200, color: Colors.white24)
-                    : CachedNetworkImage(
-                        imageUrl: char.imageUrl,
-                        cacheKey: char.characterId,
-                        height: MediaQuery.of(context).size.height * 0.65,
-                        fit: BoxFit.contain,
-                        errorWidget: (_, __, ___) => const Icon(
-                          Icons.person_off,
-                          size: 200,
-                          color: Colors.white24,
-                        ),
-                      ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

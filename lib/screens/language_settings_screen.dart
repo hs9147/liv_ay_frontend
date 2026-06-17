@@ -112,8 +112,8 @@ class _LanguageSettingsScreenState
           const Divider(color: Colors.white12, height: 24),
           _SectionHeader(
             icon: Icons.auto_stories_outlined,
-            title: 'AI 생성 텍스트 언어',
-            subtitle: 'AI가 생성하는 스토리, 대사 언어',
+            title: AppLocalizations.of(context).langSettingsGameLanguage,
+            subtitle: AppLocalizations.of(context).langSettingsGameLanguageSub,
           ),
           ..._supported.map(
             (lang) => _LanguageTile(

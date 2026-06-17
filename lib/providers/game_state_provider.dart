@@ -105,6 +105,7 @@ class GameStateNotifier extends Notifier<GameState> {
       currentScene: scene,
       debugState: debugState,
     );
+    if (initialScene != null) _handleAudio(initialScene);
   }
 
   /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달.

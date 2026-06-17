@@ -444,6 +444,10 @@ class AppLocalizations {
   String get authWeakPassword => _t('authWeakPassword');
   String get authTooManyRequests => _t('authTooManyRequests');
   String get authGenericError => _t('authGenericError');
+  String authEmailCodeSent(String email) =>
+      _f('authEmailCodeSent', {'email': email});
+  String get authEmailCodeInvalid => _t('authEmailCodeInvalid');
+  String get authEmailCodeResend => _t('authEmailCodeResend');
   String get authPhoneLoginTitle => _t('authPhoneLoginTitle');
   String get authPhoneFormatNote => _t('authPhoneFormatNote');
   String authPhoneOtpSent(String phone) =>
@@ -451,6 +455,12 @@ class AppLocalizations {
   String get authPhoneRetry => _t('authPhoneRetry');
   String get authRegistrationError => _t('authRegistrationError');
   String get authDefaultUsername => _t('authDefaultUsername');
+  String get authLinkEmailTitle => _t('authLinkEmailTitle');
+  String authLinkEmailSubtitle(String email) =>
+      _f('authLinkEmailSubtitle', {'email': email});
+  String get authLinkEmailSetButton => _t('authLinkEmailSetButton');
+  String get authPasswordConfirmLabel => _t('authPasswordConfirmLabel');
+  String get authPasswordMismatch => _t('authPasswordMismatch');
 
   // ── Profile ───────────────────────────────────────────────────────────────
   String get profileAppbarTitle => _t('profileAppbarTitle');
@@ -957,11 +967,21 @@ class AppLocalizations {
   // ── Language Settings ─────────────────────────────────────────────────────
   String get langSettingsTitle => _t('langSettingsTitle');
   String get langSettingsUiLanguage => _t('langSettingsUiLanguage');
+  String get langSettingsGameLanguage => _t('langSettingsGameLanguage');
+  String get langSettingsGameLanguageSub => _t('langSettingsGameLanguageSub');
   String get langKo => _t('langKo');
   String get langEn => _t('langEn');
   String get langJa => _t('langJa');
   String get langZh => _t('langZh');
   String get langSettingsSaved => _t('langSettingsSaved');
+
+  // ── Settings Screen ───────────────────────────────────────────────────────
+  String get settingsTitle => _t('settingsTitle');
+  String get settingsVolumeSection => _t('settingsVolumeSection');
+  String get settingsSfxLabel => _t('settingsSfxLabel');
+  String get settingsLanguageSection => _t('settingsLanguageSection');
+  String get settingsGameplayLabel => _t('settingsGameplayLabel');
+  String get settingsSaveFailed => _t('settingsSaveFailed');
 
   // ── String data ───────────────────────────────────────────────────────────
   static const Map<String, Map<String, String>> _l = {
@@ -1087,12 +1107,20 @@ class AppLocalizations {
     'authWeakPassword': '비밀번호는 6자 이상이어야 합니다.',
     'authTooManyRequests': '잠시 후 다시 시도해 주세요.',
     'authGenericError': '오류가 발생했습니다.',
+    'authEmailCodeSent': '{email}로 인증 코드를 발송했습니다.',
+    'authEmailCodeInvalid': '인증 코드가 올바르지 않습니다.',
+    'authEmailCodeResend': '코드 재발송',
     'authPhoneLoginTitle': '전화번호 로그인',
     'authPhoneFormatNote': '국가코드 포함 입력 예: +821012345678',
     'authPhoneOtpSent': '{phone}으로 인증 코드를 발송했습니다.',
     'authPhoneRetry': '번호 다시 입력',
     'authRegistrationError': '회원가입 중 서버 오류가 발생했습니다.',
     'authDefaultUsername': '뉴비',
+    'authLinkEmailTitle': '이메일로도 로그인하기',
+    'authLinkEmailSubtitle': '{email}에 비밀번호를 설정하면 이메일로도 로그인할 수 있습니다.',
+    'authLinkEmailSetButton': '비밀번호 설정',
+    'authPasswordConfirmLabel': '비밀번호 확인',
+    'authPasswordMismatch': '비밀번호가 일치하지 않습니다.',
     'profileAppbarTitle': '프로필',
     'profileMyPageTitle': '마이페이지',
     'profileMyPageSubtitle': '프로필, 성인 인증, 회원 탈퇴',
@@ -1830,8 +1858,16 @@ class AppLocalizations {
     'multiLobbyKickConfirmButton': '강퇴',
     'langSettingsTitle': '언어 설정',
     'langSettingsUiLanguage': 'UI 언어',
+    'langSettingsGameLanguage': 'AI 생성 텍스트 언어',
+    'langSettingsGameLanguageSub': 'AI가 생성하는 스토리, 대사 언어',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '언어 설정이 저장되었습니다.',
+    'settingsTitle': '설정',
+    'settingsVolumeSection': '음량',
+    'settingsSfxLabel': '효과음',
+    'settingsLanguageSection': '언어',
+    'settingsGameplayLabel': '게임플레이',
+    'settingsSaveFailed': '저장에 실패했습니다.',
   };
   static const Map<String, String> _en = {
     // Common
@@ -1956,12 +1992,20 @@ class AppLocalizations {
     'authWeakPassword': 'Password must be at least 6 characters.',
     'authTooManyRequests': 'Too many attempts. Please try again later.',
     'authGenericError': 'An error occurred.',
+    'authEmailCodeSent': 'Verification code sent to {email}.',
+    'authEmailCodeInvalid': 'Invalid verification code.',
+    'authEmailCodeResend': 'Resend Code',
     'authPhoneLoginTitle': 'Phone Sign In',
     'authPhoneFormatNote': 'Include country code, e.g. +821012345678',
     'authPhoneOtpSent': 'Code sent to {phone}.',
     'authPhoneRetry': 'Re-enter number',
     'authRegistrationError': 'Server error during registration.',
     'authDefaultUsername': 'Newbie',
+    'authLinkEmailTitle': 'Also sign in with email',
+    'authLinkEmailSubtitle': 'Set a password to also sign in with {email}.',
+    'authLinkEmailSetButton': 'Set Password',
+    'authPasswordConfirmLabel': 'Confirm Password',
+    'authPasswordMismatch': 'Passwords do not match.',
     // Profile
     'profileAppbarTitle': 'Profile',
     'profileMyPageTitle': 'My Page',
@@ -2737,8 +2781,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': 'Language Settings',
     'langSettingsUiLanguage': 'UI Language',
+    'langSettingsGameLanguage': 'AI Text Language',
+    'langSettingsGameLanguageSub': 'Language for AI-generated stories and dialogues',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': 'Language settings saved.',
+    'settingsTitle': 'Settings',
+    'settingsVolumeSection': 'Volume',
+    'settingsSfxLabel': 'SFX',
+    'settingsLanguageSection': 'Language',
+    'settingsGameplayLabel': 'Gameplay',
+    'settingsSaveFailed': 'Failed to save.',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -2859,12 +2911,20 @@ class AppLocalizations {
     'authWeakPassword': 'パスワードは6文字以上必要です。',
     'authTooManyRequests': '試行回数が多すぎます。後でお試しください。',
     'authGenericError': 'エラーが発生しました。',
+    'authEmailCodeSent': '{email}に認証コードを送信しました。',
+    'authEmailCodeInvalid': '認証コードが正しくありません。',
+    'authEmailCodeResend': 'コード再送信',
     'authPhoneLoginTitle': '電話番号サインイン',
     'authPhoneFormatNote': '国番号を含めてください（例：+81901234567）',
     'authPhoneOtpSent': '{phone}にコードを送信しました。',
     'authPhoneRetry': '番号を再入力',
     'authRegistrationError': '登録中にサーバーエラーが発生しました。',
     'authDefaultUsername': '新規ユーザー',
+    'authLinkEmailTitle': 'メールでもログインする',
+    'authLinkEmailSubtitle': '{email}にパスワードを設定するとメールでもログインできます。',
+    'authLinkEmailSetButton': 'パスワード設定',
+    'authPasswordConfirmLabel': 'パスワード確認',
+    'authPasswordMismatch': 'パスワードが一致しません。',
     // Profile
     'profileAppbarTitle': 'プロフィール',
     'profileMyPageTitle': 'マイページ',
@@ -3537,8 +3597,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': '言語設定',
     'langSettingsUiLanguage': 'UI言語',
+    'langSettingsGameLanguage': 'AI生成テキスト言語',
+    'langSettingsGameLanguageSub': 'AIが生成するストーリー・台詞の言語',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '言語設定を保存しました。',
+    'settingsTitle': '設定',
+    'settingsVolumeSection': '音量',
+    'settingsSfxLabel': '効果音',
+    'settingsLanguageSection': '言語',
+    'settingsGameplayLabel': 'ゲームプレイ',
+    'settingsSaveFailed': '保存に失敗しました。',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -3659,12 +3727,20 @@ class AppLocalizations {
     'authWeakPassword': '密码至少需要6个字符。',
     'authTooManyRequests': '尝试次数过多，请稍后再试。',
     'authGenericError': '发生错误。',
+    'authEmailCodeSent': '验证码已发送至{email}。',
+    'authEmailCodeInvalid': '验证码不正确。',
+    'authEmailCodeResend': '重新发送',
     'authPhoneLoginTitle': '手机号登录',
     'authPhoneFormatNote': '请包含国家代码，例如：+8613012345678',
     'authPhoneOtpSent': '验证码已发送至{phone}。',
     'authPhoneRetry': '重新输入号码',
     'authRegistrationError': '注册时发生服务器错误。',
     'authDefaultUsername': '新用户',
+    'authLinkEmailTitle': '同时使用邮箱登录',
+    'authLinkEmailSubtitle': '为{email}设置密码后，也可以用邮箱登录。',
+    'authLinkEmailSetButton': '设置密码',
+    'authPasswordConfirmLabel': '确认密码',
+    'authPasswordMismatch': '密码不匹配。',
     // Profile
     'profileAppbarTitle': '个人资料',
     'profileMyPageTitle': '我的页面',
@@ -4330,8 +4406,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': '语言设置',
     'langSettingsUiLanguage': 'UI语言',
+    'langSettingsGameLanguage': 'AI生成文本语言',
+    'langSettingsGameLanguageSub': 'AI生成的故事和对话语言',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '语言设置已保存。',
+    'settingsTitle': '设置',
+    'settingsVolumeSection': '音量',
+    'settingsSfxLabel': '音效',
+    'settingsLanguageSection': '语言',
+    'settingsGameplayLabel': '游戏语言',
+    'settingsSaveFailed': '保存失败。',
   };
 }
 

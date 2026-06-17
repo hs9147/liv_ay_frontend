@@ -1,6 +1,5 @@
 class GameScene {
   final String sceneId;
-  final String sessionId;
   final String situation;
   final String? outcomeDescription;
   final String backgroundImageUrl;
@@ -14,7 +13,7 @@ class GameScene {
   final int turnCount;
 
   GameScene({
-    required this.sceneId, required this.sessionId, required this.situation,
+    required this.sceneId, required this.situation,
     this.outcomeDescription,
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
@@ -25,7 +24,6 @@ class GameScene {
   factory GameScene.fromJson(Map<String, dynamic> json) {
     return GameScene(
       sceneId: json['scene_id'] ?? '',
-      sessionId: json['session_id'] ?? '',
       situation: json['situation'] ?? '',
       outcomeDescription: json['outcome_description'] as String?,
       backgroundImageUrl: json['background_image_url'] ?? '',
