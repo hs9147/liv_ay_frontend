@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
@@ -40,12 +41,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
-          : '저장에 실패했습니다.';
+          : AppLocalizations.of(context).settingsSaveFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('저장에 실패했습니다.')));
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).settingsSaveFailed)));
       }
     } finally {
       if (mounted) setState(() => _langSaving = false);
@@ -59,14 +60,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('설정'),
+        title: Text(AppLocalizations.of(context).settingsTitle),
         backgroundColor: Colors.black,
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         children: [
           // ── 음량 ───────────────────────────────────────────
-          _SectionHeader(icon: Icons.volume_up_outlined, title: '음량'),
+          _SectionHeader(icon: Icons.volume_up_outlined, title: AppLocalizations.of(context).settingsVolumeSection),
           const SizedBox(height: 10),
           _SettingsCard(
             child: Column(
@@ -83,7 +84,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: 4),
                 _VolumeRow(
                   icon: Icons.graphic_eq,
-                  label: '효과음',
+                  label: AppLocalizations.of(context).settingsSfxLabel,
                   value: _sfxVolume,
                   onChanged: (v) {
                     setState(() => _sfxVolume = v);
@@ -102,9 +103,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const Icon(Icons.language_outlined,
                   color: Colors.purpleAccent, size: 20),
               const SizedBox(width: 8),
-              const Text(
-                '언어',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).settingsLanguageSection,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -137,7 +138,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: Divider(color: Colors.white12, height: 1),
                 ),
                 _LangSection(
-                  label: '게임플레이',
+                  label: AppLocalizations.of(context).settingsGameplayLabel,
                   current: user.gameLanguage,
                   saving: _langSaving,
                   onSelect: (code) => _setLanguage(gameLanguage: code),
