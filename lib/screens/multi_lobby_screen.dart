@@ -34,7 +34,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   // 방 설정 기본값
   String _gameMode = 'sync';
-  int _turnTimeLimit = 0;
+  int _turnTimeLimit = 300;
   String _timeoutChange = 'none';
   int _maxPlayers = 10;
   int _partySizeLimit = 4;
@@ -938,7 +938,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             Text(name,
                 style: const TextStyle(
                     color: Colors.white, fontSize: 11)),
-            if (charId != null)
+            if (charId != null && (isMyParty || _characterSelectionPublic))
               Text(_charName(charId),
                   style: const TextStyle(
                       color: Colors.greenAccent, fontSize: 10)),
@@ -1143,6 +1143,10 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
     super.initState();
     _gameMode = widget.gameMode;
     _turnTimeLimit = widget.turnTimeLimit;
+    final minTime = _gameMode == 'async' ? 60 : 300;
+    final maxTime = _gameMode == 'async' ? 1800 : 86400;
+    if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
+    if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
     _timeoutChange = widget.timeoutChange;
     _partySizeLimit = widget.partySizeLimit;
     _allowLateJoin = widget.allowLateJoin;
@@ -1210,29 +1214,34 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
 
             // 턴 제한 시간
             _sectionLabel(
-                '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit == 0 ? l10n.multiLobbyNoTimeLimit : "${_turnTimeLimit}s"}'),
+                '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? "${_turnTimeLimit ~/ 60}분" : "${_turnTimeLimit ~/ 3600}시간"}'),
             Slider(
               value: _turnTimeLimit.toDouble(),
-              min: 0, max: 300,
-              divisions: 30,
+              min: (_gameMode == 'async' ? 60 : 300).toDouble(),
+              max: (_gameMode == 'async' ? 1800 : 86400).toDouble(),
+              divisions: _gameMode == 'async' ? 29 : 47,
               activeColor: const Color(0xFF7B2FBE),
-              onChanged: (v) => setState(() => _turnTimeLimit = v.round()),
+              onChanged: (v) {
+                final step = _gameMode == 'async' ? 60 : 1800;
+                final min = _gameMode == 'async' ? 60 : 300;
+                var val = (v / step).round() * step;
+                if (val < min) val = min;
+                setState(() => _turnTimeLimit = val);
+              },
             ),
 
             // 타임아웃 변화
-            if (_turnTimeLimit > 0) ...[
-              _sectionLabel(l10n.multiLobbyTimeoutChange),
-              Wrap(
-                spacing: 8,
-                children: [
-                  _timeoutChip('none', l10n.multiLobbyTimeoutNone),
-                  _timeoutChip('minor', l10n.multiLobbyTimeoutMinor),
-                  _timeoutChip('moderate', l10n.multiLobbyTimeoutModerate),
-                  _timeoutChip('drastic', l10n.multiLobbyTimeoutDrastic),
-                ],
-              ),
-              const SizedBox(height: 14),
-            ],
+            _sectionLabel(l10n.multiLobbyTimeoutChange),
+            Wrap(
+              spacing: 8,
+              children: [
+                _timeoutChip('none', l10n.multiLobbyTimeoutNone),
+                _timeoutChip('minor', l10n.multiLobbyTimeoutMinor),
+                _timeoutChip('moderate', l10n.multiLobbyTimeoutModerate),
+                _timeoutChip('drastic', l10n.multiLobbyTimeoutDrastic),
+              ],
+            ),
+            const SizedBox(height: 14),
 
             // 캐릭터 선택
             _sectionLabel(l10n.multiLobbyCharacterSelection),
@@ -1295,7 +1304,13 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
   Widget _modeChip(String value, String label) => ChoiceChip(
         label: Text(label),
         selected: _gameMode == value,
-        onSelected: (_) => setState(() => _gameMode = value),
+        onSelected: (_) => setState(() {
+          _gameMode = value;
+          final minTime = _gameMode == 'async' ? 60 : 300;
+          final maxTime = _gameMode == 'async' ? 1800 : 86400;
+          if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
+          if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
+        }),
         selectedColor: const Color(0xFF7B2FBE),
         labelStyle: TextStyle(
             color: _gameMode == value ? Colors.white : Colors.white54),

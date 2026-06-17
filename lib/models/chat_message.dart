@@ -6,6 +6,7 @@ class ChatMessage {
   final String messageId;
   final String senderUid;
   final String senderNickname;
+  final String? senderCharacterName;
   final String content;
   final ChatType type;
   final String? partyId;
@@ -16,6 +17,7 @@ class ChatMessage {
     required this.messageId,
     required this.senderUid,
     required this.senderNickname,
+    this.senderCharacterName,
     required this.content,
     required this.type,
     this.partyId,
@@ -41,6 +43,7 @@ class ChatMessage {
       messageId: json['message_id'] as String? ?? '',
       senderUid: json['sender_uid'] as String? ?? '',
       senderNickname: json['sender_nickname'] as String? ?? '',
+      senderCharacterName: json['sender_character_name'] as String?,
       content: json['content'] as String? ?? '',
       type: type,
       partyId: json['party_id'] as String?,
@@ -59,6 +62,7 @@ class ChatMessage {
       messageId: doc.id,
       senderUid: msg.senderUid,
       senderNickname: msg.senderNickname,
+      senderCharacterName: msg.senderCharacterName,
       content: msg.content,
       type: msg.type,
       partyId: msg.partyId,

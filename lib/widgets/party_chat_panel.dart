@@ -548,6 +548,15 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
 
   // ── Shared widgets ───────────────────────────────
 
+  String _displayName(ChatMessage msg) {
+    final charName = msg.senderCharacterName;
+    if (charName == null || charName.isEmpty) return msg.senderNickname;
+    if (msg.type == ChatType.dm && !widget.room.characterSelectionPublic) {
+      return msg.senderNickname;
+    }
+    return charName;
+  }
+
   Widget _buildBubble(ChatMessage msg) {
     final isMe = msg.senderUid == widget.myUid;
     return Padding(
@@ -560,7 +569,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 2),
               child: Text(
-                msg.senderNickname,
+                _displayName(msg),
                 style: const TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ),

@@ -46,6 +46,7 @@ class QueueItem {
 class PartyMember {
   final String uid;
   final String? characterId;
+  final String? characterName;
   final MemberStatus status;
   final bool actionSubmitted;
   final Map<String, dynamic>? submittedAction;
@@ -55,6 +56,7 @@ class PartyMember {
   const PartyMember({
     required this.uid,
     this.characterId,
+    this.characterName,
     this.status = MemberStatus.active,
     this.actionSubmitted = false,
     this.submittedAction,
@@ -77,6 +79,7 @@ class PartyMember {
     return PartyMember(
       uid: json['uid'] as String? ?? '',
       characterId: json['character_id'] as String?,
+      characterName: json['character_name'] as String?,
       status: status,
       actionSubmitted: json['action_submitted'] as bool? ?? false,
       submittedAction: json['submitted_action'] as Map<String, dynamic>?,

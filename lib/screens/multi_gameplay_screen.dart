@@ -286,7 +286,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          isAsync ? '비동기 모드' : '동기 모드',
+                          isAsync ? '실시간 모드' : '턴제 모드',
                           style: TextStyle(
                             color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
                             fontSize: 10,
