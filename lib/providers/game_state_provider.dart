@@ -22,7 +22,6 @@ class GameState {
   final GameScene? currentScene;
   final bool isProcessing;
   final bool isEndingGame;
-  final List<String> unlockedCharacters;
   final Map<String, String> charIdToName;
   final Map<String, String> eventIdToName;
   final String? protagonistCharId;
@@ -39,7 +38,6 @@ class GameState {
     this.currentScene,
     this.isProcessing = false,
     this.isEndingGame = false,
-    this.unlockedCharacters = const [],
     this.charIdToName = const {},
     this.eventIdToName = const {},
     this.protagonistCharId,
@@ -56,7 +54,6 @@ class GameState {
     GameScene? Function()? currentScene,
     bool? isProcessing,
     bool? isEndingGame,
-    List<String>? unlockedCharacters,
     Map<String, String>? charIdToName,
     Map<String, String>? eventIdToName,
     String? Function()? protagonistCharId,
@@ -72,7 +69,6 @@ class GameState {
       currentScene: currentScene != null ? currentScene() : this.currentScene,
       isProcessing: isProcessing ?? this.isProcessing,
       isEndingGame: isEndingGame ?? this.isEndingGame,
-      unlockedCharacters: unlockedCharacters ?? this.unlockedCharacters,
       charIdToName: charIdToName ?? this.charIdToName,
       eventIdToName: eventIdToName ?? this.eventIdToName,
       protagonistCharId: protagonistCharId != null ? protagonistCharId() : this.protagonistCharId,
@@ -96,7 +92,6 @@ class GameStateNotifier extends Notifier<GameState> {
     String sessionId,
     String contentId,
     Map<String, dynamic>? initialScene,
-    List<String> initialUnlocked,
   ) {
     final scene = initialScene != null
         ? GameScene.fromJson(Map<String, dynamic>.from(initialScene))
@@ -108,9 +103,9 @@ class GameStateNotifier extends Notifier<GameState> {
       sessionId: sessionId,
       contentId: contentId,
       currentScene: scene,
-      unlockedCharacters: List<String>.from(initialUnlocked),
       debugState: debugState,
     );
+    if (initialScene != null) _handleAudio(initialScene);
   }
 
   /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달.
@@ -145,9 +140,6 @@ class GameStateNotifier extends Notifier<GameState> {
         isProcessing: false,
         isWaiting: false,
         currentScene: () => scene,
-        unlockedCharacters: res['unlocked_characters'] != null
-            ? List<String>.from(res['unlocked_characters'] as List)
-            : state.unlockedCharacters,
         debugState: () {
           final base = res['debug'] != null
               ? Map<String, dynamic>.from(res['debug'] as Map)
@@ -251,7 +243,7 @@ class GameStateNotifier extends Notifier<GameState> {
     final sfxList = res['sfx_hints'] as List? ?? [];
     for (final e in sfxList) {
       final name = e is Map
-          ? (e['name'] ?? e['event'] ?? e['sfx'] ?? '')?.toString() ?? ''
+          ? (e['hint'] ?? '')?.toString() ?? ''
           : e?.toString() ?? '';
       if (name.isNotEmpty) audio.playSfx(name);
     }

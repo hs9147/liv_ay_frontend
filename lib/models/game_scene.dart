@@ -1,6 +1,5 @@
 class GameScene {
   final String sceneId;
-  final String sessionId;
   final String situation;
   final String? outcomeDescription;
   final String backgroundImageUrl;
@@ -12,21 +11,19 @@ class GameScene {
   final List<Map<String, dynamic>> ttsConfigs;
   final int coinBalance;
   final int turnCount;
-  final String? aiUnderstood;
 
   GameScene({
-    required this.sceneId, required this.sessionId, required this.situation,
+    required this.sceneId, required this.situation,
     this.outcomeDescription,
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
-    this.coinBalance = 0, this.turnCount = 0, this.aiUnderstood,
+    this.coinBalance = 0, this.turnCount = 0,
   });
 
   factory GameScene.fromJson(Map<String, dynamic> json) {
     return GameScene(
       sceneId: json['scene_id'] ?? '',
-      sessionId: json['session_id'] ?? '',
       situation: json['situation'] ?? '',
       outcomeDescription: json['outcome_description'] as String?,
       backgroundImageUrl: json['background_image_url'] ?? '',
@@ -40,7 +37,7 @@ class GameScene {
       bgmHint: json['bgm_hint'] as Map<String, dynamic>?,
       sfxHints: (json['sfx_hints'] as List? ?? [])
           .map((e) => e is Map
-              ? (e['name'] ?? e['event'] ?? e['sfx'] ?? '')?.toString() ?? ''
+              ? (e['hint'] ?? '')?.toString() ?? ''
               : e?.toString() ?? '')
           .where((s) => s.isNotEmpty)
           .toList(),
@@ -49,7 +46,6 @@ class GameScene {
           .toList() ?? [],
       coinBalance: (json['coin_balance'] as num?)?.toInt() ?? 0,
       turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
-      aiUnderstood: json['ai_understood'] as String?,
     );
   }
 }

@@ -145,6 +145,7 @@ class ApiClient {
   Future<Map<String, dynamic>> registerUser(
     String nickname, {
     String? deviceLocale,
+    String? birthDate,
   }) async =>
       await _post(
         '/auth/register',
@@ -152,12 +153,17 @@ class ApiClient {
           'nickname': nickname,
           'device_id': await _getSafeDeviceId(),
           if (deviceLocale != null) 'device_locale': deviceLocale,
+          if (birthDate != null) 'birth_date': birthDate,
         },
       );
 
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
   Future<Map<String, dynamic>> verifyPhone() async =>
       await _post('/auth/phone-verify');
+  Future<Map<String, dynamic>> sendEmailCode(String email) async =>
+      await _post('/auth/email-verify/send', data: {'email': email});
+  Future<Map<String, dynamic>> verifyEmailCode(String email, String code) async =>
+      await _post('/auth/email-verify/confirm', data: {'email': email, 'code': code});
   Future<Map<String, dynamic>> getDailyCoin() async =>
       await _post('/auth/daily-coin');
   Future<Map<String, dynamic>> watchAdCoin() async =>
@@ -173,8 +179,21 @@ class ApiClient {
     return res.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> adultVerify() async {
-    final res = await _dio.post('/auth/adult-verify');
+  Future<Map<String, dynamic>> adultVerify({String? method}) async {
+    final res = await _dio.post(
+      '/auth/adult-verify',
+      data: {if (method != null) 'method': method},
+    );
+    return res.data as Map<String, dynamic>;
+  }
+
+  /// 성인 인증 시작: PASS(휴대폰 본인인증) 또는 신용카드 인증 흐름의
+  /// 외부 인증 URL을 발급받는다. 응답: { "verification_url": "https://..." }
+  Future<Map<String, dynamic>> startAdultVerify(String method) async {
+    final res = await _dio.post(
+      '/auth/adult-verify/start',
+      data: {'method': method},
+    );
     return res.data as Map<String, dynamic>;
   }
 

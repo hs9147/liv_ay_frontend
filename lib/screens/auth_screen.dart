@@ -1,16 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
-import 'package:google_sign_in/src/token_types.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
@@ -27,6 +29,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   String? _loadingMethod;
   String? _verificationId;
   AuthCredential? _pendingCredential;
+  StreamSubscription<User?>? _authSub;
 
   final _nicknameCtrl = TextEditingController();
 
@@ -35,13 +38,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (FirebaseAuth.instance.currentUser != null) _goToMain();
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null && mounted && _loadingMethod == null) _goToMain();
     });
   }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _nicknameCtrl.dispose();
     super.dispose();
   }
@@ -133,7 +137,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     String? _obVerifyId;
     bool _obPhoneDone = hasPhone;
     bool _obAdultDone = false;
+    String? _obAdultMethod;
     bool _obLoading = false;
+    final locale = PlatformDispatcher.instance.locale;
+    String _obDialCode = _defaultDialCode(locale.languageCode);
     String? _obError;
     final phoneCtrl = TextEditingController();
     final otpCtrl = TextEditingController();
@@ -149,8 +156,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> sendOtp() async {
-            final phone = phoneCtrl.text.trim();
-            if (phone.isEmpty) return;
+            final rawDigits =
+                phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
+            if (rawDigits.isEmpty) return;
+            final phone = _toE164(_obDialCode, rawDigits);
             if (ctx.mounted)
               setSheet(() {
                 _obLoading = true;
@@ -276,11 +285,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           }
 
           Future<void> verifyAdult() async {
-            final ok = await showDialog<bool>(
+            final method = await showDialog<String>(
               context: context,
               builder: (dialogCtx) => AlertDialog(
                 backgroundColor: const Color(0xFF1E1E1E),
-                title: Text(AppLocalizations.of(context).authAdultVerifyTitle,
+                title: Text(
+                    AppLocalizations.of(context).authAdultVerifyMethodTitle,
                     style: TextStyle(color: Colors.white)),
                 content: Text(
                   AppLocalizations.of(context).authAdultVerifyContent,
@@ -288,33 +298,64 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(dialogCtx, false),
+                    onPressed: () => Navigator.pop(dialogCtx, null),
                     child: Text(AppLocalizations.of(context).authAdultVerifyNo,
                         style: TextStyle(color: Colors.grey)),
                   ),
                   TextButton(
-                    onPressed: () => Navigator.pop(dialogCtx, true),
-                    child: Text(AppLocalizations.of(context).authAdultVerifyYes,
+                    onPressed: () => Navigator.pop(dialogCtx, 'pass'),
+                    child: Text(
+                        AppLocalizations.of(context).authAdultVerifyPassButton,
+                        style: TextStyle(color: Colors.purpleAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx, 'card'),
+                    child: Text(
+                        AppLocalizations.of(context).authAdultVerifyCardButton,
                         style: TextStyle(color: Colors.purpleAccent)),
                   ),
                 ],
               ),
             );
-            if (ok == true && ctx.mounted) {
-              setSheet(() => _obLoading = true);
-              try {
-                await apiClient.adultVerify();
-                if (ctx.mounted)
-                  setSheet(() {
-                    _obAdultDone = true;
-                    _obLoading = false;
-                  });
-              } catch (_) {
-                if (ctx.mounted) setSheet(() => _obLoading = false);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(AppLocalizations.of(context).authAdultVerifyFailed)));
-                }
+            if (method == null || !ctx.mounted) return;
+            setSheet(() => _obLoading = true);
+            try {
+              final res = await apiClient.startAdultVerify(method);
+              final url = res['verification_url'] as String?;
+              if (url != null) {
+                await launchUrl(Uri.parse(url),
+                    mode: LaunchMode.externalApplication);
+              }
+              if (ctx.mounted)
+                setSheet(() {
+                  _obAdultMethod = method;
+                  _obLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => _obLoading = false);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        AppLocalizations.of(context).authAdultVerifyFailed)));
+              }
+            }
+          }
+
+          Future<void> confirmAdultVerify() async {
+            setSheet(() => _obLoading = true);
+            try {
+              await apiClient.adultVerify(method: _obAdultMethod);
+              if (ctx.mounted)
+                setSheet(() {
+                  _obAdultDone = true;
+                  _obLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => _obLoading = false);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        AppLocalizations.of(context).authAdultVerifyFailed)));
               }
             }
           }
@@ -393,10 +434,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               color: Colors.white38, fontSize: 12)),
                       if (!_obPhoneDone) ...[
                         const SizedBox(height: 12),
-                        _sheetField(
-                          AppLocalizations.of(context).authPhoneFormat,
+                        _buildPhoneInput(
                           controller: phoneCtrl,
-                          keyboardType: TextInputType.phone,
+                          selectedDialCode: _obDialCode,
+                          onDialCodeChanged: (v) {
+                            phoneCtrl.clear();
+                            setSheet(() => _obDialCode = v);
+                          },
                         ),
                         if (otpSent) ...[
                           const SizedBox(height: 8),
@@ -468,7 +512,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold)),
-                            Text(AppLocalizations.of(context).authOnboardingAdultSubtitle,
+                            Text(
+                                _obAdultMethod != null && !_obAdultDone
+                                    ? AppLocalizations.of(context)
+                                        .authAdultVerifyPendingSubtitle
+                                    : AppLocalizations.of(context)
+                                        .authOnboardingAdultSubtitle,
                                 style: TextStyle(
                                     color: Colors.white38, fontSize: 12)),
                           ],
@@ -477,6 +526,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       if (_obAdultDone)
                         const Icon(Icons.check_circle,
                             color: Colors.greenAccent, size: 20)
+                      else if (_obAdultMethod != null)
+                        TextButton(
+                          onPressed: _obLoading ? null : confirmAdultVerify,
+                          child: Text(
+                              AppLocalizations.of(context)
+                                  .authAdultVerifyConfirmButton,
+                              style:
+                                  TextStyle(color: Colors.purpleAccent)),
+                        )
                       else
                         TextButton(
                           onPressed: _obLoading ? null : verifyAdult,
@@ -518,17 +576,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   // 공통: 신규 유저 닉네임 입력 후 서버 등록
   // ───────────────────────────────────────────────────────────────────────────
   Future<bool> _handleNewUser({String? suggestedName}) async {
-    final nickname = await _showNicknameDialog(suggested: suggestedName);
+    final signup = await _showSignupDialog(suggested: suggestedName);
     if (!mounted) return false;
-    if (nickname == null) {
+    if (signup == null) {
       await FirebaseAuth.instance.signOut();
       return false;
     }
     try {
       final locale = PlatformDispatcher.instance.locale;
       await apiClient.registerUser(
-        nickname.isEmpty ? (suggestedName ?? '뉴비') : nickname,
+        signup.nickname.isEmpty ? (suggestedName ?? '뉴비') : signup.nickname,
         deviceLocale: locale.languageCode,
+        birthDate: _formatDate(signup.birthDate),
       );
     } on DioException catch (e) {
       if (!mounted) return false;
@@ -551,7 +610,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       final account = await GoogleSignIn.instance.authenticate();
       final credential = GoogleAuthProvider.credential(
         idToken: account.authentication.idToken,
-        accessToken: account.authentication.accessToken,
       );
       final UserCredential uc;
       try {
@@ -572,6 +630,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           setState(() => _loadingMethod = null);
           return;
         }
+        await _showLinkEmailPasswordSheet();
         await _showOnboardingSheet();
       } else {
         // 재로그인: /register는 멱등이므로 안전하게 호출
@@ -653,6 +712,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           setState(() => _loadingMethod = null);
           return;
         }
+        await _showLinkEmailPasswordSheet();
         await _showOnboardingSheet();
       } else {
         // 재로그인: /register는 멱등이므로 안전하게 호출
@@ -682,12 +742,161 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
+  // 소셜 가입 후 이메일 비밀번호 연동 (선택)
+  // ───────────────────────────────────────────────────────────────────────────
+  Future<void> _showLinkEmailPasswordSheet() async {
+    final email = FirebaseAuth.instance.currentUser?.email;
+    if (email == null || !mounted) return;
+
+    final alreadyLinked = FirebaseAuth.instance.currentUser!.providerData
+        .any((p) => p.providerId == 'password');
+    if (alreadyLinked) return;
+
+    final pwCtrl = TextEditingController();
+    final pwConfirmCtrl = TextEditingController();
+    String? sheetError;
+    bool loading = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Future<void> submit() async {
+            final pw = pwCtrl.text;
+            final pwConfirm = pwConfirmCtrl.text;
+            final l10n = AppLocalizations.of(context);
+            if (pw.length < 6) {
+              setSheet(() => sheetError = l10n.authWeakPassword);
+              return;
+            }
+            if (pw != pwConfirm) {
+              setSheet(() => sheetError = l10n.authPasswordMismatch);
+              return;
+            }
+            setSheet(() {
+              loading = true;
+              sheetError = null;
+            });
+            try {
+              final credential =
+                  EmailAuthProvider.credential(email: email, password: pw);
+              await FirebaseAuth.instance.currentUser
+                  ?.linkWithCredential(credential);
+              if (ctx.mounted) Navigator.pop(ctx);
+            } on FirebaseAuthException catch (e) {
+              if (ctx.mounted)
+                setSheet(() {
+                  loading = false;
+                  sheetError = e.code == 'weak-password'
+                      ? l10n.authWeakPassword
+                      : e.code == 'email-already-in-use'
+                          ? l10n.authEmailAlreadyInUse
+                          : '${l10n.authGenericError} (${e.code})';
+                });
+            } catch (_) {
+              if (ctx.mounted) setSheet(() => loading = false);
+            }
+          }
+
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                  MediaQuery.of(ctx).padding.bottom,
+              left: 24,
+              right: 24,
+              top: 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context).authLinkEmailTitle,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context).authLinkEmailSubtitle(email),
+                  style: const TextStyle(color: Colors.white54, fontSize: 13),
+                ),
+                const SizedBox(height: 20),
+                _sheetField(
+                  AppLocalizations.of(context).authPasswordLabel,
+                  controller: pwCtrl,
+                  obscure: true,
+                ),
+                const SizedBox(height: 12),
+                _sheetField(
+                  AppLocalizations.of(context).authPasswordConfirmLabel,
+                  controller: pwConfirmCtrl,
+                  obscure: true,
+                ),
+                if (sheetError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(sheetError!,
+                      style: const TextStyle(
+                          color: Colors.redAccent, fontSize: 13)),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purpleAccent),
+                    onPressed: loading ? null : submit,
+                    child: loading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : Text(
+                            AppLocalizations.of(context).authLinkEmailSetButton,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                TextButton(
+                  onPressed:
+                      loading ? null : () => Navigator.pop(ctx),
+                  child: Text(
+                    AppLocalizations.of(context).authOnboardingLater,
+                    style: const TextStyle(color: Colors.white38),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    pwCtrl.dispose();
+    pwConfirmCtrl.dispose();
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
   // 이메일 로그인 / 회원가입
   // ───────────────────────────────────────────────────────────────────────────
   Future<void> _showEmailAuthSheet() async {
     final emailCtrl = TextEditingController();
     final pwCtrl = TextEditingController();
+    final codeCtrl = TextEditingController();
     bool isRegister = false;
+    bool codeSent = false;
+    bool sheetLoading = false;
     String? sheetError;
 
     await showModalBottomSheet(
@@ -698,23 +907,78 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
-          Future<void> submit() async {
+          Future<void> sendCode() async {
             final email = emailCtrl.text.trim();
             final pw = pwCtrl.text;
             if (email.isEmpty || pw.isEmpty) return;
-            if (ctx.mounted) setSheet(() => sheetError = null);
+            if (pw.length < 6) {
+              setSheet(() => sheetError =
+                  AppLocalizations.of(context).authWeakPassword);
+              return;
+            }
+            setSheet(() {
+              sheetError = null;
+              sheetLoading = true;
+            });
+            try {
+              await apiClient.sendEmailCode(email);
+              if (ctx.mounted)
+                setSheet(() {
+                  codeSent = true;
+                  sheetLoading = false;
+                });
+            } on DioException catch (e) {
+              final msg = (e.error is ApiException)
+                  ? (e.error as ApiException).message
+                  : AppLocalizations.of(context).authGenericError;
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = msg;
+                  sheetLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+            }
+          }
+
+          Future<void> verifyAndRegister() async {
+            final email = emailCtrl.text.trim();
+            final pw = pwCtrl.text;
+            final code = codeCtrl.text.trim();
+            if (code.isEmpty) return;
+            setSheet(() {
+              sheetError = null;
+              sheetLoading = true;
+            });
+            try {
+              await apiClient.verifyEmailCode(email, code);
+            } on DioException catch (e) {
+              final status = e.response?.statusCode;
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = (status == 400 || status == 422)
+                      ? AppLocalizations.of(context).authEmailCodeInvalid
+                      : AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+              return;
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+              return;
+            }
             setState(() => _loadingMethod = 'email');
             try {
-              final UserCredential uc;
-              if (isRegister) {
-                uc = await FirebaseAuth.instance
-                    .createUserWithEmailAndPassword(email: email, password: pw);
-              } else {
-                uc = await FirebaseAuth.instance
-                    .signInWithEmailAndPassword(email: email, password: pw);
-              }
+              final uc = await FirebaseAuth.instance
+                  .createUserWithEmailAndPassword(email: email, password: pw);
               if (!mounted) return;
-              // guard: user may have swiped the sheet away while Firebase processed
               if (ctx.mounted) Navigator.pop(ctx);
               if (uc.additionalUserInfo?.isNewUser == true) {
                 final ok = await _handleNewUser();
@@ -726,11 +990,58 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {
-              // guard: sheet may have been swiped away before the error arrived
-              if (ctx.mounted) setSheet(() => sheetError = _emailError(e.code, AppLocalizations.of(ctx)));
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = _emailError(e.code, AppLocalizations.of(ctx));
+                  sheetLoading = false;
+                });
               if (mounted) setState(() => _loadingMethod = null);
             } catch (_) {
-              if (ctx.mounted) setSheet(() => sheetError = '오류가 발생했습니다.');
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+              if (mounted) setState(() => _loadingMethod = null);
+            }
+          }
+
+          Future<void> signIn() async {
+            final email = emailCtrl.text.trim();
+            final pw = pwCtrl.text;
+            if (email.isEmpty || pw.isEmpty) return;
+            setSheet(() {
+              sheetError = null;
+              sheetLoading = true;
+            });
+            setState(() => _loadingMethod = 'email');
+            try {
+              final uc = await FirebaseAuth.instance
+                  .signInWithEmailAndPassword(email: email, password: pw);
+              if (!mounted) return;
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (uc.additionalUserInfo?.isNewUser == true) {
+                final ok = await _handleNewUser();
+                if (!ok) {
+                  setState(() => _loadingMethod = null);
+                  return;
+                }
+                await _showOnboardingSheet();
+              }
+              _goToMain();
+            } on FirebaseAuthException catch (e) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = _emailError(e.code, AppLocalizations.of(ctx));
+                  sheetLoading = false;
+                });
+              if (mounted) setState(() => _loadingMethod = null);
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
               if (mounted) setState(() => _loadingMethod = null);
             }
           }
@@ -746,18 +1057,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isRegister ? AppLocalizations.of(context).authEmailSignupTitle : AppLocalizations.of(context).authEmailLoginTitle,
+                Text(
+                    isRegister
+                        ? AppLocalizations.of(context).authEmailSignupTitle
+                        : AppLocalizations.of(context).authEmailLoginTitle,
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
-                _sheetField(AppLocalizations.of(context).authEmailLabel,
-                    controller: emailCtrl,
-                    keyboardType: TextInputType.emailAddress),
-                const SizedBox(height: 12),
-                _sheetField(AppLocalizations.of(context).authPasswordLabel,
-                    controller: pwCtrl, obscure: true),
+                if (!codeSent) ...[
+                  _sheetField(AppLocalizations.of(context).authEmailLabel,
+                      controller: emailCtrl,
+                      keyboardType: TextInputType.emailAddress),
+                  const SizedBox(height: 12),
+                  _sheetField(AppLocalizations.of(context).authPasswordLabel,
+                      controller: pwCtrl, obscure: true),
+                ] else ...[
+                  Text(
+                    AppLocalizations.of(context)
+                        .authEmailCodeSent(emailCtrl.text.trim()),
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 12),
+                  _sheetField(AppLocalizations.of(context).authOtpLabel,
+                      controller: codeCtrl,
+                      keyboardType: TextInputType.number),
+                ],
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
@@ -771,31 +1098,57 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.purpleAccent),
-                    onPressed:
-                        _loadingMethod == 'email' ? null : submit,
-                    child: _loadingMethod == 'email'
+                    onPressed: sheetLoading
+                        ? null
+                        : isRegister
+                            ? (codeSent ? verifyAndRegister : sendCode)
+                            : signIn,
+                    child: sheetLoading
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                                 color: Colors.white, strokeWidth: 2))
-                        : Text(isRegister ? AppLocalizations.of(context).authSignupButton : AppLocalizations.of(context).authSigninButton,
+                        : Text(
+                            isRegister
+                                ? (codeSent
+                                    ? AppLocalizations.of(context)
+                                        .authOtpConfirmButton
+                                    : AppLocalizations.of(context)
+                                        .authSignupButton)
+                                : AppLocalizations.of(context).authSigninButton,
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
-                TextButton(
-                  onPressed: () =>
-                      setSheet(() => isRegister = !isRegister),
-                  child: Text(
-                    isRegister
-                        ? AppLocalizations.of(context).authSwitchToSignin
-                        : AppLocalizations.of(context).authSwitchToSignup,
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 13),
+                if (codeSent)
+                  TextButton(
+                    onPressed: sheetLoading ? null : sendCode,
+                    child: Text(
+                      AppLocalizations.of(context).authEmailCodeResend,
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 13),
+                    ),
+                  )
+                else
+                  TextButton(
+                    onPressed: sheetLoading
+                        ? null
+                        : () => setSheet(() {
+                              isRegister = !isRegister;
+                              codeSent = false;
+                              codeCtrl.clear();
+                              sheetError = null;
+                            }),
+                    child: Text(
+                      isRegister
+                          ? AppLocalizations.of(context).authSwitchToSignin
+                          : AppLocalizations.of(context).authSwitchToSignup,
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 13),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 8),
               ],
             ),
@@ -805,6 +1158,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
     emailCtrl.dispose();
     pwCtrl.dispose();
+    codeCtrl.dispose();
   }
 
   String _emailError(String code, AppLocalizations l10n) {
@@ -836,6 +1190,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     bool otpSent = false;
     String? sheetError;
     bool sheetLoading = false;
+    final locale = PlatformDispatcher.instance.locale;
+    String selectedDialCode = _defaultDialCode(locale.languageCode);
+    String sentDisplay = '';
 
     await showModalBottomSheet(
       context: context,
@@ -846,8 +1203,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> sendOtp() async {
-            final phone = phoneCtrl.text.trim();
-            if (phone.isEmpty) return;
+            final rawDigits =
+                phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
+            if (rawDigits.isEmpty) return;
+            final phone = _toE164(selectedDialCode, rawDigits);
+            sentDisplay = '$selectedDialCode ${phoneCtrl.text}';
             setSheet(() {
               sheetError = null;
               sheetLoading = true;
@@ -974,16 +1334,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
                 if (!otpSent) ...[
-                  _sheetField(AppLocalizations.of(context).authPhoneFormat,
-                      controller: phoneCtrl,
-                      keyboardType: TextInputType.phone),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppLocalizations.of(context).authPhoneFormatNote,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                  _buildPhoneInput(
+                    controller: phoneCtrl,
+                    selectedDialCode: selectedDialCode,
+                    onDialCodeChanged: (v) {
+                      phoneCtrl.clear();
+                      setSheet(() => selectedDialCode = v);
+                    },
                   ),
                 ] else ...[
-                  Text(AppLocalizations.of(context).authPhoneOtpSent(phoneCtrl.text),
+                  Text(AppLocalizations.of(context).authPhoneOtpSent(sentDisplay),
                       style: const TextStyle(
                           color: Colors.white70, fontSize: 13)),
                   const SizedBox(height: 12),
@@ -1066,57 +1426,168 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 닉네임 다이얼로그
+  // 가입 정보 다이얼로그 (닉네임 + 생년월일 + 이용약관 동의)
   // ───────────────────────────────────────────────────────────────────────────
-  Future<String?> _showNicknameDialog({String? suggested}) {
+  Future<_SignupInfo?> _showSignupDialog({String? suggested}) {
     _nicknameCtrl.text = suggested ?? '';
-    return showDialog<String>(
+    DateTime? birthDate;
+    bool termsAgreed = false;
+    String? errorText;
+
+    return showDialog<_SignupInfo>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        title: Text(AppLocalizations.of(context).authNicknameTitle,
-            style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppLocalizations.of(context).authNicknameContent,
-                style: TextStyle(color: Colors.white70, fontSize: 14)),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nicknameCtrl,
-              autofocus: true,
-              maxLength: 12,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).authNicknamePlaceholder,
-                hintStyle: const TextStyle(color: Colors.white38),
-                counterStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: const Color(0xFF2A2A2A),
-                border: OutlineInputBorder(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) {
+          Future<void> pickBirthDate() async {
+            final now = DateTime.now();
+            final picked = await showDatePicker(
+              context: ctx,
+              initialDate: DateTime(now.year - 14, now.month, now.day),
+              firstDate: DateTime(now.year - 100, now.month, now.day),
+              lastDate: now,
+            );
+            if (picked != null) setDialog(() => birthDate = picked);
+          }
+
+          void submit() {
+            if (birthDate == null) {
+              setDialog(() => errorText =
+                  AppLocalizations.of(context).authBirthDateRequired);
+              return;
+            }
+            if (!_isAtLeast14(birthDate!)) {
+              setDialog(() => errorText =
+                  AppLocalizations.of(context).authBirthDateUnder14);
+              return;
+            }
+            if (!termsAgreed) {
+              setDialog(() => errorText =
+                  AppLocalizations.of(context).authTermsRequiredError);
+              return;
+            }
+            Navigator.pop(
+              ctx,
+              _SignupInfo(
+                  nickname: _nicknameCtrl.text.trim(),
+                  birthDate: birthDate!),
+            );
+          }
+
+          return AlertDialog(
+            backgroundColor: const Color(0xFF1E1E1E),
+            title: Text(AppLocalizations.of(context).authNicknameTitle,
+                style: TextStyle(color: Colors.white)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(AppLocalizations.of(context).authNicknameContent,
+                      style: TextStyle(color: Colors.white70, fontSize: 14)),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nicknameCtrl,
+                    autofocus: true,
+                    maxLength: 12,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText:
+                          AppLocalizations.of(context).authNicknamePlaceholder,
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      counterStyle: const TextStyle(color: Colors.white38),
+                      filled: true,
+                      fillColor: const Color(0xFF2A2A2A),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide.none),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(AppLocalizations.of(context).authBirthDateLabel,
+                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: pickBirthDate,
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none),
-                contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                          color: const Color(0xFF2A2A2A),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today,
+                              color: Colors.white38, size: 18),
+                          const SizedBox(width: 10),
+                          Text(
+                            birthDate == null
+                                ? AppLocalizations.of(context)
+                                    .authBirthDateHint
+                                : _formatDate(birthDate!),
+                            style: TextStyle(
+                                color: birthDate == null
+                                    ? Colors.white38
+                                    : Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () =>
+                        setDialog(() => termsAgreed = !termsAgreed),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Checkbox(
+                          value: termsAgreed,
+                          activeColor: Colors.purpleAccent,
+                          onChanged: (v) =>
+                              setDialog(() => termsAgreed = v ?? false),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .authTermsCheckboxLabel,
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (errorText != null) ...[
+                    const SizedBox(height: 4),
+                    Text(errorText!,
+                        style: const TextStyle(
+                            color: Colors.redAccent, fontSize: 12)),
+                  ],
+                ],
               ),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, null),
-            child:
-                const Text('취소', style: TextStyle(color: Colors.grey))),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent),
-            onPressed: () =>
-                Navigator.pop(ctx, _nicknameCtrl.text.trim()),
-            child: Text(AppLocalizations.of(context).authNicknameStartButton,
-                style: TextStyle(color: Colors.white))),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, null),
+                child:
+                    const Text('취소', style: TextStyle(color: Colors.grey))),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.purpleAccent),
+                onPressed: submit,
+                child: Text(AppLocalizations.of(context).authNicknameStartButton,
+                    style: TextStyle(color: Colors.white))),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1144,6 +1615,68 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none),
       ),
+    );
+  }
+
+  Widget _buildPhoneInput({
+    required TextEditingController controller,
+    required String selectedDialCode,
+    required ValueChanged<String> onDialCodeChanged,
+  }) {
+    final cc = _countryCodes.firstWhere(
+      (c) => c.dialCode == selectedDialCode,
+      orElse: () => _countryCodes.first,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2A2A2A),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: selectedDialCode,
+              dropdownColor: const Color(0xFF2A2A2A),
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+              icon: const Icon(Icons.arrow_drop_down,
+                  color: Colors.white54, size: 20),
+              items: _countryCodes
+                  .map((c) => DropdownMenuItem(
+                        value: c.dialCode,
+                        child: Text('${c.flag} ${c.dialCode}'),
+                      ))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) onDialCodeChanged(v);
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [_PhoneFormatter(selectedDialCode, cc.maxDigits)],
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: cc.example,
+              hintStyle: const TextStyle(color: Colors.white38),
+              filled: true,
+              fillColor: const Color(0xFF2A2A2A),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1332,6 +1865,114 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 }
 
-extension on GoogleSignInAuthentication {
-  String? get accessToken => null;
+/// 가입 다이얼로그에서 입력받은 닉네임 + 생년월일
+class _SignupInfo {
+  final String nickname;
+  final DateTime birthDate;
+  _SignupInfo({required this.nickname, required this.birthDate});
+}
+
+String _formatDate(DateTime date) {
+  final y = date.year.toString().padLeft(4, '0');
+  final m = date.month.toString().padLeft(2, '0');
+  final d = date.day.toString().padLeft(2, '0');
+  return '$y-$m-$d';
+}
+
+/// 만 14세 이상인지 확인
+bool _isAtLeast14(DateTime birthDate) {
+  final now = DateTime.now();
+  var age = now.year - birthDate.year;
+  if (now.month < birthDate.month ||
+      (now.month == birthDate.month && now.day < birthDate.day)) {
+    age--;
+  }
+  return age >= 14;
+}
+
+// ─── 전화번호 입력 관련 ─────────────────────────────────────────────────────
+
+class _CountryCode {
+  final String flag;
+  final String name;
+  final String dialCode;
+  final String example;
+  final int maxDigits;
+  const _CountryCode(this.flag, this.name, this.dialCode, this.example, this.maxDigits);
+}
+
+const _countryCodes = [
+  _CountryCode('🇰🇷', 'KR', '+82', '010-1234-5678', 11),
+  _CountryCode('🇺🇸', 'US', '+1', '123-456-7890', 10),
+  _CountryCode('🇯🇵', 'JP', '+81', '090-1234-5678', 11),
+  _CountryCode('🇨🇳', 'CN', '+86', '131-1234-5678', 11),
+  _CountryCode('🇬🇧', 'GB', '+44', '7911-123456', 11),
+  _CountryCode('🇩🇪', 'DE', '+49', '151-12345678', 12),
+  _CountryCode('🇫🇷', 'FR', '+33', '6-12-34-56-78', 10),
+  _CountryCode('🇮🇳', 'IN', '+91', '98765-43210', 10),
+  _CountryCode('🇦🇺', 'AU', '+61', '412-345-678', 10),
+  _CountryCode('🇹🇼', 'TW', '+886', '912-345-678', 9),
+];
+
+String _defaultDialCode(String languageCode) {
+  switch (languageCode) {
+    case 'ko':
+      return '+82';
+    case 'ja':
+      return '+81';
+    case 'zh':
+      return '+86';
+    default:
+      return '+1';
+  }
+}
+
+String _toE164(String dialCode, String rawDigits) {
+  var digits = rawDigits;
+  const stripLeadingZero = {'+82', '+81', '+44', '+49', '+33', '+61'};
+  if (stripLeadingZero.contains(dialCode) && digits.startsWith('0')) {
+    digits = digits.substring(1);
+  }
+  return '$dialCode$digits';
+}
+
+class _PhoneFormatter extends TextInputFormatter {
+  final String dialCode;
+  final int maxDigits;
+  const _PhoneFormatter(this.dialCode, this.maxDigits);
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    var digits = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
+    if (digits.length > maxDigits) digits = digits.substring(0, maxDigits);
+    final formatted = _fmt(digits);
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+
+  String _fmt(String d) {
+    if (d.isEmpty) return '';
+    switch (dialCode) {
+      case '+82':
+        if (d.startsWith('02')) {
+          if (d.length <= 2) return d;
+          if (d.length <= 6) return '${d.substring(0, 2)}-${d.substring(2)}';
+          return '${d.substring(0, 2)}-${d.substring(2, 6)}-${d.substring(6)}';
+        }
+        if (d.length <= 3) return d;
+        if (d.length <= 7) return '${d.substring(0, 3)}-${d.substring(3)}';
+        return '${d.substring(0, 3)}-${d.substring(3, 7)}-${d.substring(7)}';
+      case '+1':
+        if (d.length <= 3) return d;
+        if (d.length <= 6) return '${d.substring(0, 3)}-${d.substring(3)}';
+        return '${d.substring(0, 3)}-${d.substring(3, 6)}-${d.substring(6)}';
+      default:
+        if (d.length <= 3) return d;
+        if (d.length <= 7) return '${d.substring(0, 3)}-${d.substring(3)}';
+        return '${d.substring(0, 3)}-${d.substring(3, 7)}-${d.substring(7)}';
+    }
+  }
 }

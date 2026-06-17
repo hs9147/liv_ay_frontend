@@ -52,6 +52,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
   bool _starting = false;
+  // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
+  bool _deleting = false;
 
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
@@ -272,9 +274,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             contentId: contentId,
             sessionId: sessionId,
             initialScene: res['first_scene'] as Map<String, dynamic>?,
-            initialUnlockedCharacters: List<String>.from(
-              res['unlocked_characters'] ?? [],
-            ),
             isMyContent: isMyContent,
           ),
         ),
@@ -483,9 +482,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (confirmed != true || !mounted) return;
 
+    setState(() => _deleting = true);
     try {
       await apiClient.deleteGameSession(sessionId);
-      if (mounted) ref.invalidate(gameSessionsProvider);
+      if (mounted) await ref.refresh(gameSessionsProvider.future);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -493,6 +493,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(AppLocalizations.of(context).homeGameDeleteFailed),
         ),
       );
+    } finally {
+      if (mounted) setState(() => _deleting = false);
     }
   }
 
@@ -685,7 +687,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
-          if (_starting)
+          if (_starting || _deleting)
             Positioned.fill(
               child: AbsorbPointer(
                 child: Container(

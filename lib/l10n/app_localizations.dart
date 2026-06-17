@@ -416,6 +416,19 @@ class AppLocalizations {
   String get authNicknameContent => _t('authNicknameContent');
   String get authNicknamePlaceholder => _t('authNicknamePlaceholder');
   String get authNicknameStartButton => _t('authNicknameStartButton');
+  String get authBirthDateLabel => _t('authBirthDateLabel');
+  String get authBirthDateHint => _t('authBirthDateHint');
+  String get authBirthDateUnder14 => _t('authBirthDateUnder14');
+  String get authBirthDateRequired => _t('authBirthDateRequired');
+  String get authTermsCheckboxLabel => _t('authTermsCheckboxLabel');
+  String get authTermsRequiredError => _t('authTermsRequiredError');
+  String get authAdultVerifyMethodTitle => _t('authAdultVerifyMethodTitle');
+  String get authAdultVerifyPassButton => _t('authAdultVerifyPassButton');
+  String get authAdultVerifyCardButton => _t('authAdultVerifyCardButton');
+  String get authAdultVerifyConfirmButton =>
+      _t('authAdultVerifyConfirmButton');
+  String get authAdultVerifyPendingSubtitle =>
+      _t('authAdultVerifyPendingSubtitle');
   String get authEmailLoginTitle => _t('authEmailLoginTitle');
   String get authEmailSignupTitle => _t('authEmailSignupTitle');
   String get authEmailLabel => _t('authEmailLabel');
@@ -431,6 +444,10 @@ class AppLocalizations {
   String get authWeakPassword => _t('authWeakPassword');
   String get authTooManyRequests => _t('authTooManyRequests');
   String get authGenericError => _t('authGenericError');
+  String authEmailCodeSent(String email) =>
+      _f('authEmailCodeSent', {'email': email});
+  String get authEmailCodeInvalid => _t('authEmailCodeInvalid');
+  String get authEmailCodeResend => _t('authEmailCodeResend');
   String get authPhoneLoginTitle => _t('authPhoneLoginTitle');
   String get authPhoneFormatNote => _t('authPhoneFormatNote');
   String authPhoneOtpSent(String phone) =>
@@ -438,6 +455,12 @@ class AppLocalizations {
   String get authPhoneRetry => _t('authPhoneRetry');
   String get authRegistrationError => _t('authRegistrationError');
   String get authDefaultUsername => _t('authDefaultUsername');
+  String get authLinkEmailTitle => _t('authLinkEmailTitle');
+  String authLinkEmailSubtitle(String email) =>
+      _f('authLinkEmailSubtitle', {'email': email});
+  String get authLinkEmailSetButton => _t('authLinkEmailSetButton');
+  String get authPasswordConfirmLabel => _t('authPasswordConfirmLabel');
+  String get authPasswordMismatch => _t('authPasswordMismatch');
 
   // ── Profile ───────────────────────────────────────────────────────────────
   String get profileAppbarTitle => _t('profileAppbarTitle');
@@ -576,6 +599,7 @@ class AppLocalizations {
   String get gameChoiceMovement => _t('gameChoiceMovement');
   String get gameChoiceCost => _t('gameChoiceCost');
   String get gameHintCost => _t('gameHintCost');
+  String get gameTtsCost => _t('gameTtsCost');
   String get gameCustomInputHint => _t('gameCustomInputHint');
   String get gameStylePickerTitle => _t('gameStylePickerTitle');
   String get gameStyleAnime => _t('gameStyleAnime');
@@ -589,8 +613,10 @@ class AppLocalizations {
   String get gameImageGenFailed => _t('gameImageGenFailed');
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
   String get gameVideoGenErrorContent => _t('gameVideoGenErrorContent');
+  String get gameMediaGenConfirmTitle => _t('gameMediaGenConfirmTitle');
+  String gameMediaGenConfirmContent(String cost) =>
+      _f('gameMediaGenConfirmContent', {'cost': cost});
   String get gameLoadingText => _t('gameLoadingText');
-  String get gameAiUnderstoodPrefix => _t('gameAiUnderstoodPrefix');
   String get gameInsufficientGem => _t('gameInsufficientGem');
   String get gameInsufficientCoin => _t('gameInsufficientCoin');
   String get gameStorePopupTitle => _t('gameStorePopupTitle');
@@ -941,11 +967,21 @@ class AppLocalizations {
   // ── Language Settings ─────────────────────────────────────────────────────
   String get langSettingsTitle => _t('langSettingsTitle');
   String get langSettingsUiLanguage => _t('langSettingsUiLanguage');
+  String get langSettingsGameLanguage => _t('langSettingsGameLanguage');
+  String get langSettingsGameLanguageSub => _t('langSettingsGameLanguageSub');
   String get langKo => _t('langKo');
   String get langEn => _t('langEn');
   String get langJa => _t('langJa');
   String get langZh => _t('langZh');
   String get langSettingsSaved => _t('langSettingsSaved');
+
+  // ── Settings Screen ───────────────────────────────────────────────────────
+  String get settingsTitle => _t('settingsTitle');
+  String get settingsVolumeSection => _t('settingsVolumeSection');
+  String get settingsSfxLabel => _t('settingsSfxLabel');
+  String get settingsLanguageSection => _t('settingsLanguageSection');
+  String get settingsGameplayLabel => _t('settingsGameplayLabel');
+  String get settingsSaveFailed => _t('settingsSaveFailed');
 
   // ── String data ───────────────────────────────────────────────────────────
   static const Map<String, Map<String, String>> _l = {
@@ -1045,6 +1081,17 @@ class AppLocalizations {
     'authNicknameContent': '사용할 닉네임을 입력해 주세요.',
     'authNicknamePlaceholder': '닉네임 (최대 12자)',
     'authNicknameStartButton': '시작하기',
+    'authBirthDateLabel': '생년월일',
+    'authBirthDateHint': '생년월일을 선택해 주세요',
+    'authBirthDateUnder14': '만 14세 이상만 가입할 수 있습니다.',
+    'authBirthDateRequired': '생년월일을 입력해 주세요.',
+    'authTermsCheckboxLabel': '이용약관 및 개인정보 처리방침에 동의합니다.',
+    'authTermsRequiredError': '이용약관에 동의해야 가입할 수 있습니다.',
+    'authAdultVerifyMethodTitle': '성인 인증 방법 선택',
+    'authAdultVerifyPassButton': '휴대폰 본인인증 (PASS)',
+    'authAdultVerifyCardButton': '신용카드 인증',
+    'authAdultVerifyConfirmButton': '인증 완료 확인',
+    'authAdultVerifyPendingSubtitle': '본인인증을 완료한 후 아래 버튼을 눌러주세요.',
     'authEmailLoginTitle': '이메일 로그인',
     'authEmailSignupTitle': '이메일 회원가입',
     'authEmailLabel': '이메일',
@@ -1060,12 +1107,20 @@ class AppLocalizations {
     'authWeakPassword': '비밀번호는 6자 이상이어야 합니다.',
     'authTooManyRequests': '잠시 후 다시 시도해 주세요.',
     'authGenericError': '오류가 발생했습니다.',
+    'authEmailCodeSent': '{email}로 인증 코드를 발송했습니다.',
+    'authEmailCodeInvalid': '인증 코드가 올바르지 않습니다.',
+    'authEmailCodeResend': '코드 재발송',
     'authPhoneLoginTitle': '전화번호 로그인',
     'authPhoneFormatNote': '국가코드 포함 입력 예: +821012345678',
     'authPhoneOtpSent': '{phone}으로 인증 코드를 발송했습니다.',
     'authPhoneRetry': '번호 다시 입력',
     'authRegistrationError': '회원가입 중 서버 오류가 발생했습니다.',
     'authDefaultUsername': '뉴비',
+    'authLinkEmailTitle': '이메일로도 로그인하기',
+    'authLinkEmailSubtitle': '{email}에 비밀번호를 설정하면 이메일로도 로그인할 수 있습니다.',
+    'authLinkEmailSetButton': '비밀번호 설정',
+    'authPasswordConfirmLabel': '비밀번호 확인',
+    'authPasswordMismatch': '비밀번호가 일치하지 않습니다.',
     'profileAppbarTitle': '프로필',
     'profileMyPageTitle': '마이페이지',
     'profileMyPageSubtitle': '프로필, 성인 인증, 회원 탈퇴',
@@ -1187,6 +1242,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ 이동',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': '직접 입력 (🪙 10)',
     'gameStylePickerTitle': '화풍 선택',
     'gameStyleAnime': '애니',
@@ -1197,11 +1253,12 @@ class AppLocalizations {
     'gameStyleDiorama': '디오라마',
     'gameStyleGameScene': '게임장면',
     'gameStylePixelArt': '픽셀아트',
+    'gameMediaGenConfirmTitle': '비용 안내',
+    'gameMediaGenConfirmContent': '{cost} 보석이 소모됩니다.\n생성 후 24시간 이내 다운로드 및 조회 가능합니다.\n계속하시겠습니까?',
     'gameImageGenFailed': '이미지 생성에 실패했습니다.',
     'gameVideoGenFailed': '생성 실패',
     'gameVideoGenErrorContent': '영상 생성에 실패했습니다.\n보석이 자동으로 환불되었습니다.',
     'gameLoadingText': 'AI가 이야기를 이어가고 있습니다...',
-    'gameAiUnderstoodPrefix': 'AI 이해: ',
     'gameInsufficientGem': '보석이 부족합니다. 상점으로 이동할까요?',
     'gameInsufficientCoin': '코인이 부족합니다. 상점으로 이동할까요?',
     'gameStorePopupTitle': '알림',
@@ -1730,7 +1787,7 @@ class AppLocalizations {
     'proEnjoyingLabel': '모든 PRO 혜택을 이용하고 있습니다',
     'proUpgradePrompt': '구독 후 프리미엄 혜택을 누리세요',
     'proMonthlyLabel': '월정액 구독',
-    'proMonthlyPrice': '₩29,000 / 월',
+    'proMonthlyPrice': '₩11,000 / 월',
     'proSubscribingLabel': '구독 중',
     'proStartButton': 'PRO 구독 시작하기',
     'proLegalText':
@@ -1801,8 +1858,16 @@ class AppLocalizations {
     'multiLobbyKickConfirmButton': '강퇴',
     'langSettingsTitle': '언어 설정',
     'langSettingsUiLanguage': 'UI 언어',
+    'langSettingsGameLanguage': 'AI 생성 텍스트 언어',
+    'langSettingsGameLanguageSub': 'AI가 생성하는 스토리, 대사 언어',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '언어 설정이 저장되었습니다.',
+    'settingsTitle': '설정',
+    'settingsVolumeSection': '음량',
+    'settingsSfxLabel': '효과음',
+    'settingsLanguageSection': '언어',
+    'settingsGameplayLabel': '게임플레이',
+    'settingsSaveFailed': '저장에 실패했습니다.',
   };
   static const Map<String, String> _en = {
     // Common
@@ -1899,6 +1964,19 @@ class AppLocalizations {
     'authNicknameContent': 'Please enter your nickname.',
     'authNicknamePlaceholder': 'Nickname (max 12 chars)',
     'authNicknameStartButton': 'Get Started',
+    'authBirthDateLabel': 'Date of Birth',
+    'authBirthDateHint': 'Select your date of birth',
+    'authBirthDateUnder14': 'You must be at least 14 years old to sign up.',
+    'authBirthDateRequired': 'Please enter your date of birth.',
+    'authTermsCheckboxLabel':
+        'I agree to the Terms of Service and Privacy Policy.',
+    'authTermsRequiredError': 'You must agree to the terms to sign up.',
+    'authAdultVerifyMethodTitle': 'Choose Age Verification Method',
+    'authAdultVerifyPassButton': 'Phone Verification (PASS)',
+    'authAdultVerifyCardButton': 'Credit Card Verification',
+    'authAdultVerifyConfirmButton': 'Confirm Verification',
+    'authAdultVerifyPendingSubtitle':
+        'After completing verification, tap the button below.',
     'authEmailLoginTitle': 'Email Sign In',
     'authEmailSignupTitle': 'Email Sign Up',
     'authEmailLabel': 'Email',
@@ -1914,12 +1992,20 @@ class AppLocalizations {
     'authWeakPassword': 'Password must be at least 6 characters.',
     'authTooManyRequests': 'Too many attempts. Please try again later.',
     'authGenericError': 'An error occurred.',
+    'authEmailCodeSent': 'Verification code sent to {email}.',
+    'authEmailCodeInvalid': 'Invalid verification code.',
+    'authEmailCodeResend': 'Resend Code',
     'authPhoneLoginTitle': 'Phone Sign In',
     'authPhoneFormatNote': 'Include country code, e.g. +821012345678',
     'authPhoneOtpSent': 'Code sent to {phone}.',
     'authPhoneRetry': 'Re-enter number',
     'authRegistrationError': 'Server error during registration.',
     'authDefaultUsername': 'Newbie',
+    'authLinkEmailTitle': 'Also sign in with email',
+    'authLinkEmailSubtitle': 'Set a password to also sign in with {email}.',
+    'authLinkEmailSetButton': 'Set Password',
+    'authPasswordConfirmLabel': 'Confirm Password',
+    'authPasswordMismatch': 'Passwords do not match.',
     // Profile
     'profileAppbarTitle': 'Profile',
     'profileMyPageTitle': 'My Page',
@@ -2047,6 +2133,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ Move',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': 'Custom input (🪙 10)',
     'gameStylePickerTitle': 'Select Style',
     'gameStyleAnime': 'Anime',
@@ -2057,12 +2144,13 @@ class AppLocalizations {
     'gameStyleDiorama': 'Diorama',
     'gameStyleGameScene': 'Game Scene',
     'gameStylePixelArt': 'Pixel Art',
+    'gameMediaGenConfirmTitle': 'Cost Notice',
+    'gameMediaGenConfirmContent': 'This will use {cost} gems.\nDownload and viewing available for 24 hours after generation.\nContinue?',
     'gameImageGenFailed': 'Image generation failed.',
     'gameVideoGenFailed': 'Generation Failed',
     'gameVideoGenErrorContent':
         'Video generation failed.\nGems have been automatically refunded.',
     'gameLoadingText': 'AI is continuing the story...',
-    'gameAiUnderstoodPrefix': 'AI understood: ',
     'gameInsufficientGem': 'Not enough gems. Go to the store?',
     'gameInsufficientCoin': 'Not enough coins. Go to the store?',
     'gameStorePopupTitle': 'Notice',
@@ -2617,7 +2705,7 @@ class AppLocalizations {
     'proEnjoyingLabel': 'Enjoying all PRO benefits',
     'proUpgradePrompt': 'Subscribe to unlock premium benefits',
     'proMonthlyLabel': 'Monthly Subscription',
-    'proMonthlyPrice': '₩29,000 / month',
+    'proMonthlyPrice': '₩11,000 / month',
     'proSubscribingLabel': 'Subscribed',
     'proStartButton': 'Start PRO Subscription',
     'proLegalText':
@@ -2693,8 +2781,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': 'Language Settings',
     'langSettingsUiLanguage': 'UI Language',
+    'langSettingsGameLanguage': 'AI Text Language',
+    'langSettingsGameLanguageSub': 'Language for AI-generated stories and dialogues',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': 'Language settings saved.',
+    'settingsTitle': 'Settings',
+    'settingsVolumeSection': 'Volume',
+    'settingsSfxLabel': 'SFX',
+    'settingsLanguageSection': 'Language',
+    'settingsGameplayLabel': 'Gameplay',
+    'settingsSaveFailed': 'Failed to save.',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -2789,6 +2885,17 @@ class AppLocalizations {
     'authNicknameContent': 'ニックネームを入力してください。',
     'authNicknamePlaceholder': 'ニックネーム（12文字以内）',
     'authNicknameStartButton': '始める',
+    'authBirthDateLabel': '生年月日',
+    'authBirthDateHint': '生年月日を選択してください',
+    'authBirthDateUnder14': '満14歳以上の方のみご登録いただけます。',
+    'authBirthDateRequired': '生年月日を入力してください。',
+    'authTermsCheckboxLabel': '利用規約とプライバシーポリシーに同意します。',
+    'authTermsRequiredError': '利用規約に同意する必要があります。',
+    'authAdultVerifyMethodTitle': '年齢確認方法を選択',
+    'authAdultVerifyPassButton': '携帯電話本人認証（PASS）',
+    'authAdultVerifyCardButton': 'クレジットカード認証',
+    'authAdultVerifyConfirmButton': '認証完了を確認',
+    'authAdultVerifyPendingSubtitle': '本人認証完了後、下のボタンを押してください。',
     'authEmailLoginTitle': 'メールサインイン',
     'authEmailSignupTitle': 'メール登録',
     'authEmailLabel': 'メール',
@@ -2804,12 +2911,20 @@ class AppLocalizations {
     'authWeakPassword': 'パスワードは6文字以上必要です。',
     'authTooManyRequests': '試行回数が多すぎます。後でお試しください。',
     'authGenericError': 'エラーが発生しました。',
+    'authEmailCodeSent': '{email}に認証コードを送信しました。',
+    'authEmailCodeInvalid': '認証コードが正しくありません。',
+    'authEmailCodeResend': 'コード再送信',
     'authPhoneLoginTitle': '電話番号サインイン',
     'authPhoneFormatNote': '国番号を含めてください（例：+81901234567）',
     'authPhoneOtpSent': '{phone}にコードを送信しました。',
     'authPhoneRetry': '番号を再入力',
     'authRegistrationError': '登録中にサーバーエラーが発生しました。',
     'authDefaultUsername': '新規ユーザー',
+    'authLinkEmailTitle': 'メールでもログインする',
+    'authLinkEmailSubtitle': '{email}にパスワードを設定するとメールでもログインできます。',
+    'authLinkEmailSetButton': 'パスワード設定',
+    'authPasswordConfirmLabel': 'パスワード確認',
+    'authPasswordMismatch': 'パスワードが一致しません。',
     // Profile
     'profileAppbarTitle': 'プロフィール',
     'profileMyPageTitle': 'マイページ',
@@ -2931,6 +3046,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ 移動',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': 'カスタム入力（🪙 10）',
     'gameStylePickerTitle': 'スタイルを選択',
     'gameStyleAnime': 'アニメ',
@@ -2941,11 +3057,12 @@ class AppLocalizations {
     'gameStyleDiorama': 'ジオラマ',
     'gameStyleGameScene': 'ゲームシーン',
     'gameStylePixelArt': 'ピクセルアート',
+    'gameMediaGenConfirmTitle': '費用案内',
+    'gameMediaGenConfirmContent': '{cost}のジェムが消費されます。\n生成後24時間以内にダウンロード・閲覧できます。\n続けますか？',
     'gameImageGenFailed': '画像生成に失敗しました。',
     'gameVideoGenFailed': '生成失敗',
     'gameVideoGenErrorContent': '動画生成に失敗しました。\nジェムは自動的に返還されました。',
     'gameLoadingText': 'AIがストーリーを続けています...',
-    'gameAiUnderstoodPrefix': 'AIの理解: ',
     'gameInsufficientGem': 'ジェムが不足しています。ストアへ移動しますか？',
     'gameInsufficientCoin': 'コインが不足しています。ストアへ移動しますか？',
     'gameStorePopupTitle': 'お知らせ',
@@ -3480,8 +3597,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': '言語設定',
     'langSettingsUiLanguage': 'UI言語',
+    'langSettingsGameLanguage': 'AI生成テキスト言語',
+    'langSettingsGameLanguageSub': 'AIが生成するストーリー・台詞の言語',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '言語設定を保存しました。',
+    'settingsTitle': '設定',
+    'settingsVolumeSection': '音量',
+    'settingsSfxLabel': '効果音',
+    'settingsLanguageSection': '言語',
+    'settingsGameplayLabel': 'ゲームプレイ',
+    'settingsSaveFailed': '保存に失敗しました。',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -3576,6 +3701,17 @@ class AppLocalizations {
     'authNicknameContent': '请输入您的昵称。',
     'authNicknamePlaceholder': '昵称（最多12个字符）',
     'authNicknameStartButton': '开始',
+    'authBirthDateLabel': '出生日期',
+    'authBirthDateHint': '请选择您的出生日期',
+    'authBirthDateUnder14': '只有14岁以上的用户才能注册。',
+    'authBirthDateRequired': '请输入您的出生日期。',
+    'authTermsCheckboxLabel': '我同意服务条款和隐私政策。',
+    'authTermsRequiredError': '您必须同意条款才能注册。',
+    'authAdultVerifyMethodTitle': '选择年龄验证方式',
+    'authAdultVerifyPassButton': '手机实名认证（PASS）',
+    'authAdultVerifyCardButton': '信用卡验证',
+    'authAdultVerifyConfirmButton': '确认验证完成',
+    'authAdultVerifyPendingSubtitle': '完成验证后，请点击下方按钮。',
     'authEmailLoginTitle': '邮箱登录',
     'authEmailSignupTitle': '邮箱注册',
     'authEmailLabel': '邮箱',
@@ -3591,12 +3727,20 @@ class AppLocalizations {
     'authWeakPassword': '密码至少需要6个字符。',
     'authTooManyRequests': '尝试次数过多，请稍后再试。',
     'authGenericError': '发生错误。',
+    'authEmailCodeSent': '验证码已发送至{email}。',
+    'authEmailCodeInvalid': '验证码不正确。',
+    'authEmailCodeResend': '重新发送',
     'authPhoneLoginTitle': '手机号登录',
     'authPhoneFormatNote': '请包含国家代码，例如：+8613012345678',
     'authPhoneOtpSent': '验证码已发送至{phone}。',
     'authPhoneRetry': '重新输入号码',
     'authRegistrationError': '注册时发生服务器错误。',
     'authDefaultUsername': '新用户',
+    'authLinkEmailTitle': '同时使用邮箱登录',
+    'authLinkEmailSubtitle': '为{email}设置密码后，也可以用邮箱登录。',
+    'authLinkEmailSetButton': '设置密码',
+    'authPasswordConfirmLabel': '确认密码',
+    'authPasswordMismatch': '密码不匹配。',
     // Profile
     'profileAppbarTitle': '个人资料',
     'profileMyPageTitle': '我的页面',
@@ -3717,6 +3861,7 @@ class AppLocalizations {
     'gameChoiceMovement': '➡️ 移动',
     'gameChoiceCost': '🪙 2',
     'gameHintCost': '🪙 1',
+    'gameTtsCost': '🪙 5',
     'gameCustomInputHint': '自定义输入（🪙 10）',
     'gameStylePickerTitle': '选择风格',
     'gameStyleAnime': '动漫',
@@ -3727,11 +3872,12 @@ class AppLocalizations {
     'gameStyleDiorama': '立体模型',
     'gameStyleGameScene': '游戏画面',
     'gameStylePixelArt': '像素风',
+    'gameMediaGenConfirmTitle': '费用说明',
+    'gameMediaGenConfirmContent': '将消耗 {cost} 宝石。\n生成后24小时内可下载和查看。\n是否继续？',
     'gameImageGenFailed': '图片生成失败。',
     'gameVideoGenFailed': '生成失败',
     'gameVideoGenErrorContent': '视频生成失败。\n宝石已自动退还。',
     'gameLoadingText': 'AI正在继续故事...',
-    'gameAiUnderstoodPrefix': 'AI理解: ',
     'gameInsufficientGem': '宝石不足。去商店吗？',
     'gameInsufficientCoin': '金币不足。去商店吗？',
     'gameStorePopupTitle': '提示',
@@ -4260,8 +4406,16 @@ class AppLocalizations {
     // Language Settings
     'langSettingsTitle': '语言设置',
     'langSettingsUiLanguage': 'UI语言',
+    'langSettingsGameLanguage': 'AI生成文本语言',
+    'langSettingsGameLanguageSub': 'AI生成的故事和对话语言',
     'langKo': '한국어', 'langEn': 'English', 'langJa': '日本語', 'langZh': '中文',
     'langSettingsSaved': '语言设置已保存。',
+    'settingsTitle': '设置',
+    'settingsVolumeSection': '音量',
+    'settingsSfxLabel': '音效',
+    'settingsLanguageSection': '语言',
+    'settingsGameplayLabel': '游戏语言',
+    'settingsSaveFailed': '保存失败。',
   };
 }
 

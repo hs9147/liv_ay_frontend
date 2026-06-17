@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v</string>
+	<key>API_KEY</key>
+	<string>AIzaSyAHwq20pFWcbUdt9PapVnzT9SeprpGRPC8</string>
+	<key>GCM_SENDER_ID</key>
+	<string>131608923919</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.livAyFrontend</string>
+	<key>PROJECT_ID</key>
+	<string>liv-ay</string>
+	<key>STORAGE_BUCKET</key>
+	<string>liv-ay.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:131608923919:ios:61753839ea55e66d2ff87a</string>
+</dict>
+</plist>

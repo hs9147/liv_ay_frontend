@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "131608923919",
+    "project_id": "liv-ay",
+    "storage_bucket": "liv-ay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131608923919:android:fb840d8bca592b332ff87a",
+        "android_client_info": {
+          "package_name": "com.example.liv_ay_frontend"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfmwl8StO9kYl4PJmzaZ8rZ-0UoIai5lI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.livAyFrontend"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
