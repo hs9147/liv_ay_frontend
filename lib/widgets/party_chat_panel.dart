@@ -611,8 +611,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   }
 
   Widget _buildInput(VoidCallback onSend) {
+    final bottomPad = MediaQuery.of(context).padding.bottom;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: EdgeInsets.fromLTRB(8, 6, 8, 6 + bottomPad),
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: Colors.white12)),
       ),
