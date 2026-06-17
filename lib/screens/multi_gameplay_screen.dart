@@ -38,6 +38,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _leavingParty = false;
   String? _myUid;
   Timer? _timeoutTimer;
+  Timer? _cooldownTicker;
   int _lastTurnCount = -1;
   final Set<String> _resolvedVoteIds = {};
 
@@ -50,6 +51,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   @override
   void dispose() {
     _inputController.dispose();
+    _cooldownTicker?.cancel();
     _timeoutTimer?.cancel();
     super.dispose();
   }
@@ -58,6 +60,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   void _startTimeoutTimer(Party party, int timeLimitSec) {
     _timeoutTimer?.cancel();
+    _cooldownTicker?.cancel();
     if (timeLimitSec <= 0 || party.timerState.isPaused) return;
     final elapsed = party.timerState.elapsed();
     final remaining = timeLimitSec - elapsed;
@@ -69,10 +72,33 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       Duration(milliseconds: (remaining * 1000).round()),
       _handleTimeout,
     );
+    final room = ref.read(multiGameProvider).room;
+    if (room?.gameMode == 'async') {
+      _cooldownTicker = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) {
+          if (!mounted) return;
+          if (party.timerState.elapsed() >= timeLimitSec) {
+            _cooldownTicker?.cancel();
+          }
+          setState(() {});
+        },
+      );
+    }
   }
 
   void _handleTimeout() async {
+    final room = ref.read(multiGameProvider).room;
+    if (room?.gameMode == 'async') {
+      if (mounted) setState(() {});
+      return;
+    }
     await ref.read(multiGameProvider.notifier).processTimeout();
+  }
+
+  bool _isAsyncCooldown(Party party, int timeLimitSec) {
+    if (timeLimitSec <= 0) return false;
+    return party.timerState.elapsed() < timeLimitSec;
   }
 
   // ── 행동 제출 ─────────────────────────────────────────────────
@@ -247,9 +273,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 파티 상태 바 (내 파티 제출 현황)
               _buildPartyStatusBar(party, room, uid),
-
-              // 파티 일시 중지 안내 (응답 없음 누적)
-              if (party.status == 'paused') _buildPausedBanner(context),
 
               // 게임 진행현황 (참가자 수 기반 싱글/멀티 + 동기/비동기 모드 배지)
               Align(
@@ -713,6 +736,29 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final isAsync = room.gameMode == 'async';
     final alreadySubmitted = myMember?.actionSubmitted == true;
     final isProcessing = party.displaySceneStatus == 'processing';
+    final timeLimitSec = room.turnTimeLimit;
+
+    // 실시간 모드: 쿨다운 대기 중 (타이머가 0이 될 때까지 입력 비활성화)
+    if (isAsync && !isProcessing && timeLimitSec > 0 && _isAsyncCooldown(party, timeLimitSec)) {
+      final remaining = timeLimitSec - party.timerState.elapsed();
+      final secs = remaining.ceil().clamp(0, timeLimitSec);
+      return Container(
+        color: const Color(0xFF10101A),
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.hourglass_top, color: Colors.white38, size: 16),
+            const SizedBox(width: 8),
+            Text(
+              '${secs}초 후 입력 가능',
+              style: const TextStyle(color: Colors.white54, fontSize: 13),
+            ),
+          ],
+        ),
+      );
+    }
 
     // 비동기 모드: 씬 처리 중 (제출 후 응답 대기)
     if (isAsync && isProcessing) {
