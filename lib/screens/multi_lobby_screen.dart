@@ -451,10 +451,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.parties.values.every((party) => party.members.values
             .where((m) => m.isActive)
             .every((m) => m.characterId != null));
+    final allReady = room.parties.values.every((party) => party.members.values
+        .where((m) => m.isActive && m.uid != room.hostUid)
+        .every((m) => m.isReady));
     final canStart = isHost &&
         room.status == InstanceStatus.waiting &&
         room.roomPlayers.isNotEmpty &&
-        allCharactersSelected;
+        allCharactersSelected &&
+        allReady;
 
     return Column(
       children: [
@@ -561,14 +565,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ),
         ),
 
-        // 게임 시작 버튼 (호스트 전용)
-        if (isHost)
+        if (myPartyId != null && room.status == InstanceStatus.waiting)
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                if (!allCharactersSelected &&
-                    room.status == InstanceStatus.waiting)
+                if (isHost && !allCharactersSelected)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
@@ -578,24 +580,70 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                           color: Colors.orangeAccent, fontSize: 12),
                     ),
                   ),
-                ElevatedButton(
-                  onPressed:
-                      canStart ? () => _startGame(room.instanceId) : null,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    backgroundColor: const Color(0xFF7B2FBE),
-                    disabledBackgroundColor: Colors.white12,
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).multiLobbyStartGame,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
+                if (isHost)
+                  ElevatedButton(
+                    onPressed:
+                        canStart ? () => _startGame(room.instanceId) : null,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      backgroundColor: const Color(0xFF7B2FBE),
+                      disabledBackgroundColor: Colors.white12,
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context).multiLobbyStartGame,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  )
+                else
+                  _buildReadyButton(room, myPartyId!),
               ],
             ),
           ),
+        if (myPartyId != null && room.status != InstanceStatus.waiting)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: ElevatedButton(
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                disabledBackgroundColor: Colors.white12,
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 16, height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54),
+                  ),
+                  SizedBox(width: 8),
+                  Text('게임 시작 중...', style: TextStyle(fontSize: 16, color: Colors.white54)),
+                ],
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildReadyButton(MultiInstance room, String partyId) {
+    final uid = _myUid ?? '';
+    final party = room.parties[partyId];
+    final member = party?.members[uid];
+    final isReady = member?.isReady ?? false;
+    return ElevatedButton.icon(
+      onPressed: () => ref.read(multiGameProvider.notifier).toggleReady(partyId),
+      icon: Icon(isReady ? Icons.check_circle : Icons.radio_button_unchecked,
+          size: 20),
+      label: Text(
+        isReady ? '준비 완료' : '준비',
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        backgroundColor: isReady ? Colors.green : Colors.white12,
+        foregroundColor: Colors.white,
+      ),
     );
   }
 
@@ -876,10 +924,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.status == InstanceStatus.waiting &&
         room.isHost(_myUid ?? '');
 
+    final showReady = !isHost && member.isReady && room.status == InstanceStatus.waiting;
     return Chip(
         avatar: isHost
             ? const Icon(Icons.star, color: Colors.amber, size: 16)
-            : null,
+            : showReady
+                ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 16)
+                : null,
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -50,6 +50,7 @@ class PartyMember {
   final bool actionSubmitted;
   final Map<String, dynamic>? submittedAction;
   final DateTime? joinedAt;
+  final bool isReady;
 
   const PartyMember({
     required this.uid,
@@ -58,6 +59,7 @@ class PartyMember {
     this.actionSubmitted = false,
     this.submittedAction,
     this.joinedAt,
+    this.isReady = false,
   });
 
   factory PartyMember.fromJson(Map<String, dynamic> json) {
@@ -79,6 +81,7 @@ class PartyMember {
       actionSubmitted: json['action_submitted'] as bool? ?? false,
       submittedAction: json['submitted_action'] as Map<String, dynamic>?,
       joinedAt: joinedAt,
+      isReady: json['is_ready'] as bool? ?? false,
     );
   }
 
