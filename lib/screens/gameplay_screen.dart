@@ -1337,7 +1337,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
           // 2층: 캐릭터
           ...activeScene.charactersOnScene
-              .where((char) => char.imageUrl.isNotEmpty)
+              .where((char) => char.imageUrl.isNotEmpty && !char.characterId.startsWith('temp_'))
               .map((char) => _buildCharacterStage(char)),
 
           // 3층: 텍스트/UI (전체 스크롤)
