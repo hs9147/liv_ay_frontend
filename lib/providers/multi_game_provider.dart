@@ -176,6 +176,16 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     }
   }
 
+  Future<void> toggleReady(String partyId) async {
+    final instanceId = state.room?.instanceId;
+    if (instanceId == null) return;
+    try {
+      await _api.toggleReady(instanceId, partyId);
+    } catch (e) {
+      state = state.copyWith(error: () => _classifyError(e));
+    }
+  }
+
   Future<bool> requestJoinParty(String partyId) async {
     final instanceId = state.room?.instanceId;
     if (instanceId == null) return false;

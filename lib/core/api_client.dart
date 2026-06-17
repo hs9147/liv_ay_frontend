@@ -634,6 +634,11 @@ class ApiClient {
   Future<Map<String, dynamic>> createParty(String instanceId) async =>
       await _post('/multi/$instanceId/party/create');
 
+  Future<Map<String, dynamic>> toggleReady(
+    String instanceId,
+    String partyId,
+  ) async => await _post('/multi/$instanceId/party/$partyId/ready');
+
   Future<Map<String, dynamic>> requestJoinParty(
     String instanceId,
     String partyId,

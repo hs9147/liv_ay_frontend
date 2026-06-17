@@ -3507,16 +3507,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ButtonSegment(
                                 value: 'sync',
                                 label: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).ugcGameModeRealtime,
+                                  AppLocalizations.of(context).ugcGameModeTurn,
                                   style: const TextStyle(fontSize: 12),
                                 ),
                               ),
                               ButtonSegment(
                                 value: 'async',
                                 label: Text(
-                                  AppLocalizations.of(context).ugcGameModeTurn,
+                                  AppLocalizations.of(
+                                    context,
+                                  ).ugcGameModeRealtime,
                                   style: const TextStyle(fontSize: 12),
                                 ),
                               ),
@@ -3526,14 +3526,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               final newMode = s.first;
                               setState(() {
                                 _gameMode = newMode;
-                                if (newMode == 'async') {
-                                  if (_turnTimeLimit == 0)
-                                    _turnTimeLimit = 1;
-                                  else if (_turnTimeLimit > 60)
-                                    _turnTimeLimit = 60;
-                                } else if (_turnTimeLimit > 1440) {
-                                  _turnTimeLimit = 1440;
-                                }
                                 _scheduleSave();
                               });
                             },
@@ -3544,106 +3536,108 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).ugcTurnLimitLabel,
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          SizedBox(
-                            width: 180,
-                            child: Slider(
-                              value: _turnTimeLimit.toDouble(),
-                              min: _gameMode == 'async' ? 1.0 : 0.0,
-                              max: _gameMode == 'async' ? 60.0 : 1440.0,
-                              divisions: _gameMode == 'async' ? 59 : 48,
-                              label: _formatTimeLimit(_turnTimeLimit),
-                              onChanged: (v) => setState(() {
-                                _turnTimeLimit = v.round();
-                                _scheduleSave();
-                              }),
-                            ),
-                          ),
-                          Text(
-                            _formatTimeLimit(_turnTimeLimit),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (_turnTimeLimit > 0) ...[
+                      if (_gameMode == 'sync') ...[
                         const SizedBox(height: 12),
                         Row(
                           children: [
                             Text(
-                              AppLocalizations.of(
-                                context,
-                              ).ugcTimeoutChangeLabel,
+                              AppLocalizations.of(context).ugcTurnLimitLabel,
                               style: const TextStyle(
                                 color: Colors.white54,
                                 fontSize: 13,
                               ),
                             ),
                             const Spacer(),
-                            DropdownButton<String>(
-                              value: _timeoutChange,
-                              dropdownColor: const Color(0xFF1E1E2C),
+                            SizedBox(
+                              width: 180,
+                              child: Slider(
+                                value: _turnTimeLimit.toDouble(),
+                                min: 0.0,
+                                max: 1440.0,
+                                divisions: 48,
+                                label: _formatTimeLimit(_turnTimeLimit),
+                                onChanged: (v) => setState(() {
+                                  _turnTimeLimit = v.round();
+                                  _scheduleSave();
+                                }),
+                              ),
+                            ),
+                            Text(
+                              _formatTimeLimit(_turnTimeLimit),
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: Colors.white70,
                                 fontSize: 13,
                               ),
-                              underline: const SizedBox(),
-                              items: [
-                                DropdownMenuItem(
-                                  value: 'none',
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).ugcTimeoutChangeNone,
-                                  ),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'minor',
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).ugcTimeoutChangeMinor,
-                                  ),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'moderate',
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).ugcTimeoutChangeModerate,
-                                  ),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'drastic',
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).ugcTimeoutChangeDrastic,
-                                  ),
-                                ),
-                              ],
-                              onChanged: (v) {
-                                if (v != null)
-                                  setState(() {
-                                    _timeoutChange = v;
-                                    _scheduleSave();
-                                  });
-                              },
                             ),
                           ],
                         ),
+                        if (_turnTimeLimit > 0) ...[
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).ugcTimeoutChangeLabel,
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const Spacer(),
+                              DropdownButton<String>(
+                                value: _timeoutChange,
+                                dropdownColor: const Color(0xFF1E1E2C),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                ),
+                                underline: const SizedBox(),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: 'none',
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).ugcTimeoutChangeNone,
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'minor',
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).ugcTimeoutChangeMinor,
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'moderate',
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).ugcTimeoutChangeModerate,
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'drastic',
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).ugcTimeoutChangeDrastic,
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (v) {
+                                  if (v != null)
+                                    setState(() {
+                                      _timeoutChange = v;
+                                      _scheduleSave();
+                                    });
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                       const SizedBox(height: 12),
                       Column(

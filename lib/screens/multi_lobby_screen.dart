@@ -34,7 +34,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   // 방 설정 기본값
   String _gameMode = 'sync';
-  int _turnTimeLimit = 0;
+  int _turnTimeLimit = 300;
   String _timeoutChange = 'none';
   int _maxPlayers = 10;
   int _partySizeLimit = 4;
@@ -130,12 +130,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [];
-      // 멀티플레이 룸의 최대 인원은 콘텐츠에 설정된 max_players를 그대로 사용
       final contentMaxPlayers = (detail['max_players'] as int?) ?? _maxPlayers;
+      final contentGameMode = detail['game_mode'] as String? ?? _gameMode;
       if (mounted) {
         setState(() {
           _contentCharacters = chars;
           _maxPlayers = contentMaxPlayers;
+          _gameMode = contentGameMode;
         });
       }
     } catch (_) {
@@ -152,6 +153,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     );
     final name = (c['static'] as Map<String, dynamic>?)?['name'] as String?;
     return name ?? charId;
+  }
+
+  String _formatTimeLimit(int seconds) {
+    if (seconds >= 3600) return '${seconds ~/ 3600}시간';
+    return '${seconds ~/ 60}분';
   }
 
   void _goToGame(String instanceId, String partyId) {
@@ -380,8 +386,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final players = (room['room_players'] as Map?)?.length ?? 0;
     final maxPlayers = room['max_players'] as int? ?? 0;
     final gameMode = room['game_mode'] as String? ?? 'sync';
-    final modeLabel = gameMode == 'sync' ? '동기' : '비동기';
+    final l10n = AppLocalizations.of(context);
+    final modeLabel = gameMode == 'sync' ? l10n.multiLobbySyncMode : l10n.multiLobbyAsyncMode;
     final modeColor = gameMode == 'sync' ? Colors.blueAccent : Colors.orangeAccent;
+    final turnTimeLimit = room['turn_time_limit'] as int? ?? 0;
     final isFull = maxPlayers > 0 && players >= maxPlayers;
 
     return Card(
@@ -410,6 +418,15 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 style: TextStyle(color: modeColor, fontSize: 10),
               ),
             ),
+            if (turnTimeLimit > 0 && gameMode == 'sync') ...[
+              const SizedBox(width: 6),
+              Icon(Icons.timer, color: Colors.white38, size: 11),
+              const SizedBox(width: 2),
+              Text(
+                _formatTimeLimit(turnTimeLimit),
+                style: const TextStyle(color: Colors.white38, fontSize: 10),
+              ),
+            ],
           ],
         ),
         subtitle: Text(
@@ -451,10 +468,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.parties.values.every((party) => party.members.values
             .where((m) => m.isActive)
             .every((m) => m.characterId != null));
+    final allReady = room.parties.values.every((party) => party.members.values
+        .where((m) => m.isActive && m.uid != room.hostUid)
+        .every((m) => m.isReady));
     final canStart = isHost &&
         room.status == InstanceStatus.waiting &&
         room.roomPlayers.isNotEmpty &&
-        allCharactersSelected;
+        allCharactersSelected &&
+        allReady;
 
     return Column(
       children: [
@@ -512,7 +533,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  room.gameMode == 'sync' ? '동기 모드' : '비동기 모드',
+                  room.gameMode == 'sync'
+                      ? AppLocalizations.of(context).multiLobbySyncMode
+                      : AppLocalizations.of(context).multiLobbyAsyncMode,
                   style: TextStyle(
                     color: room.gameMode == 'sync'
                         ? Colors.blueAccent
@@ -521,6 +544,27 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   ),
                 ),
               ),
+              if (room.turnTimeLimit > 0 && room.gameMode == 'sync') ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.white10,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.timer, color: Colors.white54, size: 12),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatTimeLimit(room.turnTimeLimit),
+                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -561,14 +605,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ),
         ),
 
-        // 게임 시작 버튼 (호스트 전용)
-        if (isHost)
+        if (myPartyId != null && room.status == InstanceStatus.waiting)
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                if (!allCharactersSelected &&
-                    room.status == InstanceStatus.waiting)
+                if (isHost && !allCharactersSelected)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
@@ -578,24 +620,70 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                           color: Colors.orangeAccent, fontSize: 12),
                     ),
                   ),
-                ElevatedButton(
-                  onPressed:
-                      canStart ? () => _startGame(room.instanceId) : null,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    backgroundColor: const Color(0xFF7B2FBE),
-                    disabledBackgroundColor: Colors.white12,
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).multiLobbyStartGame,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
+                if (isHost)
+                  ElevatedButton(
+                    onPressed:
+                        canStart ? () => _startGame(room.instanceId) : null,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      backgroundColor: const Color(0xFF7B2FBE),
+                      disabledBackgroundColor: Colors.white12,
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context).multiLobbyStartGame,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  )
+                else
+                  _buildReadyButton(room, myPartyId!),
               ],
             ),
           ),
+        if (myPartyId != null && room.status != InstanceStatus.waiting)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: ElevatedButton(
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                disabledBackgroundColor: Colors.white12,
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 16, height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54),
+                  ),
+                  SizedBox(width: 8),
+                  Text('게임 시작 중...', style: TextStyle(fontSize: 16, color: Colors.white54)),
+                ],
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildReadyButton(MultiInstance room, String partyId) {
+    final uid = _myUid ?? '';
+    final party = room.parties[partyId];
+    final member = party?.members[uid];
+    final isReady = member?.isReady ?? false;
+    return ElevatedButton.icon(
+      onPressed: () => ref.read(multiGameProvider.notifier).toggleReady(partyId),
+      icon: Icon(isReady ? Icons.check_circle : Icons.radio_button_unchecked,
+          size: 20),
+      label: Text(
+        isReady ? '준비 완료' : '준비',
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        backgroundColor: isReady ? Colors.green : Colors.white12,
+        foregroundColor: Colors.white,
+      ),
     );
   }
 
@@ -731,7 +819,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final activeMembers = party.members.values
         .where((m) =>
             m.status == MemberStatus.active || m.status == MemberStatus.solo)
-        .toList();
+        .toList()
+      ..sort((a, b) => (a.joinedAt ?? DateTime(9999))
+          .compareTo(b.joinedAt ?? DateTime(9999)));
     final isFull = activeMembers.length >= room.partySizeLimit;
     final isLobby = room.status == InstanceStatus.waiting;
     final canJoin = isLobby && !isMyParty && !isFull;
@@ -865,6 +955,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         : member.uid.substring(0, 6);
     final charId = member.characterId;
     final isMe = member.uid == (_myUid ?? '');
+    final isHost = room.isHost(member.uid);
     Color color = Colors.white10;
     if (member.status == MemberStatus.active && charId != null) {
       color = const Color(0xFF1A3A1A);
@@ -873,14 +964,20 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.status == InstanceStatus.waiting &&
         room.isHost(_myUid ?? '');
 
+    final showReady = !isHost && member.isReady && room.status == InstanceStatus.waiting;
     return Chip(
+        avatar: isHost
+            ? const Icon(Icons.star, color: Colors.amber, size: 16)
+            : showReady
+                ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 16)
+                : null,
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(name,
                 style: const TextStyle(
                     color: Colors.white, fontSize: 11)),
-            if (charId != null)
+            if (charId != null && (isMyParty || _characterSelectionPublic))
               Text(_charName(charId),
                   style: const TextStyle(
                       color: Colors.greenAccent, fontSize: 10)),
@@ -1085,6 +1182,10 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
     super.initState();
     _gameMode = widget.gameMode;
     _turnTimeLimit = widget.turnTimeLimit;
+    final minTime = _gameMode == 'async' ? 60 : 300;
+    final maxTime = _gameMode == 'async' ? 1800 : 86400;
+    if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
+    if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
     _timeoutChange = widget.timeoutChange;
     _partySizeLimit = widget.partySizeLimit;
     _allowLateJoin = widget.allowLateJoin;
@@ -1150,19 +1251,24 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
               onChanged: (v) => setState(() => _partySizeLimit = v.round()),
             ),
 
-            // 턴 제한 시간
-            _sectionLabel(
-                '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit == 0 ? l10n.multiLobbyNoTimeLimit : "${_turnTimeLimit}s"}'),
-            Slider(
-              value: _turnTimeLimit.toDouble(),
-              min: 0, max: 300,
-              divisions: 30,
-              activeColor: const Color(0xFF7B2FBE),
-              onChanged: (v) => setState(() => _turnTimeLimit = v.round()),
-            ),
+            if (_gameMode == 'sync') ...[
+              // 턴 제한 시간
+              _sectionLabel(
+                  '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? "${_turnTimeLimit ~/ 60}분" : "${_turnTimeLimit ~/ 3600}시간"}'),
+              Slider(
+                value: _turnTimeLimit.toDouble(),
+                min: 300,
+                max: 86400,
+                divisions: 47,
+                activeColor: const Color(0xFF7B2FBE),
+                onChanged: (v) {
+                  var val = (v / 1800).round() * 1800;
+                  if (val < 300) val = 300;
+                  setState(() => _turnTimeLimit = val);
+                },
+              ),
 
-            // 타임아웃 변화
-            if (_turnTimeLimit > 0) ...[
+              // 타임아웃 변화
               _sectionLabel(l10n.multiLobbyTimeoutChange),
               Wrap(
                 spacing: 8,
@@ -1237,7 +1343,13 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
   Widget _modeChip(String value, String label) => ChoiceChip(
         label: Text(label),
         selected: _gameMode == value,
-        onSelected: (_) => setState(() => _gameMode = value),
+        onSelected: (_) => setState(() {
+          _gameMode = value;
+          final minTime = _gameMode == 'async' ? 60 : 300;
+          final maxTime = _gameMode == 'async' ? 1800 : 86400;
+          if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
+          if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
+        }),
         selectedColor: const Color(0xFF7B2FBE),
         labelStyle: TextStyle(
             color: _gameMode == value ? Colors.white : Colors.white54),

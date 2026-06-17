@@ -46,16 +46,22 @@ class QueueItem {
 class PartyMember {
   final String uid;
   final String? characterId;
+  final String? characterName;
   final MemberStatus status;
   final bool actionSubmitted;
   final Map<String, dynamic>? submittedAction;
+  final DateTime? joinedAt;
+  final bool isReady;
 
   const PartyMember({
     required this.uid,
     this.characterId,
+    this.characterName,
     this.status = MemberStatus.active,
     this.actionSubmitted = false,
     this.submittedAction,
+    this.joinedAt,
+    this.isReady = false,
   });
 
   factory PartyMember.fromJson(Map<String, dynamic> json) {
@@ -67,12 +73,18 @@ class PartyMember {
       'ai_controlled' => MemberStatus.aiControlled,
       _ => MemberStatus.active,
     };
+    DateTime? joinedAt;
+    final rawJoined = json['joined_at'] as String?;
+    if (rawJoined != null) joinedAt = DateTime.tryParse(rawJoined)?.toLocal();
     return PartyMember(
       uid: json['uid'] as String? ?? '',
       characterId: json['character_id'] as String?,
+      characterName: json['character_name'] as String?,
       status: status,
       actionSubmitted: json['action_submitted'] as bool? ?? false,
       submittedAction: json['submitted_action'] as Map<String, dynamic>?,
+      joinedAt: joinedAt,
+      isReady: json['is_ready'] as bool? ?? false,
     );
   }
 

@@ -59,6 +59,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   void _startTimeoutTimer(Party party, int timeLimitSec) {
     _timeoutTimer?.cancel();
     if (timeLimitSec <= 0 || party.timerState.isPaused) return;
+    final room = ref.read(multiGameProvider).room;
+    if (room?.gameMode == 'async') return;
     final elapsed = party.timerState.elapsed();
     final remaining = timeLimitSec - elapsed;
     if (remaining <= 0) {
@@ -243,13 +245,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           // 메인 레이아웃
           Column(
             children: [
-              const SizedBox(height: 48),
+              SizedBox(height: MediaQuery.of(context).padding.top),
 
               // 파티 상태 바 (내 파티 제출 현황)
               _buildPartyStatusBar(party, room, uid),
-
-              // 파티 일시 중지 안내 (응답 없음 누적)
-              if (party.status == 'paused') _buildPausedBanner(context),
 
               // 게임 진행현황 (참가자 수 기반 싱글/멀티 + 동기/비동기 모드 배지)
               Align(
@@ -286,13 +285,36 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          isAsync ? '비동기 모드' : '동기 모드',
+                          isAsync ? '실시간 모드' : '턴제 모드',
                           style: TextStyle(
                             color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
                             fontSize: 10,
                           ),
                         ),
                       ),
+                      if (timeLimitSec > 0 && !isAsync) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white10,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.timer, color: Colors.white54, size: 10),
+                              const SizedBox(width: 3),
+                              Text(
+                                timeLimitSec >= 3600
+                                    ? '${timeLimitSec ~/ 3600}시간'
+                                    : '${timeLimitSec ~/ 60}분',
+                                style: const TextStyle(color: Colors.white54, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -302,7 +324,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               if (!isAsync) _buildRoomQueueBar(room, widget.partyId),
 
               // 타이머
-              if (timeLimitSec > 0)
+              if (timeLimitSec > 0 && !isAsync)
                 TurnTimerWidget(
                   timerState: party.timerState,
                   timeLimitSec: timeLimitSec,
@@ -364,7 +386,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           // 뒤로가기 (나가기 메뉴)
           Positioned(
             left: 12,
-            top: 4,
+            top: MediaQuery.of(context).padding.top + 4,
             child: FloatingActionButton.small(
               onPressed: _showExitMenu,
               backgroundColor: const Color(0xFF2D2D4E),
@@ -375,14 +397,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           // 액션 메뉴 (솔로 전환, 추방 투표)
           Positioned(
             left: 16,
-            top: 96,
+            top: MediaQuery.of(context).padding.top + 48,
             child: _buildActionsMenu(room, party, uid),
           ),
 
           // 채팅 버튼 (미읽음 뱃지 포함)
           Positioned(
             right: 16,
-            top: 96,
+            top: MediaQuery.of(context).padding.top + 48,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -423,7 +445,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           // 채팅 패널 (항상 마운트, 폴링 유지)
           Positioned(
             right: 0,
-            top: 48,
+            top: MediaQuery.of(context).padding.top,
             bottom: 0,
             width: MediaQuery.of(context).size.width * 0.85,
             child: Offstage(
@@ -691,7 +713,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final alreadySubmitted = myMember?.actionSubmitted == true;
     final isProcessing = party.displaySceneStatus == 'processing';
 
-    // 비동기 모드: 씬 처리 중 (제출 후 응답 대기)
+    // 실시간 모드: 씬 처리 중 (큐 응답 대기)
     if (isAsync && isProcessing) {
       return Container(
         color: const Color(0xFF10101A),
