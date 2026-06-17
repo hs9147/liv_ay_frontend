@@ -751,7 +751,8 @@ class ApiClient {
 
   // ── TTS 합성 ─────────────────────────────────────────────
   /// tts_configs 항목의 text / voice_profile 을 그대로 넘겨 WAV 바이트를 반환.
-  Future<List<int>> synthesizeTts({
+  /// 반환: (bytes, coinSpent) — coinSpent=0이면 캐시 히트(무료).
+  Future<(List<int>, int)> synthesizeTts({
     required String text,
     String tone = '차분',
     double pitch = 0.0,
@@ -777,7 +778,10 @@ class ApiClient {
         responseType: ResponseType.bytes,
       ),
     );
-    return res.data as List<int>;
+    final coinSpent = int.tryParse(
+      res.headers.value('X-Coin-Spent') ?? '',
+    ) ?? 0;
+    return (res.data as List<int>, coinSpent);
   }
   
   Future<Object?> _getToken() async {
