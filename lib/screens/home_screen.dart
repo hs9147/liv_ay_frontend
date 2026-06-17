@@ -898,8 +898,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.play_circle_filled,
+            Icon(
+              instanceId != null ? Icons.groups : Icons.play_circle_filled,
               color: Colors.orangeAccent,
               size: 32,
             ),
