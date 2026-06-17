@@ -164,6 +164,7 @@ class TimerState {
 
 class Party {
   final String partyId;
+  final String? name;
   final String status;
   final int turnCount;
   final int consecutiveNoResponse;
@@ -177,6 +178,7 @@ class Party {
 
   const Party({
     required this.partyId,
+    this.name,
     this.status = 'active',
     this.turnCount = 0,
     this.consecutiveNoResponse = 0,
@@ -218,6 +220,7 @@ class Party {
     }
     return Party(
       partyId: json['party_id'] as String? ?? '',
+      name: json['name'] as String?,
       status: json['status'] as String? ?? 'active',
       turnCount: json['turn_count'] as int? ?? 0,
       consecutiveNoResponse: json['consecutive_no_response'] as int? ?? 0,

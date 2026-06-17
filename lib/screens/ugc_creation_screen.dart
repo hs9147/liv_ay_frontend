@@ -2207,6 +2207,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': user.maxCharacters,
         'max_events': user.maxEvents,
+        'source_language': ref.read(userProvider).uiLanguage,
         if (_contentId != null) 'content_id': _contentId,
       })) {
         if (!mounted) break;

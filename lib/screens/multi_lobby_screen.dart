@@ -30,6 +30,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   bool _loadingCharacters = false;
   List<Map<String, dynamic>> _publicRooms = [];
   bool _loadingPublicRooms = false;
+  final Map<String, String> _partyNames = {};
 
   // 방 설정 기본값
   String _gameMode = 'sync';
@@ -41,9 +42,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   bool _allowPartyChange = true;
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
-
-  // 사용 가능 캐릭터 목록
-  final List<Map<String, dynamic>> _characters = [];
 
   @override
   void initState() {
@@ -146,61 +144,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     }
   }
 
-  Future<void> _showCharacterPicker() async {
-    if (_contentCharacters.isEmpty) await _loadCharacters();
-    if (!mounted || _contentCharacters.isEmpty) return;
-
-    final charId = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
-      builder: (_) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              '캐릭터 선택',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _contentCharacters.length,
-              itemBuilder: (ctx, i) {
-                final c = _contentCharacters[i];
-                final cId = c['character_id'] as String? ?? '';
-                final stat = c['static'] as Map<String, dynamic>? ?? {};
-                final name = stat['name'] as String? ?? cId;
-                final isProtag = c['is_protagonist'] as bool? ?? false;
-                return ListTile(
-                  title: Text(name, style: const TextStyle(color: Colors.white)),
-                  subtitle: isProtag
-                      ? const Text('주인공', style: TextStyle(color: Colors.amber, fontSize: 11))
-                      : null,
-                  onTap: () => Navigator.pop(ctx, cId),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (charId != null && mounted) {
-      await ref.read(multiGameProvider.notifier).selectCharacter(charId);
-    }
-  }
-
-  String _myCharacterLabel(Party party, String uid) {
-    final charId = party.members[uid]?.characterId;
-    if (charId == null) return '캐릭터 선택';
-    return _charName(charId);
-  }
-
   /// 캐릭터 ID → 이름 (없으면 ID 그대로)
   String _charName(String charId) {
     final c = _contentCharacters.firstWhere(
@@ -279,85 +222,6 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     }
   }
 
-  Future<void> _selectCharacter(
-      MultiInstance room, String partyId) async {
-    final chars = _characters;
-    if (chars.isEmpty) {
-      // 직접 입력 폼
-      _showCharacterInputDialog(room, partyId);
-      return;
-    }
-    await showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (_) => _CharacterPickerSheet(
-        characters: chars,
-        currentCharacterId:
-            room.parties[partyId]?.members[_myUid ?? '']?.characterId,
-        onSelect: (charId) async {
-          await ref
-              .read(multiGameProvider.notifier)
-              .selectCharacter(charId);
-        },
-      ),
-    );
-  }
-
-  void _showCharacterInputDialog(MultiInstance room, String partyId) {
-    final ctrl = TextEditingController(
-      text:
-          room.parties[partyId]?.members[_myUid ?? '']?.characterId ?? '',
-    );
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
-        title: Text(
-          AppLocalizations.of(context).multiLobbySelectCharacter,
-          style: const TextStyle(color: Colors.white),
-        ),
-        content: TextField(
-          controller: ctrl,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            hintText: AppLocalizations.of(context).multiLobbyCharacterIdHint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            filled: true,
-            fillColor: Colors.white10,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel,
-                style: const TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final charId = ctrl.text.trim();
-              if (charId.isNotEmpty) {
-                await ref
-                    .read(multiGameProvider.notifier)
-                    .selectCharacter(charId);
-              }
-              if (ctx.mounted) Navigator.pop(ctx);
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7B2FBE)),
-            child: Text(AppLocalizations.of(context).confirm),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── Build ─────────────────────────────────────────────────────
 
   @override
@@ -371,6 +235,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       if (uid == null) return;
       final r = next.room;
       if (r == null) return;
+      for (final entry in r.parties.entries) {
+        final serverName = entry.value.name;
+        if (serverName != null && serverName.isNotEmpty) {
+          _partyNames[entry.key] = serverName;
+        }
+      }
       if (r.status == InstanceStatus.active) {
         final partyId = r.myPartyId(uid);
         if (partyId != null) {
@@ -666,8 +536,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               if (room.gameRules.isNotEmpty) const SizedBox(height: 8),
               _buildUnassignedPlayers(room, uid),
               const SizedBox(height: 8),
-              ...room.parties.entries.map((e) => _buildPartyCard(
-                    room, e.key, e.value, uid, myPartyId)),
+              ...room.parties.entries.toList().asMap().entries.map((indexed) {
+                final partyEntry = indexed.value;
+                return _buildPartyCard(
+                    room, partyEntry.key, partyEntry.value, uid, myPartyId,
+                    indexed.key + 1);
+              }),
               const SizedBox(height: 8),
               if (myPartyId == null)
                 OutlinedButton.icon(
@@ -851,6 +725,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     Party party,
     String myUid,
     String? myPartyId,
+    int partyIndex,
   ) {
     final isMyParty = myPartyId == partyId;
     final activeMembers = party.members.values
@@ -879,11 +754,24 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           children: [
             Row(
               children: [
-                Text(
-                  AppLocalizations.of(context)
-                      .multiLobbyPartyN(partyId.substring(0, 4)),
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                GestureDetector(
+                  onTap: isMyParty ? () => _showPartyNameEditor(partyId, partyIndex) : null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _partyNames[partyId] ??
+                            AppLocalizations.of(context)
+                                .multiLobbyPartyN(partyIndex.toString()),
+                        style: const TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.bold),
+                      ),
+                      if (isMyParty) ...[
+                        const SizedBox(width: 4),
+                        const Icon(Icons.edit, color: Colors.white38, size: 14),
+                      ],
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -957,19 +845,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   .map((m) => _buildMemberChip(room, m, isMyParty, partyId))
                   .toList(),
             ),
-            if (isMyParty && room.characterSelection == 'player') ...[
+            if (isMyParty &&
+                room.characterSelection == 'player' &&
+                room.status == InstanceStatus.waiting) ...[
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.face, size: 16, color: Color(0xFF7B2FBE)),
-                  label: Text(
-                    _myCharacterLabel(party, myUid),
-                    style: const TextStyle(color: Color(0xFF7B2FBE), fontSize: 12),
-                  ),
-                  onPressed: _showCharacterPicker,
-                ),
-              ),
+              _buildCharacterList(room, partyId, party, myUid),
             ],
           ],
         ),
@@ -993,14 +873,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.status == InstanceStatus.waiting &&
         room.isHost(_myUid ?? '');
 
-    return GestureDetector(
-      onTap: isMe &&
-              isMyParty &&
-              room.characterSelection == 'player' &&
-              room.status == InstanceStatus.waiting
-          ? () => _selectCharacter(room, partyId)
-          : null,
-      child: Chip(
+    return Chip(
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1010,16 +883,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             if (charId != null)
               Text(_charName(charId),
                   style: const TextStyle(
-                      color: Colors.greenAccent, fontSize: 10))
-            else if (isMe &&
-                isMyParty &&
-                room.characterSelection == 'player' &&
-                room.status == InstanceStatus.waiting)
-              Text(
-                AppLocalizations.of(context).multiLobbySelectCharacter,
-                style: const TextStyle(
-                    color: Colors.orangeAccent, fontSize: 10),
-              ),
+                      color: Colors.greenAccent, fontSize: 10)),
           ],
         ),
         backgroundColor: color,
@@ -1030,7 +894,117 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ? const Icon(Icons.close, size: 16, color: Colors.redAccent)
             : null,
         onDeleted: canKick ? () => _confirmKick(partyId, member.uid, name) : null,
+    );
+  }
+
+  void _showPartyNameEditor(String partyId, int partyIndex) {
+    final l10n = AppLocalizations.of(context);
+    final ctrl = TextEditingController(
+      text: _partyNames[partyId] ??
+          l10n.multiLobbyPartyN(partyIndex.toString()),
+    );
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: Text(l10n.multiLobbyPartyNameHint,
+            style: const TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            hintText: l10n.multiLobbyPartyNameHint,
+            hintStyle: const TextStyle(color: Colors.white38),
+            filled: true,
+            fillColor: Colors.white10,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel,
+                style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final name = ctrl.text.trim();
+              if (name.isNotEmpty) {
+                setState(() => _partyNames[partyId] = name);
+                ref.read(multiGameProvider.notifier).renameParty(partyId, name);
+              }
+              Navigator.pop(ctx);
+            },
+            style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF7B2FBE)),
+            child: Text(l10n.confirm),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildCharacterList(
+      MultiInstance room, String partyId, Party party, String myUid) {
+    if (_contentCharacters.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final myMember = party.members[myUid];
+    final myCharId = myMember?.characterId;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppLocalizations.of(context).multiLobbySelectCharacter,
+          style: const TextStyle(
+              color: Colors.white54, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: _contentCharacters.map((c) {
+            final cId = c['character_id'] as String? ?? '';
+            final stat = c['static'] as Map<String, dynamic>? ?? {};
+            final name = stat['name'] as String? ?? cId;
+            final selected = cId == myCharId;
+            return GestureDetector(
+              onTap: () =>
+                  ref.read(multiGameProvider.notifier).selectCharacter(cId),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? const Color(0xFF7B2FBE).withOpacity(0.2)
+                      : Colors.white10,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: selected
+                        ? const Color(0xFF7B2FBE)
+                        : Colors.white12,
+                  ),
+                ),
+                child: Text(
+                  name,
+                  style: TextStyle(
+                    color: selected ? const Color(0xFF7B2FBE) : Colors.white54,
+                    fontSize: 12,
+                    fontWeight:
+                        selected ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 
@@ -1307,78 +1281,4 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
           ),
         ],
       );
-}
-
-// ── Character Picker Bottom Sheet ─────────────────────────────────────────────
-
-class _CharacterPickerSheet extends StatelessWidget {
-  final List<Map<String, dynamic>> characters;
-  final String? currentCharacterId;
-  final Future<void> Function(String) onSelect;
-
-  const _CharacterPickerSheet({
-    required this.characters,
-    this.currentCharacterId,
-    required this.onSelect,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 36, height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context).multiLobbySelectCharacter,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          ...characters.map((char) {
-            final charId = char['character_id'] as String? ?? '';
-            final charName = char['name'] as String? ?? charId;
-            final isSelected = charId == currentCharacterId;
-            return ListTile(
-              leading: CircleAvatar(
-                backgroundColor: isSelected
-                    ? const Color(0xFF7B2FBE)
-                    : Colors.white12,
-                child: Text(
-                  charName.isNotEmpty ? charName[0].toUpperCase() : '?',
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-              title: Text(charName,
-                  style: const TextStyle(color: Colors.white)),
-              subtitle: Text(charId,
-                  style: const TextStyle(
-                      color: Colors.white38, fontSize: 11)),
-              trailing: isSelected
-                  ? const Icon(Icons.check_circle,
-                      color: Color(0xFF7B2FBE))
-                  : null,
-              onTap: () async {
-                await onSelect(charId);
-                if (context.mounted) Navigator.pop(context);
-              },
-            );
-          }),
-        ],
-      ),
-    );
-  }
 }
