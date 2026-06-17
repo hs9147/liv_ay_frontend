@@ -235,6 +235,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       if (uid == null) return;
       final r = next.room;
       if (r == null) return;
+      for (final entry in r.parties.entries) {
+        final serverName = entry.value.name;
+        if (serverName != null && serverName.isNotEmpty) {
+          _partyNames[entry.key] = serverName;
+        }
+      }
       if (r.status == InstanceStatus.active) {
         final partyId = r.myPartyId(uid);
         if (partyId != null) {
@@ -929,6 +935,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               final name = ctrl.text.trim();
               if (name.isNotEmpty) {
                 setState(() => _partyNames[partyId] = name);
+                ref.read(multiGameProvider.notifier).renameParty(partyId, name);
               }
               Navigator.pop(ctx);
             },

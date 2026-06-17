@@ -167,7 +167,7 @@ class AppLocalizations {
   String dashRevenueRate(String rate) => _f('dashRevenueRate', {'rate': rate});
   String get dashRevenueRule1 => _t('dashRevenueRule1');
   String get dashRevenueRule2 => _t('dashRevenueRule2');
-  String get dashRevenueRule3 => _t('dashRevenueRule3');
+
   String get dashCurrentRankLabel => _t('dashCurrentRankLabel');
   String dashTopRank(String rank) => _f('dashTopRank', {'rank': rank});
   String dashAppliedRate(String rate) => _f('dashAppliedRate', {'rate': rate});
@@ -179,9 +179,6 @@ class AppLocalizations {
   String get dashPendingLabel => _t('dashPendingLabel');
   String dashPendingAmount(String amount) =>
       _f('dashPendingAmount', {'amount': amount});
-  String get dashExcludedLabel => _t('dashExcludedLabel');
-  String dashExcludedAmount(String amount) =>
-      _f('dashExcludedAmount', {'amount': amount});
   String get dashCashoutNeedsPro => _t('dashCashoutNeedsPro');
   String dashCashoutMinAmount(String amount) =>
       _f('dashCashoutMinAmount', {'amount': amount});
@@ -1712,7 +1709,7 @@ class AppLocalizations {
     'dashRevenueRate': '내 콘텐츠에서 발생한 코인 소비량의 {rate}%가 캐시로 정산됩니다.',
     'dashRevenueRule1': '수익 적립 시점 기준 14일 후부터 정산 신청이 가능합니다.',
     'dashRevenueRule2': '정산 신청된 금액은 익월 10일에 일괄 지급됩니다.',
-    'dashRevenueRule3': '비정상적인 소비(어비징) 내역은 정산 기준에 따라 제외됩니다.',
+
     'dashCurrentRankLabel': '현재 크리에이터 랝킹',
     'dashTopRank': 'Top {rank} 위',
     'dashAppliedRate': '적용 수익률: {rate}%',
@@ -1721,8 +1718,7 @@ class AppLocalizations {
     'dashCashableAmount': '{amount} 캐시',
     'dashPendingLabel': '정산 대기 내역',
     'dashPendingAmount': '+{amount} 캐시',
-    'dashExcludedLabel': '정산 제외 내역',
-    'dashExcludedAmount': '-{amount} 캐시',
+
     'dashCashoutNeedsPro': '현금화 신청 (PRO 크리에이터 등급 필요)',
     'dashCashoutMinAmount': '최소 10,000캐시 이상 필요 (현재 {amount})',
     'dashCashoutButton': '수익 현금화 신청',
@@ -2631,8 +2627,7 @@ class AppLocalizations {
     'dashRevenueRule1': 'Settlement requests available 14 days after accrual.',
     'dashRevenueRule2':
         'Approved amounts are paid on the 10th of the following month.',
-    'dashRevenueRule3':
-        'Abusive consumption is excluded per settlement policy.',
+
     'dashCurrentRankLabel': 'Current Creator Ranking',
     'dashTopRank': 'Top {rank}',
     'dashAppliedRate': 'Rate: {rate}%',
@@ -2641,8 +2636,7 @@ class AppLocalizations {
     'dashCashableAmount': '{amount} cash',
     'dashPendingLabel': 'Pending',
     'dashPendingAmount': '+{amount} cash',
-    'dashExcludedLabel': 'Excluded',
-    'dashExcludedAmount': '-{amount} cash',
+
     'dashCashoutNeedsPro': 'Cashout (PRO Creator required)',
     'dashCashoutMinAmount': 'Minimum 10,000 cash required (current: {amount})',
     'dashCashoutButton': 'Request Cashout',
@@ -3528,7 +3522,6 @@ class AppLocalizations {
     'dashRevenueRate': 'コンテンツでのコイン消費量の{rate}%がキャッシュとして精算されます。',
     'dashRevenueRule1': '収益発生から14日後に精算申請が可能です。',
     'dashRevenueRule2': '申請された金額は翌月10日に一括支払われます。',
-    'dashRevenueRule3': '異常消費(アービング)は精算対象外となります。',
     'dashCurrentRankLabel': 'クリエイターランキング',
     'dashTopRank': 'Top {rank}',
     'dashAppliedRate': '適用収益率: {rate}%',
@@ -3537,8 +3530,6 @@ class AppLocalizations {
     'dashCashableAmount': '{amount} キャッシュ',
     'dashPendingLabel': '精算待ち',
     'dashPendingAmount': '+{amount} キャッシュ',
-    'dashExcludedLabel': '精算除外',
-    'dashExcludedAmount': '-{amount} キャッシュ',
     'dashCashoutNeedsPro': '出金申請 (PROクリエイター必要)',
     'dashCashoutMinAmount': '最低10,000キャッシュ必要 (現在: {amount})',
     'dashCashoutButton': '収益出金申請',
@@ -4343,7 +4334,6 @@ class AppLocalizations {
     'dashRevenueRate': '您内容产生的金币消耗量的{rate}%将以现金结算。',
     'dashRevenueRule1': '收益累积14天后可申请结算。',
     'dashRevenueRule2': '申请金额于次月10日统一支付。',
-    'dashRevenueRule3': '异常消费（刷量）将按结算规定排除。',
     'dashCurrentRankLabel': '创作者排名',
     'dashTopRank': 'Top {rank}',
     'dashAppliedRate': '适用收益率: {rank}%',
@@ -4352,8 +4342,6 @@ class AppLocalizations {
     'dashCashableAmount': '{amount} Cash',
     'dashPendingLabel': '待结算',
     'dashPendingAmount': '+{amount} Cash',
-    'dashExcludedLabel': '已排除结算',
-    'dashExcludedAmount': '-{amount} Cash',
     'dashCashoutNeedsPro': '提现申请（需要PRO创作者等级）',
     'dashCashoutMinAmount': '最低需10,000 Cash（当前: {amount}）',
     'dashCashoutButton': '申请提现',

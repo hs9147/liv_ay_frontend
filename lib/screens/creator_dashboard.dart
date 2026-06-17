@@ -171,8 +171,6 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   revenue['cashable_coin'] as int? ?? 0;
               final int pendingAmount =
                   revenue['pending_coin'] as int? ?? 0;
-              final int excludedAmount =
-                  revenue['excluded_coin'] as int? ?? 0;
               final int rank = revenue['rank'] as int? ?? 0;
               final int rate =
                   revenue['revenue_rate'] as int? ?? 0;
@@ -188,7 +186,6 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   _buildRevenueCard(
                       cashableAmount,
                       pendingAmount,
-                      excludedAmount,
                       user.isProCreator),
                   if (user.isProCreator && cashRateAsync != null) ...[
                     const SizedBox(height: 16),
@@ -208,7 +205,6 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   _buildRuleBullet(l10n.dashRevenueRate(rate.toString())),
                   _buildRuleBullet(l10n.dashRevenueRule1),
                   _buildRuleBullet(l10n.dashRevenueRule2),
-                  _buildRuleBullet(l10n.dashRevenueRule3, color: Colors.redAccent),
                 ],
               );
             },
@@ -264,7 +260,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
   }
 
   Widget _buildRevenueCard(
-      int cashable, int pending, int excluded, bool isProCreator) {
+      int cashable, int pending, bool isProCreator) {
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
@@ -290,25 +286,6 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   style: const TextStyle(color: Colors.white70)),
               Text(l10n.dashPendingAmount(pending.toString()),
                   style: const TextStyle(color: Colors.white)),
-            ],
-          ),
-          const Divider(color: Colors.white12, height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.info_outline,
-                      color: Colors.redAccent, size: 16),
-                  const SizedBox(width: 4),
-                  Text(l10n.dashExcludedLabel,
-                      style: const TextStyle(color: Colors.redAccent)),
-                ],
-              ),
-              Text(l10n.dashExcludedAmount(excluded.toString()),
-                  style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 24),
