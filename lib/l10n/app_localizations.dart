@@ -321,6 +321,10 @@ class AppLocalizations {
   String get multiLobbyCharacterIdHint => _t('multiLobbyCharacterIdHint');
   String get multiLobbyJoinVotePending => _t('multiLobbyJoinVotePending');
   String get multiLobbyLeaveParty => _t('multiLobbyLeaveParty');
+  String get multiLobbyLeaveConfirmTitle => _t('multiLobbyLeaveConfirmTitle');
+  String get multiLobbyLeaveConfirmContent => _t('multiLobbyLeaveConfirmContent');
+  String get multiLobbyLeaveConfirmSoloContent => _t('multiLobbyLeaveConfirmSoloContent');
+  String get multiLobbyPartyNameHint => _t('multiLobbyPartyNameHint');
   String get multiLobbyKickConfirmTitle => _t('multiLobbyKickConfirmTitle');
   String multiLobbyKickConfirmContent(String nickname) =>
       _f('multiLobbyKickConfirmContent', {'nickname': nickname});
@@ -1847,7 +1851,11 @@ class AppLocalizations {
     'multiLobbyCharacterSelectionPending': '모든 파티원이 캐릭터를 선택해야 게임을 시작할 수 있습니다.',
     'multiLobbyCharacterIdHint': '캐릭터 ID 입력',
     'multiLobbyJoinVotePending': '합류 신청 투표 진행 중',
-    'multiLobbyLeaveParty': '탈퇴',
+    'multiLobbyLeaveParty': '나가기',
+    'multiLobbyLeaveConfirmTitle': '파티 나가기',
+    'multiLobbyLeaveConfirmContent': '파티에서 나가시겠습니까?',
+    'multiLobbyLeaveConfirmSoloContent': '혼자 있는 파티를 나가면 파티가 삭제됩니다. 나가시겠습니까?',
+    'multiLobbyPartyNameHint': '파티 이름 입력',
     'multiLobbyKickConfirmTitle': '멤버 강퇴',
     'multiLobbyKickConfirmContent': '{nickname} 님을 파티에서 강퇴하시겠습니까?',
     'multiLobbyKickConfirmButton': '강퇴',
@@ -2768,6 +2776,10 @@ class AppLocalizations {
     'multiLobbyCharacterIdHint': 'Enter character ID',
     'multiLobbyJoinVotePending': 'Join request vote in progress',
     'multiLobbyLeaveParty': 'Leave',
+    'multiLobbyLeaveConfirmTitle': 'Leave Party',
+    'multiLobbyLeaveConfirmContent': 'Are you sure you want to leave the party?',
+    'multiLobbyLeaveConfirmSoloContent': 'You are the only member. Leaving will delete this party. Continue?',
+    'multiLobbyPartyNameHint': 'Enter party name',
     'multiLobbyKickConfirmTitle': 'Remove Member',
     'multiLobbyKickConfirmContent': 'Remove {nickname} from the party?',
     'multiLobbyKickConfirmButton': 'Remove',
@@ -3580,7 +3592,11 @@ class AppLocalizations {
     'multiLobbyCharacterSelectionPending': '全パーティメンバーがキャラクターを選択するとゲームを開始できます。',
     'multiLobbyCharacterIdHint': 'キャラクターID入力',
     'multiLobbyJoinVotePending': '参加申請投票中',
-    'multiLobbyLeaveParty': '脱退',
+    'multiLobbyLeaveParty': '退出する',
+    'multiLobbyLeaveConfirmTitle': 'パーティ退出',
+    'multiLobbyLeaveConfirmContent': 'パーティから退出しますか？',
+    'multiLobbyLeaveConfirmSoloContent': '一人のパーティを退出するとパーティが削除されます。退出しますか？',
+    'multiLobbyPartyNameHint': 'パーティ名を入力',
     'multiLobbyKickConfirmTitle': 'メンバーを追放',
     'multiLobbyKickConfirmContent': '{nickname} さんをパーティから追放しますか？',
     'multiLobbyKickConfirmButton': '追放',
@@ -4388,6 +4404,10 @@ class AppLocalizations {
     'multiLobbyCharacterIdHint': '输入角色ID',
     'multiLobbyJoinVotePending': '加入申请投票中',
     'multiLobbyLeaveParty': '退出',
+    'multiLobbyLeaveConfirmTitle': '离开队伍',
+    'multiLobbyLeaveConfirmContent': '确定要离开队伍吗？',
+    'multiLobbyLeaveConfirmSoloContent': '你是唯一的成员。离开将删除此队伍。确定吗？',
+    'multiLobbyPartyNameHint': '输入队伍名称',
     'multiLobbyKickConfirmTitle': '移出成员',
     'multiLobbyKickConfirmContent': '要将 {nickname} 移出队伍吗？',
     'multiLobbyKickConfirmButton': '移出',
