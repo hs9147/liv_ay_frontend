@@ -221,6 +221,16 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     }
   }
 
+  Future<void> endGame() async {
+    final instanceId = state.room?.instanceId;
+    if (instanceId == null) return;
+    try {
+      await _api.endMultiGame(instanceId);
+    } catch (e) {
+      state = state.copyWith(error: () => _classifyError(e));
+    }
+  }
+
   Future<void> kickMember(String partyId, String targetUid) async {
     final instanceId = state.room?.instanceId;
     if (instanceId == null) return;

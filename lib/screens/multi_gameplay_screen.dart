@@ -414,7 +414,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     if (_chatOpen) _hasUnread = false;
                   }),
                   backgroundColor: const Color(0xFF2D2D4E),
-                  child: const Icon(Icons.chat_bubble_outline,
+                  child: const Icon(Icons.groups,
                       color: Colors.white),
                 ),
                 if (_hasUnread && !_chatOpen)
@@ -957,7 +957,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               Navigator.pop(ctx);
               setState(() => _leavingParty = true);
               try {
-                await ref.read(multiGameProvider.notifier).leaveParty();
+                final room = ref.read(multiGameProvider).room;
+                final isHost = room?.isHost(_myUid ?? '') == true;
+                if (isHost) {
+                  await ref.read(multiGameProvider.notifier).endGame();
+                } else {
+                  await ref.read(multiGameProvider.notifier).leaveParty();
+                }
               } finally {
                 if (mounted) setState(() => _leavingParty = false);
               }
