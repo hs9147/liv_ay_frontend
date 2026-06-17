@@ -59,6 +59,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   bool _isGeneratingVideo = false;
   bool _isRatingPopupOpen = false;
   bool _isTtsLoading = false;
+  final Set<String> _playedTtsKeys = {};
   // 힌트 생성 중인 선택지 id (로딩 표시 및 선택 비활성화에 사용)
   int? _loadingHintChoiceId;
   // 현재 배경 URL — 세션 시작 시 서버 값, 이미지/비디오 생성 시 교체
@@ -1122,6 +1123,28 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
+  static String _ttsKey(Map<String, dynamic> cfg) {
+    final t = cfg['text'] ?? '';
+    final tone = cfg['tone'] ?? '차분';
+    final p = cfg['pitch'] ?? 0.0;
+    final s = cfg['speed'] ?? 1.0;
+    final l = cfg['language'] ?? 'ko';
+    final g = cfg['gender'] ?? 'female';
+    final a = cfg['age_group'] ?? '성인';
+    return '$t|$tone|$p|$s|$l|$g|$a';
+  }
+
+  int _ttsCoinCost(List<Map<String, dynamic>> ttsConfigs) {
+    int total = 0;
+    for (final cfg in ttsConfigs) {
+      if (_playedTtsKeys.contains(_ttsKey(cfg))) continue;
+      final text = cfg['text']?.toString() ?? '';
+      if (text.isEmpty) continue;
+      total += ((text.length / 10).ceil()) * 2;
+    }
+    return total;
+  }
+
   // 대사 음성(TTS) 합성 및 순차 재생
   Future<void> _playDialogueTts(List<Map<String, dynamic>> ttsConfigs) async {
     if (_isTtsLoading) return;
@@ -1137,7 +1160,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       for (final cfg in ttsConfigs) {
         final text = cfg['text']?.toString() ?? '';
         if (text.isEmpty) continue;
-        final bytes = await apiClient.synthesizeTts(
+        final (bytes, _) = await apiClient.synthesizeTts(
           text: text,
           tone: cfg['tone']?.toString() ?? '차분',
           pitch: (cfg['pitch'] as num?)?.toDouble() ?? 0.0,
@@ -1146,6 +1169,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           gender: cfg['gender']?.toString() ?? 'female',
           ageGroup: cfg['age_group']?.toString() ?? '성인',
         );
+        _playedTtsKeys.add(_ttsKey(cfg));
         await audio.playTtsBytes(bytes);
       }
     } catch (_) {
@@ -1410,20 +1434,33 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 child: GestureDetector(
                                   onTap: () =>
                                       _playDialogueTts(activeScene.ttsConfigs),
-                                  child: _isTtsLoading
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _isTtsLoading
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white38,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.volume_up_outlined,
+                                              color: Colors.white38,
+                                              size: 18,
+                                            ),
+                                      if (_ttsCoinCost(activeScene.ttsConfigs) > 0)
+                                        Text(
+                                          '🪙 ${_ttsCoinCost(activeScene.ttsConfigs)}',
+                                          style: const TextStyle(
                                             color: Colors.white38,
+                                            fontSize: 10,
                                           ),
-                                        )
-                                      : const Icon(
-                                          Icons.volume_up_outlined,
-                                          color: Colors.white38,
-                                          size: 18,
                                         ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
