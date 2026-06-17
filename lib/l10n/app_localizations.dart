@@ -444,6 +444,10 @@ class AppLocalizations {
   String get authWeakPassword => _t('authWeakPassword');
   String get authTooManyRequests => _t('authTooManyRequests');
   String get authGenericError => _t('authGenericError');
+  String authEmailCodeSent(String email) =>
+      _f('authEmailCodeSent', {'email': email});
+  String get authEmailCodeInvalid => _t('authEmailCodeInvalid');
+  String get authEmailCodeResend => _t('authEmailCodeResend');
   String get authPhoneLoginTitle => _t('authPhoneLoginTitle');
   String get authPhoneFormatNote => _t('authPhoneFormatNote');
   String authPhoneOtpSent(String phone) =>
@@ -1090,6 +1094,9 @@ class AppLocalizations {
     'authWeakPassword': '비밀번호는 6자 이상이어야 합니다.',
     'authTooManyRequests': '잠시 후 다시 시도해 주세요.',
     'authGenericError': '오류가 발생했습니다.',
+    'authEmailCodeSent': '{email}로 인증 코드를 발송했습니다.',
+    'authEmailCodeInvalid': '인증 코드가 올바르지 않습니다.',
+    'authEmailCodeResend': '코드 재발송',
     'authPhoneLoginTitle': '전화번호 로그인',
     'authPhoneFormatNote': '국가코드 포함 입력 예: +821012345678',
     'authPhoneOtpSent': '{phone}으로 인증 코드를 발송했습니다.',
@@ -1962,6 +1969,9 @@ class AppLocalizations {
     'authWeakPassword': 'Password must be at least 6 characters.',
     'authTooManyRequests': 'Too many attempts. Please try again later.',
     'authGenericError': 'An error occurred.',
+    'authEmailCodeSent': 'Verification code sent to {email}.',
+    'authEmailCodeInvalid': 'Invalid verification code.',
+    'authEmailCodeResend': 'Resend Code',
     'authPhoneLoginTitle': 'Phone Sign In',
     'authPhoneFormatNote': 'Include country code, e.g. +821012345678',
     'authPhoneOtpSent': 'Code sent to {phone}.',
@@ -2868,6 +2878,9 @@ class AppLocalizations {
     'authWeakPassword': 'パスワードは6文字以上必要です。',
     'authTooManyRequests': '試行回数が多すぎます。後でお試しください。',
     'authGenericError': 'エラーが発生しました。',
+    'authEmailCodeSent': '{email}に認証コードを送信しました。',
+    'authEmailCodeInvalid': '認証コードが正しくありません。',
+    'authEmailCodeResend': 'コード再送信',
     'authPhoneLoginTitle': '電話番号サインイン',
     'authPhoneFormatNote': '国番号を含めてください（例：+81901234567）',
     'authPhoneOtpSent': '{phone}にコードを送信しました。',
@@ -3671,6 +3684,9 @@ class AppLocalizations {
     'authWeakPassword': '密码至少需要6个字符。',
     'authTooManyRequests': '尝试次数过多，请稍后再试。',
     'authGenericError': '发生错误。',
+    'authEmailCodeSent': '验证码已发送至{email}。',
+    'authEmailCodeInvalid': '验证码不正确。',
+    'authEmailCodeResend': '重新发送',
     'authPhoneLoginTitle': '手机号登录',
     'authPhoneFormatNote': '请包含国家代码，例如：+8613012345678',
     'authPhoneOtpSent': '验证码已发送至{phone}。',

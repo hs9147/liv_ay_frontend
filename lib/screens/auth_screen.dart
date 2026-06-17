@@ -893,7 +893,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _showEmailAuthSheet() async {
     final emailCtrl = TextEditingController();
     final pwCtrl = TextEditingController();
+    final codeCtrl = TextEditingController();
     bool isRegister = false;
+    bool codeSent = false;
+    bool sheetLoading = false;
     String? sheetError;
 
     await showModalBottomSheet(
@@ -904,23 +907,78 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
-          Future<void> submit() async {
+          Future<void> sendCode() async {
             final email = emailCtrl.text.trim();
             final pw = pwCtrl.text;
             if (email.isEmpty || pw.isEmpty) return;
-            if (ctx.mounted) setSheet(() => sheetError = null);
+            if (pw.length < 6) {
+              setSheet(() => sheetError =
+                  AppLocalizations.of(context).authWeakPassword);
+              return;
+            }
+            setSheet(() {
+              sheetError = null;
+              sheetLoading = true;
+            });
+            try {
+              await apiClient.sendEmailCode(email);
+              if (ctx.mounted)
+                setSheet(() {
+                  codeSent = true;
+                  sheetLoading = false;
+                });
+            } on DioException catch (e) {
+              final msg = (e.error is ApiException)
+                  ? (e.error as ApiException).message
+                  : AppLocalizations.of(context).authGenericError;
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = msg;
+                  sheetLoading = false;
+                });
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+            }
+          }
+
+          Future<void> verifyAndRegister() async {
+            final email = emailCtrl.text.trim();
+            final pw = pwCtrl.text;
+            final code = codeCtrl.text.trim();
+            if (code.isEmpty) return;
+            setSheet(() {
+              sheetError = null;
+              sheetLoading = true;
+            });
+            try {
+              await apiClient.verifyEmailCode(email, code);
+            } on DioException catch (e) {
+              final status = e.response?.statusCode;
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = (status == 400 || status == 422)
+                      ? AppLocalizations.of(context).authEmailCodeInvalid
+                      : AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+              return;
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+              return;
+            }
             setState(() => _loadingMethod = 'email');
             try {
-              final UserCredential uc;
-              if (isRegister) {
-                uc = await FirebaseAuth.instance
-                    .createUserWithEmailAndPassword(email: email, password: pw);
-              } else {
-                uc = await FirebaseAuth.instance
-                    .signInWithEmailAndPassword(email: email, password: pw);
-              }
+              final uc = await FirebaseAuth.instance
+                  .createUserWithEmailAndPassword(email: email, password: pw);
               if (!mounted) return;
-              // guard: user may have swiped the sheet away while Firebase processed
               if (ctx.mounted) Navigator.pop(ctx);
               if (uc.additionalUserInfo?.isNewUser == true) {
                 final ok = await _handleNewUser();
@@ -932,11 +990,58 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               }
               _goToMain();
             } on FirebaseAuthException catch (e) {
-              // guard: sheet may have been swiped away before the error arrived
-              if (ctx.mounted) setSheet(() => sheetError = _emailError(e.code, AppLocalizations.of(ctx)));
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = _emailError(e.code, AppLocalizations.of(ctx));
+                  sheetLoading = false;
+                });
               if (mounted) setState(() => _loadingMethod = null);
             } catch (_) {
-              if (ctx.mounted) setSheet(() => sheetError = '오류가 발생했습니다.');
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
+              if (mounted) setState(() => _loadingMethod = null);
+            }
+          }
+
+          Future<void> signIn() async {
+            final email = emailCtrl.text.trim();
+            final pw = pwCtrl.text;
+            if (email.isEmpty || pw.isEmpty) return;
+            setSheet(() {
+              sheetError = null;
+              sheetLoading = true;
+            });
+            setState(() => _loadingMethod = 'email');
+            try {
+              final uc = await FirebaseAuth.instance
+                  .signInWithEmailAndPassword(email: email, password: pw);
+              if (!mounted) return;
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (uc.additionalUserInfo?.isNewUser == true) {
+                final ok = await _handleNewUser();
+                if (!ok) {
+                  setState(() => _loadingMethod = null);
+                  return;
+                }
+                await _showOnboardingSheet();
+              }
+              _goToMain();
+            } on FirebaseAuthException catch (e) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = _emailError(e.code, AppLocalizations.of(ctx));
+                  sheetLoading = false;
+                });
+              if (mounted) setState(() => _loadingMethod = null);
+            } catch (_) {
+              if (ctx.mounted)
+                setSheet(() {
+                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetLoading = false;
+                });
               if (mounted) setState(() => _loadingMethod = null);
             }
           }
@@ -952,18 +1057,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isRegister ? AppLocalizations.of(context).authEmailSignupTitle : AppLocalizations.of(context).authEmailLoginTitle,
+                Text(
+                    isRegister
+                        ? AppLocalizations.of(context).authEmailSignupTitle
+                        : AppLocalizations.of(context).authEmailLoginTitle,
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
-                _sheetField(AppLocalizations.of(context).authEmailLabel,
-                    controller: emailCtrl,
-                    keyboardType: TextInputType.emailAddress),
-                const SizedBox(height: 12),
-                _sheetField(AppLocalizations.of(context).authPasswordLabel,
-                    controller: pwCtrl, obscure: true),
+                if (!codeSent) ...[
+                  _sheetField(AppLocalizations.of(context).authEmailLabel,
+                      controller: emailCtrl,
+                      keyboardType: TextInputType.emailAddress),
+                  const SizedBox(height: 12),
+                  _sheetField(AppLocalizations.of(context).authPasswordLabel,
+                      controller: pwCtrl, obscure: true),
+                ] else ...[
+                  Text(
+                    AppLocalizations.of(context)
+                        .authEmailCodeSent(emailCtrl.text.trim()),
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 12),
+                  _sheetField(AppLocalizations.of(context).authOtpLabel,
+                      controller: codeCtrl,
+                      keyboardType: TextInputType.number),
+                ],
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
@@ -977,31 +1098,57 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.purpleAccent),
-                    onPressed:
-                        _loadingMethod == 'email' ? null : submit,
-                    child: _loadingMethod == 'email'
+                    onPressed: sheetLoading
+                        ? null
+                        : isRegister
+                            ? (codeSent ? verifyAndRegister : sendCode)
+                            : signIn,
+                    child: sheetLoading
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                                 color: Colors.white, strokeWidth: 2))
-                        : Text(isRegister ? AppLocalizations.of(context).authSignupButton : AppLocalizations.of(context).authSigninButton,
+                        : Text(
+                            isRegister
+                                ? (codeSent
+                                    ? AppLocalizations.of(context)
+                                        .authOtpConfirmButton
+                                    : AppLocalizations.of(context)
+                                        .authSignupButton)
+                                : AppLocalizations.of(context).authSigninButton,
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
-                TextButton(
-                  onPressed: () =>
-                      setSheet(() => isRegister = !isRegister),
-                  child: Text(
-                    isRegister
-                        ? AppLocalizations.of(context).authSwitchToSignin
-                        : AppLocalizations.of(context).authSwitchToSignup,
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 13),
+                if (codeSent)
+                  TextButton(
+                    onPressed: sheetLoading ? null : sendCode,
+                    child: Text(
+                      AppLocalizations.of(context).authEmailCodeResend,
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 13),
+                    ),
+                  )
+                else
+                  TextButton(
+                    onPressed: sheetLoading
+                        ? null
+                        : () => setSheet(() {
+                              isRegister = !isRegister;
+                              codeSent = false;
+                              codeCtrl.clear();
+                              sheetError = null;
+                            }),
+                    child: Text(
+                      isRegister
+                          ? AppLocalizations.of(context).authSwitchToSignin
+                          : AppLocalizations.of(context).authSwitchToSignup,
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 13),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 8),
               ],
             ),
@@ -1011,6 +1158,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
     emailCtrl.dispose();
     pwCtrl.dispose();
+    codeCtrl.dispose();
   }
 
   String _emailError(String code, AppLocalizations l10n) {

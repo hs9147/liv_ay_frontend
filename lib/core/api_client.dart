@@ -160,6 +160,10 @@ class ApiClient {
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
   Future<Map<String, dynamic>> verifyPhone() async =>
       await _post('/auth/phone-verify');
+  Future<Map<String, dynamic>> sendEmailCode(String email) async =>
+      await _post('/auth/email-verify/send', data: {'email': email});
+  Future<Map<String, dynamic>> verifyEmailCode(String email, String code) async =>
+      await _post('/auth/email-verify/confirm', data: {'email': email, 'code': code});
   Future<Map<String, dynamic>> getDailyCoin() async =>
       await _post('/auth/daily-coin');
   Future<Map<String, dynamic>> watchAdCoin() async =>
