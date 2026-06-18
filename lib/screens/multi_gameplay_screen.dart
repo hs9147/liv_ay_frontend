@@ -12,6 +12,7 @@ import '../widgets/vote_dialog.dart';
 import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
+import '../widgets/notification_panel.dart';
 import '../l10n/app_localizations.dart';
 import 'store_screen.dart';
 
@@ -34,6 +35,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   final _inputController = TextEditingController();
   bool _chatOpen = false;
   bool _hasUnread = false;
+  bool _notiOpen = false;
   // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
   bool _leavingParty = false;
   String? _myUid;
@@ -401,44 +403,58 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             child: _buildActionsMenu(room, party, uid),
           ),
 
-          // 채팅 버튼 (미읽음 뱃지 포함)
+          // 채팅 + 알림 버튼
           Positioned(
             right: 16,
             top: MediaQuery.of(context).padding.top + 48,
-            child: Stack(
-              clipBehavior: Clip.none,
+            child: Column(
               children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    FloatingActionButton.small(
+                      heroTag: 'chat',
+                      onPressed: () => setState(() {
+                        _chatOpen = !_chatOpen;
+                        if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
+                      }),
+                      backgroundColor: const Color(0xFF2D2D4E),
+                      child: const Icon(Icons.groups, color: Colors.white),
+                    ),
+                    if (_hasUnread && !_chatOpen)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: Colors.redAccent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 FloatingActionButton.small(
+                  heroTag: 'noti',
                   onPressed: () => setState(() {
-                    _chatOpen = !_chatOpen;
-                    if (_chatOpen) _hasUnread = false;
+                    _notiOpen = !_notiOpen;
+                    if (_notiOpen) _chatOpen = false;
                   }),
                   backgroundColor: const Color(0xFF2D2D4E),
-                  child: const Icon(Icons.groups,
-                      color: Colors.white),
+                  child: const Icon(Icons.notifications_outlined, color: Colors.white),
                 ),
-                if (_hasUnread && !_chatOpen)
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: const BoxDecoration(
-                        color: Colors.redAccent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
 
-          // 채팅 패널 오버레이 닫기
-          if (_chatOpen)
+          // 패널 오버레이 닫기
+          if (_chatOpen || _notiOpen)
             Positioned.fill(
               child: GestureDetector(
-                onTap: () => setState(() => _chatOpen = false),
+                onTap: () => setState(() { _chatOpen = false; _notiOpen = false; }),
                 child: Container(color: Colors.transparent),
               ),
             ),
@@ -459,6 +475,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     ? null
                     : () => setState(() => _hasUnread = true),
               ),
+            ),
+          ),
+          // 알림 패널
+          Positioned(
+            right: 0,
+            top: MediaQuery.of(context).padding.top,
+            bottom: 0,
+            width: MediaQuery.of(context).size.width * 0.85,
+            child: Offstage(
+              offstage: !_notiOpen,
+              child: NotificationPanel(instanceId: widget.instanceId),
             ),
           ),
 

@@ -27,6 +27,7 @@ class UserState {
   final bool firstContentPosted;
   final String uiLanguage;
   final String gameLanguage;
+  final bool notificationsEnabled;
 
   const UserState({
     required this.coins,
@@ -48,6 +49,7 @@ class UserState {
     required this.firstContentPosted,
     this.uiLanguage = 'ko',
     this.gameLanguage = 'ko',
+    this.notificationsEnabled = false,
   });
 
   UserState.empty()
@@ -69,7 +71,8 @@ class UserState {
       nickname = '',
       firstContentPosted = false,
       uiLanguage = 'ko',
-      gameLanguage = 'ko';
+      gameLanguage = 'ko',
+      notificationsEnabled = false;
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -115,6 +118,7 @@ class UserState {
     bool? firstContentPosted,
     String? uiLanguage,
     String? gameLanguage,
+    bool? notificationsEnabled,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -135,6 +139,7 @@ class UserState {
     firstContentPosted: firstContentPosted ?? this.firstContentPosted,
     uiLanguage: uiLanguage ?? this.uiLanguage,
     gameLanguage: gameLanguage ?? this.gameLanguage,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
   );
 }
 
@@ -177,6 +182,10 @@ class UserNotifier extends Notifier<UserState> {
 
   void updateLanguage({String? uiLanguage, String? gameLanguage}) {
     state = state.copyWith(uiLanguage: uiLanguage, gameLanguage: gameLanguage);
+  }
+
+  void updateNotifications(bool enabled) {
+    state = state.copyWith(notificationsEnabled: enabled);
   }
 
   void syncBalance(int coinBalance) {
@@ -224,6 +233,7 @@ class UserNotifier extends Notifier<UserState> {
         firstContentPosted: data['first_content_posted'] as bool? ?? false,
         uiLanguage: data['ui_language'] as String? ?? 'ko',
         gameLanguage: data['game_language'] as String? ?? 'ko',
+        notificationsEnabled: data['notifications_enabled'] as bool? ?? false,
       );
     } catch (_) {}
   }

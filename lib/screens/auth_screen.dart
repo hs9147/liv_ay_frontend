@@ -589,6 +589,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         deviceLocale: locale.languageCode,
         birthDate: _formatDate(signup.birthDate),
       );
+      if (signup.notificationAgreed) {
+        try {
+          await apiClient.patchNotifications(true);
+        } catch (_) {}
+      }
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
@@ -1432,6 +1437,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     _nicknameCtrl.text = suggested ?? '';
     DateTime? birthDate;
     bool termsAgreed = false;
+    bool notificationAgreed = false;
     String? errorText;
 
     return showDialog<_SignupInfo>(
@@ -1470,7 +1476,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ctx,
               _SignupInfo(
                   nickname: _nicknameCtrl.text.trim(),
-                  birthDate: birthDate!),
+                  birthDate: birthDate!,
+                  notificationAgreed: notificationAgreed),
             );
           }
 
@@ -1557,6 +1564,33 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text(
                               AppLocalizations.of(context)
                                   .authTermsCheckboxLabel,
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () =>
+                        setDialog(() => notificationAgreed = !notificationAgreed),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Checkbox(
+                          value: notificationAgreed,
+                          activeColor: Colors.purpleAccent,
+                          onChanged: (v) =>
+                              setDialog(() => notificationAgreed = v ?? false),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .authNotificationConsentLabel,
                               style: const TextStyle(
                                   color: Colors.white70, fontSize: 12),
                             ),
@@ -1869,7 +1903,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 class _SignupInfo {
   final String nickname;
   final DateTime birthDate;
-  _SignupInfo({required this.nickname, required this.birthDate});
+  final bool notificationAgreed;
+  _SignupInfo({required this.nickname, required this.birthDate, this.notificationAgreed = false});
 }
 
 String _formatDate(DateTime date) {

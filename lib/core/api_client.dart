@@ -213,6 +213,8 @@ class ApiClient {
   Future<void> cancelWithdraw() async => await _delete('/auth/withdraw');
   Future<void> registerFcmToken(String token) async =>
       await _post('/auth/fcm-token', data: {'token': token});
+  Future<void> patchNotifications(bool enabled) async =>
+      await _dio.patch('/auth/notifications', data: {'enabled': enabled});
   Future<Map<String, dynamic>> getCreatorStatus() async =>
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>
@@ -652,6 +654,14 @@ class ApiClient {
   Future<Map<String, dynamic>> endMultiGame(
     String instanceId,
   ) async => await _delete('/multi/room/$instanceId');
+
+  Future<Map<String, dynamic>> getMultiNotifications(
+    String instanceId,
+  ) async => await _get('/multi/room/$instanceId/notifications');
+
+  Future<Map<String, dynamic>> getMultiUnreadCounts(
+    List<String> instanceIds,
+  ) async => await _post('/multi/notifications/unread-counts', data: {'instance_ids': instanceIds});
 
   Future<Map<String, dynamic>> renameParty(
     String instanceId,

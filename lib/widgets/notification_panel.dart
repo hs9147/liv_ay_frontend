@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
+
+class NotificationPanel extends StatefulWidget {
+  final String instanceId;
+
+  const NotificationPanel({super.key, required this.instanceId});
+
+  @override
+  State<NotificationPanel> createState() => _NotificationPanelState();
+}
+
+class _NotificationPanelState extends State<NotificationPanel> {
+  List<Map<String, dynamic>> _notifications = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final data = await apiClient.getMultiNotifications(widget.instanceId);
+      final list = (data['notifications'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (mounted) setState(() { _notifications = list; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      color: const Color(0xFF1A1A2E),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Colors.white12)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.notifications_outlined, color: Colors.purpleAccent, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.notificationPanelTitle,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                const Spacer(),
+                Text(
+                  '${_notifications.length}',
+                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                : _notifications.isEmpty
+                    ? Center(
+                        child: Text(
+                          l10n.notificationPanelEmpty,
+                          style: const TextStyle(color: Colors.white38, fontSize: 13),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemCount: _notifications.length,
+                        separatorBuilder: (_, _) => const Divider(color: Colors.white12, height: 1),
+                        itemBuilder: (context, i) {
+                          final n = _notifications[i];
+                          final wasUnread = n['read'] == false;
+                          return ListTile(
+                            dense: true,
+                            leading: Icon(
+                              Icons.update,
+                              color: wasUnread ? Colors.purpleAccent : Colors.white24,
+                              size: 20,
+                            ),
+                            title: Text(
+                              n['title'] as String? ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: wasUnread ? FontWeight.bold : FontWeight.normal,
+                              ),
+                            ),
+                            subtitle: Text(
+                              n['body'] as String? ?? '',
+                              style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            ),
+                            trailing: _buildTimeAgo(n['created_at'] as String?),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _buildTimeAgo(String? iso) {
+    if (iso == null) return null;
+    final dt = DateTime.tryParse(iso);
+    if (dt == null) return null;
+    final diff = DateTime.now().toUtc().difference(dt);
+    String label;
+    if (diff.inMinutes < 1) {
+      label = '방금';
+    } else if (diff.inHours < 1) {
+      label = '${diff.inMinutes}분';
+    } else if (diff.inDays < 1) {
+      label = '${diff.inHours}시간';
+    } else {
+      label = '${diff.inDays}일';
+    }
+    return Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10));
+  }
+}

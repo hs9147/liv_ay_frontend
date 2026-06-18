@@ -487,6 +487,7 @@ class AppLocalizations {
   String get profileLanguageSettingsTitle => _t('profileLanguageSettingsTitle');
   String get profileLanguageSettingsSubtitle =>
       _t('profileLanguageSettingsSubtitle');
+  String get profileSettingsSubtitle => _t('profileSettingsSubtitle');
 
   // ── Store ─────────────────────────────────────────────────────────────────
   String get storeAppbarTitle => _t('storeAppbarTitle');
@@ -984,6 +985,16 @@ class AppLocalizations {
   String get settingsLanguageSection => _t('settingsLanguageSection');
   String get settingsGameplayLabel => _t('settingsGameplayLabel');
   String get settingsSaveFailed => _t('settingsSaveFailed');
+  String get settingsNotificationSection => _t('settingsNotificationSection');
+  String get settingsNotificationLabel => _t('settingsNotificationLabel');
+  String get settingsNotificationDesc => _t('settingsNotificationDesc');
+  String get settingsNotificationConsentTitle => _t('settingsNotificationConsentTitle');
+  String get settingsNotificationConsentBody => _t('settingsNotificationConsentBody');
+  String get settingsNotificationRevokeTitle => _t('settingsNotificationRevokeTitle');
+  String get settingsNotificationRevokeBody => _t('settingsNotificationRevokeBody');
+  String get authNotificationConsentLabel => _t('authNotificationConsentLabel');
+  String get notificationPanelTitle => _t('notificationPanelTitle');
+  String get notificationPanelEmpty => _t('notificationPanelEmpty');
 
   // ── String data ───────────────────────────────────────────────────────────
   static const Map<String, Map<String, String>> _l = {
@@ -1142,6 +1153,7 @@ class AppLocalizations {
     'profileTransactionsSubtitle': '코인, 보석, 구매 내역',
     'profileLanguageSettingsTitle': '언어 설정',
     'profileLanguageSettingsSubtitle': 'UI 언어, AI 생성 텍스트 언어',
+    'profileSettingsSubtitle': '언어, 알림, 음량',
     'storeAppbarTitle': '상점',
     'storeGemShopTab': '보석상',
     'storeUiSetTab': 'UI 세트',
@@ -1874,6 +1886,16 @@ class AppLocalizations {
     'settingsLanguageSection': '언어',
     'settingsGameplayLabel': '게임플레이',
     'settingsSaveFailed': '저장에 실패했습니다.',
+    'settingsNotificationSection': '알림',
+    'settingsNotificationLabel': '푸시 알림',
+    'settingsNotificationDesc': '멀티플레이 장면 업데이트 등의 알림을 받습니다.',
+    'settingsNotificationConsentTitle': '알림 설정',
+    'settingsNotificationConsentBody': '푸시 알림 수신에 동의하시겠습니까?\n멀티플레이 장면 업데이트 등의 알림을 받게 됩니다.',
+    'settingsNotificationRevokeTitle': '알림 해제',
+    'settingsNotificationRevokeBody': '푸시 알림 수신을 해제하시겠습니까?\n더 이상 알림을 받지 않게 됩니다.',
+    'authNotificationConsentLabel': '(선택) 푸시 알림 수신에 동의합니다.',
+    'notificationPanelTitle': '알림',
+    'notificationPanelEmpty': '알림이 없습니다.',
   };
   static const Map<String, String> _en = {
     // Common
@@ -2032,6 +2054,7 @@ class AppLocalizations {
     'profileTransactionsSubtitle': 'Coins, gems, purchase history',
     'profileLanguageSettingsTitle': 'Language Settings',
     'profileLanguageSettingsSubtitle': 'UI language, AI text language',
+    'profileSettingsSubtitle': 'Language, notifications, volume',
     // Store
     'storeAppbarTitle': 'Store',
     'storeGemShopTab': 'Gem Shop',
@@ -2800,6 +2823,16 @@ class AppLocalizations {
     'settingsLanguageSection': 'Language',
     'settingsGameplayLabel': 'Gameplay',
     'settingsSaveFailed': 'Failed to save.',
+    'settingsNotificationSection': 'Notifications',
+    'settingsNotificationLabel': 'Push Notifications',
+    'settingsNotificationDesc': 'Receive notifications for multiplayer scene updates, etc.',
+    'settingsNotificationConsentTitle': 'Enable Notifications',
+    'settingsNotificationConsentBody': 'Would you like to receive push notifications?\nYou will be notified about multiplayer scene updates, etc.',
+    'settingsNotificationRevokeTitle': 'Disable Notifications',
+    'settingsNotificationRevokeBody': 'Would you like to disable push notifications?\nYou will no longer receive notifications.',
+    'authNotificationConsentLabel': '(Optional) I agree to receive push notifications.',
+    'notificationPanelTitle': 'Notifications',
+    'notificationPanelEmpty': 'No notifications.',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -2954,6 +2987,7 @@ class AppLocalizations {
     'profileTransactionsSubtitle': 'コイン・ジェム・購入履歴',
     'profileLanguageSettingsTitle': '言語設定',
     'profileLanguageSettingsSubtitle': 'UI言語・AIテキスト言語',
+    'profileSettingsSubtitle': '言語・通知・音量',
     // Store
     'storeAppbarTitle': 'ストア',
     'storeGemShopTab': 'ジェムショップ',
@@ -3618,6 +3652,16 @@ class AppLocalizations {
     'settingsLanguageSection': '言語',
     'settingsGameplayLabel': 'ゲームプレイ',
     'settingsSaveFailed': '保存に失敗しました。',
+    'settingsNotificationSection': '通知',
+    'settingsNotificationLabel': 'プッシュ通知',
+    'settingsNotificationDesc': 'マルチプレイのシーン更新などの通知を受け取ります。',
+    'settingsNotificationConsentTitle': '通知設定',
+    'settingsNotificationConsentBody': 'プッシュ通知の受信に同意しますか？\nマルチプレイのシーン更新などの通知を受け取ります。',
+    'settingsNotificationRevokeTitle': '通知解除',
+    'settingsNotificationRevokeBody': 'プッシュ通知の受信を解除しますか？\n通知が届かなくなります。',
+    'authNotificationConsentLabel': '（任意）プッシュ通知の受信に同意します。',
+    'notificationPanelTitle': '通知',
+    'notificationPanelEmpty': '通知はありません。',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -3772,6 +3816,7 @@ class AppLocalizations {
     'profileTransactionsSubtitle': '金币、宝石、购买记录',
     'profileLanguageSettingsTitle': '语言设置',
     'profileLanguageSettingsSubtitle': 'UI语言、AI文本语言',
+    'profileSettingsSubtitle': '语言、通知、音量',
     // Store
     'storeAppbarTitle': '商店',
     'storeGemShopTab': '宝石商店',
@@ -4429,6 +4474,16 @@ class AppLocalizations {
     'settingsLanguageSection': '语言',
     'settingsGameplayLabel': '游戏语言',
     'settingsSaveFailed': '保存失败。',
+    'settingsNotificationSection': '通知',
+    'settingsNotificationLabel': '推送通知',
+    'settingsNotificationDesc': '接收多人游戏场景更新等通知。',
+    'settingsNotificationConsentTitle': '通知设置',
+    'settingsNotificationConsentBody': '是否同意接收推送通知？\n您将收到多人游戏场景更新等通知。',
+    'settingsNotificationRevokeTitle': '关闭通知',
+    'settingsNotificationRevokeBody': '是否关闭推送通知？\n您将不再收到通知。',
+    'authNotificationConsentLabel': '（可选）同意接收推送通知。',
+    'notificationPanelTitle': '通知',
+    'notificationPanelEmpty': '暂无通知。',
   };
 }
 

@@ -92,9 +92,9 @@ class ProfileMenuScreen extends ConsumerWidget {
           const Divider(color: Colors.white12, height: 1),
           _buildMenuItem(
             context,
-            icon: Icons.language_outlined,
-            title: l10n.profileLanguageSettingsTitle,
-            subtitle: l10n.profileLanguageSettingsSubtitle,
+            icon: Icons.settings_outlined,
+            title: l10n.settingsTitle,
+            subtitle: l10n.profileSettingsSubtitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const SettingsScreen()),
