@@ -308,7 +308,7 @@ Future<void> _onNewContent() async {
                                           style: const TextStyle(
                                               color: Colors.white)),
                                     ),
-                                  if (status == 'registered')
+                                  if (status == 'registered' || status == 'published')
                                     PopupMenuItem(
                                       value: 'copy',
                                       child: Text(AppLocalizations.of(menuCtx).creatorMenuCopyLink,
