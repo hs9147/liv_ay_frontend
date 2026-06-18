@@ -525,7 +525,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _deleting = true);
     try {
       await apiClient.deleteGameSession(sessionId);
-      if (mounted) await ref.refresh(gameSessionsProvider.future);
+      if (mounted) ref.invalidate(gameSessionsProvider);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
