@@ -980,7 +980,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             if (charId != null && (isMyParty || _characterSelectionPublic))
               Text(_charName(charId),
                   style: const TextStyle(
-                      color: Colors.greenAccent, fontSize: 10)),
+                      color: Colors.greenAccent, fontSize: 10))
+            else if (room.characterSelection == 'random' && room.status == InstanceStatus.waiting)
+              Text(AppLocalizations.of(context).multiLobbyRandomCharacter,
+                  style: const TextStyle(
+                      color: Colors.white38, fontSize: 10)),
           ],
         ),
         backgroundColor: color,
