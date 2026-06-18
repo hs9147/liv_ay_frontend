@@ -149,7 +149,7 @@ Future<void> _onNewContent() async {
               backgroundColor: context.colors.dialogBg,
               onRefresh: _loadMyWorks,
               child: _isLoading && _myWorks.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
                           color: context.colors.accent))
                   : _myWorks.isEmpty
@@ -234,10 +234,10 @@ Future<void> _onNewContent() async {
                                 : '$statusLabel • 평가 $evalScore점';
                             final subtitleColor = switch (status) {
                               'draft' => Colors.amberAccent,
-                              'saved' => Colors.white54,
+                              'saved' => ctx.colors.textTertiary,
                               'registered' => Colors.cyanAccent,
                               'published' => Colors.greenAccent,
-                              _ => Colors.white54,
+                              _ => ctx.colors.textTertiary,
                             };
 
                             final leadingIcon = switch (status) {
@@ -325,8 +325,8 @@ Future<void> _onNewContent() async {
                                   PopupMenuItem(
                                     value: 'delete',
                                     child: Text(AppLocalizations.of(menuCtx).creatorMenuDelete,
-                                        style: const TextStyle(
-                                            color: Colors.redAccent)),
+                                        style: TextStyle(
+                                            color: menuCtx.colors.error)),
                                   ),
                                 ],
                               ),

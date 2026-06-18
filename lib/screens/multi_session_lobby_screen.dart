@@ -422,21 +422,21 @@ class _MultiSessionLobbyScreenState
   Widget _buildEmptySlot() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.03),
+          color: context.colors.textPrimary.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: context.colors.textPrimary.withValues(alpha: 0.06)),
         ),
         child: Row(
           children: [
-            const SizedBox(
+            SizedBox(
               width: 34,
               height: 34,
               child: Icon(Icons.person_outline,
-                  color: Colors.white24, size: 22),
+                  color: context.colors.textHint, size: 22),
             ),
             const SizedBox(width: 12),
             Text(AppLocalizations.of(context).sessionWaitingSlot,
-                style: const TextStyle(color: Colors.white24)),
+                style: TextStyle(color: context.colors.textHint)),
           ],
         ),
       );
@@ -447,12 +447,12 @@ class _MultiSessionLobbyScreenState
         children: [
           Text(label,
               style:
-                  const TextStyle(color: Colors.white38, fontSize: 11)),
+                  TextStyle(color: context.colors.textDisabled, fontSize: 11)),
           const SizedBox(height: 2),
           Text(
             value,
             style: TextStyle(
-              color: highlight ? Colors.greenAccent : Colors.white,
+              color: highlight ? context.colors.success : context.colors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
