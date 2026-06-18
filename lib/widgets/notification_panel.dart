@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 
 class NotificationPanel extends StatefulWidget {
@@ -36,26 +37,26 @@ class _NotificationPanelState extends State<NotificationPanel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      color: const Color(0xFF1A1A2E),
+      color: context.colors.scaffoldBg,
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white12)),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.colors.divider)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.notifications_outlined, color: Colors.purpleAccent, size: 20),
+                Icon(Icons.notifications_outlined, color: context.colors.accent, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   l10n.notificationPanelTitle,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                  style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const Spacer(),
                 Text(
                   '${_notifications.length}',
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
                 ),
               ],
             ),
@@ -67,13 +68,13 @@ class _NotificationPanelState extends State<NotificationPanel> {
                     ? Center(
                         child: Text(
                           l10n.notificationPanelEmpty,
-                          style: const TextStyle(color: Colors.white38, fontSize: 13),
+                          style: TextStyle(color: context.colors.textDisabled, fontSize: 13),
                         ),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: _notifications.length,
-                        separatorBuilder: (_, _) => const Divider(color: Colors.white12, height: 1),
+                        separatorBuilder: (_, _) => Divider(color: context.colors.divider, height: 1),
                         itemBuilder: (context, i) {
                           final n = _notifications[i];
                           final wasUnread = n['read'] == false;
@@ -81,7 +82,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
                             dense: true,
                             leading: Icon(
                               Icons.update,
-                              color: wasUnread ? Colors.purpleAccent : Colors.white24,
+                              color: wasUnread ? context.colors.accent : context.colors.textDisabled,
                               size: 20,
                             ),
                             title: Text(
@@ -89,14 +90,14 @@ class _NotificationPanelState extends State<NotificationPanel> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: context.colors.textPrimary,
                                 fontSize: 13,
                                 fontWeight: wasUnread ? FontWeight.bold : FontWeight.normal,
                               ),
                             ),
                             subtitle: Text(
                               n['body'] as String? ?? '',
-                              style: const TextStyle(color: Colors.white54, fontSize: 11),
+                              style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
                             ),
                             trailing: _buildTimeAgo(n['created_at'] as String?),
                           );
@@ -123,6 +124,6 @@ class _NotificationPanelState extends State<NotificationPanel> {
     } else {
       label = '${diff.inDays}일';
     }
-    return Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10));
+    return Text(label, style: TextStyle(color: context.colors.textDisabled, fontSize: 10));
   }
 }

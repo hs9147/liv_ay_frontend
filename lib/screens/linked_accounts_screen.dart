@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:google_sign_in/src/token_types.dart';
@@ -65,14 +66,14 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(
           l10n.linkedUnlinkTitle(label),
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
           l10n.linkedUnlinkContent(label),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -227,7 +228,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -280,8 +281,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               children: [
                 Text(
                   l10n.linkedEmailTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -314,22 +315,22 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
+                      backgroundColor: context.colors.accent,
                     ),
                     onPressed: _loading ? null : submit,
                     child: _loading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: context.colors.textPrimary,
                               strokeWidth: 2,
                             ),
                           )
                         : Text(
                             l10n.linkedLinkButton,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -359,7 +360,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -528,8 +529,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               children: [
                 Text(
                   l10n.linkedPhoneTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -544,12 +545,12 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     l10n.linkedPhoneFormat,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                   ),
                 ] else ...[
                   Text(
                     l10n.linkedPhoneVerifCodeSent(phoneCtrl.text),
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   _field(
@@ -574,17 +575,17 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
+                      backgroundColor: context.colors.accent,
                     ),
                     onPressed: sheetLoading
                         ? null
                         : (otpSent ? confirmOtp : sendOtp),
                     child: sheetLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: context.colors.textPrimary,
                               strokeWidth: 2,
                             ),
                           )
@@ -592,8 +593,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                             otpSent
                                 ? l10n.linkedVerifyButton
                                 : l10n.linkedSendCodeButton,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -609,8 +610,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                           }),
                     child: Text(
                       l10n.linkedReenterPhone,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: context.colors.textTertiary,
                         fontSize: 13,
                       ),
                     ),
@@ -655,12 +656,12 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     controller: controller,
     keyboardType: keyboardType,
     obscureText: obscure,
-    style: const TextStyle(color: Colors.white),
+    style: TextStyle(color: context.colors.textPrimary),
     decoration: InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white54),
+      labelStyle: TextStyle(color: context.colors.textTertiary),
       filled: true,
-      fillColor: const Color(0xFF2A2A2A),
+      fillColor: context.colors.inputBg,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide.none,
@@ -681,17 +682,17 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.linkedAppbarTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         actions: [
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Center(
                 child: SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: context.colors.textPrimary,
                     strokeWidth: 2,
                   ),
                 ),

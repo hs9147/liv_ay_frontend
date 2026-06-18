@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../models/multi_instance.dart';
 import '../models/chat_message.dart';
 
@@ -78,15 +79,10 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
 
   void _onTabChanged() {
     if (!mounted) return;
-    // Clear unread badge when user opens DM tab
     if (_tabController.index == 1 && _unreadDm > 0) {
       setState(() => _unreadDm = 0);
     }
   }
-
-  // ── Firestore 실시간 구독 ────────────────────────────
-  // 채팅 메시지는 SSE room 스트림에 포함되지 않으므로
-  // multiInstances/{id}/messages sub-collection을 직접 구독한다.
 
   CollectionReference<Map<String, dynamic>> get _messagesCollection =>
       FirebaseFirestore.instance
@@ -173,8 +169,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _dmSub2 = null;
   }
 
-  // ── Load helpers ─────────────────────────────────
-
   Future<void> _loadPartyInitial() async {
     if (_loadingParty) return;
     setState(() => _loadingParty = true);
@@ -233,8 +227,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _subscribeDm(targetUid);
   }
 
-  // ── Send ─────────────────────────────────────────
-
   Future<void> _sendParty() async {
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
@@ -276,8 +268,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       }
     } catch (_) {}
   }
-
-  // ── Helpers ──────────────────────────────────────
 
   List<ChatMessage> _parseMsgs(List<dynamic> raw) =>
       raw.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList();
@@ -338,14 +328,12 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     return '$h:$m';
   }
 
-  // ── Build ─────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF12122A),
-        border: Border(left: BorderSide(color: Colors.white12)),
+      decoration: BoxDecoration(
+        color: context.colors.scaffoldBg,
+        border: Border(left: BorderSide(color: context.colors.divider)),
       ),
       child: Column(
         children: [
@@ -367,9 +355,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   Widget _buildTabBar() {
     return TabBar(
       controller: _tabController,
-      labelColor: Colors.white,
-      unselectedLabelColor: Colors.white38,
-      indicatorColor: const Color(0xFF7B2FBE),
+      labelColor: context.colors.textPrimary,
+      unselectedLabelColor: context.colors.textDisabled,
+      indicatorColor: context.colors.accent,
       tabs: [
         const Tab(text: '파티 채팅'),
         Tab(
@@ -382,12 +370,12 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                   decoration: BoxDecoration(
-                    color: Colors.redAccent,
+                    color: context.colors.error,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '$_unreadDm',
-                    style: const TextStyle(color: Colors.white, fontSize: 10),
+                    style: TextStyle(color: context.colors.textPrimary, fontSize: 10),
                   ),
                 ),
               ],
@@ -398,14 +386,12 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     );
   }
 
-  // ── Party chat ───────────────────────────────────
-
   Widget _buildPartyChat() {
     return Column(
       children: [
         Expanded(
           child: _loadingParty && _partyMsgs.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: Colors.white38))
+              ? Center(child: CircularProgressIndicator(color: context.colors.textDisabled))
               : ListView.builder(
                   controller: _scrollController,
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
@@ -429,22 +415,20 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: _loadingParty
-            ? const SizedBox(
+            ? SizedBox(
                 width: 16, height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white38),
+                child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.textDisabled),
               )
             : TextButton(
                 onPressed: _loadOlderParty,
-                child: const Text(
+                child: Text(
                   '더 이전 메시지 불러오기',
-                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
                 ),
               ),
       ),
     );
   }
-
-  // ── DM ───────────────────────────────────────────
 
   Widget _buildDmView() {
     if (_selectedDmUid == null) return _buildDmPicker();
@@ -452,10 +436,10 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     return Column(
       children: [
         _buildDmHeader(),
-        const Divider(color: Colors.white12, height: 1),
+        Divider(color: context.colors.divider, height: 1),
         Expanded(
           child: _loadingDm
-              ? const Center(child: CircularProgressIndicator(color: Colors.white38))
+              ? Center(child: CircularProgressIndicator(color: context.colors.textDisabled))
               : ListView.builder(
                   controller: _scrollController,
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
@@ -474,9 +458,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         .toList();
 
     if (others.isEmpty) {
-      return const Center(
+      return Center(
         child: Text('같은 룸의 다른 플레이어가 없습니다.',
-            style: TextStyle(color: Colors.white38, fontSize: 13)),
+            style: TextStyle(color: context.colors.textDisabled, fontSize: 13)),
       );
     }
 
@@ -487,15 +471,15 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         final partyLabel = _partyLabelFor(p.uid);
         return ListTile(
           leading: CircleAvatar(
-            backgroundColor: Colors.white12,
+            backgroundColor: context.colors.divider,
             child: Text(
               nick.substring(0, 1).toUpperCase(),
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
             ),
           ),
-          title: Text(nick, style: const TextStyle(color: Colors.white)),
+          title: Text(nick, style: TextStyle(color: context.colors.textPrimary)),
           subtitle: partyLabel.isNotEmpty
-              ? Text(partyLabel, style: const TextStyle(color: Colors.white38, fontSize: 11))
+              ? Text(partyLabel, style: TextStyle(color: context.colors.textDisabled, fontSize: 11))
               : null,
           onTap: () {
             setState(() => _selectedDmUid = p.uid);
@@ -516,7 +500,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     return ListTile(
       dense: true,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+        icon: Icon(Icons.arrow_back, color: context.colors.textPrimary, size: 20),
         onPressed: () {
           _cancelDmSubs();
           setState(() {
@@ -526,9 +510,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
           });
         },
       ),
-      title: Text(nick, style: const TextStyle(color: Colors.white, fontSize: 14)),
+      title: Text(nick, style: TextStyle(color: context.colors.textPrimary, fontSize: 14)),
       subtitle: Text(_partyLabelFor(uid),
-          style: const TextStyle(color: Colors.white38, fontSize: 11)),
+          style: TextStyle(color: context.colors.textDisabled, fontSize: 11)),
     );
   }
 
@@ -537,7 +521,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (partyId == null) return '';
     final party = widget.room.parties[partyId];
     if (party == null) return '';
-    // Find first active member's nick as party label
     final firstNick = party.members.values
         .where((m) => m.isActive)
         .map((m) => widget.room.roomPlayers[m.uid]?.nickname ?? '')
@@ -545,8 +528,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         .firstOrNull;
     return firstNick != null ? '($firstNick 파티)' : '(파티)';
   }
-
-  // ── Shared widgets ───────────────────────────────
 
   String _displayName(ChatMessage msg) {
     final charName = msg.senderCharacterName;
@@ -570,7 +551,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
               padding: const EdgeInsets.only(left: 4, bottom: 2),
               child: Text(
                 _displayName(msg),
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
               ),
             ),
           Row(
@@ -583,14 +564,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                   padding: const EdgeInsets.only(right: 4, bottom: 2),
                   child: Text(
                     _fmtTime(msg.sentAt),
-                    style: const TextStyle(color: Colors.white24, fontSize: 10),
+                    style: TextStyle(color: context.colors.textDisabled, fontSize: 10),
                   ),
                 ),
               Flexible(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isMe ? const Color(0xFF3A1F6B) : Colors.white12,
+                    color: isMe ? context.colors.accentSurface : context.colors.divider,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(12),
                       topRight: const Radius.circular(12),
@@ -600,7 +581,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                   ),
                   child: Text(
                     msg.content,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                    style: TextStyle(color: context.colors.textPrimary, fontSize: 13, height: 1.4),
                   ),
                 ),
               ),
@@ -609,7 +590,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                   padding: const EdgeInsets.only(left: 4, bottom: 2),
                   child: Text(
                     _fmtTime(msg.sentAt),
-                    style: const TextStyle(color: Colors.white24, fontSize: 10),
+                    style: TextStyle(color: context.colors.textDisabled, fontSize: 10),
                   ),
                 ),
             ],
@@ -623,20 +604,20 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     final bottomPad = MediaQuery.of(context).padding.bottom;
     return Container(
       padding: EdgeInsets.fromLTRB(8, 6, 8, 6 + bottomPad),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.white12)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.colors.divider)),
       ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: _msgController,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: '메시지 입력...',
-                hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
+                hintStyle: TextStyle(color: context.colors.textHint, fontSize: 13),
                 filled: true,
-                fillColor: Colors.white10,
+                fillColor: context.colors.inputBg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
                   borderSide: BorderSide.none,
@@ -648,7 +629,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.send, color: Color(0xFF7B2FBE)),
+            icon: Icon(Icons.send, color: context.colors.accent),
             onPressed: onSend,
           ),
         ],

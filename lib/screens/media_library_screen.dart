@@ -8,6 +8,7 @@ import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
@@ -152,18 +153,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: context.colors.cardBg,
         title: Text(AppLocalizations.of(context).mediaDeleteConfirmTitle,
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: Text(
           isVideo ? AppLocalizations.of(context).mediaDeleteConfirmVideo : AppLocalizations.of(context).mediaDeleteConfirmImage,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(AppLocalizations.of(context).cancel,
-                style: TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -204,18 +205,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: context.colors.cardBg,
         title: Text(AppLocalizations.of(context).mediaApplyConfirm(typeLabel),
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: Text(
           AppLocalizations.of(context).mediaApplyConfirm(typeLabel),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(AppLocalizations.of(context).cancel,
-                style: TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -253,7 +254,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         contentPadding: const EdgeInsets.all(12),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -267,18 +268,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 placeholder: (_, __) => const SizedBox(
                   height: 300,
                   child: Center(
-                    child: CircularProgressIndicator(color: Colors.white38),
+                    child: CircularProgressIndicator(color: context.colors.textDisabled),
                   ),
                 ),
-                errorWidget: (_, __, ___) => const Icon(
+                errorWidget: (_, __, ___) => Icon(
                     Icons.broken_image,
                     size: 64,
-                    color: Colors.white24),
+                    color: context.colors.textHint),
               )
             else
               Container(
                 height: 200,
-                color: const Color(0xFF2A2A3E),
+                color: context.colors.cardBgElevated,
                 child: Center(
                   child: Icon(
                     isVideo ? Icons.videocam : Icons.image,
@@ -297,7 +298,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                     icon: const Icon(Icons.check_circle_outline, size: 16),
                     label: Text(AppLocalizations.of(context).mediaApplyButton),
                     style: TextButton.styleFrom(
-                        foregroundColor: Colors.purpleAccent),
+                        foregroundColor: context.colors.accent),
                     onPressed: () {
                       Navigator.pop(ctx);
                       _applyMedia(item);
@@ -347,7 +348,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: Text(AppLocalizations.of(context).close,
-                      style: TextStyle(color: Colors.white54)),
+                      style: TextStyle(color: context.colors.textTertiary)),
                 ),
               ],
             ),
@@ -362,7 +363,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).mediaAppbarTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -373,9 +374,9 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           controller: _tabController,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          indicatorColor: Colors.purpleAccent,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white38,
+          indicatorColor: context.colors.accent,
+          labelColor: context.colors.textPrimary,
+          unselectedLabelColor: context.colors.textDisabled,
           tabs: _tabsFor(context)
               .map((t) => Tab(text: t.label))
               .toList(),
@@ -384,21 +385,21 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(
-                  color: Colors.purpleAccent))
+                  color: context.colors.accent))
           : _items.isEmpty
               ? Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.photo_library_outlined,
-                          size: 64, color: Colors.white24),
+                      Icon(Icons.photo_library_outlined,
+                          size: 64, color: context.colors.textHint),
                       const SizedBox(height: 12),
                       Text(AppLocalizations.of(context).mediaEmptyStateTitle,
-                          style: const TextStyle(color: Colors.white54)),
+                          style: TextStyle(color: context.colors.textTertiary)),
                       const SizedBox(height: 4),
                       Text(AppLocalizations.of(context).mediaEmptyStateSubtitle,
-                          style: const TextStyle(
-                              color: Colors.white38, fontSize: 12)),
+                          style: TextStyle(
+                              color: context.colors.textDisabled, fontSize: 12)),
                     ],
                   ),
                 )
@@ -435,9 +436,9 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       onTap: () => _showMediaDetail(item),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E2C),
+          color: context.colors.cardBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white12),
+          border: Border.all(color: context.colors.divider),
         ),
         child: Stack(
           fit: StackFit.expand,
@@ -446,7 +447,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
               borderRadius: BorderRadius.circular(9),
               child: isVideo
                   ? Container(
-                      color: const Color(0xFF2A2A3E),
+                      color: context.colors.cardBgElevated,
                       child: const Icon(Icons.play_circle_outline,
                           color: Colors.cyanAccent, size: 48),
                     )
@@ -454,13 +455,13 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                       imageUrl: url,
                       cacheKey: item['id'] as String?,
                       fit: BoxFit.cover,
-                      placeholder: (_, __) => const Center(
+                      placeholder: (_, __) => Center(
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white24),
+                            strokeWidth: 2, color: context.colors.textHint),
                       ),
-                      errorWidget: (_, __, ___) => const Icon(
+                      errorWidget: (_, __, ___) => Icon(
                           Icons.broken_image,
-                          color: Colors.white24,
+                          color: context.colors.textHint,
                           size: 48),
                     ),
             ),

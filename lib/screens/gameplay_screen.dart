@@ -18,6 +18,7 @@ import '../widgets/fullscreen_media_overlay.dart';
 import '../widgets/multi_player_status_bar.dart';
 import '../widgets/rating_stars.dart';
 import 'store_screen.dart';
+import '../core/app_colors.dart';
 
 class GameplayScreen extends ConsumerStatefulWidget {
   final String contentId;
@@ -144,21 +145,21 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(
           AppLocalizations.of(context).gameEndConfirmTitle,
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
           AppLocalizations.of(context).gameEndConfirmContent,
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               AppLocalizations.of(context).gameContinuePlaying,
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
           ElevatedButton(
@@ -191,26 +192,26 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(
           AppLocalizations.of(context).gameMatchRateTitle,
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               '$rate%',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 48,
                 fontWeight: FontWeight.bold,
-                color: Colors.purpleAccent,
+                color: context.colors.accent,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               msg,
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: context.colors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],
@@ -262,7 +263,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           .applyAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black.withValues(alpha: 0.50),
-                  side: const BorderSide(color: Colors.white24),
+                  side: BorderSide(color: context.colors.border),
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
                     horizontal: 16,
@@ -281,9 +282,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       ),
                       child: Text(
                         badgeLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: Colors.white,
+                          color: context.colors.textPrimary,
                         ),
                       ),
                     ),
@@ -291,15 +292,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     Expanded(
                       child: Text(
                         choice.text,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 15,
                         ),
                       ),
                     ),
                     Text(
                       AppLocalizations.of(context).gameChoiceCost,
-                      style: TextStyle(color: Colors.white, fontSize: 11),
+                      style: TextStyle(color: context.colors.textPrimary, fontSize: 11),
                     ),
                   ],
                 ),
@@ -330,7 +331,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   Text(
                     AppLocalizations.of(context).gameHintCost,
                     style: TextStyle(
-                      color: disabled ? Colors.grey : Colors.white,
+                      color: disabled ? Colors.grey : context.colors.textPrimary,
                       fontSize: 10,
                     ),
                   ),
@@ -352,14 +353,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: context.colors.dialogBg,
           title: Text(
             AppLocalizations.of(context).gameHintTitle,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.textPrimary),
           ),
           content: Text(
             res['hint'] as String? ?? '',
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(color: context.colors.textSecondary),
           ),
           actions: [
             TextButton(
@@ -419,10 +420,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(
           AppLocalizations.of(context).gameStylePickerTitle,
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -433,12 +434,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   dense: true,
                   title: Text(
                     s['label'] as String? ?? s['id'] as String? ?? '',
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: context.colors.textPrimary),
                   ),
                   trailing: _selectedStyle == (s['id'] as String? ?? '')
-                      ? const Icon(
+                      ? Icon(
                           Icons.check,
-                          color: Colors.purpleAccent,
+                          color: context.colors.accent,
                           size: 18,
                         )
                       : null,
@@ -452,7 +453,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               AppLocalizations.of(context).cancel,
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
         ],
@@ -488,21 +489,21 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF1E1E1E),
+            backgroundColor: context.colors.dialogBg,
             title: Text(
               l10n.gameMediaGenConfirmTitle,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.textPrimary),
             ),
             content: Text(
               l10n.gameMediaGenConfirmContent(cost),
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: context.colors.textSecondary),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
                 child: Text(
                   l10n.cancel,
-                  style: const TextStyle(color: Colors.white54),
+                  style: TextStyle(color: context.colors.textTertiary),
                 ),
               ),
               ElevatedButton(
@@ -616,20 +617,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.palette_outlined,
-                color: Colors.purpleAccent,
+                color: context.colors.accent,
                 size: 14,
               ),
               const SizedBox(width: 4),
               Text(
                 currentLabel,
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
+                style: TextStyle(color: context.colors.textSecondary, fontSize: 11),
               ),
               const SizedBox(width: 2),
-              const Icon(
+              Icon(
                 Icons.arrow_drop_down,
-                color: Colors.white38,
+                color: context.colors.textDisabled,
                 size: 14,
               ),
             ],
@@ -668,7 +669,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               else
                 Icon(
                   Icons.videocam_outlined,
-                  color: disabled ? Colors.white24 : Colors.cyanAccent,
+                  color: disabled ? context.colors.textHint : Colors.cyanAccent,
                   size: 18,
                 ),
               const SizedBox(width: 4),
@@ -677,7 +678,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     ? AppLocalizations.of(context).gameVideoMaxTime
                     : '10💎',
                 style: TextStyle(
-                  color: disabled ? Colors.white24 : Colors.white70,
+                  color: disabled ? context.colors.textHint : context.colors.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -718,14 +719,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               else
                 Icon(
                   icon,
-                  color: disabled ? Colors.white24 : Colors.cyanAccent,
+                  color: disabled ? context.colors.textHint : Colors.cyanAccent,
                   size: 18,
                 ),
               const SizedBox(width: 4),
               Text(
                 cost,
                 style: TextStyle(
-                  color: disabled ? Colors.white24 : Colors.white70,
+                  color: disabled ? context.colors.textHint : context.colors.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -745,10 +746,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(
           AppLocalizations.of(context).gameRatingDialogTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: RatingStarsWidget(
           contentId: widget.contentId,
@@ -783,9 +784,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(AppLocalizations.of(context).gameStorePopupTitle),
-        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        content: Text(message, style: TextStyle(color: context.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -967,7 +968,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: context.colors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),

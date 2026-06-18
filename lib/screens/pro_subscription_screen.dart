@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/purchase_manager.dart';
@@ -31,8 +32,8 @@ class ProSubscriptionScreen extends ConsumerWidget {
             const SizedBox(height: 28),
             Text(
               l10n.proFeaturesTitle,
-              style: const TextStyle(
-                  color: Colors.white,
+              style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold),
             ),
@@ -47,8 +48,8 @@ class ProSubscriptionScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(b.$2,
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: 15, height: 1.4)),
+                            style: TextStyle(
+                                color: context.colors.textSecondary, fontSize: 15, height: 1.4)),
                       ),
                     ],
                   ),
@@ -58,8 +59,8 @@ class ProSubscriptionScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(
               l10n.proLegalText,
-              style: const TextStyle(
-                  color: Colors.white38, fontSize: 11, height: 1.7),
+              style: TextStyle(
+                  color: context.colors.textDisabled, fontSize: 11, height: 1.7),
             ),
           ],
         ),
@@ -75,17 +76,17 @@ class ProSubscriptionScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: user.isPro
             ? Colors.purple.withValues(alpha: 0.15)
-            : const Color(0xFF1E1E2C),
+            : context.colors.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: user.isPro ? Colors.purpleAccent : Colors.white12,
+          color: user.isPro ? context.colors.accent : context.colors.divider,
         ),
       ),
       child: Row(
         children: [
           Icon(
             user.isPro ? Icons.verified : Icons.person_outline,
-            color: user.isPro ? Colors.purpleAccent : Colors.white54,
+            color: user.isPro ? context.colors.accent : context.colors.textTertiary,
             size: 36,
           ),
           const SizedBox(width: 14),
@@ -95,14 +96,14 @@ class ProSubscriptionScreen extends ConsumerWidget {
               Text(
                 user.isPro ? l10n.proProPlanLabel : l10n.proFreePlanLabel,
                 style: TextStyle(
-                  color: user.isPro ? Colors.purpleAccent : Colors.white,
+                  color: user.isPro ? context.colors.accent : context.colors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
               ),
               Text(
                 user.isPro ? l10n.proEnjoyingLabel : l10n.proUpgradePrompt,
-                style: const TextStyle(color: Colors.white54, fontSize: 13),
+                style: TextStyle(color: context.colors.textTertiary, fontSize: 13),
               ),
             ],
           ),
@@ -124,17 +125,17 @@ class ProSubscriptionScreen extends ConsumerWidget {
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: Colors.purpleAccent.withValues(alpha: 0.4)),
+            color: context.colors.accent.withValues(alpha: 0.4)),
       ),
       child: Column(
         children: [
           Text(l10n.proMonthlyLabel,
-              style: const TextStyle(color: Colors.white54, fontSize: 13)),
+              style: TextStyle(color: context.colors.textTertiary, fontSize: 13)),
           const SizedBox(height: 6),
           Text(
             l10n.proMonthlyPrice,
-            style: const TextStyle(
-                color: Colors.white,
+            style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.bold),
           ),
@@ -147,7 +148,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
                   ? null
                   : () => purchaseManager.buyProduct('pro_monthly'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent,
+                backgroundColor: context.colors.accent,
                 disabledBackgroundColor: Colors.grey.shade800,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10)),
@@ -155,7 +156,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
               child: Text(
                 user.isPro ? l10n.proSubscribingLabel : l10n.proStartButton,
                 style: TextStyle(
-                    color: user.isPro ? Colors.grey : Colors.white,
+                    color: user.isPro ? Colors.grey : context.colors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 16),
               ),

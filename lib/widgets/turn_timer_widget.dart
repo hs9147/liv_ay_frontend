@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 import '../models/multi_instance.dart';
 
 class TurnTimerWidget extends StatefulWidget {
@@ -61,21 +62,21 @@ class _TurnTimerWidgetState extends State<TurnTimerWidget> {
     final remaining = widget.timeLimitSec - _elapsed;
     final progress = (remaining / widget.timeLimitSec).clamp(0.0, 1.0);
     final color = progress > 0.5
-        ? Colors.greenAccent
+        ? context.colors.success
         : progress > 0.25
-            ? Colors.orangeAccent
-            : Colors.redAccent;
+            ? context.colors.warning
+            : context.colors.error;
 
-    return Container(
+    return SizedBox(
       height: 4,
       child: widget.isProcessing
-          ? const LinearProgressIndicator(
-              backgroundColor: Colors.white12,
-              color: Colors.white38,
+          ? LinearProgressIndicator(
+              backgroundColor: context.colors.divider,
+              color: context.colors.textDisabled,
             )
           : LinearProgressIndicator(
               value: progress,
-              backgroundColor: Colors.white12,
+              backgroundColor: context.colors.divider,
               valueColor: AlwaysStoppedAnimation(color),
             ),
     );

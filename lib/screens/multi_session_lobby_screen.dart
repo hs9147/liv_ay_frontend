@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/app_colors.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_session.dart';
@@ -164,12 +165,12 @@ class _MultiSessionLobbyScreenState
         widget.myUid ?? FirebaseAuth.instance.currentUser?.uid ?? '';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: context.colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF12122A),
+        backgroundColor: context.colors.appBarBg,
         title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle,
-            style: const TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
+            style: TextStyle(color: context.colors.textPrimary)),
+        iconTheme: IconThemeData(color: context.colors.iconPrimary),
         elevation: 0,
       ),
       body: SafeArea(
@@ -181,12 +182,12 @@ class _MultiSessionLobbyScreenState
               // ── 콘텐츠 정보 ──────────────────────────────────────
               if (contentTitle.isNotEmpty) ...[
                 Text(AppLocalizations.of(context).sessionContentLabel,
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 12)),
+                    style: TextStyle(
+                        color: context.colors.textTertiary, fontSize: 12)),
                 const SizedBox(height: 4),
                 Text(contentTitle,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: context.colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
@@ -196,17 +197,17 @@ class _MultiSessionLobbyScreenState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E2C),
+                  color: context.colors.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: context.colors.divider),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_isHost) ...[
                       Text(AppLocalizations.of(context).sessionIdLabel,
-                          style: const TextStyle(
-                              color: Colors.white54, fontSize: 12)),
+                          style: TextStyle(
+                              color: context.colors.textTertiary, fontSize: 12)),
                       const SizedBox(height: 6),
                       Row(
                         children: [
@@ -228,18 +229,18 @@ class _MultiSessionLobbyScreenState
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: Colors.white12,
+                                color: context.colors.divider,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.copy,
-                                      color: Colors.white70, size: 14),
+                                  Icon(Icons.copy,
+                                      color: context.colors.iconSecondary, size: 14),
                                   const SizedBox(width: 4),
                                   Text(AppLocalizations.of(context).sessionCopyButton,
-                                      style: const TextStyle(
-                                          color: Colors.white70,
+                                      style: TextStyle(
+                                          color: context.colors.textSecondary,
                                           fontSize: 12)),
                                 ],
                               ),
@@ -247,7 +248,7 @@ class _MultiSessionLobbyScreenState
                           ),
                         ],
                       ),
-                      const Divider(color: Colors.white12, height: 20),
+                      Divider(color: context.colors.divider, height: 20),
                     ],
                     Row(
                       children: [
@@ -267,8 +268,8 @@ class _MultiSessionLobbyScreenState
 
               // ── 참여자 목록 ─────────────────────────────────────
               Text(AppLocalizations.of(context).sessionParticipantsLabel,
-                  style: const TextStyle(
-                      color: Colors.white70,
+                  style: TextStyle(
+                      color: context.colors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
@@ -296,11 +297,11 @@ class _MultiSessionLobbyScreenState
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     icon: _isStarting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                                strokeWidth: 2, color: context.colors.textPrimary),
                           )
                         : const Icon(Icons.play_arrow, size: 20),
                     label: Text(
@@ -310,11 +311,11 @@ class _MultiSessionLobbyScreenState
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: canStart
-                          ? Colors.purpleAccent
-                          : Colors.white12,
+                          ? context.colors.accent
+                          : context.colors.divider,
                       foregroundColor: canStart
-                          ? Colors.white
-                          : Colors.white38,
+                          ? context.colors.textPrimary
+                          : context.colors.textDisabled,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10)),
@@ -327,23 +328,23 @@ class _MultiSessionLobbyScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E2C),
+                    color: context.colors.cardBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: context.colors.divider),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(
+                      SizedBox(
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white38),
+                            strokeWidth: 2, color: context.colors.textDisabled),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         AppLocalizations.of(context).sessionWaitingForHost,
-                        style: const TextStyle(color: Colors.white54, fontSize: 13),
+                        style: TextStyle(color: context.colors.textTertiary, fontSize: 13),
                       ),
                     ],
                   ),
@@ -366,11 +367,11 @@ class _MultiSessionLobbyScreenState
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isMe
-            ? Colors.purpleAccent.withValues(alpha: 0.1)
-            : const Color(0xFF1E1E2C),
+            ? context.colors.accent.withValues(alpha: 0.1)
+            : context.colors.cardBg,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isMe ? Colors.purpleAccent.withValues(alpha: 0.4) : Colors.white12,
+          color: isMe ? context.colors.accent.withValues(alpha: 0.4) : context.colors.divider,
         ),
       ),
       child: Row(

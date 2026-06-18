@@ -282,25 +282,25 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
+      backgroundColor: context.colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: context.colors.appBarBg,
         title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle,
-            style: const TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
+            style: TextStyle(color: context.colors.textPrimary)),
+        iconTheme: IconThemeData(color: context.colors.iconPrimary),
         actions: [
           if (room != null) ...[
             IconButton(
-              icon: const Icon(Icons.notifications_outlined, color: Colors.white70),
+              icon: Icon(Icons.notifications_outlined, color: context.colors.iconSecondary),
               onPressed: () => _showNotificationSheet(room.instanceId),
             ),
             IconButton(
-              icon: const Icon(Icons.copy, color: Colors.white70),
+              icon: Icon(Icons.copy, color: context.colors.iconSecondary),
               tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
               onPressed: () => _copyCode(room.roomCode),
             ),
             IconButton(
-              icon: const Icon(Icons.share_outlined, color: Colors.white70),
+              icon: Icon(Icons.share_outlined, color: context.colors.iconSecondary),
               tooltip: AppLocalizations.of(context).multiLobbyInviteShareTooltip,
               onPressed: () => _shareInvite(room.roomCode),
             ),
@@ -327,21 +327,21 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              backgroundColor: const Color(0xFF7B2FBE),
+              backgroundColor: context.colors.accentButton,
             ),
             onPressed: _createRoom,
           ),
           const SizedBox(height: 8),
           // 방 설정 버튼
           OutlinedButton.icon(
-            icon: const Icon(Icons.settings, color: Colors.white70, size: 18),
+            icon: Icon(Icons.settings, color: context.colors.iconSecondary, size: 18),
             label: Text(
               AppLocalizations.of(context).multiLobbyRoomSettings,
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: context.colors.textSecondary),
             ),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(40),
-              side: const BorderSide(color: Colors.white24),
+              side: BorderSide(color: context.colors.border),
             ),
             onPressed: _showRoomSettings,
           ),
@@ -354,16 +354,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   controller: _codeController,
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).multiLobbyJoinCodeHint,
-                    hintStyle: const TextStyle(color: Colors.white38),
+                    hintStyle: TextStyle(color: context.colors.textDisabled),
                     filled: true,
-                    fillColor: Colors.white10,
+                    fillColor: context.colors.inputBg,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  style: const TextStyle(
-                      color: Colors.white, letterSpacing: 2),
+                  style: TextStyle(
+                      color: context.colors.textPrimary, letterSpacing: 2),
                   textCapitalization: TextCapitalization.characters,
                   maxLength: 6,
                 ),
@@ -386,17 +386,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           // 공개 방 목록
           Row(
             children: [
-              const Text('입장 가능한 방',
-                  style: TextStyle(color: Colors.white54, fontSize: 13)),
+              Text('입장 가능한 방',
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 13)),
               const Spacer(),
               if (_loadingPublicRooms)
-                const SizedBox(
+                SizedBox(
                     width: 14,
                     height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white38))
+                    child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.textDisabled))
               else
                 IconButton(
-                  icon: const Icon(Icons.refresh, color: Colors.white38, size: 18),
+                  icon: Icon(Icons.refresh, color: context.colors.textDisabled, size: 18),
                   onPressed: _loadPublicRooms,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -404,10 +404,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ],
           ),
           if (_publicRooms.isEmpty && !_loadingPublicRooms)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text('대기 중인 방이 없습니다.',
-                  style: TextStyle(color: Colors.white24, fontSize: 12)),
+                  style: TextStyle(color: context.colors.textHint, fontSize: 12)),
             )
           else
             ..._publicRooms.map(_buildPublicRoomCard),
@@ -429,15 +429,15 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final isFull = maxPlayers > 0 && players >= maxPlayers;
 
     return Card(
-      color: Colors.white10,
+      color: context.colors.chipBg,
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         title: Row(
           children: [
             Text(
               roomCode,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
               ),
@@ -456,18 +456,18 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ),
             if (turnTimeLimit > 0 && gameMode == 'sync') ...[
               const SizedBox(width: 6),
-              Icon(Icons.timer, color: Colors.white38, size: 11),
+              Icon(Icons.timer, color: context.colors.textDisabled, size: 11),
               const SizedBox(width: 2),
               Text(
                 _formatTimeLimit(turnTimeLimit),
-                style: const TextStyle(color: Colors.white38, fontSize: 10),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 10),
               ),
             ],
           ],
         ),
         subtitle: Text(
           '$players / $maxPlayers 명',
-          style: const TextStyle(color: Colors.white54, fontSize: 12),
+          style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
         ),
         trailing: ElevatedButton(
           onPressed: isFull
@@ -485,7 +485,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF2D6BE4),
-            disabledBackgroundColor: Colors.white12,
+            disabledBackgroundColor: context.colors.divider,
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
           child: Text(isFull ? '만원' : '입장'),
@@ -520,18 +520,18 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           width: double.infinity,
           padding:
               const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-          color: Colors.white10,
+          color: context.colors.chipBg,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 '${AppLocalizations.of(context).multiLobbyInviteCode}: ',
-                style: const TextStyle(color: Colors.white54),
+                style: TextStyle(color: context.colors.textTertiary),
               ),
               Text(
                 room.roomCode,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 4,
@@ -540,8 +540,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => _copyCode(room.roomCode),
-                child: const Icon(Icons.copy,
-                    color: Colors.white38, size: 18),
+                child: Icon(Icons.copy,
+                    color: context.colors.textDisabled, size: 18),
               ),
             ],
           ),
@@ -557,7 +557,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 AppLocalizations.of(context).multiLobbyParticipants(
                     room.totalPlayers.toString(),
                     room.maxPlayers.toString()),
-                style: const TextStyle(color: Colors.white70),
+                style: TextStyle(color: context.colors.textSecondary),
               ),
               const SizedBox(width: 12),
               Container(
@@ -585,17 +585,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white10,
+                    color: context.colors.chipBg,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.timer, color: Colors.white54, size: 12),
+                      Icon(Icons.timer, color: context.colors.textTertiary, size: 12),
                       const SizedBox(width: 4),
                       Text(
                         _formatTimeLimit(room.turnTimeLimit),
-                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
                       ),
                     ],
                   ),
@@ -625,14 +625,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               const SizedBox(height: 8),
               if (myPartyId == null)
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.group_add,
-                      color: Colors.white70),
+                  icon: Icon(Icons.group_add,
+                      color: context.colors.iconSecondary),
                   label: Text(
                       AppLocalizations.of(context).multiLobbyNewParty,
-                      style: const TextStyle(color: Colors.white70)),
+                      style: TextStyle(color: context.colors.textSecondary)),
                   onPressed: _createParty,
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.white24),
+                    side: BorderSide(color: context.colors.border),
                     minimumSize: const Size.fromHeight(44),
                   ),
                 ),
@@ -652,8 +652,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     child: Text(
                       AppLocalizations.of(context)
                           .multiLobbyCharacterSelectionPending,
-                      style: const TextStyle(
-                          color: Colors.orangeAccent, fontSize: 12),
+                      style: TextStyle(
+                          color: context.colors.warning, fontSize: 12),
                     ),
                   ),
                 if (isHost)
@@ -662,8 +662,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                         canStart ? () => _startGame(room.instanceId) : null,
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
-                      backgroundColor: const Color(0xFF7B2FBE),
-                      disabledBackgroundColor: Colors.white12,
+                      backgroundColor: context.colors.accentButton,
+                      disabledBackgroundColor: context.colors.divider,
                     ),
                     child: Text(
                       AppLocalizations.of(context).multiLobbyStartGame,
@@ -683,17 +683,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               onPressed: null,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
-                disabledBackgroundColor: Colors.white12,
+                disabledBackgroundColor: context.colors.divider,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
                     width: 16, height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.textTertiary),
                   ),
-                  SizedBox(width: 8),
-                  Text('게임 시작 중...', style: TextStyle(fontSize: 16, color: Colors.white54)),
+                  const SizedBox(width: 8),
+                  Text('게임 시작 중...', style: TextStyle(fontSize: 16, color: context.colors.textTertiary)),
                 ],
               ),
             ),
@@ -717,8 +717,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       ),
       style: ElevatedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        backgroundColor: isReady ? Colors.green : Colors.white12,
-        foregroundColor: Colors.white,
+        backgroundColor: isReady ? Colors.green : context.colors.divider,
+        foregroundColor: context.colors.textPrimary,
       ),
     );
   }
@@ -726,7 +726,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   Widget _buildIndividualActivityNotice(MultiInstance room) {
     final l10n = AppLocalizations.of(context);
     return Card(
-      color: Colors.blueAccent.withOpacity(0.08),
+      color: context.colors.infoSurface,
       margin: const EdgeInsets.only(bottom: 0),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -736,14 +736,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.alt_route,
-                    color: Colors.blueAccent, size: 16),
+                Icon(Icons.alt_route,
+                    color: context.colors.info, size: 16),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     l10n.multiLobbyIndividualNotice,
-                    style: const TextStyle(
-                        color: Colors.blueAccent, fontSize: 12),
+                    style: TextStyle(
+                        color: context.colors.info, fontSize: 12),
                   ),
                 ),
               ],
@@ -753,14 +753,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.person,
-                      color: Colors.orangeAccent, size: 16),
+                  Icon(Icons.person,
+                      color: context.colors.warning, size: 16),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       l10n.multiLobbyTempSoloNotice,
-                      style: const TextStyle(
-                          color: Colors.orangeAccent, fontSize: 12),
+                      style: TextStyle(
+                          color: context.colors.warning, fontSize: 12),
                     ),
                   ),
                 ],
@@ -774,7 +774,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Widget _buildGameRulesCard(MultiInstance room) {
     return Card(
-      color: Colors.white10,
+      color: context.colors.chipBg,
       margin: const EdgeInsets.only(bottom: 0),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -783,12 +783,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.rule, color: Colors.white54, size: 16),
+                Icon(Icons.rule, color: context.colors.iconSecondary, size: 16),
                 const SizedBox(width: 6),
                 Text(
                   AppLocalizations.of(context).multiLobbyGameRules,
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -798,7 +798,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             const SizedBox(height: 6),
             Text(
               room.gameRules,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
             ),
           ],
         ),
@@ -811,7 +811,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.roomPlayers.values.where((p) => p.partyId == null).toList();
     if (unassigned.isEmpty) return const SizedBox.shrink();
     return Card(
-      color: Colors.white10,
+      color: context.colors.chipBg,
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -820,7 +820,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           children: [
             Text(AppLocalizations.of(context).multiLobbyNoParty,
                 style:
-                    const TextStyle(color: Colors.white54, fontSize: 12)),
+                    TextStyle(color: context.colors.textTertiary, fontSize: 12)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -831,9 +831,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                               ? p.nickname
                               : p.uid.substring(0, 6),
                           style:
-                              const TextStyle(color: Colors.white),
+                              TextStyle(color: context.colors.textPrimary),
                         ),
-                        backgroundColor: Colors.white10,
+                        backgroundColor: context.colors.chipBg,
                       ))
                   .toList(),
             ),
@@ -865,12 +865,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final isJoinVote = pendingVote?.type == VoteType.join;
 
     return Card(
-      color: isMyParty ? const Color(0xFF1E1040) : Colors.white10,
+      color: isMyParty ? context.colors.myPartyBg : context.colors.chipBg,
       margin: const EdgeInsets.only(bottom: 8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: isMyParty
-            ? const BorderSide(color: Color(0xFF7B2FBE), width: 1.5)
+            ? BorderSide(color: context.colors.myPartyBorder, width: 1.5)
             : BorderSide.none,
       ),
       child: Padding(
@@ -889,12 +889,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                         _partyNames[partyId] ??
                             AppLocalizations.of(context)
                                 .multiLobbyPartyN(partyIndex.toString()),
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            color: context.colors.textPrimary, fontWeight: FontWeight.bold),
                       ),
                       if (isMyParty) ...[
                         const SizedBox(width: 4),
-                        const Icon(Icons.edit, color: Colors.white38, size: 14),
+                        Icon(Icons.edit, color: context.colors.textDisabled, size: 14),
                       ],
                     ],
                   ),
@@ -902,8 +902,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 const SizedBox(width: 8),
                 Text(
                   '${activeMembers.length}/${room.partySizeLimit}',
-                  style: const TextStyle(
-                      color: Colors.white54, fontSize: 12),
+                  style: TextStyle(
+                      color: context.colors.textTertiary, fontSize: 12),
                 ),
                 const Spacer(),
                 if (canJoin)
@@ -911,8 +911,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     onPressed: () => _joinParty(partyId),
                     child: Text(
                         AppLocalizations.of(context).multiLobbyJoinParty,
-                        style: const TextStyle(
-                            color: Color(0xFF7B2FBE))),
+                        style: TextStyle(
+                            color: context.colors.accentButton)),
                   ),
                 if (isMyParty && isLobby)
                   TextButton(
@@ -920,15 +920,15 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                         ref.read(multiGameProvider.notifier).leaveParty(),
                     child: Text(
                         AppLocalizations.of(context).multiLobbyLeaveParty,
-                        style: const TextStyle(color: Colors.redAccent)),
+                        style: TextStyle(color: context.colors.error)),
                   ),
                 if (isMyParty)
                   Chip(
                     label: Text(
                         AppLocalizations.of(context).multiLobbyMyParty,
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 11)),
-                    backgroundColor: const Color(0xFF7B2FBE),
+                        style: TextStyle(
+                            color: context.colors.textPrimary, fontSize: 11)),
+                    backgroundColor: context.colors.accentButton,
                     padding: EdgeInsets.zero,
                   ),
               ],
@@ -941,22 +941,22 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 padding: const EdgeInsets.symmetric(
                     horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.orangeAccent.withOpacity(0.15),
+                  color: context.colors.warningSurface,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                      color: Colors.orangeAccent.withOpacity(0.4)),
+                      color: context.colors.warning.withOpacity(0.4)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.how_to_vote,
-                        color: Colors.orangeAccent, size: 14),
+                    Icon(Icons.how_to_vote,
+                        color: context.colors.warning, size: 14),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         AppLocalizations.of(context)
                             .multiLobbyJoinVotePending,
-                        style: const TextStyle(
-                            color: Colors.orangeAccent, fontSize: 12),
+                        style: TextStyle(
+                            color: context.colors.warning, fontSize: 12),
                       ),
                     ),
                   ],
@@ -992,9 +992,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final charId = member.characterId;
     final isMe = member.uid == (_myUid ?? '');
     final isHost = room.isHost(member.uid);
-    Color color = Colors.white10;
+    Color color = context.colors.chipBg;
     if (member.status == MemberStatus.active && charId != null) {
-      color = const Color(0xFF1A3A1A);
+      color = context.colors.successSurface;
     }
     final canKick = !isMe &&
         room.status == InstanceStatus.waiting &&
@@ -1005,30 +1005,30 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         avatar: isHost
             ? const Icon(Icons.star, color: Colors.amber, size: 16)
             : showReady
-                ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 16)
+                ? Icon(Icons.check_circle, color: context.colors.success, size: 16)
                 : null,
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(name,
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 11)),
+                style: TextStyle(
+                    color: context.colors.textPrimary, fontSize: 11)),
             if (charId != null && (isMyParty || _characterSelectionPublic))
               Text(_charName(charId),
-                  style: const TextStyle(
-                      color: Colors.greenAccent, fontSize: 10))
+                  style: TextStyle(
+                      color: context.colors.success, fontSize: 10))
             else if (room.characterSelection == 'random' && room.status == InstanceStatus.waiting)
               Text(AppLocalizations.of(context).multiLobbyRandomCharacter,
-                  style: const TextStyle(
-                      color: Colors.white38, fontSize: 10)),
+                  style: TextStyle(
+                      color: context.colors.textDisabled, fontSize: 10)),
           ],
         ),
         backgroundColor: color,
         side: isMe
-            ? const BorderSide(color: Color(0xFF7B2FBE), width: 1)
+            ? BorderSide(color: context.colors.accentButton, width: 1)
             : BorderSide.none,
         deleteIcon: canKick
-            ? const Icon(Icons.close, size: 16, color: Colors.redAccent)
+            ? Icon(Icons.close, size: 16, color: context.colors.error)
             : null,
         onDeleted: canKick ? () => _confirmKick(partyId, member.uid, name) : null,
     );

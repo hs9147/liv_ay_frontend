@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/app_colors.dart';
 import '../services/audio_manager.dart';
 
 class VolumeSettingsScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _VolumeSettingsScreenState extends ConsumerState<VolumeSettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('음량 설정'),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -83,7 +84,7 @@ class _VolumeRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, color: Colors.purpleAccent, size: 22),
+            Icon(icon, color: context.colors.accent, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -91,25 +92,25 @@ class _VolumeRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                   ),
                 ],
               ),
             ),
             Text(
               '${(value * 100).round()}%',
-              style: const TextStyle(
-                color: Colors.white70,
+              style: TextStyle(
+                color: context.colors.textSecondary,
                 fontSize: 13,
-                fontFeatures: [],
+                fontFeatures: const [],
               ),
             ),
           ],
@@ -122,8 +123,8 @@ class _VolumeRow extends StatelessWidget {
           child: Slider(
             value: value,
             onChanged: onChanged,
-            activeColor: Colors.purpleAccent,
-            inactiveColor: Colors.white24,
+            activeColor: context.colors.accent,
+            inactiveColor: context.colors.border,
           ),
         ),
       ],

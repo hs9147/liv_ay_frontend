@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
@@ -22,7 +23,7 @@ class ProfileMenuScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profileAppbarTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         automaticallyImplyLeading: false,
         actions: const [CommonAppBarActions()],
       ),
@@ -39,7 +40,7 @@ class ProfileMenuScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const MyPageScreen()),
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          Divider(color: context.colors.divider, height: 1),
           _buildMenuItem(
             context,
             icon: Icons.link,
@@ -50,7 +51,7 @@ class ProfileMenuScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const LinkedAccountsScreen()),
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          Divider(color: context.colors.divider, height: 1),
           if (user.isProCreator) ...[
             _buildMenuItem(
               context,
@@ -62,11 +63,11 @@ class ProfileMenuScreen extends ConsumerWidget {
                 MaterialPageRoute(builder: (_) => const CreatorDashboard()),
               ),
             ),
-            const Divider(color: Colors.white12, height: 1),
+            Divider(color: context.colors.divider, height: 1),
           ],
           if (!user.isProCreator) ...[
             _CreatorStatusCard(grade: user.creatorGrade),
-            const Divider(color: Colors.white12, height: 1),
+            Divider(color: context.colors.divider, height: 1),
           ],
           _buildMenuItem(
             context,
@@ -78,7 +79,7 @@ class ProfileMenuScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const UsageScreen()),
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          Divider(color: context.colors.divider, height: 1),
           _buildMenuItem(
             context,
             icon: Icons.receipt_long_outlined,
@@ -89,7 +90,7 @@ class ProfileMenuScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const TransactionsScreen()),
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          Divider(color: context.colors.divider, height: 1),
           _buildMenuItem(
             context,
             icon: Icons.settings_outlined,
@@ -100,7 +101,7 @@ class ProfileMenuScreen extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const SettingsScreen()),
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          Divider(color: context.colors.divider, height: 1),
         ],
       ),
     );
@@ -114,17 +115,17 @@ class ProfileMenuScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: Colors.purpleAccent, size: 28),
+      leading: Icon(icon, color: context.colors.accent, size: 28),
       title: Text(
         title,
-        style: const TextStyle(
-            color: Colors.white, fontWeight: FontWeight.bold),
+        style: TextStyle(
+            color: context.colors.textPrimary, fontWeight: FontWeight.bold),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(color: Colors.white54, fontSize: 12),
+        style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
       ),
-      trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+      trailing: Icon(Icons.chevron_right, color: context.colors.textDisabled),
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       onTap: onTap,
@@ -178,8 +179,8 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
               const SizedBox(width: 8),
               Text(
                 '${l10n.profileCreatorStatusTitle} $gradeName',
-                style: const TextStyle(
-                    color: Colors.white,
+                style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 15),
               ),
@@ -188,7 +189,7 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
           const SizedBox(height: 4),
           Text(
             '$nextGradeName ${l10n.profileCreatorPromotionCondition}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
           ),
           const SizedBox(height: 10),
           if (_loading)
@@ -227,14 +228,14 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.purpleAccent.withOpacity(0.2),
+            color: context.colors.accent.withOpacity(0.2),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.purpleAccent),
+            border: Border.all(color: context.colors.accent),
           ),
           child: Text(
             AppLocalizations.of(context).profileCreatorQualified,
             style: TextStyle(
-                color: Colors.purpleAccent,
+                color: context.colors.accent,
                 fontWeight: FontWeight.bold,
                 fontSize: 13),
           ),
@@ -286,19 +287,19 @@ class _ConditionRow extends StatelessWidget {
         children: [
           Icon(
             met ? Icons.check_circle : Icons.radio_button_unchecked,
-            color: met ? Colors.greenAccent : Colors.white38,
+            color: met ? context.colors.success : context.colors.textDisabled,
             size: 16,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(label,
                 style: TextStyle(
-                    color: met ? Colors.white : Colors.white70,
+                    color: met ? context.colors.textPrimary : context.colors.textSecondary,
                     fontSize: 13)),
           ),
           Text('$current / $required',
               style: TextStyle(
-                  color: met ? Colors.greenAccent : Colors.white38,
+                  color: met ? context.colors.success : context.colors.textDisabled,
                   fontSize: 12)),
         ],
       ),

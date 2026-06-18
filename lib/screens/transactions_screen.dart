@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 
 class TransactionsScreen extends StatefulWidget {
@@ -60,14 +61,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 itemCount: _transactions.length + (_hasMore ? 1 : 0),
                 separatorBuilder: (_, __) =>
-                    const Divider(color: Colors.white12, height: 1),
+                    Divider(color: context.colors.divider, height: 1),
                 itemBuilder: (context, i) {
                   if (i == _transactions.length) {
-                    return const Padding(
-                      padding: EdgeInsets.all(16),
+                    return Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Center(
                           child: CircularProgressIndicator(
-                              color: Colors.purpleAccent)),
+                              color: context.colors.accent)),
                     );
                   }
                   return _buildTxItem(_transactions[i]);
@@ -92,15 +93,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       title: Text(desc,
-          style: const TextStyle(color: Colors.white, fontSize: 14)),
+          style: TextStyle(color: context.colors.textPrimary, fontSize: 14)),
       subtitle: Text(
         _formatDate(createdAt),
-        style: const TextStyle(color: Colors.white38, fontSize: 12),
+        style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
       ),
       trailing: Text(
         '${isGain ? '+' : ''}$amount $icon',
         style: TextStyle(
-          color: isGain ? Colors.greenAccent : Colors.redAccent,
+          color: isGain ? context.colors.success : context.colors.error,
           fontWeight: FontWeight.bold,
           fontSize: 15,
         ),

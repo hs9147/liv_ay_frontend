@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 
 class UsageScreen extends StatefulWidget {
@@ -40,27 +41,26 @@ class _UsageScreenState extends State<UsageScreen> {
 
   Color _tierColor(String tier) {
     switch (tier) {
-      case 'creator': return Colors.blueAccent;
+      case 'creator': return context.colors.info;
       case 'pro_user': return Colors.amber;
-      case 'pro_creator': return Colors.purpleAccent;
-      default: return Colors.white54;
+      case 'pro_creator': return context.colors.accent;
+      default: return context.colors.textTertiary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1A),
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).usageAppbarTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _usage == null
               ? Center(
                   child: Text(AppLocalizations.of(context).usageLoadError,
-                      style: const TextStyle(color: Colors.white54)))
+                      style: TextStyle(color: context.colors.textTertiary)))
               : _buildBody(),
     );
   }
@@ -75,19 +75,19 @@ class _UsageScreenState extends State<UsageScreen> {
       _UsageItem(
         label: l10n.usageLabelGameTurns,
         icon: Icons.games_outlined,
-        color: Colors.greenAccent,
+        color: context.colors.success,
         data: data['game_next'] as Map<String, dynamic>? ?? {},
       ),
       _UsageItem(
         label: l10n.usageLabelImageGen,
         icon: Icons.image_outlined,
-        color: Colors.blueAccent,
+        color: context.colors.info,
         data: data['image_gen'] as Map<String, dynamic>? ?? {},
       ),
       _UsageItem(
         label: l10n.usageLabelEval,
         icon: Icons.assessment_outlined,
-        color: Colors.orangeAccent,
+        color: context.colors.warning,
         data: data['content_eval'] as Map<String, dynamic>? ?? {},
       ),
       _UsageItem(
@@ -102,12 +102,12 @@ class _UsageScreenState extends State<UsageScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          color: const Color(0xFF1E1E2C),
+          color: context.colors.cardBg,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                const Icon(Icons.bar_chart, color: Colors.purpleAccent),
+                Icon(Icons.bar_chart, color: context.colors.accent),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,13 +122,13 @@ class _UsageScreenState extends State<UsageScreen> {
                     ),
                     Text(
                       l10n.usageDailyLabel(date),
-                      style: const TextStyle(color: Colors.white38, fontSize: 12),
+                      style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
                     ),
                   ],
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.refresh, color: Colors.white54),
+                  icon: Icon(Icons.refresh, color: context.colors.textTertiary),
                   onPressed: () {
                     setState(() { _loading = true; _usage = null; });
                     _load();
@@ -143,7 +143,7 @@ class _UsageScreenState extends State<UsageScreen> {
         const SizedBox(height: 8),
         Text(
           AppLocalizations.of(context).usageDailyReset,
-          style: const TextStyle(color: Colors.white38, fontSize: 11),
+          style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
           textAlign: TextAlign.center,
         ),
       ],
@@ -158,13 +158,13 @@ class _UsageScreenState extends State<UsageScreen> {
     final isMaxed = progress >= 1.0;
 
     final barColor = isMaxed
-        ? Colors.redAccent
+        ? context.colors.error
         : isNearLimit
-            ? Colors.orange
+            ? context.colors.warning
             : item.color;
 
     return Card(
-      color: const Color(0xFF1E1E2C),
+      color: context.colors.cardBg,
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -178,8 +178,8 @@ class _UsageScreenState extends State<UsageScreen> {
                 Expanded(
                   child: Text(
                     item.label,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                        color: context.colors.textPrimary, fontWeight: FontWeight.w500),
                   ),
                 ),
                 Text(
@@ -197,7 +197,7 @@ class _UsageScreenState extends State<UsageScreen> {
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.white12,
+                backgroundColor: context.colors.divider,
                 valueColor: AlwaysStoppedAnimation<Color>(barColor),
                 minHeight: 6,
               ),

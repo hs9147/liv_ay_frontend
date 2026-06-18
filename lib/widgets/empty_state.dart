@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -22,20 +23,20 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: Colors.white24),
+            Icon(icon, size: 64, color: context.colors.textDisabled),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white54, fontSize: 15),
+              style: TextStyle(color: context.colors.textTertiary, fontSize: 15),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
               OutlinedButton(
                 onPressed: onAction,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.purpleAccent,
-                  side: const BorderSide(color: Colors.purpleAccent),
+                  foregroundColor: context.colors.accent,
+                  side: BorderSide(color: context.colors.accent),
                 ),
                 child: Text(actionLabel!),
               ),
@@ -61,20 +62,20 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off, size: 64, color: Colors.white24),
+            Icon(Icons.wifi_off, size: 64, color: context.colors.textDisabled),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white54, fontSize: 15),
+              style: TextStyle(color: context.colors.textTertiary, fontSize: 15),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 20),
               OutlinedButton(
                 onPressed: onRetry,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.orangeAccent,
-                  side: const BorderSide(color: Colors.orangeAccent),
+                  foregroundColor: context.colors.warning,
+                  side: BorderSide(color: context.colors.warning),
                 ),
                 child: const Text('다시 시도'),
               ),

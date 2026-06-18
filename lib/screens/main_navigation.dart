@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'auth_screen.dart';
@@ -38,9 +39,9 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
         currentIndex: _currentIndex,
         onTap: (i) => setState(() => _currentIndex = i),
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.black,
-        selectedItemColor: Colors.purpleAccent,
-        unselectedItemColor: Colors.white54,
+        backgroundColor: context.colors.appBarBg,
+        selectedItemColor: context.colors.accent,
+        unselectedItemColor: context.colors.textTertiary,
         items: [
           BottomNavigationBarItem(icon: const Icon(Icons.home), label: AppLocalizations.of(context).navHome),
           BottomNavigationBarItem(icon: const Icon(Icons.edit), label: AppLocalizations.of(context).navCreator),
@@ -58,7 +59,7 @@ class _WithdrawPendingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1E1E2C),
+      backgroundColor: context.colors.cardBg,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -66,12 +67,12 @@ class _WithdrawPendingScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.account_circle_outlined, color: Colors.white38, size: 80),
+                Icon(Icons.account_circle_outlined, color: context.colors.textDisabled, size: 80),
                 const SizedBox(height: 24),
                 Text(
                   AppLocalizations.of(context).navDeletionPending,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
@@ -80,14 +81,14 @@ class _WithdrawPendingScreen extends ConsumerWidget {
                 Text(
                   AppLocalizations.of(context).navDeletionPendingDesc,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 14),
                 ),
                 const SizedBox(height: 40),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.white24),
+                      side: BorderSide(color: context.colors.border),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () async {
@@ -100,7 +101,7 @@ class _WithdrawPendingScreen extends ConsumerWidget {
                         );
                       }
                     },
-                    child: Text(AppLocalizations.of(context).navLogout, style: const TextStyle(color: Colors.white70)),
+                    child: Text(AppLocalizations.of(context).navLogout, style: TextStyle(color: context.colors.textSecondary)),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -108,7 +109,7 @@ class _WithdrawPendingScreen extends ConsumerWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
+                      backgroundColor: context.colors.accent,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () async {
@@ -123,7 +124,7 @@ class _WithdrawPendingScreen extends ConsumerWidget {
                         }
                       }
                     },
-                    child: Text(AppLocalizations.of(context).navCancelDeletion, style: const TextStyle(color: Colors.white)),
+                    child: Text(AppLocalizations.of(context).navCancelDeletion, style: TextStyle(color: context.colors.textPrimary)),
                   ),
                 ),
               ],

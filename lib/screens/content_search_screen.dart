@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/content_summary.dart';
 import '../providers/home_provider.dart';
 import '../widgets/empty_state.dart';
+import '../core/app_colors.dart';
 
 const _kRecentSearchKey = 'recent_search_history';
 const _kMaxHistory = 10;
@@ -90,21 +91,21 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         titleSpacing: 0,
         title: TextField(
           controller: _ctrl,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           textInputAction: TextInputAction.search,
           onSubmitted: _submitSearch,
           decoration: InputDecoration(
             hintText: '제목, 키워드로 검색...',
-            hintStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: context.colors.textDisabled),
             border: InputBorder.none,
             suffixIcon: _query.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white38),
+                    icon: Icon(Icons.close, color: context.colors.textDisabled),
                     onPressed: () {
                       _ctrl.clear();
                       setState(() => _query = '');
@@ -132,30 +133,30 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
             children: [
               Expanded(
                 child: Row(
-                  children: const [
+                  children: [
                     Icon(Icons.trending_up,
-                        color: Colors.purpleAccent, size: 16),
-                    SizedBox(width: 6),
+                        color: context.colors.accent, size: 16),
+                    const SizedBox(width: 6),
                     Text('인기 검색어',
                         style: TextStyle(
-                            color: Colors.white70,
+                            color: context.colors.textSecondary,
                             fontWeight: FontWeight.bold,
                             fontSize: 13)),
                   ],
                 ),
               ),
-              Container(width: 1, height: 16, color: Colors.white12),
+              Container(width: 1, height: 16, color: context.colors.divider),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
-                    children: const [
+                    children: [
                       Icon(Icons.person_pin_outlined,
-                          color: Colors.purpleAccent, size: 16),
-                      SizedBox(width: 6),
+                          color: context.colors.accent, size: 16),
+                      const SizedBox(width: 6),
                       Text('인기 작가',
                           style: TextStyle(
-                              color: Colors.white70,
+                              color: context.colors.textSecondary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13)),
                     ],
@@ -165,15 +166,15 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
             ],
           ),
         ),
-        const Divider(color: Colors.white12, height: 1),
+        Divider(color: context.colors.divider, height: 1),
         // 좌우 분할 리스트 (각각 독립 스크롤)
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: _buildTrendingSearchesList()),
-              const VerticalDivider(
-                  color: Colors.white12, width: 1, thickness: 1),
+              VerticalDivider(
+                  color: context.colors.divider, width: 1, thickness: 1),
               Expanded(child: _buildTrendingAuthorsList()),
             ],
           ),
@@ -190,17 +191,17 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
             children: [
-              const Text('최근 검색',
+              Text('최근 검색',
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: context.colors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold)),
               const Spacer(),
               TextButton(
                 onPressed: _clearHistory,
-                child: const Text('전체 삭제',
+                child: Text('전체 삭제',
                     style:
-                        TextStyle(color: Colors.white38, fontSize: 12)),
+                        TextStyle(color: context.colors.textDisabled, fontSize: 12)),
               ),
             ],
           ),
@@ -220,7 +221,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Divider(color: Colors.white12, height: 1),
+        Divider(color: context.colors.divider, height: 1),
       ],
     );
   }
@@ -228,18 +229,18 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
   Widget _buildTrendingSearchesList() {
     final async = ref.watch(trendingSearchesProvider);
     return async.when(
-      loading: () => const Center(
+      loading: () => Center(
           child: SizedBox(
               width: 20,
               height: 20,
               child:
-                  CircularProgressIndicator(strokeWidth: 2, color: Colors.white24))),
+                  CircularProgressIndicator(strokeWidth: 2, color: context.colors.textHint))),
       error: (_, __) => const SizedBox.shrink(),
       data: (list) {
         if (list.isEmpty) {
-          return const Center(
+          return Center(
               child: Text('데이터 없음',
-                  style: TextStyle(color: Colors.white38, fontSize: 12)));
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 12)));
         }
         return ListView.builder(
           padding: const EdgeInsets.only(top: 4, bottom: 16),
@@ -258,8 +259,8 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(query,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 13),
+                          style: TextStyle(
+                              color: context.colors.textPrimary, fontSize: 13),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),
                     ),
@@ -276,18 +277,18 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
   Widget _buildTrendingAuthorsList() {
     final async = ref.watch(trendingAuthorsProvider);
     return async.when(
-      loading: () => const Center(
+      loading: () => Center(
           child: SizedBox(
               width: 20,
               height: 20,
               child: CircularProgressIndicator(
-                  strokeWidth: 2, color: Colors.white24))),
+                  strokeWidth: 2, color: context.colors.textHint))),
       error: (_, __) => const SizedBox.shrink(),
       data: (list) {
         if (list.isEmpty) {
-          return const Center(
+          return Center(
               child: Text('데이터 없음',
-                  style: TextStyle(color: Colors.white38, fontSize: 12)));
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 12)));
         }
         return ListView.builder(
           padding: const EdgeInsets.only(top: 4, bottom: 16),
@@ -311,7 +312,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                     const SizedBox(width: 8),
                     CircleAvatar(
                       radius: 16,
-                      backgroundColor: const Color(0xFF2A2A3E),
+                      backgroundColor: context.colors.cardBgElevated,
                       backgroundImage: avatarUrl != null
                           ? CachedNetworkImageProvider(avatarUrl)
                           : null,
@@ -320,8 +321,8 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                               nickname.isNotEmpty
                                   ? nickname[0].toUpperCase()
                                   : '?',
-                              style: const TextStyle(
-                                  color: Colors.purpleAccent,
+                              style: TextStyle(
+                                  color: context.colors.accent,
                                   fontSize: 12),
                             )
                           : null,
@@ -332,15 +333,15 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(nickname,
-                              style: const TextStyle(
-                                  color: Colors.white,
+                              style: TextStyle(
+                                  color: context.colors.textPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis),
                           Text('${playCount}회',
-                              style: const TextStyle(
-                                  color: Colors.white38, fontSize: 11)),
+                              style: TextStyle(
+                                  color: context.colors.textDisabled, fontSize: 11)),
                         ],
                       ),
                     ),
@@ -359,8 +360,8 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
   Widget _buildSearchResults() {
     final async = ref.watch(contentSearchProvider(_query));
     return async.when(
-      loading: () => const Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent)),
+      loading: () => Center(
+          child: CircularProgressIndicator(color: context.colors.accent)),
       error: (_, __) => ErrorState(
         message: '검색 중 오류가 발생했습니다.',
         onRetry: () => ref.invalidate(contentSearchProvider(_query)),
@@ -376,7 +377,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           itemCount: list.length,
           separatorBuilder: (_, __) =>
-              const Divider(color: Colors.white12),
+              Divider(color: context.colors.divider),
           itemBuilder: (context, index) {
             final content = list[index];
             return ListTile(

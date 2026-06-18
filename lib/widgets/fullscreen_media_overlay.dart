@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../core/app_colors.dart';
 
 /// Fullscreen overlay shown after image or video generation completes.
 ///
@@ -119,11 +120,10 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
         if (!didPop) Navigator.of(context).pop(null);
       },
       child: Material(
-        color: Colors.black,
+        color: context.colors.scaffoldBg,
         child: SafeArea(
           child: Stack(
             children: [
-              // Full-screen media preview
               Positioned.fill(
                 child: _previewUrl.isNotEmpty
                     ? InteractiveViewer(
@@ -131,13 +131,13 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                           child: CachedNetworkImage(
                             imageUrl: _previewUrl,
                             fit: BoxFit.contain,
-                            placeholder: (_, __) => const Center(
+                            placeholder: (_, __) => Center(
                               child: CircularProgressIndicator(
-                                  color: Colors.purpleAccent),
+                                  color: context.colors.accent),
                             ),
-                            errorWidget: (_, __, ___) => const Center(
+                            errorWidget: (_, __, ___) => Center(
                               child: Icon(Icons.broken_image,
-                                  size: 64, color: Colors.white24),
+                                  size: 64, color: context.colors.textDisabled),
                             ),
                           ),
                         ),
@@ -146,12 +146,11 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                         child: Icon(
                           widget.isVideo ? Icons.videocam : Icons.image,
                           size: 80,
-                          color: Colors.white24,
+                          color: context.colors.textDisabled,
                         ),
                       ),
               ),
 
-              // Video: centered play button
               if (widget.isVideo)
                 Center(
                   child: GestureDetector(
@@ -160,25 +159,24 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
+                        color: context.colors.scaffoldBg.withValues(alpha: 0.55),
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: Colors.white54, width: 2),
+                            color: context.colors.textTertiary, width: 2),
                       ),
-                      child: const Icon(Icons.play_arrow,
-                          color: Colors.white, size: 48),
+                      child: Icon(Icons.play_arrow,
+                          color: context.colors.textPrimary, size: 48),
                     ),
                   ),
                 ),
 
-              // Close button — top-right
               Positioned(
                 top: 8,
                 right: 8,
                 child: IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white, size: 26),
+                  icon: Icon(Icons.close, color: context.colors.textPrimary, size: 26),
                   style: IconButton.styleFrom(
-                    backgroundColor: Colors.black54,
+                    backgroundColor: context.colors.scaffoldBg.withValues(alpha: 0.54),
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(8),
                   ),
@@ -186,7 +184,6 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                 ),
               ),
 
-              // Bottom action buttons
               Positioned(
                 bottom: 0,
                 left: 0,
@@ -198,7 +195,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.85),
+                        context.colors.scaffoldBg.withValues(alpha: 0.85),
                         Colors.transparent,
                       ],
                     ),
@@ -206,16 +203,16 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.access_time,
+                          const Icon(Icons.access_time,
                               size: 13, color: Colors.amberAccent),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
                             '생성 후 24시간 이내 다운로드 및 조회 가능',
                             style: TextStyle(
-                              color: Colors.amberAccent,
+                              color: context.colors.warning,
                               fontSize: 12,
                             ),
                           ),
@@ -227,18 +224,18 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                           Expanded(
                             child: OutlinedButton.icon(
                               icon: _isDownloading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white70),
+                                      color: context.colors.textSecondary),
                                 )
                               : const Icon(Icons.download_outlined, size: 18),
                           label: const Text('다운로드'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white38),
+                            foregroundColor: context.colors.textPrimary,
+                            side: BorderSide(color: context.colors.textDisabled),
                             padding:
                                 const EdgeInsets.symmetric(vertical: 13),
                           ),
@@ -252,8 +249,8 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                             icon: const Icon(Icons.check, size: 18),
                             label: const Text('적용'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.purpleAccent,
-                              foregroundColor: Colors.white,
+                              backgroundColor: context.colors.accent,
+                              foregroundColor: context.colors.textPrimary,
                               padding:
                                   const EdgeInsets.symmetric(vertical: 13),
                             ),

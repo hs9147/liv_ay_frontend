@@ -234,14 +234,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: ctx.colors.dialogBg,
         title: Text(
           enable ? l10n.settingsNotificationConsentTitle : l10n.settingsNotificationRevokeTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: ctx.colors.textPrimary),
         ),
         content: Text(
           enable ? l10n.settingsNotificationConsentBody : l10n.settingsNotificationRevokeBody,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: ctx.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -249,9 +249,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.accent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.confirm, style: const TextStyle(color: Colors.white)),
+            child: Text(l10n.confirm, style: TextStyle(color: ctx.colors.textPrimary)),
           ),
         ],
       ),
@@ -284,12 +284,12 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: Colors.purpleAccent, size: 20),
+        Icon(icon, color: context.colors.accent, size: 20),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
@@ -310,7 +310,7 @@ class _SettingsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: child,
@@ -337,12 +337,12 @@ class _VolumeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white54, size: 18),
+        Icon(icon, color: context.colors.iconSecondary, size: 18),
         const SizedBox(width: 8),
         SizedBox(
           width: 52,
           child: Text(label,
-              style: const TextStyle(color: Colors.white70, fontSize: 14)),
+              style: TextStyle(color: context.colors.textSecondary, fontSize: 14)),
         ),
         Expanded(
           child: SliderTheme(
@@ -356,8 +356,8 @@ class _VolumeRow extends StatelessWidget {
             child: Slider(
               value: value,
               onChanged: onChanged,
-              activeColor: Colors.purpleAccent,
-              inactiveColor: Colors.white24,
+              activeColor: context.colors.accent,
+              inactiveColor: context.colors.border,
             ),
           ),
         ),
@@ -366,7 +366,7 @@ class _VolumeRow extends StatelessWidget {
           child: Text(
             '${(value * 100).round()}%',
             textAlign: TextAlign.right,
-            style: const TextStyle(color: Colors.white38, fontSize: 12),
+            style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
           ),
         ),
       ],
@@ -402,7 +402,7 @@ class _LangSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            style: TextStyle(color: context.colors.textTertiary, fontSize: 12)),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -418,13 +418,13 @@ class _LangSection extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   color: selected
-                      ? Colors.purpleAccent.withOpacity(0.15)
-                      : const Color(0xFF2A2A3E),
+                      ? context.colors.accent.withOpacity(0.15)
+                      : context.colors.cardBgElevated,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: selected
-                        ? Colors.purpleAccent
-                        : Colors.white12,
+                        ? context.colors.accent
+                        : context.colors.divider,
                   ),
                 ),
                 child: Row(
@@ -436,8 +436,8 @@ class _LangSection extends StatelessWidget {
                       name,
                       style: TextStyle(
                         color: selected
-                            ? Colors.purpleAccent
-                            : Colors.white54,
+                            ? context.colors.accent
+                            : context.colors.textTertiary,
                         fontSize: 13,
                         fontWeight: selected
                             ? FontWeight.bold
@@ -469,24 +469,24 @@ class _ThemeToggle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.light_mode, size: 16,
-            color: isDark ? Colors.white38 : Colors.amber),
+            color: isDark ? context.colors.textDisabled : Colors.amber),
         const SizedBox(width: 4),
         Text(l10n.settingsThemeLight,
             style: TextStyle(
-                color: isDark ? Colors.white38 : Colors.amber, fontSize: 12)),
+                color: isDark ? context.colors.textDisabled : Colors.amber, fontSize: 12)),
         const SizedBox(width: 4),
         Switch(
           value: isDark,
-          activeColor: Colors.purpleAccent,
+          activeColor: context.colors.accent,
           onChanged: onChanged,
         ),
         Text(l10n.settingsThemeDark,
             style: TextStyle(
-                color: isDark ? Colors.purpleAccent : Colors.white38,
+                color: isDark ? context.colors.accent : context.colors.textDisabled,
                 fontSize: 12)),
         const SizedBox(width: 4),
         Icon(Icons.dark_mode, size: 16,
-            color: isDark ? Colors.purpleAccent : Colors.white38),
+            color: isDark ? context.colors.accent : context.colors.textDisabled),
       ],
     );
   }

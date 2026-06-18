@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/creator_provider.dart';
 import 'pro_subscription_screen.dart';
+import '../core/app_colors.dart';
 
 class CreatorDashboard extends ConsumerStatefulWidget {
   const CreatorDashboard({super.key});
@@ -25,9 +26,9 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: ctx.colors.dialogBg,
         title: Text(l10n.dashCashoutDialogTitle,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: ctx.colors.textPrimary)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -35,15 +36,15 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             children: [
               Text(
                 l10n.dashCashoutAmount(cashableAmount.toString()),
-                style: const TextStyle(
-                    color: Colors.purpleAccent,
+                style: TextStyle(
+                    color: ctx.colors.accent,
                     fontWeight: FontWeight.bold,
                     fontSize: 16),
               ),
               const SizedBox(height: 4),
               Text(
                 l10n.dashCashoutPayday,
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: ctx.colors.textTertiary, fontSize: 12),
               ),
               const SizedBox(height: 20),
               _buildDialogField(
@@ -68,10 +69,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent),
+                backgroundColor: ctx.colors.accent),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.dashSubmitButton,
-                style: const TextStyle(color: Colors.white)),
+                style: TextStyle(color: ctx.colors.textPrimary)),
           ),
         ],
       ),
@@ -118,18 +119,18 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 13)),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle:
-                const TextStyle(color: Colors.white38, fontSize: 12),
+                TextStyle(color: context.colors.textDisabled, fontSize: 12),
             filled: true,
-            fillColor: const Color(0xFF2A2A2A),
+            fillColor: context.colors.cardBgElevated,
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide.none),
@@ -160,9 +161,9 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16.0),
           child: revenueAsync.when(
-            loading: () => const Center(
+            loading: () => Center(
                 child: CircularProgressIndicator(
-                    color: Colors.purpleAccent)),
+                    color: context.colors.accent)),
             error: (err, _) => Center(
                 child: Text(AppLocalizations.of(context).dashLoadError,
                     style: const TextStyle(color: Colors.red))),
@@ -197,10 +198,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   ],
                   const SizedBox(height: 24),
                   Text(l10n.dashRevenueInfoTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white)),
+                          color: context.colors.textPrimary)),
                   const SizedBox(height: 12),
                   _buildRuleBullet(l10n.dashRevenueRate(rate.toString())),
                   _buildRuleBullet(l10n.dashRevenueRule1),
@@ -235,10 +236,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   style: TextStyle(color: Colors.purple.shade200)),
               const SizedBox(height: 4),
               Text(l10n.dashTopRank(rank.toString()),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+                      color: context.colors.textPrimary)),
             ],
           ),
           Column(
@@ -265,27 +266,27 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-          color: const Color(0xFF1E1E2C),
+          color: context.colors.cardBg,
           borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.dashCashableLabel,
-              style: const TextStyle(color: Colors.white54)),
+              style: TextStyle(color: context.colors.textTertiary)),
           const SizedBox(height: 8),
           Text(l10n.dashCashableAmount(cashable.toString()),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purpleAccent)),
+                  color: context.colors.accent)),
           const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(l10n.dashPendingLabel,
-                  style: const TextStyle(color: Colors.white70)),
+                  style: TextStyle(color: context.colors.textSecondary)),
               Text(l10n.dashPendingAmount(pending.toString()),
-                  style: const TextStyle(color: Colors.white)),
+                  style: TextStyle(color: context.colors.textPrimary)),
             ],
           ),
           const SizedBox(height: 24),
@@ -297,7 +298,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   ? () => _showCashoutDialog(cashable)
                   : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent,
+                backgroundColor: context.colors.accent,
                 disabledBackgroundColor: Colors.grey.shade800,
               ),
               child: Text(
@@ -308,7 +309,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                         : l10n.dashCashoutButton,
                 style: TextStyle(
                     color: isProCreator && cashable >= 10000
-                        ? Colors.white
+                        ? context.colors.textPrimary
                         : Colors.grey.shade500,
                     fontWeight: FontWeight.bold),
               ),
@@ -321,13 +322,13 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
 
   Widget _buildCashRateCard(AsyncValue<Map<String, dynamic>> cashRateAsync) {
     return Card(
-      color: const Color(0xFF1E1E1E),
+      color: context.colors.dialogBg,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: cashRateAsync.when(
-          loading: () => const Center(
-              child: CircularProgressIndicator(color: Colors.purpleAccent)),
+          loading: () => Center(
+              child: CircularProgressIndicator(color: context.colors.accent)),
           error: (_, __) => Text(
             '캐시 시세를 불러올 수 없습니다.',
             style: const TextStyle(color: Colors.red, fontSize: 13),
@@ -344,8 +345,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   children: [
                     const Icon(Icons.monetization_on, color: Colors.amber, size: 18),
                     const SizedBox(width: 6),
-                    const Text('캐시 시세',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    Text('캐시 시세',
+                        style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
                     const Spacer(),
                     Text('기준일: $date',
                         style: const TextStyle(color: Colors.white38, fontSize: 11)),

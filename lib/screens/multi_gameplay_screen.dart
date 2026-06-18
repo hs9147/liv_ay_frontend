@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -121,18 +122,18 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
+        backgroundColor: context.colors.cardBg,
         title: Text(AppLocalizations.of(context).gameMultiExpelVoteTitle,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: Text(
           AppLocalizations.of(context).gameMultiExpelVoteContent(targetNickname),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(AppLocalizations.of(context).cancel,
-                style: const TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -142,7 +143,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   .proposeExpel(targetUid);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent),
+                backgroundColor: context.colors.error),
             child: Text(AppLocalizations.of(context).gameMultiExpelVoteButton),
           ),
         ],
@@ -160,9 +161,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final room = state.room;
 
     if (room == null || party == null) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0A0A0F),
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: context.colors.scaffoldBg,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -239,7 +240,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final isSoloMode = myMember?.status == MemberStatus.solo;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
+      backgroundColor: context.colors.scaffoldBg,
       body: Stack(
         children: [
           // 배경 이미지
@@ -254,7 +255,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
           Positioned.fill(
             child: Container(
-                color: const Color(0xFF0A0A0F).withOpacity(0.75)),
+                color: context.colors.scaffoldBg.withOpacity(0.75)),
           ),
 
           // 메인 레이아웃
@@ -276,7 +277,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.purpleAccent.withOpacity(0.15),
+                          color: context.colors.accent.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -286,8 +287,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                       room.roomPlayers.length.toString())
                               : AppLocalizations.of(context)
                                   .gameMultiStatusSingle,
-                          style: const TextStyle(
-                              color: Colors.purpleAccent, fontSize: 10),
+                          style: TextStyle(
+                              color: context.colors.accent, fontSize: 10),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -312,19 +313,19 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.white10,
+                            color: context.colors.inputBg,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.timer, color: Colors.white54, size: 10),
+                              Icon(Icons.timer, color: context.colors.iconSecondary, size: 10),
                               const SizedBox(width: 3),
                               Text(
                                 timeLimitSec >= 3600
                                     ? '${timeLimitSec ~/ 3600}시간'
                                     : '${timeLimitSec ~/ 60}분',
-                                style: const TextStyle(color: Colors.white54, fontSize: 10),
+                                style: TextStyle(color: context.colors.textTertiary, fontSize: 10),
                               ),
                             ],
                           ),
@@ -358,11 +359,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             CircularProgressIndicator(
-                                color: Colors.white54),
+                                color: context.colors.textTertiary),
                             SizedBox(height: 12),
                             Text(
                               AppLocalizations.of(context).gameMultiSceneProcessing,
-                              style: const TextStyle(color: Colors.white54),
+                              style: TextStyle(color: context.colors.textTertiary),
                             ),
                           ],
                         ),

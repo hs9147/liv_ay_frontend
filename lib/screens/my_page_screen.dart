@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/app_colors.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
@@ -21,24 +22,24 @@ class MyPageScreen extends ConsumerWidget {
         children: [
           // 프로필 카드
           Card(
-            color: const Color(0xFF1E1E2C),
+            color: context.colors.cardBg,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              leading: const CircleAvatar(
-                backgroundColor: Colors.purpleAccent,
-                child: Icon(Icons.person, color: Colors.white),
+              leading: CircleAvatar(
+                backgroundColor: context.colors.accent,
+                child: Icon(Icons.person, color: context.colors.textPrimary),
               ),
               title: Text(
                 user.nickname.isEmpty ? l10n.myPageNicknameEmpty : user.nickname,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 l10n.myPageCoinsGems(user.coins.toString(), user.gems.toString()) +
                 '${user.isPro ? " · PRO" : ""}',
-                style: const TextStyle(color: Colors.white54),
+                style: TextStyle(color: context.colors.textTertiary),
               ),
               trailing: IconButton(
-                icon: const Icon(Icons.edit_outlined, color: Colors.white70),
+                icon: Icon(Icons.edit_outlined, color: context.colors.textSecondary),
                 tooltip: l10n.myPageNicknameTooltip,
                 onPressed: () => _showNicknameDialog(context, ref, user.nickname),
               ),
@@ -48,27 +49,27 @@ class MyPageScreen extends ConsumerWidget {
 
           // 성인 인증
           Card(
-            color: const Color(0xFF1E1E2C),
+            color: context.colors.cardBg,
             child: ListTile(
               leading: Icon(
                 Icons.verified_user,
-                color: user.isAdultVerified ? Colors.green : Colors.white54,
+                color: user.isAdultVerified ? Colors.green : context.colors.textTertiary,
               ),
-              title: Text(l10n.myPageAdultVerifTitle, style: const TextStyle(color: Colors.white)),
+              title: Text(l10n.myPageAdultVerifTitle, style: TextStyle(color: context.colors.textPrimary)),
               subtitle: Text(
                 user.isAdultVerified ? l10n.myPageAdultVerifComplete : l10n.myPageAdultVerifIncomplete,
                 style: TextStyle(
-                  color: user.isAdultVerified ? Colors.green : Colors.white54,
+                  color: user.isAdultVerified ? Colors.green : context.colors.textTertiary,
                 ),
               ),
               trailing: user.isAdultVerified
                   ? const Icon(Icons.check_circle, color: Colors.green)
                   : ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purpleAccent),
+                          backgroundColor: context.colors.accent),
                       onPressed: () => _doAdultVerify(context, ref),
                       child: Text(l10n.myPageVerifyButton,
-                          style: const TextStyle(color: Colors.white)),
+                          style: TextStyle(color: context.colors.textPrimary)),
                     ),
             ),
           ),
@@ -77,35 +78,35 @@ class MyPageScreen extends ConsumerWidget {
           // NSFW 필터 (성인 인증 완료 시에만 표시)
           if (user.isAdultVerified) ...[
             Card(
-              color: const Color(0xFF1E1E2C),
+              color: context.colors.cardBg,
               child: SwitchListTile(
-                secondary: const Icon(Icons.visibility_off_outlined,
-                    color: Colors.purpleAccent),
+                secondary: Icon(Icons.visibility_off_outlined,
+                    color: context.colors.accent),
                 title: Text(l10n.myPageNsfwTitle,
-                    style: const TextStyle(color: Colors.white)),
+                    style: TextStyle(color: context.colors.textPrimary)),
                 subtitle: Text(
                   l10n.myPageNsfwDesc,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                 ),
                 value: user.nsfwEnabled,
-                activeColor: Colors.purpleAccent,
+                activeColor: context.colors.accent,
                 onChanged: (val) => _toggleNsfw(context, ref, val),
               ),
             ),
             const SizedBox(height: 8),
           ],
 
-          const Divider(color: Colors.white12),
+          Divider(color: context.colors.divider),
           const SizedBox(height: 8),
 
           // 로그아웃
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.white70),
-            title: Text(l10n.myPageLogoutTitle, style: const TextStyle(color: Colors.white)),
+            leading: Icon(Icons.logout, color: context.colors.textSecondary),
+            title: Text(l10n.myPageLogoutTitle, style: TextStyle(color: context.colors.textPrimary)),
             onTap: () => _confirmLogout(context, ref),
           ),
 
-          const Divider(color: Colors.white12),
+          Divider(color: context.colors.divider),
           const SizedBox(height: 8),
 
           // 탈퇴
@@ -116,7 +117,7 @@ class MyPageScreen extends ConsumerWidget {
                   style: const TextStyle(color: Colors.redAccent)),
               subtitle: Text(
                 l10n.myPageWithdrawDesc,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
               onTap: () => _confirmWithdraw(context, ref),
             )
@@ -129,7 +130,7 @@ class MyPageScreen extends ConsumerWidget {
                 style: const TextStyle(color: Colors.orange)),
               subtitle: Text(
                 l10n.myPageWithdrawCancelDesc,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
               onTap: () => _cancelWithdraw(context, ref),
             ),
@@ -143,10 +144,10 @@ class MyPageScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        title: Text(l10n.myPageLogoutTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: context.colors.dialogBg,
+        title: Text(l10n.myPageLogoutTitle, style: TextStyle(color: context.colors.textPrimary)),
         content: Text(l10n.myPageLogoutConfirm,
-            style: const TextStyle(color: Colors.white70)),
+            style: TextStyle(color: context.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -155,7 +156,7 @@ class MyPageScreen extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.myPageLogoutTitle,
-                style: const TextStyle(color: Colors.white70)),
+                style: TextStyle(color: context.colors.textSecondary)),
           ),
         ],
       ),
@@ -181,17 +182,17 @@ class MyPageScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(l10n.myPageNicknameDialogTitle,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: TextField(
           controller: controller,
           maxLength: 20,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           decoration: InputDecoration(
             hintText: l10n.myPageNicknameHint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            counterStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: context.colors.textDisabled),
+            counterStyle: TextStyle(color: context.colors.textDisabled),
           ),
         ),
         actions: [
@@ -202,7 +203,7 @@ class MyPageScreen extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.myPageChangeButton,
-                style: const TextStyle(color: Colors.purpleAccent)),
+                style: TextStyle(color: context.colors.accent)),
           ),
         ],
       ),
@@ -248,12 +249,12 @@ class MyPageScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(l10n.myPageAdultDialogTitle,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: Text(
           l10n.myPageAdultDialogContent,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -263,7 +264,7 @@ class MyPageScreen extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.myPageAgreeButton,
-                style: const TextStyle(color: Colors.purpleAccent)),
+                style: TextStyle(color: context.colors.accent)),
           ),
         ],
       ),
@@ -293,12 +294,12 @@ class MyPageScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(l10n.myPageWithdrawTitle,
             style: const TextStyle(color: Colors.redAccent)),
         content: Text(
           l10n.myPageWithdrawDesc,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
