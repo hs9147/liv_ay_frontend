@@ -682,8 +682,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           : Icons.hourglass_empty,
                       size: 11,
                       color: isQueued
-                          ? Colors.greenAccent
-                          : Colors.white24,
+                          ? context.colors.success
+                          : context.colors.border,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -691,8 +691,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       style: TextStyle(
                         fontSize: 11,
                         color: isQueued
-                            ? Colors.greenAccent
-                            : Colors.white38,
+                            ? context.colors.success
+                            : context.colors.textDisabled,
                       ),
                     ),
                   ],
@@ -811,8 +811,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   child: OutlinedButton(
                     onPressed: _submitting ? null : () => _submitChoice(c.id),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: _submitting ? context.colors.divider : Colors.white24),
-                      foregroundColor: _submitting ? Colors.white24 : Colors.white,
+                      side: BorderSide(color: _submitting ? context.colors.divider : context.colors.border),
+                      foregroundColor: _submitting ? context.colors.border : context.colors.textPrimary,
                       alignment: Alignment.centerLeft,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
@@ -847,7 +847,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: Icon(Icons.send, color: _submitting ? Colors.white24 : Colors.white70),
+                icon: Icon(Icons.send, color: _submitting ? context.colors.border : context.colors.textSecondary),
                 onPressed: _submitting ? null : _submitCustomText,
               ),
             ],
