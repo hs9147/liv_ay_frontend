@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../models/content_summary.dart';
+import '../services/deep_link_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'gameplay_screen.dart';
@@ -72,6 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<String> _recentSearches = [];
   late TextEditingController _searchController;
   late FocusNode _searchFocus;
+  StreamSubscription<String>? _deepLinkSub;
 
   @override
   void initState() {
@@ -82,6 +84,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ..addListener(() {
         setState(() => _searchFocused = _searchFocus.hasFocus);
       });
+    _initDeepLink();
+  }
+
+  void _initDeepLink() {
+    final initial = DeepLinkService.instance.initialRoomCode;
+    if (initial != null) {
+      DeepLinkService.instance.consumeInitial();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _joinByDeepLink(initial));
+    }
+    _deepLinkSub = DeepLinkService.instance.onRoomCode.listen(_joinByDeepLink);
+  }
+
+  Future<void> _joinByDeepLink(String roomCode) async {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      ),
+    );
+    ref.read(multiGameProvider.notifier).reset();
+    final ok = await ref.read(multiGameProvider.notifier).joinRoomByCode(roomCode);
+    if (!mounted) return;
+    Navigator.pop(context);
+    if (!ok) {
+      final err = ref.read(multiGameProvider).error?.message ??
+          AppLocalizations.of(context).homeMultiSessionJoinFailed;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+    final contentId = ref.read(multiGameProvider).room?.contentId ?? '';
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
+    );
+    if (mounted) ref.invalidate(gameSessionsProvider);
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -103,6 +142,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _deepLinkSub?.cancel();
     _midnightTimer?.cancel();
     _searchController.dispose();
     _searchFocus.dispose();
