@@ -933,9 +933,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   sheetLoading = false;
                 });
             } on DioException catch (e) {
+              if (!ctx.mounted) return;
               final msg = (e.error is ApiException)
                   ? (e.error as ApiException).message
-                  : AppLocalizations.of(context).authGenericError;
+                  : AppLocalizations.of(ctx).authGenericError;
               if (ctx.mounted)
                 setSheet(() {
                   sheetError = msg;
@@ -944,7 +945,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             } catch (_) {
               if (ctx.mounted)
                 setSheet(() {
-                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetError = AppLocalizations.of(ctx).authGenericError;
                   sheetLoading = false;
                 });
             }
@@ -966,15 +967,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               if (ctx.mounted)
                 setSheet(() {
                   sheetError = (status == 400 || status == 422)
-                      ? AppLocalizations.of(context).authEmailCodeInvalid
-                      : AppLocalizations.of(context).authGenericError;
+                      ? AppLocalizations.of(ctx).authEmailCodeInvalid
+                      : AppLocalizations.of(ctx).authGenericError;
                   sheetLoading = false;
                 });
               return;
             } catch (_) {
               if (ctx.mounted)
                 setSheet(() {
-                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetError = AppLocalizations.of(ctx).authGenericError;
                   sheetLoading = false;
                 });
               return;
@@ -1004,7 +1005,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             } catch (_) {
               if (ctx.mounted)
                 setSheet(() {
-                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetError = AppLocalizations.of(ctx).authGenericError;
                   sheetLoading = false;
                 });
               if (mounted) setState(() => _loadingMethod = null);
@@ -1044,7 +1045,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             } catch (_) {
               if (ctx.mounted)
                 setSheet(() {
-                  sheetError = AppLocalizations.of(context).authGenericError;
+                  sheetError = AppLocalizations.of(ctx).authGenericError;
                   sheetLoading = false;
                 });
               if (mounted) setState(() => _loadingMethod = null);

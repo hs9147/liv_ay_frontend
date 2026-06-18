@@ -525,7 +525,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _deleting = true);
     try {
       await apiClient.deleteGameSession(sessionId);
-      if (mounted) await ref.refresh(gameSessionsProvider.future);
+      if (mounted) ref.invalidate(gameSessionsProvider);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -858,7 +858,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) {
     final maxSlots = ref.read(userProvider).gameSlotLimit;
     final unreadAsync = ref.watch(multiUnreadCountsProvider);
-    final unreadCounts = unreadAsync.valueOrNull ?? <String, int>{};
+    final unreadCounts = unreadAsync.value ?? <String, int>{};
     return sessionsAsync.when(
       loading: () => _buildResumeShell([], maxSlots, unreadCounts),
       error: (_, _) => const SizedBox.shrink(),
