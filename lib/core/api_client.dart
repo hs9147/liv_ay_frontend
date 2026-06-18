@@ -213,6 +213,8 @@ class ApiClient {
   Future<void> cancelWithdraw() async => await _delete('/auth/withdraw');
   Future<void> registerFcmToken(String token) async =>
       await _post('/auth/fcm-token', data: {'token': token});
+  Future<void> patchNotifications(bool enabled) async =>
+      await _dio.patch('/auth/notifications', data: {'enabled': enabled});
   Future<Map<String, dynamic>> getCreatorStatus() async =>
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>

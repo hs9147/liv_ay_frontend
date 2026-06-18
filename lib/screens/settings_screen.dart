@@ -18,6 +18,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late double _bgmVolume;
   late double _sfxVolume;
   bool _langSaving = false;
+  bool _notiSaving = false;
 
   @override
   void initState() {
@@ -147,10 +148,97 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
+          const SizedBox(height: 28),
+
+          // ── 알림 ───────────────────────────────────────────
+          _SectionHeader(
+            icon: Icons.notifications_outlined,
+            title: AppLocalizations.of(context).settingsNotificationSection,
+          ),
+          const SizedBox(height: 10),
+          _SettingsCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context).settingsNotificationLabel,
+                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppLocalizations.of(context).settingsNotificationDesc,
+                        style: const TextStyle(color: Colors.white38, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_notiSaving)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white54),
+                  )
+                else
+                  Switch(
+                    value: user.notificationsEnabled,
+                    activeColor: Colors.purpleAccent,
+                    onChanged: (v) => _toggleNotification(v),
+                  ),
+              ],
+            ),
+          ),
+
           const SizedBox(height: 16),
         ],
       ),
     );
+  }
+
+  Future<void> _toggleNotification(bool enable) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(
+          enable ? l10n.settingsNotificationConsentTitle : l10n.settingsNotificationRevokeTitle,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          enable ? l10n.settingsNotificationConsentBody : l10n.settingsNotificationRevokeBody,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.confirm, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _notiSaving = true);
+    try {
+      await apiClient.patchNotifications(enable);
+      ref.read(userProvider.notifier).updateNotifications(enable);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsSaveFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _notiSaving = false);
+    }
   }
 }
 
