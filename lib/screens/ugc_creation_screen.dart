@@ -631,6 +631,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     ).ugcTimeHoursAfter('${diff.inHours}', '${diff.inMinutes % 60}', hhmm);
   }
 
+  static const _timeLimitTicks = [0, 5, 10, 20, 30, 60, 120, 180, 360, 720, 1440];
+
+  int _timeLimitToIndex(int minutes) {
+    for (var i = _timeLimitTicks.length - 1; i >= 0; i--) {
+      if (minutes >= _timeLimitTicks[i]) return i;
+    }
+    return 0;
+  }
+
   String _formatTimeLimit(int minutes) {
     if (minutes == 0) return AppLocalizations.of(context).ugcTimeLimitUnlimited;
     if (minutes < 60)
@@ -3552,13 +3561,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             SizedBox(
                               width: 180,
                               child: Slider(
-                                value: _turnTimeLimit.toDouble(),
-                                min: 0.0,
-                                max: 1440.0,
-                                divisions: 48,
+                                value: _timeLimitToIndex(_turnTimeLimit).toDouble(),
+                                min: 0,
+                                max: (_timeLimitTicks.length - 1).toDouble(),
+                                divisions: _timeLimitTicks.length - 1,
                                 label: _formatTimeLimit(_turnTimeLimit),
                                 onChanged: (v) => setState(() {
-                                  _turnTimeLimit = v.round();
+                                  _turnTimeLimit = _timeLimitTicks[v.round()];
                                   _scheduleSave();
                                 }),
                               ),
