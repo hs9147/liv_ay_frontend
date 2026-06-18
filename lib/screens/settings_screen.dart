@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
+import '../providers/theme_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
 
@@ -143,6 +144,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   current: user.gameLanguage,
                   saving: _langSaving,
                   onSelect: (code) => _setLanguage(gameLanguage: code),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          // ── 테마 ───────────────────────────────────────────
+          _SectionHeader(
+            icon: Icons.palette_outlined,
+            title: AppLocalizations.of(context).settingsThemeSection,
+          ),
+          const SizedBox(height: 10),
+          _SettingsCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).settingsThemeLabel,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                ),
+                _ThemeToggle(
+                  isDark: ref.watch(themeModeProvider) == ThemeMode.dark,
+                  onChanged: (dark) {
+                    ref.read(themeModeProvider.notifier).setThemeMode(
+                      dark ? ThemeMode.dark : ThemeMode.light,
+                    );
+                  },
                 ),
               ],
             ),
@@ -419,6 +449,43 @@ class _LangSection extends StatelessWidget {
             );
           }).toList(),
         ),
+      ],
+    );
+  }
+}
+
+// ── 테마 토글 ─────────────────────────────────────────────────────
+
+class _ThemeToggle extends StatelessWidget {
+  final bool isDark;
+  final ValueChanged<bool> onChanged;
+  const _ThemeToggle({required this.isDark, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.light_mode, size: 16,
+            color: isDark ? Colors.white38 : Colors.amber),
+        const SizedBox(width: 4),
+        Text(l10n.settingsThemeLight,
+            style: TextStyle(
+                color: isDark ? Colors.white38 : Colors.amber, fontSize: 12)),
+        const SizedBox(width: 4),
+        Switch(
+          value: isDark,
+          activeColor: Colors.purpleAccent,
+          onChanged: onChanged,
+        ),
+        Text(l10n.settingsThemeDark,
+            style: TextStyle(
+                color: isDark ? Colors.purpleAccent : Colors.white38,
+                fontSize: 12)),
+        const SizedBox(width: 4),
+        Icon(Icons.dark_mode, size: 16,
+            color: isDark ? Colors.purpleAccent : Colors.white38),
       ],
     );
   }

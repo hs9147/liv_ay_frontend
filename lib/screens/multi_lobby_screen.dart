@@ -151,6 +151,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         setState(() {
           _contentCharacters = chars;
           _maxPlayers = contentMaxPlayers;
+          final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
+          if (_partySizeLimit > cap) _partySizeLimit = cap;
           _gameMode = contentGameMode;
         });
       }
@@ -1201,6 +1203,8 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
   late String _characterSelection;
   late bool _characterSelectionPublic;
 
+  int get _maxPartySize => widget.maxPlayers < 5 ? widget.maxPlayers : 5;
+
   @override
   void initState() {
     super.initState();
@@ -1211,7 +1215,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
     if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
     if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
     _timeoutChange = widget.timeoutChange;
-    _partySizeLimit = widget.partySizeLimit;
+    _partySizeLimit = widget.partySizeLimit.clamp(1, _maxPartySize);
     _allowLateJoin = widget.allowLateJoin;
     _allowPartyChange = widget.allowPartyChange;
     _characterSelection = widget.characterSelection;
@@ -1269,8 +1273,8 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
             _sectionLabel('${l10n.multiLobbyPartySize}: $_partySizeLimit'),
             Slider(
               value: _partySizeLimit.toDouble(),
-              min: 1, max: 5,
-              divisions: 4,
+              min: 1, max: _maxPartySize.toDouble(),
+              divisions: (_maxPartySize - 1).clamp(1, 9),
               activeColor: const Color(0xFF7B2FBE),
               onChanged: (v) => setState(() => _partySizeLimit = v.round()),
             ),
