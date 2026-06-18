@@ -1043,18 +1043,18 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
+        backgroundColor: context.colors.scaffoldBg,
         title: Text(l10n.multiLobbyPartyNameHint,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           decoration: InputDecoration(
             hintText: l10n.multiLobbyPartyNameHint,
-            hintStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: context.colors.textDisabled),
             filled: true,
-            fillColor: Colors.white10,
+            fillColor: context.colors.divider,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide.none,
@@ -1065,7 +1065,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(l10n.cancel,
-                style: const TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -1098,8 +1098,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       children: [
         Text(
           AppLocalizations.of(context).multiLobbySelectCharacter,
-          style: const TextStyle(
-              color: Colors.white54, fontSize: 12),
+          style: TextStyle(
+              color: context.colors.textTertiary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         Wrap(
@@ -1119,19 +1119,19 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: selected
-                      ? const Color(0xFF7B2FBE).withOpacity(0.2)
-                      : Colors.white10,
+                      ? context.colors.accent.withOpacity(0.2)
+                      : context.colors.divider,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: selected
-                        ? const Color(0xFF7B2FBE)
-                        : Colors.white12,
+                        ? context.colors.accent
+                        : context.colors.divider,
                   ),
                 ),
                 child: Text(
                   name,
                   style: TextStyle(
-                    color: selected ? const Color(0xFF7B2FBE) : Colors.white54,
+                    color: selected ? context.colors.accent : context.colors.textTertiary,
                     fontSize: 12,
                     fontWeight:
                         selected ? FontWeight.bold : FontWeight.normal,
@@ -1149,25 +1149,25 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
+        backgroundColor: context.colors.scaffoldBg,
         title: Text(AppLocalizations.of(context).multiLobbyKickConfirmTitle,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: Text(
           AppLocalizations.of(context).multiLobbyKickConfirmContent(targetName),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(AppLocalizations.of(context).cancel,
-                style: const TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
               ref.read(multiGameProvider.notifier).kickMember(partyId, targetUid);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            style: ElevatedButton.styleFrom(backgroundColor: context.colors.error),
             child: Text(AppLocalizations.of(context).multiLobbyKickConfirmButton),
           ),
         ],

@@ -1641,12 +1641,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscure,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: context.colors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white54),
+        labelStyle: TextStyle(color: context.colors.textTertiary),
         filled: true,
-        fillColor: const Color(0xFF2A2A2A),
+        fillColor: context.colors.inputBg,
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none),
@@ -1670,16 +1670,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           height: 52,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF2A2A2A),
+            color: context.colors.inputBg,
             borderRadius: BorderRadius.circular(10),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: selectedDialCode,
-              dropdownColor: const Color(0xFF2A2A2A),
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              icon: const Icon(Icons.arrow_drop_down,
-                  color: Colors.white54, size: 20),
+              dropdownColor: context.colors.inputBg,
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+              icon: Icon(Icons.arrow_drop_down,
+                  color: context.colors.textTertiary, size: 20),
               items: _countryCodes
                   .map((c) => DropdownMenuItem(
                         value: c.dialCode,
@@ -1698,12 +1698,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             controller: controller,
             keyboardType: TextInputType.phone,
             inputFormatters: [_PhoneFormatter(selectedDialCode, cc.maxDigits)],
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.textPrimary),
             decoration: InputDecoration(
               hintText: cc.example,
-              hintStyle: const TextStyle(color: Colors.white38),
+              hintStyle: TextStyle(color: context.colors.textDisabled),
               filled: true,
-              fillColor: const Color(0xFF2A2A2A),
+              fillColor: context.colors.inputBg,
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
@@ -1734,18 +1734,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   'Liv_ay',
                   style: TextStyle(
                       fontSize: 52,
                       fontWeight: FontWeight.bold,
-                      color: Colors.purpleAccent,
+                      color: context.colors.accent,
                       letterSpacing: 2),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   AppLocalizations.of(context).authTagline,
-                  style: const TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 14),
                 ),
                 const SizedBox(height: 56),
 
@@ -1753,9 +1753,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   method: 'google',
                   label: AppLocalizations.of(context).authGoogleButton,
                   icon: Icons.g_mobiledata_rounded,
-                  iconColor: Colors.redAccent,
-                  bg: Colors.white,
-                  fg: Colors.black,
+                  iconColor: context.colors.error,
+                  bg: context.colors.textPrimary,
+                  fg: context.colors.scaffoldBg,
                   onTap: _signInWithGoogle,
                 ),
                 if (showApple) ...[
@@ -1764,10 +1764,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     method: 'apple',
                     label: AppLocalizations.of(context).authAppleButton,
                     icon: Icons.apple,
-                    iconColor: Colors.white,
-                    bg: Colors.black,
-                    fg: Colors.white,
-                    border: Border.all(color: Colors.white24),
+                    iconColor: context.colors.textPrimary,
+                    bg: context.colors.appBarBg,
+                    fg: context.colors.textPrimary,
+                    border: Border.all(color: context.colors.border),
                     onTap: _signInWithApple,
                   ),
                 ],
@@ -1776,13 +1776,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Row(
                     children: [
-                      const Expanded(child: Divider(color: Colors.white24)),
+                      Expanded(child: Divider(color: context.colors.border)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(AppLocalizations.of(context).authDividerText,
-                            style: const TextStyle(color: Colors.white38)),
+                            style: TextStyle(color: context.colors.textDisabled)),
                       ),
-                      const Expanded(child: Divider(color: Colors.white24)),
+                      Expanded(child: Divider(color: context.colors.border)),
                     ],
                   ),
                 ),
@@ -1791,10 +1791,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   method: 'email',
                   label: AppLocalizations.of(context).authEmailButton,
                   icon: Icons.email_outlined,
-                  iconColor: Colors.purpleAccent,
-                  bg: const Color(0xFF1E1E2C),
-                  fg: Colors.white,
-                  border: Border.all(color: Colors.white12),
+                  iconColor: context.colors.accent,
+                  bg: context.colors.cardBg,
+                  fg: context.colors.textPrimary,
+                  border: Border.all(color: context.colors.divider),
                   onTap: _showEmailAuthSheet,
                 ),
                 const SizedBox(height: 12),
@@ -1803,10 +1803,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   method: 'phone',
                   label: AppLocalizations.of(context).authPhoneButton,
                   icon: Icons.phone_android,
-                  iconColor: Colors.greenAccent,
-                  bg: const Color(0xFF1E1E2C),
-                  fg: Colors.white,
-                  border: Border.all(color: Colors.white12),
+                  iconColor: context.colors.success,
+                  bg: context.colors.cardBg,
+                  fg: context.colors.textPrimary,
+                  border: Border.all(color: context.colors.divider),
                   onTap: _showPhoneAuthSheet,
                 ),
 
@@ -1843,7 +1843,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 const SizedBox(height: 28),
                 Text(
                   AppLocalizations.of(context).authTermsText,
-                  style: const TextStyle(color: Colors.white30, fontSize: 11),
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                   textAlign: TextAlign.center,
                 ),
               ],

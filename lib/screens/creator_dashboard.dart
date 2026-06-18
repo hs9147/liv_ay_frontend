@@ -166,7 +166,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                     color: context.colors.accent)),
             error: (err, _) => Center(
                 child: Text(AppLocalizations.of(context).dashLoadError,
-                    style: const TextStyle(color: Colors.red))),
+                    style: TextStyle(color: context.colors.error))),
             data: (revenue) {
               final int cashableAmount =
                   revenue['cashable_coin'] as int? ?? 0;
@@ -220,11 +220,11 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-            colors: [Color(0xFF2A1A3E), Color(0xFF1A1A2E)]),
+        gradient: LinearGradient(
+            colors: [context.colors.accentSurface, context.colors.scaffoldBg]),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: Colors.purpleAccent.withValues(alpha: 0.5)),
+            color: context.colors.accent.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -233,7 +233,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.dashCurrentRankLabel,
-                  style: TextStyle(color: Colors.purple.shade200)),
+                  style: TextStyle(color: context.colors.accent.withValues(alpha: 0.7))),
               const SizedBox(height: 4),
               Text(l10n.dashTopRank(rank.toString()),
                   style: TextStyle(
@@ -246,8 +246,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(l10n.dashAppliedRate(rate.toString()),
-                  style: const TextStyle(
-                      color: Colors.cyanAccent,
+                  style: TextStyle(
+                      color: context.colors.info,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text(l10n.dashNextRankSteps((nextRankThreshold - rank).toString()),
@@ -331,7 +331,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
               child: CircularProgressIndicator(color: context.colors.accent)),
           error: (_, __) => Text(
             '캐시 시세를 불러올 수 없습니다.',
-            style: const TextStyle(color: Colors.red, fontSize: 13),
+            style: TextStyle(color: context.colors.error, fontSize: 13),
           ),
           data: (data) {
             final double cashRate = (data['cash_rate_krw'] as num?)?.toDouble() ?? 0;
@@ -349,7 +349,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                         style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
                     const Spacer(),
                     Text('기준일: $date',
-                        style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                        style: TextStyle(color: context.colors.textDisabled, fontSize: 11)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -363,9 +363,9 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   highlight: true,
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   '* 보석 1개 소비 시 크리에이터에게 귀속되는 예상 금액입니다.\n* 매일 자정 업데이트됩니다.',
-                  style: TextStyle(color: Colors.white38, fontSize: 11),
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                 ),
               ],
             );

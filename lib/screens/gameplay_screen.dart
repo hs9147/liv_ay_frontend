@@ -262,7 +262,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           .read(gameStateProvider.notifier)
                           .applyAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: 0.50),
+                  backgroundColor: context.colors.scaffoldBg.withValues(alpha: 0.50),
                   side: BorderSide(color: context.colors.border),
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
@@ -601,7 +601,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             as String? ??
         _selectedStyle;
     return Material(
-      color: Colors.black.withValues(alpha: 0.55),
+      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -643,7 +643,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Widget _buildVideoGenButton(bool isWaitingAI) {
     final disabled = _isGeneratingMedia || _isGeneratingVideo || isWaitingAI;
     return Material(
-      color: Colors.black.withValues(alpha: 0.55),
+      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -697,7 +697,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }) {
     final disabled = onTap == null;
     return Material(
-      color: Colors.black.withValues(alpha: 0.55),
+      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -1227,7 +1227,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           width: double.infinity,
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: context.colors.textPrimary.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.white12),
           ),
@@ -1313,9 +1313,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     });
 
     if (activeScene == null) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent),
+          child: CircularProgressIndicator(color: context.colors.accent),
         ),
       );
     }
@@ -1331,9 +1331,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     cacheKey: _currentBgUrl.hashCode.toString(),
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) =>
-                        const ColoredBox(color: Colors.black),
+                        ColoredBox(color: context.colors.scaffoldBg),
                   )
-                : const ColoredBox(color: Colors.black),
+                : ColoredBox(color: context.colors.scaffoldBg),
           ),
 
           // 2층: 텍스트/UI (전체 스크롤)
@@ -1363,7 +1363,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.85),
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -1385,7 +1385,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.85),
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: Colors.amber.withValues(alpha: 0.3),
@@ -1408,10 +1408,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.85),
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.purpleAccent.withValues(alpha: 0.5),
+                              color: context.colors.accent.withValues(alpha: 0.5),
                             ),
                           ),
                           child: Stack(
@@ -1493,7 +1493,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 ).gameCustomInputHint,
                                 hintStyle: const TextStyle(color: Colors.white),
                                 filled: true,
-                                fillColor: Colors.black.withValues(alpha: 0.85),
+                                fillColor: context.colors.scaffoldBg.withValues(alpha: 0.85),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 12,
@@ -1518,7 +1518,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             decoration: BoxDecoration(
                               color: isWaitingAI
                                   ? Colors.grey.shade900
-                                  : Colors.purpleAccent.withValues(alpha: 0.2),
+                                  : context.colors.accent.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: IconButton(
@@ -1526,7 +1526,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 Icons.send,
                                 color: isWaitingAI
                                     ? Colors.white38
-                                    : Colors.purpleAccent,
+                                    : context.colors.accent,
                               ),
                               onPressed: isWaitingAI
                                   ? null
@@ -1554,12 +1554,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           if (isWaitingAI)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withValues(alpha: 0.6),
+                color: context.colors.scaffoldBg.withValues(alpha: 0.6),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(color: Colors.purpleAccent),
+                      CircularProgressIndicator(color: context.colors.accent),
                       SizedBox(height: 20),
                       Text(
                         AppLocalizations.of(context).gameLoadingText,
@@ -1617,7 +1617,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 children: [
                   if (widget.isMyContent) ...[
                     Material(
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(20),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
@@ -1651,7 +1651,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     const SizedBox(width: 8),
                   ],
                   Material(
-                    color: Colors.black.withValues(alpha: 0.55),
+                    color: context.colors.scaffoldBg.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
@@ -1670,7 +1670,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               Icons.flag_outlined,
                               color: (gameState.isEndingGame || isWaitingAI)
                                   ? Colors.white24
-                                  : Colors.redAccent,
+                                  : context.colors.error,
                               size: 18,
                             ),
                             const SizedBox(width: 4),
@@ -1713,13 +1713,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           if (isMultiWaiting)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withValues(alpha: 0.65),
+                color: context.colors.scaffoldBg.withValues(alpha: 0.65),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const CircularProgressIndicator(
-                        color: Colors.purpleAccent,
+                        color: context.colors.accent,
                       ),
                       const SizedBox(height: 20),
                       Text(
@@ -1751,10 +1751,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             Positioned.fill(
               child: AbsorbPointer(
                 child: Container(
-                  color: Colors.black.withValues(alpha: 0.5),
+                  color: context.colors.scaffoldBg.withValues(alpha: 0.5),
                   child: const Center(
                     child: CircularProgressIndicator(
-                      color: Colors.purpleAccent,
+                      color: context.colors.accent,
                     ),
                   ),
                 ),
@@ -1788,7 +1788,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       margin: const EdgeInsets.only(top: 4, bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: context.colors.textPrimary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
