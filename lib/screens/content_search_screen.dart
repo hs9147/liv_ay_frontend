@@ -402,19 +402,19 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                     child: Text(content.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white,
+                        style: TextStyle(
+                            color: context.colors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.bold)),
                   ),
                   if (content.isMultiplayer) ...[
                     const SizedBox(width: 6),
-                    const Icon(Icons.people,
-                        color: Colors.white38, size: 14),
+                    Icon(Icons.people,
+                        color: context.colors.textDisabled, size: 14),
                     const SizedBox(width: 2),
                     Text('${content.maxPlayers}',
-                        style: const TextStyle(
-                            color: Colors.white38, fontSize: 12)),
+                        style: TextStyle(
+                            color: context.colors.textDisabled, fontSize: 12)),
                   ],
                 ],
               ),
@@ -423,10 +423,10 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(color: Colors.white54, fontSize: 12),
+                    TextStyle(color: context.colors.textTertiary, fontSize: 12),
               ),
-              trailing: const Icon(Icons.play_arrow,
-                  color: Colors.purpleAccent),
+              trailing: Icon(Icons.play_arrow,
+                  color: context.colors.accent),
               onTap: () => _onPlay(content),
             );
           },
@@ -444,7 +444,7 @@ class _RankBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = rank <= 3 ? Colors.purpleAccent : Colors.white38;
+    final color = rank <= 3 ? context.colors.accent : context.colors.textDisabled;
     return SizedBox(
       width: 22,
       child: Text(
@@ -475,21 +475,21 @@ class _HistoryChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(left: 12, right: 4, top: 6, bottom: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A2A3E),
+          color: context.colors.cardBgElevated,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white12),
+          border: Border.all(color: context.colors.divider),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label,
                 style:
-                    const TextStyle(color: Colors.white70, fontSize: 13)),
+                    TextStyle(color: context.colors.textSecondary, fontSize: 13)),
             const SizedBox(width: 4),
             GestureDetector(
               onTap: onDelete,
-              child: const Icon(Icons.close,
-                  color: Colors.white38, size: 14),
+              child: Icon(Icons.close,
+                  color: context.colors.textDisabled, size: 14),
             ),
           ],
         ),
@@ -503,10 +503,10 @@ class _PlaceholderIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: 52,
       height: 52,
-      child: Icon(Icons.image, color: Colors.white24, size: 32),
+      child: Icon(Icons.image, color: context.colors.textHint, size: 32),
     );
   }
 }

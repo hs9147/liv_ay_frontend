@@ -87,7 +87,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.linkedUnlinkButton,
-              style: const TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.error),
             ),
           ),
         ],
@@ -706,25 +706,25 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.purpleAccent.withValues(alpha: 0.08),
+              color: context.colors.accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: Colors.purpleAccent.withValues(alpha: 0.3),
+                color: context.colors.accent.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline,
-                  color: Colors.purpleAccent,
+                  color: context.colors.accent,
                   size: 16,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.linkedInfoText,
-                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                   ),
                 ),
               ],
@@ -735,7 +735,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             providerId: 'google.com',
             label: 'Google',
             icon: Icons.g_mobiledata_rounded,
-            iconColor: Colors.redAccent,
+            iconColor: context.colors.error,
             onLink: _linkGoogle,
           ),
           const SizedBox(height: 10),
@@ -744,7 +744,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               providerId: 'apple.com',
               label: 'Apple',
               icon: Icons.apple,
-              iconColor: Colors.white,
+              iconColor: context.colors.textPrimary,
               onLink: _linkApple,
             ),
             const SizedBox(height: 10),
@@ -753,7 +753,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             providerId: 'password',
             label: l10n.linkedEmailProviderLabel,
             icon: Icons.email_outlined,
-            iconColor: Colors.purpleAccent,
+            iconColor: context.colors.accent,
             onLink: _showEmailLinkSheet,
           ),
           const SizedBox(height: 10),
@@ -761,7 +761,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             providerId: 'phone',
             label: l10n.linkedPhoneProviderLabel,
             icon: Icons.phone_android,
-            iconColor: Colors.greenAccent,
+            iconColor: context.colors.success,
             onLink: _showPhoneLinkSheet,
           ),
         ],
@@ -782,11 +782,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     final canUnlink = linked && !_isOnlyProvider;
 
     return Card(
-      color: const Color(0xFF1E1E2C),
+      color: context.colors.cardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: linked
-            ? BorderSide(color: Colors.purpleAccent.withValues(alpha: 0.4))
+            ? BorderSide(color: context.colors.accent.withValues(alpha: 0.4))
             : BorderSide.none,
       ),
       child: ListTile(
@@ -802,8 +802,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
         ),
         title: Text(
           label,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -812,11 +812,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 detail.isNotEmpty
                     ? detail
                     : AppLocalizations.of(context).linkedStatusLinked,
-                style: const TextStyle(color: Colors.greenAccent, fontSize: 12),
+                style: TextStyle(color: context.colors.success, fontSize: 12),
               )
             : Text(
                 AppLocalizations.of(context).linkedStatusNotLinked,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
         trailing: linked
             ? canUnlink
@@ -826,8 +826,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                           : () => _unlink(providerId, label),
                       child: Text(
                         AppLocalizations.of(context).linkedUnlinkButton,
-                        style: const TextStyle(
-                          color: Colors.redAccent,
+                        style: TextStyle(
+                          color: context.colors.error,
                           fontSize: 13,
                         ),
                       ),
@@ -836,9 +836,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                       message: AppLocalizations.of(
                         context,
                       ).linkedLastProviderTooltip,
-                      child: const Icon(
+                      child: Icon(
                         Icons.lock_outline,
-                        color: Colors.white38,
+                        color: context.colors.textDisabled,
                         size: 20,
                       ),
                     )
@@ -846,8 +846,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 onPressed: _loading ? null : onLink,
                 child: Text(
                   AppLocalizations.of(context).linkedLinkButton,
-                  style: const TextStyle(
-                    color: Colors.purpleAccent,
+                  style: TextStyle(
+                    color: context.colors.accent,
                     fontSize: 13,
                   ),
                 ),
