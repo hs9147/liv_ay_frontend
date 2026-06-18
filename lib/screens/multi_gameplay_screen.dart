@@ -38,6 +38,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _notiOpen = false;
   // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
   bool _leavingParty = false;
+  bool _submitting = false;
   String? _myUid;
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
@@ -82,18 +83,30 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 행동 제출 ─────────────────────────────────────────────────
 
   Future<void> _submitChoice(int choiceId) async {
-    await ref
-        .read(multiGameProvider.notifier)
-        .submitAction(choiceId: choiceId);
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    try {
+      await ref
+          .read(multiGameProvider.notifier)
+          .submitAction(choiceId: choiceId);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   Future<void> _submitCustomText() async {
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
+    if (_submitting) return;
     _inputController.clear();
-    await ref
-        .read(multiGameProvider.notifier)
-        .submitAction(customText: text);
+    setState(() => _submitting = true);
+    try {
+      await ref
+          .read(multiGameProvider.notifier)
+          .submitAction(customText: text);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   // ── 솔로 전환 ─────────────────────────────────────────────────
@@ -804,6 +817,15 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (_submitting)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: SizedBox(
+                width: 20, height: 20,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.white54),
+              ),
+            ),
           if (scene.choices != null)
             ...scene.choices!.map(
               (c) => Padding(
@@ -811,10 +833,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: () => _submitChoice(c.id),
+                    onPressed: _submitting ? null : () => _submitChoice(c.id),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.white24),
-                      foregroundColor: Colors.white,
+                      side: BorderSide(color: _submitting ? Colors.white10 : Colors.white24),
+                      foregroundColor: _submitting ? Colors.white24 : Colors.white,
                       alignment: Alignment.centerLeft,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
@@ -829,6 +851,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               Expanded(
                 child: TextField(
                   controller: _inputController,
+                  enabled: !_submitting,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
@@ -843,13 +866,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                   ),
-                  onSubmitted: (_) => _submitCustomText(),
+                  onSubmitted: _submitting ? null : (_) => _submitCustomText(),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.send, color: Colors.white70),
-                onPressed: _submitCustomText,
+                icon: Icon(Icons.send, color: _submitting ? Colors.white24 : Colors.white70),
+                onPressed: _submitting ? null : _submitCustomText,
               ),
             ],
           ),
