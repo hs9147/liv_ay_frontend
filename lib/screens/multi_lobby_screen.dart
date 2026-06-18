@@ -1207,6 +1207,15 @@ class _RoomSettingsSheet extends StatefulWidget {
 }
 
 class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
+  static const _syncTimeTicks = [300, 600, 1200, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
+
+  int _timeToIndex(int secs) {
+    for (var i = _syncTimeTicks.length - 1; i >= 0; i--) {
+      if (secs >= _syncTimeTicks[i]) return i;
+    }
+    return 0;
+  }
+
   late String _gameMode;
   late int _turnTimeLimit;
   late String _timeoutChange;
@@ -1223,10 +1232,11 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
     super.initState();
     _gameMode = widget.gameMode;
     _turnTimeLimit = widget.turnTimeLimit;
-    final minTime = _gameMode == 'async' ? 60 : 300;
-    final maxTime = _gameMode == 'async' ? 1800 : 86400;
-    if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
-    if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
+    if (_gameMode == 'async') {
+      _turnTimeLimit = _turnTimeLimit.clamp(60, 1800);
+    } else {
+      _turnTimeLimit = _syncTimeTicks[_timeToIndex(_turnTimeLimit)];
+    }
     _timeoutChange = widget.timeoutChange;
     _partySizeLimit = widget.partySizeLimit.clamp(1, _maxPartySize);
     _allowLateJoin = widget.allowLateJoin;
@@ -1297,16 +1307,12 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
               _sectionLabel(
                   '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? "${_turnTimeLimit ~/ 60}분" : "${_turnTimeLimit ~/ 3600}시간"}'),
               Slider(
-                value: _turnTimeLimit.toDouble(),
-                min: 300,
-                max: 86400,
-                divisions: 47,
+                value: _timeToIndex(_turnTimeLimit).toDouble(),
+                min: 0,
+                max: (_syncTimeTicks.length - 1).toDouble(),
+                divisions: _syncTimeTicks.length - 1,
                 activeColor: const Color(0xFF7B2FBE),
-                onChanged: (v) {
-                  var val = (v / 1800).round() * 1800;
-                  if (val < 300) val = 300;
-                  setState(() => _turnTimeLimit = val);
-                },
+                onChanged: (v) => setState(() => _turnTimeLimit = _syncTimeTicks[v.round()]),
               ),
 
               // 타임아웃 변화
