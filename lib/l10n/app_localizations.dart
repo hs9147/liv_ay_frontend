@@ -1201,7 +1201,7 @@ class AppLocalizations {
     'storeProSubscriptionButton': 'PRO 구독하기',
     'storeProSubscribed': 'PRO 구독 중',
     'storeProSubscribedDetail': '광고 제거 등 모든 혜택 이용 중',
-    'storeProSubscriptionPrice': '₩29,000/월 · 광고 제거 외 다수 혜택',
+    'storeProSubscriptionPrice': '₩11,000/월 · 광고 제거 외 다수 혜택',
     'storeShopItemPurchaseConfirm': '💎 {gemCost} 보석으로 구매하시겠습니까?',
     'creatorAppbarTitle': '창작 스튜디오',
     'creatorNewContentButton': '새로 작성하기',
@@ -2109,7 +2109,7 @@ class AppLocalizations {
     'storeProSubscriptionButton': 'Subscribe to PRO',
     'storeProSubscribed': 'PRO Active',
     'storeProSubscribedDetail': 'Enjoying all benefits including ad removal',
-    'storeProSubscriptionPrice': '₩29,000/mo · Ad-free & more',
+    'storeProSubscriptionPrice': '₩11,000/mo · Ad-free & more',
     'storeShopItemPurchaseConfirm': '💎 Purchase for {gemCost} gems?',
     // Creator
     'creatorAppbarTitle': 'Creation Studio',
