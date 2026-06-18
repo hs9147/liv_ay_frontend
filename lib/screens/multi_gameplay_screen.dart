@@ -369,7 +369,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         ),
                       )
                     : party.displaySceneStatus == 'error'
-                        ? const Center(
+                        ? Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -578,7 +578,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           if (scene.situation.isNotEmpty) ...[
             Text(
               scene.situation,
-              style: const TextStyle(
+              style: TextStyle(
                 color: context.colors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
@@ -597,7 +597,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
               child: Text(
                 scene.dialogue,
-                style: const TextStyle(
+                style: TextStyle(
                   color: context.colors.textPrimary,
                   fontSize: 15,
                   height: 1.6,
@@ -738,7 +738,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 14, height: 14,
               child: CircularProgressIndicator(
                   strokeWidth: 2, color: context.colors.textDisabled),
@@ -775,7 +775,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               Text(
                 AppLocalizations.of(context)
                     .gameMultiWaitingFor(waitingMembers.join(', ')),
-                style: const TextStyle(
+                style: TextStyle(
                     color: context.colors.textDisabled, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
@@ -794,7 +794,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_submitting)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: SizedBox(
                 width: 20, height: 20,
@@ -913,7 +913,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
                 AppLocalizations.of(context).gameMultiExitMenuTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: context.colors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -1102,7 +1102,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
           ),
         if (otherMembers.isNotEmpty)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'expel',
             child: Row(
               children: [
