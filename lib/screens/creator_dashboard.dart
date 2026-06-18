@@ -379,11 +379,11 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        Text(label, style: TextStyle(color: context.colors.textSecondary, fontSize: 13)),
         Text(
           value,
           style: TextStyle(
-            color: highlight ? Colors.purpleAccent : Colors.white,
+            color: highlight ? context.colors.accent : context.colors.textPrimary,
             fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
             fontSize: 13,
           ),
@@ -407,36 +407,37 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
               colors: [Colors.purple.shade900, Colors.indigo.shade900]),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-              color: Colors.purpleAccent.withValues(alpha: 0.4)),
+              color: context.colors.accent.withValues(alpha: 0.4)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.workspace_premium,
-                color: Colors.purpleAccent, size: 22),
+            Icon(Icons.workspace_premium,
+                color: context.colors.accent, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 AppLocalizations.of(context).dashProBenefit,
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.white38, size: 18),
+            Icon(Icons.chevron_right, color: context.colors.textDisabled, size: 18),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildRuleBullet(String text, {Color color = Colors.white70}) {
+  Widget _buildRuleBullet(String text, {Color? color}) {
+    final c = color ?? context.colors.textSecondary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('• ', style: TextStyle(color: color, fontSize: 16)),
+          Text('• ', style: TextStyle(color: c, fontSize: 16)),
           Expanded(
               child:
-                  Text(text, style: TextStyle(color: color, height: 1.4))),
+                  Text(text, style: TextStyle(color: c, height: 1.4))),
         ],
       ),
     );

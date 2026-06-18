@@ -1077,7 +1077,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               Navigator.pop(ctx);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7B2FBE)),
+                backgroundColor: context.colors.accent),
             child: Text(l10n.confirm),
           ),
         ],
@@ -1264,15 +1264,15 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
               child: Container(
                 width: 36, height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: context.colors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             const SizedBox(height: 16),
             Text(l10n.multiLobbyRoomSettings,
-                style: const TextStyle(
-                    color: Colors.white,
+                style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
@@ -1299,7 +1299,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
               value: _partySizeLimit.toDouble(),
               min: 1, max: _maxPartySize.toDouble(),
               divisions: (_maxPartySize - 1).clamp(1, 9),
-              activeColor: const Color(0xFF7B2FBE),
+              activeColor: context.colors.accent,
               onChanged: (v) => setState(() => _partySizeLimit = v.round()),
             ),
 
@@ -1312,7 +1312,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                 min: 0,
                 max: (_syncTimeTicks.length - 1).toDouble(),
                 divisions: _syncTimeTicks.length - 1,
-                activeColor: const Color(0xFF7B2FBE),
+                activeColor: context.colors.accent,
                 onChanged: (v) => setState(() => _turnTimeLimit = _syncTimeTicks[v.round()]),
               ),
 
@@ -1370,7 +1370,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7B2FBE),
+                    backgroundColor: context.colors.accent,
                     padding: const EdgeInsets.symmetric(vertical: 14)),
                 child: Text(AppLocalizations.of(context).confirm),
               ),
@@ -1385,7 +1385,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
   Widget _sectionLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(text,
-            style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 13)),
       );
 
   Widget _modeChip(String value, String label) => ChoiceChip(
@@ -1398,32 +1398,32 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
           if (_turnTimeLimit < minTime) _turnTimeLimit = minTime;
           if (_turnTimeLimit > maxTime) _turnTimeLimit = maxTime;
         }),
-        selectedColor: const Color(0xFF7B2FBE),
+        selectedColor: context.colors.accent,
         labelStyle: TextStyle(
-            color: _gameMode == value ? Colors.white : Colors.white54),
-        backgroundColor: Colors.white10,
+            color: _gameMode == value ? context.colors.textPrimary : context.colors.textTertiary),
+        backgroundColor: context.colors.divider,
       );
 
   Widget _timeoutChip(String value, String label) => ChoiceChip(
         label: Text(label),
         selected: _timeoutChange == value,
         onSelected: (_) => setState(() => _timeoutChange = value),
-        selectedColor: const Color(0xFF7B2FBE),
+        selectedColor: context.colors.accent,
         labelStyle: TextStyle(
             color:
-                _timeoutChange == value ? Colors.white : Colors.white54),
-        backgroundColor: Colors.white10,
+                _timeoutChange == value ? context.colors.textPrimary : context.colors.textTertiary),
+        backgroundColor: context.colors.divider,
       );
 
   Widget _charSelChip(String value, String label) => ChoiceChip(
         label: Text(label),
         selected: _characterSelection == value,
         onSelected: (_) => setState(() => _characterSelection = value),
-        selectedColor: const Color(0xFF7B2FBE),
+        selectedColor: context.colors.accent,
         labelStyle: TextStyle(
             color:
-                _characterSelection == value ? Colors.white : Colors.white54),
-        backgroundColor: Colors.white10,
+                _characterSelection == value ? context.colors.textPrimary : context.colors.textTertiary),
+        backgroundColor: context.colors.divider,
       );
 
   Widget _switchRow(String label, bool value, ValueChanged<bool> onChanged) =>
@@ -1432,12 +1432,12 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
           Expanded(
             child: Text(label,
                 style:
-                    const TextStyle(color: Colors.white70, fontSize: 13)),
+                    TextStyle(color: context.colors.textSecondary, fontSize: 13)),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF7B2FBE),
+            activeColor: context.colors.accent,
           ),
         ],
       );

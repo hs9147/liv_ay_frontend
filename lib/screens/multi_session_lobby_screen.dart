@@ -214,8 +214,8 @@ class _MultiSessionLobbyScreenState
                           Expanded(
                             child: Text(
                               _sessionId,
-                              style: const TextStyle(
-                                color: Colors.cyanAccent,
+                              style: TextStyle(
+                                color: context.colors.info,
                                 fontSize: 13,
                                 fontFamily: 'monospace',
                               ),
@@ -382,13 +382,13 @@ class _MultiSessionLobbyScreenState
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isMe
-                  ? Colors.purpleAccent.withValues(alpha: 0.3)
-                  : Colors.white12,
+                  ? context.colors.accent.withValues(alpha: 0.3)
+                  : context.colors.divider,
             ),
             alignment: Alignment.center,
             child: Text(initial,
-                style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: context.colors.textPrimary, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -397,7 +397,7 @@ class _MultiSessionLobbyScreenState
               children: [
                 Text(
                   uid,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (isHost || isMe)
@@ -407,7 +407,7 @@ class _MultiSessionLobbyScreenState
                         _badge(AppLocalizations.of(context).sessionHostBadge, Colors.amber),
                       if (isMe) ...[
                         if (isHost) const SizedBox(width: 4),
-                        _badge(AppLocalizations.of(context).sessionMeBadge, Colors.purpleAccent),
+                        _badge(AppLocalizations.of(context).sessionMeBadge, context.colors.accent),
                       ],
                     ],
                   ),

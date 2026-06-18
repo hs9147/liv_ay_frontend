@@ -169,7 +169,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppLocalizations.of(context).delete,
-                style: TextStyle(color: Colors.redAccent)),
+                style: TextStyle(color: context.colors.error)),
           ),
         ],
       ),
@@ -265,7 +265,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 cacheKey: item['id'] as String?,
                 height: 300,
                 fit: BoxFit.contain,
-                placeholder: (_, __) => const SizedBox(
+                placeholder: (_, __) => SizedBox(
                   height: 300,
                   child: Center(
                     child: CircularProgressIndicator(color: context.colors.textDisabled),
@@ -283,7 +283,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                 child: Center(
                   child: Icon(
                     isVideo ? Icons.videocam : Icons.image,
-                    color: Colors.cyanAccent,
+                    color: context.colors.info,
                     size: 64,
                   ),
                 ),
@@ -309,7 +309,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                     icon: const Icon(Icons.play_arrow, size: 16),
                     label: Text(AppLocalizations.of(context).mediaDetailOpenVideo),
                     style: TextButton.styleFrom(
-                        foregroundColor: Colors.cyanAccent),
+                        foregroundColor: context.colors.info),
                     onPressed: () async {
                       final uri = Uri.tryParse(url);
                       if (uri != null) {
@@ -322,7 +322,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                   icon: const Icon(Icons.copy, size: 16),
                   label: Text(AppLocalizations.of(context).mediaDetailCopyUrl),
                   style: TextButton.styleFrom(
-                      foregroundColor: Colors.cyanAccent),
+                      foregroundColor: context.colors.info),
                   onPressed: () async {
                     await Clipboard.setData(
                         ClipboardData(text: url));
@@ -339,7 +339,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                   icon: const Icon(Icons.download, size: 16),
                   label: Text(AppLocalizations.of(context).mediaDetailDownload),
                   style: TextButton.styleFrom(
-                      foregroundColor: Colors.greenAccent),
+                      foregroundColor: context.colors.success),
                   onPressed: () {
                     Navigator.pop(ctx);
                     _downloadMedia(item);
@@ -383,7 +383,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(
                   color: context.colors.accent))
           : _items.isEmpty
@@ -448,8 +448,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
               child: isVideo
                   ? Container(
                       color: context.colors.cardBgElevated,
-                      child: const Icon(Icons.play_circle_outline,
-                          color: Colors.cyanAccent, size: 48),
+                      child: Icon(Icons.play_circle_outline,
+                          color: context.colors.info, size: 48),
                     )
                   : CachedNetworkImage(
                       imageUrl: url,
@@ -514,8 +514,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                           color: Colors.black.withValues(alpha: 0.7),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Icon(Icons.check_circle_outline,
-                            color: Colors.purpleAccent, size: 16),
+                        child: Icon(Icons.check_circle_outline,
+                            color: context.colors.accent, size: 16),
                       ),
                     ),
                   if (canApply) const SizedBox(width: 4),
@@ -527,8 +527,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                         color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Icon(Icons.download,
-                          color: Colors.greenAccent, size: 16),
+                      child: Icon(Icons.download,
+                          color: context.colors.success, size: 16),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -540,8 +540,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                         color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Icon(Icons.delete_outline,
-                          color: Colors.redAccent, size: 16),
+                      child: Icon(Icons.delete_outline,
+                          color: context.colors.error, size: 16),
                     ),
                   ),
                 ],

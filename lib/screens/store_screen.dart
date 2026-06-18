@@ -793,7 +793,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             end: Alignment.centerRight,
           ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.5)),
+          border: Border.all(color: context.colors.accent.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
@@ -872,7 +872,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A2E),
+          color: context.colors.scaffoldBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
         ),
@@ -883,8 +883,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             const SizedBox(height: 6),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
               ),

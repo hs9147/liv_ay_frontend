@@ -1216,8 +1216,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white70,
+          style: TextStyle(
+            color: context.colors.textSecondary,
             fontWeight: FontWeight.bold,
             fontSize: 13,
           ),
@@ -1229,7 +1229,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           decoration: BoxDecoration(
             color: context.colors.textPrimary.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: context.colors.divider),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1237,8 +1237,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 .map(
                   (l) => Text(
                     l,
-                    style: const TextStyle(
-                      color: Colors.white60,
+                    style: TextStyle(
+                      color: context.colors.textTertiary,
                       fontSize: 12,
                       height: 1.6,
                     ),
@@ -1368,8 +1368,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           ),
                           child: Text(
                             activeScene.situation,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
                               fontStyle: FontStyle.italic,
                             ),
                             textAlign: TextAlign.center,
@@ -1420,8 +1420,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 padding: const EdgeInsets.only(right: 32),
                                 child: Text(
                                   activeScene.dialogue,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: context.colors.textSecondary,
                                     fontStyle: FontStyle.italic,
                                   ),
                                   textAlign: TextAlign.center,
@@ -1437,24 +1437,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       _isTtsLoading
-                                          ? const SizedBox(
+                                          ? SizedBox(
                                               width: 18,
                                               height: 18,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
-                                                color: Colors.white38,
+                                                color: context.colors.textDisabled,
                                               ),
                                             )
-                                          : const Icon(
+                                          : Icon(
                                               Icons.volume_up_outlined,
-                                              color: Colors.white38,
+                                              color: context.colors.textDisabled,
                                               size: 18,
                                             ),
                                       if (_ttsCoinCost(activeScene.ttsConfigs) > 0)
                                         Text(
                                           '🪙 ${_ttsCoinCost(activeScene.ttsConfigs)}',
-                                          style: const TextStyle(
-                                            color: Colors.white38,
+                                          style: TextStyle(
+                                            color: context.colors.textDisabled,
                                             fontSize: 10,
                                           ),
                                         ),
@@ -1486,12 +1486,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             child: TextField(
                               controller: _inputController,
                               enabled: !isWaitingAI,
-                              style: const TextStyle(color: Colors.white),
+                              style: TextStyle(color: context.colors.textPrimary),
                               decoration: InputDecoration(
                                 hintText: AppLocalizations.of(
                                   context,
                                 ).gameCustomInputHint,
-                                hintStyle: const TextStyle(color: Colors.white),
+                                hintStyle: TextStyle(color: context.colors.textPrimary),
                                 filled: true,
                                 fillColor: context.colors.scaffoldBg.withValues(alpha: 0.85),
                                 contentPadding: const EdgeInsets.symmetric(
@@ -1525,7 +1525,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               icon: Icon(
                                 Icons.send,
                                 color: isWaitingAI
-                                    ? Colors.white38
+                                    ? context.colors.textDisabled
                                     : context.colors.accent,
                               ),
                               onPressed: isWaitingAI
@@ -1564,7 +1564,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       Text(
                         AppLocalizations.of(context).gameLoadingText,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: context.colors.textPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -1669,7 +1669,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             Icon(
                               Icons.flag_outlined,
                               color: (gameState.isEndingGame || isWaitingAI)
-                                  ? Colors.white24
+                                  ? context.colors.border
                                   : context.colors.error,
                               size: 18,
                             ),
@@ -1678,8 +1678,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               AppLocalizations.of(context).gameEndButton,
                               style: TextStyle(
                                 color: (gameState.isEndingGame || isWaitingAI)
-                                    ? Colors.white24
-                                    : Colors.white70,
+                                    ? context.colors.border
+                                    : context.colors.textSecondary,
                                 fontSize: 11,
                               ),
                             ),
@@ -1718,14 +1718,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const CircularProgressIndicator(
+                      CircularProgressIndicator(
                         color: context.colors.accent,
                       ),
                       const SizedBox(height: 20),
                       Text(
                         AppLocalizations.of(context).gameMultiWaiting,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 15,
                         ),
                       ),
@@ -1735,8 +1735,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           gameState.actionQueue.length.toString(),
                           widget.multiPlayers.length.toString(),
                         ),
-                        style: const TextStyle(
-                          color: Colors.white54,
+                        style: TextStyle(
+                          color: context.colors.textTertiary,
                           fontSize: 13,
                         ),
                       ),
@@ -1752,7 +1752,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: AbsorbPointer(
                 child: Container(
                   color: context.colors.scaffoldBg.withValues(alpha: 0.5),
-                  child: const Center(
+                  child: Center(
                     child: CircularProgressIndicator(
                       color: context.colors.accent,
                     ),
@@ -1793,7 +1793,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       ),
       child: Text(
         '$icon $text',
-        style: const TextStyle(color: Colors.white38, fontSize: 12),
+        style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
         textAlign: TextAlign.center,
       ),
     );

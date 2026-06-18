@@ -1491,7 +1491,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       loading: () => const SizedBox(
         height: 160,
         child: Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent),
+          child: CircularProgressIndicator(color: context.colors.accent),
         ),
       ),
       error: (_, _) => SizedBox(
@@ -1526,9 +1526,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Container(
                   width: 140,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E2C),
+                    color: context.colors.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: context.colors.divider),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1575,8 +1575,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               content.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -1586,24 +1586,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 '@${content.authorNickname}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white38,
+                                style: TextStyle(
+                                  color: context.colors.textDisabled,
                                   fontSize: 11,
                                 ),
                               ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.play_arrow,
-                                  color: Colors.purpleAccent,
+                                  color: context.colors.accent,
                                   size: 14,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   '${content.playCount}${AppLocalizations.of(context).homeTrendingPlays}',
-                                  style: const TextStyle(
-                                    color: Colors.white54,
+                                  style: TextStyle(
+                                    color: context.colors.textTertiary,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -1682,9 +1682,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Container(
                         width: 140,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E2C),
+                          color: context.colors.cardBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: context.colors.divider),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1703,10 +1703,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       width: double.infinity,
                                       height: double.infinity,
                                       fit: BoxFit.cover,
-                                      errorWidget: (_, _, _) => const Center(
+                                      errorWidget: (_, _, _) => Center(
                                         child: Icon(
                                           Icons.image,
-                                          color: Colors.white24,
+                                          color: context.colors.border,
                                           size: 42,
                                         ),
                                       ),
@@ -1736,8 +1736,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     content.title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: context.colors.textPrimary,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
                                     ),
@@ -1747,8 +1747,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       '@${content.authorNickname}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white38,
+                                      style: TextStyle(
+                                        color: context.colors.textDisabled,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -1779,13 +1779,13 @@ class _AdultBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.redAccent.withOpacity(0.85),
+        color: context.colors.error.withOpacity(0.85),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: const Text(
+      child: Text(
         'R',
         style: TextStyle(
-          color: Colors.white,
+          color: context.colors.textPrimary,
           fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
@@ -1805,18 +1805,18 @@ class _MultiplayerBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.black54,
+        color: context.colors.appBarBg.withOpacity(0.54),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.people, color: Colors.white, size: 11),
+          Icon(Icons.people, color: context.colors.textPrimary, size: 11),
           const SizedBox(width: 2),
           Text(
             '$maxPlayers',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 10,
               fontWeight: FontWeight.bold,
             ),

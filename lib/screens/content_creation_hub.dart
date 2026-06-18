@@ -396,26 +396,26 @@ void _confirmAndDelete(
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(ctx).creatorDeleteConfirmTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: ctx.colors.cardBg,
+        title: Text(AppLocalizations.of(ctx).creatorDeleteConfirmTitle, style: TextStyle(color: ctx.colors.textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(AppLocalizations.of(ctx).creatorDeleteConfirmContent(title),
-                style: const TextStyle(color: Colors.white70)),
+                style: TextStyle(color: ctx.colors.textSecondary)),
             const SizedBox(height: 12),
-            Text(AppLocalizations.of(ctx).creatorDeleteWarning, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
+            Text(AppLocalizations.of(ctx).creatorDeleteWarning, style: TextStyle(color: ctx.colors.warning, fontSize: 12)),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: TextStyle(color: ctx.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx).delete, style: const TextStyle(color: Colors.redAccent)),
+            child: Text(AppLocalizations.of(ctx).delete, style: TextStyle(color: ctx.colors.error)),
           ),
         ],
       ),
@@ -449,18 +449,18 @@ void _confirmAndDelete(
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(ctx).creatorPublishConfirmTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: ctx.colors.cardBg,
+        title: Text(AppLocalizations.of(ctx).creatorPublishConfirmTitle, style: TextStyle(color: ctx.colors.textPrimary)),
         content: Text(AppLocalizations.of(ctx).creatorPublishConfirmContent(title),
-            style: const TextStyle(color: Colors.white70)),
+            style: TextStyle(color: ctx.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: TextStyle(color: ctx.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx).creatorPublishButton, style: const TextStyle(color: Colors.purpleAccent)),
+            child: Text(AppLocalizations.of(ctx).creatorPublishButton, style: TextStyle(color: ctx.colors.accent)),
           ),
         ],
       ),
@@ -496,18 +496,18 @@ void _confirmAndDelete(
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: ctx.colors.cardBg,
+        title: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmTitle, style: TextStyle(color: ctx.colors.textPrimary)),
         content: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmContent(title),
-            style: const TextStyle(color: Colors.white70)),
+            style: TextStyle(color: ctx.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: TextStyle(color: ctx.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx).creatorUnpublishButton, style: const TextStyle(color: Colors.orangeAccent)),
+            child: Text(AppLocalizations.of(ctx).creatorUnpublishButton, style: TextStyle(color: ctx.colors.warning)),
           ),
         ],
       ),

@@ -112,9 +112,9 @@ class MyPageScreen extends ConsumerWidget {
           // 탈퇴
           if (!user.hasPendingWithdraw)
             ListTile(
-              leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
+              leading: Icon(Icons.exit_to_app, color: context.colors.error),
               title: Text(l10n.myPageWithdrawTitle,
-                  style: const TextStyle(color: Colors.redAccent)),
+                  style: TextStyle(color: context.colors.error)),
               subtitle: Text(
                 l10n.myPageWithdrawDesc,
                 style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
@@ -296,7 +296,7 @@ class MyPageScreen extends ConsumerWidget {
       builder: (_) => AlertDialog(
         backgroundColor: context.colors.dialogBg,
         title: Text(l10n.myPageWithdrawTitle,
-            style: const TextStyle(color: Colors.redAccent)),
+            style: TextStyle(color: context.colors.error)),
         content: Text(
           l10n.myPageWithdrawDesc,
           style: TextStyle(color: context.colors.textSecondary),
@@ -309,7 +309,7 @@ class MyPageScreen extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.myPageWithdrawTitle,
-                style: const TextStyle(color: Colors.redAccent)),
+                style: TextStyle(color: context.colors.error)),
           ),
         ],
       ),

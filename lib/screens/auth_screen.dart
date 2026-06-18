@@ -405,7 +405,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                         color: _obPhoneDone
-                            ? Colors.greenAccent
+                            ? ctx.colors.success
                             : ctx.colors.divider),
                   ),
                   child: Column(
@@ -415,7 +415,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         children: [
                           Icon(Icons.phone_android,
                               color: _obPhoneDone
-                                  ? Colors.greenAccent
+                                  ? ctx.colors.success
                                   : ctx.colors.textSecondary,
                               size: 20),
                           const SizedBox(width: 8),
@@ -425,8 +425,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                   fontWeight: FontWeight.bold)),
                           const Spacer(),
                           if (_obPhoneDone)
-                            const Icon(Icons.check_circle,
-                                color: Colors.greenAccent, size: 20),
+                            Icon(Icons.check_circle,
+                                color: ctx.colors.success, size: 20),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -454,8 +454,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         if (_obError != null) ...[
                           const SizedBox(height: 6),
                           Text(_obError!,
-                              style: const TextStyle(
-                                  color: Colors.redAccent, fontSize: 12)),
+                              style: TextStyle(
+                                  color: ctx.colors.error, fontSize: 12)),
                         ],
                         const SizedBox(height: 8),
                         SizedBox(
@@ -494,14 +494,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                         color: _obAdultDone
-                            ? Colors.greenAccent
+                            ? ctx.colors.success
                             : ctx.colors.divider),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.verified_user,
                           color: _obAdultDone
-                              ? Colors.greenAccent
+                              ? ctx.colors.success
                               : ctx.colors.textSecondary,
                           size: 20),
                       const SizedBox(width: 8),
@@ -525,8 +525,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ),
                       ),
                       if (_obAdultDone)
-                        const Icon(Icons.check_circle,
-                            color: Colors.greenAccent, size: 20)
+                        Icon(Icons.check_circle,
+                            color: ctx.colors.success, size: 20)
                       else if (_obAdultMethod != null)
                         TextButton(
                           onPressed: _obLoading ? null : confirmAdultVerify,
@@ -849,8 +849,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.error, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -1095,8 +1095,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.error, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -1361,8 +1361,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.error, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -1556,7 +1556,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       children: [
                         Checkbox(
                           value: termsAgreed,
-                          activeColor: Colors.purpleAccent,
+                          activeColor: ctx.colors.accent,
                           onChanged: (v) =>
                               setDialog(() => termsAgreed = v ?? false),
                         ),
@@ -1566,8 +1566,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text(
                               AppLocalizations.of(context)
                                   .authTermsCheckboxLabel,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 12),
+                              style: TextStyle(
+                                  color: ctx.colors.textSecondary, fontSize: 12),
                             ),
                           ),
                         ),
@@ -1583,7 +1583,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       children: [
                         Checkbox(
                           value: notificationAgreed,
-                          activeColor: Colors.purpleAccent,
+                          activeColor: ctx.colors.accent,
                           onChanged: (v) =>
                               setDialog(() => notificationAgreed = v ?? false),
                         ),
@@ -1593,8 +1593,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text(
                               AppLocalizations.of(context)
                                   .authNotificationConsentLabel,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 12),
+                              style: TextStyle(
+                                  color: ctx.colors.textSecondary, fontSize: 12),
                             ),
                           ),
                         ),
@@ -1604,8 +1604,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   if (errorText != null) ...[
                     const SizedBox(height: 4),
                     Text(errorText!,
-                        style: const TextStyle(
-                            color: Colors.redAccent, fontSize: 12)),
+                        style: TextStyle(
+                            color: ctx.colors.error, fontSize: 12)),
                   ],
                 ],
               ),
@@ -1617,10 +1617,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const Text('취소', style: TextStyle(color: Colors.grey))),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purpleAccent),
+                    backgroundColor: ctx.colors.accent),
                 onPressed: submit,
                 child: Text(AppLocalizations.of(context).authNicknameStartButton,
-                    style: TextStyle(color: Colors.white))),
+                    style: TextStyle(color: ctx.colors.textPrimary))),
             ],
           );
         },
