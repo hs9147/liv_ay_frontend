@@ -11,6 +11,8 @@ class PurchaseManager {
   final InAppPurchase _iap = InAppPurchase.instance;
   late StreamSubscription<List<PurchaseDetails>> _subscription;
 
+  static const _subscriptionIds = {'pro_monthly'};
+
   void initialize() {
     _subscription = _iap.purchaseStream.listen(
       _onPurchaseUpdate,
@@ -33,9 +35,23 @@ class PurchaseManager {
       return;
     }
 
-    final purchaseParam =
-        PurchaseParam(productDetails: response.productDetails.first);
-    await _iap.buyConsumable(purchaseParam: purchaseParam);
+    final productDetails = response.productDetails.first;
+    final purchaseParam = PurchaseParam(productDetails: productDetails);
+
+    if (_subscriptionIds.contains(productId)) {
+      await _iap.buyNonConsumable(purchaseParam: purchaseParam);
+    } else {
+      await _iap.buyConsumable(purchaseParam: purchaseParam);
+    }
+  }
+
+  Future<void> restorePurchases() async {
+    final bool available = await _iap.isAvailable();
+    if (!available) {
+      _showSnackBar('스토어에 연결할 수 없습니다.');
+      return;
+    }
+    await _iap.restorePurchases();
   }
 
   Future<void> _onPurchaseUpdate(
@@ -43,9 +59,16 @@ class PurchaseManager {
     for (final purchaseDetails in purchaseDetailsList) {
       if (purchaseDetails.status == PurchaseStatus.error) {
         _showSnackBar('결제에 실패했습니다. 다시 시도해 주세요.');
+        if (purchaseDetails.pendingCompletePurchase) {
+          await _iap.completePurchase(purchaseDetails);
+        }
       } else if (purchaseDetails.status == PurchaseStatus.purchased ||
           purchaseDetails.status == PurchaseStatus.restored) {
         await _verifyAndComplete(purchaseDetails);
+      } else if (purchaseDetails.status == PurchaseStatus.canceled) {
+        if (purchaseDetails.pendingCompletePurchase) {
+          await _iap.completePurchase(purchaseDetails);
+        }
       }
     }
   }
@@ -54,7 +77,6 @@ class PurchaseManager {
     try {
       final receiptData =
           purchaseDetails.verificationData.serverVerificationData;
-      // F-P0-1: 백엔드는 'app_store'만 인식 ('apple_store' 아님)
       final store = defaultTargetPlatform == TargetPlatform.iOS
           ? 'app_store'
           : 'google_play';
@@ -65,8 +87,14 @@ class PurchaseManager {
         receiptData,
       );
 
-      final gemBalance = res['gem_balance'];
-      _showSnackBar('💎 보석이 충전되었습니다! (잔액: $gemBalance 보석)');
+      final isSubscription =
+          _subscriptionIds.contains(purchaseDetails.productID);
+      if (isSubscription) {
+        _showSnackBar('프로 구독이 활성화되었습니다!');
+      } else {
+        final gemBalance = res['gem_balance'];
+        _showSnackBar('💎 보석이 충전되었습니다! (잔액: $gemBalance 보석)');
+      }
       _refreshUserBalance();
 
       if (purchaseDetails.pendingCompletePurchase) {

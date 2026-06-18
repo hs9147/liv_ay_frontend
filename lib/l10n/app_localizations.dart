@@ -269,6 +269,7 @@ class AppLocalizations {
   String get proSubscribingLabel => _t('proSubscribingLabel');
   String get proStartButton => _t('proStartButton');
   String get proLegalText => _t('proLegalText');
+  String get proRestoreButton => _t('proRestoreButton');
 
   // ── Multi Lobby Screen ────────────────────────────────────────────────────────
   String get multiLobbyAppbarTitle => _t('multiLobbyAppbarTitle');
@@ -1809,6 +1810,7 @@ class AppLocalizations {
     'proMonthlyPrice': '₩11,000 / 월',
     'proSubscribingLabel': '구독 중',
     'proStartButton': 'PRO 구독 시작하기',
+    'proRestoreButton': '구매 복원',
     'proLegalText':
         '• 구독은 App Store / Google Play에서 관리됩니다.\n• 다음 결제일 24시간 전까지 취소하지 않으면 자동 갱신됩니다.\n• 환불은 각 스토어 정책을 따릅니다.',
     'reportReasonPrivacy': '개인정보 노출',
@@ -2747,6 +2749,7 @@ class AppLocalizations {
     'proMonthlyPrice': '₩11,000 / month',
     'proSubscribingLabel': 'Subscribed',
     'proStartButton': 'Start PRO Subscription',
+    'proRestoreButton': 'Restore Purchases',
     'proLegalText':
         '• Subscriptions are managed via App Store / Google Play.\n• Auto-renews unless cancelled 24h before billing date.\n• Refunds follow each store\'s policy.',
     'reportReasonPrivacy': 'Privacy Violation',

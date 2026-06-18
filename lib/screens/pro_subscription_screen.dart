@@ -56,6 +56,19 @@ class ProSubscriptionScreen extends ConsumerWidget {
                 )),
             const SizedBox(height: 28),
             _buildPurchaseCard(context, user),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () async {
+                  await purchaseManager.restorePurchases();
+                },
+                child: Text(
+                  l10n.proRestoreButton,
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 13),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
               l10n.proLegalText,
