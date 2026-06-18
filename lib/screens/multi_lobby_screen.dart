@@ -671,7 +671,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     ),
                   )
                 else
-                  _buildReadyButton(room, myPartyId!),
+                  _buildReadyButton(room, myPartyId),
               ],
             ),
           ),
