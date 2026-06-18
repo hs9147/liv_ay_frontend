@@ -172,11 +172,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// 콘텐츠 탭 시 진입 방식 결정.
   /// max_players == 1: 혼자 플레이, max_players >= 2: 멀티 로비로 이동.
-  void _handleContentTap(ContentSummary content) {
+  Future<void> _handleContentTap(ContentSummary content) async {
     if (content.isMultiplayer) {
-      _startMultiGame(content.contentId, content.title);
+      await _startMultiGame(content.contentId, content.title);
     } else {
-      _startNewGame(content.contentId);
+      await _startNewGame(content.contentId);
     }
   }
 
@@ -1113,7 +1113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Icons.play_arrow,
                 color: Colors.purpleAccent,
               ),
-              onTap: () => _runGameStart(() async => _handleContentTap(content)),
+              onTap: () => _runGameStart(() => _handleContentTap(content)),
               onLongPress: () => _showContentOptions(context, content),
             );
           },
@@ -1408,7 +1408,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: GestureDetector(
-            onTap: () => _runGameStart(() async => _handleContentTap(content)),
+            onTap: () => _runGameStart(() => _handleContentTap(content)),
             onLongPress: () => _showContentOptions(context, content),
             child: Stack(
               children: [
@@ -1520,7 +1520,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               final content = list[index];
               return GestureDetector(
-                onTap: () => _runGameStart(() async => _handleContentTap(content)),
+                onTap: () => _runGameStart(() => _handleContentTap(content)),
                 onLongPress: () => _showContentOptions(context, content),
                 child: Container(
                   width: 140,
@@ -1676,7 +1676,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     final content = list[index];
                     return GestureDetector(
                       onTap: () =>
-                          _runGameStart(() async => _handleContentTap(content)),
+                          _runGameStart(() => _handleContentTap(content)),
                       onLongPress: () => _showContentOptions(context, content),
                       child: Container(
                         width: 140,
