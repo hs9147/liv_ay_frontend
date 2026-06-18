@@ -538,31 +538,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Widget _buildPausedBanner(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.amber.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.amberAccent.withOpacity(0.4)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.pause_circle_outline, color: Colors.amberAccent, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).gameMultiPartyPaused,
-              style: const TextStyle(color: Colors.amberAccent, fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildModeBadge(bool isSolo, bool isIndividual) {
     String label;
     Color color;
