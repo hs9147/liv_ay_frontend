@@ -31,6 +31,22 @@ final gameSessionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) as
   return [];
 });
 
+// 멀티 세션별 미확인 알림 수 Provider
+final multiUnreadCountsProvider = FutureProvider<Map<String, int>>((ref) async {
+  final sessions = await ref.watch(gameSessionsProvider.future);
+  final instanceIds = sessions
+      .where((s) {
+        final status = s['status'] as String? ?? s['room_status'] as String? ?? '';
+        return status != 'ended' && s['instance_id'] != null;
+      })
+      .map((s) => s['instance_id'] as String)
+      .toList();
+  if (instanceIds.isEmpty) return {};
+  final data = await apiClient.getMultiUnreadCounts(instanceIds);
+  final counts = data['counts'] as Map<String, dynamic>? ?? {};
+  return counts.map((k, v) => MapEntry(k, v as int? ?? 0));
+});
+
 // 콘텐츠 키워드 검색 Provider
 final contentSearchProvider =
     FutureProvider.family<List<ContentSummary>, String>((ref, q) async {

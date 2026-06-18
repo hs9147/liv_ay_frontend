@@ -7,6 +7,7 @@ import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
+import '../widgets/notification_panel.dart';
 import 'multi_gameplay_screen.dart';
 
 class MultiLobbyScreen extends ConsumerStatefulWidget {
@@ -86,6 +87,20 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     Clipboard.setData(ClipboardData(text: code));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).multiLobbyInviteCopied)),
+    );
+  }
+
+  void _showNotificationSheet(String instanceId) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SizedBox(
+        height: MediaQuery.of(context).size.height * 0.5,
+        child: NotificationPanel(instanceId: instanceId),
+      ),
     );
   }
 
@@ -263,12 +278,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
-          if (room != null)
+          if (room != null) ...[
+            IconButton(
+              icon: const Icon(Icons.notifications_outlined, color: Colors.white70),
+              onPressed: () => _showNotificationSheet(room.instanceId),
+            ),
             IconButton(
               icon: const Icon(Icons.copy, color: Colors.white70),
               tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
               onPressed: () => _copyCode(room.roomCode),
             ),
+          ],
         ],
       ),
       body: state.isLoading

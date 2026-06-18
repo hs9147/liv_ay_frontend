@@ -993,6 +993,8 @@ class AppLocalizations {
   String get settingsNotificationRevokeTitle => _t('settingsNotificationRevokeTitle');
   String get settingsNotificationRevokeBody => _t('settingsNotificationRevokeBody');
   String get authNotificationConsentLabel => _t('authNotificationConsentLabel');
+  String get notificationPanelTitle => _t('notificationPanelTitle');
+  String get notificationPanelEmpty => _t('notificationPanelEmpty');
 
   // ── String data ───────────────────────────────────────────────────────────
   static const Map<String, Map<String, String>> _l = {
@@ -1892,6 +1894,8 @@ class AppLocalizations {
     'settingsNotificationRevokeTitle': '알림 해제',
     'settingsNotificationRevokeBody': '푸시 알림 수신을 해제하시겠습니까?\n더 이상 알림을 받지 않게 됩니다.',
     'authNotificationConsentLabel': '(선택) 푸시 알림 수신에 동의합니다.',
+    'notificationPanelTitle': '알림',
+    'notificationPanelEmpty': '알림이 없습니다.',
   };
   static const Map<String, String> _en = {
     // Common
@@ -2827,6 +2831,8 @@ class AppLocalizations {
     'settingsNotificationRevokeTitle': 'Disable Notifications',
     'settingsNotificationRevokeBody': 'Would you like to disable push notifications?\nYou will no longer receive notifications.',
     'authNotificationConsentLabel': '(Optional) I agree to receive push notifications.',
+    'notificationPanelTitle': 'Notifications',
+    'notificationPanelEmpty': 'No notifications.',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -3654,6 +3660,8 @@ class AppLocalizations {
     'settingsNotificationRevokeTitle': '通知解除',
     'settingsNotificationRevokeBody': 'プッシュ通知の受信を解除しますか？\n通知が届かなくなります。',
     'authNotificationConsentLabel': '（任意）プッシュ通知の受信に同意します。',
+    'notificationPanelTitle': '通知',
+    'notificationPanelEmpty': '通知はありません。',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -4474,6 +4482,8 @@ class AppLocalizations {
     'settingsNotificationRevokeTitle': '关闭通知',
     'settingsNotificationRevokeBody': '是否关闭推送通知？\n您将不再收到通知。',
     'authNotificationConsentLabel': '（可选）同意接收推送通知。',
+    'notificationPanelTitle': '通知',
+    'notificationPanelEmpty': '暂无通知。',
   };
 }
 

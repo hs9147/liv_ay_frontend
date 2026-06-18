@@ -817,8 +817,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     AsyncValue<List<Map<String, dynamic>>> sessionsAsync,
   ) {
     final maxSlots = ref.read(userProvider).gameSlotLimit;
+    final unreadAsync = ref.watch(multiUnreadCountsProvider);
+    final unreadCounts = unreadAsync.valueOrNull ?? <String, int>{};
     return sessionsAsync.when(
-      loading: () => _buildResumeShell([], maxSlots),
+      loading: () => _buildResumeShell([], maxSlots, unreadCounts),
       error: (_, _) => const SizedBox.shrink(),
       data: (sessions) {
         // 게임 종료(룸 종료)된 멀티플레이 세션은 이어하기 목록에서 제외
@@ -827,12 +829,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               s['status'] as String? ?? s['room_status'] as String? ?? '';
           return status != 'ended';
         }).toList();
-        return _buildResumeShell(visible.take(maxSlots).toList(), maxSlots);
+        return _buildResumeShell(visible.take(maxSlots).toList(), maxSlots, unreadCounts);
       },
     );
   }
 
-  Widget _buildResumeShell(List<Map<String, dynamic>> sessions, int maxSlots) {
+  Widget _buildResumeShell(List<Map<String, dynamic>> sessions, int maxSlots, Map<String, int> unreadCounts) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -857,7 +859,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               if (i < sessions.length) {
-                return _buildResumeCard(sessions[i]);
+                return _buildResumeCard(sessions[i], unreadCounts);
               } else {
                 return _buildEmptySlotCard(i + 1);
               }
@@ -869,7 +871,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildResumeCard(Map<String, dynamic> session) {
+  Widget _buildResumeCard(Map<String, dynamic> session, Map<String, int> unreadCounts) {
     final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
     final isMyContent = session['is_my_content'] as bool? ?? false;
@@ -880,6 +882,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         contentId;
     final turns =
         session['turn_count'] as int? ?? session['total_turns'] as int? ?? 0;
+    final unread = instanceId != null ? (unreadCounts[instanceId] ?? 0) : 0;
 
     return GestureDetector(
       onTap: () => _runGameStart(() => _resumeWithSession(
@@ -898,10 +901,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         child: Row(
           children: [
-            Icon(
-              instanceId != null ? Icons.groups : Icons.play_circle_filled,
-              color: Colors.orangeAccent,
-              size: 32,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  instanceId != null ? Icons.groups : Icons.play_circle_filled,
+                  color: Colors.orangeAccent,
+                  size: 32,
+                ),
+                if (unread > 0)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      child: Text(
+                        unread > 99 ? '99+' : '$unread',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 10),
             Expanded(

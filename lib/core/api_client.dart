@@ -655,6 +655,14 @@ class ApiClient {
     String instanceId,
   ) async => await _delete('/multi/room/$instanceId');
 
+  Future<Map<String, dynamic>> getMultiNotifications(
+    String instanceId,
+  ) async => await _get('/multi/room/$instanceId/notifications');
+
+  Future<Map<String, dynamic>> getMultiUnreadCounts(
+    List<String> instanceIds,
+  ) async => await _post('/multi/notifications/unread-counts', data: {'instance_ids': instanceIds});
+
   Future<Map<String, dynamic>> renameParty(
     String instanceId,
     String partyId,
