@@ -10,6 +10,7 @@ import 'core/app_globals.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/image_styles_provider.dart';
 import 'providers/locale_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/auth_screen.dart';
 import 'services/purchase_manager.dart';
 
@@ -42,6 +43,7 @@ class LivAyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.read(imageStylesProvider);
     final locale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
       title: 'Liv_ay',
       navigatorKey: navigatorKey,
@@ -49,7 +51,34 @@ class LivAyApp extends ConsumerWidget {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData.dark().copyWith(
+      themeMode: themeMode,
+      theme: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+        primaryColor: Colors.purpleAccent,
+        colorScheme: const ColorScheme.light(
+          primary: Colors.purpleAccent,
+          secondary: Colors.cyanAccent,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          titleTextStyle: TextStyle(
+            color: Colors.black87,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+          iconTheme: IconThemeData(color: Colors.black87),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: Colors.grey.shade800,
+          contentTextStyle: const TextStyle(color: Colors.white),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      ),
+      darkTheme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF121212),
         primaryColor: Colors.purpleAccent,
         colorScheme: const ColorScheme.dark(

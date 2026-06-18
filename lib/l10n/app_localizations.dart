@@ -995,6 +995,10 @@ class AppLocalizations {
   String get authNotificationConsentLabel => _t('authNotificationConsentLabel');
   String get notificationPanelTitle => _t('notificationPanelTitle');
   String get notificationPanelEmpty => _t('notificationPanelEmpty');
+  String get settingsThemeSection => _t('settingsThemeSection');
+  String get settingsThemeLabel => _t('settingsThemeLabel');
+  String get settingsThemeLight => _t('settingsThemeLight');
+  String get settingsThemeDark => _t('settingsThemeDark');
 
   // ── String data ───────────────────────────────────────────────────────────
   static const Map<String, Map<String, String>> _l = {
@@ -1896,6 +1900,10 @@ class AppLocalizations {
     'authNotificationConsentLabel': '(선택) 푸시 알림 수신에 동의합니다.',
     'notificationPanelTitle': '알림',
     'notificationPanelEmpty': '알림이 없습니다.',
+    'settingsThemeSection': '테마',
+    'settingsThemeLabel': '화면 모드',
+    'settingsThemeLight': '라이트',
+    'settingsThemeDark': '다크',
   };
   static const Map<String, String> _en = {
     // Common
@@ -2833,6 +2841,10 @@ class AppLocalizations {
     'authNotificationConsentLabel': '(Optional) I agree to receive push notifications.',
     'notificationPanelTitle': 'Notifications',
     'notificationPanelEmpty': 'No notifications.',
+    'settingsThemeSection': 'Theme',
+    'settingsThemeLabel': 'Display mode',
+    'settingsThemeLight': 'Light',
+    'settingsThemeDark': 'Dark',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -3662,6 +3674,10 @@ class AppLocalizations {
     'authNotificationConsentLabel': '（任意）プッシュ通知の受信に同意します。',
     'notificationPanelTitle': '通知',
     'notificationPanelEmpty': '通知はありません。',
+    'settingsThemeSection': 'テーマ',
+    'settingsThemeLabel': '表示モード',
+    'settingsThemeLight': 'ライト',
+    'settingsThemeDark': 'ダーク',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -4484,6 +4500,10 @@ class AppLocalizations {
     'authNotificationConsentLabel': '（可选）同意接收推送通知。',
     'notificationPanelTitle': '通知',
     'notificationPanelEmpty': '暂无通知。',
+    'settingsThemeSection': '主题',
+    'settingsThemeLabel': '显示模式',
+    'settingsThemeLight': '浅色',
+    'settingsThemeDark': '深色',
   };
 }
 
