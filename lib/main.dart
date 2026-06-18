@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:liv_ay_frontend/firebase_options.dart';
 
+import 'core/app_colors.dart';
 import 'core/app_globals.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/image_styles_provider.dart';
@@ -55,22 +56,22 @@ class LivAyApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       themeMode: themeMode,
       theme: ThemeData.light().copyWith(
-        scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+        scaffoldBackgroundColor: AppColors.light.scaffoldBg,
         primaryColor: Colors.purpleAccent,
         colorScheme: const ColorScheme.light(
           primary: Colors.purpleAccent,
           secondary: Colors.cyanAccent,
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppColors.light.appBarBg,
           elevation: 0,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: Colors.black87,
+            color: AppColors.light.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
-          iconTheme: IconThemeData(color: Colors.black87),
+          iconTheme: IconThemeData(color: AppColors.light.iconPrimary),
         ),
         snackBarTheme: SnackBarThemeData(
           backgroundColor: Colors.grey.shade800,
@@ -79,31 +80,33 @@ class LivAyApp extends ConsumerWidget {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           behavior: SnackBarBehavior.floating,
         ),
+        extensions: const [AppColors.light],
       ),
       darkTheme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF121212),
+        scaffoldBackgroundColor: AppColors.dark.scaffoldBg,
         primaryColor: Colors.purpleAccent,
         colorScheme: const ColorScheme.dark(
           primary: Colors.purpleAccent,
           secondary: Colors.cyanAccent,
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.black,
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppColors.dark.appBarBg,
           elevation: 0,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: Colors.white,
+            color: AppColors.dark.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: AppColors.dark.cardBg,
           contentTextStyle: const TextStyle(color: Colors.white),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           behavior: SnackBarBehavior.floating,
         ),
+        extensions: const [AppColors.dark],
       ),
       home: const AuthScreen(),
     );

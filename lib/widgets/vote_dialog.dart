@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 import '../models/multi_instance.dart';
 
 class VoteDialog extends StatelessWidget {
@@ -36,7 +37,7 @@ class VoteDialog extends StatelessWidget {
         myResponse != null && myResponse != VoteResponseValue.pending;
 
     return Dialog(
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: context.colors.dialogBg,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -45,8 +46,8 @@ class VoteDialog extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -54,29 +55,28 @@ class VoteDialog extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               message,
-              style: const TextStyle(color: Colors.white70, height: 1.5),
+              style: TextStyle(color: context.colors.textSecondary, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            // 투표 현황
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _VoteCount(
                   icon: Icons.check,
-                  color: Colors.greenAccent,
+                  color: context.colors.success,
                   count: agree,
                 ),
                 const SizedBox(width: 16),
                 _VoteCount(
                   icon: Icons.close,
-                  color: Colors.redAccent,
+                  color: context.colors.error,
                   count: reject,
                 ),
                 const SizedBox(width: 16),
                 _VoteCount(
                   icon: Icons.hourglass_empty,
-                  color: Colors.white38,
+                  color: context.colors.textDisabled,
                   count: pending,
                 ),
               ],
@@ -85,7 +85,7 @@ class VoteDialog extends StatelessWidget {
             if (alreadyVoted)
               Text(
                 '투표 완료: ${_responseLabel(myResponse)}',
-                style: const TextStyle(color: Colors.white54),
+                style: TextStyle(color: context.colors.textTertiary),
               )
             else
               Row(
@@ -94,8 +94,8 @@ class VoteDialog extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => onRespond('reject'),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.redAccent),
-                        foregroundColor: Colors.redAccent,
+                        side: BorderSide(color: context.colors.error),
+                        foregroundColor: context.colors.error,
                       ),
                       child: const Text('반대'),
                     ),
@@ -105,7 +105,7 @@ class VoteDialog extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () => onRespond('agree'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7B2FBE),
+                        backgroundColor: context.colors.accent,
                       ),
                       child: const Text('찬성'),
                     ),
@@ -116,9 +116,9 @@ class VoteDialog extends StatelessWidget {
             if (!alreadyVoted)
               TextButton(
                 onPressed: () => onRespond('abstain'),
-                child: const Text(
+                child: Text(
                   '기권',
-                  style: TextStyle(color: Colors.white38),
+                  style: TextStyle(color: context.colors.textDisabled),
                 ),
               ),
           ],

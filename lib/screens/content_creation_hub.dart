@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'ugc_creation_screen.dart';
+import '../core/app_colors.dart';
 
 class ContentCreationHubScreen extends ConsumerStatefulWidget {
   const ContentCreationHubScreen({super.key});
@@ -69,13 +70,13 @@ Future<void> _onNewContent() async {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: Text(AppLocalizations.of(ctx).creatorSlotFullTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          content: Text(AppLocalizations.of(ctx).creatorSlotFullContent, style: const TextStyle(color: Colors.white70)),
+          backgroundColor: ctx.colors.cardBg,
+          title: Text(AppLocalizations.of(ctx).creatorSlotFullTitle, style: TextStyle(color: ctx.colors.textPrimary, fontWeight: FontWeight.bold)),
+          content: Text(AppLocalizations.of(ctx).creatorSlotFullContent, style: TextStyle(color: ctx.colors.textSecondary)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(ctx).confirm, style: const TextStyle(color: Colors.purpleAccent)),
+              child: Text(AppLocalizations.of(ctx).confirm, style: TextStyle(color: ctx.colors.accent)),
             ),
           ],
         ),
@@ -99,7 +100,7 @@ Future<void> _onNewContent() async {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).creatorAppbarTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         actions: const [CommonAppBarActions()],
       ),
       body: Column(
@@ -109,11 +110,11 @@ Future<void> _onNewContent() async {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                icon: const Icon(Icons.add, color: Colors.white),
+                icon: Icon(Icons.add, color: context.colors.iconPrimary),
                 label: Text(AppLocalizations.of(context).creatorNewContentButton,
-                    style: const TextStyle(color: Colors.white, fontSize: 16)),
+                    style: TextStyle(color: context.colors.textPrimary, fontSize: 16)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purpleAccent,
+                  backgroundColor: context.colors.accent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
@@ -127,7 +128,7 @@ Future<void> _onNewContent() async {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 AppLocalizations.of(context).creatorSlotLimitWarning('$_slotUsed', '$_slotMax'),
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -136,21 +137,21 @@ Future<void> _onNewContent() async {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(AppLocalizations.of(context).creatorMyWorksTitle,
-                  style: const TextStyle(
-                      color: Colors.white54,
+                  style: TextStyle(
+                      color: context.colors.textTertiary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold)),
             ),
           ),
           Expanded(
             child: RefreshIndicator(
-              color: Colors.purpleAccent,
-              backgroundColor: const Color(0xFF1E1E1E),
+              color: context.colors.accent,
+              backgroundColor: context.colors.dialogBg,
               onRefresh: _loadMyWorks,
               child: _isLoading && _myWorks.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
-                          color: Colors.purpleAccent))
+                          color: context.colors.accent))
                   : _myWorks.isEmpty
                       ? ListView(
                           children: [
@@ -177,8 +178,8 @@ Future<void> _onNewContent() async {
                                         Expanded(
                                           child: Text(
                                             AppLocalizations.of(context).creatorFirstContentBonus,
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: context.colors.textPrimary,
                                               fontSize: 12,
                                               height: 1.4,
                                             ),
@@ -188,15 +189,15 @@ Future<void> _onNewContent() async {
                                     ),
                                   ),
                                   const SizedBox(height: 24),
-                                  const Icon(Icons.create,
-                                      size: 64, color: Colors.white24),
+                                  Icon(Icons.create,
+                                      size: 64, color: context.colors.textHint),
                                   const SizedBox(height: 12),
                                   Text(AppLocalizations.of(context).creatorNoWorksTitle,
-                                      style: const TextStyle(color: Colors.white54)),
+                                      style: TextStyle(color: context.colors.textTertiary)),
                                   const SizedBox(height: 4),
                                   Text(AppLocalizations.of(context).creatorNoWorksSubtitle,
-                                      style: const TextStyle(
-                                        color: Colors.white38,
+                                      style: TextStyle(
+                                        color: context.colors.textDisabled,
                                         fontSize: 12,
                                       )),
                                 ],
@@ -209,7 +210,7 @@ Future<void> _onNewContent() async {
                               horizontal: 16, vertical: 8),
                           itemCount: _myWorks.length,
                           separatorBuilder: (context, index) =>
-                              const Divider(color: Colors.white12),
+                              Divider(color: context.colors.divider),
                           itemBuilder: (ctx, i) {
                             final item = _myWorks[i];
                             final id = item['content_id'] as String? ??
@@ -233,10 +234,10 @@ Future<void> _onNewContent() async {
                                 : '$statusLabel • 평가 $evalScore점';
                             final subtitleColor = switch (status) {
                               'draft' => Colors.amberAccent,
-                              'saved' => Colors.white54,
+                              'saved' => ctx.colors.textTertiary,
                               'registered' => Colors.cyanAccent,
                               'published' => Colors.greenAccent,
-                              _ => Colors.white54,
+                              _ => ctx.colors.textTertiary,
                             };
 
                             final leadingIcon = switch (status) {
@@ -255,7 +256,7 @@ Future<void> _onNewContent() async {
                                 decoration: BoxDecoration(
                                   color: status == 'draft'
                                       ? Colors.amber.withValues(alpha: 0.12)
-                                      : const Color(0xFF2A2A3E),
+                                      : ctx.colors.cardBgElevated,
                                   borderRadius: BorderRadius.circular(8),
                                   border: status == 'draft'
                                       ? Border.all(
@@ -266,8 +267,8 @@ Future<void> _onNewContent() async {
                                 child: Icon(leadingIcon, color: leadingColor),
                               ),
                               title: Text(title,
-                                  style: const TextStyle(
-                                      color: Colors.white,
+                                  style: TextStyle(
+                                      color: ctx.colors.textPrimary,
                                       fontWeight: FontWeight.bold)),
                               subtitle: Text(
                                 subtitleText,
@@ -277,9 +278,9 @@ Future<void> _onNewContent() async {
                                 ),
                               ),
                               trailing: PopupMenuButton<String>(
-                                icon: const Icon(Icons.more_vert,
-                                    color: Colors.white54),
-                                color: const Color(0xFF2A2A3E),
+                                icon: Icon(Icons.more_vert,
+                                    color: ctx.colors.iconSecondary),
+                                color: ctx.colors.cardBgElevated,
                                 onSelected: (action) {
                                   if (action == 'unpublish') {
                                     _confirmUnpublish(context, id, title);
@@ -298,34 +299,34 @@ Future<void> _onNewContent() async {
                                     PopupMenuItem(
                                       value: 'unpublish',
                                       child: Text(AppLocalizations.of(menuCtx).creatorMenuUnpublish,
-                                          style: const TextStyle(
-                                              color: Colors.white)),
+                                          style: TextStyle(
+                                              color: menuCtx.colors.textPrimary)),
                                     ),
                                   if (status == 'registered' && isCreator)
                                     PopupMenuItem(
                                       value: 'publish',
                                       child: Text(AppLocalizations.of(menuCtx).creatorMenuPublish,
-                                          style: const TextStyle(
-                                              color: Colors.white)),
+                                          style: TextStyle(
+                                              color: menuCtx.colors.textPrimary)),
                                     ),
                                   if (status == 'registered' || status == 'published')
                                     PopupMenuItem(
                                       value: 'copy',
                                       child: Text(AppLocalizations.of(menuCtx).creatorMenuCopyLink,
-                                          style: const TextStyle(
-                                              color: Colors.white)),
+                                          style: TextStyle(
+                                              color: menuCtx.colors.textPrimary)),
                                     ),
                                   PopupMenuItem(
                                     value: 'duplicate',
                                     child: Text(AppLocalizations.of(menuCtx).creatorMenuDuplicate,
-                                        style: const TextStyle(
-                                            color: Colors.white)),
+                                        style: TextStyle(
+                                            color: menuCtx.colors.textPrimary)),
                                   ),
                                   PopupMenuItem(
                                     value: 'delete',
                                     child: Text(AppLocalizations.of(menuCtx).creatorMenuDelete,
-                                        style: const TextStyle(
-                                            color: Colors.redAccent)),
+                                        style: TextStyle(
+                                            color: menuCtx.colors.error)),
                                   ),
                                 ],
                               ),
@@ -354,16 +355,16 @@ Future<void> _onNewContent() async {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          title: Text(AppLocalizations.of(ctx).creatorDuplicateTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          backgroundColor: ctx.colors.cardBg,
+          title: Text(AppLocalizations.of(ctx).creatorDuplicateTitle, style: TextStyle(color: ctx.colors.textPrimary, fontWeight: FontWeight.bold)),
           content: Text(
             AppLocalizations.of(ctx).creatorDuplicateSlotFull('$_slotUsed', '$_slotMax'),
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(color: ctx.colors.textSecondary),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(ctx).confirm, style: const TextStyle(color: Colors.purpleAccent)),
+              child: Text(AppLocalizations.of(ctx).confirm, style: TextStyle(color: ctx.colors.accent)),
             ),
           ],
         ),
@@ -395,26 +396,26 @@ void _confirmAndDelete(
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(ctx).creatorDeleteConfirmTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: ctx.colors.cardBg,
+        title: Text(AppLocalizations.of(ctx).creatorDeleteConfirmTitle, style: TextStyle(color: ctx.colors.textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(AppLocalizations.of(ctx).creatorDeleteConfirmContent(title),
-                style: const TextStyle(color: Colors.white70)),
+                style: TextStyle(color: ctx.colors.textSecondary)),
             const SizedBox(height: 12),
-            Text(AppLocalizations.of(ctx).creatorDeleteWarning, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
+            Text(AppLocalizations.of(ctx).creatorDeleteWarning, style: TextStyle(color: ctx.colors.warning, fontSize: 12)),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: TextStyle(color: ctx.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx).delete, style: const TextStyle(color: Colors.redAccent)),
+            child: Text(AppLocalizations.of(ctx).delete, style: TextStyle(color: ctx.colors.error)),
           ),
         ],
       ),
@@ -448,18 +449,18 @@ void _confirmAndDelete(
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(ctx).creatorPublishConfirmTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: ctx.colors.cardBg,
+        title: Text(AppLocalizations.of(ctx).creatorPublishConfirmTitle, style: TextStyle(color: ctx.colors.textPrimary)),
         content: Text(AppLocalizations.of(ctx).creatorPublishConfirmContent(title),
-            style: const TextStyle(color: Colors.white70)),
+            style: TextStyle(color: ctx.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: TextStyle(color: ctx.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx).creatorPublishButton, style: const TextStyle(color: Colors.purpleAccent)),
+            child: Text(AppLocalizations.of(ctx).creatorPublishButton, style: TextStyle(color: ctx.colors.accent)),
           ),
         ],
       ),
@@ -495,18 +496,18 @@ void _confirmAndDelete(
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
-        title: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: ctx.colors.cardBg,
+        title: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmTitle, style: TextStyle(color: ctx.colors.textPrimary)),
         content: Text(AppLocalizations.of(ctx).creatorUnpublishConfirmContent(title),
-            style: const TextStyle(color: Colors.white70)),
+            style: TextStyle(color: ctx.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx).cancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(AppLocalizations.of(ctx).cancel, style: TextStyle(color: ctx.colors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx).creatorUnpublishButton, style: const TextStyle(color: Colors.orangeAccent)),
+            child: Text(AppLocalizations.of(ctx).creatorUnpublishButton, style: TextStyle(color: ctx.colors.warning)),
           ),
         ],
       ),

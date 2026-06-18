@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 import '../models/multi_instance.dart';
 
 class PartyStatusBar extends StatelessWidget {
@@ -25,20 +26,20 @@ class PartyStatusBar extends StatelessWidget {
 
     return Container(
       height: 52,
-      color: const Color(0xFF12122A),
+      color: context.colors.scaffoldBg,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           ...party.members.values
-              .map((m) => _buildAvatar(m)),
+              .map((m) => _buildAvatar(context, m)),
           const Spacer(),
           if (showSubmitCount) ...[
             Text(
               '$submittedCount/$activeCount',
               style: TextStyle(
                 color: submittedCount == activeCount
-                    ? Colors.greenAccent
-                    : Colors.white38,
+                    ? context.colors.success
+                    : context.colors.textDisabled,
                 fontSize: 11,
               ),
             ),
@@ -46,53 +47,53 @@ class PartyStatusBar extends StatelessWidget {
           ],
           Text(
             '턴 ${party.turnCount}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAvatar(PartyMember member) {
+  Widget _buildAvatar(BuildContext context, PartyMember member) {
     final player = room.roomPlayers[member.uid];
     final name = player?.nickname.isNotEmpty == true
         ? player!.nickname.substring(0, 1).toUpperCase()
         : member.uid.substring(0, 1).toUpperCase();
     final isMe = member.uid == myUid;
 
-    Color border = isMe ? const Color(0xFF7B2FBE) : Colors.transparent;
+    Color border = isMe ? context.colors.accent : Colors.transparent;
     Widget overlay = const SizedBox.shrink();
 
     switch (member.status) {
       case MemberStatus.solo:
-        overlay = const Positioned(
+        overlay = Positioned(
           right: 0,
           bottom: 0,
-          child: Icon(Icons.person, color: Colors.orangeAccent, size: 12),
+          child: Icon(Icons.person, color: context.colors.warning, size: 12),
         );
       case MemberStatus.aiControlled:
-        overlay = const Positioned(
+        overlay = Positioned(
           right: 0,
           bottom: 0,
-          child: Icon(Icons.smart_toy, color: Colors.blueAccent, size: 12),
+          child: Icon(Icons.smart_toy, color: context.colors.info, size: 12),
         );
       case MemberStatus.left:
       case MemberStatus.expelled:
-        border = Colors.red;
+        border = context.colors.error;
       default:
         if (member.actionSubmitted) {
-          overlay = const Positioned(
+          overlay = Positioned(
             right: 0,
             bottom: 0,
             child: Icon(Icons.check_circle,
-                color: Colors.greenAccent, size: 12),
+                color: context.colors.success, size: 12),
           );
         } else {
-          overlay = const Positioned(
+          overlay = Positioned(
             right: 0,
             bottom: 0,
             child: Icon(Icons.hourglass_empty,
-                color: Colors.white38, size: 12),
+                color: context.colors.textDisabled, size: 12),
           );
         }
     }
@@ -106,13 +107,13 @@ class PartyStatusBar extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isMe ? const Color(0xFF3A1F6B) : Colors.white12,
+              color: isMe ? context.colors.accentSurface : context.colors.divider,
               border: Border.all(color: border, width: 2),
             ),
             alignment: Alignment.center,
             child: Text(
               name,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
             ),
           ),
           overlay,

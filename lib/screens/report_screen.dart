@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
+import '../core/app_colors.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 
@@ -86,12 +87,12 @@ class _ReportScreenState extends State<ReportScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white10,
+                  color: context.colors.inputBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '"${widget.contentTitle}"',
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  style: TextStyle(color: context.colors.textSecondary, fontSize: 14),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -100,8 +101,8 @@ class _ReportScreenState extends State<ReportScreen> {
             ],
             Text(
               l10n.reportSelectReason,
-              style: const TextStyle(
-                  color: Colors.white,
+              style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
             ),
@@ -109,17 +110,17 @@ class _ReportScreenState extends State<ReportScreen> {
             ...reasons.map((reason) => RadioListTile<String>(
                   contentPadding: EdgeInsets.zero,
                   title: Text(reason,
-                      style: const TextStyle(color: Colors.white, fontSize: 14)),
+                      style: TextStyle(color: context.colors.textPrimary, fontSize: 14)),
                   value: reason,
                   groupValue: _selectedReason,
-                  activeColor: Colors.purpleAccent,
+                  activeColor: context.colors.accent,
                   onChanged: (v) => setState(() => _selectedReason = v),
                 )),
             const SizedBox(height: 20),
             Text(
               l10n.reportDetailTitle,
-              style: const TextStyle(
-                  color: Colors.white,
+              style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
             ),
@@ -129,25 +130,25 @@ class _ReportScreenState extends State<ReportScreen> {
               enabled: !_isSubmitting,
               maxLength: 500,
               maxLines: 4,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.textPrimary),
               decoration: InputDecoration(
                 hintText: l10n.reportDetailPlaceholder,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 13),
                 filled: true,
-                fillColor: Colors.white10,
+                fillColor: context.colors.inputBg,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide.none,
                 ),
-                counterStyle: const TextStyle(color: Colors.white38),
+                counterStyle: TextStyle(color: context.colors.textDisabled),
               ),
             ),
             const SizedBox(height: 12),
             Text(
               l10n.reportFalseWarning,
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+              style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -160,15 +161,15 @@ class _ReportScreenState extends State<ReportScreen> {
                   disabledBackgroundColor: Colors.grey.shade800,
                 ),
                 child: _isSubmitting
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2),
+                            color: context.colors.textPrimary, strokeWidth: 2),
                       )
                     : Text(l10n.reportSubmitLabel,
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold)),
+                        style: TextStyle(
+                            color: context.colors.textPrimary, fontWeight: FontWeight.bold)),
               ),
             ),
           ],

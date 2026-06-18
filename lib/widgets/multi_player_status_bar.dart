@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 
 /// 멀티플레이어 게임 중 상단에 표시되는 플레이어 제출 현황 바.
 class MultiPlayerStatusBar extends StatelessWidget {
@@ -20,25 +21,25 @@ class MultiPlayerStatusBar extends StatelessWidget {
 
     return Container(
       height: 40,
-      color: Colors.black.withValues(alpha: 0.7),
+      color: context.colors.scaffoldBg.withValues(alpha: 0.7),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          ...players.take(8).map((uid) => _buildAvatar(uid)),
+          ...players.take(8).map((uid) => _buildAvatar(context, uid)),
           const Spacer(),
           Text(
             '$submitted/$total명 제출',
             style: TextStyle(
               color: submitted == total
-                  ? Colors.greenAccent
-                  : Colors.white54,
+                  ? context.colors.success
+                  : context.colors.textTertiary,
               fontSize: 11,
             ),
           ),
           const SizedBox(width: 4),
           Icon(
             Icons.group,
-            color: Colors.white38,
+            color: context.colors.textDisabled,
             size: 14,
           ),
         ],
@@ -46,7 +47,7 @@ class MultiPlayerStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(String uid) {
+  Widget _buildAvatar(BuildContext context, String uid) {
     final isMe = uid == myUid;
     final hasSubmitted = actionQueue.contains(uid);
     final initial =
@@ -63,17 +64,17 @@ class MultiPlayerStatusBar extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isMe
-                  ? Colors.purpleAccent.withValues(alpha: 0.4)
-                  : Colors.white12,
+                  ? context.colors.accent.withValues(alpha: 0.4)
+                  : context.colors.divider,
               border: Border.all(
-                color: isMe ? Colors.purpleAccent : Colors.white24,
+                color: isMe ? context.colors.accent : context.colors.border,
                 width: isMe ? 1.5 : 1,
               ),
             ),
             alignment: Alignment.center,
             child: Text(
               initial,
-              style: const TextStyle(color: Colors.white, fontSize: 11),
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 11),
             ),
           ),
           if (hasSubmitted)
@@ -83,11 +84,11 @@ class MultiPlayerStatusBar extends StatelessWidget {
               child: Container(
                 width: 10,
                 height: 10,
-                decoration: const BoxDecoration(
-                  color: Colors.greenAccent,
+                decoration: BoxDecoration(
+                  color: context.colors.success,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, size: 7, color: Colors.black),
+                child: Icon(Icons.check, size: 7, color: context.colors.scaffoldBg),
               ),
             )
           else
@@ -98,9 +99,9 @@ class MultiPlayerStatusBar extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: Colors.black54,
+                  color: context.colors.scaffoldBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white24, width: 0.5),
+                  border: Border.all(color: context.colors.border, width: 0.5),
                 ),
               ),
             ),

@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:google_sign_in/src/token_types.dart';
@@ -65,14 +66,14 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.colors.dialogBg,
         title: Text(
           l10n.linkedUnlinkTitle(label),
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
           l10n.linkedUnlinkContent(label),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -86,7 +87,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.linkedUnlinkButton,
-              style: const TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.error),
             ),
           ),
         ],
@@ -227,7 +228,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -280,8 +281,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               children: [
                 Text(
                   l10n.linkedEmailTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -302,8 +303,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     sheetError!,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
+                    style: TextStyle(
+                      color: context.colors.error,
                       fontSize: 13,
                     ),
                   ),
@@ -314,22 +315,22 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
+                      backgroundColor: context.colors.accent,
                     ),
                     onPressed: _loading ? null : submit,
                     child: _loading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: context.colors.textPrimary,
                               strokeWidth: 2,
                             ),
                           )
                         : Text(
                             l10n.linkedLinkButton,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -359,7 +360,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -528,8 +529,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               children: [
                 Text(
                   l10n.linkedPhoneTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -544,12 +545,12 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     l10n.linkedPhoneFormat,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                   ),
                 ] else ...[
                   Text(
                     l10n.linkedPhoneVerifCodeSent(phoneCtrl.text),
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   _field(
@@ -562,8 +563,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     sheetError!,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
+                    style: TextStyle(
+                      color: context.colors.error,
                       fontSize: 13,
                     ),
                   ),
@@ -574,17 +575,17 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
+                      backgroundColor: context.colors.accent,
                     ),
                     onPressed: sheetLoading
                         ? null
                         : (otpSent ? confirmOtp : sendOtp),
                     child: sheetLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: context.colors.textPrimary,
                               strokeWidth: 2,
                             ),
                           )
@@ -592,8 +593,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                             otpSent
                                 ? l10n.linkedVerifyButton
                                 : l10n.linkedSendCodeButton,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -609,8 +610,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                           }),
                     child: Text(
                       l10n.linkedReenterPhone,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: context.colors.textTertiary,
                         fontSize: 13,
                       ),
                     ),
@@ -655,12 +656,12 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     controller: controller,
     keyboardType: keyboardType,
     obscureText: obscure,
-    style: const TextStyle(color: Colors.white),
+    style: TextStyle(color: context.colors.textPrimary),
     decoration: InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white54),
+      labelStyle: TextStyle(color: context.colors.textTertiary),
       filled: true,
-      fillColor: const Color(0xFF2A2A2A),
+      fillColor: context.colors.inputBg,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide.none,
@@ -681,17 +682,17 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.linkedAppbarTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         actions: [
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Center(
                 child: SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: context.colors.textPrimary,
                     strokeWidth: 2,
                   ),
                 ),
@@ -705,25 +706,25 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.purpleAccent.withValues(alpha: 0.08),
+              color: context.colors.accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: Colors.purpleAccent.withValues(alpha: 0.3),
+                color: context.colors.accent.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline,
-                  color: Colors.purpleAccent,
+                  color: context.colors.accent,
                   size: 16,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.linkedInfoText,
-                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                   ),
                 ),
               ],
@@ -734,7 +735,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             providerId: 'google.com',
             label: 'Google',
             icon: Icons.g_mobiledata_rounded,
-            iconColor: Colors.redAccent,
+            iconColor: context.colors.error,
             onLink: _linkGoogle,
           ),
           const SizedBox(height: 10),
@@ -743,7 +744,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               providerId: 'apple.com',
               label: 'Apple',
               icon: Icons.apple,
-              iconColor: Colors.white,
+              iconColor: context.colors.textPrimary,
               onLink: _linkApple,
             ),
             const SizedBox(height: 10),
@@ -752,7 +753,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             providerId: 'password',
             label: l10n.linkedEmailProviderLabel,
             icon: Icons.email_outlined,
-            iconColor: Colors.purpleAccent,
+            iconColor: context.colors.accent,
             onLink: _showEmailLinkSheet,
           ),
           const SizedBox(height: 10),
@@ -760,7 +761,7 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             providerId: 'phone',
             label: l10n.linkedPhoneProviderLabel,
             icon: Icons.phone_android,
-            iconColor: Colors.greenAccent,
+            iconColor: context.colors.success,
             onLink: _showPhoneLinkSheet,
           ),
         ],
@@ -781,11 +782,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     final canUnlink = linked && !_isOnlyProvider;
 
     return Card(
-      color: const Color(0xFF1E1E2C),
+      color: context.colors.cardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: linked
-            ? BorderSide(color: Colors.purpleAccent.withValues(alpha: 0.4))
+            ? BorderSide(color: context.colors.accent.withValues(alpha: 0.4))
             : BorderSide.none,
       ),
       child: ListTile(
@@ -801,8 +802,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
         ),
         title: Text(
           label,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -811,11 +812,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 detail.isNotEmpty
                     ? detail
                     : AppLocalizations.of(context).linkedStatusLinked,
-                style: const TextStyle(color: Colors.greenAccent, fontSize: 12),
+                style: TextStyle(color: context.colors.success, fontSize: 12),
               )
             : Text(
                 AppLocalizations.of(context).linkedStatusNotLinked,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
         trailing: linked
             ? canUnlink
@@ -825,8 +826,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                           : () => _unlink(providerId, label),
                       child: Text(
                         AppLocalizations.of(context).linkedUnlinkButton,
-                        style: const TextStyle(
-                          color: Colors.redAccent,
+                        style: TextStyle(
+                          color: context.colors.error,
                           fontSize: 13,
                         ),
                       ),
@@ -835,9 +836,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                       message: AppLocalizations.of(
                         context,
                       ).linkedLastProviderTooltip,
-                      child: const Icon(
+                      child: Icon(
                         Icons.lock_outline,
-                        color: Colors.white38,
+                        color: context.colors.textDisabled,
                         size: 20,
                       ),
                     )
@@ -845,8 +846,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 onPressed: _loading ? null : onLink,
                 child: Text(
                   AppLocalizations.of(context).linkedLinkButton,
-                  style: const TextStyle(
-                    color: Colors.purpleAccent,
+                  style: TextStyle(
+                    color: context.colors.accent,
                     fontSize: 13,
                   ),
                 ),

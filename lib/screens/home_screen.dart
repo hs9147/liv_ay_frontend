@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
@@ -101,8 +102,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      builder: (_) => Center(
+        child: CircularProgressIndicator(color: context.colors.accent),
       ),
     );
     ref.read(multiGameProvider.notifier).reset();
@@ -210,24 +211,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final roomCode = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: context.colors.cardBg,
         title: Text(
           AppLocalizations.of(context).homeMultiSessionJoinTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           textCapitalization: TextCapitalization.characters,
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context).homeSessionIdHint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            enabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.white24),
+            hintStyle: TextStyle(color: context.colors.textDisabled),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.colors.border),
             ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.purpleAccent),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.colors.accent),
             ),
           ),
           onSubmitted: (v) =>
@@ -238,12 +239,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               AppLocalizations.of(context).cancel,
-              style: const TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.purpleAccent,
+              backgroundColor: context.colors.accent,
             ),
             onPressed: () {
               final v = controller.text.trim();
@@ -251,7 +252,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
             child: Text(
               AppLocalizations.of(context).homeJoinButton,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.textPrimary),
             ),
           ),
         ],
@@ -264,8 +265,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      builder: (_) => Center(
+        child: CircularProgressIndicator(color: context.colors.accent),
       ),
     );
 
@@ -407,10 +408,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final selectedSessionId = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: context.colors.cardBg,
         title: Text(
           AppLocalizations.of(context).homeGameSlotFullTitle,
-          style: const TextStyle(color: Colors.white, fontSize: 16),
+          style: TextStyle(color: context.colors.textPrimary, fontSize: 16),
         ),
         content: SizedBox(
           width: double.maxFinite,
@@ -420,7 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               Text(
                 AppLocalizations.of(context).homeGameSlotFullContent,
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
               ),
               const SizedBox(height: 12),
               ConstrainedBox(
@@ -439,15 +440,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             title,
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
                           ),
                           subtitle: Text(
                             '${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
-                            style: const TextStyle(color: Colors.white54, fontSize: 12),
+                            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                           ),
-                          trailing: const Icon(
+                          trailing: Icon(
                             Icons.delete_outline,
-                            color: Colors.redAccent,
+                            color: context.colors.error,
                           ),
                           onTap: () => Navigator.pop(ctx, sId),
                         );
@@ -464,7 +465,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               AppLocalizations.of(context).cancel,
-              style: const TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
         ],
@@ -492,28 +493,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: context.colors.cardBg,
         title: Text(
           AppLocalizations.of(context).homeGameDeleteTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
           AppLocalizations.of(context).homeGameDeleteConfirm(title),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               AppLocalizations.of(context).cancel,
-              style: const TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               AppLocalizations.of(context).delete,
-              style: const TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.error),
             ),
           ),
         ],
@@ -541,7 +542,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _showContentOptions(BuildContext context, ContentSummary content) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E2C),
+      backgroundColor: context.colors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -554,7 +555,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -563,8 +564,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
                 content.title,
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
                 ),
@@ -572,13 +573,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Divider(color: Colors.white12),
+            Divider(color: context.colors.divider),
             if (!content.isMultiplayer)
               ListTile(
-                leading: const Icon(Icons.play_arrow, color: Colors.purpleAccent),
+                leading: Icon(Icons.play_arrow, color: context.colors.accent),
                 title: Text(
                   AppLocalizations.of(context).homeContentPlayAlone,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: context.colors.textPrimary),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -589,11 +590,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               leading: const Icon(Icons.group, color: Colors.cyanAccent),
               title: Text(
                 AppLocalizations.of(context).homeContentPlayMulti,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.textPrimary),
               ),
               subtitle: Text(
                 AppLocalizations.of(context).homeContentPlayMultiSubtitle,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -602,10 +603,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+              leading: Icon(Icons.flag_outlined, color: context.colors.error),
               title: Text(
                 AppLocalizations.of(context).homeContentReport,
-                style: const TextStyle(color: Colors.redAccent),
+                style: TextStyle(color: context.colors.error),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -661,8 +662,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: Stack(
         children: [
           RefreshIndicator(
-            color: Colors.purpleAccent,
-            backgroundColor: const Color(0xFF1E1E1E),
+            color: context.colors.accent,
+            backgroundColor: context.colors.dialogBg,
             onRefresh: () async {
               ref.invalidate(featuredContentsProvider);
               ref.invalidate(trendingContentsProvider);
@@ -711,10 +712,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Text(
                         AppLocalizations.of(context).homeTrendingTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Colors.purpleAccent,
+                          color: context.colors.accent,
                         ),
                       ),
                     ),
@@ -732,9 +733,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: AbsorbPointer(
                 child: Container(
                   color: Colors.black.withValues(alpha: 0.4),
-                  child: const Center(
+                  child: Center(
                     child: CircularProgressIndicator(
-                      color: Colors.purpleAccent,
+                      color: context.colors.accent,
                     ),
                   ),
                 ),
@@ -760,13 +761,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       child: AbsorbPointer(
         child: TextField(
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context).homeSearchPlaceholder,
-            hintStyle: const TextStyle(color: Colors.white38),
-            prefixIcon: const Icon(Icons.search, color: Colors.white38),
+            hintStyle: TextStyle(color: context.colors.textDisabled),
+            prefixIcon: Icon(Icons.search, color: context.colors.textDisabled),
             filled: true,
-            fillColor: const Color(0xFF2A2A3E),
+            fillColor: context.colors.cardBgElevated,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             contentPadding: const EdgeInsets.symmetric(vertical: 0),
           ),
@@ -789,7 +790,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Text(
                   AppLocalizations.of(context).homeRecentSearchesTitle,
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: context.colors.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -798,7 +799,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onPressed: _clearRecentSearches,
                   child: Text(
                     AppLocalizations.of(context).homeRecentSearchesClearAll,
-                    style: TextStyle(color: Colors.white38, fontSize: 12),
+                    style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
                   ),
                 ),
               ],
@@ -817,7 +818,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A2A3E),
+                      color: context.colors.cardBgElevated,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -825,18 +826,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       children: [
                         Text(
                           q,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
                             fontSize: 13,
                           ),
                         ),
                         const SizedBox(width: 6),
                         GestureDetector(
                           onTap: () => _removeRecentSearch(q),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
                             size: 14,
-                            color: Colors.white38,
+                            color: context.colors.textDisabled,
                           ),
                         ),
                       ],
@@ -882,10 +883,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
             AppLocalizations.of(context).homeResumeSectionTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.orangeAccent,
+              color: context.colors.warning,
             ),
           ),
         ),
@@ -928,9 +929,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A2A3E),
+          color: context.colors.cardBgElevated,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+          border: Border.all(color: context.colors.warning.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
@@ -946,7 +947,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 Icon(
                   instanceId != null ? Icons.groups : Icons.play_circle_filled,
-                  color: Colors.orangeAccent,
+                  color: context.colors.warning,
                   size: 32,
                 ),
                 if (unread > 0)
@@ -956,14 +957,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
-                        color: Colors.redAccent,
+                        color: context.colors.error,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                       child: Text(
                         unread > 99 ? '99+' : '$unread',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: context.colors.textPrimary, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -980,8 +981,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -989,16 +990,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '$turns ${AppLocalizations.of(context).homeTurnsProgress}',
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
                   ),
                 ],
               ),
             ),
             GestureDetector(
               onTap: () => _confirmDeleteSession(sessionId, title),
-              child: const Padding(
-                padding: EdgeInsets.all(4.0),
-                child: Icon(Icons.close, color: Colors.white38, size: 18),
+              child: Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: Icon(Icons.close, color: context.colors.textDisabled, size: 18),
               ),
             ),
           ],
@@ -1011,18 +1012,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       width: 200,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A2A),
+        color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.add_circle_outline, color: Colors.white24, size: 28),
+          Icon(Icons.add_circle_outline, color: context.colors.textHint, size: 28),
           const SizedBox(height: 4),
           Text(
             '${AppLocalizations.of(context).homeEmptySlotLabel} $slotNumber',
-            style: const TextStyle(color: Colors.white24, fontSize: 11),
+            style: TextStyle(color: context.colors.textHint, fontSize: 11),
           ),
         ],
       ),
@@ -1032,10 +1033,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildSearchResults(String q) {
     final searchAsync = ref.watch(contentSearchProvider(q));
     return searchAsync.when(
-      loading: () => const SizedBox(
+      loading: () => SizedBox(
         height: 200,
         child: Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent),
+          child: CircularProgressIndicator(color: context.colors.accent),
         ),
       ),
       error: (_, _) => SizedBox(
@@ -1060,7 +1061,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: list.length,
-          separatorBuilder: (_, _) => const Divider(color: Colors.white12),
+          separatorBuilder: (_, _) => Divider(color: context.colors.divider),
           itemBuilder: (context, index) {
             final content = list[index];
             return ListTile(
@@ -1074,14 +1075,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         width: 48,
                         height: 48,
                         fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => const Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           Icons.broken_image,
-                          color: Colors.white24,
+                          color: context.colors.textHint,
                           size: 48,
                         ),
                       ),
                     )
-                  : const Icon(Icons.image, color: Colors.white24, size: 48),
+                  : Icon(Icons.image, color: context.colors.textHint, size: 48),
               title: Row(
                 children: [
                   Expanded(
@@ -1089,7 +1090,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       content.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
                     ),
                   ),
                   if (content.authorNickname.isNotEmpty) ...[
@@ -1098,7 +1099,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       '@${content.authorNickname}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                      style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                     ),
                   ],
                 ],
@@ -1107,11 +1108,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 content.synopsis,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
               ),
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.play_arrow,
-                color: Colors.purpleAccent,
+                color: context.colors.accent,
               ),
               onTap: () => _runGameStart(() => _handleContentTap(content)),
               onLongPress: () => _showContentOptions(context, content),
@@ -1131,20 +1132,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.purple.withValues(alpha: 0.2),
+                color: context.colors.accent.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.purpleAccent),
+                border: Border.all(color: context.colors.accent),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     AppLocalizations.of(context).homeDailyRewardTitle,
-                    style: const TextStyle(fontSize: 16, color: Colors.white),
+                    style: TextStyle(fontSize: 16, color: context.colors.textPrimary),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
+                      backgroundColor: context.colors.accent,
                     ),
                     onPressed: () async {
                       try {
@@ -1187,7 +1188,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     },
                     child: Text(
                       AppLocalizations.of(context).homeDailyRewardButton,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: context.colors.textPrimary),
                     ),
                   ),
                 ],
@@ -1214,9 +1215,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Expanded(
                       child: Text(
                         AppLocalizations.of(context).homeFirstContentBanner,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
-                          color: Colors.white,
+                          color: context.colors.textPrimary,
                         ),
                       ),
                     ),
@@ -1277,7 +1278,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       width: 140,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.tealAccent.withValues(alpha: 0.4)),
       ),
@@ -1296,19 +1297,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       fit: BoxFit.cover,
                       width: double.infinity,
                       errorWidget: (_, __, ___) => Container(
-                        color: const Color(0xFF2A2A3E),
-                        child: const Icon(
+                        color: context.colors.cardBgElevated,
+                        child: Icon(
                           Icons.image,
-                          color: Colors.white24,
+                          color: context.colors.textHint,
                           size: 40,
                         ),
                       ),
                     )
                   : Container(
-                      color: const Color(0xFF2A2A3E),
-                      child: const Icon(
+                      color: context.colors.cardBgElevated,
+                      child: Icon(
                         Icons.auto_stories,
-                        color: Colors.white24,
+                        color: context.colors.textHint,
                         size: 40,
                       ),
                     ),
@@ -1320,8 +1321,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -1358,12 +1359,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.purpleAccent.withValues(alpha: 0.15),
+                      color: context.colors.accent.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.play_arrow,
-                      color: Colors.purpleAccent,
+                      color: context.colors.accent,
                       size: 18,
                     ),
                   ),
@@ -1415,7 +1416,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Container(
                   height: 220,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A3E),
+                    color: context.colors.cardBgElevated,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.cyanAccent, width: 2),
                     image: DecorationImage(
@@ -1434,20 +1435,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       Text(
                         content.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+                          color: context.colors.textPrimary,
+                          shadows: const [Shadow(color: Colors.black, blurRadius: 10)],
                         ),
                       ),
                       if (content.authorNickname.isNotEmpty)
                         Text(
                           '@${content.authorNickname}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white70,
-                            shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                            color: context.colors.textSecondary,
+                            shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
                           ),
                         ),
                       const SizedBox(height: 4),
@@ -1490,7 +1491,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       loading: () => const SizedBox(
         height: 160,
         child: Center(
-          child: CircularProgressIndicator(color: Colors.purpleAccent),
+          child: CircularProgressIndicator(color: context.colors.accent),
         ),
       ),
       error: (_, _) => SizedBox(
@@ -1525,9 +1526,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Container(
                   width: 140,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E2C),
+                    color: context.colors.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: context.colors.divider),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1574,8 +1575,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               content.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -1585,24 +1586,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 '@${content.authorNickname}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white38,
+                                style: TextStyle(
+                                  color: context.colors.textDisabled,
                                   fontSize: 11,
                                 ),
                               ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.play_arrow,
-                                  color: Colors.purpleAccent,
+                                  color: context.colors.accent,
                                   size: 14,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   '${content.playCount}${AppLocalizations.of(context).homeTrendingPlays}',
-                                  style: const TextStyle(
-                                    color: Colors.white54,
+                                  style: TextStyle(
+                                    color: context.colors.textTertiary,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -1681,9 +1682,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Container(
                         width: 140,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E2C),
+                          color: context.colors.cardBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: context.colors.divider),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1702,10 +1703,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       width: double.infinity,
                                       height: double.infinity,
                                       fit: BoxFit.cover,
-                                      errorWidget: (_, _, _) => const Center(
+                                      errorWidget: (_, _, _) => Center(
                                         child: Icon(
                                           Icons.image,
-                                          color: Colors.white24,
+                                          color: context.colors.border,
                                           size: 42,
                                         ),
                                       ),
@@ -1735,8 +1736,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     content.title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: context.colors.textPrimary,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
                                     ),
@@ -1746,8 +1747,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       '@${content.authorNickname}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white38,
+                                      style: TextStyle(
+                                        color: context.colors.textDisabled,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -1778,13 +1779,13 @@ class _AdultBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.redAccent.withOpacity(0.85),
+        color: context.colors.error.withOpacity(0.85),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: const Text(
+      child: Text(
         'R',
         style: TextStyle(
-          color: Colors.white,
+          color: context.colors.textPrimary,
           fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
@@ -1804,18 +1805,18 @@ class _MultiplayerBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.black54,
+        color: context.colors.appBarBg.withOpacity(0.54),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.people, color: Colors.white, size: 11),
+          Icon(Icons.people, color: context.colors.textPrimary, size: 11),
           const SizedBox(width: 2),
           Text(
             '$maxPlayers',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 10,
               fontWeight: FontWeight.bold,
             ),

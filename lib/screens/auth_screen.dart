@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'main_navigation.dart';
@@ -97,12 +98,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final goLink = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: ctx.colors.dialogBg,
         title: Text(AppLocalizations.of(context).authDuplicateAccountTitle,
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: ctx.colors.textPrimary)),
         content: Text(
           AppLocalizations.of(context).authDuplicateAccountContent(emailStr),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: ctx.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -111,10 +112,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent),
+                backgroundColor: ctx.colors.accent),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppLocalizations.of(context).authDuplicateLinkButton,
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: ctx.colors.textPrimary)),
           ),
         ],
       ),
@@ -150,7 +151,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
@@ -288,13 +289,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             final method = await showDialog<String>(
               context: context,
               builder: (dialogCtx) => AlertDialog(
-                backgroundColor: const Color(0xFF1E1E1E),
+                backgroundColor: dialogCtx.colors.dialogBg,
                 title: Text(
                     AppLocalizations.of(context).authAdultVerifyMethodTitle,
-                    style: TextStyle(color: Colors.white)),
+                    style: TextStyle(color: dialogCtx.colors.textPrimary)),
                 content: Text(
                   AppLocalizations.of(context).authAdultVerifyContent,
-                  style: const TextStyle(color: Colors.white70),
+                  style: TextStyle(color: dialogCtx.colors.textSecondary),
                 ),
                 actions: [
                   TextButton(
@@ -306,13 +307,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     onPressed: () => Navigator.pop(dialogCtx, 'pass'),
                     child: Text(
                         AppLocalizations.of(context).authAdultVerifyPassButton,
-                        style: TextStyle(color: Colors.purpleAccent)),
+                        style: TextStyle(color: dialogCtx.colors.accent)),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(dialogCtx, 'card'),
                     child: Text(
                         AppLocalizations.of(context).authAdultVerifyCardButton,
-                        style: TextStyle(color: Colors.purpleAccent)),
+                        style: TextStyle(color: dialogCtx.colors.accent)),
                   ),
                 ],
               ),
@@ -378,8 +379,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   children: [
                     Text(
                       AppLocalizations.of(context).authOnboardingTitle,
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(
+                          color: ctx.colors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold),
                     ),
@@ -387,25 +388,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     TextButton(
                       onPressed: () => Navigator.pop(ctx),
                       child: Text(AppLocalizations.of(context).authOnboardingLater,
-                          style: TextStyle(color: Colors.white54)),
+                          style: TextStyle(color: ctx.colors.textTertiary)),
                     ),
                   ],
                 ),
                 Text(
                   AppLocalizations.of(context).authOnboardingSubtitle,
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: ctx.colors.textDisabled, fontSize: 12),
                 ),
                 const SizedBox(height: 20),
                 // ── 전화번호 인증 ────────────────────────────────────────────
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A3E),
+                    color: ctx.colors.cardBgElevated,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                         color: _obPhoneDone
-                            ? Colors.greenAccent
-                            : Colors.white12),
+                            ? ctx.colors.success
+                            : ctx.colors.divider),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,24 +415,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         children: [
                           Icon(Icons.phone_android,
                               color: _obPhoneDone
-                                  ? Colors.greenAccent
-                                  : Colors.white70,
+                                  ? ctx.colors.success
+                                  : ctx.colors.textSecondary,
                               size: 20),
                           const SizedBox(width: 8),
                           Text(AppLocalizations.of(context).authOnboardingPhoneTitle,
                               style: TextStyle(
-                                  color: Colors.white,
+                                  color: ctx.colors.textPrimary,
                                   fontWeight: FontWeight.bold)),
                           const Spacer(),
                           if (_obPhoneDone)
-                            const Icon(Icons.check_circle,
-                                color: Colors.greenAccent, size: 20),
+                            Icon(Icons.check_circle,
+                                color: ctx.colors.success, size: 20),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(AppLocalizations.of(context).authOnboardingPhoneSubtitle,
                           style: TextStyle(
-                              color: Colors.white38, fontSize: 12)),
+                              color: ctx.colors.textDisabled, fontSize: 12)),
                       if (!_obPhoneDone) ...[
                         const SizedBox(height: 12),
                         _buildPhoneInput(
@@ -453,8 +454,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         if (_obError != null) ...[
                           const SizedBox(height: 6),
                           Text(_obError!,
-                              style: const TextStyle(
-                                  color: Colors.redAccent, fontSize: 12)),
+                              style: TextStyle(
+                                  color: ctx.colors.error, fontSize: 12)),
                         ],
                         const SizedBox(height: 8),
                         SizedBox(
@@ -462,20 +463,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           height: 44,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.purpleAccent),
+                                backgroundColor: ctx.colors.accent),
                             onPressed: _obLoading
                                 ? null
                                 : (otpSent ? confirmOtp : sendOtp),
                             child: _obLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 18,
                                     height: 18,
                                     child: CircularProgressIndicator(
-                                        color: Colors.white, strokeWidth: 2))
+                                        color: ctx.colors.textPrimary, strokeWidth: 2))
                                 : Text(
                                     otpSent ? '인증하기' : '인증 코드 받기',
-                                    style: const TextStyle(
-                                        color: Colors.white,
+                                    style: TextStyle(
+                                        color: ctx.colors.textPrimary,
                                         fontWeight: FontWeight.bold),
                                   ),
                           ),
@@ -489,19 +490,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A3E),
+                    color: ctx.colors.cardBgElevated,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                         color: _obAdultDone
-                            ? Colors.greenAccent
-                            : Colors.white12),
+                            ? ctx.colors.success
+                            : ctx.colors.divider),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.verified_user,
                           color: _obAdultDone
-                              ? Colors.greenAccent
-                              : Colors.white70,
+                              ? ctx.colors.success
+                              : ctx.colors.textSecondary,
                           size: 20),
                       const SizedBox(width: 8),
                       Expanded(
@@ -510,7 +511,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           children: [
                             Text(AppLocalizations.of(context).authOnboardingAdultTitle,
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: ctx.colors.textPrimary,
                                     fontWeight: FontWeight.bold)),
                             Text(
                                 _obAdultMethod != null && !_obAdultDone
@@ -519,13 +520,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     : AppLocalizations.of(context)
                                         .authOnboardingAdultSubtitle,
                                 style: TextStyle(
-                                    color: Colors.white38, fontSize: 12)),
+                                    color: ctx.colors.textDisabled, fontSize: 12)),
                           ],
                         ),
                       ),
                       if (_obAdultDone)
-                        const Icon(Icons.check_circle,
-                            color: Colors.greenAccent, size: 20)
+                        Icon(Icons.check_circle,
+                            color: ctx.colors.success, size: 20)
                       else if (_obAdultMethod != null)
                         TextButton(
                           onPressed: _obLoading ? null : confirmAdultVerify,
@@ -533,14 +534,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               AppLocalizations.of(context)
                                   .authAdultVerifyConfirmButton,
                               style:
-                                  TextStyle(color: Colors.purpleAccent)),
+                                  TextStyle(color: ctx.colors.accent)),
                         )
                       else
                         TextButton(
                           onPressed: _obLoading ? null : verifyAdult,
                           child: Text(AppLocalizations.of(context).authOtpConfirmButton,
                               style:
-                                  TextStyle(color: Colors.purpleAccent)),
+                                  TextStyle(color: ctx.colors.accent)),
                         ),
                     ],
                   ),
@@ -551,11 +552,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                        backgroundColor: ctx.colors.accent),
                     onPressed: () => Navigator.pop(ctx),
                     child: Text(AppLocalizations.of(context).complete,
                         style: TextStyle(
-                            color: Colors.white,
+                            color: ctx.colors.textPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 16)),
                   ),
@@ -767,7 +768,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
@@ -823,15 +824,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               children: [
                 Text(
                   AppLocalizations.of(context).authLinkEmailTitle,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: ctx.colors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   AppLocalizations.of(context).authLinkEmailSubtitle(email),
-                  style: const TextStyle(color: Colors.white54, fontSize: 13),
+                  style: TextStyle(color: ctx.colors.textTertiary, fontSize: 13),
                 ),
                 const SizedBox(height: 20),
                 _sheetField(
@@ -848,8 +849,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.error, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -857,18 +858,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                        backgroundColor: ctx.colors.accent),
                     onPressed: loading ? null : submit,
                     child: loading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2))
+                                color: ctx.colors.textPrimary, strokeWidth: 2))
                         : Text(
                             AppLocalizations.of(context).authLinkEmailSetButton,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: ctx.colors.textPrimary,
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -877,7 +878,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       loading ? null : () => Navigator.pop(ctx),
                   child: Text(
                     AppLocalizations.of(context).authOnboardingLater,
-                    style: const TextStyle(color: Colors.white38),
+                    style: TextStyle(color: ctx.colors.textDisabled),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -907,7 +908,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
@@ -1067,8 +1068,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     isRegister
                         ? AppLocalizations.of(context).authEmailSignupTitle
                         : AppLocalizations.of(context).authEmailLoginTitle,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: ctx.colors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
@@ -1084,7 +1085,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     AppLocalizations.of(context)
                         .authEmailCodeSent(emailCtrl.text.trim()),
                     style:
-                        const TextStyle(color: Colors.white70, fontSize: 13),
+                        TextStyle(color: ctx.colors.textSecondary, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   _sheetField(AppLocalizations.of(context).authOtpLabel,
@@ -1094,8 +1095,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.error, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -1103,18 +1104,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                        backgroundColor: ctx.colors.accent),
                     onPressed: sheetLoading
                         ? null
                         : isRegister
                             ? (codeSent ? verifyAndRegister : sendCode)
                             : signIn,
                     child: sheetLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2))
+                                color: ctx.colors.textPrimary, strokeWidth: 2))
                         : Text(
                             isRegister
                                 ? (codeSent
@@ -1123,8 +1124,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     : AppLocalizations.of(context)
                                         .authSignupButton)
                                 : AppLocalizations.of(context).authSigninButton,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: ctx.colors.textPrimary,
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -1134,7 +1135,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     child: Text(
                       AppLocalizations.of(context).authEmailCodeResend,
                       style:
-                          const TextStyle(color: Colors.white54, fontSize: 13),
+                          TextStyle(color: ctx.colors.textTertiary, fontSize: 13),
                     ),
                   )
                 else
@@ -1152,7 +1153,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ? AppLocalizations.of(context).authSwitchToSignin
                           : AppLocalizations.of(context).authSwitchToSignup,
                       style:
-                          const TextStyle(color: Colors.white54, fontSize: 13),
+                          TextStyle(color: ctx.colors.textTertiary, fontSize: 13),
                     ),
                   ),
                 const SizedBox(height: 8),
@@ -1203,7 +1204,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
@@ -1335,7 +1336,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               children: [
                 Text(AppLocalizations.of(context).authPhoneLoginTitle,
                     style: TextStyle(
-                        color: Colors.white,
+                        color: ctx.colors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
@@ -1350,8 +1351,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                 ] else ...[
                   Text(AppLocalizations.of(context).authPhoneOtpSent(sentDisplay),
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.textSecondary, fontSize: 13)),
                   const SizedBox(height: 12),
                   _sheetField(AppLocalizations.of(context).authOtpLabel,
                       controller: otpCtrl,
@@ -1360,8 +1361,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (sheetError != null) ...[
                   const SizedBox(height: 8),
                   Text(sheetError!,
-                      style: const TextStyle(
-                          color: Colors.redAccent, fontSize: 13)),
+                      style: TextStyle(
+                          color: ctx.colors.error, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
@@ -1369,18 +1370,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent),
+                        backgroundColor: ctx.colors.accent),
                     onPressed:
                         sheetLoading ? null : (otpSent ? confirmOtp : sendOtp),
                     child: sheetLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2))
+                                color: ctx.colors.textPrimary, strokeWidth: 2))
                         : Text(otpSent ? AppLocalizations.of(context).authOtpConfirmButton : AppLocalizations.of(context).authOtpSendButton,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: ctx.colors.textPrimary,
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -1394,7 +1395,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             }),
                     child: Text(AppLocalizations.of(context).authPhoneRetry,
                         style:
-                            TextStyle(color: Colors.white54, fontSize: 13)),
+                            TextStyle(color: ctx.colors.textTertiary, fontSize: 13)),
                   ),
                 const SizedBox(height: 8),
               ],
@@ -1483,29 +1484,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           }
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF1E1E1E),
+            backgroundColor: ctx.colors.dialogBg,
             title: Text(AppLocalizations.of(context).authNicknameTitle,
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: ctx.colors.textPrimary)),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(AppLocalizations.of(context).authNicknameContent,
-                      style: TextStyle(color: Colors.white70, fontSize: 14)),
+                      style: TextStyle(color: ctx.colors.textSecondary, fontSize: 14)),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _nicknameCtrl,
                     autofocus: true,
                     maxLength: 12,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: ctx.colors.textPrimary),
                     decoration: InputDecoration(
                       hintText:
                           AppLocalizations.of(context).authNicknamePlaceholder,
-                      hintStyle: const TextStyle(color: Colors.white38),
-                      counterStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: ctx.colors.textDisabled),
+                      counterStyle: TextStyle(color: ctx.colors.textDisabled),
                       filled: true,
-                      fillColor: const Color(0xFF2A2A2A),
+                      fillColor: ctx.colors.inputBg,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: BorderSide.none),
@@ -1515,7 +1516,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(AppLocalizations.of(context).authBirthDateLabel,
-                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                      style: TextStyle(color: ctx.colors.textSecondary, fontSize: 13)),
                   const SizedBox(height: 8),
                   InkWell(
                     onTap: pickBirthDate,
@@ -1524,12 +1525,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                          color: const Color(0xFF2A2A2A),
+                          color: ctx.colors.inputBg,
                           borderRadius: BorderRadius.circular(8)),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today,
-                              color: Colors.white38, size: 18),
+                          Icon(Icons.calendar_today,
+                              color: ctx.colors.textDisabled, size: 18),
                           const SizedBox(width: 10),
                           Text(
                             birthDate == null
@@ -1538,8 +1539,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 : _formatDate(birthDate!),
                             style: TextStyle(
                                 color: birthDate == null
-                                    ? Colors.white38
-                                    : Colors.white),
+                                    ? ctx.colors.textDisabled
+                                    : ctx.colors.textPrimary),
                           ),
                         ],
                       ),
@@ -1555,7 +1556,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       children: [
                         Checkbox(
                           value: termsAgreed,
-                          activeColor: Colors.purpleAccent,
+                          activeColor: ctx.colors.accent,
                           onChanged: (v) =>
                               setDialog(() => termsAgreed = v ?? false),
                         ),
@@ -1565,8 +1566,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text(
                               AppLocalizations.of(context)
                                   .authTermsCheckboxLabel,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 12),
+                              style: TextStyle(
+                                  color: ctx.colors.textSecondary, fontSize: 12),
                             ),
                           ),
                         ),
@@ -1582,7 +1583,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       children: [
                         Checkbox(
                           value: notificationAgreed,
-                          activeColor: Colors.purpleAccent,
+                          activeColor: ctx.colors.accent,
                           onChanged: (v) =>
                               setDialog(() => notificationAgreed = v ?? false),
                         ),
@@ -1592,8 +1593,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text(
                               AppLocalizations.of(context)
                                   .authNotificationConsentLabel,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 12),
+                              style: TextStyle(
+                                  color: ctx.colors.textSecondary, fontSize: 12),
                             ),
                           ),
                         ),
@@ -1603,8 +1604,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   if (errorText != null) ...[
                     const SizedBox(height: 4),
                     Text(errorText!,
-                        style: const TextStyle(
-                            color: Colors.redAccent, fontSize: 12)),
+                        style: TextStyle(
+                            color: ctx.colors.error, fontSize: 12)),
                   ],
                 ],
               ),
@@ -1616,10 +1617,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const Text('취소', style: TextStyle(color: Colors.grey))),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purpleAccent),
+                    backgroundColor: ctx.colors.accent),
                 onPressed: submit,
                 child: Text(AppLocalizations.of(context).authNicknameStartButton,
-                    style: TextStyle(color: Colors.white))),
+                    style: TextStyle(color: ctx.colors.textPrimary))),
             ],
           );
         },
@@ -1640,12 +1641,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscure,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: context.colors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white54),
+        labelStyle: TextStyle(color: context.colors.textTertiary),
         filled: true,
-        fillColor: const Color(0xFF2A2A2A),
+        fillColor: context.colors.inputBg,
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none),
@@ -1669,16 +1670,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           height: 52,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF2A2A2A),
+            color: context.colors.inputBg,
             borderRadius: BorderRadius.circular(10),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: selectedDialCode,
-              dropdownColor: const Color(0xFF2A2A2A),
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              icon: const Icon(Icons.arrow_drop_down,
-                  color: Colors.white54, size: 20),
+              dropdownColor: context.colors.inputBg,
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+              icon: Icon(Icons.arrow_drop_down,
+                  color: context.colors.textTertiary, size: 20),
               items: _countryCodes
                   .map((c) => DropdownMenuItem(
                         value: c.dialCode,
@@ -1697,12 +1698,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             controller: controller,
             keyboardType: TextInputType.phone,
             inputFormatters: [_PhoneFormatter(selectedDialCode, cc.maxDigits)],
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.textPrimary),
             decoration: InputDecoration(
               hintText: cc.example,
-              hintStyle: const TextStyle(color: Colors.white38),
+              hintStyle: TextStyle(color: context.colors.textDisabled),
               filled: true,
-              fillColor: const Color(0xFF2A2A2A),
+              fillColor: context.colors.inputBg,
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
@@ -1733,18 +1734,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   'Liv_ay',
                   style: TextStyle(
                       fontSize: 52,
                       fontWeight: FontWeight.bold,
-                      color: Colors.purpleAccent,
+                      color: context.colors.accent,
                       letterSpacing: 2),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   AppLocalizations.of(context).authTagline,
-                  style: const TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 14),
                 ),
                 const SizedBox(height: 56),
 
@@ -1752,9 +1753,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   method: 'google',
                   label: AppLocalizations.of(context).authGoogleButton,
                   icon: Icons.g_mobiledata_rounded,
-                  iconColor: Colors.redAccent,
-                  bg: Colors.white,
-                  fg: Colors.black,
+                  iconColor: context.colors.error,
+                  bg: context.colors.textPrimary,
+                  fg: context.colors.scaffoldBg,
                   onTap: _signInWithGoogle,
                 ),
                 if (showApple) ...[
@@ -1763,10 +1764,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     method: 'apple',
                     label: AppLocalizations.of(context).authAppleButton,
                     icon: Icons.apple,
-                    iconColor: Colors.white,
-                    bg: Colors.black,
-                    fg: Colors.white,
-                    border: Border.all(color: Colors.white24),
+                    iconColor: context.colors.textPrimary,
+                    bg: context.colors.appBarBg,
+                    fg: context.colors.textPrimary,
+                    border: Border.all(color: context.colors.border),
                     onTap: _signInWithApple,
                   ),
                 ],
@@ -1775,13 +1776,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Row(
                     children: [
-                      const Expanded(child: Divider(color: Colors.white24)),
+                      Expanded(child: Divider(color: context.colors.border)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(AppLocalizations.of(context).authDividerText,
-                            style: const TextStyle(color: Colors.white38)),
+                            style: TextStyle(color: context.colors.textDisabled)),
                       ),
-                      const Expanded(child: Divider(color: Colors.white24)),
+                      Expanded(child: Divider(color: context.colors.border)),
                     ],
                   ),
                 ),
@@ -1790,10 +1791,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   method: 'email',
                   label: AppLocalizations.of(context).authEmailButton,
                   icon: Icons.email_outlined,
-                  iconColor: Colors.purpleAccent,
-                  bg: const Color(0xFF1E1E2C),
-                  fg: Colors.white,
-                  border: Border.all(color: Colors.white12),
+                  iconColor: context.colors.accent,
+                  bg: context.colors.cardBg,
+                  fg: context.colors.textPrimary,
+                  border: Border.all(color: context.colors.divider),
                   onTap: _showEmailAuthSheet,
                 ),
                 const SizedBox(height: 12),
@@ -1802,10 +1803,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   method: 'phone',
                   label: AppLocalizations.of(context).authPhoneButton,
                   icon: Icons.phone_android,
-                  iconColor: Colors.greenAccent,
-                  bg: const Color(0xFF1E1E2C),
-                  fg: Colors.white,
-                  border: Border.all(color: Colors.white12),
+                  iconColor: context.colors.success,
+                  bg: context.colors.cardBg,
+                  fg: context.colors.textPrimary,
+                  border: Border.all(color: context.colors.divider),
                   onTap: _showPhoneAuthSheet,
                 ),
 
@@ -1842,7 +1843,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 const SizedBox(height: 28),
                 Text(
                   AppLocalizations.of(context).authTermsText,
-                  style: const TextStyle(color: Colors.white30, fontSize: 11),
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                   textAlign: TextAlign.center,
                 ),
               ],

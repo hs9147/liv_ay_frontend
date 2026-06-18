@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -121,18 +122,18 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
+        backgroundColor: context.colors.cardBg,
         title: Text(AppLocalizations.of(context).gameMultiExpelVoteTitle,
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: context.colors.textPrimary)),
         content: Text(
           AppLocalizations.of(context).gameMultiExpelVoteContent(targetNickname),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(AppLocalizations.of(context).cancel,
-                style: const TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -142,7 +143,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   .proposeExpel(targetUid);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent),
+                backgroundColor: context.colors.error),
             child: Text(AppLocalizations.of(context).gameMultiExpelVoteButton),
           ),
         ],
@@ -160,9 +161,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final room = state.room;
 
     if (room == null || party == null) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0A0A0F),
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: context.colors.scaffoldBg,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -239,7 +240,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final isSoloMode = myMember?.status == MemberStatus.solo;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
+      backgroundColor: context.colors.scaffoldBg,
       body: Stack(
         children: [
           // 배경 이미지
@@ -254,7 +255,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
           Positioned.fill(
             child: Container(
-                color: const Color(0xFF0A0A0F).withOpacity(0.75)),
+                color: context.colors.scaffoldBg.withOpacity(0.75)),
           ),
 
           // 메인 레이아웃
@@ -276,7 +277,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.purpleAccent.withOpacity(0.15),
+                          color: context.colors.accent.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -286,8 +287,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                       room.roomPlayers.length.toString())
                               : AppLocalizations.of(context)
                                   .gameMultiStatusSingle,
-                          style: const TextStyle(
-                              color: Colors.purpleAccent, fontSize: 10),
+                          style: TextStyle(
+                              color: context.colors.accent, fontSize: 10),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -312,19 +313,19 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.white10,
+                            color: context.colors.inputBg,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.timer, color: Colors.white54, size: 10),
+                              Icon(Icons.timer, color: context.colors.iconSecondary, size: 10),
                               const SizedBox(width: 3),
                               Text(
                                 timeLimitSec >= 3600
                                     ? '${timeLimitSec ~/ 3600}시간'
                                     : '${timeLimitSec ~/ 60}분',
-                                style: const TextStyle(color: Colors.white54, fontSize: 10),
+                                style: TextStyle(color: context.colors.textTertiary, fontSize: 10),
                               ),
                             ],
                           ),
@@ -358,11 +359,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             CircularProgressIndicator(
-                                color: Colors.white54),
+                                color: context.colors.textTertiary),
                             SizedBox(height: 12),
                             Text(
                               AppLocalizations.of(context).gameMultiSceneProcessing,
-                              style: const TextStyle(color: Colors.white54),
+                              style: TextStyle(color: context.colors.textTertiary),
                             ),
                           ],
                         ),
@@ -381,7 +382,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                 SizedBox(height: 4),
                                 Text(
                                   '행동을 다시 제출해 주세요.',
-                                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                                  style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                                 ),
                               ],
                             ),
@@ -404,8 +405,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             top: MediaQuery.of(context).padding.top + 4,
             child: FloatingActionButton.small(
               onPressed: _showExitMenu,
-              backgroundColor: const Color(0xFF2D2D4E),
-              child: const Icon(Icons.arrow_back, color: Colors.white),
+              backgroundColor: context.colors.cardBgElevated,
+              child: Icon(Icons.arrow_back, color: context.colors.textPrimary),
             ),
           ),
 
@@ -431,8 +432,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         _chatOpen = !_chatOpen;
                         if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
                       }),
-                      backgroundColor: const Color(0xFF2D2D4E),
-                      child: const Icon(Icons.groups, color: Colors.white),
+                      backgroundColor: context.colors.cardBgElevated,
+                      child: Icon(Icons.groups, color: context.colors.textPrimary),
                     ),
                     if (_hasUnread && !_chatOpen)
                       Positioned(
@@ -456,8 +457,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     _notiOpen = !_notiOpen;
                     if (_notiOpen) _chatOpen = false;
                   }),
-                  backgroundColor: const Color(0xFF2D2D4E),
-                  child: const Icon(Icons.notifications_outlined, color: Colors.white),
+                  backgroundColor: context.colors.cardBgElevated,
+                  child: Icon(Icons.notifications_outlined, color: context.colors.textPrimary),
                 ),
               ],
             ),
@@ -507,7 +508,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             Positioned.fill(
               child: AbsorbPointer(
                 child: Container(
-                  color: Colors.black.withOpacity(0.5),
+                  color: context.colors.scaffoldBg.withOpacity(0.5),
                   child: const Center(
                     child: CircularProgressIndicator(
                       color: Colors.purpleAccent,
@@ -578,7 +579,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             Text(
               scene.situation,
               style: const TextStyle(
-                color: Colors.white70,
+                color: context.colors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -590,14 +591,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.black54,
+                color: context.colors.scaffoldBg.withValues(alpha: 0.54),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white12),
+                border: Border.all(color: context.colors.divider),
               ),
               child: Text(
                 scene.dialogue,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: context.colors.textPrimary,
                   fontSize: 15,
                   height: 1.6,
                 ),
@@ -619,7 +620,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      color: const Color(0xFF1A1A2E),
+      color: context.colors.cardBg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -630,7 +631,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 AppLocalizations.of(context).gameMultiPartySubmit(
                     qs.queued.toString(), qs.total.toString()),
                 style:
-                    const TextStyle(color: Colors.white54, fontSize: 11),
+                    TextStyle(color: context.colors.textTertiary, fontSize: 11),
               ),
               const Spacer(),
               if (allQueued)
@@ -664,7 +665,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 decoration: BoxDecoration(
                   color: isQueued
                       ? Colors.greenAccent.withOpacity(0.15)
-                      : Colors.white.withOpacity(0.05),
+                      : context.colors.textPrimary.withOpacity(0.05),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isMyParty
@@ -681,8 +682,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           : Icons.hourglass_empty,
                       size: 11,
                       color: isQueued
-                          ? Colors.greenAccent
-                          : Colors.white24,
+                          ? context.colors.success
+                          : context.colors.border,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -690,8 +691,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       style: TextStyle(
                         fontSize: 11,
                         color: isQueued
-                            ? Colors.greenAccent
-                            : Colors.white38,
+                            ? context.colors.success
+                            : context.colors.textDisabled,
                       ),
                     ),
                   ],
@@ -731,7 +732,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     // 실시간 모드: 씬 처리 중 (큐 응답 대기)
     if (isAsync && isProcessing) {
       return Container(
-        color: const Color(0xFF10101A),
+        color: context.colors.scaffoldBg,
         padding: EdgeInsets.fromLTRB(
             16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
         child: Row(
@@ -740,11 +741,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             const SizedBox(
               width: 14, height: 14,
               child: CircularProgressIndicator(
-                  strokeWidth: 2, color: Colors.white38),
+                  strokeWidth: 2, color: context.colors.textDisabled),
             ),
             const SizedBox(width: 8),
             Text(AppLocalizations.of(context).gameMultiSceneGenerating,
-                style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                style: TextStyle(color: context.colors.textTertiary, fontSize: 13)),
           ],
         ),
       );
@@ -758,7 +759,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6))
           .toList();
       return Container(
-        color: const Color(0xFF10101A),
+        color: context.colors.scaffoldBg,
         padding: EdgeInsets.fromLTRB(
             16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
         child: Column(
@@ -766,7 +767,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           children: [
             Text(
               AppLocalizations.of(context).gameMultiActionSubmitted,
-              style: const TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
               textAlign: TextAlign.center,
             ),
             if (waitingMembers.isNotEmpty) ...[
@@ -775,7 +776,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 AppLocalizations.of(context)
                     .gameMultiWaitingFor(waitingMembers.join(', ')),
                 style: const TextStyle(
-                    color: Colors.white38, fontSize: 12),
+                    color: context.colors.textDisabled, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -786,7 +787,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     // 입력 UI
     return Container(
-      color: const Color(0xFF10101A),
+      color: context.colors.scaffoldBg,
       padding: EdgeInsets.fromLTRB(
           16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
       child: Column(
@@ -798,7 +799,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               child: SizedBox(
                 width: 20, height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white54),
+                    strokeWidth: 2, color: context.colors.textTertiary),
               ),
             ),
           if (scene.choices != null)
@@ -810,8 +811,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   child: OutlinedButton(
                     onPressed: _submitting ? null : () => _submitChoice(c.id),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: _submitting ? Colors.white10 : Colors.white24),
-                      foregroundColor: _submitting ? Colors.white24 : Colors.white,
+                      side: BorderSide(color: _submitting ? context.colors.divider : context.colors.border),
+                      foregroundColor: _submitting ? context.colors.border : context.colors.textPrimary,
                       alignment: Alignment.centerLeft,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
@@ -827,13 +828,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 child: TextField(
                   controller: _inputController,
                   enabled: !_submitting,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: context.colors.textPrimary),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
                     hintStyle:
-                        const TextStyle(color: Colors.white38),
+                        TextStyle(color: context.colors.textDisabled),
                     filled: true,
-                    fillColor: Colors.white10,
+                    fillColor: context.colors.divider,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
@@ -846,7 +847,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: Icon(Icons.send, color: _submitting ? Colors.white24 : Colors.white70),
+                icon: Icon(Icons.send, color: _submitting ? context.colors.border : context.colors.textSecondary),
                 onPressed: _submitting ? null : _submitCustomText,
               ),
             ],
@@ -890,7 +891,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   void _showExitMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: context.colors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -903,7 +904,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -913,22 +914,22 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               child: Text(
                 AppLocalizations.of(context).gameMultiExitMenuTitle,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: context.colors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
               ),
             ),
-            const Divider(color: Colors.white12),
+            Divider(color: context.colors.divider),
             ListTile(
               leading: const Icon(Icons.logout, color: Colors.cyanAccent),
               title: Text(
                 AppLocalizations.of(context).gameMultiExitTemporary,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.textPrimary),
               ),
               subtitle: Text(
                 AppLocalizations.of(context).gameMultiExitTemporaryDesc,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -939,11 +940,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
               title: Text(
                 AppLocalizations.of(context).gameMultiExitEnd,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.textPrimary),
               ),
               subtitle: Text(
                 AppLocalizations.of(context).gameMultiExitEndDesc,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -961,20 +962,20 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
+        backgroundColor: context.colors.cardBg,
         title: Text(
           AppLocalizations.of(context).gameMultiExitEndConfirmTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
           AppLocalizations.of(context).gameMultiExitEndConfirmMessage,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(AppLocalizations.of(context).cancel,
-                style: const TextStyle(color: Colors.white54)),
+                style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
@@ -1012,7 +1013,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         title: Text(AppLocalizations.of(context).gameMultiRoomEndedTitle),
         content: Text(
           AppLocalizations.of(context).gameMultiRoomEndedMessage,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           ElevatedButton(
@@ -1033,7 +1034,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         title: Text(AppLocalizations.of(context).gameStorePopupTitle),
-        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        content: Text(message, style: TextStyle(color: context.colors.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -1079,8 +1080,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     if (!soloEnabled && otherMembers.isEmpty) return const SizedBox.shrink();
 
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: Colors.white54),
-      color: const Color(0xFF1A1A2E),
+      icon: Icon(Icons.more_vert, color: context.colors.textTertiary),
+      color: context.colors.cardBg,
       itemBuilder: (_) => [
         if (soloEnabled)
           PopupMenuItem(
@@ -1095,7 +1096,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 const SizedBox(width: 8),
                 Text(
                   isSolo ? '파티 복귀' : '솔로 전환',
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: context.colors.textPrimary),
                 ),
               ],
             ),
@@ -1107,7 +1108,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               children: [
                 Icon(Icons.person_remove, color: Colors.redAccent, size: 18),
                 SizedBox(width: 8),
-                Text('추방 투표', style: TextStyle(color: Colors.white)),
+                Text('추방 투표', style: TextStyle(color: context.colors.textPrimary)),
               ],
             ),
           ),
@@ -1126,15 +1127,15 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
-        title: const Text('추방 투표', style: TextStyle(color: Colors.white)),
+        backgroundColor: context.colors.cardBg,
+        title: Text('추방 투표', style: TextStyle(color: context.colors.textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: members.map((m) {
             final nick = room.roomPlayers[m.uid]?.nickname ?? '';
             final label = nick.isNotEmpty ? nick : m.uid.substring(0, 8);
             return ListTile(
-              title: Text(label, style: const TextStyle(color: Colors.white)),
+              title: Text(label, style: TextStyle(color: context.colors.textPrimary)),
               onTap: () {
                 Navigator.pop(context);
                 ref.read(multiGameProvider.notifier).proposeExpel(m.uid);

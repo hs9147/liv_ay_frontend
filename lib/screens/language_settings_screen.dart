@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 import '../providers/user_provider.dart';
@@ -73,7 +74,7 @@ class _LanguageSettingsScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).langSettingsTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
         actions: [
           if (_saving)
             const Padding(
@@ -89,7 +90,7 @@ class _LanguageSettingsScreenState
               onPressed: _save,
               child: Text(
                 AppLocalizations.of(context).save,
-                style: const TextStyle(color: Colors.purpleAccent, fontSize: 15),
+                style: TextStyle(color: context.colors.accent, fontSize: 15),
               ),
             ),
         ],
@@ -109,7 +110,7 @@ class _LanguageSettingsScreenState
               onTap: () => setState(() => _uiLanguage = lang.code),
             ),
           ),
-          const Divider(color: Colors.white12, height: 24),
+          Divider(color: context.colors.divider, height: 24),
           _SectionHeader(
             icon: Icons.auto_stories_outlined,
             title: AppLocalizations.of(context).langSettingsGameLanguage,
@@ -153,7 +154,7 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
       child: Row(
         children: [
-          Icon(icon, color: Colors.purpleAccent, size: 20),
+          Icon(icon, color: context.colors.accent, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -161,15 +162,15 @@ class _SectionHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
                 ),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                 ),
               ],
             ),
@@ -200,14 +201,14 @@ class _LanguageTile extends StatelessWidget {
       title: Text(
         lang.label,
         style: TextStyle(
-          color: selected ? Colors.white : Colors.white70,
+          color: selected ? context.colors.textPrimary : context.colors.textSecondary,
           fontSize: 15,
           fontWeight: selected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
       trailing: selected
-          ? const Icon(Icons.check_circle, color: Colors.purpleAccent)
-          : const Icon(Icons.radio_button_unchecked, color: Colors.white38),
+          ? Icon(Icons.check_circle, color: context.colors.accent)
+          : Icon(Icons.radio_button_unchecked, color: context.colors.textDisabled),
     );
   }
 }

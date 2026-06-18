@@ -36,16 +36,24 @@ class CommonAppBarActions extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const Text(
+                '🪙 ',
+                style: TextStyle(fontSize: 13),
+              ),
               Text(
-                '🪙 ${user.coins}',
+                '${user.coins}',
                 style: const TextStyle(
                     color: Colors.yellow,
                     fontWeight: FontWeight.bold,
                     fontSize: 13),
               ),
               const SizedBox(width: 8),
+              const Text(
+                '💎 ',
+                style: TextStyle(fontSize: 13),
+              ),
               Text(
-                '💎 ${user.gems}',
+                '${user.gems}',
                 style: const TextStyle(
                     color: Colors.cyanAccent,
                     fontWeight: FontWeight.bold,
