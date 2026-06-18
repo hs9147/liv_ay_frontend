@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/app_colors.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
@@ -101,7 +102,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   void _showNotificationSheet(String instanceId) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: context.colors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -201,7 +202,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: context.colors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),

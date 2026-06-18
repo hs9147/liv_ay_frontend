@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'main_navigation.dart';
@@ -97,12 +98,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final goLink = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: ctx.colors.dialogBg,
         title: Text(AppLocalizations.of(context).authDuplicateAccountTitle,
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: ctx.colors.textPrimary)),
         content: Text(
           AppLocalizations.of(context).authDuplicateAccountContent(emailStr),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: ctx.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -111,10 +112,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent),
+                backgroundColor: ctx.colors.accent),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppLocalizations.of(context).authDuplicateLinkButton,
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: ctx.colors.textPrimary)),
           ),
         ],
       ),
@@ -150,7 +151,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: context.colors.dialogBg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(

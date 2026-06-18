@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
@@ -63,7 +64,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).settingsTitle),
-        backgroundColor: Colors.black,
+        backgroundColor: context.colors.appBarBg,
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
@@ -102,24 +103,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // ── 언어 ───────────────────────────────────────────
           Row(
             children: [
-              const Icon(Icons.language_outlined,
-                  color: Colors.purpleAccent, size: 20),
+              Icon(Icons.language_outlined,
+                  color: context.colors.accent, size: 20),
               const SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context).settingsLanguageSection,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               if (_langSaving) ...[
                 const SizedBox(width: 10),
-                const SizedBox(
+                SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white54),
+                      strokeWidth: 2, color: context.colors.textTertiary),
                 ),
               ],
             ],
@@ -135,9 +136,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   saving: _langSaving,
                   onSelect: (code) => _setLanguage(uiLanguage: code),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Divider(color: Colors.white12, height: 1),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Divider(color: context.colors.divider, height: 1),
                 ),
                 _LangSection(
                   label: AppLocalizations.of(context).settingsGameplayLabel,
@@ -163,7 +164,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context).settingsThemeLabel,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
                   ),
                 ),
                 _ThemeToggle(
@@ -195,27 +196,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       Text(
                         AppLocalizations.of(context).settingsNotificationLabel,
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         AppLocalizations.of(context).settingsNotificationDesc,
-                        style: const TextStyle(color: Colors.white38, fontSize: 12),
+                        style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
                 if (_notiSaving)
-                  const SizedBox(
+                  SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white54),
+                        strokeWidth: 2, color: context.colors.textTertiary),
                   )
                 else
                   Switch(
                     value: user.notificationsEnabled,
-                    activeColor: Colors.purpleAccent,
+                    activeColor: context.colors.accent,
                     onChanged: (v) => _toggleNotification(v),
                   ),
               ],

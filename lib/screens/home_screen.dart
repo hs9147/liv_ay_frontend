@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
@@ -101,8 +102,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      builder: (_) => Center(
+        child: CircularProgressIndicator(color: context.colors.accent),
       ),
     );
     ref.read(multiGameProvider.notifier).reset();
@@ -210,24 +211,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final roomCode = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: context.colors.cardBg,
         title: Text(
           AppLocalizations.of(context).homeMultiSessionJoinTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.textPrimary),
           textCapitalization: TextCapitalization.characters,
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context).homeSessionIdHint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            enabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.white24),
+            hintStyle: TextStyle(color: context.colors.textDisabled),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.colors.border),
             ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.purpleAccent),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.colors.accent),
             ),
           ),
           onSubmitted: (v) =>
@@ -238,12 +239,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               AppLocalizations.of(context).cancel,
-              style: const TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.purpleAccent,
+              backgroundColor: context.colors.accent,
             ),
             onPressed: () {
               final v = controller.text.trim();
@@ -251,7 +252,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
             child: Text(
               AppLocalizations.of(context).homeJoinButton,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.textPrimary),
             ),
           ),
         ],
@@ -264,8 +265,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.purpleAccent),
+      builder: (_) => Center(
+        child: CircularProgressIndicator(color: context.colors.accent),
       ),
     );
 
