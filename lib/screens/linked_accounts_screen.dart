@@ -303,8 +303,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     sheetError!,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
+                    style: TextStyle(
+                      color: context.colors.error,
                       fontSize: 13,
                     ),
                   ),
@@ -563,8 +563,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     sheetError!,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
+                    style: TextStyle(
+                      color: context.colors.error,
                       fontSize: 13,
                     ),
                   ),
