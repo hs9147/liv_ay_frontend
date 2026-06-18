@@ -369,7 +369,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         ),
                       )
                     : party.displaySceneStatus == 'error'
-                        ? const Center(
+                        ? Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
