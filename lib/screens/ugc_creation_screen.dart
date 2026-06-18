@@ -545,6 +545,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final rawMode = data['game_mode'] as String? ?? 'sync';
       _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
       _turnTimeLimit = ((data['turn_time_limit'] as int?) ?? 0).clamp(0, 1440);
+      if (_gameMode == 'sync' && _turnTimeLimit < 5) _turnTimeLimit = 5;
       final rawTimeout = data['timeout_change'] as String? ?? 'none';
       _timeoutChange =
           const {'none', 'minor', 'moderate', 'drastic'}.contains(rawTimeout)
@@ -632,10 +633,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   static const _timeLimitTicks = [0, 5, 10, 20, 30, 60, 120, 180, 360, 720, 1440];
+  static const _syncTimeLimitTicks = [5, 10, 20, 30, 60, 120, 180, 360, 720, 1440];
+
+  List<int> get _activeTicks => _gameMode == 'sync' ? _syncTimeLimitTicks : _timeLimitTicks;
 
   int _timeLimitToIndex(int minutes) {
-    for (var i = _timeLimitTicks.length - 1; i >= 0; i--) {
-      if (minutes >= _timeLimitTicks[i]) return i;
+    final ticks = _activeTicks;
+    for (var i = ticks.length - 1; i >= 0; i--) {
+      if (minutes >= ticks[i]) return i;
     }
     return 0;
   }
@@ -3536,6 +3541,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               final newMode = s.first;
                               setState(() {
                                 _gameMode = newMode;
+                                if (newMode == 'sync' && _turnTimeLimit < 5) {
+                                  _turnTimeLimit = 5;
+                                }
                                 _scheduleSave();
                               });
                             },
@@ -3563,11 +3571,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               child: Slider(
                                 value: _timeLimitToIndex(_turnTimeLimit).toDouble(),
                                 min: 0,
-                                max: (_timeLimitTicks.length - 1).toDouble(),
-                                divisions: _timeLimitTicks.length - 1,
+                                max: (_activeTicks.length - 1).toDouble(),
+                                divisions: _activeTicks.length - 1,
                                 label: _formatTimeLimit(_turnTimeLimit),
                                 onChanged: (v) => setState(() {
-                                  _turnTimeLimit = _timeLimitTicks[v.round()];
+                                  _turnTimeLimit = _activeTicks[v.round()];
                                   _scheduleSave();
                                 }),
                               ),
