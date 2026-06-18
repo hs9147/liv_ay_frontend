@@ -1488,7 +1488,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     AsyncValue<List<ContentSummary>> asyncValue,
   ) {
     return asyncValue.when(
-      loading: () => const SizedBox(
+      loading: () => SizedBox(
         height: 160,
         child: Center(
           child: CircularProgressIndicator(color: context.colors.accent),

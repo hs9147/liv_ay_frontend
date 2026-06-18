@@ -164,7 +164,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_outline,
                       color: context.colors.warning,
                       size: 14,
@@ -174,7 +174,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       // 수정 후 (큰따옴표 활용)
                       child: Text(
                         "${item['_label']}: ${item['name'] ?? ''}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: context.colors.textTertiary,
                           fontSize: 12,
                         ),
@@ -1271,7 +1271,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 future: future,
                 builder: (_, snap) {
                   if (snap.connectionState != ConnectionState.done) {
-                    return const Center(
+                    return Center(
                       child: CircularProgressIndicator(
                         color: context.colors.warning,
                       ),
@@ -1318,7 +1318,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             imageUrl: url,
                             cacheKey: item['id'] as String?,
                             fit: BoxFit.cover,
-                            errorWidget: (_, __, ___) => const Icon(
+                            errorWidget: (_, __, ___) => Icon(
                               Icons.broken_image,
                               color: context.colors.border,
                             ),
@@ -1472,12 +1472,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                             imageUrl: c.imageUrl!,
                                             fit: BoxFit.cover,
                                             errorWidget: (_, __, ___) =>
-                                                const Icon(
+                                                Icon(
                                                   Icons.person,
                                                   color: context.colors.textDisabled,
                                                 ),
                                           )
-                                        : const Icon(
+                                        : Icon(
                                             Icons.person,
                                             color: context.colors.textDisabled,
                                           ),
@@ -1490,11 +1490,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                     child: Container(
                                       width: 18,
                                       height: 18,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: context.colors.accent,
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.check,
                                         size: 12,
                                         color: context.colors.textPrimary,
@@ -1586,7 +1586,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               backgroundColor: context.colors.accent,
                             ),
                             child: ready == null
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 18,
                                     height: 18,
                                     child: CircularProgressIndicator(
@@ -1754,7 +1754,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const SizedBox(height: 16),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: context.colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -1817,7 +1817,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 backgroundColor: context.colors.accent,
                               ),
                               child: ready == null
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
@@ -2668,7 +2668,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle,
                 color: context.colors.success,
                 size: 20,
@@ -2676,7 +2676,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               const SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context).ugcExtractCompleteTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: context.colors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -2723,7 +2723,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         children: [
           Text(
             AppLocalizations.of(context).ugcExtractProgressTitle,
-            style: const TextStyle(
+            style: TextStyle(
               color: context.colors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -2779,7 +2779,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ),
                       if (isCurrent && _paidExtractTotal == 0) ...[
                         const SizedBox(width: 8),
-                        const SizedBox(
+                        SizedBox(
                           width: 12,
                           height: 12,
                           child: CircularProgressIndicator(
@@ -2807,7 +2807,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '${(progress * 100).toStringAsFixed(0)}%  $progressText',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 11,
                             ),
@@ -2820,7 +2820,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       _paidExtractTotal == 0 &&
                       stageId == 'event_relationship') ...[
                     const SizedBox(height: 6),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(left: 26),
                       child: LinearProgressIndicator(
                         backgroundColor: context.colors.divider,
@@ -2862,7 +2862,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   '- $w',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: context.colors.warning,
                     fontSize: 13,
                   ),
@@ -3145,7 +3145,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
             ] else if (_isPublished && _hasChanges) ...[
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.save_outlined,
                   color: context.colors.warning,
                 ),
@@ -3168,7 +3168,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ],
         ),
         body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: context.colors.accent),
               )
             : GestureDetector(
@@ -3213,7 +3213,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             children: [
                               Text(
                                 AppLocalizations.of(context).ugcNsfwLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: context.colors.textPrimary,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -3222,7 +3222,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 AppLocalizations.of(context).ugcNsfwDesc,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: context.colors.textTertiary,
                                   fontSize: 12,
                                 ),
@@ -3261,12 +3261,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                     width: 80,
                                     height: 120,
                                     fit: BoxFit.cover,
-                                    errorWidget: (_, __, ___) => const Icon(
+                                    errorWidget: (_, __, ___) => Icon(
                                       Icons.broken_image,
                                       color: context.colors.border,
                                     ),
                                   )
-                                : const SizedBox(
+                                : SizedBox(
                                     width: 80,
                                     height: 120,
                                     // [방법 1] 별도 이미지 파일 없이 깔끔한 다크톤 아이콘 상자 표시
@@ -3295,7 +3295,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             onPressed: (_isLoading || _isGeneratingCover || _contentId == null)
                                 ? null
                                 : _openCoverImageGen,
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.image_outlined,
                               color: context.colors.warning,
                               size: 18,
@@ -3334,7 +3334,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                         ? null
                                         : _extractStructureFromContext,
                                     icon: _isExtractingStructure
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             width: 16,
                                             height: 16,
                                             child: CircularProgressIndicator(
@@ -3342,7 +3342,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                               strokeWidth: 2,
                                             ),
                                           )
-                                        : const Icon(
+                                        : Icon(
                                             Icons.auto_fix_high,
                                             color: context.colors.info,
                                             size: 18,
@@ -3355,13 +3355,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                           : AppLocalizations.of(
                                               context,
                                             ).ugcFreeExtractButton,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: context.colors.info,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      side: const BorderSide(
+                                      side: BorderSide(
                                         color: context.colors.info,
                                       ),
                                       padding: const EdgeInsets.symmetric(
@@ -3382,7 +3382,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                             _isPaidExtracting)
                                         ? null
                                         : _extractStructurePaid,
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.diamond_outlined,
                                       color: context.colors.warning,
                                       size: 18,
@@ -3391,13 +3391,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                       AppLocalizations.of(
                                         context,
                                       ).ugcPaidExtractButton,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: context.colors.warning,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      side: const BorderSide(
+                                      side: BorderSide(
                                         color: context.colors.warning,
                                       ),
                                       padding: const EdgeInsets.symmetric(
@@ -3418,7 +3418,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                     context,
                                   ).ugcExtractionFastDesc,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: context.colors.textDisabled,
                                     fontSize: 11,
                                   ),
@@ -3431,7 +3431,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                     context,
                                   ).ugcExtractionPrecisionDesc,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: context.colors.textDisabled,
                                     fontSize: 11,
                                   ),
@@ -3447,7 +3447,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 20),
                     Text(
                       AppLocalizations.of(context).ugcParticipantsHeader,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -3458,14 +3458,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       children: [
                         Text(
                           AppLocalizations.of(context).ugcMaxPlayersLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.textTertiary,
                             fontSize: 13,
                           ),
                         ),
                         const Spacer(),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.remove_circle_outline,
                             color: context.colors.textTertiary,
                             size: 20,
@@ -3482,7 +3482,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         const SizedBox(width: 8),
                         Text(
                           '$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -3490,7 +3490,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                         const SizedBox(width: 8),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.add_circle_outline,
                             color: context.colors.textTertiary,
                             size: 20,
@@ -3512,7 +3512,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         children: [
                           Text(
                             AppLocalizations.of(context).ugcGameModeLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 13,
                             ),
@@ -3561,7 +3561,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           children: [
                             Text(
                               AppLocalizations.of(context).ugcTurnLimitLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: context.colors.textTertiary,
                                 fontSize: 13,
                               ),
@@ -3583,7 +3583,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             ),
                             Text(
                               _formatTimeLimit(_turnTimeLimit),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: context.colors.textSecondary,
                                 fontSize: 13,
                               ),
@@ -3598,7 +3598,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 AppLocalizations.of(
                                   context,
                                 ).ugcTimeoutChangeLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: context.colors.textTertiary,
                                   fontSize: 13,
                                 ),
@@ -3607,7 +3607,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               DropdownButton<String>(
                                 value: _timeoutChange,
                                 dropdownColor: context.colors.cardBg,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: context.colors.textPrimary,
                                   fontSize: 13,
                                 ),
@@ -3666,7 +3666,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             children: [
                               Text(
                                 AppLocalizations.of(context).ugcGameRulesLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: context.colors.textTertiary,
                                   fontSize: 13,
                                 ),
@@ -3674,7 +3674,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 '${_gameRulesCtrl.text.length}/300',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: context.colors.textDisabled,
                                   fontSize: 11,
                                 ),
@@ -3689,7 +3689,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             onChanged: (_) => setState(() {
                               _scheduleSave();
                             }),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textPrimary,
                               fontSize: 13,
                             ),
@@ -3697,7 +3697,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               hintText: AppLocalizations.of(
                                 context,
                               ).ugcGameRulesHint,
-                              hintStyle: const TextStyle(
+                              hintStyle: TextStyle(
                                 color: context.colors.border,
                                 fontSize: 12,
                               ),
@@ -3722,7 +3722,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         children: [
                           Text(
                             AppLocalizations.of(context).ugcLateJoinLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 13,
                             ),
@@ -3740,7 +3740,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             _allowLateJoin
                                 ? AppLocalizations.of(context).possible
                                 : AppLocalizations.of(context).impossible,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textSecondary,
                               fontSize: 13,
                             ),
@@ -3753,7 +3753,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         children: [
                           Text(
                             AppLocalizations.of(context).ugcPartyLimitLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 13,
                             ),
@@ -3762,7 +3762,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           DropdownButton<int>(
                             value: _partySizeLimit,
                             dropdownColor: context.colors.cardBg,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textPrimary,
                               fontSize: 13,
                             ),
@@ -3800,7 +3800,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         children: [
                           Text(
                             AppLocalizations.of(context).ugcPartyChangeLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 13,
                             ),
@@ -3818,7 +3818,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             _allowPartyChange
                                 ? AppLocalizations.of(context).possible
                                 : AppLocalizations.of(context).impossible,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textSecondary,
                               fontSize: 13,
                             ),
@@ -3843,7 +3843,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                         AppLocalizations.of(
                                           context,
                                         ).ugcIndividualActivityLabel,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: context.colors.textTertiary,
                                           fontSize: 13,
                                         ),
@@ -3875,7 +3875,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   _individualActivityAllowed
                                       ? AppLocalizations.of(context).possible
                                       : AppLocalizations.of(context).impossible,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: context.colors.textSecondary,
                                     fontSize: 13,
                                   ),
@@ -3935,7 +3935,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                           : AppLocalizations.of(
                                               context,
                                             ).impossible,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: context.colors.textSecondary,
                                         fontSize: 13,
                                       ),
@@ -3955,7 +3955,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             AppLocalizations.of(
                               context,
                             ).ugcCharacterSelectionLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 13,
                             ),
@@ -4002,7 +4002,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             AppLocalizations.of(
                               context,
                             ).ugcCharacterPublicLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textTertiary,
                               fontSize: 13,
                             ),
@@ -4020,7 +4020,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             _characterSelectionPublic
                                 ? AppLocalizations.of(context).public
                                 : AppLocalizations.of(context).private,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textSecondary,
                               fontSize: 13,
                             ),
@@ -4106,7 +4106,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             ),
                           ),
                           child: _isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 22,
                                   height: 22,
                                   child: CircularProgressIndicator(
@@ -4260,7 +4260,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             child: Row(
               children: [
                 if (item['owned'] != true)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(right: 4),
                     child: Icon(
                       Icons.lock_outline,
@@ -4301,7 +4301,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       children: [
         Text(
           AppLocalizations.of(context).ugcAudioSection,
-          style: const TextStyle(
+          style: TextStyle(
             color: context.colors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 15,
@@ -4357,7 +4357,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ),
         if (onAdd != null)
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.add_circle_outline,
               color: context.colors.accent,
               size: 20,
@@ -4397,14 +4397,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         value: charNames.contains(value) ? value : null,
         hint: Text(
           hintLabel,
-          style: const TextStyle(
+          style: TextStyle(
             color: context.colors.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
         ),
         dropdownColor: context.colors.cardBgElevated,
-        style: const TextStyle(
+        style: TextStyle(
           color: context.colors.textPrimary,
           fontSize: 13,
           fontWeight: FontWeight.bold,
@@ -4448,7 +4448,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           },
                         ),
                       ),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(horizontal: 6),
                         child: Icon(
                           Icons.arrow_forward,
@@ -4470,7 +4470,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close,
                     color: context.colors.error,
                     size: 18,
@@ -4603,7 +4603,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close,
                     color: context.colors.error,
                     size: 18,
@@ -4633,7 +4633,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         const SizedBox(width: 4),
                         Text(
                           AppLocalizations.of(context).ugcAddFieldButton,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.textDisabled,
                             fontSize: 12,
                           ),
@@ -4649,7 +4649,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           value: f.$1,
                           child: Text(
                             AppLocalizations.of(context).eventFieldLabel(f.$1),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textSecondary,
                               fontSize: 13,
                             ),
@@ -4668,7 +4668,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     width: 56,
                     child: Text(
                       AppLocalizations.of(context).ugcEventStageRange,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textTertiary,
                         fontSize: 12,
                       ),
@@ -4677,7 +4677,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   Chip(
                     label: Text(
                       ev.stageRange.join(' → '),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 11,
                       ),
@@ -4775,7 +4775,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         const Spacer(),
         GestureDetector(
           onTap: onAdd,
-          child: const Icon(
+          child: Icon(
             Icons.add_circle_outline,
             color: context.colors.accent,
             size: 16,
@@ -4925,7 +4925,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     DropdownButton<int>(
                       value: item.minStage,
                       dropdownColor: context.colors.cardBgElevated,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 12,
                       ),
@@ -4937,14 +4937,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         _scheduleSave();
                       },
                     ),
-                    const Text(
+                    Text(
                       '~',
                       style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                     ),
                     DropdownButton<int>(
                       value: item.maxStage,
                       dropdownColor: context.colors.cardBgElevated,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 12,
                       ),
@@ -5006,7 +5006,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         DropdownButton<int>(
                           value: item.stage,
                           dropdownColor: context.colors.cardBgElevated,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.textSecondary,
                             fontSize: 12,
                           ),
@@ -5091,7 +5091,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     DropdownButton<String>(
                       value: item.stat,
                       dropdownColor: context.colors.cardBgElevated,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 12,
                       ),
@@ -5165,7 +5165,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     DropdownButton<String>(
                       value: item.relation,
                       dropdownColor: context.colors.cardBgElevated,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 12,
                       ),
@@ -5242,7 +5242,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     Expanded(
                       child: TextFormField(
                         initialValue: item.locationKeyword,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: context.colors.textPrimary,
                           fontSize: 12,
                         ),
@@ -5587,7 +5587,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   c.name.trim().isEmpty
                       ? '캐릭터 ${i + 1}'
                       : c.name.trim(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: context.colors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -5596,7 +5596,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 const Spacer(),
                 if (_characters.length > 1)
                   PopupMenuButton<String>(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.more_vert,
                       color: context.colors.textTertiary,
                       size: 20,
@@ -5622,7 +5622,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           value: 'merge',
                           child: Row(
                             children: [
-                              const Icon(Icons.merge_type,
+                              Icon(Icons.merge_type,
                                   size: 18, color: context.colors.info),
                               const SizedBox(width: 8),
                               Text(
@@ -5636,7 +5636,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         value: 'delete',
                         child: Row(
                           children: [
-                            const Icon(Icons.delete_outline,
+                            Icon(Icons.delete_outline,
                                 size: 18, color: context.colors.error),
                             const SizedBox(width: 8),
                             Text(
@@ -5672,7 +5672,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: c.imageUrl == null || c.imageUrl!.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -5698,7 +5698,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 cacheKey:
                                     '${c.characterId}_${c.imageUrl.hashCode}',
                                 fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => const Icon(
+                                errorWidget: (_, __, ___) => Icon(
                                   Icons.broken_image,
                                   color: context.colors.border,
                                   size: 36,
@@ -5713,7 +5713,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 2,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.edit,
                                     color: context.colors.textSecondary,
                                     size: 12,
@@ -5733,7 +5733,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         onPressed: (_isLoading || _generatingCharacterIndices.contains(i))
                             ? null
                             : () => _openImageGen(i),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.auto_awesome,
                           color: context.colors.info,
                           size: 16,
@@ -5746,7 +5746,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               : AppLocalizations.of(
                                   context,
                                 ).ugcCharImageGenButtonRegen,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.info,
                             fontSize: 12,
                           ),
@@ -5795,7 +5795,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              const Text(
+                              Text(
                                 '주인공',
                                 style: TextStyle(
                                   color: context.colors.textSecondary,
@@ -5837,7 +5837,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   const SizedBox(width: 6),
                                   Text(
                                     AppLocalizations.of(context).ugcPlayableLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: context.colors.textSecondary,
                                       fontSize: 12,
                                     ),
@@ -5873,7 +5873,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   const SizedBox(width: 6),
                                   Text(
                                     AppLocalizations.of(context).ugcRequiredAppearanceLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: context.colors.textSecondary,
                                       fontSize: 12,
                                     ),
@@ -5907,7 +5907,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       (t) => Chip(
                         label: Text(
                           t,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.textSecondary,
                             fontSize: 11,
                           ),
@@ -6053,7 +6053,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         const SizedBox(width: 4),
                         Text(
                           AppLocalizations.of(context).ugcAddFieldButton,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: context.colors.textDisabled,
                             fontSize: 12,
                           ),
@@ -6069,7 +6069,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           value: f.$1,
                           child: Text(
                             AppLocalizations.of(context).charFieldLabel(f.$1),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: context.colors.textSecondary,
                               fontSize: 13,
                             ),
@@ -6249,7 +6249,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context).ugcEmotionBgmTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 color: context.colors.textDisabled,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -6270,7 +6270,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           '애': AppLocalizations.of(context).ugcEmotionSadness,
                           '락': AppLocalizations.of(context).ugcEmotionPleasure,
                         }[emotion]!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: context.colors.textDisabled,
                           fontSize: 11,
                         ),
@@ -6335,7 +6335,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (onDelete != null)
           GestureDetector(
             onTap: onDelete,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.only(left: 6),
               child: Icon(Icons.close, color: context.colors.border, size: 16),
             ),
@@ -6350,7 +6350,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       alignment: Alignment.centerRight,
       child: Text(
         '$minimum${AppLocalizations.of(context).ugcExtractProgressCharUnit} 이상',
-        style: const TextStyle(
+        style: TextStyle(
           color: context.colors.error,
           fontSize: 11,
         ),
@@ -6430,7 +6430,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const SizedBox(height: 16),
           Text(
             '$total / 100',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 48,
               fontWeight: FontWeight.bold,
               color: context.colors.textPrimary,
@@ -6489,7 +6489,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   backgroundColor: context.colors.accent,
                 ),
                 child: _isLoading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
@@ -6499,7 +6499,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       )
                     : Text(
                         AppLocalizations.of(context).ugcEvalRegisterButton,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: context.colors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
@@ -6511,7 +6511,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               children: [
                 const SizedBox(height: 8),
                 if (!isAppropriate)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 8),
                     child: Text(
                       'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\n콘텐츠의 NSFW 설정을 확인해 주세요.',
@@ -6527,7 +6527,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   const SizedBox(height: 4),
                   Text(
                     _formatNextEvalTime(_nextEvaluationAt!),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: context.colors.warning,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -6554,7 +6554,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           Text(label, style: TextStyle(color: context.colors.textSecondary)),
           Text(
             '${score ?? 0}${AppLocalizations.of(context).ugcEvalScoreSuffix}',
-            style: const TextStyle(
+            style: TextStyle(
               color: context.colors.textPrimary,
               fontWeight: FontWeight.bold,
             ),
@@ -6623,7 +6623,7 @@ class _MediaPickerDialog extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorWidget: (_, __, ___) => Container(
                           color: context.colors.scaffoldBg.withValues(alpha: 0.26),
-                          child: const Icon(
+                          child: Icon(
                             Icons.broken_image,
                             color: context.colors.border,
                           ),
