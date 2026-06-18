@@ -924,14 +924,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         session['turn_count'] as int? ?? session['total_turns'] as int? ?? 0;
     final unread = instanceId != null ? (unreadCounts[instanceId] ?? 0) : 0;
 
-    return GestureDetector(
-      onTap: () => _runGameStart(() => _resumeWithSession(
-        sessionId,
-        contentId,
-        isMyContent: isMyContent,
-        instanceId: instanceId,
-      )),
-      child: Container(
+    return Container(
         width: 200,
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
         decoration: BoxDecoration(
@@ -941,7 +934,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         child: Row(
           children: [
-            Stack(
+            GestureDetector(
+              onTap: () => _runGameStart(() => _resumeWithSession(
+                sessionId,
+                contentId,
+                isMyContent: isMyContent,
+                instanceId: instanceId,
+              )),
+              child: Stack(
               clipBehavior: Clip.none,
               children: [
                 Icon(
@@ -968,6 +968,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
               ],
+            ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1002,7 +1003,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ),
-      ),
     );
   }
 
