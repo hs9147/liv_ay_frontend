@@ -12,6 +12,7 @@ import 'providers/image_styles_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/auth_screen.dart';
+import 'services/deep_link_service.dart';
 import 'services/purchase_manager.dart';
 
 void main() async {
@@ -26,6 +27,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await DeepLinkService.instance.init();
 
   // google_mobile_ads / in_app_purchase 는 웹 미지원 — 모바일에서만 초기화
   if (!kIsWeb) {

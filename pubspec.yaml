@@ -36,6 +36,8 @@ dependencies:
   audio_session: ^0.2.3
   http: ^1.2.2
   cached_network_image: ^3.4.1
+  app_links: ^6.4.0
+  share_plus: ^11.0.0
 
 dev_dependencies:
   flutter_test:

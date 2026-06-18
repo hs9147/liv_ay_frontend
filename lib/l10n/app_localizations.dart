@@ -995,6 +995,8 @@ class AppLocalizations {
   String get authNotificationConsentLabel => _t('authNotificationConsentLabel');
   String get notificationPanelTitle => _t('notificationPanelTitle');
   String get notificationPanelEmpty => _t('notificationPanelEmpty');
+  String get multiLobbyInviteShareTooltip => _t('multiLobbyInviteShareTooltip');
+  String get multiLobbyInviteShareText => _t('multiLobbyInviteShareText');
   String get settingsThemeSection => _t('settingsThemeSection');
   String get settingsThemeLabel => _t('settingsThemeLabel');
   String get settingsThemeLight => _t('settingsThemeLight');
@@ -1831,6 +1833,8 @@ class AppLocalizations {
     'multiLobbyCreateError': '세션 생성에 실패했습니다.',
     'multiLobbyRoomCreateError': '방 생성에 실패했습니다.',
     'multiLobbyInviteTooltip': '초대 코드 복사',
+    'multiLobbyInviteShareTooltip': '초대 링크 공유',
+    'multiLobbyInviteShareText': '라이브에이에서 함께 플레이해요!',
     'multiLobbyNewRoom': '새 방 만들기',
     'multiLobbyJoinCodeHint': '초대 코드를 입력하세요',
     'multiLobbyEnterButton': '입장',
@@ -2768,6 +2772,8 @@ class AppLocalizations {
     'multiLobbyCreateError': 'Failed to create session.',
     'multiLobbyRoomCreateError': 'Failed to create room.',
     'multiLobbyInviteTooltip': 'Copy invite code',
+    'multiLobbyInviteShareTooltip': 'Share invite link',
+    'multiLobbyInviteShareText': "Let's play together on Liv_ay!",
     'multiLobbyNewRoom': 'New Room',
     'multiLobbyJoinCodeHint': 'Enter invite code',
     'multiLobbyEnterButton': 'Enter',
@@ -3601,6 +3607,8 @@ class AppLocalizations {
     'multiLobbyCreateError': 'パーティ作成失敗',
     'multiLobbyRoomCreateError': 'ルーム作成失敗',
     'multiLobbyInviteTooltip': '招待コードをコピー',
+    'multiLobbyInviteShareTooltip': '招待リンクを共有',
+    'multiLobbyInviteShareText': 'Liv_ayで一緒にプレイしよう！',
     'multiLobbyNewRoom': '新しいルームを作成',
     'multiLobbyJoinCodeHint': '招待コード (6桁)',
     'multiLobbyEnterButton': '入室',
@@ -4429,6 +4437,8 @@ class AppLocalizations {
     'multiLobbyCreateError': '组队失败',
     'multiLobbyRoomCreateError': '房间创建失败',
     'multiLobbyInviteTooltip': '复制邀请码',
+    'multiLobbyInviteShareTooltip': '分享邀请链接',
+    'multiLobbyInviteShareText': '一起来Liv_ay玩吧！',
     'multiLobbyNewRoom': '创建新房间',
     'multiLobbyJoinCodeHint': '邀请码（6位）',
     'multiLobbyEnterButton': '进入',

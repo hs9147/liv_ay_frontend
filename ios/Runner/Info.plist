@@ -75,10 +75,17 @@
       <dict>
         <key>CFBundleTypeRole</key>
         <string>Editor</string>
-
         <key>CFBundleURLSchemes</key>
         <array>
           <string>com.googleusercontent.apps.131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v</string>
+        </array>
+      </dict>
+      <dict>
+        <key>CFBundleTypeRole</key>
+        <string>Viewer</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>livay</string>
         </array>
       </dict>
     </array>

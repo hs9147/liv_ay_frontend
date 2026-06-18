@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
+import '../services/deep_link_service.dart';
 import '../widgets/notification_panel.dart';
 import 'multi_gameplay_screen.dart';
 
@@ -88,6 +90,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).multiLobbyInviteCopied)),
     );
+  }
+
+  void _shareInvite(String roomCode) {
+    final link = DeepLinkService.buildInviteLink(roomCode);
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(ShareParams(text: '${l10n.multiLobbyInviteShareText}\n$link'));
   }
 
   void _showNotificationSheet(String instanceId) {
@@ -289,6 +297,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               icon: const Icon(Icons.copy, color: Colors.white70),
               tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
               onPressed: () => _copyCode(room.roomCode),
+            ),
+            IconButton(
+              icon: const Icon(Icons.share_outlined, color: Colors.white70),
+              tooltip: AppLocalizations.of(context).multiLobbyInviteShareTooltip,
+              onPressed: () => _shareInvite(room.roomCode),
             ),
           ],
         ],
