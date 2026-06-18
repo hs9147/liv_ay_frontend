@@ -973,6 +973,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         setState(() {
           _evalResult = evalRes;
+          _isAppropriate = evalRes['is_appropriate'] as bool? ?? true;
           final total = evalRes['total'] as int? ?? 0;
           if (total >= 60) _contentStatus = 'saved';
           final nextAt = evalRes['next_evaluation_at'] as String?;
@@ -6435,23 +6436,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             _evalResult!['interactivity'] as int?,
           ),
           const SizedBox(height: 24),
-          if (_isAppropriate != null)
+          if (_evalResult!['is_nsfw'] != null)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('콘텐츠 적합성', style: TextStyle(color: Colors.white70)),
+                const Text('NSFW 여부', style: TextStyle(color: Colors.white70)),
                 Row(
                   children: [
                     Icon(
-                      isAppropriate ? Icons.check_circle : Icons.cancel,
-                      color: isAppropriate ? Colors.greenAccent : Colors.redAccent,
+                      (_evalResult!['is_nsfw'] == true) ? Icons.warning_amber : Icons.check_circle,
+                      color: (_evalResult!['is_nsfw'] == true) ? Colors.orangeAccent : Colors.greenAccent,
                       size: 16,
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      isAppropriate ? '적합' : '부적합',
+                      (_evalResult!['is_nsfw'] == true) ? 'NSFW' : '일반',
                       style: TextStyle(
-                        color: isAppropriate ? Colors.greenAccent : Colors.redAccent,
+                        color: (_evalResult!['is_nsfw'] == true) ? Colors.orangeAccent : Colors.greenAccent,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -6495,7 +6496,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   const Padding(
                     padding: EdgeInsets.only(bottom: 8),
                     child: Text(
-                      '비성인작에 성인 전용 내용이 포함되어 등록할 수 없습니다.\nNSFW 설정을 확인해 주세요.',
+                      'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\n콘텐츠의 NSFW 설정을 확인해 주세요.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.redAccent, fontSize: 12),
                     ),
