@@ -35,6 +35,7 @@ class MultiGameState {
   final MultiGameError? error;
   final bool isWaiting;        // sync 모드: 다른 파티원 제출 대기 중
   final GameScene? soloScene;  // 개인행동 중 별도 장면
+  final String? warningMessage; // 안전 필터 경고 메시지
 
   const MultiGameState({
     this.room,
@@ -42,6 +43,7 @@ class MultiGameState {
     this.error,
     this.isWaiting = false,
     this.soloScene,
+    this.warningMessage,
   });
 
   MultiGameState copyWith({
@@ -50,12 +52,14 @@ class MultiGameState {
     MultiGameError? Function()? error,
     bool? isWaiting,
     GameScene? Function()? soloScene,
+    String? Function()? warningMessage,
   }) => MultiGameState(
     room: room != null ? room() : this.room,
     isLoading: isLoading ?? this.isLoading,
     error: error != null ? error() : this.error,
     isWaiting: isWaiting ?? this.isWaiting,
     soloScene: soloScene != null ? soloScene() : this.soloScene,
+    warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
   );
 
   Party? myParty(String uid) => room?.myParty(uid);
@@ -324,10 +328,13 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
           } catch (_) {}
         }
       }
+      final warning = res['warning_message'] as String?
+          ?? newSoloScene?.warningMessage;
       state = state.copyWith(
         isLoading: false,
         isWaiting: waiting,
         soloScene: newSoloScene != null ? () => newSoloScene : null,
+        warningMessage: () => warning,
       );
       return true;
     } catch (e) {
@@ -429,10 +436,17 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
                 try {
                   final data = jsonDecode(jsonStr) as Map<String, dynamic>;
                   final room = MultiInstance.fromJson(data);
+                  final myPartyId = room.myPartyId(_currentUid);
+                  final partyScene = myPartyId != null
+                      ? room.parties[myPartyId]?.displayScene
+                      : null;
                   state = state.copyWith(
                     room: () => room,
                     isLoading: false,
                     isWaiting: _shouldKeepWaiting(room),
+                    warningMessage: partyScene?.warningMessage != null
+                        ? () => partyScene!.warningMessage
+                        : null,
                   );
                 } catch (e) {
                   debugPrint('SSE parse error: $e');
@@ -516,6 +530,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
   }
 
   void clearError() => state = state.copyWith(error: () => null);
+  void clearWarning() => state = state.copyWith(warningMessage: () => null);
 
   void reset() {
     _cancelSse();

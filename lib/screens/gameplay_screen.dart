@@ -344,12 +344,35 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
+  void _showWarningBanner(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: Colors.orange.shade800,
+        duration: const Duration(seconds: 5),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _showHint(Choice choice) async {
     if (_loadingHintChoiceId != null) return;
     setState(() => _loadingHintChoiceId = choice.id);
     try {
       final res = await apiClient.getChoiceHint(widget.sessionId, choice.id);
       if (!mounted) return;
+      final hintWarning = res['warning_message'] as String?;
+      if (hintWarning != null) _showWarningBanner(hintWarning);
+      final coinBalance = (res['coin_balance'] as num?)?.toInt();
+      if (coinBalance != null) {
+        ref.read(userProvider.notifier).syncBalance(coinBalance);
+      }
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -1265,6 +1288,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     ref.listen<GameState>(gameStateProvider, (prev, next) {
       if (prev?.currentScene?.sceneId != next.currentScene?.sceneId) {
         _ttsCache.clear();
+        final balance = next.currentScene?.coinBalance;
+        if (balance != null && balance > 0) {
+          ref.read(userProvider.notifier).syncBalance(balance);
+        }
       }
       final error = next.fatalError;
       if (error != null && error != prev?.fatalError) {
@@ -1309,6 +1336,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       }
       if (next.shouldShowRating && !(prev?.shouldShowRating ?? false)) {
         _showRatingDialogSafe();
+      }
+      final warning = next.warningMessage;
+      if (warning != null && warning != prev?.warningMessage) {
+        _showWarningBanner(warning);
+        ref.read(gameStateProvider.notifier).clearWarning();
       }
     });
 

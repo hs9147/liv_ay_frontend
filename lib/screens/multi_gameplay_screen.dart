@@ -229,6 +229,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         }
         ref.read(multiGameProvider.notifier).clearError();
       }
+      final warning = next.warningMessage;
+      if (warning != null && warning != prev?.warningMessage && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(warning)),
+              ],
+            ),
+            backgroundColor: Colors.orange.shade800,
+            duration: const Duration(seconds: 5),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        ref.read(multiGameProvider.notifier).clearWarning();
+      }
     });
 
     final scene = party.displayScene;

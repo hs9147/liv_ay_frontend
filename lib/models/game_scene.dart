@@ -11,6 +11,7 @@ class GameScene {
   final List<Map<String, dynamic>> ttsConfigs;
   final int coinBalance;
   final int turnCount;
+  final String? warningMessage;
 
   GameScene({
     required this.sceneId, required this.situation,
@@ -19,6 +20,7 @@ class GameScene {
     required this.dialogue, this.choices,
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
     this.coinBalance = 0, this.turnCount = 0,
+    this.warningMessage,
   });
 
   factory GameScene.fromJson(Map<String, dynamic> json) {
@@ -46,6 +48,7 @@ class GameScene {
           .toList() ?? [],
       coinBalance: (json['coin_balance'] as num?)?.toInt() ?? 0,
       turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
+      warningMessage: json['warning_message'] as String?,
     );
   }
 }
