@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as dev;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +62,10 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub1;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub2;
 
+  // ── 폴링 fallback (Firestore 리스너 실패 시) ──────
+  Timer? _pollTimer;
+  bool _firestoreOk = false;
+
   @override
   void initState() {
     super.initState();
@@ -68,10 +73,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _tabController.addListener(_onTabChanged);
     _loadPartyInitial();
     _subscribePartyChat();
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted && !_firestoreOk) _startPolling();
+    });
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _partyChatSub?.cancel();
     _dmSub1?.cancel();
     _dmSub2?.cancel();
@@ -102,11 +111,15 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         .orderBy('sent_at')
         .limitToLast(100)
         .snapshots()
-        .listen(_onPartySnapshot, onError: (_) {});
+        .listen(_onPartySnapshot, onError: (e) {
+      dev.log('PartyChatPanel: Firestore party listener error: $e');
+      _startPolling();
+    });
   }
 
   void _onPartySnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
     if (!mounted) return;
+    _firestoreOk = true;
     var added = false;
     for (final change in snapshot.docChanges) {
       if (change.type != DocumentChangeType.added) continue;
@@ -123,6 +136,62 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _scrollToBottom();
   }
 
+  // ── 폴링 fallback ────────────────────────────────
+  void _startPolling() {
+    if (_pollTimer != null) return;
+    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => _pollMessages());
+  }
+
+  Future<void> _pollMessages() async {
+    if (!mounted) return;
+    try {
+      final raw = await apiClient.getPartyChat(
+        widget.instanceId, widget.partyId, limit: 50,
+      );
+      final list = _parseMsgs(raw);
+      var added = false;
+      for (final m in list) {
+        if (_seenParty.add(m.messageId)) {
+          _partyMsgs.add(m);
+          added = true;
+        }
+      }
+      if (!added || !mounted) return;
+      setState(_sortParty);
+      if (_partyMsgs.isNotEmpty) _oldestPartyId = _partyMsgs.first.messageId;
+      widget.onNewMessage?.call();
+      _scrollToBottom();
+
+      // DM 폴링
+      final dmTarget = _selectedDmUid;
+      if (dmTarget != null) {
+        final rawDm = await apiClient.getDm(widget.instanceId, dmTarget);
+        final dmList = _parseMsgs(rawDm);
+        var dmAdded = false;
+        var newFromOther = 0;
+        for (final m in dmList) {
+          if (_seenDm.add(m.messageId)) {
+            _dmMsgs.add(m);
+            dmAdded = true;
+            if (m.senderUid != widget.myUid) newFromOther++;
+          }
+        }
+        if (dmAdded && mounted) {
+          setState(() {
+            _sortDm();
+            if (_tabController.index != 1 && newFromOther > 0) {
+              _unreadDm += newFromOther;
+            }
+          });
+          widget.onNewMessage?.call();
+          _scrollToBottom();
+        }
+      }
+    } catch (e) {
+      dev.log('PartyChatPanel: poll error: $e');
+    }
+  }
+
   void _subscribeDm(String targetUid) {
     _cancelDmSubs();
     _dmSub1 = _messagesCollection
@@ -131,19 +200,26 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         .where('target_uid', isEqualTo: targetUid)
         .orderBy('sent_at')
         .snapshots()
-        .listen((s) => _onDmSnapshot(s, targetUid), onError: (_) {});
+        .listen((s) => _onDmSnapshot(s, targetUid), onError: (e) {
+      dev.log('PartyChatPanel: Firestore DM listener error: $e');
+      _startPolling();
+    });
     _dmSub2 = _messagesCollection
         .where('type', isEqualTo: 'dm')
         .where('sender_uid', isEqualTo: targetUid)
         .where('target_uid', isEqualTo: widget.myUid)
         .orderBy('sent_at')
         .snapshots()
-        .listen((s) => _onDmSnapshot(s, targetUid), onError: (_) {});
+        .listen((s) => _onDmSnapshot(s, targetUid), onError: (e) {
+      dev.log('PartyChatPanel: Firestore DM listener error: $e');
+      _startPolling();
+    });
   }
 
   void _onDmSnapshot(
       QuerySnapshot<Map<String, dynamic>> snapshot, String targetUid) {
     if (!mounted || _selectedDmUid != targetUid) return;
+    _firestoreOk = true;
     var added = false;
     var newFromOther = 0;
     for (final change in snapshot.docChanges) {
