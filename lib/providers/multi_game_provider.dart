@@ -16,6 +16,7 @@ enum MultiGameErrorType {
   insufficientCoin, // 402 또는 코인 부족
   gameInactive,     // 400: 게임이 활성 상태가 아님
   permissionDenied, // 403: 권한 없음 (조용히 무시)
+  conflict,         // 409: 중복 선택 등 충돌
   network,
 }
 
@@ -92,6 +93,8 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
           return MultiGameError(MultiGameErrorType.insufficientCoin, api.message);
         case 403:
           return MultiGameError(MultiGameErrorType.permissionDenied, api.message);
+        case 409:
+          return MultiGameError(MultiGameErrorType.conflict, api.message);
         case 400:
           final isCoinError = api.message.toLowerCase().contains('coin');
           return MultiGameError(
