@@ -410,6 +410,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       final response = await _sseClient!.send(request);
       if (response.statusCode != 200) {
         debugPrint('SSE HTTP ${response.statusCode}');
+        if (response.statusCode == 404 || response.statusCode == 410) return;
         Future.delayed(const Duration(seconds: 5), () {
           if (!_disposed) _listenSse(instanceId);
         });
@@ -462,6 +463,8 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
           });
         },
         onDone: () {
+          if (_disposed) return;
+          if (state.room?.status == InstanceStatus.ended) return;
           Future.delayed(const Duration(seconds: 3), () {
             if (!_disposed) _listenSse(instanceId);
           });
