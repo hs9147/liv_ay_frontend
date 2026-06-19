@@ -624,12 +624,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   }
 
   String _displayName(ChatMessage msg) {
+    final nick = msg.senderNickname;
     final charName = msg.senderCharacterName;
-    if (charName == null || charName.isEmpty) return msg.senderNickname;
-    if (msg.type == ChatType.dm && !widget.room.characterSelectionPublic) {
-      return msg.senderNickname;
+    if (widget.room.characterSelectionPublic &&
+        charName != null &&
+        charName.isNotEmpty) {
+      return '$nick($charName)';
     }
-    return charName;
+    return nick;
   }
 
   Widget _buildBubble(ChatMessage msg) {
