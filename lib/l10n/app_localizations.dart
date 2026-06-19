@@ -779,6 +779,12 @@ class AppLocalizations {
   String get ugcEventsSection => _t('ugcEventsSection');
   String get ugcAudioSection => _t('ugcAudioSection');
   String get ugcEvalButton => _t('ugcEvalButton');
+  String get ugcFloatingTop => _t('ugcFloatingTop');
+  String get ugcFloatingCharacters => _t('ugcFloatingCharacters');
+  String get ugcFloatingRelations => _t('ugcFloatingRelations');
+  String get ugcFloatingEvents => _t('ugcFloatingEvents');
+  String get ugcFloatingMusic => _t('ugcFloatingMusic');
+  String get ugcFloatingRegister => _t('ugcFloatingRegister');
   String get ugcValidationTitleEmpty => _t('ugcValidationTitleEmpty');
   String ugcValidationCharName(int i) =>
       _f('ugcValidationCharName', {'index': '${i + 1}'});
@@ -1428,6 +1434,12 @@ class AppLocalizations {
     'ugcEventsSection': '사건',
     'ugcAudioSection': '🎵 오디오 설정',
     'ugcEvalButton': '흥행 기대치 평가하기',
+    'ugcFloatingTop': '맨위',
+    'ugcFloatingCharacters': '인물',
+    'ugcFloatingRelations': '관계',
+    'ugcFloatingEvents': '사건',
+    'ugcFloatingMusic': '음악',
+    'ugcFloatingRegister': '등록',
     'ugcValidationTitleEmpty': '콘텐츠 제목을 입력해 주세요.',
     'ugcValidationCharName': '캐릭터 {index}의 이름을 입력해 주세요.',
     'ugcValidationSynopsisShort':
@@ -2355,6 +2367,12 @@ class AppLocalizations {
     'ugcEventsSection': 'Events',
     'ugcAudioSection': '🎵 Audio Settings',
     'ugcEvalButton': 'Hit Potential Evaluation',
+    'ugcFloatingTop': 'Top',
+    'ugcFloatingCharacters': 'Characters',
+    'ugcFloatingRelations': 'Relations',
+    'ugcFloatingEvents': 'Events',
+    'ugcFloatingMusic': 'Music',
+    'ugcFloatingRegister': 'Register',
     'ugcValidationTitleEmpty': 'Please enter a content title.',
     'ugcValidationCharName': 'Please enter a name for Character {index}.',
     'ugcValidationSynopsisShort':
@@ -3291,6 +3309,12 @@ class AppLocalizations {
     'ugcEventsSection': 'イベント',
     'ugcAudioSection': '🎵 オーディオ設定',
     'ugcEvalButton': 'ヒット可能性評価',
+    'ugcFloatingTop': 'トップ',
+    'ugcFloatingCharacters': '人物',
+    'ugcFloatingRelations': '関係',
+    'ugcFloatingEvents': 'イベント',
+    'ugcFloatingMusic': '音楽',
+    'ugcFloatingRegister': '登録',
     'ugcValidationTitleEmpty': 'コンテンツタイトルを入力してください。',
     'ugcValidationCharName': 'キャラクター{index}の名前を入力してください。',
     'ugcValidationSynopsisShort': 'あらすじは最低{min}文字必要です。（現在：{current}）',
@@ -4132,6 +4156,12 @@ class AppLocalizations {
     'ugcEventsSection': '事件',
     'ugcAudioSection': '🎵 音频设置',
     'ugcEvalButton': '评估爆款潜力',
+    'ugcFloatingTop': '顶部',
+    'ugcFloatingCharacters': '人物',
+    'ugcFloatingRelations': '关系',
+    'ugcFloatingEvents': '事件',
+    'ugcFloatingMusic': '音乐',
+    'ugcFloatingRegister': '注册',
     'ugcValidationTitleEmpty': '请输入内容标题。',
     'ugcValidationCharName': '请输入角色{index}的名字。',
     'ugcValidationSynopsisShort': '简介至少需要{min}个字符。（当前：{current}）',

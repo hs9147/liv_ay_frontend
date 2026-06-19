@@ -31,12 +31,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final _contextCtrl = TextEditingController();
   final _eraCtrl = TextEditingController();
   final _gameRulesCtrl = TextEditingController();
+  final _scrollController = ScrollController();
+
+  final _keyCharacters = GlobalKey();
+  final _keyRelationships = GlobalKey();
+  final _keyEvents = GlobalKey();
+  final _keyAudio = GlobalKey();
+  final _keyEval = GlobalKey();
 
   final List<_CharacterInput> _characters = [_CharacterInput()..isProtagonist = true];
   final List<_RelationshipInput> _relationships = [];
   final List<_EventInput> _events = [];
 
   bool _isLoading = false;
+  bool _isMerging = false;
   bool _isGeneratingCover = false;
   final Set<int> _generatingCharacterIndices = {};
   bool _isExtractingStructure = false;
@@ -236,6 +244,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _contextCtrl.dispose();
     _eraCtrl.dispose();
     _gameRulesCtrl.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -1098,7 +1107,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return;
 
     // Step 3: API 호출
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _isMerging = true; });
     try {
       await apiClient.mergeCharacters(
         _contentId!,
@@ -1124,7 +1133,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   : l10n.ugcCharMergeErrorNetwork;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() { _isLoading = false; _isMerging = false; });
     }
   }
 
@@ -3111,6 +3120,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
 
+    void scrollTo(GlobalKey key) {
+      final ctx = key.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+      }
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
@@ -3171,10 +3187,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ? Center(
                 child: CircularProgressIndicator(color: context.colors.accent),
               )
-            : GestureDetector(
+            : Stack(
+                children: [
+                  AbsorbPointer(
+                    absorbing: _isMerging,
+                    child: Opacity(
+                      opacity: _isMerging ? 0.4 : 1.0,
+                      child: GestureDetector(
                 // 등록 상태에서 아무 항목을 탭하면 수정 잠금 해제 다이얼로그 표시
                 onTap: _isRegistrationLocked ? _confirmUnlockEdit : null,
                 child: SingleChildScrollView(
+                controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
                 child: AbsorbPointer(
                   absorbing: _isRegistrationLocked,
@@ -4032,6 +4055,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 24),
 
                     // 캐릭터 섹션
+                    SizedBox(key: _keyCharacters),
                     _buildSectionHeader(
                       AppLocalizations.of(context).ugcCharactersSection,
                       '${_characters.length}/$maxChars${AppLocalizations.of(context).ugcPlayersSuffix}',
@@ -4058,6 +4082,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 24),
 
                     // 인물관계 섹션
+                    SizedBox(key: _keyRelationships),
                     _buildSectionHeader(
                       AppLocalizations.of(context).ugcRelationshipsSection,
                       '${_relationships.length}${AppLocalizations.of(context).ugcCountSuffix}',
@@ -4073,6 +4098,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 24),
 
                     // 사건 섹션
+                    SizedBox(key: _keyEvents),
                     _buildSectionHeader(
                       AppLocalizations.of(context).ugcEventsSection,
                       '${_events.length}${AppLocalizations.of(context).ugcCountSuffix}',
@@ -4091,9 +4117,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     const SizedBox(height: 24),
 
                     // 오디오 설정 섹션
+                    SizedBox(key: _keyAudio),
                     _buildAudioSettingsSection(),
 
                     const SizedBox(height: 32),
+                    SizedBox(key: _keyEval),
                     if (_evalResult == null)
                       SizedBox(
                         width: double.infinity,
@@ -4131,6 +4159,33 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ),
               ),
+            ),
+          ),
+          if (_isMerging)
+            Center(
+              child: CircularProgressIndicator(color: context.colors.accent),
+            ),
+          Positioned(
+            right: 8,
+            bottom: 16,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _FloatingIndexButton(icon: Icons.vertical_align_top, label: AppLocalizations.of(context).ugcFloatingTop, onTap: () => _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)),
+                const SizedBox(height: 4),
+                _FloatingIndexButton(icon: Icons.person, label: AppLocalizations.of(context).ugcFloatingCharacters, onTap: () => scrollTo(_keyCharacters)),
+                const SizedBox(height: 4),
+                _FloatingIndexButton(icon: Icons.people, label: AppLocalizations.of(context).ugcFloatingRelations, onTap: () => scrollTo(_keyRelationships)),
+                const SizedBox(height: 4),
+                _FloatingIndexButton(icon: Icons.event_note, label: AppLocalizations.of(context).ugcFloatingEvents, onTap: () => scrollTo(_keyEvents)),
+                const SizedBox(height: 4),
+                _FloatingIndexButton(icon: Icons.music_note, label: AppLocalizations.of(context).ugcFloatingMusic, onTap: () => scrollTo(_keyAudio)),
+                const SizedBox(height: 4),
+                _FloatingIndexButton(icon: Icons.star, label: AppLocalizations.of(context).ugcFloatingRegister, onTap: () => scrollTo(_keyEval)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -6645,6 +6700,33 @@ class _MediaPickerDialog extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FloatingIndexButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _FloatingIndexButton({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: context.colors.cardBg.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: context.colors.border.withValues(alpha: 0.3)),
+        ),
+        child: Tooltip(
+          message: label,
+          child: Icon(icon, size: 18, color: context.colors.textSecondary),
+        ),
       ),
     );
   }
