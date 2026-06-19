@@ -81,19 +81,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     await ref.read(multiGameProvider.notifier).processTimeout();
   }
 
-  // ── 캐릭터명 → 닉네임 치환 ──────────────────────────────────────
-
-  String _replaceCharNames(String text, Party party, MultiInstance room) {
-    for (final m in party.members.values) {
-      final charName = m.characterName;
-      if (charName == null || charName.isEmpty) continue;
-      final nick = room.roomPlayers[m.uid]?.nickname;
-      if (nick == null || nick.isEmpty) continue;
-      text = text.replaceAll(charName, nick);
-    }
-    return text;
-  }
-
   // ── 행동 제출 ─────────────────────────────────────────────────
 
   Future<void> _submitChoice(int choiceId) async {
@@ -427,7 +414,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                             ),
                           )
                         : displayScene != null
-                            ? _buildSceneView(displayScene, state.isWaiting, party, room)
+                            ? _buildSceneView(displayScene, state.isWaiting)
                             : Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -624,28 +611,40 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Widget _buildSceneView(GameScene scene, bool isWaiting, Party party, MultiInstance room) {
-    final situation = _replaceCharNames(scene.situation, party, room);
-    final dialogue = _replaceCharNames(scene.dialogue, party, room);
+  Widget _buildSceneView(GameScene scene, bool isWaiting) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 상황 설명
-          if (situation.isNotEmpty) ...[
+          if (scene.situation.isNotEmpty) ...[
             Text(
-              situation,
+              scene.situation,
               style: TextStyle(
                 color: context.colors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
             ),
+            const SizedBox(height: 8),
+          ],
+          // 행동 결과
+          if (scene.outcomeDescription != null &&
+              scene.outcomeDescription!.isNotEmpty) ...[
+            Text(
+              scene.outcomeDescription!,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 12,
+                height: 1.5,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
             const SizedBox(height: 12),
           ],
           // 대화
-          if (dialogue.isNotEmpty)
+          if (scene.dialogue.isNotEmpty)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -654,7 +653,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 border: Border.all(color: context.colors.divider),
               ),
               child: Text(
-                dialogue,
+                scene.dialogue,
                 style: TextStyle(
                   color: context.colors.textPrimary,
                   fontSize: 15,
@@ -875,7 +874,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                     ),
-                    child: Text(_replaceCharNames(c.text, party, room)),
+                    child: Text(c.text),
                   ),
                 ),
               ),
