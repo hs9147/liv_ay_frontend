@@ -1093,6 +1093,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final myMember = party.members[myUid];
     final myCharId = myMember?.characterId;
 
+    // 같은 파티의 다른 멤버가 이미 선택한 캐릭터 → 중복 선택 불가
+    final takenByOthers = <String, String>{}; // characterId -> uid
+    for (final m in party.members.values) {
+      if (!m.isActive || m.uid == myUid) continue;
+      final cid = m.characterId;
+      if (cid != null) takenByOthers[cid] = m.uid;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1110,32 +1118,75 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             final stat = c['static'] as Map<String, dynamic>? ?? {};
             final name = stat['name'] as String? ?? cId;
             final selected = cId == myCharId;
+            final takenByUid = takenByOthers[cId];
+            final taken = takenByUid != null;
+            final takenByName = taken
+                ? (room.roomPlayers[takenByUid]?.nickname.isNotEmpty == true
+                    ? room.roomPlayers[takenByUid]!.nickname
+                    : takenByUid.substring(0, 6))
+                : null;
+
+            final Color bgColor;
+            final Color borderColor;
+            final Color textColor;
+            if (selected) {
+              bgColor = context.colors.accent.withOpacity(0.2);
+              borderColor = context.colors.accent;
+              textColor = context.colors.accent;
+            } else if (taken) {
+              bgColor = context.colors.divider.withOpacity(0.4);
+              borderColor = context.colors.divider;
+              textColor = context.colors.textDisabled;
+            } else {
+              bgColor = context.colors.divider;
+              borderColor = context.colors.divider;
+              textColor = context.colors.textTertiary;
+            }
+
             return GestureDetector(
-              onTap: () =>
-                  ref.read(multiGameProvider.notifier).selectCharacter(cId),
+              // 다른 플레이어가 선택한 캐릭터는 탭 비활성화
+              onTap: taken
+                  ? null
+                  : () => ref
+                      .read(multiGameProvider.notifier)
+                      .selectCharacter(cId),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: selected
-                      ? context.colors.accent.withOpacity(0.2)
-                      : context.colors.divider,
+                  color: bgColor,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: selected
-                        ? context.colors.accent
-                        : context.colors.divider,
-                  ),
+                  border: Border.all(color: borderColor),
                 ),
-                child: Text(
-                  name,
-                  style: TextStyle(
-                    color: selected ? context.colors.accent : context.colors.textTertiary,
-                    fontSize: 12,
-                    fontWeight:
-                        selected ? FontWeight.bold : FontWeight.normal,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (taken) ...[
+                      Icon(Icons.lock,
+                          size: 11, color: context.colors.textDisabled),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 12,
+                        fontWeight:
+                            selected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                    if (takenByName != null) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        '($takenByName)',
+                        style: TextStyle(
+                          color: context.colors.textDisabled,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             );

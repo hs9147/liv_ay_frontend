@@ -260,11 +260,35 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final instanceId = state.room?.instanceId;
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return;
+
+    // 낙관적 업데이트: 선택을 화면에 먼저 반영하고, 서버 오류 시 롤백한다.
+    final previousRoom = state.room;
+    _applyLocalCharacterSelection(partyId, _currentUid, characterId);
     try {
       await _api.selectMultiCharacter(instanceId, partyId, characterId);
     } catch (e) {
-      state = state.copyWith(error: () => _classifyError(e));
+      // 실패 시 선택 취소 (이전 상태로 복원)
+      state = state.copyWith(
+        room: () => previousRoom,
+        error: () => _classifyError(e),
+      );
     }
+  }
+
+  /// 내 캐릭터 선택을 로컬 상태에 즉시 반영한다. (SSE 도착 전 선반영용)
+  void _applyLocalCharacterSelection(
+      String partyId, String uid, String characterId) {
+    final room = state.room;
+    if (room == null) return;
+    final party = room.parties[partyId];
+    final member = party?.members[uid];
+    if (party == null || member == null) return;
+
+    final updatedMembers = Map<String, PartyMember>.from(party.members)
+      ..[uid] = member.copyWith(characterId: () => characterId);
+    final updatedParties = Map<String, Party>.from(room.parties)
+      ..[partyId] = party.copyWith(members: updatedMembers);
+    state = state.copyWith(room: () => room.copyWith(parties: updatedParties));
   }
 
   // ── 행동 제출 ─────────────────────────────────────────────────
