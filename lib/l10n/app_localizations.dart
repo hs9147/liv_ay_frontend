@@ -680,6 +680,12 @@ class AppLocalizations {
       _t('gameMultiExitEndConfirmTitle');
   String get gameMultiExitEndConfirmMessage =>
       _t('gameMultiExitEndConfirmMessage');
+  String get gameMultiExitLeave => _t('gameMultiExitLeave');
+  String get gameMultiExitLeaveDesc => _t('gameMultiExitLeaveDesc');
+  String get gameMultiExitLeaveConfirmTitle =>
+      _t('gameMultiExitLeaveConfirmTitle');
+  String get gameMultiExitLeaveConfirmMessage =>
+      _t('gameMultiExitLeaveConfirmMessage');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1332,6 +1338,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': '게임을 종료하고 이어하기 슬롯에서 삭제됩니다.',
     'gameMultiExitEndConfirmTitle': '게임을 종료할까요?',
     'gameMultiExitEndConfirmMessage': '게임을 종료하면 이어하기 슬롯에서 삭제됩니다.',
+    'gameMultiExitLeave': '게임 나가기',
+    'gameMultiExitLeaveDesc': '파티에서 나갑니다. 게임은 계속 진행됩니다.',
+    'gameMultiExitLeaveConfirmTitle': '게임에서 나갈까요?',
+    'gameMultiExitLeaveConfirmMessage': '파티에서 나가면 다시 참여할 수 없습니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -2248,6 +2258,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': 'End the game and remove it from your save slots.',
     'gameMultiExitEndConfirmTitle': 'End the game?',
     'gameMultiExitEndConfirmMessage': 'The game will be ended and removed from your save slots.',
+    'gameMultiExitLeave': 'Leave game',
+    'gameMultiExitLeaveDesc': 'Leave the party. The game will continue.',
+    'gameMultiExitLeaveConfirmTitle': 'Leave the game?',
+    'gameMultiExitLeaveConfirmMessage': 'You cannot rejoin after leaving the party.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -3181,6 +3195,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': 'ゲームを終了し、セーブスロットから削除されます。',
     'gameMultiExitEndConfirmTitle': 'ゲームを終了しますか？',
     'gameMultiExitEndConfirmMessage': 'ゲームを終了すると、セーブスロットから削除されます。',
+    'gameMultiExitLeave': 'ゲームを抜ける',
+    'gameMultiExitLeaveDesc': 'パーティから退出します。ゲームは続行されます。',
+    'gameMultiExitLeaveConfirmTitle': 'ゲームから抜けますか？',
+    'gameMultiExitLeaveConfirmMessage': 'パーティから抜けると再参加できません。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -4016,6 +4034,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': '结束游戏并从存档中删除。',
     'gameMultiExitEndConfirmTitle': '要结束游戏吗？',
     'gameMultiExitEndConfirmMessage': '游戏将结束并从存档中删除。',
+    'gameMultiExitLeave': '退出游戏',
+    'gameMultiExitLeaveDesc': '退出队伍，游戏将继续进行。',
+    'gameMultiExitLeaveConfirmTitle': '要退出游戏吗？',
+    'gameMultiExitLeaveConfirmMessage': '退出队伍后将无法重新加入。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
