@@ -31,6 +31,7 @@ class GameState {
   // 멀티플레이어 전용
   final bool isWaiting; // 다른 플레이어의 제출 대기 중
   final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
+  final String? warningMessage; // 안전 필터 경고 메시지
 
   const GameState({
     this.sessionId = '',
@@ -46,6 +47,7 @@ class GameState {
     this.fatalError,
     this.isWaiting = false,
     this.actionQueue = const [],
+    this.warningMessage,
   });
 
   GameState copyWith({
@@ -62,6 +64,7 @@ class GameState {
     GameErrorType? Function()? fatalError,
     bool? isWaiting,
     List<String>? actionQueue,
+    String? Function()? warningMessage,
   }) {
     return GameState(
       sessionId: sessionId ?? this.sessionId,
@@ -77,6 +80,7 @@ class GameState {
       fatalError: fatalError != null ? fatalError() : this.fatalError,
       isWaiting: isWaiting ?? this.isWaiting,
       actionQueue: actionQueue ?? this.actionQueue,
+      warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
     );
   }
 }
@@ -99,11 +103,13 @@ class GameStateNotifier extends Notifier<GameState> {
     final debugState = Map<String, dynamic>.from(
       initialScene?['debug'] as Map? ?? {},
     );
+    final warning = initialScene?['warning_message'] as String?;
     state = GameState(
       sessionId: sessionId,
       contentId: contentId,
       currentScene: scene,
       debugState: debugState,
+      warningMessage: warning,
     );
     if (initialScene != null) _handleAudio(initialScene);
   }
@@ -150,6 +156,7 @@ class GameStateNotifier extends Notifier<GameState> {
           return base;
         }(),
         shouldShowRating: res['should_show_rating'] == true,
+        warningMessage: () => res['warning_message'] as String?,
       );
     } on DioException catch (e) {
       state = state.copyWith(
@@ -170,12 +177,17 @@ class GameStateNotifier extends Notifier<GameState> {
       isProcessing: false,
       currentScene: () => scene,
       shouldShowRating: sceneData['should_show_rating'] == true,
+      warningMessage: () => sceneData['warning_message'] as String?,
     );
   }
 
   /// Firestore `action_queue` 변화 반영.
   void updateActionQueue(List<String> uids) {
     state = state.copyWith(actionQueue: uids);
+  }
+
+  void clearWarning() {
+    state = state.copyWith(warningMessage: () => null);
   }
 
   /// 선착순 정책 거부(403) 시 대기 상태로 전환.
