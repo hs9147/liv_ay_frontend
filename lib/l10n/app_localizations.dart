@@ -289,6 +289,7 @@ class AppLocalizations {
   String get multiLobbyIndividualNotice => _t('multiLobbyIndividualNotice');
   String get multiLobbyTempSoloNotice => _t('multiLobbyTempSoloNotice');
   String get multiLobbyStartGame => _t('multiLobbyStartGame');
+  String get multiLobbyStartingGame => _t('multiLobbyStartingGame');
   String get multiLobbyNoParty => _t('multiLobbyNoParty');
   String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
   String get multiLobbyJoinParty => _t('multiLobbyJoinParty');
@@ -652,6 +653,7 @@ class AppLocalizations {
       _f('gameMultiExpelVoteContent', {'nickname': nickname});
   String get gameMultiExpelVoteButton => _t('gameMultiExpelVoteButton');
   String get gameMultiSceneProcessing => _t('gameMultiSceneProcessing');
+  String get gameMultiSceneLoading => _t('gameMultiSceneLoading');
   String get gameMultiSceneGenerating => _t('gameMultiSceneGenerating');
   String get gameMultiModeSolo => _t('gameMultiModeSolo');
   String get gameMultiModeIndividual => _t('gameMultiModeIndividual');
@@ -1315,6 +1317,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': '{nickname} 님을 파티에서 추방하시겠습니까?',
     'gameMultiExpelVoteButton': '추방 투표',
     'gameMultiSceneProcessing': '세계의 변화를 감지합니다...',
+    'gameMultiSceneLoading': '첫 화면을 불러오는 중...',
     'gameMultiSceneGenerating': '씬 생성 중...',
     'gameMultiModeSolo': '솔로 모드',
     'gameMultiModeIndividual': '개별 행동 모드',
@@ -1858,6 +1861,7 @@ class AppLocalizations {
     'multiLobbyIndividualNotice': '이 게임은 파티별로 독립된 사건이 진행됩니다. 같은 사건도 파티마다 다른 결과로 전개될 수 있습니다.',
     'multiLobbyTempSoloNotice': '파티원은 게임 중 일시적으로 솔로로 전환해 독립 행동할 수 있습니다.',
     'multiLobbyStartGame': '게임 시작',
+    'multiLobbyStartingGame': '게임 시작 중...',
     'multiLobbyNoParty': '아직 파티가 없습니다',
     'multiLobbyPartyN': '파티 {id}',
     'multiLobbyJoinParty': '파티 참여',
@@ -2235,6 +2239,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': 'Expel {nickname} from the party?',
     'gameMultiExpelVoteButton': 'Vote to Expel',
     'gameMultiSceneProcessing': 'Detecting world changes...',
+    'gameMultiSceneLoading': 'Loading first scene...',
     'gameMultiSceneGenerating': 'Generating scene...',
     'gameMultiModeSolo': 'Solo Mode',
     'gameMultiModeIndividual': 'Individual Action Mode',
@@ -2805,6 +2810,7 @@ class AppLocalizations {
     'multiLobbyTempSoloNotice':
         'Party members can temporarily switch to solo to act independently during the game.',
     'multiLobbyStartGame': 'Start Game',
+    'multiLobbyStartingGame': 'Starting game...',
     'multiLobbyNoParty': 'No parties yet',
     'multiLobbyPartyN': 'Party {id}',
     'multiLobbyJoinParty': 'Join Party',
@@ -3172,6 +3178,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': '{nickname} さんをパーティから追放しますか？',
     'gameMultiExpelVoteButton': '追放投票',
     'gameMultiSceneProcessing': '世界の変化を感知中...',
+    'gameMultiSceneLoading': '最初の画面を読み込み中...',
     'gameMultiSceneGenerating': 'シーン生成中...',
     'gameMultiModeSolo': 'ソロモード',
     'gameMultiModeIndividual': '個別行動モード',
@@ -3645,6 +3652,7 @@ class AppLocalizations {
     'multiLobbyTempSoloNotice':
         'パーティメンバーはゲーム中に一時的にソロに切り替えて独立行動できます。',
     'multiLobbyStartGame': 'ゲーム開始',
+    'multiLobbyStartingGame': 'ゲーム開始中...',
     'multiLobbyNoParty': 'パーティなし',
     'multiLobbyPartyN': 'パーティ{id}',
     'multiLobbyJoinParty': '参加申請',
@@ -4011,6 +4019,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': '要将 {nickname} 从队伍驱逐吗？',
     'gameMultiExpelVoteButton': '驱逐投票',
     'gameMultiSceneProcessing': '感知世界变化中...',
+    'gameMultiSceneLoading': '正在加载首个画面...',
     'gameMultiSceneGenerating': '场景生成中...',
     'gameMultiModeSolo': '单人模式',
     'gameMultiModeIndividual': '个人行动模式',
@@ -4478,6 +4487,7 @@ class AppLocalizations {
     'multiLobbyIndividualNotice': '本游戏中每个队伍将独立进行事件。即使是相同事件，不同队伍的结果也可能不同。',
     'multiLobbyTempSoloNotice': '队伍成员可以在游戏中临时切换为单人模式并独立行动。',
     'multiLobbyStartGame': '开始游戏',
+    'multiLobbyStartingGame': '游戏开始中...',
     'multiLobbyNoParty': '未加入队伍',
     'multiLobbyPartyN': '队伍{id}',
     'multiLobbyJoinParty': '申请加入',

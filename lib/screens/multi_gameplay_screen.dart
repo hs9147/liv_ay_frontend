@@ -198,8 +198,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         }
       }
 
-      // 턴 변경 시에만 타이머 재시작 (build 내 호출 방지)
-      if (timeLimitSec > 0 && p.turnCount != _lastTurnCount) {
+      // 턴 변경 시에만 타이머 재시작 (첫 화면 수신 후에만 시작)
+      if (timeLimitSec > 0 &&
+          p.displayScene != null &&
+          p.turnCount != _lastTurnCount) {
         _lastTurnCount = p.turnCount;
         _startTimeoutTimer(p, timeLimitSec);
       }
@@ -413,7 +415,20 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           )
                         : displayScene != null
                             ? _buildSceneView(displayScene, state.isWaiting)
-                            : const SizedBox.shrink(),
+                            : Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    CircularProgressIndicator(
+                                        color: context.colors.textTertiary),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      AppLocalizations.of(context).gameMultiSceneLoading,
+                                      style: TextStyle(color: context.colors.textTertiary),
+                                    ),
+                                  ],
+                                ),
+                              ),
               ),
 
               // 행동 입력 / 대기 상태
@@ -526,6 +541,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               child: NotificationPanel(instanceId: widget.instanceId),
             ),
           ),
+
+          // 첫 화면 로딩 중 — 화면 비활성화
+          if (displayScene == null && !isProcessing)
+            const Positioned.fill(child: AbsorbPointer()),
 
           // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
           if (_leavingParty)
