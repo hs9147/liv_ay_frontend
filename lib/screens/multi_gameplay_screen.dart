@@ -220,6 +220,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           case MultiGameErrorType.permissionDenied:
             // 조용히 무시
             break;
+          case MultiGameErrorType.conflict:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(error.message),
+              ),
+            );
           case MultiGameErrorType.network:
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
