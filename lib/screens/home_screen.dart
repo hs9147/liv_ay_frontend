@@ -56,6 +56,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _starting = false;
   // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
   bool _deleting = false;
+  // 게임 종료 후 새로고침 중 — 화면 비활성화 + 로딩 표시
+  bool _refreshing = false;
 
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
@@ -66,6 +68,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await action();
     } finally {
       if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  Future<void> _refreshAfterGame() async {
+    if (!mounted) return;
+    setState(() => _refreshing = true);
+    try {
+      ref.invalidate(featuredContentsProvider);
+      ref.invalidate(trendingContentsProvider);
+      ref.invalidate(recentContentsProvider);
+      ref.invalidate(gameSessionsProvider);
+      await Future.wait([
+        ref.read(userProvider.notifier).fetchMe(),
+        _loadRegisteredWorks(),
+      ]);
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
     }
   }
 
@@ -121,7 +140,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    if (mounted) ref.invalidate(gameSessionsProvider);
+    await _refreshAfterGame();
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -202,7 +221,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    if (mounted) ref.invalidate(gameSessionsProvider);
+    await _refreshAfterGame();
   }
 
   /// 방 코드 입력으로 참여 (참여자)
@@ -291,7 +310,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    if (mounted) ref.invalidate(gameSessionsProvider);
+    await _refreshAfterGame();
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
@@ -319,7 +338,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       );
-      if (mounted) ref.invalidate(gameSessionsProvider);
+      await _refreshAfterGame();
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException) {
@@ -365,7 +384,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               MultiLobbyScreen(contentId: contentId, instanceId: instanceId),
         ),
       );
-      if (mounted) ref.invalidate(gameSessionsProvider);
+      await _refreshAfterGame();
       return;
     }
 
@@ -379,7 +398,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
-    if (mounted) ref.invalidate(gameSessionsProvider);
+    await _refreshAfterGame();
   }
 
   Future<void> _showSlotFullDialog(String contentId) async {
@@ -728,7 +747,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
-          if (_starting || _deleting)
+          if (_starting || _deleting || _refreshing)
             Positioned.fill(
               child: AbsorbPointer(
                 child: Container(
