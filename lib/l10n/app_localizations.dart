@@ -311,6 +311,7 @@ class AppLocalizations {
   String get multiLobbyCharSelPlayer => _t('multiLobbyCharSelPlayer');
   String get multiLobbyCharSelRandom => _t('multiLobbyCharSelRandom');
   String get multiLobbyRandomCharacter => _t('multiLobbyRandomCharacter');
+  String get multiLobbyRandomCharLabel => _t('multiLobbyRandomCharLabel');
   String get multiLobbyCharPublic => _t('multiLobbyCharPublic');
   String get multiLobbyAllowLateJoin => _t('multiLobbyAllowLateJoin');
   String get multiLobbyAllowPartyChange => _t('multiLobbyAllowPartyChange');
@@ -1869,6 +1870,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': '직접 선택',
     'multiLobbyCharSelRandom': '자동 배정',
     'multiLobbyRandomCharacter': '랜덤 캐릭터',
+    'multiLobbyRandomCharLabel': '랜덤',
     'multiLobbyCharPublic': '캐릭터 공개',
     'multiLobbyAllowLateJoin': '게임 중 입장 허용',
     'multiLobbyAllowPartyChange': '게임 중 파티 이동 허용',
@@ -2811,6 +2813,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': 'Player Chooses',
     'multiLobbyCharSelRandom': 'Random Assign',
     'multiLobbyRandomCharacter': 'Random Character',
+    'multiLobbyRandomCharLabel': 'Random',
     'multiLobbyCharPublic': 'Public Characters',
     'multiLobbyAllowLateJoin': 'Allow Late Join',
     'multiLobbyAllowPartyChange': 'Allow Party Change',
@@ -3646,6 +3649,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': 'プレイヤー選択',
     'multiLobbyCharSelRandom': 'ランダム配定',
     'multiLobbyRandomCharacter': 'ランダムキャラ',
+    'multiLobbyRandomCharLabel': 'ランダム',
     'multiLobbyCharPublic': 'キャラクター公開',
     'multiLobbyAllowLateJoin': '途中参加許可',
     'multiLobbyAllowPartyChange': 'パーティ移動許可',
@@ -4474,6 +4478,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': '玩家选择',
     'multiLobbyCharSelRandom': '随机分配',
     'multiLobbyRandomCharacter': '随机角色',
+    'multiLobbyRandomCharLabel': '随机',
     'multiLobbyCharPublic': '角色公开',
     'multiLobbyAllowLateJoin': '允许途中加入',
     'multiLobbyAllowPartyChange': '允许换队伍',

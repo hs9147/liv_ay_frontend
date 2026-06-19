@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../models/chat_message.dart';
 
@@ -392,8 +393,12 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     final members = party.activeMembers;
     if (members.isEmpty) return const SizedBox.shrink();
 
+    final isRandom = widget.room.characterSelection == 'random';
     final labels = members.map((m) {
       final nick = widget.room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 8);
+      if (isRandom) {
+        return '$nick(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
+      }
       if (widget.room.characterSelectionPublic &&
           m.characterName != null &&
           m.characterName!.isNotEmpty) {

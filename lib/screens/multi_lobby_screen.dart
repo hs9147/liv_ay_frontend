@@ -1010,17 +1010,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(name,
+            Text(
+                room.characterSelection == 'random'
+                    ? '$name(${AppLocalizations.of(context).multiLobbyRandomCharLabel})'
+                    : name,
                 style: TextStyle(
                     color: context.colors.textPrimary, fontSize: 11)),
             if (charId != null && (isMyParty || _characterSelectionPublic))
               Text(_charName(charId),
                   style: TextStyle(
-                      color: context.colors.success, fontSize: 10))
-            else if (room.characterSelection == 'random' && room.status == InstanceStatus.waiting)
-              Text(AppLocalizations.of(context).multiLobbyRandomCharacter,
-                  style: TextStyle(
-                      color: context.colors.textDisabled, fontSize: 10)),
+                      color: context.colors.success, fontSize: 10)),
           ],
         ),
         backgroundColor: color,
