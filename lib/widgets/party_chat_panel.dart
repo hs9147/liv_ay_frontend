@@ -53,6 +53,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   // ── Unread ───────────────────────────────────────
   int _unreadDm = 0;
 
+  // ── Pending (optimistic) ────────────────────────
+  final Set<String> _pendingIds = {};
+
   // ── Firestore 실시간 리스너 ─────────────────────────
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _partyChatSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub1;
@@ -232,6 +235,23 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
     _msgController.clear();
+    final tempId = 'pending_${DateTime.now().microsecondsSinceEpoch}';
+    final player = widget.room.roomPlayers[widget.myUid];
+    final pending = ChatMessage(
+      messageId: tempId,
+      senderUid: widget.myUid,
+      senderNickname: player?.nickname ?? '',
+      content: text,
+      type: ChatType.party,
+      partyId: widget.partyId,
+      sentAt: DateTime.now(),
+    );
+    setState(() {
+      _pendingIds.add(tempId);
+      _seenParty.add(tempId);
+      _partyMsgs.add(pending);
+    });
+    _scrollToBottom();
     try {
       final msg = await apiClient.sendPartyChat(
         widget.instanceId, widget.partyId, text,
@@ -239,14 +259,24 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       if (mounted) {
         final m = ChatMessage.fromJson(msg);
         setState(() {
+          _pendingIds.remove(tempId);
+          _seenParty.remove(tempId);
+          _partyMsgs.removeWhere((e) => e.messageId == tempId);
           if (_seenParty.add(m.messageId)) {
             _partyMsgs.add(m);
             _sortParty();
           }
         });
-        _scrollToBottom();
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _pendingIds.remove(tempId);
+          _partyMsgs.removeWhere((e) => e.messageId == tempId);
+          _seenParty.remove(tempId);
+        });
+      }
+    }
   }
 
   Future<void> _sendDm() async {
@@ -255,19 +285,46 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
     _msgController.clear();
+    final tempId = 'pending_${DateTime.now().microsecondsSinceEpoch}';
+    final player = widget.room.roomPlayers[widget.myUid];
+    final pending = ChatMessage(
+      messageId: tempId,
+      senderUid: widget.myUid,
+      senderNickname: player?.nickname ?? '',
+      content: text,
+      type: ChatType.dm,
+      targetUid: target,
+      sentAt: DateTime.now(),
+    );
+    setState(() {
+      _pendingIds.add(tempId);
+      _seenDm.add(tempId);
+      _dmMsgs.add(pending);
+    });
+    _scrollToBottom();
     try {
       final msg = await apiClient.sendDm(widget.instanceId, target, text);
       if (mounted) {
         final m = ChatMessage.fromJson(msg);
         setState(() {
+          _pendingIds.remove(tempId);
+          _seenDm.remove(tempId);
+          _dmMsgs.removeWhere((e) => e.messageId == tempId);
           if (_seenDm.add(m.messageId)) {
             _dmMsgs.add(m);
             _sortDm();
           }
         });
-        _scrollToBottom();
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _pendingIds.remove(tempId);
+          _dmMsgs.removeWhere((e) => e.messageId == tempId);
+          _seenDm.remove(tempId);
+        });
+      }
+    }
   }
 
   List<ChatMessage> _parseMsgs(List<dynamic> raw) =>
@@ -577,6 +634,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
 
   Widget _buildBubble(ChatMessage msg) {
     final isMe = msg.senderUid == widget.myUid;
+    final isPending = _pendingIds.contains(msg.messageId);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Column(
@@ -599,10 +657,16 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
               if (isMe)
                 Padding(
                   padding: const EdgeInsets.only(right: 4, bottom: 2),
-                  child: Text(
-                    _fmtTime(msg.sentAt),
-                    style: TextStyle(color: context.colors.textDisabled, fontSize: 10),
-                  ),
+                  child: isPending
+                      ? SizedBox(
+                          width: 10, height: 10,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.5, color: context.colors.textDisabled),
+                        )
+                      : Text(
+                          _fmtTime(msg.sentAt),
+                          style: TextStyle(color: context.colors.textDisabled, fontSize: 10),
+                        ),
                 ),
               Flexible(
                 child: Container(
