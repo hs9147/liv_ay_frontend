@@ -37,6 +37,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final List<_EventInput> _events = [];
 
   bool _isLoading = false;
+  bool _isMerging = false;
   bool _isGeneratingCover = false;
   final Set<int> _generatingCharacterIndices = {};
   bool _isExtractingStructure = false;
@@ -1098,7 +1099,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return;
 
     // Step 3: API 호출
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _isMerging = true; });
     try {
       await apiClient.mergeCharacters(
         _contentId!,
@@ -1124,7 +1125,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   : l10n.ugcCharMergeErrorNetwork;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() { _isLoading = false; _isMerging = false; });
     }
   }
 
@@ -3171,7 +3172,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ? Center(
                 child: CircularProgressIndicator(color: context.colors.accent),
               )
-            : GestureDetector(
+            : Stack(
+                children: [
+                  AbsorbPointer(
+                    absorbing: _isMerging,
+                    child: Opacity(
+                      opacity: _isMerging ? 0.4 : 1.0,
+                      child: GestureDetector(
                 // 등록 상태에서 아무 항목을 탭하면 수정 잠금 해제 다이얼로그 표시
                 onTap: _isRegistrationLocked ? _confirmUnlockEdit : null,
                 child: SingleChildScrollView(
@@ -4131,6 +4138,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ),
               ),
+            ),
+          ),
+          if (_isMerging)
+            Center(
+              child: CircularProgressIndicator(color: context.colors.accent),
+            ),
+        ],
       ),
     );
   }
