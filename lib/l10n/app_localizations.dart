@@ -289,6 +289,7 @@ class AppLocalizations {
   String get multiLobbyIndividualNotice => _t('multiLobbyIndividualNotice');
   String get multiLobbyTempSoloNotice => _t('multiLobbyTempSoloNotice');
   String get multiLobbyStartGame => _t('multiLobbyStartGame');
+  String get multiLobbyStartingGame => _t('multiLobbyStartingGame');
   String get multiLobbyNoParty => _t('multiLobbyNoParty');
   String multiLobbyPartyN(String id) => _f('multiLobbyPartyN', {'id': id});
   String get multiLobbyJoinParty => _t('multiLobbyJoinParty');
@@ -311,6 +312,7 @@ class AppLocalizations {
   String get multiLobbyCharSelPlayer => _t('multiLobbyCharSelPlayer');
   String get multiLobbyCharSelRandom => _t('multiLobbyCharSelRandom');
   String get multiLobbyRandomCharacter => _t('multiLobbyRandomCharacter');
+  String get multiLobbyRandomCharLabel => _t('multiLobbyRandomCharLabel');
   String get multiLobbyCharPublic => _t('multiLobbyCharPublic');
   String get multiLobbyAllowLateJoin => _t('multiLobbyAllowLateJoin');
   String get multiLobbyAllowPartyChange => _t('multiLobbyAllowPartyChange');
@@ -651,6 +653,7 @@ class AppLocalizations {
       _f('gameMultiExpelVoteContent', {'nickname': nickname});
   String get gameMultiExpelVoteButton => _t('gameMultiExpelVoteButton');
   String get gameMultiSceneProcessing => _t('gameMultiSceneProcessing');
+  String get gameMultiSceneLoading => _t('gameMultiSceneLoading');
   String get gameMultiSceneGenerating => _t('gameMultiSceneGenerating');
   String get gameMultiModeSolo => _t('gameMultiModeSolo');
   String get gameMultiModeIndividual => _t('gameMultiModeIndividual');
@@ -679,6 +682,12 @@ class AppLocalizations {
       _t('gameMultiExitEndConfirmTitle');
   String get gameMultiExitEndConfirmMessage =>
       _t('gameMultiExitEndConfirmMessage');
+  String get gameMultiExitLeave => _t('gameMultiExitLeave');
+  String get gameMultiExitLeaveDesc => _t('gameMultiExitLeaveDesc');
+  String get gameMultiExitLeaveConfirmTitle =>
+      _t('gameMultiExitLeaveConfirmTitle');
+  String get gameMultiExitLeaveConfirmMessage =>
+      _t('gameMultiExitLeaveConfirmMessage');
 
   // ── Media Library ─────────────────────────────────────────────────────────
   String get mediaAppbarTitle => _t('mediaAppbarTitle');
@@ -1308,6 +1317,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': '{nickname} 님을 파티에서 추방하시겠습니까?',
     'gameMultiExpelVoteButton': '추방 투표',
     'gameMultiSceneProcessing': '세계의 변화를 감지합니다...',
+    'gameMultiSceneLoading': '첫 화면을 불러오는 중...',
     'gameMultiSceneGenerating': '씬 생성 중...',
     'gameMultiModeSolo': '솔로 모드',
     'gameMultiModeIndividual': '개별 행동 모드',
@@ -1331,6 +1341,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': '게임을 종료하고 이어하기 슬롯에서 삭제됩니다.',
     'gameMultiExitEndConfirmTitle': '게임을 종료할까요?',
     'gameMultiExitEndConfirmMessage': '게임을 종료하면 이어하기 슬롯에서 삭제됩니다.',
+    'gameMultiExitLeave': '게임 나가기',
+    'gameMultiExitLeaveDesc': '파티에서 나갑니다. 게임은 계속 진행됩니다.',
+    'gameMultiExitLeaveConfirmTitle': '게임에서 나갈까요?',
+    'gameMultiExitLeaveConfirmMessage': '파티에서 나가면 다시 참여할 수 없습니다.',
     'mediaAppbarTitle': '미디어 보관함',
     'mediaTabAll': '전체', 'mediaTabImage': '이미지',
     'mediaTabVideo': '비디오', 'mediaTabCharacter': '캐릭터',
@@ -1847,6 +1861,7 @@ class AppLocalizations {
     'multiLobbyIndividualNotice': '이 게임은 파티별로 독립된 사건이 진행됩니다. 같은 사건도 파티마다 다른 결과로 전개될 수 있습니다.',
     'multiLobbyTempSoloNotice': '파티원은 게임 중 일시적으로 솔로로 전환해 독립 행동할 수 있습니다.',
     'multiLobbyStartGame': '게임 시작',
+    'multiLobbyStartingGame': '게임 시작 중...',
     'multiLobbyNoParty': '아직 파티가 없습니다',
     'multiLobbyPartyN': '파티 {id}',
     'multiLobbyJoinParty': '파티 참여',
@@ -1869,6 +1884,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': '직접 선택',
     'multiLobbyCharSelRandom': '자동 배정',
     'multiLobbyRandomCharacter': '랜덤 캐릭터',
+    'multiLobbyRandomCharLabel': '랜덤',
     'multiLobbyCharPublic': '캐릭터 공개',
     'multiLobbyAllowLateJoin': '게임 중 입장 허용',
     'multiLobbyAllowPartyChange': '게임 중 파티 이동 허용',
@@ -2223,6 +2239,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': 'Expel {nickname} from the party?',
     'gameMultiExpelVoteButton': 'Vote to Expel',
     'gameMultiSceneProcessing': 'Detecting world changes...',
+    'gameMultiSceneLoading': 'Loading first scene...',
     'gameMultiSceneGenerating': 'Generating scene...',
     'gameMultiModeSolo': 'Solo Mode',
     'gameMultiModeIndividual': 'Individual Action Mode',
@@ -2246,6 +2263,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': 'End the game and remove it from your save slots.',
     'gameMultiExitEndConfirmTitle': 'End the game?',
     'gameMultiExitEndConfirmMessage': 'The game will be ended and removed from your save slots.',
+    'gameMultiExitLeave': 'Leave game',
+    'gameMultiExitLeaveDesc': 'Leave the party. The game will continue.',
+    'gameMultiExitLeaveConfirmTitle': 'Leave the game?',
+    'gameMultiExitLeaveConfirmMessage': 'You cannot rejoin after leaving the party.',
     // Media Library
     'mediaAppbarTitle': 'Media Library',
     'mediaTabAll': 'All', 'mediaTabImage': 'Images',
@@ -2789,6 +2810,7 @@ class AppLocalizations {
     'multiLobbyTempSoloNotice':
         'Party members can temporarily switch to solo to act independently during the game.',
     'multiLobbyStartGame': 'Start Game',
+    'multiLobbyStartingGame': 'Starting game...',
     'multiLobbyNoParty': 'No parties yet',
     'multiLobbyPartyN': 'Party {id}',
     'multiLobbyJoinParty': 'Join Party',
@@ -2811,6 +2833,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': 'Player Chooses',
     'multiLobbyCharSelRandom': 'Random Assign',
     'multiLobbyRandomCharacter': 'Random Character',
+    'multiLobbyRandomCharLabel': 'Random',
     'multiLobbyCharPublic': 'Public Characters',
     'multiLobbyAllowLateJoin': 'Allow Late Join',
     'multiLobbyAllowPartyChange': 'Allow Party Change',
@@ -3155,6 +3178,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': '{nickname} さんをパーティから追放しますか？',
     'gameMultiExpelVoteButton': '追放投票',
     'gameMultiSceneProcessing': '世界の変化を感知中...',
+    'gameMultiSceneLoading': '最初の画面を読み込み中...',
     'gameMultiSceneGenerating': 'シーン生成中...',
     'gameMultiModeSolo': 'ソロモード',
     'gameMultiModeIndividual': '個別行動モード',
@@ -3178,6 +3202,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': 'ゲームを終了し、セーブスロットから削除されます。',
     'gameMultiExitEndConfirmTitle': 'ゲームを終了しますか？',
     'gameMultiExitEndConfirmMessage': 'ゲームを終了すると、セーブスロットから削除されます。',
+    'gameMultiExitLeave': 'ゲームを抜ける',
+    'gameMultiExitLeaveDesc': 'パーティから退出します。ゲームは続行されます。',
+    'gameMultiExitLeaveConfirmTitle': 'ゲームから抜けますか？',
+    'gameMultiExitLeaveConfirmMessage': 'パーティから抜けると再参加できません。',
     // Media Library
     'mediaAppbarTitle': 'メディアライブラリ',
     'mediaTabAll': '全て', 'mediaTabImage': '画像',
@@ -3624,6 +3652,7 @@ class AppLocalizations {
     'multiLobbyTempSoloNotice':
         'パーティメンバーはゲーム中に一時的にソロに切り替えて独立行動できます。',
     'multiLobbyStartGame': 'ゲーム開始',
+    'multiLobbyStartingGame': 'ゲーム開始中...',
     'multiLobbyNoParty': 'パーティなし',
     'multiLobbyPartyN': 'パーティ{id}',
     'multiLobbyJoinParty': '参加申請',
@@ -3646,6 +3675,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': 'プレイヤー選択',
     'multiLobbyCharSelRandom': 'ランダム配定',
     'multiLobbyRandomCharacter': 'ランダムキャラ',
+    'multiLobbyRandomCharLabel': 'ランダム',
     'multiLobbyCharPublic': 'キャラクター公開',
     'multiLobbyAllowLateJoin': '途中参加許可',
     'multiLobbyAllowPartyChange': 'パーティ移動許可',
@@ -3989,6 +4019,7 @@ class AppLocalizations {
     'gameMultiExpelVoteContent': '要将 {nickname} 从队伍驱逐吗？',
     'gameMultiExpelVoteButton': '驱逐投票',
     'gameMultiSceneProcessing': '感知世界变化中...',
+    'gameMultiSceneLoading': '正在加载首个画面...',
     'gameMultiSceneGenerating': '场景生成中...',
     'gameMultiModeSolo': '单人模式',
     'gameMultiModeIndividual': '个人行动模式',
@@ -4012,6 +4043,10 @@ class AppLocalizations {
     'gameMultiExitEndDesc': '结束游戏并从存档中删除。',
     'gameMultiExitEndConfirmTitle': '要结束游戏吗？',
     'gameMultiExitEndConfirmMessage': '游戏将结束并从存档中删除。',
+    'gameMultiExitLeave': '退出游戏',
+    'gameMultiExitLeaveDesc': '退出队伍，游戏将继续进行。',
+    'gameMultiExitLeaveConfirmTitle': '要退出游戏吗？',
+    'gameMultiExitLeaveConfirmMessage': '退出队伍后将无法重新加入。',
     // Media Library
     'mediaAppbarTitle': '媒体库',
     'mediaTabAll': '全部', 'mediaTabImage': '图片',
@@ -4452,6 +4487,7 @@ class AppLocalizations {
     'multiLobbyIndividualNotice': '本游戏中每个队伍将独立进行事件。即使是相同事件，不同队伍的结果也可能不同。',
     'multiLobbyTempSoloNotice': '队伍成员可以在游戏中临时切换为单人模式并独立行动。',
     'multiLobbyStartGame': '开始游戏',
+    'multiLobbyStartingGame': '游戏开始中...',
     'multiLobbyNoParty': '未加入队伍',
     'multiLobbyPartyN': '队伍{id}',
     'multiLobbyJoinParty': '申请加入',
@@ -4474,6 +4510,7 @@ class AppLocalizations {
     'multiLobbyCharSelPlayer': '玩家选择',
     'multiLobbyCharSelRandom': '随机分配',
     'multiLobbyRandomCharacter': '随机角色',
+    'multiLobbyRandomCharLabel': '随机',
     'multiLobbyCharPublic': '角色公开',
     'multiLobbyAllowLateJoin': '允许途中加入',
     'multiLobbyAllowPartyChange': '允许换队伍',

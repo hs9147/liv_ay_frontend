@@ -693,7 +693,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.textTertiary),
                   ),
                   const SizedBox(width: 8),
-                  Text('게임 시작 중...', style: TextStyle(fontSize: 16, color: context.colors.textTertiary)),
+                  Text(AppLocalizations.of(context).multiLobbyStartingGame, style: TextStyle(fontSize: 16, color: context.colors.textTertiary)),
                 ],
               ),
             ),
@@ -707,8 +707,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final party = room.parties[partyId];
     final member = party?.members[uid];
     final isReady = member?.isReady ?? false;
+    final needsChar = room.characterSelection == 'player' &&
+        member?.characterId == null;
     return ElevatedButton.icon(
-      onPressed: () => ref.read(multiGameProvider.notifier).toggleReady(partyId),
+      onPressed: needsChar
+          ? null
+          : () => ref.read(multiGameProvider.notifier).toggleReady(partyId),
       icon: Icon(isReady ? Icons.check_circle : Icons.radio_button_unchecked,
           size: 20),
       label: Text(
@@ -718,6 +722,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       style: ElevatedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
         backgroundColor: isReady ? Colors.green : context.colors.divider,
+        disabledBackgroundColor: context.colors.divider,
         foregroundColor: context.colors.textPrimary,
       ),
     );
@@ -1010,17 +1015,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         label: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(name,
+            Text(
+                room.characterSelection == 'random'
+                    ? '$name(${AppLocalizations.of(context).multiLobbyRandomCharLabel})'
+                    : name,
                 style: TextStyle(
                     color: context.colors.textPrimary, fontSize: 11)),
             if (charId != null && (isMyParty || _characterSelectionPublic))
               Text(_charName(charId),
                   style: TextStyle(
-                      color: context.colors.success, fontSize: 10))
-            else if (room.characterSelection == 'random' && room.status == InstanceStatus.waiting)
-              Text(AppLocalizations.of(context).multiLobbyRandomCharacter,
-                  style: TextStyle(
-                      color: context.colors.textDisabled, fontSize: 10)),
+                      color: context.colors.success, fontSize: 10)),
           ],
         ),
         backgroundColor: color,

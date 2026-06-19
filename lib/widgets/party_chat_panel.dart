@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../models/chat_message.dart';
 
@@ -386,9 +387,45 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     );
   }
 
+  Widget _buildMemberList() {
+    final party = widget.room.parties[widget.partyId];
+    if (party == null) return const SizedBox.shrink();
+    final members = party.activeMembers;
+    if (members.isEmpty) return const SizedBox.shrink();
+
+    final isRandom = widget.room.characterSelection == 'random';
+    final labels = members.map((m) {
+      final nick = widget.room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 8);
+      if (isRandom) {
+        return '$nick(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
+      }
+      if (widget.room.characterSelectionPublic &&
+          m.characterName != null &&
+          m.characterName!.isNotEmpty) {
+        return '$nick(${m.characterName})';
+      }
+      return nick;
+    }).toList();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.colors.divider)),
+      ),
+      child: Text(
+        labels.join(', '),
+        style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
   Widget _buildPartyChat() {
     return Column(
       children: [
+        _buildMemberList(),
         Expanded(
           child: _loadingParty && _partyMsgs.isEmpty
               ? Center(child: CircularProgressIndicator(color: context.colors.textDisabled))
