@@ -261,7 +261,8 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         _loadingParty = false;
       });
       _scrollToBottom();
-    } catch (_) {
+    } catch (e) {
+      dev.log('PartyChatPanel: loadParty error: $e');
       if (mounted) setState(() => _loadingParty = false);
     }
   }
@@ -301,7 +302,8 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         _loadingDm = false;
       });
       _scrollToBottom();
-    } catch (_) {
+    } catch (e) {
+      dev.log('PartyChatPanel: loadDm error: $e');
       if (mounted) setState(() => _loadingDm = false);
     }
     _subscribeDm(targetUid);

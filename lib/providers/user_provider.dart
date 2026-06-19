@@ -92,10 +92,10 @@ class UserState {
   }
 
   // Tier-based limits
-  int get writingSlotLimit => isProCreator ? 10 : 3;
-  int get contextMaxLength => isProCreator ? 100000 : 9000;
-  int get maxCharacters => isProCreator ? 10 : 3;
-  int get maxEvents => isProCreator ? 100 : 9;
+  int get writingSlotLimit => isProCreator ? 10 : (isCreator ? 5 : 3);
+  int get contextMaxLength => isProCreator ? 100000 : (isCreator ? 12000 : 5000);
+  int get maxCharacters => isProCreator ? 30 : (isCreator ? 5 : 3);
+  int get maxEvents => isProCreator ? 100 : (isCreator ? 12 : 9);
   int get gameSlotLimit => (isPro || isProCreator) ? 10 : 3;
 
   UserState copyWith({
