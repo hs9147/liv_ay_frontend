@@ -524,9 +524,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 partyId: widget.partyId,
                 room: room,
                 myUid: uid,
-                onNewMessage: _chatOpen
-                    ? null
-                    : () => setState(() => _hasUnread = true),
+                onNewMessage: () {
+                  if (!_chatOpen) setState(() => _hasUnread = true);
+                },
               ),
             ),
           ),

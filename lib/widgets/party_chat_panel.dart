@@ -120,7 +120,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     setState(_sortParty);
     if (_partyMsgs.isNotEmpty) _oldestPartyId = _partyMsgs.first.messageId;
     widget.onNewMessage?.call();
-    _scrollToBottomIfNear();
+    _scrollToBottom();
   }
 
   void _subscribeDm(String targetUid) {
@@ -163,7 +163,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       }
     });
     widget.onNewMessage?.call();
-    _scrollToBottomIfNear();
+    _scrollToBottom();
   }
 
   void _cancelDmSubs() {
