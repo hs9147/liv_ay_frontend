@@ -784,7 +784,7 @@ class AppLocalizations {
   String get ugcFloatingRelations => _t('ugcFloatingRelations');
   String get ugcFloatingEvents => _t('ugcFloatingEvents');
   String get ugcFloatingMusic => _t('ugcFloatingMusic');
-  String get ugcFloatingEval => _t('ugcFloatingEval');
+  String get ugcFloatingRegister => _t('ugcFloatingRegister');
   String get ugcValidationTitleEmpty => _t('ugcValidationTitleEmpty');
   String ugcValidationCharName(int i) =>
       _f('ugcValidationCharName', {'index': '${i + 1}'});
@@ -1439,7 +1439,7 @@ class AppLocalizations {
     'ugcFloatingRelations': '관계',
     'ugcFloatingEvents': '사건',
     'ugcFloatingMusic': '음악',
-    'ugcFloatingEval': '평가',
+    'ugcFloatingRegister': '등록',
     'ugcValidationTitleEmpty': '콘텐츠 제목을 입력해 주세요.',
     'ugcValidationCharName': '캐릭터 {index}의 이름을 입력해 주세요.',
     'ugcValidationSynopsisShort':
@@ -2372,7 +2372,7 @@ class AppLocalizations {
     'ugcFloatingRelations': 'Relations',
     'ugcFloatingEvents': 'Events',
     'ugcFloatingMusic': 'Music',
-    'ugcFloatingEval': 'Eval',
+    'ugcFloatingRegister': 'Register',
     'ugcValidationTitleEmpty': 'Please enter a content title.',
     'ugcValidationCharName': 'Please enter a name for Character {index}.',
     'ugcValidationSynopsisShort':
@@ -3314,7 +3314,7 @@ class AppLocalizations {
     'ugcFloatingRelations': '関係',
     'ugcFloatingEvents': 'イベント',
     'ugcFloatingMusic': '音楽',
-    'ugcFloatingEval': '評価',
+    'ugcFloatingRegister': '登録',
     'ugcValidationTitleEmpty': 'コンテンツタイトルを入力してください。',
     'ugcValidationCharName': 'キャラクター{index}の名前を入力してください。',
     'ugcValidationSynopsisShort': 'あらすじは最低{min}文字必要です。（現在：{current}）',
@@ -4161,7 +4161,7 @@ class AppLocalizations {
     'ugcFloatingRelations': '关系',
     'ugcFloatingEvents': '事件',
     'ugcFloatingMusic': '音乐',
-    'ugcFloatingEval': '评价',
+    'ugcFloatingRegister': '注册',
     'ugcValidationTitleEmpty': '请输入内容标题。',
     'ugcValidationCharName': '请输入角色{index}的名字。',
     'ugcValidationSynopsisShort': '简介至少需要{min}个字符。（当前：{current}）',
