@@ -89,6 +89,29 @@ class PartyMember {
   }
 
   bool get isActive => status == MemberStatus.active || status == MemberStatus.solo;
+
+  PartyMember copyWith({
+    String? uid,
+    String? Function()? characterId,
+    String? Function()? characterName,
+    MemberStatus? status,
+    bool? actionSubmitted,
+    Map<String, dynamic>? Function()? submittedAction,
+    DateTime? Function()? joinedAt,
+    bool? isReady,
+  }) =>
+      PartyMember(
+        uid: uid ?? this.uid,
+        characterId: characterId != null ? characterId() : this.characterId,
+        characterName:
+            characterName != null ? characterName() : this.characterName,
+        status: status ?? this.status,
+        actionSubmitted: actionSubmitted ?? this.actionSubmitted,
+        submittedAction:
+            submittedAction != null ? submittedAction() : this.submittedAction,
+        joinedAt: joinedAt != null ? joinedAt() : this.joinedAt,
+        isReady: isReady ?? this.isReady,
+      );
 }
 
 class PartyVote {
@@ -257,6 +280,40 @@ class Party {
 
   PartyVote? get pendingVote =>
       activeVotes.values.where((v) => v.status == VoteStatus.pending).firstOrNull;
+
+  Party copyWith({
+    String? partyId,
+    String? Function()? name,
+    String? status,
+    int? turnCount,
+    int? consecutiveNoResponse,
+    GameScene? Function()? currentScene,
+    String? Function()? currentSceneStatus,
+    GameScene? Function()? displayScene,
+    String? Function()? displaySceneStatus,
+    TimerState? timerState,
+    Map<String, PartyMember>? members,
+    Map<String, PartyVote>? activeVotes,
+  }) =>
+      Party(
+        partyId: partyId ?? this.partyId,
+        name: name != null ? name() : this.name,
+        status: status ?? this.status,
+        turnCount: turnCount ?? this.turnCount,
+        consecutiveNoResponse:
+            consecutiveNoResponse ?? this.consecutiveNoResponse,
+        currentScene: currentScene != null ? currentScene() : this.currentScene,
+        currentSceneStatus: currentSceneStatus != null
+            ? currentSceneStatus()
+            : this.currentSceneStatus,
+        displayScene: displayScene != null ? displayScene() : this.displayScene,
+        displaySceneStatus: displaySceneStatus != null
+            ? displaySceneStatus()
+            : this.displaySceneStatus,
+        timerState: timerState ?? this.timerState,
+        members: members ?? this.members,
+        activeVotes: activeVotes ?? this.activeVotes,
+      );
 }
 
 class RoomPlayer {
@@ -374,6 +431,53 @@ class MultiInstance {
       gameRules: json['game_rules'] as String? ?? '',
     );
   }
+
+  MultiInstance copyWith({
+    String? instanceId,
+    String? roomCode,
+    String? contentId,
+    String? hostUid,
+    InstanceStatus? status,
+    String? gameMode,
+    int? turnTimeLimit,
+    String? timeoutChange,
+    int? maxPlayers,
+    int? partySizeLimit,
+    bool? allowLateJoin,
+    bool? allowPartyChange,
+    String? characterSelection,
+    bool? characterSelectionPublic,
+    Map<String, RoomPlayer>? roomPlayers,
+    Map<String, Party>? parties,
+    List<QueueItem>? turnQueue,
+    bool? individualActivityAllowed,
+    bool? tempSoloAllowed,
+    String? gameRules,
+  }) =>
+      MultiInstance(
+        instanceId: instanceId ?? this.instanceId,
+        roomCode: roomCode ?? this.roomCode,
+        contentId: contentId ?? this.contentId,
+        hostUid: hostUid ?? this.hostUid,
+        status: status ?? this.status,
+        gameMode: gameMode ?? this.gameMode,
+        turnTimeLimit: turnTimeLimit ?? this.turnTimeLimit,
+        timeoutChange: timeoutChange ?? this.timeoutChange,
+        maxPlayers: maxPlayers ?? this.maxPlayers,
+        partySizeLimit: partySizeLimit ?? this.partySizeLimit,
+        allowLateJoin: allowLateJoin ?? this.allowLateJoin,
+        allowPartyChange: allowPartyChange ?? this.allowPartyChange,
+        characterSelection: characterSelection ?? this.characterSelection,
+        characterSelectionPublic:
+            characterSelectionPublic ?? this.characterSelectionPublic,
+        roomPlayers: roomPlayers ?? this.roomPlayers,
+        parties: parties ?? this.parties,
+        turnQueue: turnQueue ?? this.turnQueue,
+        individualActivityAllowed:
+            individualActivityAllowed ?? this.individualActivityAllowed,
+        tempSoloAllowed: tempSoloAllowed ?? this.tempSoloAllowed,
+        gameRules: gameRules ?? this.gameRules,
+      );
 
   bool isHost(String uid) => hostUid == uid;
 
