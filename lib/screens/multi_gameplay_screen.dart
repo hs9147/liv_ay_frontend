@@ -627,6 +627,20 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 height: 1.5,
               ),
             ),
+            const SizedBox(height: 8),
+          ],
+          // 행동 결과
+          if (scene.outcomeDescription != null &&
+              scene.outcomeDescription!.isNotEmpty) ...[
+            Text(
+              scene.outcomeDescription!,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 12,
+                height: 1.5,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
             const SizedBox(height: 12),
           ],
           // 대화
