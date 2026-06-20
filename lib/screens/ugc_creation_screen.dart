@@ -3877,6 +3877,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
