@@ -1026,6 +1026,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 '위치: ${(referencedScenePosition * 100).toStringAsFixed(1)}%',
             ]),
             const SizedBox(height: 10),
+            _debugSection('프롬프트 캐릭터', () {
+              final canonical = List<String>.from(debugState['canonical_characters'] ?? []);
+              final charsToShow = List<String>.from(debugState['chars_to_show'] ?? []);
+              return [
+                'canonical: ${canonical.isEmpty ? '없음' : canonical.map((n) => replaceIdsWithNames(n)).join(', ')}',
+                'chars_to_show: ${charsToShow.isEmpty ? '없음' : charsToShow.map((id) => resolveChar(id)).join(', ')}',
+              ];
+            }()),
+            const SizedBox(height: 10),
             _debugSection(AppLocalizations.of(context).gameDebugEventsSection, () {
               final activeEntries = eventsState.entries
                   .where((e) => activeIds.contains(e.key))
