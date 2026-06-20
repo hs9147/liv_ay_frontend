@@ -439,21 +439,37 @@ class ApiClient {
       await _delete('/game/sessions/$sessionId');
 
   Future<Map<String, dynamic>> generateSceneImage({
-    required String sessionId,
+    String sessionId = '',
+    String instanceId = '',
+    String partyId = '',
     required String sceneId,
     String style = 'anime',
   }) async => await _post(
     '/game/generate/image',
-    data: {'session_id': sessionId, 'scene_id': sceneId, 'style': style},
+    data: {
+      'session_id': sessionId,
+      'instance_id': instanceId,
+      'party_id': partyId,
+      'scene_id': sceneId,
+      'style': style,
+    },
   );
 
   Future<Map<String, dynamic>> generateSceneVideo({
-    required String sessionId,
+    String sessionId = '',
+    String instanceId = '',
+    String partyId = '',
     required String sceneId,
     String style = 'anime',
   }) async => await _post(
     '/game/generate/video',
-    data: {'session_id': sessionId, 'scene_id': sceneId, 'style': style},
+    data: {
+      'session_id': sessionId,
+      'instance_id': instanceId,
+      'party_id': partyId,
+      'scene_id': sceneId,
+      'style': style,
+    },
   );
 
   Future<Map<String, dynamic>> getChoiceHint(
