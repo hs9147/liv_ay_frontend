@@ -443,19 +443,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     });
   }
 
-  void _scrollToBottomIfNear() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) return;
-      final pos = _scrollController.position;
-      if (pos.maxScrollExtent - pos.pixels < 120) {
-        _scrollController.animateTo(
-          pos.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
 
   String _fmtTime(DateTime? dt) {
     if (dt == null) return '';
