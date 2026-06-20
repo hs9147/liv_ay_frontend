@@ -181,30 +181,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         false;
   }
 
-  void _showStorePopup(String message) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.colors.dialogBg,
-        title: Text(AppLocalizations.of(context).gameStorePopupTitle),
-        content: Text(message, style: TextStyle(color: context.colors.textSecondary)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()));
-            },
-            child: Text(AppLocalizations.of(context).gameStorePopupCharge),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _generateSceneImage(String sceneId) async {
     setState(() => _isGeneratingMedia = true);
     try {
