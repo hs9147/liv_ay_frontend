@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'game_scene.dart';
 
 enum InstanceStatus { waiting, active, paused, ended }
@@ -241,7 +242,9 @@ class Party {
     if (rawScene != null && sceneStatus != 'processing' && sceneStatus != 'error') {
       try {
         scene = GameScene.fromJson(rawScene);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[Party] current_scene parse error: $e / keys=${rawScene.keys}');
+      }
     }
     final rawDisplayScene = json['display_scene'] as Map<String, dynamic>?;
     final displaySceneStatus = rawDisplayScene?['status'] as String?;
@@ -251,7 +254,9 @@ class Party {
         displaySceneStatus != 'error') {
       try {
         displayScene = GameScene.fromJson(rawDisplayScene);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[Party] display_scene parse error: $e / keys=${rawDisplayScene.keys}');
+      }
     }
     return Party(
       partyId: json['party_id'] as String? ?? '',
