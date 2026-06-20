@@ -831,6 +831,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   void _showDebugSheet() {
+    try {
+      _showDebugSheetInner();
+    } catch (e, st) {
+      debugPrint('[Debug] _showDebugSheet error: $e\n$st');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('디버그 시트 오류: $e')),
+      );
+    }
+  }
+
+  void _showDebugSheetInner() {
     final gameState = ref.read(gameStateProvider);
     final debugState = gameState.debugState;
     final charIdToName = gameState.charIdToName;
