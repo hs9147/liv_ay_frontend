@@ -333,7 +333,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           builder: (_) => GameplayScreen(
             contentId: contentId,
             sessionId: sessionId,
-            initialScene: res['first_scene'] as Map<String, dynamic>?,
+            initialScene: res['first_scene'] is Map
+                ? {
+                    ...Map<String, dynamic>.from(res['first_scene'] as Map),
+                    if (res['debug'] != null) 'debug': res['debug'],
+                    if (res['char_states'] != null) 'char_states': res['char_states'],
+                  }
+                : null,
             isMyContent: isMyContent,
           ),
         ),
