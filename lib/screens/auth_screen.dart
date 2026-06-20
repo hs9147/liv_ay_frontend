@@ -4,7 +4,6 @@ import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
@@ -15,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../core/phone_utils.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'main_navigation.dart';
@@ -141,7 +141,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     String? _obAdultMethod;
     bool _obLoading = false;
     final locale = PlatformDispatcher.instance.locale;
-    String _obDialCode = _defaultDialCode(locale.languageCode);
+    String _obDialCode = defaultDialCode(locale.languageCode);
     String? _obError;
     final phoneCtrl = TextEditingController();
     final otpCtrl = TextEditingController();
@@ -160,7 +160,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             final rawDigits =
                 phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
             if (rawDigits.isEmpty) return;
-            final phone = _toE164(_obDialCode, rawDigits);
+            final phone = toE164(_obDialCode, rawDigits);
             if (ctx.mounted)
               setSheet(() {
                 _obLoading = true;
@@ -1198,7 +1198,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     String? sheetError;
     bool sheetLoading = false;
     final locale = PlatformDispatcher.instance.locale;
-    String selectedDialCode = _defaultDialCode(locale.languageCode);
+    String selectedDialCode = defaultDialCode(locale.languageCode);
     String sentDisplay = '';
 
     await showModalBottomSheet(
@@ -1213,7 +1213,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             final rawDigits =
                 phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
             if (rawDigits.isEmpty) return;
-            final phone = _toE164(selectedDialCode, rawDigits);
+            final phone = toE164(selectedDialCode, rawDigits);
             sentDisplay = '$selectedDialCode ${phoneCtrl.text}';
             setSheet(() {
               sheetError = null;
@@ -1659,9 +1659,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     required String selectedDialCode,
     required ValueChanged<String> onDialCodeChanged,
   }) {
-    final cc = _countryCodes.firstWhere(
+    final cc = countryCodes.firstWhere(
       (c) => c.dialCode == selectedDialCode,
-      orElse: () => _countryCodes.first,
+      orElse: () => countryCodes.first,
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -1680,7 +1680,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
               icon: Icon(Icons.arrow_drop_down,
                   color: context.colors.textTertiary, size: 20),
-              items: _countryCodes
+              items: countryCodes
                   .map((c) => DropdownMenuItem(
                         value: c.dialCode,
                         child: Text('${c.flag} ${c.dialCode}'),
@@ -1697,7 +1697,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           child: TextField(
             controller: controller,
             keyboardType: TextInputType.phone,
-            inputFormatters: [_PhoneFormatter(selectedDialCode, cc.maxDigits)],
+            inputFormatters: [PhoneFormatter(selectedDialCode, cc.maxDigits)],
             style: TextStyle(color: context.colors.textPrimary),
             decoration: InputDecoration(
               hintText: cc.example,
@@ -1925,91 +1925,4 @@ bool _isAtLeast14(DateTime birthDate) {
     age--;
   }
   return age >= 14;
-}
-
-// ─── 전화번호 입력 관련 ─────────────────────────────────────────────────────
-
-class _CountryCode {
-  final String flag;
-  final String name;
-  final String dialCode;
-  final String example;
-  final int maxDigits;
-  const _CountryCode(this.flag, this.name, this.dialCode, this.example, this.maxDigits);
-}
-
-const _countryCodes = [
-  _CountryCode('🇰🇷', 'KR', '+82', '010-1234-5678', 11),
-  _CountryCode('🇺🇸', 'US', '+1', '123-456-7890', 10),
-  _CountryCode('🇯🇵', 'JP', '+81', '090-1234-5678', 11),
-  _CountryCode('🇨🇳', 'CN', '+86', '131-1234-5678', 11),
-  _CountryCode('🇬🇧', 'GB', '+44', '7911-123456', 11),
-  _CountryCode('🇩🇪', 'DE', '+49', '151-12345678', 12),
-  _CountryCode('🇫🇷', 'FR', '+33', '6-12-34-56-78', 10),
-  _CountryCode('🇮🇳', 'IN', '+91', '98765-43210', 10),
-  _CountryCode('🇦🇺', 'AU', '+61', '412-345-678', 10),
-  _CountryCode('🇹🇼', 'TW', '+886', '912-345-678', 9),
-];
-
-String _defaultDialCode(String languageCode) {
-  switch (languageCode) {
-    case 'ko':
-      return '+82';
-    case 'ja':
-      return '+81';
-    case 'zh':
-      return '+86';
-    default:
-      return '+1';
-  }
-}
-
-String _toE164(String dialCode, String rawDigits) {
-  var digits = rawDigits;
-  const stripLeadingZero = {'+82', '+81', '+44', '+49', '+33', '+61'};
-  if (stripLeadingZero.contains(dialCode) && digits.startsWith('0')) {
-    digits = digits.substring(1);
-  }
-  return '$dialCode$digits';
-}
-
-class _PhoneFormatter extends TextInputFormatter {
-  final String dialCode;
-  final int maxDigits;
-  const _PhoneFormatter(this.dialCode, this.maxDigits);
-
-  @override
-  TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
-    var digits = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
-    if (digits.length > maxDigits) digits = digits.substring(0, maxDigits);
-    final formatted = _fmt(digits);
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-
-  String _fmt(String d) {
-    if (d.isEmpty) return '';
-    switch (dialCode) {
-      case '+82':
-        if (d.startsWith('02')) {
-          if (d.length <= 2) return d;
-          if (d.length <= 6) return '${d.substring(0, 2)}-${d.substring(2)}';
-          return '${d.substring(0, 2)}-${d.substring(2, 6)}-${d.substring(6)}';
-        }
-        if (d.length <= 3) return d;
-        if (d.length <= 7) return '${d.substring(0, 3)}-${d.substring(3)}';
-        return '${d.substring(0, 3)}-${d.substring(3, 7)}-${d.substring(7)}';
-      case '+1':
-        if (d.length <= 3) return d;
-        if (d.length <= 6) return '${d.substring(0, 3)}-${d.substring(3)}';
-        return '${d.substring(0, 3)}-${d.substring(3, 6)}-${d.substring(6)}';
-      default:
-        if (d.length <= 3) return d;
-        if (d.length <= 7) return '${d.substring(0, 3)}-${d.substring(3)}';
-        return '${d.substring(0, 3)}-${d.substring(3, 7)}-${d.substring(7)}';
-    }
-  }
 }

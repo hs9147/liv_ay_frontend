@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'package:google_sign_in/src/token_types.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../core/phone_utils.dart';
 import '../l10n/app_localizations.dart';
 
 class LinkedAccountsScreen extends StatefulWidget {
@@ -349,6 +351,68 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
 
   // ── Link: Phone ────────────────────────────────────────────────────────────
 
+  Widget _buildPhoneInput({
+    required TextEditingController controller,
+    required String selectedDialCode,
+    required ValueChanged<String> onDialCodeChanged,
+  }) {
+    final cc = countryCodes.firstWhere(
+      (c) => c.dialCode == selectedDialCode,
+      orElse: () => countryCodes.first,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: context.colors.inputBg,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: selectedDialCode,
+              dropdownColor: context.colors.inputBg,
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+              icon: Icon(Icons.arrow_drop_down,
+                  color: context.colors.textTertiary, size: 20),
+              items: countryCodes
+                  .map((c) => DropdownMenuItem(
+                        value: c.dialCode,
+                        child: Text('${c.flag} ${c.dialCode}'),
+                      ))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) onDialCodeChanged(v);
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [PhoneFormatter(selectedDialCode, cc.maxDigits)],
+            style: TextStyle(color: context.colors.textPrimary),
+            decoration: InputDecoration(
+              hintText: cc.example,
+              hintStyle: TextStyle(color: context.colors.textDisabled),
+              filled: true,
+              fillColor: context.colors.inputBg,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _showPhoneLinkSheet() async {
     final l10n = AppLocalizations.of(context);
     final phoneCtrl = TextEditingController();
@@ -356,6 +420,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
     bool otpSent = false;
     String? sheetError;
     bool sheetLoading = false;
+    final locale = PlatformDispatcher.instance.locale;
+    String dialCode = defaultDialCode(locale.languageCode);
 
     await showModalBottomSheet(
       context: context,
@@ -367,8 +433,10 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> sendOtp() async {
-            final phone = phoneCtrl.text.trim();
-            if (phone.isEmpty) return;
+            final rawDigits =
+                phoneCtrl.text.replaceAll(RegExp(r'[^\d]'), '');
+            if (rawDigits.isEmpty) return;
+            final phone = toE164(dialCode, rawDigits);
             setSheet(() {
               sheetError = null;
               sheetLoading = true;
@@ -383,7 +451,6 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                     final user = _auth.currentUser;
                     if (user == null) return;
                     await user.linkWithCredential(cred);
-                    // 토큰 강제 갱신: phone_number claim 포함
                     await _auth.currentUser?.getIdToken(true);
                     try {
                       final res = await apiClient.verifyPhone();
@@ -469,7 +536,6 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
               final user = _auth.currentUser;
               if (user == null) return;
               await user.linkWithCredential(cred);
-              // 토큰 강제 갱신: phone_number claim 포함
               await _auth.currentUser?.getIdToken(true);
               try {
                 final res = await apiClient.verifyPhone();
@@ -537,15 +603,13 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 ),
                 const SizedBox(height: 20),
                 if (!otpSent) ...[
-                  _field(
-                    l10n.linkedPhoneField,
+                  _buildPhoneInput(
                     controller: phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.linkedPhoneFormat,
-                    style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
+                    selectedDialCode: dialCode,
+                    onDialCodeChanged: (v) {
+                      phoneCtrl.clear();
+                      setSheet(() => dialCode = v);
+                    },
                   ),
                 ] else ...[
                   Text(
