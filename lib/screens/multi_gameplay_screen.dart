@@ -2,18 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_colors.dart';
+import '../core/api_client.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/multi_instance.dart';
 import '../models/game_scene.dart';
 import '../providers/multi_game_provider.dart';
+import '../providers/image_styles_provider.dart';
+import '../providers/user_provider.dart';
 import '../widgets/vote_dialog.dart';
 import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
 import '../widgets/notification_panel.dart';
+import '../widgets/fullscreen_media_overlay.dart';
 import '../l10n/app_localizations.dart';
 import 'store_screen.dart';
 
@@ -44,11 +50,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
   final Set<String> _resolvedVoteIds = {};
+  bool _isGeneratingMedia = false;
+  bool _isGeneratingVideo = false;
+  String _selectedStyle = 'anime';
+  static const _stylePrefKey = 'game_scene_style';
 
   @override
   void initState() {
     super.initState();
     _myUid = FirebaseAuth.instance.currentUser?.uid;
+    _loadSavedStyle();
   }
 
   @override
@@ -79,6 +90,289 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   void _handleTimeout() async {
     await ref.read(multiGameProvider.notifier).processTimeout();
+  }
+
+  // ── 스타일 / 이미지 / 비디오 ──────────────────────────────────
+
+  Future<void> _loadSavedStyle() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_stylePrefKey) ?? 'anime';
+    if (mounted) setState(() => _selectedStyle = saved);
+  }
+
+  Future<void> _saveStyle(String style) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_stylePrefKey, style);
+  }
+
+  List<Map<String, dynamic>> _fallbackStyles() {
+    final l10n = AppLocalizations.of(context);
+    return [
+      {'id': 'anime', 'label': l10n.gameStyleAnime},
+      {'id': 'webtoon', 'label': l10n.gameStyleWebtoon},
+      {'id': 'comics', 'label': l10n.gameStyleComics},
+      {'id': 'semi_realistic', 'label': l10n.gameStyleSemiRealistic},
+      {'id': 'realistic', 'label': l10n.gameStyleRealistic},
+      {'id': 'diorama', 'label': l10n.gameStyleDiorama},
+      {'id': 'game_scene', 'label': l10n.gameStyleGameScene},
+      {'id': 'pixel_art', 'label': l10n.gameStylePixelArt},
+    ];
+  }
+
+  Future<String?> _showStylePickerDialog() {
+    final loaded = ref.read(imageStylesProvider).value ?? [];
+    final styles = loaded.isNotEmpty ? loaded : List<Map<String, dynamic>>.from(_fallbackStyles());
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.dialogBg,
+        title: Text(AppLocalizations.of(context).gameStylePickerTitle,
+            style: TextStyle(color: context.colors.textPrimary)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final s in styles)
+                ListTile(
+                  dense: true,
+                  title: Text(s['label'] as String? ?? s['id'] as String? ?? '',
+                      style: TextStyle(color: context.colors.textPrimary)),
+                  trailing: _selectedStyle == (s['id'] as String? ?? '')
+                      ? Icon(Icons.check, color: context.colors.accent, size: 18)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, s['id'] as String?),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel,
+                style: TextStyle(color: context.colors.textTertiary)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool> _confirmMediaGen(String cost) async {
+    final l10n = AppLocalizations.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: context.colors.dialogBg,
+            title: Text(l10n.gameMediaGenConfirmTitle,
+                style: TextStyle(color: context.colors.textPrimary)),
+            content: Text(l10n.gameMediaGenConfirmContent(cost),
+                style: TextStyle(color: context.colors.textSecondary)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel, style: TextStyle(color: context.colors.textTertiary)),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.confirm),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  void _showStorePopup(String message) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.dialogBg,
+        title: Text(AppLocalizations.of(context).gameStorePopupTitle),
+        content: Text(message, style: TextStyle(color: context.colors.textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()));
+            },
+            child: Text(AppLocalizations.of(context).gameStorePopupCharge),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _generateSceneImage(String sceneId) async {
+    setState(() => _isGeneratingMedia = true);
+    try {
+      final res = await apiClient.generateSceneImage(
+        instanceId: widget.instanceId,
+        partyId: widget.partyId,
+        sceneId: sceneId,
+        style: _selectedStyle,
+      );
+      if (!mounted) return;
+      final url = res['image_url'] as String? ?? '';
+      final gemBalance = res['gem_balance'] as int?;
+      if (gemBalance != null) {
+        ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
+      }
+      FullscreenMediaOverlay.show(context: context, url: url, isVideo: false);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      if (e.error is ApiException && (e.error as ApiException).statusCode == 402) {
+        _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).gameImageGenFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isGeneratingMedia = false);
+    }
+  }
+
+  Future<void> _generateSceneVideo(String sceneId) async {
+    setState(() => _isGeneratingVideo = true);
+    try {
+      final res = await apiClient.generateSceneVideo(
+        instanceId: widget.instanceId,
+        partyId: widget.partyId,
+        sceneId: sceneId,
+        style: _selectedStyle,
+      );
+      if (!mounted) return;
+      final videoUrl = res['video_url'] as String? ?? '';
+      final thumbnailUrl = res['thumbnail_url'] as String? ?? '';
+      final gemBalance = res['gem_balance'] as int?;
+      if (gemBalance != null) {
+        ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
+      }
+      FullscreenMediaOverlay.show(
+        context: context, url: videoUrl, thumbnailUrl: thumbnailUrl, isVideo: true);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      if (e.error is ApiException && (e.error as ApiException).statusCode == 402) {
+        _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).gameVideoGenErrorContent)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isGeneratingVideo = false);
+    }
+  }
+
+  Widget _buildStyleChip() {
+    final loaded = ref.read(imageStylesProvider).value ?? [];
+    final styles = loaded.isNotEmpty ? loaded : List<Map<String, dynamic>>.from(_fallbackStyles());
+    final currentLabel = styles.firstWhere(
+          (s) => (s['id'] as String?) == _selectedStyle,
+          orElse: () => {'id': _selectedStyle, 'label': _selectedStyle},
+        )['label'] as String? ??
+        _selectedStyle;
+    return Material(
+      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () async {
+          final style = await _showStylePickerDialog();
+          if (style != null && mounted) {
+            setState(() => _selectedStyle = style);
+            _saveStyle(style);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.palette_outlined, color: context.colors.accent, size: 14),
+              const SizedBox(width: 4),
+              Text(currentLabel, style: TextStyle(color: context.colors.textSecondary, fontSize: 11)),
+              const SizedBox(width: 2),
+              Icon(Icons.arrow_drop_down, color: context.colors.textDisabled, size: 14),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMediaGenButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback? onTap,
+    bool isLoading = false,
+  }) {
+    final disabled = onTap == null;
+    return Material(
+      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isLoading)
+                SizedBox(width: 14, height: 14,
+                    child: CircularProgressIndicator(color: context.colors.accent, strokeWidth: 2))
+              else
+                Icon(icon, color: disabled ? context.colors.textHint : context.colors.accent, size: 18),
+              const SizedBox(width: 4),
+              Text(label, style: TextStyle(
+                  color: disabled ? context.colors.textHint : context.colors.textSecondary, fontSize: 11)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVideoGenButton() {
+    final disabled = _isGeneratingMedia || _isGeneratingVideo;
+    return Material(
+      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: disabled ? null : () async {
+          final state = ref.read(multiGameProvider);
+          final party = state.room?.parties[widget.partyId];
+          final scene = party?.displayScene;
+          if (scene == null) return;
+          if (await _confirmMediaGen('10💎')) _generateSceneVideo(scene.sceneId);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_isGeneratingVideo)
+                const SizedBox(width: 14, height: 14,
+                    child: CircularProgressIndicator(color: Colors.cyanAccent, strokeWidth: 2))
+              else
+                Icon(Icons.videocam_outlined,
+                    color: disabled ? context.colors.textHint : Colors.cyanAccent, size: 18),
+              const SizedBox(width: 4),
+              Text(
+                _isGeneratingVideo ? AppLocalizations.of(context).gameVideoMaxTime : '10💎',
+                style: TextStyle(
+                    color: disabled ? context.colors.textHint : context.colors.textSecondary, fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   // ── 행동 제출 ─────────────────────────────────────────────────
@@ -455,6 +749,35 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             top: MediaQuery.of(context).padding.top + 48,
             child: _buildActionsMenu(room, party, uid),
           ),
+
+          // 화풍 선택 + 이미지/영상 생성 버튼
+          if (displayScene != null)
+            Positioned(
+              right: 16,
+              bottom: MediaQuery.of(context).padding.bottom + 120,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _buildStyleChip(),
+                  const SizedBox(height: 4),
+                  _buildMediaGenButton(
+                    icon: Icons.image_outlined,
+                    label: '2💎',
+                    isLoading: _isGeneratingMedia,
+                    onTap: (_isGeneratingMedia || _isGeneratingVideo)
+                        ? null
+                        : () async {
+                            if (await _confirmMediaGen('2💎')) {
+                              _generateSceneImage(displayScene.sceneId);
+                            }
+                          },
+                  ),
+                  const SizedBox(height: 4),
+                  _buildVideoGenButton(),
+                ],
+              ),
+            ),
 
           // 채팅 + 알림 버튼
           Positioned(
