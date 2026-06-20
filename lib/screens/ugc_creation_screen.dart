@@ -3857,7 +3857,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
           Positioned(
             right: 8,
-            bottom: 16,
+            top: MediaQuery.of(context).padding.top + 56,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
