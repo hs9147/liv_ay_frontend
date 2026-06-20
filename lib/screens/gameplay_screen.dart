@@ -922,7 +922,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // state_changes 섹션 라인 구성
     final scLines = <String>[];
     final scOutcome = stateChanges['outcome_description']?.toString() ?? '';
-    final scCharStates = stateChanges['char_states'] as Map? ?? {};
+    final rawScChar = stateChanges['char_states'];
+    final scCharStates = rawScChar is List
+        ? {for (final c in rawScChar) if (c is Map && c['character_id'] != null) c['character_id'] as String: c}
+        : rawScChar is Map ? Map<String, dynamic>.from(rawScChar) : <String, dynamic>{};
     final scEventUpdates = stateChanges['event_updates'] as Map? ?? {};
     final scTime = stateChanges['current_time'] as Map?;
     final scSite = stateChanges['current_site'] as Map?;
@@ -946,7 +949,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final emoDelta = cs['emotion_delta'] as Map? ?? {};
       final menDelta = cs['mental_delta'] as Map? ?? {};
       final phyDelta = cs['physical_delta'] as Map? ?? {};
-      final relDelta = cs['relationship_delta'] as Map? ?? {};
+      final rawRelDelta = cs['relationship_delta'];
+      final relDelta = rawRelDelta is List
+          ? {for (final r in rawRelDelta) if (r is Map && r['character_id'] != null) r['character_id'] as String: r}
+          : rawRelDelta is Map ? Map<String, dynamic>.from(rawRelDelta) : <String, dynamic>{};
       final loc = cs['location'] as Map?;
       final app = cs['appearance'] as Map?;
       final secret = cs['reveal_secret']?.toString() ?? '';
@@ -958,10 +964,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final nonZeroPhy = phyDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
       if (nonZeroPhy.isNotEmpty) parts.add('신체(${nonZeroPhy.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
       for (final rel in relDelta.entries) {
-        final relMap = rel.value as Map? ?? {};
-        final nonZero = relMap.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+        final relMap = rel.value is Map ? Map<String, dynamic>.from(rel.value as Map) : <String, dynamic>{};
+        final nonZero = relMap.entries.where((e) => e.key != 'character_id' && (num.tryParse(e.value.toString()) ?? 0) != 0);
         if (nonZero.isNotEmpty) {
-          parts.add('→${resolveChar(rel.key, scCharStates[rel.key] as Map?)}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+          parts.add('→${resolveChar(rel.key)}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
         }
       }
       if (loc != null) {
@@ -1112,10 +1118,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 final cs = charEntry.value as Map? ?? {};
                 final rels = cs['relationships'] as Map? ?? {};
                 final charName = resolveChar(charEntry.key, cs);
-                final csChange = scCharStates[charEntry.key] as Map? ?? {};
-                final relDelta = csChange['relationship_delta'] as Map? ?? {};
+                final csChange = scCharStates[charEntry.key] is Map
+                    ? Map<String, dynamic>.from(scCharStates[charEntry.key] as Map) : <String, dynamic>{};
+                final rawRelD = csChange['relationship_delta'];
+                final relDeltaMap = rawRelD is List
+                    ? {for (final r in rawRelD) if (r is Map && r['character_id'] != null) r['character_id'] as String: r}
+                    : rawRelD is Map ? Map<String, dynamic>.from(rawRelD) : <String, dynamic>{};
                 for (final relEntry in rels.entries) {
-                  final delta = relDelta[relEntry.key] as Map? ?? {};
+                  final delta = relDeltaMap[relEntry.key] is Map
+                      ? Map<String, dynamic>.from(relDeltaMap[relEntry.key] as Map) : <String, dynamic>{};
                   final hasChange = delta.entries
                       .any((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
                   if (!hasChange) continue;
