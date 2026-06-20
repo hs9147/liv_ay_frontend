@@ -2768,6 +2768,879 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // ───────────────────────────────────────────────────────────────────────
+  // build() 섹션 빌더 — 거대한 build()의 가독성을 위해 인라인 위젯 트리를 분리.
+  // 모두 인스턴스 메서드로 유지되어 화면 상태에 직접 접근한다(동작 변화 없음).
+  // ───────────────────────────────────────────────────────────────────────
+
+  // 기본 정보: 제목/시놉시스/컨텍스트/성인물 토글/시대/커버 이미지
+  List<Widget> _buildBasicInfoFields({
+    required int synopsisLen,
+    required int contextLen,
+    required int contextMaxLength,
+  }) {
+    return [
+      _buildTextField(
+        label: AppLocalizations.of(context).ugcTitleLabel,
+        hint: AppLocalizations.of(context).ugcTitleHint,
+        controller: _titleCtrl,
+      ),
+      const SizedBox(height: 16),
+      _buildTextField(
+        label: AppLocalizations.of(context).ugcSynopsisLabel,
+        hint: AppLocalizations.of(context).ugcSynopsisHint,
+        controller: _synopsisCtrl,
+        counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
+      ),
+      const SizedBox(height: 16),
+      _buildTextField(
+        label: AppLocalizations.of(context).ugcContextLabel,
+        hint: AppLocalizations.of(
+          context,
+        ).ugcContextHint(_kContextMinLength),
+        controller: _contextCtrl,
+        maxLines: 6,
+        maxLength: contextMaxLength,
+        counter: _buildCounter(contextLen, _kContextMinLength),
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context).ugcNsfwLabel,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  AppLocalizations.of(context).ugcNsfwDesc,
+                  style: TextStyle(
+                    color: context.colors.textTertiary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: _isAdult,
+            onChanged: (v) => setState(() {
+              _isAdult = v;
+              _scheduleSave();
+            }),
+            activeColor: context.colors.error,
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      _buildTextField(
+        label: AppLocalizations.of(context).ugcEraLabel,
+        hint: AppLocalizations.of(context).ugcEraHint,
+        controller: _eraCtrl,
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          // 이제 if 문 없이 항상 GestureDetector와 SizedBox를 렌더링합니다.
+          GestureDetector(
+            onTap: _openCoverImagePicker, // 기본 이미지를 눌러도 이미지 피커가 열리도록 유지
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: _coverImageUrl != null
+                  ? CachedNetworkImage(
+                      imageUrl: _coverImageUrl!,
+                      cacheKey: _coverImageUrl.hashCode.toString(),
+                      width: 80,
+                      height: 120,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => Icon(
+                        Icons.broken_image,
+                        color: context.colors.border,
+                      ),
+                    )
+                  : SizedBox(
+                      width: 80,
+                      height: 120,
+                      // [방법 1] 별도 이미지 파일 없이 깔끔한 다크톤 아이콘 상자 표시
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: context.colors.divider),
+                        child: Icon(
+                          Icons.image,
+                          color: context.colors.textDisabled,
+                          size: 24,
+                        ),
+                      ),
+                      
+                      // [방법 2] 만약 준비된 기본 이미지 파일이 있다면 아래 코드를 사용하세요.
+                      // Image.asset(
+                      //   'assets/images/default_cover.png', // 실제 에셋 경로
+                      //   width: 80,
+                      //   height: 120,
+                      //   fit: BoxFit.cover,
+                      // ),
+                    ),
+            ),
+          ),
+          const SizedBox(width: 10), // 이미지와 버튼 사이 여백 상시 유지
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: (_isLoading || _isGeneratingCover || _contentId == null)
+                  ? null
+                  : _openCoverImageGen,
+              icon: Icon(
+                Icons.image_outlined,
+                color: context.colors.warning,
+                size: 18,
+              ),
+              label: Text(
+                _coverImageUrl != null
+                    ? AppLocalizations.of(context).ugcCoverImageExistingButton
+                    : AppLocalizations.of(context).ugcCoverImageNewButton,
+                style: TextStyle(color: context.colors.warning),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: context.colors.warning),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            ),
+          ),
+        ],                    ),
+    ];
+  }
+
+  // 구조 자동 추출 버튼(무료/유료) 및 안내 문구
+  List<Widget> _buildStructureExtractionFields() {
+    return [
+      const SizedBox(height: 12),
+      if (_isPaidExtracting)
+        _buildPaidExtractionProgress()
+      else
+        Column(
+          children: [
+            if (_paidExtractionComplete)
+              _buildPaidExtractionComplete(),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          (_isLoading ||
+                              _isExtractingStructure ||
+                              _isPaidExtracting)
+                          ? null
+                          : _extractStructureFromContext,
+                      icon: _isExtractingStructure
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                color: context.colors.info,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Icon(
+                              Icons.auto_fix_high,
+                              color: context.colors.info,
+                              size: 18,
+                            ),
+                      label: Text(
+                        _isExtractingStructure
+                            ? AppLocalizations.of(
+                                context,
+                              ).ugcExtractingButton
+                            : AppLocalizations.of(
+                                context,
+                              ).ugcFreeExtractButton,
+                        style: TextStyle(
+                          color: context.colors.info,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          color: context.colors.info,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          (_isLoading ||
+                              _isExtractingStructure ||
+                              _isPaidExtracting)
+                          ? null
+                          : _extractStructurePaid,
+                      icon: Icon(
+                        Icons.diamond_outlined,
+                        color: context.colors.warning,
+                        size: 18,
+                      ),
+                      label: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).ugcPaidExtractButton,
+                        style: TextStyle(
+                          color: context.colors.warning,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          color: context.colors.warning,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).ugcExtractionFastDesc,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: context.colors.textDisabled,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).ugcExtractionPrecisionDesc,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: context.colors.textDisabled,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      const SizedBox(height: 24),
+    ];
+  }
+
+  // 참가자/게임 진행 설정
+  List<Widget> _buildGameSettingsFields() {
+    return [
+      // ── 참가자 설정 ──
+      const SizedBox(height: 20),
+      Text(
+        AppLocalizations.of(context).ugcParticipantsHeader,
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Text(
+            AppLocalizations.of(context).ugcMaxPlayersLabel,
+            style: TextStyle(
+              color: context.colors.textTertiary,
+              fontSize: 13,
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            icon: Icon(
+              Icons.remove_circle_outline,
+              color: context.colors.textTertiary,
+              size: 20,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            onPressed: _maxPlayers > 1
+                ? () => setState(() {
+                    _maxPlayers--;
+                    _scheduleSave();
+                  })
+                : null,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}',
+            style: TextStyle(
+              color: context.colors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: Icon(
+              Icons.add_circle_outline,
+              color: context.colors.textTertiary,
+              size: 20,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            onPressed: _maxPlayers < 10
+                ? () => setState(() {
+                    _maxPlayers++;
+                    _scheduleSave();
+                  })
+                : null,
+          ),
+        ],
+      ),
+      if (_maxPlayers >= 2) ...[
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(context).ugcGameModeLabel,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+              ),
+            ),
+            const Spacer(),
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(
+                  value: 'sync',
+                  label: Text(
+                    AppLocalizations.of(context).ugcGameModeTurn,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                ButtonSegment(
+                  value: 'async',
+                  label: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).ugcGameModeRealtime,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+              selected: {_gameMode},
+              onSelectionChanged: (s) {
+                final newMode = s.first;
+                setState(() {
+                  _gameMode = newMode;
+                  if (newMode == 'sync' && _turnTimeLimit < 5) {
+                    _turnTimeLimit = 5;
+                  }
+                  _scheduleSave();
+                });
+              },
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
+        ),
+        if (_gameMode == 'sync') ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Text(
+                AppLocalizations.of(context).ugcTurnLimitLabel,
+                style: TextStyle(
+                  color: context.colors.textTertiary,
+                  fontSize: 13,
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 180,
+                child: Slider(
+                  value: _timeLimitToIndex(_turnTimeLimit).toDouble(),
+                  min: 0,
+                  max: (_activeTicks.length - 1).toDouble(),
+                  divisions: _activeTicks.length - 1,
+                  label: _formatTimeLimit(_turnTimeLimit),
+                  onChanged: (v) => setState(() {
+                    _turnTimeLimit = _activeTicks[v.round()];
+                    _scheduleSave();
+                  }),
+                ),
+              ),
+              Text(
+                _formatTimeLimit(_turnTimeLimit),
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          if (_turnTimeLimit > 0) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  AppLocalizations.of(
+                    context,
+                  ).ugcTimeoutChangeLabel,
+                  style: TextStyle(
+                    color: context.colors.textTertiary,
+                    fontSize: 13,
+                  ),
+                ),
+                const Spacer(),
+                DropdownButton<String>(
+                  value: _timeoutChange,
+                  dropdownColor: context.colors.cardBg,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontSize: 13,
+                  ),
+                  underline: const SizedBox(),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'none',
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).ugcTimeoutChangeNone,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'minor',
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).ugcTimeoutChangeMinor,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'moderate',
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).ugcTimeoutChangeModerate,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'drastic',
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).ugcTimeoutChangeDrastic,
+                      ),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null)
+                      setState(() {
+                        _timeoutChange = v;
+                        _scheduleSave();
+                      });
+                  },
+                ),
+              ],
+            ),
+          ],
+        ],
+        const SizedBox(height: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  AppLocalizations.of(context).ugcGameRulesLabel,
+                  style: TextStyle(
+                    color: context.colors.textTertiary,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${_gameRulesCtrl.text.length}/300',
+                  style: TextStyle(
+                    color: context.colors.textDisabled,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _gameRulesCtrl,
+              maxLength: 300,
+              maxLines: 3,
+              onChanged: (_) => setState(() {
+                _scheduleSave();
+              }),
+              style: TextStyle(
+                color: context.colors.textPrimary,
+                fontSize: 13,
+              ),
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(
+                  context,
+                ).ugcGameRulesHint,
+                hintStyle: TextStyle(
+                  color: context.colors.border,
+                  fontSize: 12,
+                ),
+                counterText: '',
+                filled: true,
+                fillColor: context.colors.cardBg,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 게임 개시 후 입장 가능여부
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(context).ugcLateJoinLabel,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+              ),
+            ),
+            const Spacer(),
+            Switch(
+              value: _allowLateJoin,
+              onChanged: (v) => setState(() {
+                _allowLateJoin = v;
+                _scheduleSave();
+              }),
+              activeColor: context.colors.info,
+            ),
+            Text(
+              _allowLateJoin
+                  ? AppLocalizations.of(context).possible
+                  : AppLocalizations.of(context).impossible,
+              style: TextStyle(
+                color: context.colors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 파티제한
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(context).ugcPartyLimitLabel,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+              ),
+            ),
+            const Spacer(),
+            DropdownButton<int>(
+              value: _partySizeLimit,
+              dropdownColor: context.colors.cardBg,
+              style: TextStyle(
+                color: context.colors.textPrimary,
+                fontSize: 13,
+              ),
+              underline: const SizedBox(),
+              items: [
+                DropdownMenuItem(
+                  value: 1,
+                  child: Text(
+                    AppLocalizations.of(context).ugcPartySoloPlay,
+                  ),
+                ),
+                ...List.generate(
+                  4,
+                  (i) => DropdownMenuItem(
+                    value: i + 2,
+                    child: Text(
+                      '${i + 2}${AppLocalizations.of(context).ugcPartyMembersSuffix}',
+                    ),
+                  ),
+                ),
+              ],
+              onChanged: (v) {
+                if (v != null)
+                  setState(() {
+                    _partySizeLimit = v;
+                    _scheduleSave();
+                  });
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 게임중 파티변경 가능여부
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(context).ugcPartyChangeLabel,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+              ),
+            ),
+            const Spacer(),
+            Switch(
+              value: _allowPartyChange,
+              onChanged: (v) => setState(() {
+                _allowPartyChange = v;
+                _scheduleSave();
+              }),
+              activeColor: context.colors.info,
+            ),
+            Text(
+              _allowPartyChange
+                  ? AppLocalizations.of(context).possible
+                  : AppLocalizations.of(context).impossible,
+              style: TextStyle(
+                color: context.colors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 개별 활동 허용 (party_size_limit >= 2 시 활성)
+        Opacity(
+          opacity: _partySizeLimit >= 2 ? 1.0 : 0.35,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).ugcIndividualActivityLabel,
+                          style: TextStyle(
+                            color: context.colors.textTertiary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).ugcIndividualActivityDesc,
+                          style: TextStyle(
+                            color: context.colors.textDisabled,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: _individualActivityAllowed,
+                    onChanged: _partySizeLimit >= 2
+                        ? (v) => setState(() {
+                            _individualActivityAllowed = v;
+                            if (!v) _tempSoloAllowed = false;
+                            _scheduleSave();
+                          })
+                        : null,
+                    activeColor: context.colors.info,
+                  ),
+                  Text(
+                    _individualActivityAllowed
+                        ? AppLocalizations.of(context).possible
+                        : AppLocalizations.of(context).impossible,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+              // 일시 솔로 전환 허용 (individual_activity_allowed = true 시 활성)
+              Padding(
+                padding: const EdgeInsets.only(left: 16, top: 8),
+                child: Opacity(
+                  opacity: _individualActivityAllowed
+                      ? 1.0
+                      : 0.35,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).ugcTempSoloLabel,
+                              style: TextStyle(
+                                color: context.colors.textTertiary,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).ugcTempSoloDesc,
+                              style: TextStyle(
+                                color: context.colors.textDisabled,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: _tempSoloAllowed,
+                        onChanged: _individualActivityAllowed
+                            ? (v) => setState(() {
+                                _tempSoloAllowed = v;
+                                _scheduleSave();
+                              })
+                            : null,
+                        activeColor: context.colors.info,
+                      ),
+                      Text(
+                        _tempSoloAllowed
+                            ? AppLocalizations.of(
+                                context,
+                              ).possible
+                            : AppLocalizations.of(
+                                context,
+                              ).impossible,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        // 캐릭터 선택방식
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(
+                context,
+              ).ugcCharacterSelectionLabel,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+              ),
+            ),
+            const Spacer(),
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(
+                  value: 'player',
+                  label: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).ugcCharacterSelectionPlayer,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                ButtonSegment(
+                  value: 'random',
+                  label: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).ugcCharacterSelectionRandom,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+              selected: {_characterSelection},
+              onSelectionChanged: (s) => setState(() {
+                _characterSelection = s.first;
+                _scheduleSave();
+              }),
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 캐릭터 선택 공개여부
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(
+                context,
+              ).ugcCharacterPublicLabel,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+              ),
+            ),
+            const Spacer(),
+            Switch(
+              value: _characterSelectionPublic,
+              onChanged: (v) => setState(() {
+                _characterSelectionPublic = v;
+                _scheduleSave();
+              }),
+              activeThumbColor: context.colors.info,
+            ),
+            Text(
+              _characterSelectionPublic
+                  ? AppLocalizations.of(context).public
+                  : AppLocalizations.of(context).private,
+              style: TextStyle(
+                color: context.colors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
@@ -2860,854 +3733,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildTextField(
-                      label: AppLocalizations.of(context).ugcTitleLabel,
-                      hint: AppLocalizations.of(context).ugcTitleHint,
-                      controller: _titleCtrl,
+                    ..._buildBasicInfoFields(
+                      synopsisLen: synopsisLen,
+                      contextLen: contextLen,
+                      contextMaxLength: user.contextMaxLength,
                     ),
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      label: AppLocalizations.of(context).ugcSynopsisLabel,
-                      hint: AppLocalizations.of(context).ugcSynopsisHint,
-                      controller: _synopsisCtrl,
-                      counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      label: AppLocalizations.of(context).ugcContextLabel,
-                      hint: AppLocalizations.of(
-                        context,
-                      ).ugcContextHint(_kContextMinLength),
-                      controller: _contextCtrl,
-                      maxLines: 6,
-                      maxLength: user.contextMaxLength,
-                      counter: _buildCounter(contextLen, _kContextMinLength),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(context).ugcNsfwLabel,
-                                style: TextStyle(
-                                  color: context.colors.textPrimary,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                AppLocalizations.of(context).ugcNsfwDesc,
-                                style: TextStyle(
-                                  color: context.colors.textTertiary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Switch(
-                          value: _isAdult,
-                          onChanged: (v) => setState(() {
-                            _isAdult = v;
-                            _scheduleSave();
-                          }),
-                          activeColor: context.colors.error,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      label: AppLocalizations.of(context).ugcEraLabel,
-                      hint: AppLocalizations.of(context).ugcEraHint,
-                      controller: _eraCtrl,
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        // 이제 if 문 없이 항상 GestureDetector와 SizedBox를 렌더링합니다.
-                        GestureDetector(
-                          onTap: _openCoverImagePicker, // 기본 이미지를 눌러도 이미지 피커가 열리도록 유지
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: _coverImageUrl != null
-                                ? CachedNetworkImage(
-                                    imageUrl: _coverImageUrl!,
-                                    cacheKey: _coverImageUrl.hashCode.toString(),
-                                    width: 80,
-                                    height: 120,
-                                    fit: BoxFit.cover,
-                                    errorWidget: (_, __, ___) => Icon(
-                                      Icons.broken_image,
-                                      color: context.colors.border,
-                                    ),
-                                  )
-                                : SizedBox(
-                                    width: 80,
-                                    height: 120,
-                                    // [방법 1] 별도 이미지 파일 없이 깔끔한 다크톤 아이콘 상자 표시
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(color: context.colors.divider),
-                                      child: Icon(
-                                        Icons.image,
-                                        color: context.colors.textDisabled,
-                                        size: 24,
-                                      ),
-                                    ),
-                                    
-                                    // [방법 2] 만약 준비된 기본 이미지 파일이 있다면 아래 코드를 사용하세요.
-                                    // Image.asset(
-                                    //   'assets/images/default_cover.png', // 실제 에셋 경로
-                                    //   width: 80,
-                                    //   height: 120,
-                                    //   fit: BoxFit.cover,
-                                    // ),
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(width: 10), // 이미지와 버튼 사이 여백 상시 유지
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: (_isLoading || _isGeneratingCover || _contentId == null)
-                                ? null
-                                : _openCoverImageGen,
-                            icon: Icon(
-                              Icons.image_outlined,
-                              color: context.colors.warning,
-                              size: 18,
-                            ),
-                            label: Text(
-                              _coverImageUrl != null
-                                  ? AppLocalizations.of(context).ugcCoverImageExistingButton
-                                  : AppLocalizations.of(context).ugcCoverImageNewButton,
-                              style: TextStyle(color: context.colors.warning),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: context.colors.warning),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                            ),
-                          ),
-                        ),
-                      ],                    ),
-                    const SizedBox(height: 12),
-                    if (_isPaidExtracting)
-                      _buildPaidExtractionProgress()
-                    else
-                      Column(
-                        children: [
-                          if (_paidExtractionComplete)
-                            _buildPaidExtractionComplete(),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: SizedBox(
-                                  height: 44,
-                                  child: OutlinedButton.icon(
-                                    onPressed:
-                                        (_isLoading ||
-                                            _isExtractingStructure ||
-                                            _isPaidExtracting)
-                                        ? null
-                                        : _extractStructureFromContext,
-                                    icon: _isExtractingStructure
-                                        ? SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              color: context.colors.info,
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : Icon(
-                                            Icons.auto_fix_high,
-                                            color: context.colors.info,
-                                            size: 18,
-                                          ),
-                                    label: Text(
-                                      _isExtractingStructure
-                                          ? AppLocalizations.of(
-                                              context,
-                                            ).ugcExtractingButton
-                                          : AppLocalizations.of(
-                                              context,
-                                            ).ugcFreeExtractButton,
-                                      style: TextStyle(
-                                        color: context.colors.info,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      side: BorderSide(
-                                        color: context.colors.info,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: SizedBox(
-                                  height: 44,
-                                  child: OutlinedButton.icon(
-                                    onPressed:
-                                        (_isLoading ||
-                                            _isExtractingStructure ||
-                                            _isPaidExtracting)
-                                        ? null
-                                        : _extractStructurePaid,
-                                    icon: Icon(
-                                      Icons.diamond_outlined,
-                                      color: context.colors.warning,
-                                      size: 18,
-                                    ),
-                                    label: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).ugcPaidExtractButton,
-                                      style: TextStyle(
-                                        color: context.colors.warning,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      side: BorderSide(
-                                        color: context.colors.warning,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).ugcExtractionFastDesc,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: context.colors.textDisabled,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).ugcExtractionPrecisionDesc,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: context.colors.textDisabled,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    const SizedBox(height: 24),
+                    ..._buildStructureExtractionFields(),
 
-                    // ── 참가자 설정 ──
-                    const SizedBox(height: 20),
-                    Text(
-                      AppLocalizations.of(context).ugcParticipantsHeader,
-                      style: TextStyle(
-                        color: context.colors.textSecondary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Text(
-                          AppLocalizations.of(context).ugcMaxPlayersLabel,
-                          style: TextStyle(
-                            color: context.colors.textTertiary,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const Spacer(),
-                        IconButton(
-                          icon: Icon(
-                            Icons.remove_circle_outline,
-                            color: context.colors.textTertiary,
-                            size: 20,
-                          ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          onPressed: _maxPlayers > 1
-                              ? () => setState(() {
-                                  _maxPlayers--;
-                                  _scheduleSave();
-                                })
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}',
-                          style: TextStyle(
-                            color: context.colors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: Icon(
-                            Icons.add_circle_outline,
-                            color: context.colors.textTertiary,
-                            size: 20,
-                          ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          onPressed: _maxPlayers < 10
-                              ? () => setState(() {
-                                  _maxPlayers++;
-                                  _scheduleSave();
-                                })
-                              : null,
-                        ),
-                      ],
-                    ),
-                    if (_maxPlayers >= 2) ...[
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).ugcGameModeLabel,
-                            style: TextStyle(
-                              color: context.colors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          SegmentedButton<String>(
-                            segments: [
-                              ButtonSegment(
-                                value: 'sync',
-                                label: Text(
-                                  AppLocalizations.of(context).ugcGameModeTurn,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                              ButtonSegment(
-                                value: 'async',
-                                label: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).ugcGameModeRealtime,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ],
-                            selected: {_gameMode},
-                            onSelectionChanged: (s) {
-                              final newMode = s.first;
-                              setState(() {
-                                _gameMode = newMode;
-                                if (newMode == 'sync' && _turnTimeLimit < 5) {
-                                  _turnTimeLimit = 5;
-                                }
-                                _scheduleSave();
-                              });
-                            },
-                            style: ButtonStyle(
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (_gameMode == 'sync') ...[
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Text(
-                              AppLocalizations.of(context).ugcTurnLimitLabel,
-                              style: TextStyle(
-                                color: context.colors.textTertiary,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const Spacer(),
-                            SizedBox(
-                              width: 180,
-                              child: Slider(
-                                value: _timeLimitToIndex(_turnTimeLimit).toDouble(),
-                                min: 0,
-                                max: (_activeTicks.length - 1).toDouble(),
-                                divisions: _activeTicks.length - 1,
-                                label: _formatTimeLimit(_turnTimeLimit),
-                                onChanged: (v) => setState(() {
-                                  _turnTimeLimit = _activeTicks[v.round()];
-                                  _scheduleSave();
-                                }),
-                              ),
-                            ),
-                            Text(
-                              _formatTimeLimit(_turnTimeLimit),
-                              style: TextStyle(
-                                color: context.colors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (_turnTimeLimit > 0) ...[
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).ugcTimeoutChangeLabel,
-                                style: TextStyle(
-                                  color: context.colors.textTertiary,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const Spacer(),
-                              DropdownButton<String>(
-                                value: _timeoutChange,
-                                dropdownColor: context.colors.cardBg,
-                                style: TextStyle(
-                                  color: context.colors.textPrimary,
-                                  fontSize: 13,
-                                ),
-                                underline: const SizedBox(),
-                                items: [
-                                  DropdownMenuItem(
-                                    value: 'none',
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).ugcTimeoutChangeNone,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'minor',
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).ugcTimeoutChangeMinor,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'moderate',
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).ugcTimeoutChangeModerate,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'drastic',
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).ugcTimeoutChangeDrastic,
-                                    ),
-                                  ),
-                                ],
-                                onChanged: (v) {
-                                  if (v != null)
-                                    setState(() {
-                                      _timeoutChange = v;
-                                      _scheduleSave();
-                                    });
-                                },
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                      const SizedBox(height: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                AppLocalizations.of(context).ugcGameRulesLabel,
-                                style: TextStyle(
-                                  color: context.colors.textTertiary,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '${_gameRulesCtrl.text.length}/300',
-                                style: TextStyle(
-                                  color: context.colors.textDisabled,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: _gameRulesCtrl,
-                            maxLength: 300,
-                            maxLines: 3,
-                            onChanged: (_) => setState(() {
-                              _scheduleSave();
-                            }),
-                            style: TextStyle(
-                              color: context.colors.textPrimary,
-                              fontSize: 13,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: AppLocalizations.of(
-                                context,
-                              ).ugcGameRulesHint,
-                              hintStyle: TextStyle(
-                                color: context.colors.border,
-                                fontSize: 12,
-                              ),
-                              counterText: '',
-                              filled: true,
-                              fillColor: context.colors.cardBg,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // 게임 개시 후 입장 가능여부
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).ugcLateJoinLabel,
-                            style: TextStyle(
-                              color: context.colors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          Switch(
-                            value: _allowLateJoin,
-                            onChanged: (v) => setState(() {
-                              _allowLateJoin = v;
-                              _scheduleSave();
-                            }),
-                            activeColor: context.colors.info,
-                          ),
-                          Text(
-                            _allowLateJoin
-                                ? AppLocalizations.of(context).possible
-                                : AppLocalizations.of(context).impossible,
-                            style: TextStyle(
-                              color: context.colors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // 파티제한
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).ugcPartyLimitLabel,
-                            style: TextStyle(
-                              color: context.colors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          DropdownButton<int>(
-                            value: _partySizeLimit,
-                            dropdownColor: context.colors.cardBg,
-                            style: TextStyle(
-                              color: context.colors.textPrimary,
-                              fontSize: 13,
-                            ),
-                            underline: const SizedBox(),
-                            items: [
-                              DropdownMenuItem(
-                                value: 1,
-                                child: Text(
-                                  AppLocalizations.of(context).ugcPartySoloPlay,
-                                ),
-                              ),
-                              ...List.generate(
-                                4,
-                                (i) => DropdownMenuItem(
-                                  value: i + 2,
-                                  child: Text(
-                                    '${i + 2}${AppLocalizations.of(context).ugcPartyMembersSuffix}',
-                                  ),
-                                ),
-                              ),
-                            ],
-                            onChanged: (v) {
-                              if (v != null)
-                                setState(() {
-                                  _partySizeLimit = v;
-                                  _scheduleSave();
-                                });
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // 게임중 파티변경 가능여부
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).ugcPartyChangeLabel,
-                            style: TextStyle(
-                              color: context.colors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          Switch(
-                            value: _allowPartyChange,
-                            onChanged: (v) => setState(() {
-                              _allowPartyChange = v;
-                              _scheduleSave();
-                            }),
-                            activeColor: context.colors.info,
-                          ),
-                          Text(
-                            _allowPartyChange
-                                ? AppLocalizations.of(context).possible
-                                : AppLocalizations.of(context).impossible,
-                            style: TextStyle(
-                              color: context.colors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // 개별 활동 허용 (party_size_limit >= 2 시 활성)
-                      Opacity(
-                        opacity: _partySizeLimit >= 2 ? 1.0 : 0.35,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).ugcIndividualActivityLabel,
-                                        style: TextStyle(
-                                          color: context.colors.textTertiary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).ugcIndividualActivityDesc,
-                                        style: TextStyle(
-                                          color: context.colors.textDisabled,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Switch(
-                                  value: _individualActivityAllowed,
-                                  onChanged: _partySizeLimit >= 2
-                                      ? (v) => setState(() {
-                                          _individualActivityAllowed = v;
-                                          if (!v) _tempSoloAllowed = false;
-                                          _scheduleSave();
-                                        })
-                                      : null,
-                                  activeColor: context.colors.info,
-                                ),
-                                Text(
-                                  _individualActivityAllowed
-                                      ? AppLocalizations.of(context).possible
-                                      : AppLocalizations.of(context).impossible,
-                                  style: TextStyle(
-                                    color: context.colors.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            // 일시 솔로 전환 허용 (individual_activity_allowed = true 시 활성)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 16, top: 8),
-                              child: Opacity(
-                                opacity: _individualActivityAllowed
-                                    ? 1.0
-                                    : 0.35,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            ).ugcTempSoloLabel,
-                                            style: TextStyle(
-                                              color: context.colors.textTertiary,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                          Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            ).ugcTempSoloDesc,
-                                            style: TextStyle(
-                                              color: context.colors.textDisabled,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Switch(
-                                      value: _tempSoloAllowed,
-                                      onChanged: _individualActivityAllowed
-                                          ? (v) => setState(() {
-                                              _tempSoloAllowed = v;
-                                              _scheduleSave();
-                                            })
-                                          : null,
-                                      activeColor: context.colors.info,
-                                    ),
-                                    Text(
-                                      _tempSoloAllowed
-                                          ? AppLocalizations.of(
-                                              context,
-                                            ).possible
-                                          : AppLocalizations.of(
-                                              context,
-                                            ).impossible,
-                                      style: TextStyle(
-                                        color: context.colors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // 캐릭터 선택방식
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).ugcCharacterSelectionLabel,
-                            style: TextStyle(
-                              color: context.colors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          SegmentedButton<String>(
-                            segments: [
-                              ButtonSegment(
-                                value: 'player',
-                                label: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).ugcCharacterSelectionPlayer,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                              ButtonSegment(
-                                value: 'random',
-                                label: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).ugcCharacterSelectionRandom,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ],
-                            selected: {_characterSelection},
-                            onSelectionChanged: (s) => setState(() {
-                              _characterSelection = s.first;
-                              _scheduleSave();
-                            }),
-                            style: ButtonStyle(
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // 캐릭터 선택 공개여부
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).ugcCharacterPublicLabel,
-                            style: TextStyle(
-                              color: context.colors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          Switch(
-                            value: _characterSelectionPublic,
-                            onChanged: (v) => setState(() {
-                              _characterSelectionPublic = v;
-                              _scheduleSave();
-                            }),
-                            activeThumbColor: context.colors.info,
-                          ),
-                          Text(
-                            _characterSelectionPublic
-                                ? AppLocalizations.of(context).public
-                                : AppLocalizations.of(context).private,
-                            style: TextStyle(
-                              color: context.colors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-
+                    ..._buildGameSettingsFields(),
                     const SizedBox(height: 24),
 
                     // 캐릭터 섹션
