@@ -103,6 +103,12 @@ class GameStateNotifier extends Notifier<GameState> {
     final debugState = Map<String, dynamic>.from(
       initialScene?['debug'] as Map? ?? {},
     );
+    if (initialScene?['char_states'] != null) {
+      debugState['char_states'] = initialScene!['char_states'];
+    }
+    if (initialScene?['bgm_hint'] != null) debugState['bgm_hint'] = initialScene!['bgm_hint'];
+    if (initialScene?['sfx_hints'] != null) debugState['sfx_hints'] = initialScene!['sfx_hints'];
+    if (initialScene?['tts_configs'] != null) debugState['tts_configs'] = initialScene!['tts_configs'];
     final warning = initialScene?['warning_message'] as String?;
     state = GameState(
       sessionId: sessionId,
@@ -153,6 +159,9 @@ class GameStateNotifier extends Notifier<GameState> {
           if (res['char_states'] != null) {
             base['char_states'] = res['char_states'];
           }
+          if (res['bgm_hint'] != null) base['bgm_hint'] = res['bgm_hint'];
+          if (res['sfx_hints'] != null) base['sfx_hints'] = res['sfx_hints'];
+          if (res['tts_configs'] != null) base['tts_configs'] = res['tts_configs'];
           return base;
         }(),
         shouldShowRating: res['should_show_rating'] == true,
