@@ -16,6 +16,7 @@ import '../widgets/fullscreen_media_overlay.dart';
 
 part 'ugc_creation_models.dart';
 part 'ugc_creation_parsers.dart';
+part 'ugc_creation_widgets.dart';
 
 class UGCCreationScreen extends ConsumerStatefulWidget {
   final String? contentId;
@@ -2780,20 +2781,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required int contextMaxLength,
   }) {
     return [
-      _buildTextField(
+      _buildTextField(context, 
         label: AppLocalizations.of(context).ugcTitleLabel,
         hint: AppLocalizations.of(context).ugcTitleHint,
         controller: _titleCtrl,
       ),
       const SizedBox(height: 16),
-      _buildTextField(
+      _buildTextField(context, 
         label: AppLocalizations.of(context).ugcSynopsisLabel,
         hint: AppLocalizations.of(context).ugcSynopsisHint,
         controller: _synopsisCtrl,
-        counter: _buildCounter(synopsisLen, _kSynopsisMinLength),
+        counter: _buildCounter(context, synopsisLen, _kSynopsisMinLength),
       ),
       const SizedBox(height: 16),
-      _buildTextField(
+      _buildTextField(context, 
         label: AppLocalizations.of(context).ugcContextLabel,
         hint: AppLocalizations.of(
           context,
@@ -2801,7 +2802,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         controller: _contextCtrl,
         maxLines: 6,
         maxLength: contextMaxLength,
-        counter: _buildCounter(contextLen, _kContextMinLength),
+        counter: _buildCounter(context, contextLen, _kContextMinLength),
       ),
       const SizedBox(height: 12),
       Row(
@@ -2840,7 +2841,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ],
       ),
       const SizedBox(height: 16),
-      _buildTextField(
+      _buildTextField(context, 
         label: AppLocalizations.of(context).ugcEraLabel,
         hint: AppLocalizations.of(context).ugcEraHint,
         controller: _eraCtrl,
@@ -3745,7 +3746,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                     // 캐릭터 섹션
                     SizedBox(key: _keyCharacters),
-                    _buildSectionHeader(
+                    _buildSectionHeader(context, 
                       AppLocalizations.of(context).ugcCharactersSection,
                       '${_characters.length}/$maxChars${AppLocalizations.of(context).ugcPlayersSuffix}',
                       _characters.length < maxChars
@@ -3772,7 +3773,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                     // 인물관계 섹션
                     SizedBox(key: _keyRelationships),
-                    _buildSectionHeader(
+                    _buildSectionHeader(context, 
                       AppLocalizations.of(context).ugcRelationshipsSection,
                       '${_relationships.length}${AppLocalizations.of(context).ugcCountSuffix}',
                       () => setState(
@@ -3788,7 +3789,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                     // 사건 섹션
                     SizedBox(key: _keyEvents),
-                    _buildSectionHeader(
+                    _buildSectionHeader(context, 
                       AppLocalizations.of(context).ugcEventsSection,
                       '${_events.length}${AppLocalizations.of(context).ugcCountSuffix}',
                       () => setState(
@@ -4083,37 +4084,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String count, VoidCallback? onAdd) {
-    return Row(
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const Spacer(),
-        Text(
-          count,
-          style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
-        ),
-        if (onAdd != null)
-          IconButton(
-            icon: Icon(
-              Icons.add_circle_outline,
-              color: context.colors.accent,
-              size: 20,
-            ),
-            onPressed: onAdd,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-      ],
-    );
-  }
-
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
     final subjectLabel = r.charA.isNotEmpty ? r.charA : '?';
@@ -4309,7 +4279,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return Padding(
         key: ValueKey('ef_${i}_${f.$1}'),
         padding: const EdgeInsets.only(top: 8),
-        child: _buildInlineField(
+        child: _buildInlineField(context, onSchedule: _scheduleSave, 
           label: l10n.eventFieldLabel(f.$1),
           hint: l10n.eventFieldHint(f.$1),
           initialValue: _getEventField(ev, f.$1),
@@ -4339,7 +4309,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _buildInlineField(
+                  child: _buildInlineField(context, onSchedule: _scheduleSave, 
                     label: AppLocalizations.of(context).ugcEventNameLabel,
                     hint: AppLocalizations.of(context).ugcEventNameHint,
                     initialValue: ev.name,
@@ -5296,7 +5266,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return Padding(
         key: ValueKey('cf_${i}_${f.$1}'),
         padding: const EdgeInsets.only(top: 8),
-        child: _buildInlineField(
+        child: _buildInlineField(context, onSchedule: _scheduleSave, 
           label: l10n.charFieldLabel(f.$1),
           hint: l10n.charFieldHint(f.$1),
           initialValue: _getCharField(c, f.$1),
@@ -5635,7 +5605,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 12),
             // ── 필수 필드 ──
-            _buildInlineField(
+            _buildInlineField(context, onSchedule: _scheduleSave, 
               label: '${AppLocalizations.of(context).ugcCharNameHint} *',
               hint: AppLocalizations.of(context).ugcCharNameHint,
               initialValue: c.name,
@@ -6031,108 +6001,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInlineField({
-    required String label,
-    required String hint,
-    required String initialValue,
-    required ValueChanged<String> onChanged,
-    VoidCallback? onDelete,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: onDelete != null ? 68 : 80,
-          child: Text(
-            label,
-            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
-          ),
-        ),
-        Expanded(
-          child: TextFormField(
-            initialValue: initialValue,
-            style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(color: context.colors.border, fontSize: 12),
-              filled: true,
-              fillColor: context.colors.inputBg,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 8,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide.none,
-              ),
-            ),
-            onChanged: (value) {
-              onChanged(value);
-              _scheduleSave();
-            },
-          ),
-        ),
-        if (onDelete != null)
-          GestureDetector(
-            onTap: onDelete,
-            child: Padding(
-              padding: EdgeInsets.only(left: 6),
-              child: Icon(Icons.close, color: context.colors.border, size: 16),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildCounter(int current, int minimum) {
-    if (current >= minimum) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        '$minimum${AppLocalizations.of(context).ugcExtractProgressCharUnit} 이상',
-        style: TextStyle(
-          color: context.colors.error,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required String label,
-    required String hint,
-    required TextEditingController controller,
-    int maxLines = 1,
-    int? maxLength,
-    Widget? counter,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          maxLines: maxLines,
-          maxLength: maxLength,
-          style: TextStyle(color: context.colors.textPrimary),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(color: context.colors.border, fontSize: 13),
-            filled: true,
-            fillColor: context.colors.dialogBg,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        if (counter != null) ...[const SizedBox(height: 4), counter],
-      ],
     );
   }
 
