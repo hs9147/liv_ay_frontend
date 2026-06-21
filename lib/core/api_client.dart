@@ -215,6 +215,11 @@ class ApiClient {
       await _post('/auth/fcm-token', data: {'token': token});
   Future<void> patchNotifications(bool enabled) async =>
       await _dio.patch('/auth/notifications', data: {'enabled': enabled});
+  Future<void> patchPreferences({String? category, String? playMode}) async =>
+      await _dio.patch('/auth/preferences', data: {
+        if (category != null) 'preferred_category': category,
+        if (playMode != null) 'preferred_play_mode': playMode,
+      });
   Future<Map<String, dynamic>> getCreatorStatus() async =>
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>
@@ -242,6 +247,8 @@ class ApiClient {
     bool trending = false,
     bool adult = false,
     String? q,
+    String? category,
+    String? playMode,
   }) async {
     return await _get(
       '/content/list',
@@ -252,6 +259,8 @@ class ApiClient {
         'trending': trending,
         'adult': adult,
         if (q != null && q.isNotEmpty) 'q': q,
+        if (category != null && category != 'all') 'category': category,
+        if (playMode != null && playMode != 'all') 'play_mode': playMode,
       },
     );
   }
@@ -787,6 +796,30 @@ class ApiClient {
       query: {'limit': limit},
     );
     return (res as Map?)?['messages'] as List? ?? [];
+  }
+
+  // ── Party Media ─────────────────────────────────────────
+  Future<Map<String, dynamic>> sharePartyMedia(
+    String instanceId,
+    String partyId, {
+    required String url,
+    required String type,
+    String thumbnailUrl = '',
+  }) async => await _post(
+    '/multi/$instanceId/party/$partyId/media',
+    data: {'url': url, 'type': type, 'thumbnail_url': thumbnailUrl},
+  );
+
+  Future<List<dynamic>> getPartyMedia(
+    String instanceId,
+    String partyId, {
+    int limit = 50,
+  }) async {
+    final res = await _get(
+      '/multi/$instanceId/party/$partyId/media',
+      query: {'limit': limit},
+    );
+    return (res as Map?)?['media'] as List? ?? [];
   }
 
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────

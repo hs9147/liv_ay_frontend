@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../models/chat_message.dart';
+import 'fullscreen_media_overlay.dart';
 
 class PartyChatPanel extends ConsumerStatefulWidget {
   final String instanceId;
@@ -57,6 +59,10 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   // ── Pending (optimistic) ────────────────────────
   final Set<String> _pendingIds = {};
 
+  // ── Party media gallery ─────────────────────────
+  List<Map<String, dynamic>> _partyMedia = [];
+  bool _loadingMedia = false;
+
   // ── Firestore 실시간 리스너 ─────────────────────────
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _partyChatSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub1;
@@ -69,7 +75,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(_onTabChanged);
     _loadPartyInitial();
     _subscribePartyChat();
@@ -94,6 +100,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (!mounted) return;
     if (_tabController.index == 1 && _unreadDm > 0) {
       setState(() => _unreadDm = 0);
+    }
+    if (_tabController.index == 2 && _partyMedia.isEmpty && !_loadingMedia) {
+      _loadPartyMedia();
     }
   }
 
@@ -189,6 +198,22 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       }
     } catch (e) {
       dev.log('PartyChatPanel: poll error: $e');
+    }
+  }
+
+  Future<void> _loadPartyMedia() async {
+    if (_loadingMedia) return;
+    setState(() => _loadingMedia = true);
+    try {
+      final raw = await apiClient.getPartyMedia(widget.instanceId, widget.partyId);
+      if (!mounted) return;
+      setState(() {
+        _partyMedia = raw.cast<Map<String, dynamic>>();
+      });
+    } catch (e) {
+      dev.log('PartyChatPanel: load party media error: $e');
+    } finally {
+      if (mounted) setState(() => _loadingMedia = false);
     }
   }
 
@@ -467,6 +492,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
               children: [
                 _buildPartyChat(),
                 _buildDmView(),
+                _buildMediaGallery(),
               ],
             ),
           ),
@@ -505,6 +531,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             ],
           ),
         ),
+        const Tab(icon: Icon(Icons.photo_library_outlined, size: 18)),
       ],
     );
   }
@@ -764,6 +791,91 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMediaGallery() {
+    if (_loadingMedia && _partyMedia.isEmpty) {
+      return Center(child: CircularProgressIndicator(color: context.colors.textDisabled));
+    }
+    if (_partyMedia.isEmpty) {
+      return Center(
+        child: Text('공유된 미디어가 없습니다.', style: TextStyle(color: context.colors.textDisabled, fontSize: 13)),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: _loadPartyMedia,
+      child: GridView.builder(
+        padding: const EdgeInsets.all(4),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 4,
+          mainAxisSpacing: 4,
+        ),
+        itemCount: _partyMedia.length,
+        itemBuilder: (_, i) {
+          final item = _partyMedia[i];
+          final url = item['url'] as String? ?? '';
+          final thumbUrl = item['thumbnail_url'] as String? ?? '';
+          final isVideo = item['type'] == 'video';
+          final nickname = item['shared_by_nickname'] as String? ?? '';
+          final previewUrl = isVideo ? thumbUrl : url;
+
+          return GestureDetector(
+            onTap: () {
+              FullscreenMediaOverlay.show(
+                context: context,
+                url: url,
+                thumbnailUrl: thumbUrl,
+                isVideo: isVideo,
+              );
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (previewUrl.isNotEmpty)
+                  CachedNetworkImage(
+                    imageUrl: previewUrl,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => Container(color: context.colors.divider),
+                    errorWidget: (_, __, ___) => Container(
+                      color: context.colors.divider,
+                      child: Icon(Icons.broken_image, color: context.colors.textDisabled, size: 24),
+                    ),
+                  )
+                else
+                  Container(
+                    color: context.colors.divider,
+                    child: Icon(
+                      isVideo ? Icons.videocam : Icons.image,
+                      color: context.colors.textDisabled,
+                      size: 24,
+                    ),
+                  ),
+                if (isVideo)
+                  const Center(
+                    child: Icon(Icons.play_circle_outline, color: Colors.white70, size: 28),
+                  ),
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    color: Colors.black54,
+                    child: Text(
+                      nickname,
+                      style: const TextStyle(color: Colors.white70, fontSize: 9),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

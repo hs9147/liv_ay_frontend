@@ -12,11 +12,18 @@ import '../core/app_colors.dart';
 /// Fullscreen overlay shown after image or video generation completes.
 ///
 /// Returns `true` when the user taps Apply (UGC only), `null` on close.
+class FullscreenMediaOverlayResult {
+  final bool? applied;
+  final bool sharedToParty;
+  const FullscreenMediaOverlayResult({this.applied, this.sharedToParty = false});
+}
+
 class FullscreenMediaOverlay extends StatefulWidget {
   final String url;
   final String thumbnailUrl;
   final bool isVideo;
   final bool showApply;
+  final bool showPartyShare;
 
   const FullscreenMediaOverlay({
     super.key,
@@ -24,17 +31,19 @@ class FullscreenMediaOverlay extends StatefulWidget {
     this.thumbnailUrl = '',
     required this.isVideo,
     this.showApply = false,
+    this.showPartyShare = false,
   });
 
   /// Displays the overlay and returns the user's choice.
-  static Future<bool?> show({
+  static Future<FullscreenMediaOverlayResult?> show({
     required BuildContext context,
     required String url,
     String thumbnailUrl = '',
     required bool isVideo,
     bool showApply = false,
+    bool showPartyShare = false,
   }) {
-    return showGeneralDialog<bool>(
+    return showGeneralDialog<FullscreenMediaOverlayResult>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.transparent,
@@ -46,6 +55,7 @@ class FullscreenMediaOverlay extends StatefulWidget {
         thumbnailUrl: thumbnailUrl,
         isVideo: isVideo,
         showApply: showApply,
+        showPartyShare: showPartyShare,
       ),
     );
   }
@@ -56,6 +66,7 @@ class FullscreenMediaOverlay extends StatefulWidget {
 
 class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
   bool _isDownloading = false;
+  bool _shareToParty = false;
 
   String get _previewUrl =>
       widget.isVideo ? widget.thumbnailUrl : widget.url;
@@ -117,7 +128,11 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) Navigator.of(context).pop(null);
+        if (!didPop) {
+          Navigator.of(context).pop(
+            FullscreenMediaOverlayResult(sharedToParty: _shareToParty),
+          );
+        }
       },
       child: Material(
         color: context.colors.scaffoldBg,
@@ -180,7 +195,9 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(8),
                   ),
-                  onPressed: () => Navigator.of(context).pop(null),
+                  onPressed: () => Navigator.of(context).pop(
+                    FullscreenMediaOverlayResult(sharedToParty: _shareToParty),
+                  ),
                 ),
               ),
 
@@ -218,6 +235,33 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                           ),
                         ],
                       ),
+                      if (widget.showPartyShare) ...[
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          onTap: () => setState(() => _shareToParty = !_shareToParty),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: Checkbox(
+                                  value: _shareToParty,
+                                  onChanged: (v) => setState(() => _shareToParty = v ?? false),
+                                  activeColor: context.colors.accent,
+                                  side: BorderSide(color: context.colors.textTertiary),
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '파티 공유',
+                                style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Row(
                         children: [
@@ -254,8 +298,12 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                               padding:
                                   const EdgeInsets.symmetric(vertical: 13),
                             ),
-                            onPressed: () =>
-                                Navigator.of(context).pop(true),
+                            onPressed: () => Navigator.of(context).pop(
+                              FullscreenMediaOverlayResult(
+                                applied: true,
+                                sharedToParty: _shareToParty,
+                              ),
+                            ),
                           ),
                         ),
                       ],

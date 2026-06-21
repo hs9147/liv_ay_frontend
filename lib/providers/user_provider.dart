@@ -28,6 +28,8 @@ class UserState {
   final String uiLanguage;
   final String gameLanguage;
   final bool notificationsEnabled;
+  final String preferredCategory;
+  final String preferredPlayMode;
 
   const UserState({
     required this.coins,
@@ -50,6 +52,8 @@ class UserState {
     this.uiLanguage = 'ko',
     this.gameLanguage = 'ko',
     this.notificationsEnabled = false,
+    this.preferredCategory = 'all',
+    this.preferredPlayMode = 'all',
   });
 
   UserState.empty()
@@ -72,7 +76,9 @@ class UserState {
       firstContentPosted = false,
       uiLanguage = 'ko',
       gameLanguage = 'ko',
-      notificationsEnabled = false;
+      notificationsEnabled = false,
+      preferredCategory = 'all',
+      preferredPlayMode = 'all';
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -119,6 +125,8 @@ class UserState {
     String? uiLanguage,
     String? gameLanguage,
     bool? notificationsEnabled,
+    String? preferredCategory,
+    String? preferredPlayMode,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -140,6 +148,8 @@ class UserState {
     uiLanguage: uiLanguage ?? this.uiLanguage,
     gameLanguage: gameLanguage ?? this.gameLanguage,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    preferredCategory: preferredCategory ?? this.preferredCategory,
+    preferredPlayMode: preferredPlayMode ?? this.preferredPlayMode,
   );
 }
 
@@ -188,6 +198,10 @@ class UserNotifier extends Notifier<UserState> {
     state = state.copyWith(notificationsEnabled: enabled);
   }
 
+  void updatePreferences({String? category, String? playMode}) {
+    state = state.copyWith(preferredCategory: category, preferredPlayMode: playMode);
+  }
+
   void syncBalance(int coinBalance) {
     state = state.copyWith(coins: coinBalance);
   }
@@ -234,6 +248,8 @@ class UserNotifier extends Notifier<UserState> {
         uiLanguage: data['ui_language'] as String? ?? 'ko',
         gameLanguage: data['game_language'] as String? ?? 'ko',
         notificationsEnabled: data['notifications_enabled'] as bool? ?? false,
+        preferredCategory: data['preferred_category'] as String? ?? 'all',
+        preferredPlayMode: data['preferred_play_mode'] as String? ?? 'all',
       );
     } catch (_) {}
   }

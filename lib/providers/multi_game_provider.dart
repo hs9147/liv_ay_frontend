@@ -438,9 +438,11 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
                   final data = jsonDecode(jsonStr) as Map<String, dynamic>;
                   final room = MultiInstance.fromJson(data);
                   final myPartyId = room.myPartyId(_currentUid);
-                  final partyScene = myPartyId != null
-                      ? room.parties[myPartyId]?.displayScene
-                      : null;
+                  final party = myPartyId != null ? room.parties[myPartyId] : null;
+                  final partyScene = party?.displayScene;
+                  if (party != null && partyScene == null && party.displaySceneStatus == null) {
+                    debugPrint('[SSE] displayScene=null, status=${party.displaySceneStatus}, currentSceneStatus=${party.currentSceneStatus}');
+                  }
                   state = state.copyWith(
                     room: () => room,
                     isLoading: false,
