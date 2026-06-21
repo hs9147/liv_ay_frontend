@@ -1156,7 +1156,7 @@ class AppLocalizations {
     'authLinkEmailSetButton': '비밀번호 설정',
     'authPasswordConfirmLabel': '비밀번호 확인',
     'authPasswordMismatch': '비밀번호가 일치하지 않습니다.',
-    'profileAppbarTitle': '프로필',
+    'profileAppbarTitle': '마이페이지',
     'profileMyPageTitle': '마이페이지',
     'profileMyPageSubtitle': '프로필, 성인 인증, 회원 탈퇴',
     'profileLinkedAccountsTitle': '연동 계정 관리',
@@ -1688,7 +1688,7 @@ class AppLocalizations {
     'transCreatorRevenue': '크리에이터 수익',
     'transCashout': '현금화 신청',
     // My Page Screen
-    'myPageAppbarTitle': '마이페이지',
+    'myPageAppbarTitle': '프로필',
     'myPageNicknameEmpty': '(닉네임 없음)',
     'myPageCoinsGems': '{coins}코인 · {gems}보석',
     'myPageNicknameTooltip': '닉네임 변경',
@@ -2077,7 +2077,7 @@ class AppLocalizations {
     'authPasswordConfirmLabel': 'Confirm Password',
     'authPasswordMismatch': 'Passwords do not match.',
     // Profile
-    'profileAppbarTitle': 'Profile',
+    'profileAppbarTitle': 'My Page',
     'profileMyPageTitle': 'My Page',
     'profileMyPageSubtitle': 'Profile, age verification, account deletion',
     'profileLinkedAccountsTitle': 'Linked Accounts',
@@ -2633,7 +2633,7 @@ class AppLocalizations {
     'transCreatorRevenue': 'Creator Revenue',
     'transCashout': 'Cashout',
     // My Page Screen
-    'myPageAppbarTitle': 'My Page',
+    'myPageAppbarTitle': 'Profile',
     'myPageNicknameEmpty': '(No nickname)',
     'myPageCoinsGems': '{coins} coins · {gems} gems',
     'myPageNicknameTooltip': 'Change Nickname',
@@ -3030,7 +3030,7 @@ class AppLocalizations {
     'authPasswordConfirmLabel': 'パスワード確認',
     'authPasswordMismatch': 'パスワードが一致しません。',
     // Profile
-    'profileAppbarTitle': 'プロフィール',
+    'profileAppbarTitle': 'マイページ',
     'profileMyPageTitle': 'マイページ',
     'profileMyPageSubtitle': 'プロフィール・年齢確認・アカウント削除',
     'profileLinkedAccountsTitle': '連携アカウント',
@@ -3564,7 +3564,7 @@ class AppLocalizations {
     'transCreatorRevenue': 'クリエイター収益',
     'transCashout': '出金申請',
     // My Page Screen
-    'myPageAppbarTitle': 'マイページ',
+    'myPageAppbarTitle': 'プロフィール',
     'myPageNicknameEmpty': '(ニックネームなし)',
     'myPageCoinsGems': '{coins}コイン・{gems}ジェム',
     'myPageNicknameTooltip': 'ニックネーム変更',
@@ -3878,7 +3878,7 @@ class AppLocalizations {
     'authPasswordConfirmLabel': '确认密码',
     'authPasswordMismatch': '密码不匹配。',
     // Profile
-    'profileAppbarTitle': '个人资料',
+    'profileAppbarTitle': '个人中心',
     'profileMyPageTitle': '我的页面',
     'profileMyPageSubtitle': '资料、年龄验证、账户删除',
     'profileLinkedAccountsTitle': '关联账户',
@@ -4408,7 +4408,7 @@ class AppLocalizations {
     'transCreatorRevenue': '创作者收益',
     'transCashout': '提现申请',
     // My Page Screen
-    'myPageAppbarTitle': '个人中心',
+    'myPageAppbarTitle': '个人资料',
     'myPageNicknameEmpty': '(无昵称)',
     'myPageCoinsGems': '{coins}金币 · {gems}宝石',
     'myPageNicknameTooltip': '修改昵称',
