@@ -120,6 +120,122 @@ static String get baseUrl {
 | POST/GET | `/multi/room/{id}/party/{pid}/chat` | 파티 채팅 |
 | POST/GET | `/multi/room/{id}/dm/{uid}` | 1:1 DM |
 
+#### 게임 진행 스키마 (start / next) — 싱글 · 멀티 공통 Scene
+
+> 출처: `core/api_client.dart`, `providers/game_state_provider.dart`,
+> `screens/home_screen.dart`, `models/game_scene.dart`, `providers/multi_game_provider.dart`.
+> ⚠️ 실제 코드 경로 기준 — 위 표의 일부 경로 표기와 다를 수 있음(예: 멀티 행동은 `.../next`,
+> 코드 입장은 `/multi/room/join/code/{roomCode}`).
+
+##### 싱글플레이 `POST /game/start`
+
+요청 (`startGame`):
+```json
+{ "content_id": "abc123", "slot": 1, "is_my_content": true }
+```
+`is_my_content`는 내 작품 플레이 시에만 포함(생략 가능).
+
+응답 (`home_screen.dart`에서 소비):
+```json
+{
+  "session_id": "uuid",        // 필수 — 이후 /game/next, /game/end에 사용
+  "first_scene": { /* Scene 객체 */ },
+  "debug": { },                // 선택(디버그 패널)
+  "char_states": { }           // 선택(디버그)
+}
+```
+
+##### 싱글플레이 `POST /game/next`
+
+요청 (`nextTurn`) — `choice_id` / `custom_text`는 **둘 중 하나만**, null이면 자동 생략:
+```json
+{ "session_id": "uuid", "choice_id": 2 }
+{ "session_id": "uuid", "custom_text": "직접 입력한 행동" }
+```
+
+응답 — **Scene 객체가 최상위에 평면(flat)으로** 반환 (`game_state_provider.dart`):
+```json
+{
+  "scene_id": "s_002", "situation": "...", "outcome_description": null,
+  "background_image_url": "https://...",
+  "characters_on_scene": [ /* CharacterOnScene */ ],
+  "dialogue": "...", "choices": [ /* Choice */ ],
+  "bgm_hint": { "action": "play|stop", "url": "..." },
+  "sfx_hints": ["door_open"], "tts_configs": [ { } ],
+  "coin_balance": 97, "turn_count": 3,
+  "warning_message": null,          // 안전 필터 경고
+  "should_show_rating": false,      // 종료 평가 노출 플래그
+  "debug": { }, "char_states": { }  // 선택
+}
+```
+
+##### 멀티플레이 게임 시작 / 행동
+
+- 시작: `POST /multi/room/{instanceId}/start` (`startMultiGame`, 호스트). 본문 없음.
+  → 응답 상태는 **Room SSE 스트림**(`/multi/room/{id}/stream`)으로 전달, 직접 파싱 안 함.
+- 행동 제출: `POST /multi/{instanceId}/party/{partyId}/next` (`submitMultiAction`):
+  ```json
+  { "choice_id": 2 }                 // 또는
+  { "custom_text": "..." }           // 빈 문자열이면 미포함
+  ```
+  응답 (`multi_game_provider.submitAction`):
+  ```json
+  {
+    "waiting": true,                 // 동기 모드: 다른 파티/파티원 제출 대기
+    "is_solo": false,                // true면 솔로 행동 → display_scene 직접 포함
+    "display_scene": { /* Scene */ },// 솔로 응답에만(Room SSE에 미포함)
+    "warning_message": null
+  }
+  ```
+- 일반 씬 진행은 응답이 아니라 **Room SSE**로 수신 → `MultiInstance.fromJson` →
+  `party.displayScene`(= Scene 객체)로 반영. 솔로 씬은 SSE에 없어 재입장 시
+  `GET /multi/{instanceId}/solo-scene`로 별도 조회(`display_scene` 또는 `scene` 키).
+
+##### Scene 객체 (`GameScene.fromJson`)
+
+| 필드 | 타입 | 비고 |
+|---|---|---|
+| `scene_id` | string | |
+| `situation` | string | |
+| `outcome_description` | string? | |
+| `background_image_url` | string | |
+| `characters_on_scene` | CharacterOnScene[] | |
+| `dialogue` | string | |
+| `choices` | Choice[]? | |
+| `bgm_hint` | object? | `{action: "play"\|"stop", url}` |
+| `sfx_hints` | (string\|{hint})[] | 빈 문자열 필터 |
+| `tts_configs` | object[] | `synthesizeTts`에 그대로 전달 |
+| `coin_balance` | int | 서버 권위값 |
+| `turn_count` | int | |
+| `warning_message` | string? | 안전 필터 경고 |
+
+**CharacterOnScene** — `current_state`는 중첩 객체:
+
+| 필드 | 타입 | 기본값 |
+|---|---|---|
+| `character_id` | string | |
+| `index` | int | 0 |
+| `image_url` | string | |
+| `current_state.mood` | string | `neutral` |
+| `current_state.outfit` | string | `default` |
+| `current_state.position` | string | `center` |
+| `current_state.position_index` | int | 0 |
+
+**Choice**:
+
+| 필드 | 타입 | 비고 |
+|---|---|---|
+| `id` | int | |
+| `text` | string | |
+| `choice_type` | string? | `conservative` \| `progressive` \| `move` |
+| `estimated_change` | int? | |
+| `estimated_risk` | double? | |
+| `is_custom` | bool | |
+
+##### 멀티 대기 응답 (선착순/동기 모드, 싱글 경로 공용)
+
+씬 대신 `{ "status": "waiting" }` → `isWaiting=true`로 전환, 씬은 SSE/Firestore로 도착.
+
 #### Image
 | 메서드 | 경로 | 설명 |
 |--------|------|------|
@@ -539,6 +655,7 @@ void _listenSse(String instanceId) async {
 | v2.31 | `trigger_hint` → `EventTriggers` 구조화 |
 | v2.33 | 디버그 패널 캐릭터 ID→이름 변환(`resolveChar`) 및 "캐릭터 관계" 섹션 추가, 주인공 닉네임 표시; 작품 편집 화면 — 싱글플레이 주인공 해제 로직 제거, 멀티플레이 playable/등장필수 항목 표시; 게임플레이 화면 `situation` 아래 `ai_understood` 표시 |
 | 2026-06-21 | 코드 리뷰 수정: 딥링크 파싱 버그·SSE 재연결 누수·AdMob ID 포맷·`_getToken` 죽은 코드(`docs/code-review-2026-06-21.md`). 운영 API HTTPS 전환은 보류 |
+| 2026-06-21 | API 섹션에 게임 진행 스키마(`/game/start`·`/game/next` 요청/응답, Scene·CharacterOnScene·Choice, 멀티 행동/대기) 추가 |
 
 ---
 
