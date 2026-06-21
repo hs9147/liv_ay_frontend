@@ -69,29 +69,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         children: [
-          // ── 음량 ───────────────────────────────────────────
-          _SectionHeader(icon: Icons.volume_up_outlined, title: AppLocalizations.of(context).settingsVolumeSection),
+          // ── 알림 ───────────────────────────────────────────
+          _SectionHeader(
+            icon: Icons.notifications_outlined,
+            title: AppLocalizations.of(context).settingsNotificationSection,
+          ),
           const SizedBox(height: 10),
           _SettingsCard(
-            child: Column(
+            child: Row(
               children: [
-                _VolumeRow(
-                  icon: Icons.music_note_outlined,
-                  label: 'BGM',
-                  value: _bgmVolume,
-                  onChanged: (v) {
-                    setState(() => _bgmVolume = v);
-                    audio.setBgmVolume(v);
-                  },
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context).settingsNotificationLabel,
+                        style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppLocalizations.of(context).settingsNotificationDesc,
+                        style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                _VolumeRow(
-                  icon: Icons.graphic_eq,
-                  label: AppLocalizations.of(context).settingsSfxLabel,
-                  value: _sfxVolume,
-                  onChanged: (v) {
-                    setState(() => _sfxVolume = v);
-                    audio.setSfxVolume(v);
+                if (_notiSaving)
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: context.colors.textTertiary),
+                  )
+                else
+                  Switch(
+                    value: user.notificationsEnabled,
+                    activeColor: context.colors.accent,
+                    onChanged: (v) => _toggleNotification(v),
+                  ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          // ── 테마 ───────────────────────────────────────────
+          _SectionHeader(
+            icon: Icons.palette_outlined,
+            title: AppLocalizations.of(context).settingsThemeSection,
+          ),
+          const SizedBox(height: 10),
+          _SettingsCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).settingsThemeLabel,
+                    style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+                  ),
+                ),
+                _ThemeToggle(
+                  isDark: ref.watch(themeModeProvider) == ThemeMode.dark,
+                  onChanged: (dark) {
+                    ref.read(themeModeProvider.notifier).setThemeMode(
+                      dark ? ThemeMode.dark : ThemeMode.light,
+                    );
                   },
                 ),
               ],
@@ -152,73 +194,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 28),
 
-          // ── 테마 ───────────────────────────────────────────
-          _SectionHeader(
-            icon: Icons.palette_outlined,
-            title: AppLocalizations.of(context).settingsThemeSection,
-          ),
+          // ── 음량 ───────────────────────────────────────────
+          _SectionHeader(icon: Icons.volume_up_outlined, title: AppLocalizations.of(context).settingsVolumeSection),
           const SizedBox(height: 10),
           _SettingsCard(
-            child: Row(
+            child: Column(
               children: [
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context).settingsThemeLabel,
-                    style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
-                  ),
-                ),
-                _ThemeToggle(
-                  isDark: ref.watch(themeModeProvider) == ThemeMode.dark,
-                  onChanged: (dark) {
-                    ref.read(themeModeProvider.notifier).setThemeMode(
-                      dark ? ThemeMode.dark : ThemeMode.light,
-                    );
+                _VolumeRow(
+                  icon: Icons.music_note_outlined,
+                  label: 'BGM',
+                  value: _bgmVolume,
+                  onChanged: (v) {
+                    setState(() => _bgmVolume = v);
+                    audio.setBgmVolume(v);
                   },
                 ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          // ── 알림 ───────────────────────────────────────────
-          _SectionHeader(
-            icon: Icons.notifications_outlined,
-            title: AppLocalizations.of(context).settingsNotificationSection,
-          ),
-          const SizedBox(height: 10),
-          _SettingsCard(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).settingsNotificationLabel,
-                        style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppLocalizations.of(context).settingsNotificationDesc,
-                        style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 4),
+                _VolumeRow(
+                  icon: Icons.graphic_eq,
+                  label: AppLocalizations.of(context).settingsSfxLabel,
+                  value: _sfxVolume,
+                  onChanged: (v) {
+                    setState(() => _sfxVolume = v);
+                    audio.setSfxVolume(v);
+                  },
                 ),
-                if (_notiSaving)
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: context.colors.textTertiary),
-                  )
-                else
-                  Switch(
-                    value: user.notificationsEnabled,
-                    activeColor: context.colors.accent,
-                    onChanged: (v) => _toggleNotification(v),
-                  ),
               ],
             ),
           ),
