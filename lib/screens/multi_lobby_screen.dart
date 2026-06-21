@@ -46,6 +46,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   bool _allowPartyChange = true;
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
+  bool _isPublic = true; // 방 공개 여부 (비공개 방은 목록 미노출, 초대 코드로만 입장)
 
   @override
   void initState() {
@@ -236,6 +237,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   Future<void> _createRoom() async {
     final result = await ref.read(multiGameProvider.notifier).createRoom({
       'content_id': widget.contentId,
+      'is_public': _isPublic,
       'game_mode': _gameMode,
       'turn_time_limit': _turnTimeLimit,
       'timeout_change': _timeoutChange,
@@ -332,18 +334,41 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             onPressed: _createRoom,
           ),
           const SizedBox(height: 8),
-          // 방 설정 버튼
-          OutlinedButton.icon(
-            icon: Icon(Icons.settings, color: context.colors.iconSecondary, size: 18),
-            label: Text(
-              AppLocalizations.of(context).multiLobbyRoomSettings,
-              style: TextStyle(color: context.colors.textSecondary),
-            ),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(40),
-              side: BorderSide(color: context.colors.border),
-            ),
-            onPressed: _showRoomSettings,
+          // 방 설정 버튼 + 공개/비공개 토글
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: Icon(Icons.settings, color: context.colors.iconSecondary, size: 18),
+                  label: Text(
+                    AppLocalizations.of(context).multiLobbyRoomSettings,
+                    style: TextStyle(color: context.colors.textSecondary),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(40),
+                    side: BorderSide(color: context.colors.border),
+                  ),
+                  onPressed: _showRoomSettings,
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                icon: Icon(
+                  _isPublic ? Icons.public : Icons.lock_outline,
+                  color: context.colors.iconSecondary,
+                  size: 18,
+                ),
+                label: Text(
+                  _isPublic ? '공개' : '비공개',
+                  style: TextStyle(color: context.colors.textSecondary),
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(40),
+                  side: BorderSide(color: context.colors.border),
+                ),
+                onPressed: () => setState(() => _isPublic = !_isPublic),
+              ),
+            ],
           ),
           const SizedBox(height: 24),
           // 코드 입장
