@@ -1042,7 +1042,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         : member.uid.substring(0, 6);
     final charId = member.characterId;
     final isMe = member.uid == (_myUid ?? '');
-    final isHost = room.isHost(member.uid);
+    // 별표는 호스트가 아닌 파티 리더(가장 먼저 합류한 멤버)에 표시한다.
+    final isLeader = room.parties[partyId]?.leaderUid == member.uid;
     // 랜덤 배정 방에서는 캐릭터를 시작 시 자동 배정하므로 항상 선택완료로 본다.
     final isCharSelected =
         room.characterSelection == 'random' || charId != null;
@@ -1054,9 +1055,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.status == InstanceStatus.waiting &&
         room.isHost(_myUid ?? '');
 
-    final showReady = !isHost && member.isReady && room.status == InstanceStatus.waiting;
+    final showReady = !isLeader && member.isReady && room.status == InstanceStatus.waiting;
     return Chip(
-        avatar: isHost
+        avatar: isLeader
             ? const Icon(Icons.star, color: Colors.amber, size: 16)
             : showReady
                 ? Icon(Icons.check_circle, color: context.colors.success, size: 16)

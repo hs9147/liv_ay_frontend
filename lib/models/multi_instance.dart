@@ -279,6 +279,20 @@ class Party {
   List<PartyMember> get activeMembers =>
       members.values.where((m) => m.isActive).toList();
 
+  /// 파티 리더 = 가장 먼저 합류한 활성/솔로 멤버 (생성자). 추방 발의 권한자.
+  String? get leaderUid {
+    final actives = activeMembers;
+    if (actives.isEmpty) return null;
+    actives.sort((a, b) {
+      final aj = a.joinedAt, bj = b.joinedAt;
+      if (aj == null && bj == null) return 0;
+      if (aj == null) return 1;
+      if (bj == null) return -1;
+      return aj.compareTo(bj);
+    });
+    return actives.first.uid;
+  }
+
   bool get allSubmitted =>
       activeMembers.isNotEmpty &&
       activeMembers.every((m) => m.actionSubmitted);
