@@ -42,14 +42,18 @@ static String get baseUrl {
   if (_envBase.isNotEmpty) return _envBase;   // --dart-define 주입 최우선
   if (kDebugMode) {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
-      return 'http://10.0.2.2:8000/api/v1';  // Android 에뮬레이터
-    return 'http://localhost:8000/api/v1';    // iOS/Web 개발
+      return 'http://10.0.2.2:8000/api/v1';     // Android 에뮬레이터
+    return 'http://192.168.219.100:8000/api/v1'; // iOS/Web 개발(LAN)
   }
-  return 'https://api.liv-ay.com/api/v1';    // 프로덕션
+  return 'http://182.211.50.119:8000/api/v1';  // ⚠️ 운영 폴백(평문 HTTP·IP)
 }
 ```
 
 빌드 시: `flutter build apk --dart-define=API_BASE_URL=https://...`
+
+> 🔴 **출시 차단(보안):** 운영 폴백이 **평문 HTTP + 하드코딩 IP**다.
+> Bearer 토큰이 평문 전송되어 MITM 노출 위험이 있고 iOS ATS / Android cleartext 정책에
+> 걸린다. 운영 도메인 확정 시 **HTTPS**로 교체 필요. (코드 리뷰 2026-06-21 #1 참조)
 
 ### 인터셉터 규칙
 
@@ -479,11 +483,16 @@ if (timeLimitSec > 0 && party.turnCount != _lastTurnCount) {
 bool _disposed = false;
 
 void _listenSse(String instanceId) async {
+  _cancelSse();          // 진입 시 이전 client/subscription 정리(누수 방지)
   // 에러 시 5초 후 재연결
   // 완료 시 3초 후 재연결
+  // 404/410 또는 ended 상태면 재연결 중단
   // _disposed 체크로 dispose 후 재연결 방지
 }
 ```
+
+> 재연결 시 이전 `_sseClient`/`_sseSub`를 닫지 않아 누수가 있었음 → `_listenSse`
+> 진입부 `_cancelSse()`로 수정(코드 리뷰 2026-06-21 #5).
 
 ---
 
@@ -494,6 +503,16 @@ void _listenSse(String instanceId) async {
 - `userState.adsDisabled` 체크 후 광고 노출 결정
 - PRO 구독자 또는 `adNoExpiry` 미래 날짜인 경우 광고 제거
 - `showRewardedAd()` — adsDisabled 시 SnackBar "광고 제거 구독 사용자..." 표시 후 return
+- 광고 단위 ID는 **Google 테스트 리워드 광고단위 ID(`/` 포맷)** 사용 중
+  (Android `.../5224354917`, iOS `.../1712485313`). 출시 전 운영 ID 교체 필요(F-P0-4).
+  > 이전엔 App ID(`~`) 포맷이라 로드 실패했음 → 광고단위 ID로 정정(코드 리뷰 2026-06-21 #4).
+
+### DeepLinkService (`lib/services/deep_link_service.dart`)
+
+- 커스텀 스킴 `livay://join/<ROOM_CODE>` 초대 링크 파싱. `app_links`로 콜드/웜 스타트 처리.
+- `host == 'join'`이면 `pathSegments.first`, 경로형(`livay:///join/CODE`)·`?code=` 쿼리형도 지원.
+  > 기존엔 `pathSegments[1]`만 읽어 앱이 만든 `livay://join/CODE`가 항상 null이었음 →
+  > 수정 완료(코드 리뷰 2026-06-21 #2).
 
 ### PurchaseManager (`lib/services/purchase_manager.dart`)
 
@@ -518,7 +537,8 @@ void _listenSse(String instanceId) async {
 | v2.1 | 퍼블리시 콘텐츠 저장 흐름, unpublish API, 14일 정산 UI |
 | v2.32 | 성별(gender) UI 추가, 연령대 '고령'으로 수정, 탈퇴대기 화면 제한, 임시저장 버튼 개선 |
 | v2.31 | `trigger_hint` → `EventTriggers` 구조화 |
-| v2.33 | 디버그 패널 캐릭터 ID→이름 변환(`resolveChar`) 및 "캐릭터 관계" 섹션 추가, 주인공 닉네임 표시; 작품 편집 화면 — 싱글플레이 주인공 해제 로직 제거, 멀티플레이 playable/등장필수 항목 표시; 게임플레이 화면 `situation` 아래 `ai_understood` 표시 (현재 브랜치) |
+| v2.33 | 디버그 패널 캐릭터 ID→이름 변환(`resolveChar`) 및 "캐릭터 관계" 섹션 추가, 주인공 닉네임 표시; 작품 편집 화면 — 싱글플레이 주인공 해제 로직 제거, 멀티플레이 playable/등장필수 항목 표시; 게임플레이 화면 `situation` 아래 `ai_understood` 표시 |
+| 2026-06-21 | 코드 리뷰 수정: 딥링크 파싱 버그·SSE 재연결 누수·AdMob ID 포맷·`_getToken` 죽은 코드(`docs/code-review-2026-06-21.md`). 운영 API HTTPS 전환은 보류 |
 
 ---
 
@@ -533,6 +553,7 @@ void _listenSse(String instanceId) async {
 
 ## 14. P2 백로그 (미구현)
 
+- [ ] 🔴 **(P0/출시차단) 운영 API HTTPS 전환** — 현재 평문 HTTP+IP (`api_client.dart` 운영 폴백)
 - [ ] 현금화 화면 (`/credit/cashout`) — PRO 크리에이터 + 10,000 크레딧 이상 진입
 - [ ] 거래 내역 화면 개선 (`transactions_screen.dart`)
 - [ ] 캐릭터 채팅 화면 완성 (`character_chat_screen.dart`)
