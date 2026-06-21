@@ -800,7 +800,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
                   }),
                 ),
-                if (otherMembers.isNotEmpty) ...[
+                // 추방 발의는 파티 리더만 가능
+                if (party.leaderUid == uid && otherMembers.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   _GameFloatButton(
                     icon: Icons.person_remove,
