@@ -789,6 +789,30 @@ class ApiClient {
     return (res as Map?)?['messages'] as List? ?? [];
   }
 
+  // ── Party Media ─────────────────────────────────────────
+  Future<Map<String, dynamic>> sharePartyMedia(
+    String instanceId,
+    String partyId, {
+    required String url,
+    required String type,
+    String thumbnailUrl = '',
+  }) async => await _post(
+    '/multi/$instanceId/party/$partyId/media',
+    data: {'url': url, 'type': type, 'thumbnail_url': thumbnailUrl},
+  );
+
+  Future<List<dynamic>> getPartyMedia(
+    String instanceId,
+    String partyId, {
+    int limit = 50,
+  }) async {
+    final res = await _get(
+      '/multi/$instanceId/party/$partyId/media',
+      query: {'limit': limit},
+    );
+    return (res as Map?)?['media'] as List? ?? [];
+  }
+
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>
       '$baseUrl/multi/room/$instanceId/stream';

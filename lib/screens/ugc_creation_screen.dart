@@ -1700,7 +1700,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
 
     // 전체화면 오버레이로 결과 표시 — 적용(true) or 닫기(null)
-    final applied = await FullscreenMediaOverlay.show(
+    final result = await FullscreenMediaOverlay.show(
       context: context,
       url: generatedUrl,
       isVideo: false,
@@ -1708,7 +1708,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
 
     if (mounted) setState(() => _isGeneratingCover = false);
-    if (applied == true && mounted) {
+    if (result?.applied == true && mounted) {
       setState(() => _coverImageUrl = generatedUrl);
       await _refreshContent();
     }
@@ -1918,14 +1918,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (generatedUrl == null || !mounted) return null;
 
     // 전체화면 오버레이로 결과 표시 — 적용(true) or 닫기(null)
-    final applied = await FullscreenMediaOverlay.show(
+    final result = await FullscreenMediaOverlay.show(
       context: context,
       url: generatedUrl,
       isVideo: false,
       showApply: true,
     );
 
-    return applied == true ? generatedUrl : null;
+    return result?.applied == true ? generatedUrl : null;
   }
 
   Future<void> _openMediaLibraryForCharacter(int charIndex) async {

@@ -196,7 +196,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       if (gemBalance != null) {
         ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
       }
-      FullscreenMediaOverlay.show(context: context, url: url, isVideo: false);
+      final result = await FullscreenMediaOverlay.show(
+        context: context, url: url, isVideo: false, showPartyShare: true);
+      if (result?.sharedToParty == true && mounted) {
+        _shareMediaToParty(url: url, type: 'image');
+      }
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException && (e.error as ApiException).statusCode == 402) {
@@ -227,8 +231,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       if (gemBalance != null) {
         ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
       }
-      FullscreenMediaOverlay.show(
-        context: context, url: videoUrl, thumbnailUrl: thumbnailUrl, isVideo: true);
+      final result = await FullscreenMediaOverlay.show(
+        context: context, url: videoUrl, thumbnailUrl: thumbnailUrl,
+        isVideo: true, showPartyShare: true);
+      if (result?.sharedToParty == true && mounted) {
+        _shareMediaToParty(url: videoUrl, type: 'video', thumbnailUrl: thumbnailUrl);
+      }
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException && (e.error as ApiException).statusCode == 402) {
@@ -240,6 +248,30 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       }
     } finally {
       if (mounted) setState(() => _isGeneratingVideo = false);
+    }
+  }
+
+  Future<void> _shareMediaToParty({
+    required String url,
+    required String type,
+    String thumbnailUrl = '',
+  }) async {
+    try {
+      await apiClient.sharePartyMedia(
+        widget.instanceId, widget.partyId,
+        url: url, type: type, thumbnailUrl: thumbnailUrl,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('파티에 공유되었습니다.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('파티 공유에 실패했습니다.')),
+        );
+      }
     }
   }
 
