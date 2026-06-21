@@ -1200,7 +1200,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                     ),
-                    child: Text(c.text),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(c.text)),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppLocalizations.of(context).gameChoiceCost,
+                          style: TextStyle(
+                              color: context.colors.textTertiary, fontSize: 12),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
