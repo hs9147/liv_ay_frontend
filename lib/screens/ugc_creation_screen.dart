@@ -13,6 +13,7 @@ import '../models/event_enums.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import 'content_creation_hub.dart';
 
 part 'ugc_creation_models.dart';
 part 'ugc_creation_parsers.dart';
@@ -1152,11 +1153,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             content: Text(AppLocalizations.of(context).ugcRegisterSuccess),
           ),
         );
-        // 첫 등록 보상(코인 지급) 및 first_content_posted 갱신을 반영해
-        // 홈 화면의 첫 콘텐츠 안내 배너가 즉시 사라지도록 동기화
         ref.read(userProvider.notifier).fetchMe();
-        // 등록 성공 시 홈 화면으로 이동
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const ContentCreationHubScreen()),
+          (route) => route.isFirst,
+        );
       }
     } on DioException catch (e) {
       if (!mounted) return;
