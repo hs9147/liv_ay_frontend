@@ -564,6 +564,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Future<void> _confirmDeleteMultiSession(String instanceId, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          AppLocalizations.of(context).homeGameDeleteTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          AppLocalizations.of(context).homeGameDeleteConfirm(title),
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: context.colors.textTertiary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _deleting = true);
+    try {
+      await apiClient.endMultiGame(instanceId);
+      if (mounted) ref.invalidate(gameSessionsProvider);
+    } catch (_) {
+      // 인스턴스가 이미 없는 경우에도 목록 새로고침
+      if (mounted) ref.invalidate(gameSessionsProvider);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
   void _showContentOptions(BuildContext context, ContentSummary content) {
     showModalBottomSheet(
       context: context,
@@ -1031,7 +1077,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             GestureDetector(
-              onTap: () => _confirmDeleteSession(sessionId, title),
+              onTap: () => instanceId != null && instanceId.isNotEmpty
+                  ? _confirmDeleteMultiSession(instanceId, title)
+                  : _confirmDeleteSession(sessionId, title),
               child: Padding(
                 padding: const EdgeInsets.all(4.0),
                 child: Icon(Icons.close, color: context.colors.textDisabled, size: 18),
