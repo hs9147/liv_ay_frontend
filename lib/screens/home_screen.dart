@@ -949,6 +949,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final turns =
         session['turn_count'] as int? ?? session['total_turns'] as int? ?? 0;
     final unread = instanceId != null ? (unreadCounts[instanceId] ?? 0) : 0;
+    final hasRated = session['has_rated'] as bool? ?? true;
+    final showReviewIcon = !hasRated && turns >= 10;
 
     return Container(
         width: 200,
@@ -1013,9 +1015,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '$turns ${AppLocalizations.of(context).homeTurnsProgress}',
-                    style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                  Row(
+                    children: [
+                      Text(
+                        '$turns ${AppLocalizations.of(context).homeTurnsProgress}',
+                        style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                      ),
+                      if (showReviewIcon) ...[
+                        const SizedBox(width: 6),
+                        Icon(Icons.rate_review_outlined, color: Colors.amber, size: 14),
+                      ],
+                    ],
                   ),
                 ],
               ),
@@ -1634,6 +1644,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ],
                             ),
+                            if (content.authorIsProCreator && content.ratingCount > 0)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.star, color: Colors.amber, size: 14),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
+                                      style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                                    ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -1775,6 +1799,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       style: TextStyle(
                                         color: context.colors.textDisabled,
                                         fontSize: 11,
+                                      ),
+                                    ),
+                                  if (content.authorIsProCreator && content.ratingCount > 0)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Icons.star, color: Colors.amber, size: 14),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
+                                            style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                 ],
