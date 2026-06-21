@@ -1039,8 +1039,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final charId = member.characterId;
     final isMe = member.uid == (_myUid ?? '');
     final isHost = room.isHost(member.uid);
+    // 랜덤 배정 방에서는 캐릭터를 시작 시 자동 배정하므로 항상 선택완료로 본다.
+    final isCharSelected =
+        room.characterSelection == 'random' || charId != null;
     Color color = context.colors.chipBg;
-    if (member.status == MemberStatus.active && charId != null) {
+    if (member.status == MemberStatus.active && isCharSelected) {
       color = context.colors.successSurface;
     }
     final canKick = !isMe &&
@@ -1133,7 +1136,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Widget _buildCharacterList(
       MultiInstance room, String partyId, Party party, String myUid) {
-    if (_contentCharacters.isEmpty) {
+    // 플레이어가 선택 가능한(is_playable) 캐릭터만 노출한다.
+    final playableCharacters = _contentCharacters.where((c) {
+      final stat = c['static'] as Map<String, dynamic>? ?? {};
+      return stat['is_playable'] as bool? ?? true;
+    }).toList();
+    if (playableCharacters.isEmpty) {
       return const SizedBox.shrink();
     }
     final multiState = ref.watch(multiGameProvider);
@@ -1176,7 +1184,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 6,
-          children: _contentCharacters.map((c) {
+          children: playableCharacters.map((c) {
             final cId = c['character_id'] as String? ?? '';
             final stat = c['static'] as Map<String, dynamic>? ?? {};
             final name = stat['name'] as String? ?? cId;
