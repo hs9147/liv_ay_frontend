@@ -36,6 +36,7 @@ class MultiGameState {
   final bool isWaiting;        // sync 모드: 다른 파티원 제출 대기 중
   final GameScene? soloScene;  // 개인행동 중 별도 장면
   final String? warningMessage; // 안전 필터 경고 메시지
+  final bool isSelectingCharacter;
 
   const MultiGameState({
     this.room,
@@ -44,6 +45,7 @@ class MultiGameState {
     this.isWaiting = false,
     this.soloScene,
     this.warningMessage,
+    this.isSelectingCharacter = false,
   });
 
   MultiGameState copyWith({
@@ -53,6 +55,7 @@ class MultiGameState {
     bool? isWaiting,
     GameScene? Function()? soloScene,
     String? Function()? warningMessage,
+    bool? isSelectingCharacter,
   }) => MultiGameState(
     room: room != null ? room() : this.room,
     isLoading: isLoading ?? this.isLoading,
@@ -60,6 +63,7 @@ class MultiGameState {
     isWaiting: isWaiting ?? this.isWaiting,
     soloScene: soloScene != null ? soloScene() : this.soloScene,
     warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
+    isSelectingCharacter: isSelectingCharacter ?? this.isSelectingCharacter,
   );
 
   Party? myParty(String uid) => room?.myParty(uid);
@@ -267,18 +271,20 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final instanceId = state.room?.instanceId;
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return;
+    if (state.isSelectingCharacter) return;
 
-    // 낙관적 업데이트: 선택을 화면에 먼저 반영하고, 서버 오류 시 롤백한다.
     final previousRoom = state.room;
     _applyLocalCharacterSelection(partyId, _currentUid, characterId);
+    state = state.copyWith(isSelectingCharacter: true);
     try {
       await _api.selectMultiCharacter(instanceId, partyId, characterId);
     } catch (e) {
-      // 실패 시 선택 취소 (이전 상태로 복원)
       state = state.copyWith(
         room: () => previousRoom,
         error: () => _classifyError(e),
       );
+    } finally {
+      state = state.copyWith(isSelectingCharacter: false);
     }
   }
 
