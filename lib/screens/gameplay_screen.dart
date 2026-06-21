@@ -258,12 +258,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         ),
         actions: [
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              if (!showRating && context.mounted) {
-                Navigator.pop(context);
-              }
-            },
+            onPressed: () => Navigator.pop(ctx),
             child: Text(AppLocalizations.of(context).confirm),
           ),
         ],
