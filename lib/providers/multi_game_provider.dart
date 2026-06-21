@@ -288,7 +288,6 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     }
   }
 
-  /// 내 캐릭터 선택을 로컬 상태에 즉시 반영한다. (SSE 도착 전 선반영용)
   void _applyLocalCharacterSelection(
       String partyId, String uid, String characterId) {
     final room = state.room;
