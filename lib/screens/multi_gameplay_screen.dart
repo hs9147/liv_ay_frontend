@@ -566,6 +566,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final displayScene = hasSoloScene ? state.soloScene : scene;
     final isAsync = room.gameMode == 'async';
     final isSoloMode = myMember?.status == MemberStatus.solo;
+    final soloEnabled = room.individualActivityAllowed || room.tempSoloAllowed;
+    final otherMembers = party.members.values
+        .where((m) => m.uid != uid && m.isActive)
+        .toList();
 
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
@@ -740,13 +744,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ],
           ),
 
-          // 액션 메뉴 (솔로 전환, 추방 투표)
-          Positioned(
-            left: 16,
-            top: MediaQuery.of(context).padding.top + 48,
-            child: _buildActionsMenu(room, party, uid),
-          ),
-
           // 화풍 선택 + 이미지/영상 생성 버튼
           if (displayScene != null)
             Positioned(
@@ -776,7 +773,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
 
-          // 우상단 플로팅 메뉴: 알림 · 채팅 · 나가기 (작품 편집 float index와 동일 디자인)
+          // 우상단 플로팅 메뉴: 알림 · 채팅 · 추방 · 솔로 · 나가기 (작품 편집 float index와 동일 디자인)
           Positioned(
             right: 8,
             top: MediaQuery.of(context).padding.top + 4,
@@ -803,6 +800,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
                   }),
                 ),
+                if (otherMembers.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  _GameFloatButton(
+                    icon: Icons.person_remove,
+                    label: AppLocalizations.of(context).gameMultiExpelVoteButton,
+                    onTap: () => _showExpelDialog(otherMembers, room),
+                  ),
+                ],
+                if (soloEnabled) ...[
+                  const SizedBox(height: 6),
+                  _GameFloatButton(
+                    icon: isSoloMode ? Icons.group : Icons.person,
+                    label: isSoloMode
+                        ? AppLocalizations.of(context).gameMultiReturnToParty
+                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
+                    onTap: _toggleSolo,
+                  ),
+                ],
                 const SizedBox(height: 6),
                 _GameFloatButton(
                   icon: Icons.meeting_room_outlined,
@@ -1439,60 +1454,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         backgroundColor: approved ? Colors.green.shade800 : Colors.red.shade800,
         duration: const Duration(seconds: 3),
       ),
-    );
-  }
-
-  Widget _buildActionsMenu(MultiInstance room, Party party, String uid) {
-    final myMember = party.members[uid];
-    final isSolo = myMember?.status == MemberStatus.solo;
-    final soloEnabled = room.individualActivityAllowed || room.tempSoloAllowed;
-    final otherMembers = party.members.values
-        .where((m) => m.uid != uid && m.isActive)
-        .toList();
-
-    if (!soloEnabled && otherMembers.isEmpty) return const SizedBox.shrink();
-
-    return PopupMenuButton<String>(
-      icon: Icon(Icons.more_vert, color: context.colors.textTertiary),
-      color: context.colors.cardBg,
-      itemBuilder: (_) => [
-        if (soloEnabled)
-          PopupMenuItem(
-            value: 'solo',
-            child: Row(
-              children: [
-                Icon(
-                  isSolo ? Icons.group : Icons.person,
-                  color: isSolo ? Colors.greenAccent : Colors.orangeAccent,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  isSolo ? '파티 복귀' : '솔로 전환',
-                  style: TextStyle(color: context.colors.textPrimary),
-                ),
-              ],
-            ),
-          ),
-        if (otherMembers.isNotEmpty)
-          PopupMenuItem(
-            value: 'expel',
-            child: Row(
-              children: [
-                Icon(Icons.person_remove, color: Colors.redAccent, size: 18),
-                SizedBox(width: 8),
-                Text('추방 투표', style: TextStyle(color: context.colors.textPrimary)),
-              ],
-            ),
-          ),
-      ],
-      onSelected: (value) async {
-        if (value == 'solo') {
-          await ref.read(multiGameProvider.notifier).toggleSolo();
-        } else if (value == 'expel') {
-          _showExpelDialog(otherMembers, room);
-        }
-      },
     );
   }
 
