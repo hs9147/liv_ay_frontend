@@ -740,17 +740,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ],
           ),
 
-          // 뒤로가기 (나가기 메뉴)
-          Positioned(
-            left: 12,
-            top: MediaQuery.of(context).padding.top + 4,
-            child: FloatingActionButton.small(
-              onPressed: _showExitMenu,
-              backgroundColor: context.colors.cardBgElevated,
-              child: Icon(Icons.arrow_back, color: context.colors.textPrimary),
-            ),
-          ),
-
           // 액션 메뉴 (솔로 전환, 추방 투표)
           Positioned(
             left: 16,
@@ -787,48 +776,38 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
 
-          // 채팅 + 알림 버튼
+          // 우상단 플로팅 메뉴: 알림 · 채팅 · 나가기 (작품 편집 float index와 동일 디자인)
           Positioned(
-            right: 16,
-            top: MediaQuery.of(context).padding.top + 48,
+            right: 8,
+            top: MediaQuery.of(context).padding.top + 4,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    FloatingActionButton.small(
-                      heroTag: 'chat',
-                      onPressed: () => setState(() {
-                        _chatOpen = !_chatOpen;
-                        if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
-                      }),
-                      backgroundColor: context.colors.cardBgElevated,
-                      child: Icon(Icons.groups, color: context.colors.textPrimary),
-                    ),
-                    if (_hasUnread && !_chatOpen)
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: const BoxDecoration(
-                            color: Colors.redAccent,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                FloatingActionButton.small(
-                  heroTag: 'noti',
-                  onPressed: () => setState(() {
+                _GameFloatButton(
+                  icon: Icons.notifications_outlined,
+                  label: AppLocalizations.of(context).notificationPanelTitle,
+                  active: _notiOpen,
+                  onTap: () => setState(() {
                     _notiOpen = !_notiOpen;
                     if (_notiOpen) _chatOpen = false;
                   }),
-                  backgroundColor: context.colors.cardBgElevated,
-                  child: Icon(Icons.notifications_outlined, color: context.colors.textPrimary),
+                ),
+                const SizedBox(height: 6),
+                _GameFloatButton(
+                  icon: Icons.groups,
+                  label: AppLocalizations.of(context).gameMultiChatTitle,
+                  active: _chatOpen,
+                  showDot: _hasUnread && !_chatOpen,
+                  onTap: () => setState(() {
+                    _chatOpen = !_chatOpen;
+                    if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
+                  }),
+                ),
+                const SizedBox(height: 6),
+                _GameFloatButton(
+                  icon: Icons.meeting_room_outlined,
+                  label: AppLocalizations.of(context).gameMultiExitMenuTitle,
+                  onTap: _showExitMenu,
                 ),
               ],
             ),
@@ -1555,6 +1534,69 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               .respondToVote(vote.voteId, response);
           Navigator.of(context).pop();
         },
+      ),
+    );
+  }
+}
+
+/// 멀티 게임플레이 우상단 플로팅 버튼 (작품 편집 float index와 동일 디자인).
+class _GameFloatButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final bool showDot;
+  final VoidCallback onTap;
+  const _GameFloatButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.active = false,
+    this.showDot = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: context.colors.cardBg.withValues(alpha: 0.9),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: active
+                      ? context.colors.accent
+                      : context.colors.border.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: active ? context.colors.accent : context.colors.textSecondary,
+              ),
+            ),
+            if (showDot)
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: const BoxDecoration(
+                    color: Colors.redAccent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

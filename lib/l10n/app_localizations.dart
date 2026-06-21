@@ -674,6 +674,7 @@ class AppLocalizations {
   String get gameMultiRoomEndedTitle => _t('gameMultiRoomEndedTitle');
   String get gameMultiRoomEndedMessage => _t('gameMultiRoomEndedMessage');
   String get gameMultiExitMenuTitle => _t('gameMultiExitMenuTitle');
+  String get gameMultiChatTitle => _t('gameMultiChatTitle');
   String get gameMultiExitTemporary => _t('gameMultiExitTemporary');
   String get gameMultiExitTemporaryDesc => _t('gameMultiExitTemporaryDesc');
   String get gameMultiExitEnd => _t('gameMultiExitEnd');
@@ -1341,6 +1342,7 @@ class AppLocalizations {
     'gameMultiRoomEndedTitle': '게임 종료',
     'gameMultiRoomEndedMessage': '이 방의 게임이 종료되었습니다. 홈으로 이동합니다.',
     'gameMultiExitMenuTitle': '나가기',
+    'gameMultiChatTitle': '채팅',
     'gameMultiExitTemporary': '잠시 나가기',
     'gameMultiExitTemporaryDesc': '게임은 계속 유지됩니다. 나중에 다시 입장할 수 있습니다.',
     'gameMultiExitEnd': '게임 종료',
@@ -2269,6 +2271,7 @@ class AppLocalizations {
     'gameMultiRoomEndedTitle': 'Game Ended',
     'gameMultiRoomEndedMessage': 'This room\'s game has ended. Returning to home.',
     'gameMultiExitMenuTitle': 'Exit',
+    'gameMultiChatTitle': 'Chat',
     'gameMultiExitTemporary': 'Leave for now',
     'gameMultiExitTemporaryDesc': 'The game stays active. You can rejoin later.',
     'gameMultiExitEnd': 'End game',
@@ -3214,6 +3217,7 @@ class AppLocalizations {
     'gameMultiRoomEndedTitle': 'ゲーム終了',
     'gameMultiRoomEndedMessage': 'この部屋のゲームは終了しました。ホームに戻ります。',
     'gameMultiExitMenuTitle': '退出',
+    'gameMultiChatTitle': 'チャット',
     'gameMultiExitTemporary': '一時退出',
     'gameMultiExitTemporaryDesc': 'ゲームはそのまま継続されます。後で再入場できます。',
     'gameMultiExitEnd': 'ゲーム終了',
@@ -4061,6 +4065,7 @@ class AppLocalizations {
     'gameMultiRoomEndedTitle': '游戏结束',
     'gameMultiRoomEndedMessage': '该房间的游戏已结束，将返回主页。',
     'gameMultiExitMenuTitle': '退出',
+    'gameMultiChatTitle': '聊天',
     'gameMultiExitTemporary': '暂时退出',
     'gameMultiExitTemporaryDesc': '游戏将继续进行，之后可以重新进入。',
     'gameMultiExitEnd': '结束游戏',
