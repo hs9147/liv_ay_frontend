@@ -313,7 +313,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ? const Center(child: CircularProgressIndicator())
           : room == null
               ? _buildJoinOrCreate()
-              : _buildLobby(room),
+              // 캐릭터 목록 응답 전에는 _charName이 캐릭터 ID로 폴백되어
+              // ID가 노출되므로, 목록을 받은 뒤에 룸 화면을 표시한다.
+              : _contentCharacters.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildLobby(room),
     );
   }
 
@@ -630,6 +634,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   ),
                 ),
               ],
+              const SizedBox(width: 8),
+              Icon(
+                room.isPublic ? Icons.public : Icons.lock_outline,
+                color: context.colors.textTertiary,
+                size: 14,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                room.isPublic ? '공개' : '비공개',
+                style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+              ),
             ],
           ),
         ),
@@ -1028,8 +1043,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final charId = member.characterId;
     final isMe = member.uid == (_myUid ?? '');
     final isHost = room.isHost(member.uid);
+    // 랜덤 배정 방에서는 캐릭터를 시작 시 자동 배정하므로 항상 선택완료로 본다.
+    final isCharSelected =
+        room.characterSelection == 'random' || charId != null;
     Color color = context.colors.chipBg;
-    if (member.status == MemberStatus.active && charId != null) {
+    if (member.status == MemberStatus.active && isCharSelected) {
       color = context.colors.successSurface;
     }
     final canKick = !isMe &&
@@ -1052,7 +1070,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     : name,
                 style: TextStyle(
                     color: context.colors.textPrimary, fontSize: 11)),
-            if (charId != null && (isMyParty || _characterSelectionPublic))
+            if (charId != null && (isMyParty || room.characterSelectionPublic))
               Text(_charName(charId),
                   style: TextStyle(
                       color: context.colors.success, fontSize: 10)),
@@ -1122,7 +1140,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Widget _buildCharacterList(
       MultiInstance room, String partyId, Party party, String myUid) {
-    if (_contentCharacters.isEmpty) {
+    // 플레이어가 선택 가능한(is_playable) 캐릭터만 노출한다.
+    final playableCharacters = _contentCharacters.where((c) {
+      final stat = c['static'] as Map<String, dynamic>? ?? {};
+      return stat['is_playable'] as bool? ?? true;
+    }).toList();
+    if (playableCharacters.isEmpty) {
       return const SizedBox.shrink();
     }
     final multiState = ref.watch(multiGameProvider);
@@ -1165,7 +1188,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 6,
-          children: _contentCharacters.map((c) {
+          children: playableCharacters.map((c) {
             final cId = c['character_id'] as String? ?? '';
             final stat = c['static'] as Map<String, dynamic>? ?? {};
             final name = stat['name'] as String? ?? cId;

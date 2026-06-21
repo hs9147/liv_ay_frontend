@@ -1357,6 +1357,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         work['content_id'] as String? ?? work['id'] as String? ?? '';
     final title = work['title'] as String? ?? '';
     final thumbnailUrl = work['thumbnail_url'] as String?;
+    final isAdult = work['is_adult'] as bool? ?? false;
+    final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
+    final avgRating = (work['avg_rating'] as num?)?.toDouble() ?? 0.0;
+    final ratingCount = (work['rating_count'] as num?)?.toInt() ?? 0;
+    final user = ref.read(userProvider);
 
     return Container(
       width: 140,
@@ -1373,29 +1378,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(11),
               ),
-              child: thumbnailUrl != null
-                  ? CachedNetworkImage(
-                      imageUrl: thumbnailUrl,
-                      cacheKey: '${contentId}_thumb',
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      errorWidget: (_, __, ___) => Container(
-                        color: context.colors.cardBgElevated,
-                        child: Icon(
-                          Icons.image,
-                          color: context.colors.textHint,
-                          size: 40,
+              child: Stack(
+                children: [
+                  thumbnailUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: thumbnailUrl,
+                          cacheKey: '${contentId}_thumb',
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          errorWidget: (_, __, ___) => Container(
+                            color: context.colors.cardBgElevated,
+                            child: Icon(
+                              Icons.image,
+                              color: context.colors.textHint,
+                              size: 40,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          color: context.colors.cardBgElevated,
+                          child: Icon(
+                            Icons.auto_stories,
+                            color: context.colors.textHint,
+                            size: 40,
+                          ),
                         ),
-                      ),
-                    )
-                  : Container(
-                      color: context.colors.cardBgElevated,
-                      child: Icon(
-                        Icons.auto_stories,
-                        color: context.colors.textHint,
-                        size: 40,
-                      ),
+                  if (isAdult)
+                    const Positioned(
+                      top: 6,
+                      left: 6,
+                      child: _AdultBadge(),
                     ),
+                  if (maxPlayers > 1)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: _MultiplayerBadge(maxPlayers),
+                    ),
+                ],
+              ),
             ),
           ),
           Padding(
@@ -1411,6 +1433,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
+          if (user.isCreator && ratingCount > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.amber, size: 12),
+                  const SizedBox(width: 2),
+                  Text(
+                    '${avgRating.toStringAsFixed(1)} ($ratingCount)',
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
             child: Row(
