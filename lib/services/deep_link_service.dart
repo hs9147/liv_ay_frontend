@@ -26,11 +26,20 @@ class DeepLinkService {
   void consumeInitial() => _initialRoomCode = null;
 
   String? _extractRoomCode(Uri uri) {
-    // livay://join/ABC123 or livay://join?code=ABC123
-    if (uri.host == 'join' || uri.pathSegments.firstOrNull == 'join') {
+    // livay://join/ABC123  → host == 'join', pathSegments == ['ABC123']
+    // livay:///join/ABC123 → host == '',     pathSegments == ['join', 'ABC123']
+    // livay://join?code=ABC123
+    if (uri.host == 'join') {
+      final seg = uri.pathSegments.firstOrNull;
+      if (seg != null && seg.isNotEmpty) return seg.toUpperCase();
+    } else if (uri.pathSegments.firstOrNull == 'join') {
       if (uri.pathSegments.length >= 2) return uri.pathSegments[1].toUpperCase();
-      final code = uri.queryParameters['code'];
-      if (code != null && code.isNotEmpty) return code.toUpperCase();
+    }
+    final code = uri.queryParameters['code'];
+    if ((uri.host == 'join' || uri.pathSegments.firstOrNull == 'join') &&
+        code != null &&
+        code.isNotEmpty) {
+      return code.toUpperCase();
     }
     return null;
   }

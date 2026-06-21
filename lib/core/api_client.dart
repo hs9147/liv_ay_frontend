@@ -838,7 +838,7 @@ class ApiClient {
     String gender = 'female',
     String ageGroup = '성인',
   }) async {
-    final token = await _getToken();
+    // Authorization 헤더는 _buildInterceptor()가 자동으로 주입한다.
     final res = await _dio.post(
       '/audio/tts',
       data: {
@@ -850,19 +850,12 @@ class ApiClient {
         'gender': gender,
         'age_group': ageGroup,
       },
-      options: Options(
-        headers: {'Authorization': 'Bearer $token'},
-        responseType: ResponseType.bytes,
-      ),
+      options: Options(responseType: ResponseType.bytes),
     );
     final coinSpent = int.tryParse(
       res.headers.value('X-Coin-Spent') ?? '',
     ) ?? 0;
     return (res.data as List<int>, coinSpent);
-  }
-  
-  Future<Object?> _getToken() async {
-    return null;
   }
 }
 

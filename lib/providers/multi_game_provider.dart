@@ -336,10 +336,11 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       }
       final warning = res['warning_message'] as String?
           ?? newSoloScene?.warningMessage;
+      // 솔로 응답이면 새 솔로 씬으로 교체, 파티(비솔로) 행동이면 기존 솔로 씬 제거.
       state = state.copyWith(
         isLoading: false,
         isWaiting: waiting,
-        soloScene: newSoloScene != null ? () => newSoloScene : null,
+        soloScene: () => newSoloScene,
         warningMessage: () => warning,
       );
       return true;
@@ -390,6 +391,8 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
   }
 
   void _listenSse(String instanceId) async {
+    // 재연결 진입 시 이전 구독/클라이언트를 정리해 누수를 방지한다.
+    _cancelSse();
     final url = _api.roomStreamUrl(instanceId);
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;

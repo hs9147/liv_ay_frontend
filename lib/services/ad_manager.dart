@@ -9,10 +9,11 @@ class AdManager {
   RewardedAd? _rewardedAd;
   bool _isAdLoaded = false;
 
-  // 출시 전 AdMob 콘솔에서 발급받은 운영 ID로 교체 필요 (F-P0-4)
+  // 출시 전 AdMob 콘솔에서 발급받은 운영 광고 단위 ID로 교체 필요 (F-P0-4)
+  // 아래는 Google 공식 테스트 '리워드 광고 단위' ID (App ID '~'가 아닌 광고 단위 ID '/')
   final String _adUnitId = defaultTargetPlatform == TargetPlatform.android
-      ? 'ca-app-pub-3940256099942544~3347511713'
-      : 'ca-app-pub-3940256099942544~1458002511';
+      ? 'ca-app-pub-3940256099942544/5224354917'
+      : 'ca-app-pub-3940256099942544/1712485313';
 
   bool _isAdDisabledForUser() {
     final context = navigatorKey.currentContext;
@@ -70,14 +71,14 @@ class AdManager {
     // 3. 광고 재생 및 보상 로직
     _rewardedAd!.show(onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
       if (kDebugMode) {
-        print("🎁 유저가 광고를 끝까지 시청함!");
+        debugPrint("🎁 유저가 광고를 끝까지 시청함!");
       }
-      
+
       try {
         // ⭐️ 백엔드에 광고 시청 완료 API(POST /auth/ad-watch) 전송
         final res = await apiClient.post('/auth/ad-watch');
         if (kDebugMode) {
-          print(res.data['message']);
+          debugPrint('${res.data['message']}');
         } // "20코인이 지급되었습니다."
         onRewardGranted(); // UI 업데이트 (Riverpod 재화 증가 등)
       } catch (e) {
