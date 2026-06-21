@@ -3658,33 +3658,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     }
 
-    Widget _buildIndexStrip() {
+    Widget _buildFloatingIndex() {
       final l10n = AppLocalizations.of(context);
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        decoration: BoxDecoration(
-          color: context.colors.appBarBg,
-          border: Border(bottom: BorderSide(color: context.colors.divider)),
-        ),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              _FloatingIndexButton(icon: Icons.vertical_align_top, label: l10n.ugcFloatingTop, onTap: () => _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)),
-              const SizedBox(width: 6),
-              _FloatingIndexButton(icon: Icons.person, label: l10n.ugcFloatingCharacters, onTap: () => scrollTo(_keyCharacters)),
-              const SizedBox(width: 6),
-              _FloatingIndexButton(icon: Icons.people, label: l10n.ugcFloatingRelations, onTap: () => scrollTo(_keyRelationships)),
-              const SizedBox(width: 6),
-              _FloatingIndexButton(icon: Icons.event_note, label: l10n.ugcFloatingEvents, onTap: () => scrollTo(_keyEvents)),
-              const SizedBox(width: 6),
-              _FloatingIndexButton(icon: Icons.music_note, label: l10n.ugcFloatingMusic, onTap: () => scrollTo(_keyAudio)),
-              const SizedBox(width: 6),
-              _FloatingIndexButton(icon: Icons.star, label: l10n.ugcFloatingRegister, onTap: () => scrollTo(_keyEval)),
-            ],
-          ),
+      return Positioned(
+        top: 8,
+        right: 8,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _FloatingIndexButton(icon: Icons.vertical_align_top, label: l10n.ugcFloatingTop, onTap: () => _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)),
+            const SizedBox(height: 6),
+            _FloatingIndexButton(icon: Icons.person, label: l10n.ugcFloatingCharacters, onTap: () => scrollTo(_keyCharacters)),
+            const SizedBox(height: 6),
+            _FloatingIndexButton(icon: Icons.people, label: l10n.ugcFloatingRelations, onTap: () => scrollTo(_keyRelationships)),
+            const SizedBox(height: 6),
+            _FloatingIndexButton(icon: Icons.event_note, label: l10n.ugcFloatingEvents, onTap: () => scrollTo(_keyEvents)),
+            const SizedBox(height: 6),
+            _FloatingIndexButton(icon: Icons.music_note, label: l10n.ugcFloatingMusic, onTap: () => scrollTo(_keyAudio)),
+            const SizedBox(height: 6),
+            _FloatingIndexButton(icon: Icons.star, label: l10n.ugcFloatingRegister, onTap: () => scrollTo(_keyEval)),
+          ],
         ),
       );
     }
@@ -3751,7 +3744,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               )
             : Column(
                 children: [
-                  _buildIndexStrip(),
                   Expanded(
                     child: Stack(
                 children: [
@@ -3890,6 +3882,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Center(
               child: CircularProgressIndicator(color: context.colors.accent),
             ),
+          _buildFloatingIndex(),
         ],
       ),
     ),
@@ -6289,22 +6282,20 @@ class _FloatingIndexButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: context.colors.cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: context.colors.border.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: context.colors.textSecondary),
-            const SizedBox(width: 4),
-            Text(label, style: TextStyle(color: context.colors.textSecondary, fontSize: 11)),
-          ],
+    return Tooltip(
+      message: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.colors.cardBg.withValues(alpha: 0.9),
+            shape: BoxShape.circle,
+            border: Border.all(color: context.colors.border.withValues(alpha: 0.3)),
+          ),
+          child: Icon(icon, size: 18, color: context.colors.textSecondary),
         ),
       ),
     );
