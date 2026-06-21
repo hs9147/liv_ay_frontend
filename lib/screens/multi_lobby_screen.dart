@@ -630,6 +630,17 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   ),
                 ),
               ],
+              const SizedBox(width: 8),
+              Icon(
+                room.isPublic ? Icons.public : Icons.lock_outline,
+                color: context.colors.textTertiary,
+                size: 14,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                room.isPublic ? '공개' : '비공개',
+                style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+              ),
             ],
           ),
         ),
@@ -1052,7 +1063,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     : name,
                 style: TextStyle(
                     color: context.colors.textPrimary, fontSize: 11)),
-            if (charId != null && (isMyParty || _characterSelectionPublic))
+            if (charId != null && (isMyParty || room.characterSelectionPublic))
               Text(_charName(charId),
                   style: TextStyle(
                       color: context.colors.success, fontSize: 10)),
