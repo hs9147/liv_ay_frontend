@@ -273,35 +273,16 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     if (instanceId == null || partyId == null) return;
     if (state.isSelectingCharacter) return;
 
-    final previousRoom = state.room;
-    _applyLocalCharacterSelection(partyId, _currentUid, characterId);
+    // 선택은 백엔드 응답(이후 SSE 반영) 후에만 확정한다. 응답 전까지는
+    // isSelectingCharacter=true 로 두어 시작/준비 버튼을 비활성화한다.
     state = state.copyWith(isSelectingCharacter: true);
     try {
       await _api.selectMultiCharacter(instanceId, partyId, characterId);
     } catch (e) {
-      state = state.copyWith(
-        room: () => previousRoom,
-        error: () => _classifyError(e),
-      );
+      state = state.copyWith(error: () => _classifyError(e));
     } finally {
       state = state.copyWith(isSelectingCharacter: false);
     }
-  }
-
-  /// 내 캐릭터 선택을 로컬 상태에 즉시 반영한다. (SSE 도착 전 선반영용)
-  void _applyLocalCharacterSelection(
-      String partyId, String uid, String characterId) {
-    final room = state.room;
-    if (room == null) return;
-    final party = room.parties[partyId];
-    final member = party?.members[uid];
-    if (party == null || member == null) return;
-
-    final updatedMembers = Map<String, PartyMember>.from(party.members)
-      ..[uid] = member.copyWith(characterId: () => characterId);
-    final updatedParties = Map<String, Party>.from(room.parties)
-      ..[partyId] = party.copyWith(members: updatedMembers);
-    state = state.copyWith(room: () => room.copyWith(parties: updatedParties));
   }
 
   // ── 행동 제출 ─────────────────────────────────────────────────

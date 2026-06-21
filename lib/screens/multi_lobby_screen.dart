@@ -523,6 +523,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final uid = _myUid ?? '';
     final myPartyId = room.myPartyId(uid);
     final isHost = room.isHost(uid);
+    // 캐릭터 선택 요청 진행 중에는 시작/준비 버튼을 비활성화한다.
+    // (선택은 백엔드 응답 후에만 확정되므로 응답 전에는 시작/준비 불가)
+    final isSelecting = ref.watch(multiGameProvider).isSelectingCharacter;
     // character_selection == "player"인 경우, 모든 파티원이 캐릭터를
     // 선택해야 게임 시작 버튼이 활성화된다. ("random"이면 시작 시 자동 배정)
     final allCharactersSelected = room.characterSelection != 'player' ||
@@ -536,7 +539,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.status == InstanceStatus.waiting &&
         room.roomPlayers.isNotEmpty &&
         allCharactersSelected &&
-        allReady;
+        allReady &&
+        !isSelecting;
 
     return Column(
       children: [
@@ -734,8 +738,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final isReady = member?.isReady ?? false;
     final needsChar = room.characterSelection == 'player' &&
         member?.characterId == null;
+    // 캐릭터 선택 응답을 받기 전까지는 준비 완료 불가
+    final isSelecting = ref.watch(multiGameProvider).isSelectingCharacter;
     return ElevatedButton.icon(
-      onPressed: needsChar
+      onPressed: (needsChar || isSelecting)
           ? null
           : () => ref.read(multiGameProvider.notifier).toggleReady(partyId),
       icon: Icon(isReady ? Icons.check_circle : Icons.radio_button_unchecked,
