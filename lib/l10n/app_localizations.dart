@@ -1157,7 +1157,7 @@ class AppLocalizations {
     'authPasswordConfirmLabel': '비밀번호 확인',
     'authPasswordMismatch': '비밀번호가 일치하지 않습니다.',
     'profileAppbarTitle': '마이페이지',
-    'profileMyPageTitle': '마이페이지',
+    'profileMyPageTitle': '프로필',
     'profileMyPageSubtitle': '프로필, 성인 인증, 회원 탈퇴',
     'profileLinkedAccountsTitle': '연동 계정 관리',
     'profileLinkedAccountsSubtitle': 'Google · Apple · 이메일 · 전화번호',
@@ -1658,7 +1658,7 @@ class AppLocalizations {
     'efh_description': '사건 내용',
     'efh_summary': '간결한 사건 요약 (100자 이내)',
     // Navigation Bar
-    'navHome': '홈', 'navCreator': '창작', 'navStore': '상점', 'navProfile': '프로필',
+    'navHome': '홈', 'navCreator': '창작', 'navStore': '상점', 'navProfile': '마이페이지',
     'navDeletionPending': '탈퇴 요청 처리 중',
     'navDeletionPendingDesc': '탈퇴 요청이 접수되었습니다.\n처리 완료까지 최대 7일이 소요됩니다.',
     'navLogout': '로그아웃',
@@ -2078,7 +2078,7 @@ class AppLocalizations {
     'authPasswordMismatch': 'Passwords do not match.',
     // Profile
     'profileAppbarTitle': 'My Page',
-    'profileMyPageTitle': 'My Page',
+    'profileMyPageTitle': 'Profile',
     'profileMyPageSubtitle': 'Profile, age verification, account deletion',
     'profileLinkedAccountsTitle': 'Linked Accounts',
     'profileLinkedAccountsSubtitle': 'Google · Apple · Email · Phone',
@@ -2602,7 +2602,7 @@ class AppLocalizations {
     'navHome': 'Home',
     'navCreator': 'Create',
     'navStore': 'Store',
-    'navProfile': 'Profile',
+    'navProfile': 'My Page',
     'navDeletionPending': 'Withdrawal Pending',
     'navDeletionPendingDesc':
         'Your withdrawal request has been submitted.\nProcessing may take up to 7 days.',
@@ -3031,7 +3031,7 @@ class AppLocalizations {
     'authPasswordMismatch': 'パスワードが一致しません。',
     // Profile
     'profileAppbarTitle': 'マイページ',
-    'profileMyPageTitle': 'マイページ',
+    'profileMyPageTitle': 'プロフィール',
     'profileMyPageSubtitle': 'プロフィール・年齢確認・アカウント削除',
     'profileLinkedAccountsTitle': '連携アカウント',
     'profileLinkedAccountsSubtitle': 'Google・Apple・メール・電話',
@@ -3534,7 +3534,7 @@ class AppLocalizations {
     'navHome': 'ホーム',
     'navCreator': '創作',
     'navStore': 'ストア',
-    'navProfile': 'プロフィール',
+    'navProfile': 'マイページ',
     'navDeletionPending': '退会処理中',
     'navDeletionPendingDesc': '退会リクエストが受理されました。\n完了まで最大7日かかります。',
     'navLogout': 'ログアウト',
@@ -3879,7 +3879,7 @@ class AppLocalizations {
     'authPasswordMismatch': '密码不匹配。',
     // Profile
     'profileAppbarTitle': '个人中心',
-    'profileMyPageTitle': '我的页面',
+    'profileMyPageTitle': '个人',
     'profileMyPageSubtitle': '资料、年龄验证、账户删除',
     'profileLinkedAccountsTitle': '关联账户',
     'profileLinkedAccountsSubtitle': 'Google · Apple · 邮箱 · 手机',
@@ -4378,7 +4378,7 @@ class AppLocalizations {
     'efh_description': '事件详情',
     'efh_summary': '事件简短摘要（100字以内）',
     // Navigation Bar
-    'navHome': '首页', 'navCreator': '创作', 'navStore': '商店', 'navProfile': '个人',
+    'navHome': '首页', 'navCreator': '创作', 'navStore': '商店', 'navProfile': '我的页面',
     'navDeletionPending': '注销请求处理中',
     'navDeletionPendingDesc': '注销请求已提交。\n最多需要7天完成处理。',
     'navLogout': '退出登录',
