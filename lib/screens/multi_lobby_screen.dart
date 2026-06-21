@@ -313,7 +313,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ? const Center(child: CircularProgressIndicator())
           : room == null
               ? _buildJoinOrCreate()
-              : _buildLobby(room),
+              // 캐릭터 목록 응답 전에는 _charName이 캐릭터 ID로 폴백되어
+              // ID가 노출되므로, 목록을 받은 뒤에 룸 화면을 표시한다.
+              : _contentCharacters.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildLobby(room),
     );
   }
 
