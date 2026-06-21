@@ -69,63 +69,103 @@ static String get baseUrl {
 |--------|------|------|
 | POST | `/auth/register` | 회원가입 (닉네임) |
 | GET | `/auth/me` | 내 프로필 조회 |
+| POST | `/auth/phone-verify` | 전화 본인인증 |
+| POST | `/auth/email-verify/send` | 이메일 인증코드 발송 |
+| POST | `/auth/email-verify/confirm` | 이메일 인증코드 확인 |
 | POST | `/auth/daily-coin` | 일일 코인 수령 |
-| POST | `/auth/watch-ad-coin` | 광고 시청 코인 |
+| POST | `/auth/ad-watch` | 광고 시청 코인 |
+| POST | `/auth/gem-to-coin?gem_amount=N` | 보석→코인 전환 |
 | POST | `/auth/adult-verify` | 성인 인증 |
+| POST | `/auth/adult-verify/start` | 성인 인증 외부 URL 발급 |
+| POST | `/auth/nsfw-filter` | NSFW 필터 토글 |
 | PATCH | `/auth/nickname` | 닉네임 변경 |
+| PATCH | `/auth/language` | UI/게임 언어 변경 |
+| PATCH | `/auth/notifications` | 알림 수신 토글 |
+| PATCH | `/auth/preferences` | 선호 카테고리/플레이모드 |
+| POST | `/auth/fcm-token` | FCM 토큰 등록 |
 | POST | `/auth/withdraw` | 탈퇴 요청 |
 | DELETE | `/auth/withdraw` | 탈퇴 취소 |
+| GET | `/auth/creator-status` | 크리에이터 상태 |
+| POST | `/auth/claim-monthly-gem` | 월 보석 수령(PRO) |
+| GET | `/auth/usage` | 사용량 조회 |
 
 #### Content
 | 메서드 | 경로 | 설명 |
 |--------|------|------|
-| GET | `/content` | 목록 조회 (featured, trending, 검색) |
+| GET | `/content/list` | 목록 조회 (featured, trending, 검색, category, play_mode) |
 | GET | `/content/{id}` | 상세 조회 |
+| GET | `/content/me/{id}` | 내 콘텐츠 상세(작성자 전용) |
+| GET | `/content/me/list` | 내 콘텐츠 목록 |
+| POST | `/content/draft` | 임시저장(초안 생성) |
 | POST | `/content` | 콘텐츠 생성 |
 | PATCH | `/content/{id}` | 콘텐츠 수정 |
 | DELETE | `/content/{id}` | 콘텐츠 삭제 |
+| POST | `/content/{id}/duplicate` | 콘텐츠 복제 |
 | POST | `/content/{id}/publish` | 퍼블리시 |
 | POST | `/content/{id}/unpublish` | 퍼블리시 취소 |
+| POST | `/content/{id}/register` | 작품 등록 |
+| POST | `/content/{id}/unregister` | 작품 등록 취소 |
 | POST | `/content/{id}/evaluate` | AI 평가 (흥행 기대치) |
-| POST | `/content/extract-structure` | AI 구조 추출 |
-| GET | `/content/mine` | 내 콘텐츠 목록 |
+| POST | `/content/{id}/report` | 콘텐츠 신고 |
+| POST | `/content/{id}/characters/merge` | 캐릭터 병합 |
+| POST | `/content/rate` | 평점 제출 |
+| POST | `/content/extract-structure` | AI 구조 추출 (무료) |
+| POST | `/content/extract-structure-stream` | AI 구조 추출 (유료, SSE) |
+| POST | `/content/generate/cover` | 표지 이미지 생성 |
+| GET | `/content/popular-keywords` | 인기 키워드 |
+| GET | `/content/search/trending` | 인기 검색어 |
+| GET | `/content/authors/trending` | 인기 작가 |
 
 #### Game (싱글플레이)
 | 메서드 | 경로 | 설명 |
 |--------|------|------|
 | POST | `/game/start` | 게임 시작 |
-| POST | `/game/next` | 다음 턴 (선택지 제출) |
+| POST | `/game/next` | 다음 턴 (선택지/커스텀 제출) |
 | POST | `/game/end` | 게임 종료 |
 | GET | `/game/sessions` | 세션 목록 |
-| POST | `/game/chat/{charId}` | 캐릭터 채팅 |
+| DELETE | `/game/sessions/{sessionId}` | 세션 삭제 |
+| POST | `/game/hint` | 선택지 힌트 |
+| POST | `/game/generate/image` | 씬 이미지 생성 |
+| POST | `/game/generate/video` | 씬 비디오 생성 |
 
 #### Multi (멀티플레이)
+
+> ⚠️ 경로 규칙: **room 단위**는 `/multi/room/{id}/...`, **party 단위**는
+> `/multi/{id}/party/{pid}/...` (party 경로엔 `room` 세그먼트 없음).
+
 | 메서드 | 경로 | 설명 |
 |--------|------|------|
-| POST | `/multi/room` | 방 생성 |
+| POST | `/multi/room/create` | 방 생성 |
+| GET | `/multi/room/content/{contentId}` | 공개 방 목록 |
 | GET | `/multi/room/{id}` | 방 상태 조회 |
 | GET | `/multi/room/{id}/stream` | SSE 실시간 스트림 |
-| POST | `/multi/room/join-by-code` | 코드로 입장 |
+| GET | `/multi/{id}/solo-scene` | 내 솔로 씬 조회 |
+| POST | `/multi/room/join/code/{roomCode}` | 코드로 입장 |
 | POST | `/multi/room/{id}/join` | ID로 입장 |
 | POST | `/multi/room/{id}/start` | 게임 시작 (호스트) |
-| POST | `/multi/room/{id}/party` | 파티 생성 |
-| POST | `/multi/room/{id}/party/{pid}/join` | 파티 합류 신청 |
-| DELETE | `/multi/room/{id}/party/{pid}/leave` | 파티 탈퇴 |
-| POST | `/multi/room/{id}/party/{pid}/solo` | 솔로 모드 토글 |
-| POST | `/multi/room/{id}/party/{pid}/character` | 캐릭터 선택 |
-| POST | `/multi/room/{id}/party/{pid}/action` | 행동 제출 |
-| POST | `/multi/room/{id}/party/{pid}/timeout` | 타임아웃 처리 |
-| POST | `/multi/room/{id}/party/{pid}/expel` | 방출 투표 제안 |
-| POST | `/multi/room/{id}/party/{pid}/vote/{vid}` | 투표 응답 |
-| POST/GET | `/multi/room/{id}/party/{pid}/chat` | 파티 채팅 |
-| POST/GET | `/multi/room/{id}/dm/{uid}` | 1:1 DM |
+| DELETE | `/multi/room/{id}` | 게임/인스턴스 종료 |
+| GET | `/multi/room/{id}/notifications` | 알림 조회 |
+| POST | `/multi/notifications/unread-counts` | 미읽음 수 일괄 조회 |
+| POST | `/multi/{id}/party/create` | 파티 생성 |
+| POST | `/multi/{id}/party/{pid}/ready` | 준비 토글 |
+| POST | `/multi/{id}/party/{pid}/join` | 파티 합류 신청 |
+| POST | `/multi/{id}/party/{pid}/leave` | 파티 탈퇴 |
+| POST | `/multi/{id}/party/{pid}/rename` | 파티 이름 변경 |
+| POST | `/multi/{id}/party/{pid}/kick/{uid}` | 멤버 강퇴 |
+| POST | `/multi/{id}/party/{pid}/solo` | 솔로 모드 토글 |
+| POST | `/multi/{id}/party/{pid}/character` | 캐릭터 선택 |
+| POST | `/multi/{id}/party/{pid}/next` | 행동 제출 |
+| POST | `/multi/{id}/party/{pid}/timeout` | 타임아웃 처리 |
+| POST | `/multi/{id}/party/{pid}/vote/expel/{uid}` | 방출 투표 제안 |
+| POST | `/multi/{id}/party/{pid}/vote/{vid}` | 투표 응답 |
+| POST/GET | `/multi/{id}/party/{pid}/chat` | 파티 채팅 |
+| POST/GET | `/multi/{id}/party/{pid}/media` | 파티 미디어 공유 |
+| POST/GET | `/multi/{id}/dm/{uid}` | 1:1 DM |
 
 #### 게임 진행 스키마 (start / next) — 싱글 · 멀티 공통 Scene
 
 > 출처: `core/api_client.dart`, `providers/game_state_provider.dart`,
 > `screens/home_screen.dart`, `models/game_scene.dart`, `providers/multi_game_provider.dart`.
-> ⚠️ 실제 코드 경로 기준 — 위 표의 일부 경로 표기와 다를 수 있음(예: 멀티 행동은 `.../next`,
-> 코드 입장은 `/multi/room/join/code/{roomCode}`).
 
 ##### 싱글플레이 `POST /game/start`
 
@@ -236,24 +276,36 @@ static String get baseUrl {
 
 씬 대신 `{ "status": "waiting" }` → `isWaiting=true`로 전환, 씬은 SSE/Firestore로 도착.
 
-#### Image
+#### Image / Media
 | 메서드 | 경로 | 설명 |
 |--------|------|------|
-| POST | `/image/generate` | 이미지 생성 |
-| POST | `/image/generate-scene/{cid}` | 씬 이미지 생성 |
-| POST | `/image/cover/{cid}` | 커버 이미지 생성 |
-| GET | `/image/media-library` | 미디어 라이브러리 |
-| DELETE | `/image/media/{id}` | 미디어 삭제 |
+| GET | `/image/styles` | 이미지 스타일 목록 |
+| POST | `/image/generate/character` | 캐릭터 이미지 생성 |
+| POST | `/content/generate/cover` | 표지 이미지 생성 |
+| POST | `/game/generate/image` | 씬 이미지 생성 |
+| POST | `/game/generate/video` | 씬 비디오 생성 |
+| GET | `/media/library` | 미디어 라이브러리 |
+| POST | `/media/{id}/apply` | 미디어 적용 |
+| DELETE | `/media/{id}` | 미디어 삭제 |
 
-#### Credit/Shop
+> ⚠️ 씬 이미지/비디오는 `/image/...`가 아니라 `/game/generate/...`, 표지는
+> `/content/generate/cover`다. 미디어 관리는 `/media/...` 네임스페이스.
+
+#### Credit / Shop / Audio
 | 메서드 | 경로 | 설명 |
 |--------|------|------|
 | GET | `/credit/products` | 상품 목록 |
-| POST | `/credit/verify-purchase` | 결제 영수증 검증 |
+| POST | `/credit/purchase` | 결제 영수증 검증 |
 | POST | `/credit/cash-purchase` | 현금 결제 |
 | GET | `/credit/transactions` | 거래 내역 |
 | GET | `/credit/revenue` | 크리에이터 수익 |
+| GET | `/credit/cash-rate` | 현금화 환율 |
 | POST | `/credit/cashout` | 정산 요청 |
+| GET | `/shop/items` | 상점 아이템 목록 |
+| GET | `/shop/items/{id}` | 상점 아이템 단건 |
+| POST | `/shop/purchase` | 상점 구매 |
+| GET | `/audio/catalog` | 오디오 카탈로그 |
+| POST | `/audio/tts` | TTS 합성 (WAV bytes) |
 
 ---
 
@@ -656,6 +708,7 @@ void _listenSse(String instanceId) async {
 | v2.33 | 디버그 패널 캐릭터 ID→이름 변환(`resolveChar`) 및 "캐릭터 관계" 섹션 추가, 주인공 닉네임 표시; 작품 편집 화면 — 싱글플레이 주인공 해제 로직 제거, 멀티플레이 playable/등장필수 항목 표시; 게임플레이 화면 `situation` 아래 `ai_understood` 표시 |
 | 2026-06-21 | 코드 리뷰 수정: 딥링크 파싱 버그·SSE 재연결 누수·AdMob ID 포맷·`_getToken` 죽은 코드(`docs/code-review-2026-06-21.md`). 운영 API HTTPS 전환은 보류 |
 | 2026-06-21 | API 섹션에 게임 진행 스키마(`/game/start`·`/game/next` 요청/응답, Scene·CharacterOnScene·Choice, 멀티 행동/대기) 추가 |
+| 2026-06-21 | 엔드포인트 표 전체를 `api_client.dart` 실제 경로 기준으로 정정(Auth/Content/Game/Multi/Image·Media/Credit·Shop·Audio). 특히 멀티 party 경로(`/multi/{id}/party/...`)·행동(`.../next`)·코드입장(`/multi/room/join/code/{code}`) 바로잡음 |
 
 ---
 
