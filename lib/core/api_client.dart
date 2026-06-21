@@ -215,6 +215,11 @@ class ApiClient {
       await _post('/auth/fcm-token', data: {'token': token});
   Future<void> patchNotifications(bool enabled) async =>
       await _dio.patch('/auth/notifications', data: {'enabled': enabled});
+  Future<void> patchPreferences({String? category, String? playMode}) async =>
+      await _dio.patch('/auth/preferences', data: {
+        if (category != null) 'preferred_category': category,
+        if (playMode != null) 'preferred_play_mode': playMode,
+      });
   Future<Map<String, dynamic>> getCreatorStatus() async =>
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>
@@ -242,6 +247,8 @@ class ApiClient {
     bool trending = false,
     bool adult = false,
     String? q,
+    String? category,
+    String? playMode,
   }) async {
     return await _get(
       '/content/list',
@@ -252,6 +259,8 @@ class ApiClient {
         'trending': trending,
         'adult': adult,
         if (q != null && q.isNotEmpty) 'q': q,
+        if (category != null && category != 'all') 'category': category,
+        if (playMode != null && playMode != 'all') 'play_mode': playMode,
       },
     );
   }

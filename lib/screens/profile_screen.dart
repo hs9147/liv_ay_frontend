@@ -8,8 +8,8 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'auth_screen.dart';
 
-class MyPageScreen extends ConsumerWidget {
-  const MyPageScreen({super.key});
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +42,38 @@ class MyPageScreen extends ConsumerWidget {
                 icon: Icon(Icons.edit_outlined, color: context.colors.textSecondary),
                 tooltip: l10n.myPageNicknameTooltip,
                 onPressed: () => _showNicknameDialog(context, ref, user.nickname),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // 선호 카테고리
+          Card(
+            color: context.colors.cardBg,
+            child: ListTile(
+              leading: Icon(Icons.favorite_outline, color: context.colors.accent),
+              title: Text('선호 카테고리', style: TextStyle(color: context.colors.textPrimary)),
+              trailing: _PreferenceChips(
+                options: const ['all', 'female', 'male'],
+                labels: const ['무관', '여성향', '남성향'],
+                selected: user.preferredCategory,
+                onChanged: (v) => _savePreference(context, ref, category: v),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // 플레이 방식
+          Card(
+            color: context.colors.cardBg,
+            child: ListTile(
+              leading: Icon(Icons.sports_esports_outlined, color: context.colors.accent),
+              title: Text('플레이 방식', style: TextStyle(color: context.colors.textPrimary)),
+              trailing: _PreferenceChips(
+                options: const ['all', 'single', 'multi'],
+                labels: const ['모두', '싱글', '멀티'],
+                selected: user.preferredPlayMode,
+                onChanged: (v) => _savePreference(context, ref, playMode: v),
               ),
             ),
           ),
@@ -334,6 +366,22 @@ class MyPageScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _savePreference(BuildContext context, WidgetRef ref,
+      {String? category, String? playMode}) async {
+    try {
+      await apiClient.patchPreferences(category: category, playMode: playMode);
+      ref.read(userProvider.notifier).updatePreferences(
+        category: category, playMode: playMode,
+      );
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('설정 저장에 실패했습니다.')),
+        );
+      }
+    }
+  }
+
   Future<void> _cancelWithdraw(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     try {
@@ -353,5 +401,60 @@ class MyPageScreen extends ConsumerWidget {
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );
     }
+  }
+}
+
+class _PreferenceChips extends StatelessWidget {
+  final List<String> options;
+  final List<String> labels;
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  const _PreferenceChips({
+    required this.options,
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int i = 0; i < options.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          GestureDetector(
+            onTap: () => onChanged(options[i]),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected == options[i]
+                    ? context.colors.accent.withValues(alpha: 0.15)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: selected == options[i]
+                      ? context.colors.accent
+                      : context.colors.divider,
+                ),
+              ),
+              child: Text(
+                labels[i],
+                style: TextStyle(
+                  color: selected == options[i]
+                      ? context.colors.accent
+                      : context.colors.textTertiary,
+                  fontSize: 12,
+                  fontWeight: selected == options[i]
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
   }
 }

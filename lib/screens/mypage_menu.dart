@@ -6,14 +6,14 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'linked_accounts_screen.dart';
-import 'my_page_screen.dart';
+import 'profile_screen.dart';
 import 'settings_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
 import 'usage_screen.dart';
 
-class ProfileMenuScreen extends ConsumerWidget {
-  const ProfileMenuScreen({super.key});
+class MypageMenu extends ConsumerWidget {
+  const MypageMenu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +37,7 @@ class ProfileMenuScreen extends ConsumerWidget {
             subtitle: l10n.profileMyPageSubtitle,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const MyPageScreen()),
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
             ),
           ),
           Divider(color: context.colors.divider, height: 1),

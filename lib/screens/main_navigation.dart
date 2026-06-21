@@ -9,7 +9,7 @@ import 'auth_screen.dart';
 import 'home_screen.dart';
 import 'content_creation_hub.dart';
 import 'store_screen.dart';
-import 'profile_menu_screen.dart';
+import 'mypage_menu.dart';
 
 class MainNavigation extends ConsumerStatefulWidget {
   const MainNavigation({super.key});
@@ -24,7 +24,7 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
     const HomeScreen(),
     const ContentCreationHubScreen(),
     const StoreScreen(),
-    const ProfileMenuScreen(),
+    const MypageMenu(),
   ];
 
   @override
