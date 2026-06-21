@@ -3657,6 +3657,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     }
 
+    Widget _buildIndexStrip() {
+      final l10n = AppLocalizations.of(context);
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: context.colors.appBarBg,
+          border: Border(bottom: BorderSide(color: context.colors.divider)),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              _FloatingIndexButton(icon: Icons.vertical_align_top, label: l10n.ugcFloatingTop, onTap: () => _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)),
+              const SizedBox(width: 6),
+              _FloatingIndexButton(icon: Icons.person, label: l10n.ugcFloatingCharacters, onTap: () => scrollTo(_keyCharacters)),
+              const SizedBox(width: 6),
+              _FloatingIndexButton(icon: Icons.people, label: l10n.ugcFloatingRelations, onTap: () => scrollTo(_keyRelationships)),
+              const SizedBox(width: 6),
+              _FloatingIndexButton(icon: Icons.event_note, label: l10n.ugcFloatingEvents, onTap: () => scrollTo(_keyEvents)),
+              const SizedBox(width: 6),
+              _FloatingIndexButton(icon: Icons.music_note, label: l10n.ugcFloatingMusic, onTap: () => scrollTo(_keyAudio)),
+              const SizedBox(width: 6),
+              _FloatingIndexButton(icon: Icons.star, label: l10n.ugcFloatingRegister, onTap: () => scrollTo(_keyEval)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
@@ -3717,14 +3748,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ? Center(
                 child: CircularProgressIndicator(color: context.colors.accent),
               )
-            : Stack(
+            : Column(
+                children: [
+                  _buildIndexStrip(),
+                  Expanded(
+                    child: Stack(
                 children: [
                   AbsorbPointer(
                     absorbing: _isMerging,
                     child: Opacity(
                       opacity: _isMerging ? 0.4 : 1.0,
                       child: GestureDetector(
-                // 등록 상태에서 아무 항목을 탭하면 수정 잠금 해제 다이얼로그 표시
                 onTap: _isRegistrationLocked ? _confirmUnlockEdit : null,
                 child: SingleChildScrollView(
                 controller: _scrollController,
@@ -3855,28 +3889,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Center(
               child: CircularProgressIndicator(color: context.colors.accent),
             ),
-          Positioned(
-            right: 8,
-            top: MediaQuery.of(context).padding.top + 56,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _FloatingIndexButton(icon: Icons.vertical_align_top, label: AppLocalizations.of(context).ugcFloatingTop, onTap: () => _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)),
-                const SizedBox(height: 4),
-                _FloatingIndexButton(icon: Icons.person, label: AppLocalizations.of(context).ugcFloatingCharacters, onTap: () => scrollTo(_keyCharacters)),
-                const SizedBox(height: 4),
-                _FloatingIndexButton(icon: Icons.people, label: AppLocalizations.of(context).ugcFloatingRelations, onTap: () => scrollTo(_keyRelationships)),
-                const SizedBox(height: 4),
-                _FloatingIndexButton(icon: Icons.event_note, label: AppLocalizations.of(context).ugcFloatingEvents, onTap: () => scrollTo(_keyEvents)),
-                const SizedBox(height: 4),
-                _FloatingIndexButton(icon: Icons.music_note, label: AppLocalizations.of(context).ugcFloatingMusic, onTap: () => scrollTo(_keyAudio)),
-                const SizedBox(height: 4),
-                _FloatingIndexButton(icon: Icons.star, label: AppLocalizations.of(context).ugcFloatingRegister, onTap: () => scrollTo(_keyEval)),
-              ],
-            ),
-          ),
         ],
       ),
+    ),
+  ],
+),
       ),
     );
   }
@@ -6274,16 +6291,19 @@ class _FloatingIndexButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 40,
-        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: context.colors.cardBg.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(8),
+          color: context.colors.cardBg,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: context.colors.border.withValues(alpha: 0.3)),
         ),
-        child: Tooltip(
-          message: label,
-          child: Icon(icon, size: 18, color: context.colors.textSecondary),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: context.colors.textSecondary),
+            const SizedBox(width: 4),
+            Text(label, style: TextStyle(color: context.colors.textSecondary, fontSize: 11)),
+          ],
         ),
       ),
     );
