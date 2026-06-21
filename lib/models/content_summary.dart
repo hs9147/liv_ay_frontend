@@ -4,13 +4,16 @@ class ContentSummary {
   final String authorNickname;
   final String title;
   final String synopsis;
-  final int evalScore; // 흥행 기대치 점수
+  final int evalScore;
   final bool isAdult;
-  final bool isFeatured; // 기대작 여부 (90점 이상)
+  final bool isFeatured;
   final int playCount;
   final String? thumbnailUrl;
   final int maxPlayers;
-  final String status; // draft | saved | registered | published
+  final String status;
+  final double avgRating;
+  final int ratingCount;
+  final bool authorIsProCreator;
 
   ContentSummary({
     required this.contentId, required this.authorUid, this.authorNickname = '',
@@ -18,6 +21,8 @@ class ContentSummary {
     required this.synopsis, required this.evalScore, required this.isAdult,
     required this.isFeatured, required this.playCount, this.thumbnailUrl,
     this.maxPlayers = 1, this.status = 'published',
+    this.avgRating = 0.0, this.ratingCount = 0,
+    this.authorIsProCreator = false,
   });
 
   bool get isMultiplayer => maxPlayers > 1;
@@ -36,6 +41,9 @@ class ContentSummary {
       thumbnailUrl: json['thumbnail_url'],
       maxPlayers: json['max_players'] ?? 1,
       status: json['status'] ?? 'published',
+      avgRating: (json['avg_rating'] as num?)?.toDouble() ?? 0.0,
+      ratingCount: json['rating_count'] ?? 0,
+      authorIsProCreator: json['author_is_pro_creator'] ?? false,
     );
   }
 }

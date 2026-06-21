@@ -1094,6 +1094,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     if (_contentCharacters.isEmpty) {
       return const SizedBox.shrink();
     }
+    final multiState = ref.watch(multiGameProvider);
+    final isSelecting = multiState.isSelectingCharacter;
     final myMember = party.members[myUid];
     final myCharId = myMember?.characterId;
 
@@ -1108,10 +1110,25 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppLocalizations.of(context).multiLobbySelectCharacter,
-          style: TextStyle(
-              color: context.colors.textTertiary, fontSize: 12),
+        Row(
+          children: [
+            Text(
+              AppLocalizations.of(context).multiLobbySelectCharacter,
+              style: TextStyle(
+                  color: context.colors.textTertiary, fontSize: 12),
+            ),
+            if (isSelecting) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.5,
+                  color: context.colors.textTertiary,
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 6),
         Wrap(
@@ -1148,13 +1165,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             }
 
             return GestureDetector(
-              // 다른 플레이어가 선택한 캐릭터는 탭 비활성화
-              onTap: taken
+              onTap: (taken || isSelecting)
                   ? null
                   : () => ref
                       .read(multiGameProvider.notifier)
                       .selectCharacter(cId),
-              child: AnimatedContainer(
+              child: Opacity(
+                opacity: (isSelecting && !selected) ? 0.5 : 1.0,
+                child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1192,6 +1210,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     ],
                   ],
                 ),
+              ),
               ),
             );
           }).toList(),

@@ -174,7 +174,46 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     try {
       final result = await ref.read(gameStateProvider.notifier).endGame();
       if (!mounted) return;
-      if (result != null) _showMatchResultDialog(result);
+      if (result != null) {
+        await _showMatchResultDialog(result);
+        if (mounted && result['should_show_rating'] == true) {
+          await showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => AlertDialog(
+              backgroundColor: context.colors.dialogBg,
+              title: Text(
+                AppLocalizations.of(context).gameRatingDialogTitle,
+                style: TextStyle(color: context.colors.textPrimary),
+              ),
+              content: RatingStarsWidget(
+                contentId: widget.contentId,
+                onRated: () {
+                  Future.delayed(const Duration(milliseconds: 500), () {
+                    if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+                      Navigator.pop(dialogContext);
+                    }
+                  });
+                },
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+                      Navigator.pop(dialogContext);
+                    }
+                  },
+                  child: Text(
+                    AppLocalizations.of(context).gameRatingLater,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        if (mounted) Navigator.pop(context);
+      }
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
@@ -185,10 +224,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     }
   }
 
-  void _showMatchResultDialog(Map<String, dynamic> result) {
+  Future<void> _showMatchResultDialog(Map<String, dynamic> result) async {
     final rate = (result['match_rate'] as num?)?.toStringAsFixed(1) ?? '—';
     final msg = result['message'] as String? ?? '';
-    showDialog(
+    final showRating = result['should_show_rating'] == true;
+    await showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
@@ -220,7 +260,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.pop(context);
+              if (!showRating && context.mounted) {
+                Navigator.pop(context);
+              }
             },
             child: Text(AppLocalizations.of(context).confirm),
           ),
