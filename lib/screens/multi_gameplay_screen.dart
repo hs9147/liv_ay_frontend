@@ -874,7 +874,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           ),
 
           // 첫 화면 로딩 중 — 화면 비활성화
-          if (displayScene == null && !isProcessing)
+          if (displayScene == null && !isProcessing && party.displaySceneStatus != 'error')
             const Positioned.fill(child: AbsorbPointer()),
 
           // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
