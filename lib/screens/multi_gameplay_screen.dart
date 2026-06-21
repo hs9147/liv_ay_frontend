@@ -6,7 +6,6 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_colors.dart';
 import '../core/api_client.dart';
-import '../core/coin_costs.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -1206,7 +1205,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         Expanded(child: Text(c.text)),
                         const SizedBox(width: 8),
                         Text(
-                          '🪙${CoinCosts.text}',
+                          AppLocalizations.of(context).gameChoiceCost,
                           style: TextStyle(
                               color: context.colors.textTertiary, fontSize: 12),
                         ),
