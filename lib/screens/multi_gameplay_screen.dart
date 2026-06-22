@@ -23,6 +23,40 @@ import '../widgets/fullscreen_media_overlay.dart';
 import '../l10n/app_localizations.dart';
 import 'store_screen.dart';
 
+final _tokenPattern = RegExp(r'\{(?:(?:npc|nick):)?([^}]+)\}');
+
+class _TokenHighlightController extends TextEditingController {
+  Set<String> validNames = {};
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    if (text.isEmpty) return TextSpan(style: style, text: text);
+    final children = <InlineSpan>[];
+    int lastEnd = 0;
+    for (final m in _tokenPattern.allMatches(text)) {
+      if (m.start > lastEnd) {
+        children.add(TextSpan(text: text.substring(lastEnd, m.start), style: style));
+      }
+      final name = m.group(1)!;
+      final matched = validNames.contains(name);
+      children.add(TextSpan(
+        text: m.group(0),
+        style: style?.copyWith(color: matched ? Colors.green : Colors.red) ??
+            TextStyle(color: matched ? Colors.green : Colors.red),
+      ));
+      lastEnd = m.end;
+    }
+    if (lastEnd < text.length) {
+      children.add(TextSpan(text: text.substring(lastEnd), style: style));
+    }
+    return TextSpan(style: style, children: children);
+  }
+}
+
 class MultiGameplayScreen extends ConsumerStatefulWidget {
   final String instanceId;
   final String partyId;
@@ -39,7 +73,7 @@ class MultiGameplayScreen extends ConsumerStatefulWidget {
 }
 
 class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
-  final _inputController = TextEditingController();
+  final _inputController = _TokenHighlightController();
   bool _chatOpen = false;
   bool _hasUnread = false;
   bool _notiOpen = false;
@@ -479,9 +513,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   void _showContactsPicker(Party party, MultiInstance room) {
     final l10n = AppLocalizations.of(context);
-    // NPC: 실명 / 플레이어: 캐릭터 공개면 닉네임(실명), 비공개면 닉네임. 삽입 토큰은 NPC 실명 또는 닉네임.
     final npcs = party.knownCharacters;
     final members = party.activeMembers;
+
+    // 충돌 감지: NPC 이름과 플레이어 닉네임이 겹치면 태그 필요
+    final npcNames = npcs.map((c) => c.name).toSet();
+    final playerNicks = <String>{};
+    for (final m in members) {
+      final nick = room.roomPlayers[m.uid]?.nickname ?? '';
+      if (nick.isNotEmpty) playerNicks.add(nick);
+    }
+    final collisions = npcNames.intersection(playerNicks);
 
     showModalBottomSheet(
       context: context,
@@ -528,10 +570,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       final showName = room.characterSelectionPublic &&
                           (m.characterName?.isNotEmpty ?? false);
                       final label = showName ? '$nick(${m.characterName})' : nick;
-                      return tile(label, nick);
+                      final token = collisions.contains(nick) ? '{nick:$nick}' : '{$nick}';
+                      return tile(label, token);
                     }),
                     if (npcs.isNotEmpty) header(l10n.gameMultiContactsNpcs),
-                    ...npcs.map((c) => tile(c.name, c.name)),
+                    ...npcs.map((c) {
+                      final token = collisions.contains(c.name) ? '{npc:${c.name}}' : '{${c.name}}';
+                      return tile(c.name, token);
+                    }),
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -557,6 +603,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     }
 
     final timeLimitSec = room.turnTimeLimit;
+
+    // 토큰 검증용 유효 이름 세트 갱신
+    _inputController.validNames = {
+      ...party.knownCharacters.map((c) => c.name),
+      ...party.activeMembers
+          .map((m) => room.roomPlayers[m.uid]?.nickname ?? '')
+          .where((n) => n.isNotEmpty),
+    };
 
     // 상태 변화 감지
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
