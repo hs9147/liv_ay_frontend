@@ -35,6 +35,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   List<Map<String, dynamic>> _publicRooms = [];
   bool _loadingPublicRooms = false;
   final Map<String, String> _partyNames = {};
+  String? _contentTitle;
 
   // 방 설정 기본값
   String _gameMode = 'sync';
@@ -155,11 +156,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [];
+      final contentTitle = detail['title'] as String?;
       final contentMaxPlayers = (detail['max_players'] as int?) ?? _maxPlayers;
       final contentGameMode = detail['game_mode'] as String? ?? _gameMode;
       if (mounted) {
         setState(() {
           _contentCharacters = chars;
+          _contentTitle = contentTitle;
           _maxPlayers = contentMaxPlayers;
           final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
           if (_partySizeLimit > cap) _partySizeLimit = cap;
@@ -283,41 +286,65 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       }
     });
 
-    return Scaffold(
-      backgroundColor: context.colors.scaffoldBg,
-      appBar: AppBar(
-        backgroundColor: context.colors.appBarBg,
-        title: Text(AppLocalizations.of(context).multiLobbyAppbarTitle,
-            style: TextStyle(color: context.colors.textPrimary)),
-        iconTheme: IconThemeData(color: context.colors.iconPrimary),
-        actions: [
-          if (room != null) ...[
-            IconButton(
-              icon: Icon(Icons.notifications_outlined, color: context.colors.iconSecondary),
-              onPressed: () => _showNotificationSheet(room.instanceId),
-            ),
-            IconButton(
-              icon: Icon(Icons.copy, color: context.colors.iconSecondary),
-              tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
-              onPressed: () => _copyCode(room.roomCode),
-            ),
-            IconButton(
-              icon: Icon(Icons.share_outlined, color: context.colors.iconSecondary),
-              tooltip: AppLocalizations.of(context).multiLobbyInviteShareTooltip,
-              onPressed: () => _shareInvite(room.roomCode),
-            ),
+    return PopScope(
+      canPop: room == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && room != null) {
+          ref.read(multiGameProvider.notifier).reset();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: context.colors.scaffoldBg,
+        appBar: AppBar(
+          backgroundColor: context.colors.appBarBg,
+          leading: room != null
+              ? IconButton(
+                  icon: Icon(Icons.arrow_back, color: context.colors.iconPrimary),
+                  onPressed: () => ref.read(multiGameProvider.notifier).reset(),
+                )
+              : null,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                room != null ? '멀티플레이 방' : AppLocalizations.of(context).multiLobbyAppbarTitle,
+                style: TextStyle(color: context.colors.textPrimary),
+              ),
+              if (_contentTitle != null && _contentTitle!.isNotEmpty)
+                Text(
+                  _contentTitle!,
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                ),
+            ],
+          ),
+          iconTheme: IconThemeData(color: context.colors.iconPrimary),
+          actions: [
+            if (room != null) ...[
+              IconButton(
+                icon: Icon(Icons.notifications_outlined, color: context.colors.iconSecondary),
+                onPressed: () => _showNotificationSheet(room.instanceId),
+              ),
+              IconButton(
+                icon: Icon(Icons.copy, color: context.colors.iconSecondary),
+                tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
+                onPressed: () => _copyCode(room.roomCode),
+              ),
+              IconButton(
+                icon: Icon(Icons.share_outlined, color: context.colors.iconSecondary),
+                tooltip: AppLocalizations.of(context).multiLobbyInviteShareTooltip,
+                onPressed: () => _shareInvite(room.roomCode),
+              ),
+            ],
           ],
-        ],
+        ),
+        body: state.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : room == null
+                ? _buildJoinOrCreate()
+                : _contentCharacters.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : _buildLobby(room),
       ),
-      body: state.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : room == null
-              ? _buildJoinOrCreate()
-              // 캐릭터 목록 응답 전에는 _charName이 캐릭터 ID로 폴백되어
-              // ID가 노출되므로, 목록을 받은 뒤에 룸 화면을 표시한다.
-              : _contentCharacters.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
-                  : _buildLobby(room),
     );
   }
 
