@@ -54,6 +54,8 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   final List<ChatMessage> _dmMsgs = [];
   final Set<String> _seenDm = {};
   bool _loadingDm = false;
+  // DM 목록 미리보기: 상대 uid → 가장 최근 메시지
+  Map<String, ChatMessage> _lastDmByPeer = {};
 
   // ── Unread ───────────────────────────────────────
   int _unreadDm = 0;
@@ -82,6 +84,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _tabController.addListener(_onTabChanged);
     _loadPartyInitial();
     _subscribePartyChat();
+    _loadDmPreviews();
     Future.delayed(const Duration(seconds: 5), () {
       if (mounted && !_firestoreOk) _startPolling();
     });
@@ -101,8 +104,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
 
   void _onTabChanged() {
     if (!mounted) return;
-    if (_tabController.index == 1 && _unreadDm > 0) {
-      setState(() => _unreadDm = 0);
+    if (_tabController.index == 1) {
+      if (_unreadDm > 0) setState(() => _unreadDm = 0);
+      _loadDmPreviews();
     }
     if (_tabController.index == 2 && _mediaSubTab == 1 && _partyMedia.isEmpty && !_loadingMedia) {
       _loadPartyMedia();
@@ -191,6 +195,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         if (dmAdded && mounted) {
           setState(() {
             _sortDm();
+            if (_dmMsgs.isNotEmpty) _lastDmByPeer[dmTarget] = _dmMsgs.last;
             if (_tabController.index != 1 && newFromOther > 0) {
               _unreadDm += newFromOther;
             }
@@ -222,11 +227,11 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
 
   void _subscribeDm(String targetUid) {
     _cancelDmSubs();
+    // orderBy 미사용: 등식 필터만으로 복합 인덱스 없이 실시간 수신, 정렬은 _sortDm으로 메모리에서 처리
     _dmSub1 = _messagesCollection
         .where('type', isEqualTo: 'dm')
         .where('sender_uid', isEqualTo: widget.myUid)
         .where('target_uid', isEqualTo: targetUid)
-        .orderBy('sent_at')
         .snapshots()
         .listen((s) => _onDmSnapshot(s, targetUid), onError: (e) {
       dev.log('PartyChatPanel: Firestore DM listener error: $e');
@@ -236,7 +241,6 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         .where('type', isEqualTo: 'dm')
         .where('sender_uid', isEqualTo: targetUid)
         .where('target_uid', isEqualTo: widget.myUid)
-        .orderBy('sent_at')
         .snapshots()
         .listen((s) => _onDmSnapshot(s, targetUid), onError: (e) {
       dev.log('PartyChatPanel: Firestore DM listener error: $e');
@@ -262,6 +266,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (!added) return;
     setState(() {
       _sortDm();
+      if (_dmMsgs.isNotEmpty) _lastDmByPeer[targetUid] = _dmMsgs.last;
       if (_tabController.index != 1 && newFromOther > 0) {
         _unreadDm += newFromOther;
       }
@@ -275,6 +280,38 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _dmSub1 = null;
     _dmSub2?.cancel();
     _dmSub2 = null;
+  }
+
+  /// DM 목록에 표시할 상대별 최근 메시지 로드 (등식 필터만 사용 → 복합 인덱스 불필요)
+  Future<void> _loadDmPreviews() async {
+    try {
+      final results = await Future.wait([
+        _messagesCollection
+            .where('type', isEqualTo: 'dm')
+            .where('sender_uid', isEqualTo: widget.myUid)
+            .get(),
+        _messagesCollection
+            .where('type', isEqualTo: 'dm')
+            .where('target_uid', isEqualTo: widget.myUid)
+            .get(),
+      ]);
+      final Map<String, ChatMessage> last = {};
+      for (final snap in results) {
+        for (final doc in snap.docs) {
+          final m = ChatMessage.fromFirestore(doc);
+          final peer = m.senderUid == widget.myUid ? m.targetUid : m.senderUid;
+          if (peer == null || peer.isEmpty) continue;
+          final existing = last[peer];
+          if (existing == null ||
+              (m.sentAt ?? DateTime(0)).isAfter(existing.sentAt ?? DateTime(0))) {
+            last[peer] = m;
+          }
+        }
+      }
+      if (mounted) setState(() => _lastDmByPeer = last);
+    } catch (e) {
+      dev.log('PartyChatPanel: load DM previews error: $e');
+    }
   }
 
   Future<void> _loadPartyInitial() async {
@@ -420,6 +457,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             _dmMsgs.add(m);
             _sortDm();
           }
+          _lastDmByPeer[target] = m;
         });
       }
     } catch (_) {
@@ -653,11 +691,22 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       );
     }
 
+    // 최근 메시지가 있는 상대를 위로 정렬
+    others.sort((a, b) {
+      final ta = _lastDmByPeer[a.uid]?.sentAt ?? DateTime(0);
+      final tb = _lastDmByPeer[b.uid]?.sentAt ?? DateTime(0);
+      return tb.compareTo(ta);
+    });
+
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: others.map((p) {
         final nick = p.nickname.isNotEmpty ? p.nickname : p.uid.substring(0, 8);
         final partyLabel = _partyLabelFor(p.uid);
+        final last = _lastDmByPeer[p.uid];
+        final preview = last == null
+            ? null
+            : '${last.senderUid == widget.myUid ? '나: ' : ''}${last.content}';
         return ListTile(
           leading: CircleAvatar(
             backgroundColor: context.colors.divider,
@@ -667,8 +716,18 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             ),
           ),
           title: Text(nick, style: TextStyle(color: context.colors.textPrimary)),
-          subtitle: partyLabel.isNotEmpty
-              ? Text(partyLabel, style: TextStyle(color: context.colors.textDisabled, fontSize: 11))
+          subtitle: preview != null
+              ? Text(preview,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 12))
+              : (partyLabel.isNotEmpty
+                  ? Text(partyLabel,
+                      style: TextStyle(color: context.colors.textDisabled, fontSize: 11))
+                  : null),
+          trailing: last?.sentAt != null
+              ? Text(_fmtTime(last!.sentAt),
+                  style: TextStyle(color: context.colors.textDisabled, fontSize: 10))
               : null,
           onTap: () {
             setState(() => _selectedDmUid = p.uid);
@@ -697,6 +756,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             _dmMsgs.clear();
             _seenDm.clear();
           });
+          _loadDmPreviews();
         },
       ),
       title: Text(nick, style: TextStyle(color: context.colors.textPrimary, fontSize: 14)),
