@@ -773,73 +773,88 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               // 파티 상태 바 (내 파티 제출 현황)
               _buildPartyStatusBar(party, room, uid),
 
-              // 게임 진행현황 (참가자 수 기반 싱글/멀티 + 동기/비동기 모드 배지)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: context.colors.accent.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          room.roomPlayers.length > 1
-                              ? AppLocalizations.of(context)
-                                  .gameMultiStatusMulti(
-                                      room.roomPlayers.length.toString())
-                              : AppLocalizations.of(context)
-                                  .gameMultiStatusSingle,
-                          style: TextStyle(
-                              color: context.colors.accent, fontSize: 10),
+              // 게임 진행현황 (좌: 턴·파티 배지, 우: 화풍·이미지·비디오 생성)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: context.colors.accent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        room.roomPlayers.length > 1
+                            ? AppLocalizations.of(context)
+                                .gameMultiStatusMulti(
+                                    room.roomPlayers.length.toString())
+                            : AppLocalizations.of(context)
+                                .gameMultiStatusSingle,
+                        style: TextStyle(
+                            color: context.colors.accent, fontSize: 10),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isAsync
+                            ? Colors.orangeAccent.withOpacity(0.15)
+                            : Colors.blueAccent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        isAsync ? '실시간 모드' : '턴제 모드',
+                        style: TextStyle(
+                          color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
+                          fontSize: 10,
                         ),
                       ),
+                    ),
+                    if (timeLimitSec > 0 && !isAsync) ...[
                       const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: isAsync
-                              ? Colors.orangeAccent.withOpacity(0.15)
-                              : Colors.blueAccent.withOpacity(0.15),
+                          color: context.colors.inputBg,
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
-                          isAsync ? '실시간 모드' : '턴제 모드',
-                          style: TextStyle(
-                            color: isAsync ? Colors.orangeAccent : Colors.blueAccent,
-                            fontSize: 10,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.timer, color: context.colors.iconSecondary, size: 10),
+                            const SizedBox(width: 3),
+                            Text(
+                              timeLimitSec >= 3600
+                                  ? '${timeLimitSec ~/ 3600}시간'
+                                  : '${timeLimitSec ~/ 60}분',
+                              style: TextStyle(color: context.colors.textTertiary, fontSize: 10),
+                            ),
+                          ],
                         ),
                       ),
-                      if (timeLimitSec > 0 && !isAsync) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: context.colors.inputBg,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.timer, color: context.colors.iconSecondary, size: 10),
-                              const SizedBox(width: 3),
-                              Text(
-                                timeLimitSec >= 3600
-                                    ? '${timeLimitSec ~/ 3600}시간'
-                                    : '${timeLimitSec ~/ 60}분',
-                                style: TextStyle(color: context.colors.textTertiary, fontSize: 10),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                    const Spacer(),
+                    if (displayScene != null) ...[
+                      _buildStyleChip(),
+                      const SizedBox(width: 6),
+                      _buildMediaGenButton(
+                        icon: Icons.image_outlined,
+                        label: '2💎',
+                        isLoading: _isGeneratingMedia,
+                        onTap: (_isGeneratingMedia || _isGeneratingVideo)
+                            ? null
+                            : () async {
+                                if (await _confirmMediaGen('2💎')) {
+                                  _generateSceneImage(displayScene.sceneId);
+                                }
+                              },
+                      ),
+                      const SizedBox(width: 6),
+                      _buildVideoGenButton(),
+                    ],
+                  ],
                 ),
               ),
 
@@ -919,7 +934,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                 ),
                               ),
                     ),
-                    // 우측 메뉴 (대기시간 바 아래): 이미지/비디오 생성 + 알림·채팅·추방·솔로·나가기
+                    // 우측 메뉴 (대기시간 바 아래): 알림·채팅·추방·솔로·나가기
                     Positioned(
                       top: 4,
                       right: 8,
@@ -927,25 +942,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          if (displayScene != null) ...[
-                            _buildStyleChip(),
-                            const SizedBox(height: 4),
-                            _buildMediaGenButton(
-                              icon: Icons.image_outlined,
-                              label: '2💎',
-                              isLoading: _isGeneratingMedia,
-                              onTap: (_isGeneratingMedia || _isGeneratingVideo)
-                                  ? null
-                                  : () async {
-                                      if (await _confirmMediaGen('2💎')) {
-                                        _generateSceneImage(displayScene.sceneId);
-                                      }
-                                    },
-                            ),
-                            const SizedBox(height: 4),
-                            _buildVideoGenButton(),
-                            const SizedBox(height: 10),
-                          ],
                           _GameFloatButton(
                             icon: Icons.notifications_outlined,
                             label: AppLocalizations.of(context).notificationPanelTitle,
