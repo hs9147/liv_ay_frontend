@@ -5321,6 +5321,39 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _confirmDeleteTitle(_CharacterInput c, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        content: Text(
+          '${c.name}의 호칭 \'$title\'을 삭제하시겠습니까?',
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: context.colors.textTertiary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      setState(() => c.titles.remove(title));
+      _scheduleSave();
+    }
+  }
+
   Widget _buildCharacterCard(int i) {
     final c = _characters[i];
 
@@ -5685,18 +5718,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 runSpacing: 4,
                 children: c.titles
                     .map(
-                      (t) => Chip(
-                        label: Text(
-                          t,
-                          style: TextStyle(
-                            color: context.colors.textSecondary,
-                            fontSize: 11,
+                      (t) => GestureDetector(
+                        onTap: () => _confirmDeleteTitle(c, t),
+                        child: Chip(
+                          label: Text(
+                            t,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
+                              fontSize: 11,
+                            ),
                           ),
+                          backgroundColor: context.colors.divider,
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        backgroundColor: context.colors.divider,
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                     )
                     .toList(),
