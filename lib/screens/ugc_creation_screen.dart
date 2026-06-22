@@ -398,6 +398,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     await _loadExistingContent(contentId: id);
   }
 
+  /// 커버·캐릭터 이미지 수정: 전체 구조 저장 없이 보관함 이미지를 콘텐츠에 바로 적용
+  /// (백엔드가 thumbnail_url / base_image_url만 갱신). 성공 시 onApplied로 로컬 상태 반영.
+  Future<void> _applyContentImage({
+    required String mediaId,
+    required VoidCallback onApplied,
+  }) async {
+    if (mediaId.isEmpty) return;
+    try {
+      await apiClient.applyMedia(mediaId);
+      if (mounted) onApplied();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).ugcMediaLibError)),
+        );
+      }
+    }
+  }
+
   Future<void> _loadExistingContent({String? contentId}) async {
     final id = contentId ?? widget.contentId!;
     setState(() => _isLoading = true);
@@ -1252,7 +1271,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _openCoverImagePicker() async {
-    final future = apiClient.getMediaLibrary();
+    final id = _contentId;
+    if (id == null) return;
+    final future = apiClient.getContentCoverImages(id);
     if (!mounted) return;
 
     await showModalBottomSheet(
@@ -1322,8 +1343,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       final url = item['url'] as String? ?? '';
                       return GestureDetector(
                         onTap: () {
-                          setState(() => _coverImageUrl = url);
                           Navigator.pop(ctx);
+                          _applyContentImage(
+                            mediaId: item['id'] as String? ?? '',
+                            onApplied: () =>
+                                setState(() => _coverImageUrl = url),
+                          );
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(6),
@@ -1967,21 +1992,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (confirmed != true || !mounted) return;
 
+    final id = _contentId;
+    final charId = c.characterId;
+    if (id == null || charId == null || charId.isEmpty) return;
+
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getMediaLibrary();
+      final data = await apiClient.getContentCharacterImages(id, charId);
       if (!mounted) return;
-      final items = (data['items'] as List? ?? []).cast<Map<String, dynamic>>();
-      final charImages = items
-          .where((item) => (item['type'] as String? ?? '') == 'character')
-          .toList();
+      final charImages =
+          (data['items'] as List? ?? []).cast<Map<String, dynamic>>();
       if (!mounted) return;
-      final selectedUrl = await showDialog<String>(
+      final selected = await showDialog<Map<String, dynamic>>(
         context: context,
         builder: (ctx) => _MediaPickerDialog(images: charImages),
       );
-      if (selectedUrl != null && selectedUrl.isNotEmpty && mounted) {
-        setState(() => c.imageUrl = selectedUrl);
+      final selectedUrl = selected?['url'] as String? ?? '';
+      final mediaId = selected?['id'] as String? ?? '';
+      if (selectedUrl.isNotEmpty && mediaId.isNotEmpty && mounted) {
+        await _applyContentImage(
+          mediaId: mediaId,
+          onApplied: () => setState(() => c.imageUrl = selectedUrl),
+        );
       }
     } catch (_) {
       if (mounted) {
@@ -6261,7 +6293,7 @@ class _MediaPickerDialog extends StatelessWidget {
                 itemBuilder: (ctx, idx) {
                   final url = images[idx]['url'] as String? ?? '';
                   return GestureDetector(
-                    onTap: () => Navigator.pop(ctx, url),
+                    onTap: () => Navigator.pop(ctx, images[idx]),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: CachedNetworkImage(

@@ -558,6 +558,19 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  Future<Map<String, dynamic>> getContentCoverImages(String contentId) async {
+    final res = await _get('/media/content/$contentId/cover');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
+  Future<Map<String, dynamic>> getContentCharacterImages(
+    String contentId,
+    String characterId,
+  ) async {
+    final res = await _get('/media/content/$contentId/character/$characterId');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
   Future<Map<String, dynamic>> generateCoverImage(
     String contentId, {
     List<String> characterIds = const [],

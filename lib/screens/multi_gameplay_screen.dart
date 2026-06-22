@@ -23,6 +23,40 @@ import '../widgets/fullscreen_media_overlay.dart';
 import '../l10n/app_localizations.dart';
 import 'store_screen.dart';
 
+final _tokenPattern = RegExp(r'\{(?:(?:npc|nick):)?([^}]+)\}');
+
+class _TokenHighlightController extends TextEditingController {
+  Set<String> validNames = {};
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    if (text.isEmpty) return TextSpan(style: style, text: text);
+    final children = <InlineSpan>[];
+    int lastEnd = 0;
+    for (final m in _tokenPattern.allMatches(text)) {
+      if (m.start > lastEnd) {
+        children.add(TextSpan(text: text.substring(lastEnd, m.start), style: style));
+      }
+      final name = m.group(1)!;
+      final matched = validNames.contains(name);
+      children.add(TextSpan(
+        text: m.group(0),
+        style: style?.copyWith(color: matched ? Colors.green : Colors.red) ??
+            TextStyle(color: matched ? Colors.green : Colors.red),
+      ));
+      lastEnd = m.end;
+    }
+    if (lastEnd < text.length) {
+      children.add(TextSpan(text: text.substring(lastEnd), style: style));
+    }
+    return TextSpan(style: style, children: children);
+  }
+}
+
 class MultiGameplayScreen extends ConsumerStatefulWidget {
   final String instanceId;
   final String partyId;
@@ -39,7 +73,7 @@ class MultiGameplayScreen extends ConsumerStatefulWidget {
 }
 
 class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
-  final _inputController = TextEditingController();
+  final _inputController = _TokenHighlightController();
   bool _chatOpen = false;
   bool _hasUnread = false;
   bool _notiOpen = false;
@@ -411,9 +445,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   }
 
   Future<void> _submitCustomText() async {
-    final text = _inputController.text.trim();
+    var text = _inputController.text.trim();
     if (text.isEmpty) return;
     if (_submitting) return;
+
+    final state = ref.read(multiGameProvider);
+    final party = state.room?.parties[widget.partyId];
+    final room = state.room;
+    if (party != null && room != null) {
+      text = _wrapBareNames(text, party, room);
+    }
+
     _inputController.clear();
     setState(() => _submitting = true);
     try {
@@ -423,6 +465,32 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  String _wrapBareNames(String text, Party party, MultiInstance room) {
+    final npcNames = party.knownCharacters
+        .map((c) => c.name)
+        .where((n) => n.isNotEmpty)
+        .toSet();
+    final playerNicks = <String>{};
+    for (final m in party.activeMembers) {
+      final nick = room.roomPlayers[m.uid]?.nickname ?? '';
+      if (nick.isNotEmpty) playerNicks.add(nick);
+    }
+
+    final allNames = {...npcNames, ...playerNicks}.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    if (allNames.isEmpty) return text;
+
+    final nameAlts = allNames.map(RegExp.escape).join('|');
+    final combined = RegExp(r'\{[^}]+\}|(' + nameAlts + ')');
+
+    return text.replaceAllMapped(combined, (m) {
+      if (m.group(1) == null) return m.group(0)!;
+      final name = m.group(1)!;
+      if (playerNicks.contains(name)) return '{nick:$name}';
+      return '{npc:$name}';
+    });
   }
 
   // ── 솔로 전환 ─────────────────────────────────────────────────
@@ -479,9 +547,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   void _showContactsPicker(Party party, MultiInstance room) {
     final l10n = AppLocalizations.of(context);
-    // NPC: 실명 / 플레이어: 캐릭터 공개면 닉네임(실명), 비공개면 닉네임. 삽입 토큰은 NPC 실명 또는 닉네임.
     final npcs = party.knownCharacters;
     final members = party.activeMembers;
+
+    // 충돌 감지: NPC 이름과 플레이어 닉네임이 겹치면 태그 필요
+    final npcNames = npcs.map((c) => c.name).toSet();
+    final playerNicks = <String>{};
+    for (final m in members) {
+      final nick = room.roomPlayers[m.uid]?.nickname ?? '';
+      if (nick.isNotEmpty) playerNicks.add(nick);
+    }
+    final collisions = npcNames.intersection(playerNicks);
 
     showModalBottomSheet(
       context: context,
@@ -528,10 +604,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       final showName = room.characterSelectionPublic &&
                           (m.characterName?.isNotEmpty ?? false);
                       final label = showName ? '$nick(${m.characterName})' : nick;
-                      return tile(label, nick);
+                      final token = collisions.contains(nick) ? '{nick:$nick}' : '{$nick}';
+                      return tile(label, token);
                     }),
                     if (npcs.isNotEmpty) header(l10n.gameMultiContactsNpcs),
-                    ...npcs.map((c) => tile(c.name, c.name)),
+                    ...npcs.map((c) {
+                      final token = collisions.contains(c.name) ? '{npc:${c.name}}' : '{${c.name}}';
+                      return tile(c.name, token);
+                    }),
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -557,6 +637,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     }
 
     final timeLimitSec = room.turnTimeLimit;
+
+    // 토큰 검증용 유효 이름 세트 갱신
+    _inputController.validNames = {
+      ...party.knownCharacters.map((c) => c.name),
+      ...party.activeMembers
+          .map((m) => room.roomPlayers[m.uid]?.nickname ?? '')
+          .where((n) => n.isNotEmpty),
+    };
 
     // 상태 변화 감지
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
@@ -764,7 +852,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   timerState: party.timerState,
                   timeLimitSec: timeLimitSec,
                   isProcessing: isProcessing,
-                  submitted: (myMember?.actionSubmitted ?? false) || isProcessing,
+                  // 솔로: 개인 제출 / 그 외(동기·개별활동): 모든 파티원 제출 완료 시
+                  submitted: (isSoloMode
+                          ? (myMember?.actionSubmitted ?? false)
+                          : party.allSubmitted) ||
+                      isProcessing,
                 ),
 
               // 솔로 모드 / 개별행동 모드 배지
@@ -889,6 +981,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                               label: isSoloMode
                                   ? AppLocalizations.of(context).gameMultiReturnToParty
                                   : AppLocalizations.of(context).gameMultiSwitchToSolo,
+                              active: isSoloMode,
+                              activeColor: Colors.orangeAccent,
                               onTap: _toggleSolo,
                             ),
                           ],
@@ -1312,6 +1406,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   controller: _inputController,
                   enabled: !_submitting,
                   style: TextStyle(color: context.colors.textPrimary),
+                  // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  minLines: 1,
+                  maxLines: 5,
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
                     hintStyle:
@@ -1325,7 +1424,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                   ),
-                  onSubmitted: _submitting ? null : (_) => _submitCustomText(),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1335,35 +1433,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ],
           ),
-          // 솔로 전환 버튼 (tempSoloAllowed인 경우)
-          if (room.tempSoloAllowed)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  icon: Icon(
-                    myMember?.status == MemberStatus.solo
-                        ? Icons.group
-                        : Icons.person,
-                    size: 16,
-                    color: Colors.orangeAccent,
-                  ),
-                  label: Text(
-                    myMember?.status == MemberStatus.solo
-                        ? AppLocalizations.of(context).gameMultiReturnToParty
-                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
-                    style: const TextStyle(color: Colors.orangeAccent),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(
-                        color: Colors.orangeAccent, width: 0.8),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  onPressed: _toggleSolo,
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -1608,16 +1677,19 @@ class _GameFloatButton extends StatelessWidget {
   final bool active;
   final bool showDot;
   final VoidCallback onTap;
+  final Color? activeColor;
   const _GameFloatButton({
     required this.icon,
     required this.label,
     required this.onTap,
     this.active = false,
     this.showDot = false,
+    this.activeColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final highlight = activeColor ?? context.colors.accent;
     return Tooltip(
       message: label,
       child: GestureDetector(
@@ -1634,14 +1706,14 @@ class _GameFloatButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: active
-                      ? context.colors.accent
+                      ? highlight
                       : context.colors.border.withValues(alpha: 0.3),
                 ),
               ),
               child: Icon(
                 icon,
                 size: 18,
-                color: active ? context.colors.accent : context.colors.textSecondary,
+                color: active ? highlight : context.colors.textSecondary,
               ),
             ),
             if (showDot)

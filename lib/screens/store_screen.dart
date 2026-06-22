@@ -857,6 +857,15 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             onTap: () => _buyCashProduct('gem_large', 60, 5000),
           ),
         ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildCashProductCard(
+            icon: '💎',
+            title: '보석 300개',
+            cost: '20,000 캐시',
+            onTap: () => _buyCashProduct('gem_mega', 300, 20000),
+          ),
+        ),
       ],
     );
   }
