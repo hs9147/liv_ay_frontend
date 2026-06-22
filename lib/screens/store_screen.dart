@@ -838,24 +838,43 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Widget _buildProCashStore() {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: _buildCashProductCard(
-            icon: '💎',
-            title: '보석 10개',
-            cost: '1000 캐시',
-            onTap: () => _buyCashProduct('gem_small', 10, 1000),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: _buildCashProductCard(
+                icon: '💎',
+                title: '보석 10개',
+                cost: '1000 캐시',
+                onTap: () => _buyCashProduct('gem_small', 10, 1000),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildCashProductCard(
+                icon: '💎',
+                title: '보석 60개',
+                cost: '5000 캐시',
+                onTap: () => _buyCashProduct('gem_large', 60, 5000),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildCashProductCard(
-            icon: '💎',
-            title: '보석 60개',
-            cost: '5000 캐시',
-            onTap: () => _buyCashProduct('gem_large', 60, 5000),
-          ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildCashProductCard(
+                icon: '💎',
+                title: '보석 300개',
+                cost: '20,000 캐시',
+                onTap: () => _buyCashProduct('gem_mega', 300, 20000),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(child: SizedBox()),
+          ],
         ),
       ],
     );
