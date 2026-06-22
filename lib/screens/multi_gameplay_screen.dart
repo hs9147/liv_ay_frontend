@@ -54,6 +54,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _isGeneratingVideo = false;
   String _selectedStyle = 'anime';
   static const _stylePrefKey = 'game_scene_style';
+  final List<Map<String, dynamic>> _sessionMedia = [];
 
   @override
   void initState() {
@@ -196,6 +197,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       if (gemBalance != null) {
         ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
       }
+      if (url.isNotEmpty) {
+        setState(() => _sessionMedia.add({
+          'url': url, 'thumbnail_url': '', 'type': 'image',
+          'created_at': DateTime.now().toIso8601String(),
+        }));
+      }
       final result = await FullscreenMediaOverlay.show(
         context: context, url: url, isVideo: false, showPartyShare: true);
       if (result?.sharedToParty == true && mounted) {
@@ -230,6 +237,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       final gemBalance = res['gem_balance'] as int?;
       if (gemBalance != null) {
         ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
+      }
+      if (videoUrl.isNotEmpty) {
+        setState(() => _sessionMedia.add({
+          'url': videoUrl, 'thumbnail_url': thumbnailUrl, 'type': 'video',
+          'created_at': DateTime.now().toIso8601String(),
+        }));
       }
       final result = await FullscreenMediaOverlay.show(
         context: context, url: videoUrl, thumbnailUrl: thumbnailUrl,
@@ -846,6 +859,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 partyId: widget.partyId,
                 room: room,
                 myUid: uid,
+                sessionMedia: _sessionMedia,
                 onNewMessage: () {
                   if (!_chatOpen) setState(() => _hasUnread = true);
                 },
