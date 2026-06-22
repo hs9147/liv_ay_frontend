@@ -374,6 +374,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   label: Text(
                     AppLocalizations.of(context).multiLobbyRoomSettings,
                     style: TextStyle(color: context.colors.textSecondary),
+                    overflow: TextOverflow.ellipsis,
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(40),
@@ -392,6 +393,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 label: Text(
                   _isPublic ? '공개' : '비공개',
                   style: TextStyle(color: context.colors.textSecondary),
+                  overflow: TextOverflow.ellipsis,
                 ),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(40),
