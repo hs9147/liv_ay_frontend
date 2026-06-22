@@ -290,7 +290,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       canPop: room == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && room != null) {
-          ref.read(multiGameProvider.notifier).reset();
+          ref.read(multiGameProvider.notifier).leaveRoom();
         }
       },
       child: Scaffold(
@@ -300,7 +300,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           leading: room != null
               ? IconButton(
                   icon: Icon(Icons.arrow_back, color: context.colors.iconPrimary),
-                  onPressed: () => ref.read(multiGameProvider.notifier).reset(),
+                  onPressed: () => ref.read(multiGameProvider.notifier).leaveRoom(),
                 )
               : null,
           title: Column(
@@ -394,7 +394,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   style: TextStyle(color: context.colors.textSecondary),
                 ),
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
+                  minimumSize: const Size(0, 40),
                   side: BorderSide(color: context.colors.border),
                 ),
                 onPressed: () => setState(() => _isPublic = !_isPublic),
