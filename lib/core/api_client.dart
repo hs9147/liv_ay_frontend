@@ -689,6 +689,10 @@ class ApiClient {
     String partyId,
   ) async => await _post('/multi/$instanceId/party/$partyId/leave');
 
+  Future<Map<String, dynamic>> leaveRoom(
+    String instanceId,
+  ) async => await _post('/multi/room/$instanceId/leave');
+
   Future<Map<String, dynamic>> endMultiGame(
     String instanceId,
   ) async => await _delete('/multi/room/$instanceId');

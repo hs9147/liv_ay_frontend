@@ -545,6 +545,19 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
   void clearError() => state = state.copyWith(error: () => null);
   void clearWarning() => state = state.copyWith(warningMessage: () => null);
 
+  /// 방에서 나간다. 백엔드에 통지 후 로컬 상태를 초기화한다.
+  /// (백엔드는 남은 참가자가 없으면 방을 삭제한다.)
+  Future<void> leaveRoom() async {
+    final instanceId = state.room?.instanceId;
+    _cancelSse();
+    state = const MultiGameState();
+    if (instanceId != null) {
+      try {
+        await _api.leaveRoom(instanceId);
+      } catch (_) {}
+    }
+  }
+
   void reset() {
     _cancelSse();
     state = const MultiGameState();
