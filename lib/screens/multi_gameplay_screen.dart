@@ -919,17 +919,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                 ),
                               ),
                     ),
-                    // 우측 메뉴 (대기시간 바 아래): 이미지/비디오 생성(상단) + 알림·채팅·추방·솔로·나가기
-                    Positioned(
-                      top: 4,
-                      right: 8,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (displayScene != null) ...[
+                    // 좌상단: 화풍 선택 + 이미지/영상 생성 버튼
+                    if (displayScene != null)
+                      Positioned(
+                        top: 4,
+                        left: 8,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             _buildStyleChip(),
-                            const SizedBox(height: 4),
+                            const SizedBox(width: 6),
                             _buildMediaGenButton(
                               icon: Icons.image_outlined,
                               label: '2💎',
@@ -942,10 +941,19 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                       }
                                     },
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(width: 6),
                             _buildVideoGenButton(),
-                            const SizedBox(height: 10),
                           ],
+                        ),
+                      ),
+                    // 우측 메뉴: 알림·채팅·추방·솔로·나가기
+                    Positioned(
+                      top: 4,
+                      right: 8,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
                           _GameFloatButton(
                             icon: Icons.notifications_outlined,
                             label: AppLocalizations.of(context).notificationPanelTitle,
