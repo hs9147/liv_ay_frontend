@@ -727,6 +727,7 @@ class AppLocalizations {
   String get ugcAppbarTitleNew => _t('ugcAppbarTitleNew');
   String get ugcAppbarTitleEdit => _t('ugcAppbarTitleEdit');
   String get ugcSaveTooltip => _t('ugcSaveTooltip');
+  String get ugcSaving => _t('ugcSaving');
   String get ugcSavePublishedTooltip => _t('ugcSavePublishedTooltip');
   String get ugcUnlockEditTooltip => _t('ugcUnlockEditTooltip');
   String get ugcDeleteTooltip => _t('ugcDeleteTooltip');
@@ -1383,6 +1384,7 @@ class AppLocalizations {
     'ugcAppbarTitleNew': '새로운 이야기 생성',
     'ugcAppbarTitleEdit': '작품 편집',
     'ugcSaveTooltip': '저장하기',
+    'ugcSaving': '저장 중...',
     'ugcSavePublishedTooltip': '수정본 저장',
     'ugcUnlockEditTooltip': '작품 수정',
     'ugcDeleteTooltip': '작품 삭제',
@@ -2314,6 +2316,7 @@ class AppLocalizations {
     'ugcAppbarTitleNew': 'Create New Story',
     'ugcAppbarTitleEdit': 'Edit Work',
     'ugcSaveTooltip': 'Save Draft',
+    'ugcSaving': 'Saving...',
     'ugcSavePublishedTooltip': 'Save Changes',
     'ugcUnlockEditTooltip': 'Edit Work',
     'ugcDeleteTooltip': 'Delete Work',
@@ -3260,6 +3263,7 @@ class AppLocalizations {
     'ugcAppbarTitleNew': '新規ストーリー作成',
     'ugcAppbarTitleEdit': '作品編集',
     'ugcSaveTooltip': '下書き保存',
+    'ugcSaving': '保存中...',
     'ugcSavePublishedTooltip': '変更を保存',
     'ugcUnlockEditTooltip': '作品を編集',
     'ugcDeleteTooltip': '作品を削除',
@@ -4108,6 +4112,7 @@ class AppLocalizations {
     'ugcAppbarTitleNew': '创建新故事',
     'ugcAppbarTitleEdit': '编辑作品',
     'ugcSaveTooltip': '保存草稿',
+    'ugcSaving': '保存中...',
     'ugcSavePublishedTooltip': '保存更改',
     'ugcUnlockEditTooltip': '修改作品',
     'ugcDeleteTooltip': '删除作品',
