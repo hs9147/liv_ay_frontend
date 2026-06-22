@@ -13,7 +13,6 @@ import '../models/event_enums.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
-import 'content_creation_hub.dart';
 
 part 'ugc_creation_models.dart';
 part 'ugc_creation_parsers.dart';
@@ -1174,10 +1173,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         );
         ref.read(userProvider.notifier).fetchMe();
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const ContentCreationHubScreen()),
-          (route) => route.isFirst,
-        );
+        Navigator.of(context).pop();
       }
     } on DioException catch (e) {
       if (!mounted) return;
