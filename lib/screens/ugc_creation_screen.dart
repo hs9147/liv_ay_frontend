@@ -48,6 +48,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   bool _isLoading = false;
   bool _isMerging = false;
+  bool _isSaving = false;
   bool _isGeneratingCover = false;
   final Set<int> _generatingCharacterIndices = {};
   bool _isExtractingStructure = false;
@@ -2614,7 +2615,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _saveDraftToApi() async {
     if (_isLoading) return;
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _isSaving = true; });
     try {
       final res = await apiClient.saveContentDraft(
         _buildContentPayload(draft: true),
@@ -2640,7 +2641,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() { _isLoading = false; _isSaving = false; });
     }
   }
 
@@ -2683,7 +2684,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _isSaving = true; });
     try {
       await apiClient.updateContent(_contentId!, _buildUpdatePayload());
       if (mounted) {
@@ -2705,7 +2706,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() { _isLoading = false; _isSaving = false; });
     }
   }
 
@@ -3883,6 +3884,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               child: CircularProgressIndicator(color: context.colors.accent),
             ),
           _buildFloatingIndex(),
+          // 저장 중에는 화면 비활성화 + 로딩 표시
+          if (_isSaving)
+            Positioned.fill(
+              child: AbsorbPointer(
+                child: ColoredBox(
+                  color: Colors.black54,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(color: context.colors.accent),
+                        const SizedBox(height: 16),
+                        Text(
+                          AppLocalizations.of(context).ugcSaving,
+                          style: TextStyle(color: context.colors.textPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     ),

@@ -198,6 +198,18 @@ class TimerState {
   }
 }
 
+/// 파티가 마주친 NPC/단역 (직접 입력 주소록용)
+class KnownCharacter {
+  final String characterId;
+  final String name;
+  const KnownCharacter({required this.characterId, required this.name});
+
+  factory KnownCharacter.fromJson(Map<String, dynamic> json) => KnownCharacter(
+        characterId: json['character_id'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+      );
+}
+
 class Party {
   final String partyId;
   final String? name;
@@ -211,6 +223,7 @@ class Party {
   final TimerState timerState;
   final Map<String, PartyMember> members;
   final Map<String, PartyVote> activeVotes;
+  final List<KnownCharacter> knownCharacters;
 
   const Party({
     required this.partyId,
@@ -225,6 +238,7 @@ class Party {
     required this.timerState,
     required this.members,
     required this.activeVotes,
+    this.knownCharacters = const [],
   });
 
   factory Party.fromJson(Map<String, dynamic> json) {
@@ -236,6 +250,11 @@ class Party {
     final votes = rawVotes.map(
       (k, v) => MapEntry(k, PartyVote.fromJson(v as Map<String, dynamic>)),
     );
+    final knownCharacters = (json['known_characters'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(KnownCharacter.fromJson)
+        .where((k) => k.characterId.isNotEmpty && k.name.isNotEmpty)
+        .toList();
     final rawScene = json['current_scene'] as Map<String, dynamic>?;
     final sceneStatus = rawScene?['status'] as String?;
     GameScene? scene;
@@ -273,6 +292,7 @@ class Party {
       ),
       members: members,
       activeVotes: votes,
+      knownCharacters: knownCharacters,
     );
   }
 
@@ -313,6 +333,7 @@ class Party {
     TimerState? timerState,
     Map<String, PartyMember>? members,
     Map<String, PartyVote>? activeVotes,
+    List<KnownCharacter>? knownCharacters,
   }) =>
       Party(
         partyId: partyId ?? this.partyId,
@@ -332,6 +353,7 @@ class Party {
         timerState: timerState ?? this.timerState,
         members: members ?? this.members,
         activeVotes: activeVotes ?? this.activeVotes,
+        knownCharacters: knownCharacters ?? this.knownCharacters,
       );
 }
 

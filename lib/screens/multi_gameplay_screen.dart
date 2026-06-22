@@ -54,6 +54,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _isGeneratingVideo = false;
   String _selectedStyle = 'anime';
   static const _stylePrefKey = 'game_scene_style';
+  final List<Map<String, dynamic>> _sessionMedia = [];
 
   @override
   void initState() {
@@ -196,6 +197,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       if (gemBalance != null) {
         ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
       }
+      if (url.isNotEmpty) {
+        setState(() => _sessionMedia.add({
+          'url': url, 'thumbnail_url': '', 'type': 'image',
+          'created_at': DateTime.now().toIso8601String(),
+        }));
+      }
       final result = await FullscreenMediaOverlay.show(
         context: context, url: url, isVideo: false, showPartyShare: true);
       if (result?.sharedToParty == true && mounted) {
@@ -230,6 +237,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       final gemBalance = res['gem_balance'] as int?;
       if (gemBalance != null) {
         ref.read(userProvider.notifier).updateBalance(gem: gemBalance);
+      }
+      if (videoUrl.isNotEmpty) {
+        setState(() => _sessionMedia.add({
+          'url': videoUrl, 'thumbnail_url': thumbnailUrl, 'type': 'video',
+          'created_at': DateTime.now().toIso8601String(),
+        }));
       }
       final result = await FullscreenMediaOverlay.show(
         context: context, url: videoUrl, thumbnailUrl: thumbnailUrl,
@@ -450,6 +463,80 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // ── 직접 입력 주소록 ──────────────────────────────────────────
+
+  void _insertContact(String token) {
+    final t = _inputController.text;
+    final sep = (t.isEmpty || t.endsWith(' ')) ? '' : ' ';
+    _inputController.text = '$t$sep$token';
+    _inputController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _inputController.text.length),
+    );
+  }
+
+  void _showContactsPicker(Party party, MultiInstance room) {
+    final l10n = AppLocalizations.of(context);
+    // NPC: 실명 / 플레이어: 캐릭터 공개면 닉네임(실명), 비공개면 닉네임. 삽입 토큰은 NPC 실명 또는 닉네임.
+    final npcs = party.knownCharacters;
+    final members = party.activeMembers;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.colors.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        Widget header(String text) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Text(text,
+                  style: TextStyle(
+                      color: context.colors.textTertiary, fontSize: 12)),
+            );
+        Widget tile(String label, String token) => ListTile(
+              dense: true,
+              title: Text(label, style: TextStyle(color: context.colors.textPrimary)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _insertContact(token);
+              },
+            );
+        return SafeArea(
+          child: (npcs.isEmpty && members.isEmpty)
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(l10n.gameMultiContactsEmpty,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.colors.textDisabled)),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Text(l10n.gameMultiContactsTitle,
+                          style: TextStyle(
+                              color: context.colors.textPrimary,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                    if (members.isNotEmpty) header(l10n.gameMultiContactsPlayers),
+                    ...members.map((m) {
+                      final nick = room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6);
+                      final showName = room.characterSelectionPublic &&
+                          (m.characterName?.isNotEmpty ?? false);
+                      final label = showName ? '$nick(${m.characterName})' : nick;
+                      return tile(label, nick);
+                    }),
+                    if (npcs.isNotEmpty) header(l10n.gameMultiContactsNpcs),
+                    ...npcs.map((c) => tile(c.name, c.name)),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+        );
+      },
     );
   }
 
@@ -677,6 +764,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   timerState: party.timerState,
                   timeLimitSec: timeLimitSec,
                   isProcessing: isProcessing,
+                  submitted: (myMember?.actionSubmitted ?? false) || isProcessing,
                 ),
 
               // 솔로 모드 / 개별행동 모드 배지
@@ -685,7 +773,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 장면 영역
               Expanded(
-                child: isProcessing
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: isProcessing
                     ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -735,6 +826,83 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                   ],
                                 ),
                               ),
+                    ),
+                    // 우측 메뉴 (대기시간 바 아래): 이미지/비디오 생성(상단) + 알림·채팅·추방·솔로·나가기
+                    Positioned(
+                      top: 4,
+                      right: 8,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (displayScene != null) ...[
+                            _buildStyleChip(),
+                            const SizedBox(height: 4),
+                            _buildMediaGenButton(
+                              icon: Icons.image_outlined,
+                              label: '2💎',
+                              isLoading: _isGeneratingMedia,
+                              onTap: (_isGeneratingMedia || _isGeneratingVideo)
+                                  ? null
+                                  : () async {
+                                      if (await _confirmMediaGen('2💎')) {
+                                        _generateSceneImage(displayScene.sceneId);
+                                      }
+                                    },
+                            ),
+                            const SizedBox(height: 4),
+                            _buildVideoGenButton(),
+                            const SizedBox(height: 10),
+                          ],
+                          _GameFloatButton(
+                            icon: Icons.notifications_outlined,
+                            label: AppLocalizations.of(context).notificationPanelTitle,
+                            active: _notiOpen,
+                            onTap: () => setState(() {
+                              _notiOpen = !_notiOpen;
+                              if (_notiOpen) _chatOpen = false;
+                            }),
+                          ),
+                          const SizedBox(height: 6),
+                          _GameFloatButton(
+                            icon: Icons.groups,
+                            label: AppLocalizations.of(context).gameMultiChatTitle,
+                            active: _chatOpen,
+                            showDot: _hasUnread && !_chatOpen,
+                            onTap: () => setState(() {
+                              _chatOpen = !_chatOpen;
+                              if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
+                            }),
+                          ),
+                          if (party.leaderUid == uid && otherMembers.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            _GameFloatButton(
+                              icon: Icons.person_remove,
+                              label: AppLocalizations.of(context).gameMultiExpelVoteButton,
+                              onTap: () => _showExpelDialog(otherMembers, room),
+                            ),
+                          ],
+                          if (soloEnabled) ...[
+                            const SizedBox(height: 6),
+                            _GameFloatButton(
+                              icon: isSoloMode ? Icons.group : Icons.person,
+                              label: isSoloMode
+                                  ? AppLocalizations.of(context).gameMultiReturnToParty
+                                  : AppLocalizations.of(context).gameMultiSwitchToSolo,
+                              onTap: _toggleSolo,
+                            ),
+                          ],
+                          const SizedBox(height: 6),
+                          _GameFloatButton(
+                            icon: Icons.meeting_room_outlined,
+                            label: AppLocalizations.of(context).gameMultiExitMenuTitle,
+                            onTap: _showExitMenu,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               // 행동 입력 / 대기 상태
@@ -742,91 +910,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 _buildActionArea(
                     displayScene, myMember, party, room, state.isWaiting),
             ],
-          ),
-
-          // 화풍 선택 + 이미지/영상 생성 버튼
-          if (displayScene != null)
-            Positioned(
-              right: 16,
-              bottom: MediaQuery.of(context).padding.bottom + 120,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _buildStyleChip(),
-                  const SizedBox(height: 4),
-                  _buildMediaGenButton(
-                    icon: Icons.image_outlined,
-                    label: '2💎',
-                    isLoading: _isGeneratingMedia,
-                    onTap: (_isGeneratingMedia || _isGeneratingVideo)
-                        ? null
-                        : () async {
-                            if (await _confirmMediaGen('2💎')) {
-                              _generateSceneImage(displayScene.sceneId);
-                            }
-                          },
-                  ),
-                  const SizedBox(height: 4),
-                  _buildVideoGenButton(),
-                ],
-              ),
-            ),
-
-          // 우상단 플로팅 메뉴: 알림 · 채팅 · 추방 · 솔로 · 나가기 (작품 편집 float index와 동일 디자인)
-          Positioned(
-            right: 8,
-            top: MediaQuery.of(context).padding.top + 4,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _GameFloatButton(
-                  icon: Icons.notifications_outlined,
-                  label: AppLocalizations.of(context).notificationPanelTitle,
-                  active: _notiOpen,
-                  onTap: () => setState(() {
-                    _notiOpen = !_notiOpen;
-                    if (_notiOpen) _chatOpen = false;
-                  }),
-                ),
-                const SizedBox(height: 6),
-                _GameFloatButton(
-                  icon: Icons.groups,
-                  label: AppLocalizations.of(context).gameMultiChatTitle,
-                  active: _chatOpen,
-                  showDot: _hasUnread && !_chatOpen,
-                  onTap: () => setState(() {
-                    _chatOpen = !_chatOpen;
-                    if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
-                  }),
-                ),
-                // 추방 발의는 파티 리더만 가능
-                if (party.leaderUid == uid && otherMembers.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  _GameFloatButton(
-                    icon: Icons.person_remove,
-                    label: AppLocalizations.of(context).gameMultiExpelVoteButton,
-                    onTap: () => _showExpelDialog(otherMembers, room),
-                  ),
-                ],
-                if (soloEnabled) ...[
-                  const SizedBox(height: 6),
-                  _GameFloatButton(
-                    icon: isSoloMode ? Icons.group : Icons.person,
-                    label: isSoloMode
-                        ? AppLocalizations.of(context).gameMultiReturnToParty
-                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
-                    onTap: _toggleSolo,
-                  ),
-                ],
-                const SizedBox(height: 6),
-                _GameFloatButton(
-                  icon: Icons.meeting_room_outlined,
-                  label: AppLocalizations.of(context).gameMultiExitMenuTitle,
-                  onTap: _showExitMenu,
-                ),
-              ],
-            ),
           ),
 
           // 패널 오버레이 닫기
@@ -850,6 +933,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 partyId: widget.partyId,
                 room: room,
                 myUid: uid,
+                sessionMedia: _sessionMedia,
                 onNewMessage: () {
                   if (!_chatOpen) setState(() => _hasUnread = true);
                 },
@@ -1217,6 +1301,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
           Row(
             children: [
+              IconButton(
+                icon: Icon(Icons.contacts_outlined,
+                    color: _submitting ? context.colors.border : context.colors.textSecondary),
+                tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
+                onPressed: _submitting ? null : () => _showContactsPicker(party, room),
+              ),
               Expanded(
                 child: TextField(
                   controller: _inputController,
