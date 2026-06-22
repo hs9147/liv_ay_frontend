@@ -818,7 +818,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   timerState: party.timerState,
                   timeLimitSec: timeLimitSec,
                   isProcessing: isProcessing,
-                  submitted: (myMember?.actionSubmitted ?? false) || isProcessing,
+                  // 솔로: 개인 제출 / 그 외(동기·개별활동): 모든 파티원 제출 완료 시
+                  submitted: (isSoloMode
+                          ? (myMember?.actionSubmitted ?? false)
+                          : party.allSubmitted) ||
+                      isProcessing,
                 ),
 
               // 솔로 모드 / 개별행동 모드 배지
@@ -1366,6 +1370,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   controller: _inputController,
                   enabled: !_submitting,
                   style: TextStyle(color: context.colors.textPrimary),
+                  // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  minLines: 1,
+                  maxLines: 5,
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
                     hintStyle:
@@ -1379,7 +1388,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                   ),
-                  onSubmitted: _submitting ? null : (_) => _submitCustomText(),
                 ),
               ),
               const SizedBox(width: 8),
