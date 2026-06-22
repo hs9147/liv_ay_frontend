@@ -445,9 +445,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   }
 
   Future<void> _submitCustomText() async {
-    final text = _inputController.text.trim();
+    var text = _inputController.text.trim();
     if (text.isEmpty) return;
     if (_submitting) return;
+
+    final state = ref.read(multiGameProvider);
+    final party = state.room?.parties[widget.partyId];
+    final room = state.room;
+    if (party != null && room != null) {
+      text = _wrapBareNames(text, party, room);
+    }
+
     _inputController.clear();
     setState(() => _submitting = true);
     try {
@@ -457,6 +465,32 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  String _wrapBareNames(String text, Party party, MultiInstance room) {
+    final npcNames = party.knownCharacters
+        .map((c) => c.name)
+        .where((n) => n.isNotEmpty)
+        .toSet();
+    final playerNicks = <String>{};
+    for (final m in party.activeMembers) {
+      final nick = room.roomPlayers[m.uid]?.nickname ?? '';
+      if (nick.isNotEmpty) playerNicks.add(nick);
+    }
+
+    final allNames = {...npcNames, ...playerNicks}.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    if (allNames.isEmpty) return text;
+
+    final nameAlts = allNames.map(RegExp.escape).join('|');
+    final combined = RegExp(r'\{[^}]+\}|(' + nameAlts + ')');
+
+    return text.replaceAllMapped(combined, (m) {
+      if (m.group(1) == null) return m.group(0)!;
+      final name = m.group(1)!;
+      if (playerNicks.contains(name)) return '{nick:$name}';
+      return '{npc:$name}';
+    });
   }
 
   // ── 솔로 전환 ─────────────────────────────────────────────────
