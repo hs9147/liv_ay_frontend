@@ -947,6 +947,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                               label: isSoloMode
                                   ? AppLocalizations.of(context).gameMultiReturnToParty
                                   : AppLocalizations.of(context).gameMultiSwitchToSolo,
+                              active: isSoloMode,
+                              activeColor: Colors.orangeAccent,
                               onTap: _toggleSolo,
                             ),
                           ],
@@ -1397,35 +1399,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ],
           ),
-          // 솔로 전환 버튼 (tempSoloAllowed인 경우)
-          if (room.tempSoloAllowed)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  icon: Icon(
-                    myMember?.status == MemberStatus.solo
-                        ? Icons.group
-                        : Icons.person,
-                    size: 16,
-                    color: Colors.orangeAccent,
-                  ),
-                  label: Text(
-                    myMember?.status == MemberStatus.solo
-                        ? AppLocalizations.of(context).gameMultiReturnToParty
-                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
-                    style: const TextStyle(color: Colors.orangeAccent),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(
-                        color: Colors.orangeAccent, width: 0.8),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  onPressed: _toggleSolo,
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -1670,16 +1643,19 @@ class _GameFloatButton extends StatelessWidget {
   final bool active;
   final bool showDot;
   final VoidCallback onTap;
+  final Color? activeColor;
   const _GameFloatButton({
     required this.icon,
     required this.label,
     required this.onTap,
     this.active = false,
     this.showDot = false,
+    this.activeColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final highlight = activeColor ?? context.colors.accent;
     return Tooltip(
       message: label,
       child: GestureDetector(
@@ -1696,14 +1672,14 @@ class _GameFloatButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: active
-                      ? context.colors.accent
+                      ? highlight
                       : context.colors.border.withValues(alpha: 0.3),
                 ),
               ),
               child: Icon(
                 icon,
                 size: 18,
-                color: active ? context.colors.accent : context.colors.textSecondary,
+                color: active ? highlight : context.colors.textSecondary,
               ),
             ),
             if (showDot)
