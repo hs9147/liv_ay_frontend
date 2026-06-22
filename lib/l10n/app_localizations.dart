@@ -675,6 +675,10 @@ class AppLocalizations {
   String get gameMultiRoomEndedMessage => _t('gameMultiRoomEndedMessage');
   String get gameMultiExitMenuTitle => _t('gameMultiExitMenuTitle');
   String get gameMultiChatTitle => _t('gameMultiChatTitle');
+  String get gameMultiContactsTitle => _t('gameMultiContactsTitle');
+  String get gameMultiContactsPlayers => _t('gameMultiContactsPlayers');
+  String get gameMultiContactsNpcs => _t('gameMultiContactsNpcs');
+  String get gameMultiContactsEmpty => _t('gameMultiContactsEmpty');
   String get gameMultiExitTemporary => _t('gameMultiExitTemporary');
   String get gameMultiExitTemporaryDesc => _t('gameMultiExitTemporaryDesc');
   String get gameMultiExitEnd => _t('gameMultiExitEnd');
@@ -1344,6 +1348,10 @@ class AppLocalizations {
     'gameMultiRoomEndedMessage': '이 방의 게임이 종료되었습니다. 홈으로 이동합니다.',
     'gameMultiExitMenuTitle': '나가기',
     'gameMultiChatTitle': '채팅',
+    'gameMultiContactsTitle': '주소록',
+    'gameMultiContactsPlayers': '플레이어',
+    'gameMultiContactsNpcs': '등장인물',
+    'gameMultiContactsEmpty': '아직 등록된 인물이 없습니다.',
     'gameMultiExitTemporary': '잠시 나가기',
     'gameMultiExitTemporaryDesc': '게임은 계속 유지됩니다. 나중에 다시 입장할 수 있습니다.',
     'gameMultiExitEnd': '게임 종료',
@@ -2274,6 +2282,10 @@ class AppLocalizations {
     'gameMultiRoomEndedMessage': 'This room\'s game has ended. Returning to home.',
     'gameMultiExitMenuTitle': 'Exit',
     'gameMultiChatTitle': 'Chat',
+    'gameMultiContactsTitle': 'Contacts',
+    'gameMultiContactsPlayers': 'Players',
+    'gameMultiContactsNpcs': 'Characters',
+    'gameMultiContactsEmpty': 'No one has appeared yet.',
     'gameMultiExitTemporary': 'Leave for now',
     'gameMultiExitTemporaryDesc': 'The game stays active. You can rejoin later.',
     'gameMultiExitEnd': 'End game',
@@ -3221,6 +3233,10 @@ class AppLocalizations {
     'gameMultiRoomEndedMessage': 'この部屋のゲームは終了しました。ホームに戻ります。',
     'gameMultiExitMenuTitle': '退出',
     'gameMultiChatTitle': 'チャット',
+    'gameMultiContactsTitle': '連絡先',
+    'gameMultiContactsPlayers': 'プレイヤー',
+    'gameMultiContactsNpcs': '登場人物',
+    'gameMultiContactsEmpty': 'まだ登場した人物がいません。',
     'gameMultiExitTemporary': '一時退出',
     'gameMultiExitTemporaryDesc': 'ゲームはそのまま継続されます。後で再入場できます。',
     'gameMultiExitEnd': 'ゲーム終了',
@@ -4070,6 +4086,10 @@ class AppLocalizations {
     'gameMultiRoomEndedMessage': '该房间的游戏已结束，将返回主页。',
     'gameMultiExitMenuTitle': '退出',
     'gameMultiChatTitle': '聊天',
+    'gameMultiContactsTitle': '通讯录',
+    'gameMultiContactsPlayers': '玩家',
+    'gameMultiContactsNpcs': '登场人物',
+    'gameMultiContactsEmpty': '尚未出现任何人物。',
     'gameMultiExitTemporary': '暂时退出',
     'gameMultiExitTemporaryDesc': '游戏将继续进行，之后可以重新进入。',
     'gameMultiExitEnd': '结束游戏',

@@ -466,6 +466,80 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
+  // ── 직접 입력 주소록 ──────────────────────────────────────────
+
+  void _insertContact(String token) {
+    final t = _inputController.text;
+    final sep = (t.isEmpty || t.endsWith(' ')) ? '' : ' ';
+    _inputController.text = '$t$sep$token';
+    _inputController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _inputController.text.length),
+    );
+  }
+
+  void _showContactsPicker(Party party, MultiInstance room) {
+    final l10n = AppLocalizations.of(context);
+    // NPC: 실명 / 플레이어: 캐릭터 공개면 닉네임(실명), 비공개면 닉네임. 삽입 토큰은 NPC 실명 또는 닉네임.
+    final npcs = party.knownCharacters;
+    final members = party.activeMembers;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.colors.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        Widget header(String text) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Text(text,
+                  style: TextStyle(
+                      color: context.colors.textTertiary, fontSize: 12)),
+            );
+        Widget tile(String label, String token) => ListTile(
+              dense: true,
+              title: Text(label, style: TextStyle(color: context.colors.textPrimary)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _insertContact(token);
+              },
+            );
+        return SafeArea(
+          child: (npcs.isEmpty && members.isEmpty)
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(l10n.gameMultiContactsEmpty,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.colors.textDisabled)),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Text(l10n.gameMultiContactsTitle,
+                          style: TextStyle(
+                              color: context.colors.textPrimary,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                    if (members.isNotEmpty) header(l10n.gameMultiContactsPlayers),
+                    ...members.map((m) {
+                      final nick = room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6);
+                      final showName = room.characterSelectionPublic &&
+                          (m.characterName?.isNotEmpty ?? false);
+                      final label = showName ? '$nick(${m.characterName})' : nick;
+                      return tile(label, nick);
+                    }),
+                    if (npcs.isNotEmpty) header(l10n.gameMultiContactsNpcs),
+                    ...npcs.map((c) => tile(c.name, c.name)),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+
   // ── Build ─────────────────────────────────────────────────────
 
   @override
@@ -1227,6 +1301,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
           Row(
             children: [
+              IconButton(
+                icon: Icon(Icons.contacts_outlined,
+                    color: _submitting ? context.colors.border : context.colors.textSecondary),
+                tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
+                onPressed: _submitting ? null : () => _showContactsPicker(party, room),
+              ),
               Expanded(
                 child: TextField(
                   controller: _inputController,
