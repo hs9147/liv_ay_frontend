@@ -677,6 +677,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   timerState: party.timerState,
                   timeLimitSec: timeLimitSec,
                   isProcessing: isProcessing,
+                  submitted: (myMember?.actionSubmitted ?? false) || isProcessing,
                 ),
 
               // 솔로 모드 / 개별행동 모드 배지
@@ -685,7 +686,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 장면 영역
               Expanded(
-                child: isProcessing
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: isProcessing
                     ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -735,6 +739,83 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                   ],
                                 ),
                               ),
+                    ),
+                    // 우측 메뉴 (대기시간 바 아래): 이미지/비디오 생성(상단) + 알림·채팅·추방·솔로·나가기
+                    Positioned(
+                      top: 4,
+                      right: 8,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (displayScene != null) ...[
+                            _buildStyleChip(),
+                            const SizedBox(height: 4),
+                            _buildMediaGenButton(
+                              icon: Icons.image_outlined,
+                              label: '2💎',
+                              isLoading: _isGeneratingMedia,
+                              onTap: (_isGeneratingMedia || _isGeneratingVideo)
+                                  ? null
+                                  : () async {
+                                      if (await _confirmMediaGen('2💎')) {
+                                        _generateSceneImage(displayScene.sceneId);
+                                      }
+                                    },
+                            ),
+                            const SizedBox(height: 4),
+                            _buildVideoGenButton(),
+                            const SizedBox(height: 10),
+                          ],
+                          _GameFloatButton(
+                            icon: Icons.notifications_outlined,
+                            label: AppLocalizations.of(context).notificationPanelTitle,
+                            active: _notiOpen,
+                            onTap: () => setState(() {
+                              _notiOpen = !_notiOpen;
+                              if (_notiOpen) _chatOpen = false;
+                            }),
+                          ),
+                          const SizedBox(height: 6),
+                          _GameFloatButton(
+                            icon: Icons.groups,
+                            label: AppLocalizations.of(context).gameMultiChatTitle,
+                            active: _chatOpen,
+                            showDot: _hasUnread && !_chatOpen,
+                            onTap: () => setState(() {
+                              _chatOpen = !_chatOpen;
+                              if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
+                            }),
+                          ),
+                          if (party.leaderUid == uid && otherMembers.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            _GameFloatButton(
+                              icon: Icons.person_remove,
+                              label: AppLocalizations.of(context).gameMultiExpelVoteButton,
+                              onTap: () => _showExpelDialog(otherMembers, room),
+                            ),
+                          ],
+                          if (soloEnabled) ...[
+                            const SizedBox(height: 6),
+                            _GameFloatButton(
+                              icon: isSoloMode ? Icons.group : Icons.person,
+                              label: isSoloMode
+                                  ? AppLocalizations.of(context).gameMultiReturnToParty
+                                  : AppLocalizations.of(context).gameMultiSwitchToSolo,
+                              onTap: _toggleSolo,
+                            ),
+                          ],
+                          const SizedBox(height: 6),
+                          _GameFloatButton(
+                            icon: Icons.meeting_room_outlined,
+                            label: AppLocalizations.of(context).gameMultiExitMenuTitle,
+                            onTap: _showExitMenu,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               // 행동 입력 / 대기 상태
@@ -742,91 +823,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 _buildActionArea(
                     displayScene, myMember, party, room, state.isWaiting),
             ],
-          ),
-
-          // 화풍 선택 + 이미지/영상 생성 버튼
-          if (displayScene != null)
-            Positioned(
-              right: 16,
-              bottom: MediaQuery.of(context).padding.bottom + 120,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _buildStyleChip(),
-                  const SizedBox(height: 4),
-                  _buildMediaGenButton(
-                    icon: Icons.image_outlined,
-                    label: '2💎',
-                    isLoading: _isGeneratingMedia,
-                    onTap: (_isGeneratingMedia || _isGeneratingVideo)
-                        ? null
-                        : () async {
-                            if (await _confirmMediaGen('2💎')) {
-                              _generateSceneImage(displayScene.sceneId);
-                            }
-                          },
-                  ),
-                  const SizedBox(height: 4),
-                  _buildVideoGenButton(),
-                ],
-              ),
-            ),
-
-          // 우상단 플로팅 메뉴: 알림 · 채팅 · 추방 · 솔로 · 나가기 (작품 편집 float index와 동일 디자인)
-          Positioned(
-            right: 8,
-            top: MediaQuery.of(context).padding.top + 4,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _GameFloatButton(
-                  icon: Icons.notifications_outlined,
-                  label: AppLocalizations.of(context).notificationPanelTitle,
-                  active: _notiOpen,
-                  onTap: () => setState(() {
-                    _notiOpen = !_notiOpen;
-                    if (_notiOpen) _chatOpen = false;
-                  }),
-                ),
-                const SizedBox(height: 6),
-                _GameFloatButton(
-                  icon: Icons.groups,
-                  label: AppLocalizations.of(context).gameMultiChatTitle,
-                  active: _chatOpen,
-                  showDot: _hasUnread && !_chatOpen,
-                  onTap: () => setState(() {
-                    _chatOpen = !_chatOpen;
-                    if (_chatOpen) { _hasUnread = false; _notiOpen = false; }
-                  }),
-                ),
-                // 추방 발의는 파티 리더만 가능
-                if (party.leaderUid == uid && otherMembers.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  _GameFloatButton(
-                    icon: Icons.person_remove,
-                    label: AppLocalizations.of(context).gameMultiExpelVoteButton,
-                    onTap: () => _showExpelDialog(otherMembers, room),
-                  ),
-                ],
-                if (soloEnabled) ...[
-                  const SizedBox(height: 6),
-                  _GameFloatButton(
-                    icon: isSoloMode ? Icons.group : Icons.person,
-                    label: isSoloMode
-                        ? AppLocalizations.of(context).gameMultiReturnToParty
-                        : AppLocalizations.of(context).gameMultiSwitchToSolo,
-                    onTap: _toggleSolo,
-                  ),
-                ],
-                const SizedBox(height: 6),
-                _GameFloatButton(
-                  icon: Icons.meeting_room_outlined,
-                  label: AppLocalizations.of(context).gameMultiExitMenuTitle,
-                  onTap: _showExitMenu,
-                ),
-              ],
-            ),
           ),
 
           // 패널 오버레이 닫기
