@@ -977,7 +977,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           if (soloEnabled) ...[
                             const SizedBox(height: 6),
                             _GameFloatButton(
-                              icon: isSoloMode ? Icons.group : Icons.person,
+                              icon: isSoloMode ? Icons.person : Icons.group,
                               label: isSoloMode
                                   ? AppLocalizations.of(context).gameMultiReturnToParty
                                   : AppLocalizations.of(context).gameMultiSwitchToSolo,
