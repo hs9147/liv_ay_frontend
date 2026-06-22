@@ -953,7 +953,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           ),
                           const SizedBox(height: 6),
                           _GameFloatButton(
-                            icon: Icons.groups,
+                            icon: Icons.message_outlined,
                             label: AppLocalizations.of(context).gameMultiChatTitle,
                             active: _chatOpen,
                             showDot: _hasUnread && !_chatOpen,
