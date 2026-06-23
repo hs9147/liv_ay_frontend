@@ -25,6 +25,7 @@ class GameState {
   final Map<String, String> charIdToName;
   final Map<String, String> eventIdToName;
   final String? protagonistCharId;
+  final Set<String> knownCharIds; // 지금까지 장면에 등장한 캐릭터 ID (주소록용)
   final Map<String, dynamic> debugState;
   final bool shouldShowRating;
   final GameErrorType? fatalError;
@@ -42,6 +43,7 @@ class GameState {
     this.charIdToName = const {},
     this.eventIdToName = const {},
     this.protagonistCharId,
+    this.knownCharIds = const {},
     this.debugState = const {},
     this.shouldShowRating = false,
     this.fatalError,
@@ -59,6 +61,7 @@ class GameState {
     Map<String, String>? charIdToName,
     Map<String, String>? eventIdToName,
     String? Function()? protagonistCharId,
+    Set<String>? knownCharIds,
     Map<String, dynamic>? debugState,
     bool? shouldShowRating,
     GameErrorType? Function()? fatalError,
@@ -75,6 +78,7 @@ class GameState {
       charIdToName: charIdToName ?? this.charIdToName,
       eventIdToName: eventIdToName ?? this.eventIdToName,
       protagonistCharId: protagonistCharId != null ? protagonistCharId() : this.protagonistCharId,
+      knownCharIds: knownCharIds ?? this.knownCharIds,
       debugState: debugState ?? this.debugState,
       shouldShowRating: shouldShowRating ?? this.shouldShowRating,
       fatalError: fatalError != null ? fatalError() : this.fatalError,
@@ -90,6 +94,16 @@ class GameState {
 class GameStateNotifier extends Notifier<GameState> {
   @override
   GameState build() => const GameState();
+
+  /// 장면에 등장한 캐릭터 ID를 기존 주소록 집합에 누적.
+  Set<String> _mergeKnownChars(GameScene? scene, Set<String> existing) {
+    if (scene == null || scene.charactersOnScene.isEmpty) return existing;
+    final merged = {...existing};
+    for (final c in scene.charactersOnScene) {
+      if (c.characterId.isNotEmpty) merged.add(c.characterId);
+    }
+    return merged;
+  }
 
   /// Widget props에서 초기 상태 설정. initState()에서 호출.
   void initFromWidgetProps(
@@ -114,6 +128,7 @@ class GameStateNotifier extends Notifier<GameState> {
       sessionId: sessionId,
       contentId: contentId,
       currentScene: scene,
+      knownCharIds: _mergeKnownChars(scene, const {}),
       debugState: debugState,
       warningMessage: warning,
     );
@@ -152,6 +167,7 @@ class GameStateNotifier extends Notifier<GameState> {
         isProcessing: false,
         isWaiting: false,
         currentScene: () => scene,
+        knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
         debugState: () {
           final base = res['debug'] != null
               ? Map<String, dynamic>.from(res['debug'] as Map)

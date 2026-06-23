@@ -561,11 +561,22 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 직접 입력 주소록 ──────────────────────────────────────────
 
   void _insertContact(String token) {
-    final t = _inputController.text;
-    final sep = (t.isEmpty || t.endsWith(' ')) ? '' : ' ';
-    _inputController.text = '$t$sep$token';
-    _inputController.selection = TextSelection.fromPosition(
-      TextPosition(offset: _inputController.text.length),
+    final value = _inputController.value;
+    final text = value.text;
+    final selection = value.selection;
+    // 커서가 유효하지 않으면(아직 포커스 전 등) 끝에 삽입
+    final start = selection.isValid ? selection.start : text.length;
+    final end = selection.isValid ? selection.end : text.length;
+    final before = text.substring(0, start);
+    final after = text.substring(end);
+    final prefix = (before.isEmpty || before.endsWith(' ')) ? '' : ' ';
+    final suffix = (after.isEmpty || after.startsWith(' ')) ? '' : ' ';
+    final insert = '$prefix$token$suffix';
+    final newText = '$before$insert$after';
+    final cursor = start + insert.length;
+    _inputController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: cursor),
     );
   }
 
