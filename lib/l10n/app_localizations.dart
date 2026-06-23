@@ -310,9 +310,6 @@ class AppLocalizations {
   String get multiLobbyRoomSettings => _t('multiLobbyRoomSettings');
   String get multiLobbyGameMode => _t('multiLobbyGameMode');
   String get multiLobbyImageStyle => _t('multiLobbyImageStyle');
-  String get multiLobbyImageStyleAnime => _t('multiLobbyImageStyleAnime');
-  String get multiLobbyImageStyleSemiReal => _t('multiLobbyImageStyleSemiReal');
-  String get multiLobbyImageStyleReal => _t('multiLobbyImageStyleReal');
   String get multiLobbySyncMode => _t('multiLobbySyncMode');
   String get multiLobbyAsyncMode => _t('multiLobbyAsyncMode');
   String get multiLobbyMaxPlayers => _t('multiLobbyMaxPlayers');
@@ -1928,9 +1925,6 @@ class AppLocalizations {
     'multiLobbyRoomSettings': '방 설정',
     'multiLobbyGameMode': '게임 모드',
     'multiLobbyImageStyle': '배경 이미지 스타일',
-    'multiLobbyImageStyleAnime': '애니',
-    'multiLobbyImageStyleSemiReal': '세미리얼',
-    'multiLobbyImageStyleReal': '리얼',
     'multiLobbySyncMode': '턴제 (전원 제출)',
     'multiLobbyAsyncMode': '실시간 (즉시 진행)',
     'multiLobbyMaxPlayers': '최대 인원',
@@ -2908,9 +2902,6 @@ class AppLocalizations {
     'multiLobbyRoomSettings': 'Room Settings',
     'multiLobbyGameMode': 'Game Mode',
     'multiLobbyImageStyle': 'Background Image Style',
-    'multiLobbyImageStyleAnime': 'Anime',
-    'multiLobbyImageStyleSemiReal': 'Semi-Real',
-    'multiLobbyImageStyleReal': 'Realistic',
     'multiLobbySyncMode': 'Turn-Based (All Submit)',
     'multiLobbyAsyncMode': 'Real-Time (Instant)',
     'multiLobbyMaxPlayers': 'Max Players',
@@ -3781,9 +3772,6 @@ class AppLocalizations {
     'multiLobbyRoomSettings': 'ルーム設定',
     'multiLobbyGameMode': 'ゲームモード',
     'multiLobbyImageStyle': '背景画像スタイル',
-    'multiLobbyImageStyleAnime': 'アニメ',
-    'multiLobbyImageStyleSemiReal': 'セミリアル',
-    'multiLobbyImageStyleReal': 'リアル',
     'multiLobbySyncMode': 'ターン制（全員提出）',
     'multiLobbyAsyncMode': 'リアルタイム（即時進行）',
     'multiLobbyMaxPlayers': '最大人数',
@@ -4647,9 +4635,6 @@ class AppLocalizations {
     'multiLobbyRoomSettings': '房间设置',
     'multiLobbyGameMode': '游戏模式',
     'multiLobbyImageStyle': '背景图片风格',
-    'multiLobbyImageStyleAnime': '动漫',
-    'multiLobbyImageStyleSemiReal': '半写实',
-    'multiLobbyImageStyleReal': '写实',
     'multiLobbySyncMode': '回合制（全员提交）',
     'multiLobbyAsyncMode': '实时（即时进行）',
     'multiLobbyMaxPlayers': '最大人数',
