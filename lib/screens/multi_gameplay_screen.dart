@@ -1043,6 +1043,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                   : AppLocalizations.of(context).gameMultiSwitchToSolo,
                               active: isSoloMode,
                               activeColor: Colors.orangeAccent,
+                              loading: state.isTogglingSolo,
                               onTap: _toggleSolo,
                             ),
                           ],
@@ -1708,6 +1709,7 @@ class _GameFloatButton extends StatelessWidget {
   final String label;
   final bool active;
   final bool showDot;
+  final bool loading;
   final VoidCallback onTap;
   final Color? activeColor;
   const _GameFloatButton({
@@ -1716,6 +1718,7 @@ class _GameFloatButton extends StatelessWidget {
     required this.onTap,
     this.active = false,
     this.showDot = false,
+    this.loading = false,
     this.activeColor,
   });
 
@@ -1725,7 +1728,7 @@ class _GameFloatButton extends StatelessWidget {
     return Tooltip(
       message: label,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: loading ? null : onTap,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -1742,11 +1745,22 @@ class _GameFloatButton extends StatelessWidget {
                       : context.colors.border.withValues(alpha: 0.3),
                 ),
               ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: active ? highlight : context.colors.textSecondary,
-              ),
+              child: loading
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          active ? highlight : context.colors.textSecondary,
+                        ),
+                      ),
+                    )
+                  : Icon(
+                      icon,
+                      size: 18,
+                      color: active ? highlight : context.colors.textSecondary,
+                    ),
             ),
             if (showDot)
               Positioned(

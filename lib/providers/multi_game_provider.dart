@@ -37,6 +37,7 @@ class MultiGameState {
   final GameScene? soloScene;  // 개인행동 중 별도 장면
   final String? warningMessage; // 안전 필터 경고 메시지
   final bool isSelectingCharacter;
+  final bool isTogglingSolo;
 
   const MultiGameState({
     this.room,
@@ -46,6 +47,7 @@ class MultiGameState {
     this.soloScene,
     this.warningMessage,
     this.isSelectingCharacter = false,
+    this.isTogglingSolo = false,
   });
 
   MultiGameState copyWith({
@@ -56,6 +58,7 @@ class MultiGameState {
     GameScene? Function()? soloScene,
     String? Function()? warningMessage,
     bool? isSelectingCharacter,
+    bool? isTogglingSolo,
   }) => MultiGameState(
     room: room != null ? room() : this.room,
     isLoading: isLoading ?? this.isLoading,
@@ -64,6 +67,7 @@ class MultiGameState {
     soloScene: soloScene != null ? soloScene() : this.soloScene,
     warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
     isSelectingCharacter: isSelectingCharacter ?? this.isSelectingCharacter,
+    isTogglingSolo: isTogglingSolo ?? this.isTogglingSolo,
   );
 
   Party? myParty(String uid) => room?.myParty(uid);
@@ -256,6 +260,9 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     final instanceId = state.room?.instanceId;
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return;
+    if (state.isTogglingSolo) return;
+
+    state = state.copyWith(isTogglingSolo: true);
     try {
       final res = await _api.toggleSoloMode(instanceId, partyId);
       // 파티로 복귀하면 솔로 전용 씬은 더 이상 사용하지 않음
@@ -264,6 +271,8 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       }
     } catch (e) {
       state = state.copyWith(error: () => _classifyError(e));
+    } finally {
+      state = state.copyWith(isTogglingSolo: false);
     }
   }
 
