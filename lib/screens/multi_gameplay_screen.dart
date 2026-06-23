@@ -191,13 +191,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Future<bool> _confirmMediaGen(String cost) async {
+  Future<bool> _confirmMediaGen(String cost, {required String title}) async {
     final l10n = AppLocalizations.of(context);
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: context.colors.dialogBg,
-            title: Text(l10n.gameMediaGenConfirmTitle,
+            title: Text(title,
                 style: TextStyle(color: context.colors.textPrimary)),
             content: Text(l10n.gameMediaGenConfirmContent(cost),
                 style: TextStyle(color: context.colors.textSecondary)),
@@ -404,7 +404,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           final party = state.room?.parties[widget.partyId];
           final scene = party?.displayScene;
           if (scene == null) return;
-          if (await _confirmMediaGen('10💎')) _generateSceneVideo(scene.sceneId);
+          if (await _confirmMediaGen('10💎',
+              title: AppLocalizations.of(context).gameVideoGenTitle)) {
+            _generateSceneVideo(scene.sceneId);
+          }
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -846,7 +849,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         onTap: (_isGeneratingMedia || _isGeneratingVideo)
                             ? null
                             : () async {
-                                if (await _confirmMediaGen('2💎')) {
+                                if (await _confirmMediaGen('2💎',
+                                    title: AppLocalizations.of(context).gameImageGenTitle)) {
                                   _generateSceneImage(displayScene.sceneId);
                                 }
                               },

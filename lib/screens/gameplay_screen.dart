@@ -544,14 +544,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
-  Future<bool> _confirmMediaGen(String cost) async {
+  Future<bool> _confirmMediaGen(String cost, {required String title}) async {
     final l10n = AppLocalizations.of(context);
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: context.colors.dialogBg,
             title: Text(
-              l10n.gameMediaGenConfirmTitle,
+              title,
               style: TextStyle(color: context.colors.textPrimary),
             ),
             content: Text(
@@ -710,7 +710,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         onTap: disabled
             ? null
             : () async {
-                if (await _confirmMediaGen('10💎')) _generateSceneVideo();
+                if (await _confirmMediaGen('10💎',
+                    title: AppLocalizations.of(context).gameVideoGenTitle)) {
+                  _generateSceneVideo();
+                }
               },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -1696,7 +1699,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             isWaitingAI)
                         ? null
                         : () async {
-                            if (await _confirmMediaGen('2💎'))
+                            if (await _confirmMediaGen('2💎',
+                                title: AppLocalizations.of(context).gameImageGenTitle))
                               _generateSceneImage();
                           },
                   ),

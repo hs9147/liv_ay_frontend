@@ -397,6 +397,44 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     await _loadExistingContent(contentId: id);
   }
 
+  /// 추출 후 콘텐츠를 다시 불러올 때 _loadExistingContent가 참가수·멀티플레이
+  /// 설정을 백엔드 값(신규 콘텐츠는 기본값)으로 덮어쓰므로, 사용자가 편집 중이던
+  /// 값을 보존한다. 추출은 캐릭터·사건만 바꾸므로 이 설정들은 유지되어야 한다.
+  Future<void> _refreshContentPreservingRoomSettings() async {
+    final maxPlayers = _maxPlayers;
+    final gameMode = _gameMode;
+    final turnTimeLimit = _turnTimeLimit;
+    final timeoutChange = _timeoutChange;
+    final gameRules = _gameRulesCtrl.text;
+    final allowLateJoin = _allowLateJoin;
+    final partySizeLimit = _partySizeLimit;
+    final allowPartyChange = _allowPartyChange;
+    final individualActivityAllowed = _individualActivityAllowed;
+    final tempSoloAllowed = _tempSoloAllowed;
+    final characterSelection = _characterSelection;
+    final characterSelectionPublic = _characterSelectionPublic;
+    final conflictResolution = _conflictResolution;
+
+    await _refreshContent();
+    if (!mounted) return;
+
+    setState(() {
+      _maxPlayers = maxPlayers;
+      _gameMode = gameMode;
+      _turnTimeLimit = turnTimeLimit;
+      _timeoutChange = timeoutChange;
+      _gameRulesCtrl.text = gameRules;
+      _allowLateJoin = allowLateJoin;
+      _partySizeLimit = partySizeLimit;
+      _allowPartyChange = allowPartyChange;
+      _individualActivityAllowed = individualActivityAllowed;
+      _tempSoloAllowed = tempSoloAllowed;
+      _characterSelection = characterSelection;
+      _characterSelectionPublic = characterSelectionPublic;
+      _conflictResolution = conflictResolution;
+    });
+  }
+
   /// 커버·캐릭터 이미지 수정: 전체 구조 저장 없이 보관함 이미지를 콘텐츠에 바로 적용
   /// (백엔드가 thumbnail_url / base_image_url만 갱신). 성공 시 onApplied로 로컬 상태 반영.
   Future<void> _applyContentImage({
@@ -2130,7 +2168,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _evalResult = null;
         _structureRevision++;
       });
-      await _refreshContent();
+      await _refreshContentPreservingRoomSettings();
 
       if (!mounted) return;
       final warnings =
@@ -2312,7 +2350,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractEventCount = eventCount;
               _paidExtractCharCount = charCount;
             });
-            await _refreshContent();
+            await _refreshContentPreservingRoomSettings();
           }
         } else if (type == 'error') {
           throw ApiException(

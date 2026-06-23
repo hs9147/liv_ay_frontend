@@ -619,7 +619,8 @@ class AppLocalizations {
   String get gameImageGenFailed => _t('gameImageGenFailed');
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
   String get gameVideoGenErrorContent => _t('gameVideoGenErrorContent');
-  String get gameMediaGenConfirmTitle => _t('gameMediaGenConfirmTitle');
+  String get gameImageGenTitle => _t('gameImageGenTitle');
+  String get gameVideoGenTitle => _t('gameVideoGenTitle');
   String gameMediaGenConfirmContent(String cost) =>
       _f('gameMediaGenConfirmContent', {'cost': cost});
   String get gameLoadingText => _t('gameLoadingText');
@@ -1295,7 +1296,8 @@ class AppLocalizations {
     'gameStyleDiorama': '디오라마',
     'gameStyleGameScene': '게임장면',
     'gameStylePixelArt': '픽셀아트',
-    'gameMediaGenConfirmTitle': '비용 안내',
+    'gameImageGenTitle': '이미지 생성',
+    'gameVideoGenTitle': '비디오 생성',
     'gameMediaGenConfirmContent': '{cost} 보석이 소모됩니다.\n생성 후 24시간 이내 다운로드 및 조회 가능합니다.\n계속하시겠습니까?',
     'gameImageGenFailed': '이미지 생성에 실패했습니다.',
     'gameVideoGenFailed': '생성 실패',
@@ -2227,7 +2229,8 @@ class AppLocalizations {
     'gameStyleDiorama': 'Diorama',
     'gameStyleGameScene': 'Game Scene',
     'gameStylePixelArt': 'Pixel Art',
-    'gameMediaGenConfirmTitle': 'Cost Notice',
+    'gameImageGenTitle': 'Image Generation',
+    'gameVideoGenTitle': 'Video Generation',
     'gameMediaGenConfirmContent': 'This will use {cost} gems.\nDownload and viewing available for 24 hours after generation.\nContinue?',
     'gameImageGenFailed': 'Image generation failed.',
     'gameVideoGenFailed': 'Generation Failed',
@@ -3180,7 +3183,8 @@ class AppLocalizations {
     'gameStyleDiorama': 'ジオラマ',
     'gameStyleGameScene': 'ゲームシーン',
     'gameStylePixelArt': 'ピクセルアート',
-    'gameMediaGenConfirmTitle': '費用案内',
+    'gameImageGenTitle': '画像生成',
+    'gameVideoGenTitle': '動画生成',
     'gameMediaGenConfirmContent': '{cost}のジェムが消費されます。\n生成後24時間以内にダウンロード・閲覧できます。\n続けますか？',
     'gameImageGenFailed': '画像生成に失敗しました。',
     'gameVideoGenFailed': '生成失敗',
@@ -4033,7 +4037,8 @@ class AppLocalizations {
     'gameStyleDiorama': '立体模型',
     'gameStyleGameScene': '游戏画面',
     'gameStylePixelArt': '像素风',
-    'gameMediaGenConfirmTitle': '费用说明',
+    'gameImageGenTitle': '图片生成',
+    'gameVideoGenTitle': '视频生成',
     'gameMediaGenConfirmContent': '将消耗 {cost} 宝石。\n生成后24小时内可下载和查看。\n是否继续？',
     'gameImageGenFailed': '图片生成失败。',
     'gameVideoGenFailed': '生成失败',

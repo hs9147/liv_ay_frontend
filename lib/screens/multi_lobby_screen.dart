@@ -163,10 +163,23 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         setState(() {
           _contentCharacters = chars;
           _contentTitle = contentTitle;
+          // 방 설정 기본값을 콘텐츠 설정으로 초기화
           _maxPlayers = contentMaxPlayers;
-          final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
-          if (_partySizeLimit > cap) _partySizeLimit = cap;
           _gameMode = contentGameMode;
+          _turnTimeLimit = (detail['turn_time_limit'] as int?) ?? _turnTimeLimit;
+          _timeoutChange = detail['timeout_change'] as String? ?? _timeoutChange;
+          _allowLateJoin = (detail['allow_late_join'] as bool?) ?? _allowLateJoin;
+          _allowPartyChange =
+              (detail['allow_party_change'] as bool?) ?? _allowPartyChange;
+          _characterSelection =
+              detail['character_selection'] as String? ?? _characterSelection;
+          _characterSelectionPublic =
+              (detail['character_selection_public'] as bool?) ??
+                  _characterSelectionPublic;
+          final contentPartySize =
+              (detail['party_size_limit'] as int?) ?? _partySizeLimit;
+          final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
+          _partySizeLimit = contentPartySize > cap ? cap : contentPartySize;
         });
       }
     } catch (_) {
