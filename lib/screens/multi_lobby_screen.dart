@@ -49,6 +49,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   String _characterSelection = 'player';
   bool _characterSelectionPublic = true;
   bool _isPublic = true; // 방 공개 여부 (비공개 방은 목록 미노출, 초대 코드로만 입장)
+  String _imageStyle = 'anime'; // 방 배경 이미지 스타일
 
   @override
   void initState() {
@@ -234,6 +235,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         allowPartyChange: _allowPartyChange,
         characterSelection: _characterSelection,
         characterSelectionPublic: _characterSelectionPublic,
+        imageStyle: _imageStyle,
         onApply: (cfg) {
           setState(() {
             _gameMode = cfg['game_mode'] as String;
@@ -245,6 +247,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             _characterSelection = cfg['character_selection'] as String;
             _characterSelectionPublic =
                 cfg['character_selection_public'] as bool;
+            _imageStyle = cfg['image_style'] as String;
           });
         },
       ),
@@ -256,6 +259,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       'content_id': widget.contentId,
       'is_public': _isPublic,
       'game_mode': _gameMode,
+      'image_style': _imageStyle,
       'turn_time_limit': _turnTimeLimit,
       'timeout_change': _timeoutChange,
       'max_players': _maxPlayers,
@@ -1429,6 +1433,7 @@ class _RoomSettingsSheet extends StatefulWidget {
   final bool allowPartyChange;
   final String characterSelection;
   final bool characterSelectionPublic;
+  final String imageStyle;
   final void Function(Map<String, dynamic>) onApply;
 
   const _RoomSettingsSheet({
@@ -1441,6 +1446,7 @@ class _RoomSettingsSheet extends StatefulWidget {
     required this.allowPartyChange,
     required this.characterSelection,
     required this.characterSelectionPublic,
+    required this.imageStyle,
     required this.onApply,
   });
 
@@ -1466,6 +1472,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
   late bool _allowPartyChange;
   late String _characterSelection;
   late bool _characterSelectionPublic;
+  late String _imageStyle;
 
   int get _maxPartySize => widget.maxPlayers < 5 ? widget.maxPlayers : 5;
 
@@ -1485,6 +1492,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
     _allowPartyChange = widget.allowPartyChange;
     _characterSelection = widget.characterSelection;
     _characterSelectionPublic = widget.characterSelectionPublic;
+    _imageStyle = widget.imageStyle;
   }
 
   @override
@@ -1525,6 +1533,19 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                 _modeChip('sync', l10n.multiLobbySyncMode),
                 const SizedBox(width: 8),
                 _modeChip('async', l10n.multiLobbyAsyncMode),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // 배경 이미지 스타일
+            _sectionLabel(l10n.multiLobbyImageStyle),
+            Row(
+              children: [
+                _styleChip('anime', l10n.multiLobbyImageStyleAnime),
+                const SizedBox(width: 8),
+                _styleChip('semi_realistic', l10n.multiLobbyImageStyleSemiReal),
+                const SizedBox(width: 8),
+                _styleChip('realistic', l10n.multiLobbyImageStyleReal),
               ],
             ),
             const SizedBox(height: 14),
@@ -1607,6 +1628,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                     'allow_party_change': _allowPartyChange,
                     'character_selection': _characterSelection,
                     'character_selection_public': _characterSelectionPublic,
+                    'image_style': _imageStyle,
                   });
                   Navigator.pop(context);
                 },
@@ -1642,6 +1664,16 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
         selectedColor: context.colors.accent,
         labelStyle: TextStyle(
             color: _gameMode == value ? context.colors.textPrimary : context.colors.textTertiary),
+        backgroundColor: context.colors.divider,
+      );
+
+  Widget _styleChip(String value, String label) => ChoiceChip(
+        label: Text(label),
+        selected: _imageStyle == value,
+        onSelected: (_) => setState(() => _imageStyle = value),
+        selectedColor: context.colors.accent,
+        labelStyle: TextStyle(
+            color: _imageStyle == value ? context.colors.textPrimary : context.colors.textTertiary),
         backgroundColor: context.colors.divider,
       );
 

@@ -176,6 +176,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     ];
   }
 
+  // 스타일 표시 라벨은 백엔드 라벨(한국어 고정) 대신 UI 언어 l10n으로 해석한다.
+  String _styleLabel(String? id) {
+    for (final s in _fallbackStyles()) {
+      if (s['id'] == id) return s['label'] as String;
+    }
+    return id ?? '';
+  }
+
   Future<String?> _showStylePickerDialog() {
     final loaded = ref.read(imageStylesProvider).value ?? [];
     final styles = loaded.isNotEmpty ? loaded : List<Map<String, dynamic>>.from(_fallbackStyles());
@@ -192,7 +200,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               for (final s in styles)
                 ListTile(
                   dense: true,
-                  title: Text(s['label'] as String? ?? s['id'] as String? ?? '',
+                  title: Text(_styleLabel(s['id'] as String?),
                       style: TextStyle(color: context.colors.textPrimary)),
                   trailing: _selectedStyle == (s['id'] as String? ?? '')
                       ? Icon(Icons.check, color: context.colors.accent, size: 18)
@@ -345,13 +353,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   }
 
   Widget _buildStyleChip() {
-    final loaded = ref.read(imageStylesProvider).value ?? [];
-    final styles = loaded.isNotEmpty ? loaded : List<Map<String, dynamic>>.from(_fallbackStyles());
-    final currentLabel = styles.firstWhere(
-          (s) => (s['id'] as String?) == _selectedStyle,
-          orElse: () => {'id': _selectedStyle, 'label': _selectedStyle},
-        )['label'] as String? ??
-        _selectedStyle;
+    final currentLabel = _styleLabel(_selectedStyle);
     return Material(
       color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),

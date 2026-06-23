@@ -1697,7 +1697,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 runSpacing: 8,
                 children: styles.map((s) {
                   final id = s['id'] as String? ?? '';
-                  final label = s['label'] as String? ?? id;
+                  // 표시 라벨은 UI 언어 l10n(_fallback)으로 해석 (백엔드 라벨은 한국어 고정)
+                  final label = _fallback.firstWhere(
+                        (f) => f['id'] == id,
+                        orElse: () => {'label': s['label'] ?? id},
+                      )['label'] as String;
                   final isSelected = selectedStyle == id;
                   return ChoiceChip(
                     label: Text(
@@ -1928,7 +1932,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   runSpacing: 8,
                   children: styles.map((s) {
                     final id = s['id'] as String? ?? '';
-                    final label = s['label'] as String? ?? id;
+                    // 표시 라벨은 UI 언어 l10n(_fallback2)으로 해석 (백엔드 라벨은 한국어 고정)
+                    final label = _fallback2.firstWhere(
+                          (f) => f['id'] == id,
+                          orElse: () => {'label': s['label'] ?? id},
+                        )['label'] as String;
                     final isSelected = selectedStyle == id;
                     return ChoiceChip(
                       label: Text(
