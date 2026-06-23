@@ -790,8 +790,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
-      body: Stack(
-        children: [
+      // 직접 입력 중 빈 화면을 터치하면 키패드 닫기
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Stack(
+          children: [
           // 배경 이미지
           if (displayScene?.backgroundImageUrl.isNotEmpty == true)
             Positioned.fill(
@@ -1139,6 +1143,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
         ],
+        ),
       ),
     );
   }
