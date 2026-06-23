@@ -545,9 +545,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final ci =
               _CharacterInput(
                   name: _asString(st['name']),
-                  race: _asString(st['race']).isEmpty
-                      ? 'human'
-                      : _asString(st['race']),
+                  // 종족 미지정(인간)은 빈 값으로 유지 — 'human' 강제 안 함
+                  race: _normalizeRace(_asString(st['race'])),
                   gender: st['gender'] as String? ?? 'unknown',
                   age: st['age'] as int?,
                   personality: _asString(st['personality']),
@@ -796,7 +795,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           'age': c.age,
           'height': null,
           'weight': null,
-          'race': c.race.trim().isEmpty ? 'human' : c.race.trim(),
+          'race': _normalizeRace(c.race),
           'personality': c.personality.trim(),
           if (c.job.trim().isNotEmpty) 'job': c.job.trim(),
           if (c.secret.trim().isNotEmpty) 'secret': c.secret.trim(),
@@ -844,7 +843,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             if (c.characterId != null) 'character_id': c.characterId,
             'static': {
               'name': c.name.trim(),
-              'race': c.race.trim().isEmpty ? 'human' : c.race.trim(),
+              'race': _normalizeRace(c.race),
               'gender': c.gender,
               'personality': c.personality.trim(),
               'speech_style': c.speechStyle.trim(),
@@ -5527,6 +5526,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     fontSize: 14,
                   ),
                 ),
+                // 종족 라벨 (인간이 아닌 경우만 표시)
+                if (_normalizeRace(c.race).isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: context.colors.accent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      _normalizeRace(c.race),
+                      style:
+                          TextStyle(color: context.colors.accent, fontSize: 11),
+                    ),
+                  ),
+                ],
                 const Spacer(),
                 if (_characters.length > 1)
                   PopupMenuButton<String>(
