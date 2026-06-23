@@ -445,27 +445,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // ── 화풍 로드/저장 ─────────────────────────────────────────
 
   static const _stylePrefKey = 'game_scene_style';
-  List<Map<String, dynamic>> _fallbackStyles(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return [
-      {'id': 'anime', 'label': l10n.gameStyleAnime},
-      {'id': 'webtoon', 'label': l10n.gameStyleWebtoon},
-      {'id': 'comics', 'label': l10n.gameStyleComics},
-      {'id': 'semi_realistic', 'label': l10n.gameStyleSemiRealistic},
-      {'id': 'realistic', 'label': l10n.gameStyleRealistic},
-      {'id': 'diorama', 'label': l10n.gameStyleDiorama},
-      {'id': 'game_scene', 'label': l10n.gameStyleGameScene},
-      {'id': 'pixel_art', 'label': l10n.gameStylePixelArt},
-    ];
-  }
-
-  // 스타일 표시 라벨은 백엔드 라벨(한국어 고정) 대신 UI 언어 l10n으로 해석한다.
-  String _styleLabel(BuildContext context, String? id) {
-    for (final s in _fallbackStyles(context)) {
-      if (s['id'] == id) return s['label'] as String;
-    }
-    return id ?? '';
-  }
+  // 백엔드 스타일 목록을 못 받았을 때의 폴백. id만 필요하며 라벨은 styleLabel()로 해석한다.
+  List<Map<String, dynamic>> _fallbackStyles() => const [
+        {'id': 'anime'},
+        {'id': 'webtoon'},
+        {'id': 'comics'},
+        {'id': 'semi_realistic'},
+        {'id': 'realistic'},
+        {'id': 'diorama'},
+        {'id': 'game_scene'},
+        {'id': 'pixel_art'},
+      ];
 
   Future<void> _loadSavedStyle() async {
     final prefs = await SharedPreferences.getInstance();
@@ -484,7 +474,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final loaded = ref.read(imageStylesProvider).value ?? [];
     final styles = loaded.isNotEmpty
         ? loaded
-        : List<Map<String, dynamic>>.from(_fallbackStyles(context));
+        : List<Map<String, dynamic>>.from(_fallbackStyles());
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -501,7 +491,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ListTile(
                   dense: true,
                   title: Text(
-                    _styleLabel(context, s['id'] as String?),
+                    styleLabel(AppLocalizations.of(context), s['id'] as String?),
                     style: TextStyle(color: context.colors.textPrimary),
                   ),
                   trailing: _selectedStyle == (s['id'] as String? ?? '')
@@ -657,7 +647,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Widget _buildStyleChip() {
-    final currentLabel = _styleLabel(context, _selectedStyle);
+    final currentLabel = styleLabel(AppLocalizations.of(context), _selectedStyle);
     return Material(
       color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),

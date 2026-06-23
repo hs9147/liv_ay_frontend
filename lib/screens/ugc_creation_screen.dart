@@ -1508,15 +1508,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .toList();
 
     final l10nStyles = AppLocalizations.of(context);
-    final _fallback = [
-      {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
-      {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
-      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
-      {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
-      {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
-      {'id': 'diorama', 'label': l10nStyles.gameStyleDiorama},
-      {'id': 'game_scene', 'label': l10nStyles.gameStyleGameScene},
-      {'id': 'pixel_art', 'label': l10nStyles.gameStylePixelArt},
+    // 폴백은 id만 필요하며 라벨은 styleLabel()로 해석한다.
+    const _fallback = [
+      {'id': 'anime'},
+      {'id': 'webtoon'},
+      {'id': 'comics'},
+      {'id': 'semi_realistic'},
+      {'id': 'realistic'},
+      {'id': 'diorama'},
+      {'id': 'game_scene'},
+      {'id': 'pixel_art'},
     ];
     final _loaded = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded.isNotEmpty
@@ -1697,11 +1698,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 runSpacing: 8,
                 children: styles.map((s) {
                   final id = s['id'] as String? ?? '';
-                  // 표시 라벨은 UI 언어 l10n(_fallback)으로 해석 (백엔드 라벨은 한국어 고정)
-                  final label = _fallback.firstWhere(
-                        (f) => f['id'] == id,
-                        orElse: () => {'label': s['label'] ?? id},
-                      )['label'] as String;
+                  final label = styleLabel(l10nStyles, id);
                   final isSelected = selectedStyle == id;
                   return ChoiceChip(
                     label: Text(
@@ -1870,15 +1867,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required ValueNotifier<bool?> syncReady,
   }) async {
     final l10nStyles = AppLocalizations.of(context);
-    final _fallback2 = [
-      {'id': 'anime', 'label': l10nStyles.gameStyleAnime},
-      {'id': 'webtoon', 'label': l10nStyles.gameStyleWebtoon},
-      {'id': 'comics', 'label': l10nStyles.gameStyleComics},
-      {'id': 'semi_realistic', 'label': l10nStyles.gameStyleSemiRealistic},
-      {'id': 'realistic', 'label': l10nStyles.gameStyleRealistic},
-      {'id': 'diorama', 'label': l10nStyles.gameStyleDiorama},
-      {'id': 'game_scene', 'label': l10nStyles.gameStyleGameScene},
-      {'id': 'pixel_art', 'label': l10nStyles.gameStylePixelArt},
+    // 폴백은 id만 필요하며 라벨은 styleLabel()로 해석한다.
+    const _fallback2 = [
+      {'id': 'anime'},
+      {'id': 'webtoon'},
+      {'id': 'comics'},
+      {'id': 'semi_realistic'},
+      {'id': 'realistic'},
+      {'id': 'diorama'},
+      {'id': 'game_scene'},
+      {'id': 'pixel_art'},
     ];
     final _loaded2 = ref.read(imageStylesProvider).value ?? [];
     final List<Map<String, dynamic>> styles = _loaded2.isNotEmpty
@@ -1932,11 +1930,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   runSpacing: 8,
                   children: styles.map((s) {
                     final id = s['id'] as String? ?? '';
-                    // 표시 라벨은 UI 언어 l10n(_fallback2)으로 해석 (백엔드 라벨은 한국어 고정)
-                    final label = _fallback2.firstWhere(
-                          (f) => f['id'] == id,
-                          orElse: () => {'label': s['label'] ?? id},
-                        )['label'] as String;
+                    final label = styleLabel(l10nStyles, id);
                     final isSelected = selectedStyle == id;
                     return ChoiceChip(
                       label: Text(

@@ -162,27 +162,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     await prefs.setString(_stylePrefKey, style);
   }
 
-  List<Map<String, dynamic>> _fallbackStyles() {
-    final l10n = AppLocalizations.of(context);
-    return [
-      {'id': 'anime', 'label': l10n.gameStyleAnime},
-      {'id': 'webtoon', 'label': l10n.gameStyleWebtoon},
-      {'id': 'comics', 'label': l10n.gameStyleComics},
-      {'id': 'semi_realistic', 'label': l10n.gameStyleSemiRealistic},
-      {'id': 'realistic', 'label': l10n.gameStyleRealistic},
-      {'id': 'diorama', 'label': l10n.gameStyleDiorama},
-      {'id': 'game_scene', 'label': l10n.gameStyleGameScene},
-      {'id': 'pixel_art', 'label': l10n.gameStylePixelArt},
-    ];
-  }
-
-  // 스타일 표시 라벨은 백엔드 라벨(한국어 고정) 대신 UI 언어 l10n으로 해석한다.
-  String _styleLabel(String? id) {
-    for (final s in _fallbackStyles()) {
-      if (s['id'] == id) return s['label'] as String;
-    }
-    return id ?? '';
-  }
+  // 백엔드 스타일 목록을 못 받았을 때의 폴백. id만 필요하며 라벨은 styleLabel()로 해석한다.
+  List<Map<String, dynamic>> _fallbackStyles() => const [
+        {'id': 'anime'},
+        {'id': 'webtoon'},
+        {'id': 'comics'},
+        {'id': 'semi_realistic'},
+        {'id': 'realistic'},
+        {'id': 'diorama'},
+        {'id': 'game_scene'},
+        {'id': 'pixel_art'},
+      ];
 
   Future<String?> _showStylePickerDialog() {
     final loaded = ref.read(imageStylesProvider).value ?? [];
@@ -200,7 +190,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               for (final s in styles)
                 ListTile(
                   dense: true,
-                  title: Text(_styleLabel(s['id'] as String?),
+                  title: Text(styleLabel(AppLocalizations.of(context), s['id'] as String?),
                       style: TextStyle(color: context.colors.textPrimary)),
                   trailing: _selectedStyle == (s['id'] as String? ?? '')
                       ? Icon(Icons.check, color: context.colors.accent, size: 18)
@@ -353,7 +343,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   }
 
   Widget _buildStyleChip() {
-    final currentLabel = _styleLabel(_selectedStyle);
+    final currentLabel = styleLabel(AppLocalizations.of(context), _selectedStyle);
     return Material(
       color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),

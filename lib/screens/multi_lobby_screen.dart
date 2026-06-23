@@ -1541,11 +1541,11 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
             _sectionLabel(l10n.multiLobbyImageStyle),
             Row(
               children: [
-                _styleChip('anime', l10n.multiLobbyImageStyleAnime),
+                _styleChip('anime', l10n.gameStyleAnime),
                 const SizedBox(width: 8),
-                _styleChip('semi_realistic', l10n.multiLobbyImageStyleSemiReal),
+                _styleChip('semi_realistic', l10n.gameStyleSemiRealistic),
                 const SizedBox(width: 8),
-                _styleChip('realistic', l10n.multiLobbyImageStyleReal),
+                _styleChip('realistic', l10n.gameStyleRealistic),
               ],
             ),
             const SizedBox(height: 14),
