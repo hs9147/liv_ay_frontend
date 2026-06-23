@@ -463,7 +463,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     try {
       await ref
           .read(multiGameProvider.notifier)
-          .submitAction(choiceId: choiceId, style: _selectedStyle);
+          .submitAction(choiceId: choiceId);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -486,7 +486,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     try {
       await ref
           .read(multiGameProvider.notifier)
-          .submitAction(customText: text, style: _selectedStyle);
+          .submitAction(customText: text);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

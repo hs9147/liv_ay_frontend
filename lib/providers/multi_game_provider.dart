@@ -320,7 +320,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
 
   // ── 행동 제출 ─────────────────────────────────────────────────
 
-  Future<bool> submitAction({int? choiceId, String? customText, String? style}) async {
+  Future<bool> submitAction({int? choiceId, String? customText}) async {
     final instanceId = state.room?.instanceId;
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return false;
@@ -332,7 +332,6 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
         partyId,
         choiceId: choiceId,
         customText: customText,
-        style: style,
       );
       // waiting=true: 동기 모드에서 다른 파티/파티원 대기
       // waiting=false: 비동기 모드 즉시 처리 시작 (SSE로 processing 상태 수신)
