@@ -89,6 +89,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   String _selectedStyle = 'anime';
   static const _stylePrefKey = 'game_scene_style';
   final List<Map<String, dynamic>> _sessionMedia = [];
+  // character_id → base_image_url (파티 상태 아바타에 사용)
+  Map<String, String> _characterImages = {};
+  bool _charImagesRequested = false;
 
   @override
   void initState() {
@@ -133,6 +136,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_stylePrefKey) ?? 'anime';
     if (mounted) setState(() => _selectedStyle = saved);
+  }
+
+  Future<void> _loadCharacterImages(String contentId) async {
+    if (contentId.isEmpty) return;
+    try {
+      final detail = await apiClient.getContentDetail(contentId);
+      final chars = (detail['characters'] as List?) ?? [];
+      final map = <String, String>{};
+      for (final c in chars) {
+        final m = Map<String, dynamic>.from(c as Map);
+        final id = m['character_id'] as String?;
+        final url = (m['static'] as Map?)?['base_image_url'] as String?;
+        if (id != null && url != null && url.isNotEmpty) map[id] = url;
+      }
+      if (mounted && map.isNotEmpty) {
+        setState(() => _characterImages = map);
+      }
+    } catch (_) {}
   }
 
   Future<void> _saveStyle(String style) async {
@@ -641,6 +662,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     final timeLimitSec = room.turnTimeLimit;
 
+    // 캐릭터 이미지 1회 로드 (파티 상태 아바타용)
+    if (!_charImagesRequested) {
+      _charImagesRequested = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _loadCharacterImages(room.contentId));
+    }
+
     // 토큰 검증용 유효 이름 세트 갱신
     _inputController.validNames = {
       ...party.knownCharacters.map((c) => c.name),
@@ -1107,6 +1135,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       party: party,
       room: room,
       myUid: myUid,
+      characterImages: _characterImages,
       onMemberLongPress: (memberUid) {
         if (memberUid == myUid) return;
         final player = room.roomPlayers[memberUid];
