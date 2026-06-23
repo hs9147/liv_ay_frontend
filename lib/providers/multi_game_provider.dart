@@ -225,24 +225,30 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     }
   }
 
-  Future<void> leaveParty() async {
+  /// 반환: 별점 요청 여부(should_show_rating).
+  Future<bool> leaveParty() async {
     final instanceId = state.room?.instanceId;
     final partyId = state.myPartyId(_currentUid);
-    if (instanceId == null || partyId == null) return;
+    if (instanceId == null || partyId == null) return false;
     try {
-      await _api.leaveParty(instanceId, partyId);
+      final res = await _api.leaveParty(instanceId, partyId);
+      return res['should_show_rating'] == true;
     } catch (e) {
       state = state.copyWith(error: () => _classifyError(e));
+      return false;
     }
   }
 
-  Future<void> endGame() async {
+  /// 반환: 별점 요청 여부(should_show_rating).
+  Future<bool> endGame() async {
     final instanceId = state.room?.instanceId;
-    if (instanceId == null) return;
+    if (instanceId == null) return false;
     try {
-      await _api.endMultiGame(instanceId);
+      final res = await _api.endMultiGame(instanceId);
+      return res['should_show_rating'] == true;
     } catch (e) {
       state = state.copyWith(error: () => _classifyError(e));
+      return false;
     }
   }
 
