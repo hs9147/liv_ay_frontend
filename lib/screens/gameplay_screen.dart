@@ -105,6 +105,84 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     super.dispose();
   }
 
+  // ── 직접 입력 주소록 ──────────────────────────────────────────
+
+  void _insertContact(String name) {
+    final value = _inputController.value;
+    final text = value.text;
+    final selection = value.selection;
+    // 커서가 유효하지 않으면(아직 포커스 전 등) 끝에 삽입
+    final start = selection.isValid ? selection.start : text.length;
+    final end = selection.isValid ? selection.end : text.length;
+    final before = text.substring(0, start);
+    final after = text.substring(end);
+    final prefix = (before.isEmpty || before.endsWith(' ')) ? '' : ' ';
+    final suffix = (after.isEmpty || after.startsWith(' ')) ? '' : ' ';
+    final insert = '$prefix$name$suffix';
+    final newText = '$before$insert$after';
+    final cursor = start + insert.length;
+    _inputController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: cursor),
+    );
+  }
+
+  void _showContactsPicker() {
+    final l10n = AppLocalizations.of(context);
+    final gameState = ref.read(gameStateProvider);
+    // 지금까지 등장한 캐릭터 중 주인공을 제외하고 이름이 있는 콘텐츠 캐릭터만 노출
+    final contacts = <MapEntry<String, String>>[];
+    for (final id in gameState.knownCharIds) {
+      if (id == gameState.protagonistCharId) continue;
+      final name = gameState.charIdToName[id];
+      if (name != null && name.isNotEmpty) {
+        contacts.add(MapEntry(id, name));
+      }
+    }
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.colors.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: contacts.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(l10n.gameMultiContactsEmpty,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.colors.textDisabled)),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Text(l10n.gameMultiContactsTitle,
+                          style: TextStyle(
+                              color: context.colors.textPrimary,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(height: 4),
+                    ...contacts.map((e) => ListTile(
+                          dense: true,
+                          title: Text(e.value,
+                              style: TextStyle(color: context.colors.textPrimary)),
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            _insertContact(e.value);
+                          },
+                        )),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+
   // ── 멀티플레이어 Firestore 구독 ───────────────────────────────
 
   void _subscribeFirestore() {
@@ -544,14 +622,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
-  Future<bool> _confirmMediaGen(String cost) async {
+  Future<bool> _confirmMediaGen(String cost, {required String title}) async {
     final l10n = AppLocalizations.of(context);
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: context.colors.dialogBg,
             title: Text(
-              l10n.gameMediaGenConfirmTitle,
+              title,
               style: TextStyle(color: context.colors.textPrimary),
             ),
             content: Text(
@@ -710,7 +788,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         onTap: disabled
             ? null
             : () async {
-                if (await _confirmMediaGen('10💎')) _generateSceneVideo();
+                if (await _confirmMediaGen('10💎',
+                    title: AppLocalizations.of(context).gameVideoGenTitle)) {
+                  _generateSceneVideo();
+                }
               },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -1421,8 +1502,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     }
 
     return Scaffold(
-      body: Stack(
-        children: [
+      // 직접 입력 중 빈 화면을 터치하면 키패드 닫기
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Stack(
+          children: [
           // 1층: 배경 이미지 (없으면 검정)
           Positioned.fill(
             child: _currentBgUrl.isNotEmpty
@@ -1449,15 +1534,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     MediaQuery.of(context).padding.top -
                     44,
               ),
-              child: SingleChildScrollView(
-                child: Container(
-                  color: Colors.transparent,
-                  padding: const EdgeInsets.all(16).copyWith(
-                    bottom: 32 + MediaQuery.of(context).padding.bottom,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+              child: Container(
+                color: Colors.transparent,
+                padding: const EdgeInsets.all(16).copyWith(
+                  bottom: 16 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 직접 입력을 제외한 본문만 스크롤
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                       if (activeScene.situation.isNotEmpty)
                         Container(
                           margin: const EdgeInsets.only(bottom: 8),
@@ -1577,16 +1667,47 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           widget.conflictResolution != null &&
                           !isMultiWaiting)
                         _buildConflictHint(widget.conflictResolution!),
+                          ],
+                        ),
+                      ),
+                    ),
 
-                      const SizedBox(height: 8),
+                    const SizedBox(height: 8),
 
-                      Row(
-                        children: [
+                    // 직접 입력 (스크롤에서 제외, 하단 고정)
+                    Row(
+                      children: [
+                          if (gameState.knownCharIds.any((id) =>
+                              id != gameState.protagonistCharId &&
+                              (gameState.charIdToName[id]?.isNotEmpty ?? false))) ...[
+                            Container(
+                              decoration: BoxDecoration(
+                                color: context.colors.scaffoldBg.withValues(alpha: 0.85),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: IconButton(
+                                icon: Icon(
+                                  Icons.contacts_outlined,
+                                  color: isWaitingAI
+                                      ? context.colors.textDisabled
+                                      : context.colors.accent,
+                                ),
+                                tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
+                                onPressed: isWaitingAI ? null : _showContactsPicker,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                           Expanded(
                             child: TextField(
                               controller: _inputController,
                               enabled: !isWaitingAI,
                               style: TextStyle(color: context.colors.textPrimary),
+                              // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.newline,
+                              minLines: 1,
+                              maxLines: 5,
                               decoration: InputDecoration(
                                 hintText: AppLocalizations.of(
                                   context,
@@ -1603,14 +1724,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   borderSide: BorderSide.none,
                                 ),
                               ),
-                              onSubmitted: (text) {
-                                if (text.trim().isNotEmpty && !isWaitingAI) {
-                                  _inputController.clear();
-                                  ref
-                                      .read(gameStateProvider.notifier)
-                                      .applyAction(customText: text.trim());
-                                }
-                              },
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1648,7 +1761,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ),
               ),
             ),
-          ),
 
           // 4층: AI 로딩 오버레이
           if (isWaitingAI)
@@ -1696,7 +1808,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             isWaitingAI)
                         ? null
                         : () async {
-                            if (await _confirmMediaGen('2💎'))
+                            if (await _confirmMediaGen('2💎',
+                                title: AppLocalizations.of(context).gameImageGenTitle))
                               _generateSceneImage();
                           },
                   ),
@@ -1861,6 +1974,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
             ),
         ],
+        ),
       ),
     );
   }

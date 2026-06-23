@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../core/app_colors.dart';
 import '../core/api_client.dart';
@@ -163,10 +164,23 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         setState(() {
           _contentCharacters = chars;
           _contentTitle = contentTitle;
+          // 방 설정 기본값을 콘텐츠 설정으로 초기화
           _maxPlayers = contentMaxPlayers;
-          final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
-          if (_partySizeLimit > cap) _partySizeLimit = cap;
           _gameMode = contentGameMode;
+          _turnTimeLimit = (detail['turn_time_limit'] as int?) ?? _turnTimeLimit;
+          _timeoutChange = detail['timeout_change'] as String? ?? _timeoutChange;
+          _allowLateJoin = (detail['allow_late_join'] as bool?) ?? _allowLateJoin;
+          _allowPartyChange =
+              (detail['allow_party_change'] as bool?) ?? _allowPartyChange;
+          _characterSelection =
+              detail['character_selection'] as String? ?? _characterSelection;
+          _characterSelectionPublic =
+              (detail['character_selection_public'] as bool?) ??
+                  _characterSelectionPublic;
+          final contentPartySize =
+              (detail['party_size_limit'] as int?) ?? _partySizeLimit;
+          final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
+          _partySizeLimit = contentPartySize > cap ? cap : contentPartySize;
         });
       }
     } catch (_) {
@@ -1297,7 +1311,78 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             );
           }).toList(),
         ),
+        if (myCharId != null) _buildSelectedCharacterPreview(myCharId),
       ],
+    );
+  }
+
+  /// 선택한 캐릭터의 이미지 + 배경(behavioral.background) 미리보기
+  Widget _buildSelectedCharacterPreview(String charId) {
+    final c = _contentCharacters.firstWhere(
+      (c) => c['character_id'] == charId,
+      orElse: () => {},
+    );
+    if (c.isEmpty) return const SizedBox.shrink();
+    final stat = c['static'] as Map<String, dynamic>? ?? {};
+    final beh = c['behavioral'] as Map<String, dynamic>? ?? {};
+    final imageUrl = stat['base_image_url'] as String? ?? '';
+    final background = beh['background'] as String? ?? '';
+    final name = stat['name'] as String? ?? charId;
+    if (imageUrl.isEmpty && background.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: context.colors.chipBg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: context.colors.accent.withOpacity(0.4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (imageUrl.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
+                width: 72,
+                height: 96,
+                fit: BoxFit.cover,
+                errorWidget: (_, __, ___) =>
+                    const SizedBox(width: 72, height: 96),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    color: context.colors.accent,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                if (background.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    background,
+                    style: TextStyle(
+                      color: context.colors.textTertiary,
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

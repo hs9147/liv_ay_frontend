@@ -13,7 +13,6 @@ import '../models/event_enums.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
-import 'content_creation_hub.dart';
 
 part 'ugc_creation_models.dart';
 part 'ugc_creation_parsers.dart';
@@ -255,8 +254,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 임시저장 ──────────────────────────────────────────────
 
   void _scheduleSave() {
-    if (widget.contentId != null) return;
     _hasChanges = true;
+    if (widget.contentId != null) return;
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
   }
@@ -265,6 +264,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!_hasChanges) {
       setState(() => _hasChanges = true);
     }
+  }
+
+  /// 저장되지 않은 수정사항이 있을 때 화면을 떠나기 전 확인.
+  Future<bool> _confirmDiscardChanges() async {
+    final l10n = AppLocalizations.of(context);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          l10n.ugcLeaveConfirmTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          l10n.ugcLeaveConfirmMessage,
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: context.colors.textTertiary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.confirm,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    return leave ?? false;
   }
 
   Future<void> _saveDraft() async {
@@ -396,6 +431,44 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final id = widget.contentId ?? _contentId;
     if (id == null || !mounted) return;
     await _loadExistingContent(contentId: id);
+  }
+
+  /// 추출 후 콘텐츠를 다시 불러올 때 _loadExistingContent가 참가수·멀티플레이
+  /// 설정을 백엔드 값(신규 콘텐츠는 기본값)으로 덮어쓰므로, 사용자가 편집 중이던
+  /// 값을 보존한다. 추출은 캐릭터·사건만 바꾸므로 이 설정들은 유지되어야 한다.
+  Future<void> _refreshContentPreservingRoomSettings() async {
+    final maxPlayers = _maxPlayers;
+    final gameMode = _gameMode;
+    final turnTimeLimit = _turnTimeLimit;
+    final timeoutChange = _timeoutChange;
+    final gameRules = _gameRulesCtrl.text;
+    final allowLateJoin = _allowLateJoin;
+    final partySizeLimit = _partySizeLimit;
+    final allowPartyChange = _allowPartyChange;
+    final individualActivityAllowed = _individualActivityAllowed;
+    final tempSoloAllowed = _tempSoloAllowed;
+    final characterSelection = _characterSelection;
+    final characterSelectionPublic = _characterSelectionPublic;
+    final conflictResolution = _conflictResolution;
+
+    await _refreshContent();
+    if (!mounted) return;
+
+    setState(() {
+      _maxPlayers = maxPlayers;
+      _gameMode = gameMode;
+      _turnTimeLimit = turnTimeLimit;
+      _timeoutChange = timeoutChange;
+      _gameRulesCtrl.text = gameRules;
+      _allowLateJoin = allowLateJoin;
+      _partySizeLimit = partySizeLimit;
+      _allowPartyChange = allowPartyChange;
+      _individualActivityAllowed = individualActivityAllowed;
+      _tempSoloAllowed = tempSoloAllowed;
+      _characterSelection = characterSelection;
+      _characterSelectionPublic = characterSelectionPublic;
+      _conflictResolution = conflictResolution;
+    });
   }
 
   /// 커버·캐릭터 이미지 수정: 전체 구조 저장 없이 보관함 이미지를 콘텐츠에 바로 적용
@@ -903,6 +976,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
+      _hasChanges = false;
       if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kPrefContentId, _contentId!);
@@ -1174,10 +1248,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         );
         ref.read(userProvider.notifier).fetchMe();
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const ContentCreationHubScreen()),
-          (route) => route.isFirst,
-        );
+        Navigator.of(context).pop();
       }
     } on DioException catch (e) {
       if (!mounted) return;
@@ -2134,7 +2205,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _evalResult = null;
         _structureRevision++;
       });
-      await _refreshContent();
+      await _refreshContentPreservingRoomSettings();
 
       if (!mounted) return;
       final warnings =
@@ -2316,7 +2387,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractEventCount = eventCount;
               _paidExtractCharCount = charCount;
             });
-            await _refreshContent();
+            await _refreshContentPreservingRoomSettings();
           }
         } else if (type == 'error') {
           throw ApiException(
@@ -2655,6 +2726,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
+      _hasChanges = false;
       if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kPrefContentId, _contentId!);
@@ -3719,17 +3791,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
-        if (_contentId != null) {
-          try {
-            if (_contentStatus == 'draft') {
-              await apiClient.saveContentDraft(
-                _buildContentPayload(draft: true),
-              );
-            } else if (_contentStatus == 'saved') {
-              await apiClient.updateContent(_contentId!, _buildUpdatePayload());
-            }
-          } catch (_) {}
-        }
+        if (_hasChanges && !await _confirmDiscardChanges()) return;
         if (context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
@@ -5321,6 +5383,39 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _confirmDeleteTitle(_CharacterInput c, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        content: Text(
+          '${c.name}의 호칭 \'$title\'을 삭제하시겠습니까?',
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: context.colors.textTertiary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      setState(() => c.titles.remove(title));
+      _scheduleSave();
+    }
+  }
+
   Widget _buildCharacterCard(int i) {
     final c = _characters[i];
 
@@ -5685,18 +5780,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 runSpacing: 4,
                 children: c.titles
                     .map(
-                      (t) => Chip(
-                        label: Text(
-                          t,
-                          style: TextStyle(
-                            color: context.colors.textSecondary,
-                            fontSize: 11,
+                      (t) => GestureDetector(
+                        onTap: () => _confirmDeleteTitle(c, t),
+                        child: Chip(
+                          label: Text(
+                            t,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
+                              fontSize: 11,
+                            ),
                           ),
+                          backgroundColor: context.colors.divider,
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        backgroundColor: context.colors.divider,
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                     )
                     .toList(),

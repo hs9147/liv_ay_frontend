@@ -89,6 +89,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   String _selectedStyle = 'anime';
   static const _stylePrefKey = 'game_scene_style';
   final List<Map<String, dynamic>> _sessionMedia = [];
+  // character_id → base_image_url (파티 상태 아바타에 사용)
+  Map<String, String> _characterImages = {};
+  bool _charImagesRequested = false;
 
   @override
   void initState() {
@@ -133,6 +136,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_stylePrefKey) ?? 'anime';
     if (mounted) setState(() => _selectedStyle = saved);
+  }
+
+  Future<void> _loadCharacterImages(String contentId) async {
+    if (contentId.isEmpty) return;
+    try {
+      final detail = await apiClient.getContentDetail(contentId);
+      final chars = (detail['characters'] as List?) ?? [];
+      final map = <String, String>{};
+      for (final c in chars) {
+        final m = Map<String, dynamic>.from(c as Map);
+        final id = m['character_id'] as String?;
+        final url = (m['static'] as Map?)?['base_image_url'] as String?;
+        if (id != null && url != null && url.isNotEmpty) map[id] = url;
+      }
+      if (mounted && map.isNotEmpty) {
+        setState(() => _characterImages = map);
+      }
+    } catch (_) {}
   }
 
   Future<void> _saveStyle(String style) async {
@@ -191,13 +212,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Future<bool> _confirmMediaGen(String cost) async {
+  Future<bool> _confirmMediaGen(String cost, {required String title}) async {
     final l10n = AppLocalizations.of(context);
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: context.colors.dialogBg,
-            title: Text(l10n.gameMediaGenConfirmTitle,
+            title: Text(title,
                 style: TextStyle(color: context.colors.textPrimary)),
             content: Text(l10n.gameMediaGenConfirmContent(cost),
                 style: TextStyle(color: context.colors.textSecondary)),
@@ -404,7 +425,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           final party = state.room?.parties[widget.partyId];
           final scene = party?.displayScene;
           if (scene == null) return;
-          if (await _confirmMediaGen('10💎')) _generateSceneVideo(scene.sceneId);
+          if (await _confirmMediaGen('10💎',
+              title: AppLocalizations.of(context).gameVideoGenTitle)) {
+            _generateSceneVideo(scene.sceneId);
+          }
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -537,11 +561,22 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 직접 입력 주소록 ──────────────────────────────────────────
 
   void _insertContact(String token) {
-    final t = _inputController.text;
-    final sep = (t.isEmpty || t.endsWith(' ')) ? '' : ' ';
-    _inputController.text = '$t$sep$token';
-    _inputController.selection = TextSelection.fromPosition(
-      TextPosition(offset: _inputController.text.length),
+    final value = _inputController.value;
+    final text = value.text;
+    final selection = value.selection;
+    // 커서가 유효하지 않으면(아직 포커스 전 등) 끝에 삽입
+    final start = selection.isValid ? selection.start : text.length;
+    final end = selection.isValid ? selection.end : text.length;
+    final before = text.substring(0, start);
+    final after = text.substring(end);
+    final prefix = (before.isEmpty || before.endsWith(' ')) ? '' : ' ';
+    final suffix = (after.isEmpty || after.startsWith(' ')) ? '' : ' ';
+    final insert = '$prefix$token$suffix';
+    final newText = '$before$insert$after';
+    final cursor = start + insert.length;
+    _inputController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: cursor),
     );
   }
 
@@ -637,6 +672,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     }
 
     final timeLimitSec = room.turnTimeLimit;
+
+    // 캐릭터 이미지 1회 로드 (파티 상태 아바타용)
+    if (!_charImagesRequested) {
+      _charImagesRequested = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _loadCharacterImages(room.contentId));
+    }
 
     // 토큰 검증용 유효 이름 세트 갱신
     _inputController.validNames = {
@@ -748,8 +790,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
-      body: Stack(
-        children: [
+      // 직접 입력 중 빈 화면을 터치하면 키패드 닫기
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Stack(
+          children: [
           // 배경 이미지
           if (displayScene?.backgroundImageUrl.isNotEmpty == true)
             Positioned.fill(
@@ -770,10 +816,34 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             children: [
               SizedBox(height: MediaQuery.of(context).padding.top),
 
-              // 파티 상태 바 (내 파티 제출 현황)
-              _buildPartyStatusBar(party, room, uid),
+              // 생성 메뉴 (화풍·이미지·비디오) — 진행현황행 위 좌측
+              if (displayScene != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  child: Row(
+                    children: [
+                      _buildStyleChip(),
+                      const SizedBox(width: 6),
+                      _buildMediaGenButton(
+                        icon: Icons.image_outlined,
+                        label: '2💎',
+                        isLoading: _isGeneratingMedia,
+                        onTap: (_isGeneratingMedia || _isGeneratingVideo)
+                            ? null
+                            : () async {
+                                if (await _confirmMediaGen('2💎',
+                                    title: AppLocalizations.of(context).gameImageGenTitle)) {
+                                  _generateSceneImage(displayScene.sceneId);
+                                }
+                              },
+                      ),
+                      const SizedBox(width: 6),
+                      _buildVideoGenButton(),
+                    ],
+                  ),
+                ),
 
-              // 게임 진행현황 (좌: 턴·파티 배지, 우: 화풍·이미지·비디오 생성)
+              // 게임 진행현황 배지 (싱글/멀티, 모드, 시간제한, 솔로/개별)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                 child: Row(
@@ -835,24 +905,34 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         ),
                       ),
                     ],
-                    const Spacer(),
-                    if (displayScene != null) ...[
-                      _buildStyleChip(),
+                    if (isSoloMode || room.individualActivityAllowed) ...[
                       const SizedBox(width: 6),
-                      _buildMediaGenButton(
-                        icon: Icons.image_outlined,
-                        label: '2💎',
-                        isLoading: _isGeneratingMedia,
-                        onTap: (_isGeneratingMedia || _isGeneratingVideo)
-                            ? null
-                            : () async {
-                                if (await _confirmMediaGen('2💎')) {
-                                  _generateSceneImage(displayScene.sceneId);
-                                }
-                              },
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: (isSoloMode ? Colors.orangeAccent : Colors.blueAccent)
+                              .withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(isSoloMode ? Icons.person : Icons.alt_route,
+                                color: isSoloMode ? Colors.orangeAccent : Colors.blueAccent,
+                                size: 10),
+                            const SizedBox(width: 3),
+                            Text(
+                              isSoloMode
+                                  ? AppLocalizations.of(context).gameMultiModeSolo
+                                  : AppLocalizations.of(context).gameMultiModeIndividual,
+                              style: TextStyle(
+                                color: isSoloMode ? Colors.orangeAccent : Colors.blueAccent,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 6),
-                      _buildVideoGenButton(),
                     ],
                   ],
                 ),
@@ -874,9 +954,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       isProcessing,
                 ),
 
-              // 솔로 모드 / 개별행동 모드 배지
-              if (isSoloMode || room.individualActivityAllowed)
-                _buildModeBadge(isSoloMode, room.individualActivityAllowed),
+              // 파티 상태 바 (턴 타이머 아래)
+              _buildPartyStatusBar(party, room, uid),
 
               // 장면 영역
               Expanded(
@@ -918,7 +997,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                             ),
                           )
                         : displayScene != null
-                            ? _buildSceneView(displayScene, state.isWaiting)
+                            ? _buildSceneView(displayScene, state.isWaiting,
+                                showChoices: !((myMember?.actionSubmitted ??
+                                        false) ||
+                                    state.isWaiting))
                             : Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -979,6 +1061,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                   : AppLocalizations.of(context).gameMultiSwitchToSolo,
                               active: isSoloMode,
                               activeColor: Colors.orangeAccent,
+                              loading: state.isTogglingSolo,
                               onTap: _toggleSolo,
                             ),
                           ],
@@ -997,8 +1080,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 행동 입력 / 대기 상태
               if (displayScene != null)
-                _buildActionArea(
-                    displayScene, myMember, party, room, state.isWaiting),
+                _buildActionArea(myMember, party, room, state.isWaiting),
             ],
           ),
 
@@ -1061,6 +1143,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
         ],
+        ),
       ),
     );
   }
@@ -1071,6 +1154,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       party: party,
       room: room,
       myUid: myUid,
+      characterImages: _characterImages,
       onMemberLongPress: (memberUid) {
         if (memberUid == myUid) return;
         final player = room.roomPlayers[memberUid];
@@ -1082,36 +1166,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Widget _buildModeBadge(bool isSolo, bool isIndividual) {
-    String label;
-    Color color;
-    IconData icon;
-    if (isSolo) {
-      label = AppLocalizations.of(context).gameMultiModeSolo;
-      color = Colors.orangeAccent;
-      icon = Icons.person;
-    } else {
-      label = AppLocalizations.of(context).gameMultiModeIndividual;
-      color = Colors.blueAccent;
-      icon = Icons.alt_route;
-    }
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      color: color.withOpacity(0.12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: color, size: 14),
-          const SizedBox(width: 6),
-          Text(label,
-              style: TextStyle(color: color, fontSize: 12)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSceneView(GameScene scene, bool isWaiting) {
+  Widget _buildSceneView(GameScene scene, bool isWaiting,
+      {bool showChoices = false}) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Column(
@@ -1161,6 +1217,46 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 ),
               ),
             ),
+          // 선택지 (직접 입력 제외, 본문과 함께 스크롤)
+          if (showChoices &&
+              scene.choices != null &&
+              scene.choices!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ...scene.choices!.map(
+              (c) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _submitting ? null : () => _submitChoice(c.id),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                          color: _submitting
+                              ? context.colors.divider
+                              : context.colors.border),
+                      foregroundColor: _submitting
+                          ? context.colors.border
+                          : context.colors.textPrimary,
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(c.text)),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppLocalizations.of(context).gameChoiceCost,
+                          style: TextStyle(
+                              color: context.colors.textTertiary, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1276,7 +1372,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 행동 입력 통합 영역 ────────────────────────────────────────
 
   Widget _buildActionArea(
-    GameScene scene,
     PartyMember? myMember,
     Party party,
     MultiInstance room,
@@ -1357,36 +1452,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 width: 20, height: 20,
                 child: CircularProgressIndicator(
                     strokeWidth: 2, color: context.colors.textTertiary),
-              ),
-            ),
-          if (scene.choices != null)
-            ...scene.choices!.map(
-              (c) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _submitting ? null : () => _submitChoice(c.id),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: _submitting ? context.colors.divider : context.colors.border),
-                      foregroundColor: _submitting ? context.colors.border : context.colors.textPrimary,
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(c.text)),
-                        const SizedBox(width: 8),
-                        Text(
-                          AppLocalizations.of(context).gameChoiceCost,
-                          style: TextStyle(
-                              color: context.colors.textTertiary, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ),
             ),
           Row(
@@ -1672,6 +1737,7 @@ class _GameFloatButton extends StatelessWidget {
   final String label;
   final bool active;
   final bool showDot;
+  final bool loading;
   final VoidCallback onTap;
   final Color? activeColor;
   const _GameFloatButton({
@@ -1680,6 +1746,7 @@ class _GameFloatButton extends StatelessWidget {
     required this.onTap,
     this.active = false,
     this.showDot = false,
+    this.loading = false,
     this.activeColor,
   });
 
@@ -1689,7 +1756,7 @@ class _GameFloatButton extends StatelessWidget {
     return Tooltip(
       message: label,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: loading ? null : onTap,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -1706,11 +1773,22 @@ class _GameFloatButton extends StatelessWidget {
                       : context.colors.border.withValues(alpha: 0.3),
                 ),
               ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: active ? highlight : context.colors.textSecondary,
-              ),
+              child: loading
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          active ? highlight : context.colors.textSecondary,
+                        ),
+                      ),
+                    )
+                  : Icon(
+                      icon,
+                      size: 18,
+                      color: active ? highlight : context.colors.textSecondary,
+                    ),
             ),
             if (showDot)
               Positioned(
