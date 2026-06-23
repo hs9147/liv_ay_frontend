@@ -93,6 +93,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // character_id → base_image_url (파티 상태 아바타에 사용)
   Map<String, String> _characterImages = {};
   bool _charImagesRequested = false;
+  String _lastBgUrl = '';
 
   @override
   void initState() {
@@ -624,8 +625,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
     if (room == null || party == null) {
       return Scaffold(
-        backgroundColor: context.colors.scaffoldBg,
-        body: const Center(child: CircularProgressIndicator()),
+        backgroundColor: context.colors.cardBg,
+        body: Center(child: CircularProgressIndicator(color: context.colors.textTertiary)),
       );
     }
 
@@ -746,6 +747,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         .where((m) => m.uid != uid && m.isActive)
         .toList();
 
+    // 배경 URL 캐시: 로딩 중에도 이전 배경 유지
+    final currentBgUrl = displayScene?.backgroundImageUrl ?? '';
+    if (currentBgUrl.isNotEmpty) _lastBgUrl = currentBgUrl;
+    final bgUrl = currentBgUrl.isNotEmpty ? currentBgUrl : _lastBgUrl;
+
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
       // 직접 입력 중 빈 화면을 터치하면 키패드 닫기
@@ -754,19 +760,19 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         onTap: () => FocusScope.of(context).unfocus(),
         child: Stack(
           children: [
-          // 배경 이미지
-          if (displayScene?.backgroundImageUrl.isNotEmpty == true)
+          // 배경 이미지 (로딩 중에도 이전 배경 유지)
+          if (bgUrl.isNotEmpty)
             Positioned.fill(
               child: CachedNetworkImage(
-                imageUrl: displayScene!.backgroundImageUrl,
-                cacheKey: '${displayScene.sceneId}_bg',
+                imageUrl: bgUrl,
+                cacheKey: bgUrl.hashCode.toString(),
                 fit: BoxFit.cover,
                 errorWidget: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           Positioned.fill(
             child: Container(
-                color: context.colors.scaffoldBg.withOpacity(0.75)),
+                color: context.colors.scaffoldBg.withOpacity(bgUrl.isEmpty ? 1.0 : 0.75)),
           ),
 
           // 메인 레이아웃
