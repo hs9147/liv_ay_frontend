@@ -993,7 +993,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                             ),
                           )
                         : displayScene != null
-                            ? _buildSceneView(displayScene, state.isWaiting)
+                            ? _buildSceneView(displayScene, state.isWaiting,
+                                showChoices: !((myMember?.actionSubmitted ??
+                                        false) ||
+                                    state.isWaiting))
                             : Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1073,8 +1076,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
               // 행동 입력 / 대기 상태
               if (displayScene != null)
-                _buildActionArea(
-                    displayScene, myMember, party, room, state.isWaiting),
+                _buildActionArea(myMember, party, room, state.isWaiting),
             ],
           ),
 
@@ -1159,7 +1161,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     );
   }
 
-  Widget _buildSceneView(GameScene scene, bool isWaiting) {
+  Widget _buildSceneView(GameScene scene, bool isWaiting,
+      {bool showChoices = false}) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Column(
@@ -1209,6 +1212,46 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 ),
               ),
             ),
+          // 선택지 (직접 입력 제외, 본문과 함께 스크롤)
+          if (showChoices &&
+              scene.choices != null &&
+              scene.choices!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ...scene.choices!.map(
+              (c) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _submitting ? null : () => _submitChoice(c.id),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                          color: _submitting
+                              ? context.colors.divider
+                              : context.colors.border),
+                      foregroundColor: _submitting
+                          ? context.colors.border
+                          : context.colors.textPrimary,
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(c.text)),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppLocalizations.of(context).gameChoiceCost,
+                          style: TextStyle(
+                              color: context.colors.textTertiary, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1324,7 +1367,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // ── 행동 입력 통합 영역 ────────────────────────────────────────
 
   Widget _buildActionArea(
-    GameScene scene,
     PartyMember? myMember,
     Party party,
     MultiInstance room,
@@ -1405,36 +1447,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 width: 20, height: 20,
                 child: CircularProgressIndicator(
                     strokeWidth: 2, color: context.colors.textTertiary),
-              ),
-            ),
-          if (scene.choices != null)
-            ...scene.choices!.map(
-              (c) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _submitting ? null : () => _submitChoice(c.id),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: _submitting ? context.colors.divider : context.colors.border),
-                      foregroundColor: _submitting ? context.colors.border : context.colors.textPrimary,
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(c.text)),
-                        const SizedBox(width: 8),
-                        Text(
-                          AppLocalizations.of(context).gameChoiceCost,
-                          style: TextStyle(
-                              color: context.colors.textTertiary, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ),
             ),
           Row(

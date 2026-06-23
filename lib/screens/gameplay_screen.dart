@@ -1530,15 +1530,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     MediaQuery.of(context).padding.top -
                     44,
               ),
-              child: SingleChildScrollView(
-                child: Container(
-                  color: Colors.transparent,
-                  padding: const EdgeInsets.all(16).copyWith(
-                    bottom: 32 + MediaQuery.of(context).padding.bottom,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+              child: Container(
+                color: Colors.transparent,
+                padding: const EdgeInsets.all(16).copyWith(
+                  bottom: 16 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 직접 입력을 제외한 본문만 스크롤
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                       if (activeScene.situation.isNotEmpty)
                         Container(
                           margin: const EdgeInsets.only(bottom: 8),
@@ -1658,11 +1663,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           widget.conflictResolution != null &&
                           !isMultiWaiting)
                         _buildConflictHint(widget.conflictResolution!),
+                          ],
+                        ),
+                      ),
+                    ),
 
-                      const SizedBox(height: 8),
+                    const SizedBox(height: 8),
 
-                      Row(
-                        children: [
+                    // 직접 입력 (스크롤에서 제외, 하단 고정)
+                    Row(
+                      children: [
                           if (gameState.knownCharIds.any((id) =>
                               id != gameState.protagonistCharId &&
                               (gameState.charIdToName[id]?.isNotEmpty ?? false))) ...[
@@ -1750,7 +1760,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ),
               ),
             ),
-          ),
 
           // 4층: AI 로딩 오버레이
           if (isWaitingAI)
