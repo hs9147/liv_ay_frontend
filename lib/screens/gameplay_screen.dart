@@ -459,6 +459,14 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     ];
   }
 
+  // 스타일 표시 라벨은 백엔드 라벨(한국어 고정) 대신 UI 언어 l10n으로 해석한다.
+  String _styleLabel(BuildContext context, String? id) {
+    for (final s in _fallbackStyles(context)) {
+      if (s['id'] == id) return s['label'] as String;
+    }
+    return id ?? '';
+  }
+
   Future<void> _loadSavedStyle() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_stylePrefKey) ?? 'anime';
@@ -493,7 +501,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ListTile(
                   dense: true,
                   title: Text(
-                    s['label'] as String? ?? s['id'] as String? ?? '',
+                    _styleLabel(context, s['id'] as String?),
                     style: TextStyle(color: context.colors.textPrimary),
                   ),
                   trailing: _selectedStyle == (s['id'] as String? ?? '')
@@ -649,17 +657,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Widget _buildStyleChip() {
-    final _loadedStyles = ref.read(imageStylesProvider).value ?? [];
-    final styles = _loadedStyles.isNotEmpty
-        ? _loadedStyles
-        : List<Map<String, dynamic>>.from(_fallbackStyles(context));
-    final currentLabel =
-        styles.firstWhere(
-              (s) => (s['id'] as String?) == _selectedStyle,
-              orElse: () => {'id': _selectedStyle, 'label': _selectedStyle},
-            )['label']
-            as String? ??
-        _selectedStyle;
+    final currentLabel = _styleLabel(context, _selectedStyle);
     return Material(
       color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),
