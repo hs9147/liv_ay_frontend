@@ -873,6 +873,8 @@ class AppLocalizations {
   String get ugcRegisterSuccess => _t('ugcRegisterSuccess');
   String get ugcRegisterError => _t('ugcRegisterError');
   String get ugcAutoSaveSuccess => _t('ugcAutoSaveSuccess');
+  String get ugcLeaveConfirmTitle => _t('ugcLeaveConfirmTitle');
+  String get ugcLeaveConfirmMessage => _t('ugcLeaveConfirmMessage');
   String get ugcSavePublishedTitle => _t('ugcSavePublishedTitle');
   String get ugcSavePublishedDesc => _t('ugcSavePublishedDesc');
   String get ugcSavePublishedButton => _t('ugcSavePublishedButton');
@@ -1528,6 +1530,8 @@ class AppLocalizations {
     'ugcRegisterSuccess': '비공개로 등록되었습니다.',
     'ugcRegisterError': '등록에 실패했습니다.',
     'ugcAutoSaveSuccess': '자동 저장되었습니다.',
+    'ugcLeaveConfirmTitle': '나가기',
+    'ugcLeaveConfirmMessage': '저장되지 않은 수정사항이 버려집니다.\n작품 작성 화면을 떠나시겠습니까?',
     'ugcSavePublishedTitle': '수정본 저장',
     'ugcSavePublishedDesc': '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
     'ugcSavePublishedButton': '저장',
@@ -2471,6 +2475,8 @@ class AppLocalizations {
     'ugcRegisterSuccess': 'Registered as private.',
     'ugcRegisterError': 'Registration failed.',
     'ugcAutoSaveSuccess': 'Auto-saved.',
+    'ugcLeaveConfirmTitle': 'Leave',
+    'ugcLeaveConfirmMessage': 'Unsaved changes will be discarded.\nLeave the content creation screen?',
     'ugcSavePublishedTitle': 'Save Changes',
     'ugcSavePublishedDesc':
         'Editing a published work sets it to saved and unpublishes it. Continue?',
@@ -3412,6 +3418,8 @@ class AppLocalizations {
     'ugcRegisterSuccess': '非公開として登録しました。',
     'ugcRegisterError': '登録に失敗しました。',
     'ugcAutoSaveSuccess': '自動保存しました。',
+    'ugcLeaveConfirmTitle': '退出',
+    'ugcLeaveConfirmMessage': '保存されていない変更は破棄されます。\n作品作成画面を離れますか？',
     'ugcSavePublishedTitle': '変更を保存',
     'ugcSavePublishedDesc': '公開中の作品を編集すると保存済みになり非公開になります。続行しますか？',
     'ugcSavePublishedButton': '保存',
@@ -4266,6 +4274,8 @@ class AppLocalizations {
     'ugcRegisterSuccess': '已注册为私密。',
     'ugcRegisterError': '注册失败。',
     'ugcAutoSaveSuccess': '自动保存成功。',
+    'ugcLeaveConfirmTitle': '离开',
+    'ugcLeaveConfirmMessage': '未保存的修改将被丢弃。\n要离开作品创作界面吗？',
     'ugcSavePublishedTitle': '保存更改',
     'ugcSavePublishedDesc': '编辑已发布的作品将使其变为已保存并取消发布。继续吗？',
     'ugcSavePublishedButton': '保存',

@@ -254,8 +254,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 임시저장 ──────────────────────────────────────────────
 
   void _scheduleSave() {
-    if (widget.contentId != null) return;
     _hasChanges = true;
+    if (widget.contentId != null) return;
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
   }
@@ -264,6 +264,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!_hasChanges) {
       setState(() => _hasChanges = true);
     }
+  }
+
+  /// 저장되지 않은 수정사항이 있을 때 화면을 떠나기 전 확인.
+  Future<bool> _confirmDiscardChanges() async {
+    final l10n = AppLocalizations.of(context);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          l10n.ugcLeaveConfirmTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          l10n.ugcLeaveConfirmMessage,
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: context.colors.textTertiary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.confirm,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    return leave ?? false;
   }
 
   Future<void> _saveDraft() async {
@@ -940,6 +976,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
+      _hasChanges = false;
       if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kPrefContentId, _contentId!);
@@ -2689,6 +2726,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _contentId = res['content_id'] as String? ?? _contentId;
       _contentStatus = res['status'] as String? ?? 'draft';
       _applyCharacterIdsFromResponse(res);
+      _hasChanges = false;
       if (_contentId != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kPrefContentId, _contentId!);
@@ -3753,17 +3791,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
-        if (_contentId != null) {
-          try {
-            if (_contentStatus == 'draft') {
-              await apiClient.saveContentDraft(
-                _buildContentPayload(draft: true),
-              );
-            } else if (_contentStatus == 'saved') {
-              await apiClient.updateContent(_contentId!, _buildUpdatePayload());
-            }
-          } catch (_) {}
-        }
+        if (_hasChanges && !await _confirmDiscardChanges()) return;
         if (context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
