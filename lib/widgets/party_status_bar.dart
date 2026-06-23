@@ -37,7 +37,7 @@ class PartyStatusBar extends StatelessWidget {
           ...party.members.values
               .map((m) => _buildAvatar(context, m)),
           const Spacer(),
-          if (showSubmitCount) ...[
+          if (showSubmitCount)
             Text(
               '$submittedCount/$activeCount',
               style: TextStyle(
@@ -47,12 +47,6 @@ class PartyStatusBar extends StatelessWidget {
                 fontSize: 11,
               ),
             ),
-            const SizedBox(width: 8),
-          ],
-          Text(
-            '턴 ${party.turnCount}',
-            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
-          ),
         ],
       ),
     );

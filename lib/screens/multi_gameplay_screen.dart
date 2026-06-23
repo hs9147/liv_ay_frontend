@@ -805,6 +805,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       ),
                       const SizedBox(width: 6),
                       _buildVideoGenButton(),
+                      const Spacer(),
+                      Text(
+                        '턴 ${party.turnCount}',
+                        style: TextStyle(
+                            color: context.colors.textTertiary, fontSize: 12),
+                      ),
                     ],
                   ),
                 ),
@@ -920,14 +926,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       isProcessing,
                 ),
 
-              // 파티 상태 바 (턴 타이머 아래)
-              _buildPartyStatusBar(party, room, uid),
-
-              // 장면 영역
+              // 장면 영역 (파티 상태 바 + 씬, 우측 플로팅 버튼은 턴 타이머 바로 아래부터)
               Expanded(
                 child: Stack(
                   children: [
                     Positioned.fill(
+                      child: Column(
+                        children: [
+                          // 파티 상태 바 (턴 타이머 아래)
+                          _buildPartyStatusBar(party, room, uid),
+                          Expanded(
                       child: isProcessing
                     ? Center(
                         child: Column(
@@ -981,8 +989,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                   ],
                                 ),
                               ),
+                          ),
+                        ],
+                      ),
                     ),
-                    // 우측 메뉴 (대기시간 바 아래): 알림·채팅·추방·솔로·나가기
+                    // 우측 메뉴 (턴 타이머 아래): 알림·채팅·추방·솔로·나가기
                     Positioned(
                       top: 4,
                       right: 8,
