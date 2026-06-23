@@ -459,13 +459,12 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
                 if (jsonStr.isEmpty) continue;
                 try {
                   final data = jsonDecode(jsonStr) as Map<String, dynamic>;
-                  final room = MultiInstance.fromJson(data);
+                  final room = _mergeScenesDuringProcessing(
+                    MultiInstance.fromJson(data),
+                  );
                   final myPartyId = room.myPartyId(_currentUid);
                   final party = myPartyId != null ? room.parties[myPartyId] : null;
                   final partyScene = party?.displayScene;
-                  if (party != null && partyScene == null && party.displaySceneStatus == null) {
-                    debugPrint('[SSE] displayScene=null, status=${party.displaySceneStatus}, currentSceneStatus=${party.currentSceneStatus}');
-                  }
                   state = state.copyWith(
                     room: () => room,
                     isLoading: false,
@@ -527,6 +526,29 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     _sseSub = null;
     _sseClient?.close();
     _sseClient = null;
+  }
+
+  /// processing 중인 파티의 displayScene을 이전 상태에서 유지한다.
+  MultiInstance _mergeScenesDuringProcessing(MultiInstance incoming) {
+    final prev = state.room;
+    if (prev == null) return incoming;
+    final merged = <String, Party>{};
+    bool changed = false;
+    for (final entry in incoming.parties.entries) {
+      final newParty = entry.value;
+      final oldParty = prev.parties[entry.key];
+      if (newParty.displaySceneStatus == 'processing' &&
+          newParty.displayScene == null &&
+          oldParty?.displayScene != null) {
+        merged[entry.key] = newParty.copyWith(
+          displayScene: () => oldParty!.displayScene,
+        );
+        changed = true;
+      } else {
+        merged[entry.key] = newParty;
+      }
+    }
+    return changed ? incoming.copyWith(parties: merged) : incoming;
   }
 
   // ── 내부 헬퍼 ─────────────────────────────────────────────────

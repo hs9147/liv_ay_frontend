@@ -934,22 +934,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           // 파티 상태 바 (턴 타이머 아래)
                           _buildPartyStatusBar(party, room, uid),
                           Expanded(
-                      child: isProcessing
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(
-                                color: context.colors.textTertiary),
-                            SizedBox(height: 12),
-                            Text(
-                              AppLocalizations.of(context).gameMultiSceneProcessing,
-                              style: TextStyle(color: context.colors.textTertiary),
-                            ),
-                          ],
-                        ),
-                      )
-                    : party.displaySceneStatus == 'error'
+                      child: party.displaySceneStatus == 'error'
                         ? Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -969,10 +954,34 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                             ),
                           )
                         : displayScene != null
-                            ? _buildSceneView(displayScene, state.isWaiting,
-                                showChoices: !((myMember?.actionSubmitted ??
-                                        false) ||
-                                    state.isWaiting))
+                            ? Stack(
+                                children: [
+                                  _buildSceneView(displayScene, state.isWaiting || isProcessing,
+                                      showChoices: !isProcessing && !((myMember?.actionSubmitted ??
+                                              false) ||
+                                          state.isWaiting)),
+                                  if (isProcessing)
+                                    Positioned.fill(
+                                      child: Container(
+                                        color: context.colors.scaffoldBg.withOpacity(0.4),
+                                        child: Center(
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              CircularProgressIndicator(
+                                                  color: context.colors.textTertiary),
+                                              SizedBox(height: 12),
+                                              Text(
+                                                AppLocalizations.of(context).gameMultiSceneProcessing,
+                                                style: TextStyle(color: context.colors.textTertiary),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              )
                             : Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
