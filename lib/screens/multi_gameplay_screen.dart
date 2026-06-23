@@ -20,6 +20,7 @@ import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
 import '../widgets/notification_panel.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import '../widgets/rating_stars.dart';
 import '../l10n/app_localizations.dart';
 import 'store_screen.dart';
 
@@ -1660,21 +1661,58 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () async {
               Navigator.pop(ctx);
+              final contentId = room?.contentId ?? '';
               setState(() => _leavingParty = true);
+              bool shouldRate = false;
               try {
                 if (isHost) {
-                  await ref.read(multiGameProvider.notifier).endGame();
+                  shouldRate =
+                      await ref.read(multiGameProvider.notifier).endGame();
                 } else {
-                  await ref.read(multiGameProvider.notifier).leaveParty();
+                  shouldRate =
+                      await ref.read(multiGameProvider.notifier).leaveParty();
                 }
               } finally {
                 if (mounted) setState(() => _leavingParty = false);
+              }
+              if (mounted && shouldRate && contentId.isNotEmpty) {
+                await _showRatingDialog(contentId);
               }
               if (mounted) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
             child: Text(isHost ? l10n.gameMultiExitEnd : l10n.gameMultiExitLeave),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showRatingDialog(String contentId) async {
+    final l10n = AppLocalizations.of(context);
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(l10n.gameRatingDialogTitle,
+            style: TextStyle(color: context.colors.textPrimary)),
+        content: RatingStarsWidget(
+          contentId: contentId,
+          onRated: () {
+            Future.delayed(const Duration(milliseconds: 500), () {
+              if (dctx.mounted && Navigator.canPop(dctx)) Navigator.pop(dctx);
+            });
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (dctx.mounted && Navigator.canPop(dctx)) Navigator.pop(dctx);
+            },
+            child: Text(l10n.gameRatingLater,
+                style: const TextStyle(color: Colors.grey)),
           ),
         ],
       ),

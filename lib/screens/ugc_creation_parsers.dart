@@ -132,6 +132,15 @@ String _asString(dynamic value, {String fallback = ''}) {
   return text.isEmpty ? fallback : text;
 }
 
+/// 종족 정규화: 인간(기본값)은 빈 값으로 취급해 'human' 강제/표시를 방지한다.
+/// 인간이 아닌 종족만 그대로 반영한다.
+String _normalizeRace(dynamic value) {
+  final r = _asString(value);
+  if (r.isEmpty) return '';
+  if (r.toLowerCase() == 'human' || r == '인간') return '';
+  return r;
+}
+
 /// 입력 필드의 최대 글자 수를 넘는 내용을 잘라낸다 (불러오기 시 초과 데이터 방지)
 String _capLength(String value, int maxLength) =>
     value.length > maxLength ? value.substring(0, maxLength) : value;
