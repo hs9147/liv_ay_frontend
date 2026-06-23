@@ -773,10 +773,12 @@ class ApiClient {
     String partyId, {
     int? choiceId,
     String? customText,
+    String? style,
   }) async {
     final body = <String, dynamic>{};
     if (choiceId != null) body['choice_id'] = choiceId;
     if (customText != null && customText.isNotEmpty) body['custom_text'] = customText;
+    if (style != null && style.isNotEmpty) body['style'] = style;
     return await _post('/multi/$instanceId/party/$partyId/next', data: body);
   }
 
