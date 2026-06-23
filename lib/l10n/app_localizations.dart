@@ -244,6 +244,19 @@ class AppLocalizations {
   String get reportTypeLabel => _t('reportTypeLabel');
   String get reportReasonLabel => _t('reportReasonLabel');
   String get reportDetailLabel => _t('reportDetailLabel');
+  // 사용자 신고 + 고객센터
+  String get reportUserTitle => _t('reportUserTitle');
+  String reportUserConfirm(String name) => _f('reportUserConfirm', {'name': name});
+  String get supportCenterTitle => _t('supportCenterTitle');
+  String get supportCenterSubtitle => _t('supportCenterSubtitle');
+  String get supportInquiry => _t('supportInquiry');
+  String get supportReport => _t('supportReport');
+  String get supportTerms => _t('supportTerms');
+  String get supportInquiryHint => _t('supportInquiryHint');
+  String get supportReportHint => _t('supportReportHint');
+  String get supportSubmit => _t('supportSubmit');
+  String get supportSubmitted => _t('supportSubmitted');
+  String get termsTitle => _t('termsTitle');
   // Pro Subscription Screen
   String get proAppbarTitle => _t('proAppbarTitle');
   String get proCurrentPlan => _t('proCurrentPlan');
@@ -1038,6 +1051,18 @@ class AppLocalizations {
   // placeholder — filled in subsequent steps
   static const Map<String, String> _ko = {
     'cancel': '취소', 'confirm': '확인', 'delete': '삭제', 'close': '닫기',
+    'reportUserTitle': '사용자 신고',
+    'reportUserConfirm': "'{name}'님을 신고하시겠습니까? 신고 대화 내용이 저장됩니다.",
+    'supportCenterTitle': '고객센터',
+    'supportCenterSubtitle': '문의, 신고, 약관 조회',
+    'supportInquiry': '문의하기',
+    'supportReport': '신고하기',
+    'supportTerms': '약관 조회',
+    'supportInquiryHint': '문의 내용을 입력하세요.',
+    'supportReportHint': '신고 내용을 입력하세요.',
+    'supportSubmit': '제출',
+    'supportSubmitted': '접수되었습니다. 검토 후 조치됩니다.',
+    'termsTitle': '이용약관 및 개인정보 처리방침',
     'save': '저장', 'retry': '재시도', 'none': '없음', 'later': '나중에',
     'complete': '완료', 'allowed': '허용', 'denied': '불허',
     'possible': '가능', 'impossible': '불가',
@@ -1960,6 +1985,18 @@ class AppLocalizations {
   static const Map<String, String> _en = {
     // Common
     'cancel': 'Cancel', 'confirm': 'OK', 'delete': 'Delete', 'close': 'Close',
+    'reportUserTitle': 'Report user',
+    'reportUserConfirm': "Report '{name}'? The reported conversation will be saved.",
+    'supportCenterTitle': 'Support',
+    'supportCenterSubtitle': 'Inquiry, report, terms',
+    'supportInquiry': 'Contact us',
+    'supportReport': 'Report',
+    'supportTerms': 'View terms',
+    'supportInquiryHint': 'Enter your inquiry.',
+    'supportReportHint': 'Enter report details.',
+    'supportSubmit': 'Submit',
+    'supportSubmitted': 'Submitted. We will review and take action.',
+    'termsTitle': 'Terms of Service & Privacy Policy',
     'save': 'Save', 'retry': 'Retry', 'none': 'None', 'later': 'Later',
     'complete': 'Done', 'allowed': 'Allowed', 'denied': 'Denied',
     'possible': 'Allowed', 'impossible': 'Not Allowed',
@@ -2926,6 +2963,18 @@ class AppLocalizations {
   static const Map<String, String> _ja = {
     // Common
     'cancel': 'キャンセル', 'confirm': 'OK', 'delete': '削除', 'close': '閉じる',
+    'reportUserTitle': 'ユーザー通報',
+    'reportUserConfirm': "'{name}'を通報しますか？通報した会話内容が保存されます。",
+    'supportCenterTitle': 'カスタマーセンター',
+    'supportCenterSubtitle': 'お問い合わせ・通報・規約',
+    'supportInquiry': 'お問い合わせ',
+    'supportReport': '通報',
+    'supportTerms': '規約を見る',
+    'supportInquiryHint': 'お問い合わせ内容を入力してください。',
+    'supportReportHint': '通報内容を入力してください。',
+    'supportSubmit': '送信',
+    'supportSubmitted': '受け付けました。確認後に対応します。',
+    'termsTitle': '利用規約・プライバシーポリシー',
     'save': '保存', 'retry': '再試行', 'none': 'なし', 'later': '後で',
     'complete': '完了', 'allowed': '許可', 'denied': '拒否',
     'possible': '可能', 'impossible': '不可',
@@ -3783,6 +3832,18 @@ class AppLocalizations {
   static const Map<String, String> _zh = {
     // Common
     'cancel': '取消', 'confirm': '确定', 'delete': '删除', 'close': '关闭',
+    'reportUserTitle': '举报用户',
+    'reportUserConfirm': "举报'{name}'吗？举报的对话内容将被保存。",
+    'supportCenterTitle': '客服中心',
+    'supportCenterSubtitle': '咨询、举报、条款',
+    'supportInquiry': '联系我们',
+    'supportReport': '举报',
+    'supportTerms': '查看条款',
+    'supportInquiryHint': '请输入咨询内容。',
+    'supportReportHint': '请输入举报内容。',
+    'supportSubmit': '提交',
+    'supportSubmitted': '已受理，我们会审核并处理。',
+    'termsTitle': '服务条款与隐私政策',
     'save': '保存', 'retry': '重试', 'none': '无', 'later': '稍后',
     'complete': '完成', 'allowed': '允许', 'denied': '拒绝',
     'possible': '可以', 'impossible': '不可以',

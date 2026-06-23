@@ -839,6 +839,32 @@ class ApiClient {
     return (res as Map?)?['media'] as List? ?? [];
   }
 
+  // ── 사용자 신고 ─────────────────────────────────────────
+  Future<Map<String, dynamic>> reportMultiUser(
+    String instanceId,
+    String reportedUid, {
+    String messageType = 'party',
+    List<Map<String, dynamic>> conversation = const [],
+    String reason = '',
+  }) async => await _post(
+    '/multi/$instanceId/report',
+    data: {
+      'reported_uid': reportedUid,
+      'message_type': messageType,
+      'conversation': conversation,
+      'reason': reason,
+    },
+  );
+
+  // ── 고객센터 문의/신고 ───────────────────────────────────
+  Future<Map<String, dynamic>> createSupportInquiry(
+    String type,
+    String content,
+  ) async => await _post(
+    '/support/inquiry',
+    data: {'type': type, 'content': content},
+  );
+
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>
       '$baseUrl/multi/room/$instanceId/stream';

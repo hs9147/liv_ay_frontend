@@ -11,6 +11,7 @@ import 'settings_screen.dart';
 import 'creator_dashboard.dart';
 import 'transactions_screen.dart';
 import 'usage_screen.dart';
+import 'customer_center_screen.dart';
 
 class MypageMenu extends ConsumerWidget {
   const MypageMenu({super.key});
@@ -99,6 +100,17 @@ class MypageMenu extends ConsumerWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+          Divider(color: context.colors.divider, height: 1),
+          _buildMenuItem(
+            context,
+            icon: Icons.support_agent_outlined,
+            title: l10n.supportCenterTitle,
+            subtitle: l10n.supportCenterSubtitle,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CustomerCenterScreen()),
             ),
           ),
           Divider(color: context.colors.divider, height: 1),
