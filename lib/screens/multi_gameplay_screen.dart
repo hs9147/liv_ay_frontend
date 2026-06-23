@@ -773,10 +773,34 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             children: [
               SizedBox(height: MediaQuery.of(context).padding.top),
 
-              // 파티 상태 바 (내 파티 제출 현황)
-              _buildPartyStatusBar(party, room, uid),
+              // 생성 메뉴 (화풍·이미지·비디오) — 진행현황행 위 좌측
+              if (displayScene != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  child: Row(
+                    children: [
+                      _buildStyleChip(),
+                      const SizedBox(width: 6),
+                      _buildMediaGenButton(
+                        icon: Icons.image_outlined,
+                        label: '2💎',
+                        isLoading: _isGeneratingMedia,
+                        onTap: (_isGeneratingMedia || _isGeneratingVideo)
+                            ? null
+                            : () async {
+                                if (await _confirmMediaGen('2💎',
+                                    title: AppLocalizations.of(context).gameImageGenTitle)) {
+                                  _generateSceneImage(displayScene.sceneId);
+                                }
+                              },
+                      ),
+                      const SizedBox(width: 6),
+                      _buildVideoGenButton(),
+                    ],
+                  ),
+                ),
 
-              // 게임 진행현황 (좌: 턴·파티 배지, 우: 화풍·이미지·비디오 생성)
+              // 게임 진행현황 배지 (싱글/멀티, 모드, 시간제한, 솔로/개별)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                 child: Row(
@@ -838,25 +862,34 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         ),
                       ),
                     ],
-                    const Spacer(),
-                    if (displayScene != null) ...[
-                      _buildStyleChip(),
+                    if (isSoloMode || room.individualActivityAllowed) ...[
                       const SizedBox(width: 6),
-                      _buildMediaGenButton(
-                        icon: Icons.image_outlined,
-                        label: '2💎',
-                        isLoading: _isGeneratingMedia,
-                        onTap: (_isGeneratingMedia || _isGeneratingVideo)
-                            ? null
-                            : () async {
-                                if (await _confirmMediaGen('2💎',
-                                    title: AppLocalizations.of(context).gameImageGenTitle)) {
-                                  _generateSceneImage(displayScene.sceneId);
-                                }
-                              },
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: (isSoloMode ? Colors.orangeAccent : Colors.blueAccent)
+                              .withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(isSoloMode ? Icons.person : Icons.alt_route,
+                                color: isSoloMode ? Colors.orangeAccent : Colors.blueAccent,
+                                size: 10),
+                            const SizedBox(width: 3),
+                            Text(
+                              isSoloMode
+                                  ? AppLocalizations.of(context).gameMultiModeSolo
+                                  : AppLocalizations.of(context).gameMultiModeIndividual,
+                              style: TextStyle(
+                                color: isSoloMode ? Colors.orangeAccent : Colors.blueAccent,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 6),
-                      _buildVideoGenButton(),
                     ],
                   ],
                 ),
@@ -878,9 +911,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       isProcessing,
                 ),
 
-              // 솔로 모드 / 개별행동 모드 배지
-              if (isSoloMode || room.individualActivityAllowed)
-                _buildModeBadge(isSoloMode, room.individualActivityAllowed),
+              // 파티 상태 바 (턴 타이머 아래)
+              _buildPartyStatusBar(party, room, uid),
 
               // 장면 영역
               Expanded(
@@ -1083,35 +1115,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             : memberUid.substring(0, 6);
         _proposeExpel(memberUid, nick);
       },
-    );
-  }
-
-  Widget _buildModeBadge(bool isSolo, bool isIndividual) {
-    String label;
-    Color color;
-    IconData icon;
-    if (isSolo) {
-      label = AppLocalizations.of(context).gameMultiModeSolo;
-      color = Colors.orangeAccent;
-      icon = Icons.person;
-    } else {
-      label = AppLocalizations.of(context).gameMultiModeIndividual;
-      color = Colors.blueAccent;
-      icon = Icons.alt_route;
-    }
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      color: color.withOpacity(0.12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: color, size: 14),
-          const SizedBox(width: 6),
-          Text(label,
-              style: TextStyle(color: color, fontSize: 12)),
-        ],
-      ),
     );
   }
 
