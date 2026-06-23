@@ -1502,8 +1502,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     }
 
     return Scaffold(
-      body: Stack(
-        children: [
+      // 직접 입력 중 빈 화면을 터치하면 키패드 닫기
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Stack(
+          children: [
           // 1층: 배경 이미지 (없으면 검정)
           Positioned.fill(
             child: _currentBgUrl.isNotEmpty
@@ -1699,6 +1703,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               controller: _inputController,
                               enabled: !isWaitingAI,
                               style: TextStyle(color: context.colors.textPrimary),
+                              // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.newline,
+                              minLines: 1,
+                              maxLines: 5,
                               decoration: InputDecoration(
                                 hintText: AppLocalizations.of(
                                   context,
@@ -1715,14 +1724,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   borderSide: BorderSide.none,
                                 ),
                               ),
-                              onSubmitted: (text) {
-                                if (text.trim().isNotEmpty && !isWaitingAI) {
-                                  _inputController.clear();
-                                  ref
-                                      .read(gameStateProvider.notifier)
-                                      .applyAction(customText: text.trim());
-                                }
-                              },
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1973,6 +1974,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
             ),
         ],
+        ),
       ),
     );
   }
