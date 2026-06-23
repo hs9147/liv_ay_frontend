@@ -558,6 +558,20 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  /// 커버/캐릭터 이미지를 '없음'으로 초기화.
+  Future<Map<String, dynamic>> clearContentImage(
+    String contentId,
+    String target, {
+    String? characterId,
+  }) async {
+    final res = await _post('/media/clear', data: {
+      'content_id': contentId,
+      'target': target,
+      if (characterId != null) 'character_id': characterId,
+    });
+    return res as Map<String, dynamic>? ?? {};
+  }
+
   Future<Map<String, dynamic>> getContentCoverImages(String contentId) async {
     final res = await _get('/media/content/$contentId/cover');
     return res as Map<String, dynamic>? ?? {};
