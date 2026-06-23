@@ -523,41 +523,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     await ref.read(multiGameProvider.notifier).toggleSolo();
   }
 
-  // ── 추방 투표 발의 ────────────────────────────────────────────
-
-  void _proposeExpel(String targetUid, String targetNickname) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.colors.cardBg,
-        title: Text(AppLocalizations.of(context).gameMultiExpelVoteTitle,
-            style: TextStyle(color: context.colors.textPrimary)),
-        content: Text(
-          AppLocalizations.of(context).gameMultiExpelVoteContent(targetNickname),
-          style: TextStyle(color: context.colors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel,
-                style: TextStyle(color: context.colors.textTertiary)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ref
-                  .read(multiGameProvider.notifier)
-                  .proposeExpel(targetUid);
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.error),
-            child: Text(AppLocalizations.of(context).gameMultiExpelVoteButton),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── 직접 입력 주소록 ──────────────────────────────────────────
 
   void _insertContact(String token) {
@@ -1155,14 +1120,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       room: room,
       myUid: myUid,
       characterImages: _characterImages,
-      onMemberLongPress: (memberUid) {
-        if (memberUid == myUid) return;
-        final player = room.roomPlayers[memberUid];
-        final nick = player?.nickname.isNotEmpty == true
-            ? player!.nickname
-            : memberUid.substring(0, 6);
-        _proposeExpel(memberUid, nick);
-      },
     );
   }
 
@@ -1568,11 +1525,112 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 _confirmEndGame();
               },
             ),
+            if (room != null)
+              ListTile(
+                leading: const Icon(Icons.flag_outlined, color: Colors.orangeAccent),
+                title: Text(
+                  l10n.supportReport,
+                  style: TextStyle(color: context.colors.textPrimary),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showReportMemberPicker(room);
+                },
+              ),
             const SizedBox(height: 8),
           ],
         ),
       ),
     );
+  }
+
+  void _showReportMemberPicker(MultiInstance room) {
+    final l10n = AppLocalizations.of(context);
+    final others = room.roomPlayers.entries
+        .where((e) => e.key != (_myUid ?? ''))
+        .toList();
+    if (others.isEmpty) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(l10n.reportUserTitle,
+            style: TextStyle(color: context.colors.textPrimary)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: others.map((e) {
+            final nick = e.value.nickname.isNotEmpty
+                ? e.value.nickname
+                : e.key.substring(0, 6);
+            return ListTile(
+              title: Text(nick, style: TextStyle(color: context.colors.textPrimary)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _reportMember(room.instanceId, e.key, nick);
+              },
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reportMember(String instanceId, String uid, String nick) async {
+    final l10n = AppLocalizations.of(context);
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(l10n.reportUserTitle,
+            style: TextStyle(color: context.colors.textPrimary)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.reportUserConfirm(nick),
+                style: TextStyle(color: context.colors.textSecondary, fontSize: 13)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonCtrl,
+              maxLength: 200,
+              maxLines: 2,
+              style: TextStyle(color: context.colors.textPrimary),
+              decoration: InputDecoration(
+                hintText: l10n.supportReportHint,
+                hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.reportSubmitLabel,
+                style: const TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await apiClient.reportMultiUser(instanceId, uid,
+          reason: reasonCtrl.text.trim());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.reportSuccessWithNote)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.reportFailed)),
+        );
+      }
+    }
   }
 
   void _confirmEndGame() {

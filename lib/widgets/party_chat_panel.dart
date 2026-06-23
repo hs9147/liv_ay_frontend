@@ -843,7 +843,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                   ),
                 ),
               ),
-              if (!isMe)
+              if (!isMe) ...[
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 2),
                   child: Text(
@@ -851,11 +851,95 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                     style: TextStyle(color: context.colors.textDisabled, fontSize: 10),
                   ),
                 ),
+                InkWell(
+                  onTap: () => _reportUser(msg),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 2, bottom: 2),
+                    child: Icon(Icons.flag_outlined,
+                        size: 14, color: context.colors.textDisabled),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _reportUser(ChatMessage msg) async {
+    final l10n = AppLocalizations.of(context);
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(l10n.reportUserTitle,
+            style: TextStyle(color: context.colors.textPrimary)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.reportUserConfirm(_displayName(msg)),
+                style: TextStyle(color: context.colors.textSecondary, fontSize: 13)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonCtrl,
+              maxLength: 200,
+              maxLines: 2,
+              style: TextStyle(color: context.colors.textPrimary),
+              decoration: InputDecoration(
+                hintText: l10n.reportDetailPlaceholder,
+                hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.reportSubmitLabel,
+                style: const TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final isDm = msg.type == ChatType.dm;
+    final src = isDm ? _dmMsgs : _partyMsgs;
+    final conversation = src
+        .where((m) => m.senderUid == msg.senderUid || m.senderUid == widget.myUid)
+        .map((m) => <String, dynamic>{
+              'sender_uid': m.senderUid,
+              'sender_nickname': m.senderNickname,
+              'content': m.content,
+              'sent_at': m.sentAt?.toIso8601String(),
+            })
+        .toList();
+    try {
+      await apiClient.reportMultiUser(
+        widget.instanceId,
+        msg.senderUid,
+        messageType: isDm ? 'dm' : 'party',
+        conversation: conversation,
+        reason: reasonCtrl.text.trim(),
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.reportSuccessWithNote)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.reportFailed)),
+        );
+      }
+    }
   }
 
   Widget _buildMediaGallery() {

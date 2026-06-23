@@ -558,6 +558,20 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  /// 커버/캐릭터 이미지를 '없음'으로 초기화.
+  Future<Map<String, dynamic>> clearContentImage(
+    String contentId,
+    String target, {
+    String? characterId,
+  }) async {
+    final res = await _post('/media/clear', data: {
+      'content_id': contentId,
+      'target': target,
+      if (characterId != null) 'character_id': characterId,
+    });
+    return res as Map<String, dynamic>? ?? {};
+  }
+
   Future<Map<String, dynamic>> getContentCoverImages(String contentId) async {
     final res = await _get('/media/content/$contentId/cover');
     return res as Map<String, dynamic>? ?? {};
@@ -838,6 +852,32 @@ class ApiClient {
     );
     return (res as Map?)?['media'] as List? ?? [];
   }
+
+  // ── 사용자 신고 ─────────────────────────────────────────
+  Future<Map<String, dynamic>> reportMultiUser(
+    String instanceId,
+    String reportedUid, {
+    String messageType = 'party',
+    List<Map<String, dynamic>> conversation = const [],
+    String reason = '',
+  }) async => await _post(
+    '/multi/$instanceId/report',
+    data: {
+      'reported_uid': reportedUid,
+      'message_type': messageType,
+      'conversation': conversation,
+      'reason': reason,
+    },
+  );
+
+  // ── 고객센터 문의/신고 ───────────────────────────────────
+  Future<Map<String, dynamic>> createSupportInquiry(
+    String type,
+    String content,
+  ) async => await _post(
+    '/support/inquiry',
+    data: {'type': type, 'content': content},
+  );
 
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>

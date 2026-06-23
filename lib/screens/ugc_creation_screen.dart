@@ -490,6 +490,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  /// 커버/캐릭터 이미지를 '없음'으로 초기화.
+  Future<void> _clearContentImage({
+    required String target,
+    String? characterId,
+    required VoidCallback onCleared,
+  }) async {
+    final id = _contentId;
+    if (id == null) return;
+    try {
+      await apiClient.clearContentImage(id, target, characterId: characterId);
+      if (mounted) onCleared();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).ugcMediaLibError)),
+        );
+      }
+    }
+  }
+
   Future<void> _loadExistingContent({String? contentId}) async {
     final id = contentId ?? widget.contentId!;
     setState(() => _isLoading = true);
@@ -542,7 +562,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   hidden: _asString(st['hidden']),
                   forbidden: _asString(st['forbidden']),
                   talent: _asString(st['talent']),
-                  imageUrl: st['base_image_url'] as String?,
+                  imageUrl: (st['base_image_url'] as String?)?.isNotEmpty == true
+                      ? st['base_image_url'] as String?
+                      : null,
                   characterId: c['character_id'] as String?,
                   ageGroup: _validAgeGroup(st['age_group']),
                   background: _asString(beh['background']),
@@ -645,8 +667,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         }
       }
       final bg = data['background'] as Map<String, dynamic>?;
-      _coverImageUrl =
-          data['thumbnail_url'] as String? ?? bg?['image_url'] as String?;
+      final thumb = data['thumbnail_url'] as String?;
+      _coverImageUrl = (thumb != null && thumb.isNotEmpty)
+          ? thumb
+          : bg?['image_url'] as String?;
       _maxPlayers = ((data['max_players'] as int?) ?? 1).clamp(1, 10);
       final rawMode = data['game_mode'] as String? ?? 'sync';
       _gameMode = const {'sync', 'async'}.contains(rawMode) ? rawMode : 'sync';
@@ -1390,14 +1414,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         (item) => (item['type'] as String? ?? '') == 'cover',
                       )
                       .toList();
-                  if (imageItems.isEmpty) {
-                    return Center(
-                      child: Text(
-                        AppLocalizations.of(context).ugcCoverPickerEmpty,
-                        style: TextStyle(color: context.colors.textTertiary),
-                      ),
-                    );
-                  }
                   return GridView.builder(
                     controller: controller,
                     padding: const EdgeInsets.all(12),
@@ -1408,9 +1424,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           mainAxisSpacing: 6,
                           childAspectRatio: 2 / 3,
                         ),
-                    itemCount: imageItems.length,
+                    // index 0 = '없음'(선택 해제), 이후 보관함 이미지
+                    itemCount: imageItems.length + 1,
                     itemBuilder: (_, i) {
-                      final item = imageItems[i];
+                      if (i == 0) {
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            _clearContentImage(
+                              target: 'cover',
+                              onCleared: () =>
+                                  setState(() => _coverImageUrl = null),
+                            );
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: context.colors.border),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.block,
+                                    color: context.colors.textTertiary),
+                                const SizedBox(height: 4),
+                                Text(
+                                  AppLocalizations.of(context).none,
+                                  style: TextStyle(
+                                      color: context.colors.textTertiary,
+                                      fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                      final item = imageItems[i - 1];
                       final url = item['url'] as String? ?? '';
                       return GestureDetector(
                         onTap: () {
@@ -2078,8 +2127,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         context: context,
         builder: (ctx) => _MediaPickerDialog(images: charImages),
       );
-      final selectedUrl = selected?['url'] as String? ?? '';
-      final mediaId = selected?['id'] as String? ?? '';
+      if (selected == null || !mounted) return;
+      if (selected['clear'] == true) {
+        await _clearContentImage(
+          target: 'character',
+          characterId: charId,
+          onCleared: () => setState(() => c.imageUrl = null),
+        );
+        return;
+      }
+      final selectedUrl = selected['url'] as String? ?? '';
+      final mediaId = selected['id'] as String? ?? '';
       if (selectedUrl.isNotEmpty && mediaId.isNotEmpty && mounted) {
         await _applyContentImage(
           mediaId: mediaId,
@@ -6365,52 +6423,69 @@ class _MediaPickerDialog extends StatelessWidget {
               ),
             ),
           ),
-          if (images.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(32),
-              child: Text(
-                AppLocalizations.of(context).ugcMediaPickerEmpty,
-                style: TextStyle(color: context.colors.textTertiary),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.5,
+            ),
+            child: GridView.builder(
+              padding: const EdgeInsets.all(12),
+              shrinkWrap: true,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.75,
               ),
-            )
-          else
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.5,
-              ),
-              child: GridView.builder(
-                padding: const EdgeInsets.all(12),
-                shrinkWrap: true,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  childAspectRatio: 0.75,
-                ),
-                itemCount: images.length,
-                itemBuilder: (ctx, idx) {
-                  final url = images[idx]['url'] as String? ?? '';
+              // index 0 = '없음'(선택 해제), 이후 보관함 이미지
+              itemCount: images.length + 1,
+              itemBuilder: (ctx, idx) {
+                if (idx == 0) {
                   return GestureDetector(
-                    onTap: () => Navigator.pop(ctx, images[idx]),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: CachedNetworkImage(
-                        imageUrl: url,
-                        cacheKey: images[idx]['id'] as String?,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => Container(
-                          color: context.colors.scaffoldBg.withValues(alpha: 0.26),
-                          child: Icon(
-                            Icons.broken_image,
-                            color: context.colors.border,
+                    onTap: () => Navigator.pop(ctx, {'clear': true}),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: context.colors.border),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.block, color: context.colors.textTertiary),
+                          const SizedBox(height: 4),
+                          Text(
+                            AppLocalizations.of(context).none,
+                            style: TextStyle(
+                                color: context.colors.textTertiary,
+                                fontSize: 12),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   );
-                },
-              ),
+                }
+                final item = images[idx - 1];
+                final url = item['url'] as String? ?? '';
+                return GestureDetector(
+                  onTap: () => Navigator.pop(ctx, item),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CachedNetworkImage(
+                      imageUrl: url,
+                      cacheKey: item['id'] as String?,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => Container(
+                        color: context.colors.scaffoldBg.withValues(alpha: 0.26),
+                        child: Icon(
+                          Icons.broken_image,
+                          color: context.colors.border,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
+          ),
           Padding(
             padding: const EdgeInsets.all(8),
             child: TextButton(
