@@ -105,84 +105,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     super.dispose();
   }
 
-  // ── 직접 입력 주소록 ──────────────────────────────────────────
-
-  void _insertContact(String name) {
-    final value = _inputController.value;
-    final text = value.text;
-    final selection = value.selection;
-    // 커서가 유효하지 않으면(아직 포커스 전 등) 끝에 삽입
-    final start = selection.isValid ? selection.start : text.length;
-    final end = selection.isValid ? selection.end : text.length;
-    final before = text.substring(0, start);
-    final after = text.substring(end);
-    final prefix = (before.isEmpty || before.endsWith(' ')) ? '' : ' ';
-    final suffix = (after.isEmpty || after.startsWith(' ')) ? '' : ' ';
-    final insert = '$prefix$name$suffix';
-    final newText = '$before$insert$after';
-    final cursor = start + insert.length;
-    _inputController.value = TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: cursor),
-    );
-  }
-
-  void _showContactsPicker() {
-    final l10n = AppLocalizations.of(context);
-    final gameState = ref.read(gameStateProvider);
-    // 지금까지 등장한 캐릭터 중 주인공을 제외하고 이름이 있는 콘텐츠 캐릭터만 노출
-    final contacts = <MapEntry<String, String>>[];
-    for (final id in gameState.knownCharIds) {
-      if (id == gameState.protagonistCharId) continue;
-      final name = gameState.charIdToName[id];
-      if (name != null && name.isNotEmpty) {
-        contacts.add(MapEntry(id, name));
-      }
-    }
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: context.colors.cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: contacts.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(l10n.gameMultiContactsEmpty,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: context.colors.textDisabled)),
-                )
-              : ListView(
-                  shrinkWrap: true,
-                  children: [
-                    const SizedBox(height: 8),
-                    Center(
-                      child: Text(l10n.gameMultiContactsTitle,
-                          style: TextStyle(
-                              color: context.colors.textPrimary,
-                              fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(height: 4),
-                    ...contacts.map((e) => ListTile(
-                          dense: true,
-                          title: Text(e.value,
-                              style: TextStyle(color: context.colors.textPrimary)),
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            _insertContact(e.value);
-                          },
-                        )),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-        );
-      },
-    );
-  }
-
   // ── 멀티플레이어 Firestore 구독 ───────────────────────────────
 
   void _subscribeFirestore() {
@@ -1677,27 +1599,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     // 직접 입력 (스크롤에서 제외, 하단 고정)
                     Row(
                       children: [
-                          if (gameState.knownCharIds.any((id) =>
-                              id != gameState.protagonistCharId &&
-                              (gameState.charIdToName[id]?.isNotEmpty ?? false))) ...[
-                            Container(
-                              decoration: BoxDecoration(
-                                color: context.colors.scaffoldBg.withValues(alpha: 0.85),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: IconButton(
-                                icon: Icon(
-                                  Icons.contacts_outlined,
-                                  color: isWaitingAI
-                                      ? context.colors.textDisabled
-                                      : context.colors.accent,
-                                ),
-                                tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
-                                onPressed: isWaitingAI ? null : _showContactsPicker,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                          ],
                           Expanded(
                             child: TextField(
                               controller: _inputController,
