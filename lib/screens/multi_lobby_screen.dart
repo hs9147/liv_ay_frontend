@@ -1538,14 +1538,14 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
             const SizedBox(height: 14),
 
             // 배경 이미지 스타일
-            _sectionLabel('배경 이미지 스타일'),
+            _sectionLabel(l10n.multiLobbyImageStyle),
             Row(
               children: [
-                _styleChip('anime', '애니'),
+                _styleChip('anime', l10n.multiLobbyImageStyleAnime),
                 const SizedBox(width: 8),
-                _styleChip('semi_realistic', '세미리얼'),
+                _styleChip('semi_realistic', l10n.multiLobbyImageStyleSemiReal),
                 const SizedBox(width: 8),
-                _styleChip('realistic', '리얼'),
+                _styleChip('realistic', l10n.multiLobbyImageStyleReal),
               ],
             ),
             const SizedBox(height: 14),
