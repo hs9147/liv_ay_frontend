@@ -56,8 +56,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _starting = false;
   // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
   bool _deleting = false;
-  // 게임 종료 후 새로고침 중 — 화면 비활성화 + 로딩 표시
-  bool _refreshing = false;
+  // 진입/게임 종료 후 전체 새로고침 중 — 화면 비활성화 + 로딩 표시
+  // 진입 시 곧바로 오버레이를 띄우기 위해 true로 시작한다.
+  bool _refreshing = true;
 
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
@@ -71,18 +72,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Future<void> _refreshAfterGame() async {
+  /// 홈 데이터 전체 새로고침: 기대작/인기작/최신작/세션 + 유저 + 등록 작품.
+  /// 모든 로딩이 끝날 때까지 대기한다. (당겨서 새로고침에서도 재사용)
+  Future<void> _fullRefresh() async {
+    ref.invalidate(featuredContentsProvider);
+    ref.invalidate(trendingContentsProvider);
+    ref.invalidate(recentContentsProvider);
+    ref.invalidate(gameSessionsProvider);
+    Future<void> ignoreErr(Future<dynamic> f) async {
+      try {
+        await f;
+      } catch (_) {}
+    }
+    await Future.wait([
+      ignoreErr(ref.read(userProvider.notifier).fetchMe()),
+      ignoreErr(_loadRegisteredWorks()),
+      ignoreErr(ref.read(featuredContentsProvider.future)),
+      ignoreErr(ref.read(trendingContentsProvider.future)),
+      ignoreErr(ref.read(recentContentsProvider.future)),
+      ignoreErr(ref.read(gameSessionsProvider.future)),
+    ]);
+  }
+
+  /// 전체 새로고침 + 완료까지 전체 화면 로딩 오버레이 표시 (진입/게임 종료 후).
+  Future<void> _refreshWithOverlay() async {
     if (!mounted) return;
     setState(() => _refreshing = true);
     try {
-      ref.invalidate(featuredContentsProvider);
-      ref.invalidate(trendingContentsProvider);
-      ref.invalidate(recentContentsProvider);
-      ref.invalidate(gameSessionsProvider);
-      await Future.wait([
-        ref.read(userProvider.notifier).fetchMe(),
-        _loadRegisteredWorks(),
-      ]);
+      await _fullRefresh();
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
@@ -98,7 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadRegisteredWorks();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshWithOverlay());
     _searchController = TextEditingController();
     _searchFocus = FocusNode()
       ..addListener(() {
@@ -140,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    await _refreshAfterGame();
+    await _refreshWithOverlay();
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -221,7 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    await _refreshAfterGame();
+    await _refreshWithOverlay();
   }
 
   /// 방 코드 입력으로 참여 (참여자)
@@ -310,7 +327,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    await _refreshAfterGame();
+    await _refreshWithOverlay();
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
@@ -344,7 +361,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       );
-      await _refreshAfterGame();
+      await _refreshWithOverlay();
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException) {
@@ -390,7 +407,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               MultiLobbyScreen(contentId: contentId, instanceId: instanceId),
         ),
       );
-      await _refreshAfterGame();
+      await _refreshWithOverlay();
       return;
     }
 
@@ -404,7 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
-    await _refreshAfterGame();
+    await _refreshWithOverlay();
   }
 
   Future<void> _showSlotFullDialog(String contentId) async {
@@ -735,16 +752,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           RefreshIndicator(
             color: context.colors.accent,
             backgroundColor: context.colors.dialogBg,
-            onRefresh: () async {
-              ref.invalidate(featuredContentsProvider);
-              ref.invalidate(trendingContentsProvider);
-              ref.invalidate(recentContentsProvider);
-              ref.invalidate(gameSessionsProvider);
-              await Future.wait([
-                ref.read(userProvider.notifier).fetchMe(),
-                _loadRegisteredWorks(),
-              ]);
-            },
+            onRefresh: _fullRefresh,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: 16.0),
