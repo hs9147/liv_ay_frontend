@@ -3289,7 +3289,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            '$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}',
+            _maxPlayers == 1
+                ? AppLocalizations.of(context).gameMultiStatusSingle
+                : '$_maxPlayers${AppLocalizations.of(context).ugcPlayersSuffix}',
             style: TextStyle(
               color: context.colors.textPrimary,
               fontSize: 14,
