@@ -309,7 +309,6 @@ class AppLocalizations {
   String get multiLobbyMyParty => _t('multiLobbyMyParty');
   String get multiLobbyRoomSettings => _t('multiLobbyRoomSettings');
   String get multiLobbyGameMode => _t('multiLobbyGameMode');
-  String get multiLobbyImageStyle => _t('multiLobbyImageStyle');
   String get multiLobbySyncMode => _t('multiLobbySyncMode');
   String get multiLobbyAsyncMode => _t('multiLobbyAsyncMode');
   String get multiLobbyMaxPlayers => _t('multiLobbyMaxPlayers');
@@ -1933,7 +1932,6 @@ class AppLocalizations {
     'multiLobbyMyParty': '내 파티',
     'multiLobbyRoomSettings': '방 설정',
     'multiLobbyGameMode': '게임 모드',
-    'multiLobbyImageStyle': '배경 이미지 스타일',
     'multiLobbySyncMode': '턴제 (전원 제출)',
     'multiLobbyAsyncMode': '실시간 (즉시 진행)',
     'multiLobbyMaxPlayers': '최대 인원',
@@ -2916,7 +2914,6 @@ class AppLocalizations {
     'multiLobbyMyParty': 'My Party',
     'multiLobbyRoomSettings': 'Room Settings',
     'multiLobbyGameMode': 'Game Mode',
-    'multiLobbyImageStyle': 'Background Image Style',
     'multiLobbySyncMode': 'Turn-Based (All Submit)',
     'multiLobbyAsyncMode': 'Real-Time (Instant)',
     'multiLobbyMaxPlayers': 'Max Players',
@@ -3792,7 +3789,6 @@ class AppLocalizations {
     'multiLobbyMyParty': 'マイパーティ',
     'multiLobbyRoomSettings': 'ルーム設定',
     'multiLobbyGameMode': 'ゲームモード',
-    'multiLobbyImageStyle': '背景画像スタイル',
     'multiLobbySyncMode': 'ターン制（全員提出）',
     'multiLobbyAsyncMode': 'リアルタイム（即時進行）',
     'multiLobbyMaxPlayers': '最大人数',
@@ -4661,7 +4657,6 @@ class AppLocalizations {
     'multiLobbyMyParty': '我的队伍',
     'multiLobbyRoomSettings': '房间设置',
     'multiLobbyGameMode': '游戏模式',
-    'multiLobbyImageStyle': '背景图片风格',
     'multiLobbySyncMode': '回合制（全员提交）',
     'multiLobbyAsyncMode': '实时（即时进行）',
     'multiLobbyMaxPlayers': '最大人数',
