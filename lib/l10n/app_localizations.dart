@@ -1671,6 +1671,8 @@ class AppLocalizations {
     'ugcEvalRegisterButton': '작품 등록하기',
     'ugcEvalReevalTimeLabel': '재평가 가능 시각',
     'ugcEvalReevalLater': '재평가는 1시간 이후에 가능합니다.',
+    'cf_intro': '소개',
+    'cf_race': '종족',
     'cf_personality': '성격', 'cf_speechStyle': '말투',
     'cf_appearance': '외형', 'cf_face': '얼굴',
     'cf_bodyType': '체형', 'cf_skinTone': '피부톤',
@@ -1682,6 +1684,8 @@ class AppLocalizations {
     'cf_values': '가치관', 'cf_restrictions': '제약',
     'cf_desires': '욕망', 'cf_abilities': '능력',
     'cf_trauma': '트라우마',
+    'cfh_intro': '캐릭터를 소개하는 100자 이내 요약',
+    'cfh_race': '예: 인간, 엘프, 드래곤',
     'cfh_personality': '예: 냉소하고 분석적, 따뜻하고 열정적',
     'cfh_speechStyle': '예: 존댓말, 반말, 전문용어 자주 사용',
     'cfh_appearance': '예: 빨간 머리카락, 큰 키, 검은 눈동자',
@@ -2634,6 +2638,8 @@ class AppLocalizations {
     'ugcEvalReevalTimeLabel': 'Re-evaluation available at',
     'ugcEvalReevalLater': 'Re-evaluation available after 1 hour.',
     // Character field labels
+    'cf_intro': 'Introduction',
+    'cf_race': 'Race',
     'cf_personality': 'Personality', 'cf_speechStyle': 'Speech Style',
     'cf_appearance': 'Appearance', 'cf_face': 'Face',
     'cf_bodyType': 'Body Type', 'cf_skinTone': 'Skin Tone',
@@ -2646,6 +2652,8 @@ class AppLocalizations {
     'cf_desires': 'Desires', 'cf_abilities': 'Abilities',
     'cf_trauma': 'Trauma',
     // Character field hints
+    'cfh_intro': 'A summary introducing the character (within 100 chars)',
+    'cfh_race': 'e.g. human, elf, dragon',
     'cfh_personality': 'e.g. cynical, analytical; warm, passionate',
     'cfh_speechStyle': 'e.g. formal, casual, technical jargon',
     'cfh_appearance': 'e.g. red hair, tall, dark eyes',
@@ -3590,6 +3598,8 @@ class AppLocalizations {
     'ugcEvalReevalTimeLabel': '再評価可能時刻',
     'ugcEvalReevalLater': '1時間後に再評価できます。',
     // Character field labels
+    'cf_intro': '紹介',
+    'cf_race': '種族',
     'cf_personality': '性格', 'cf_speechStyle': '話し方',
     'cf_appearance': '外見', 'cf_face': '顔',
     'cf_bodyType': '体型', 'cf_skinTone': '肌色',
@@ -3602,6 +3612,8 @@ class AppLocalizations {
     'cf_desires': '欲望', 'cf_abilities': '能力',
     'cf_trauma': 'トラウマ',
     // Character field hints
+    'cfh_intro': 'キャラクターを紹介する100文字以内の要約',
+    'cfh_race': '例：人間、エルフ、ドラゴン',
     'cfh_personality': '例：皮肉屋、分析的；温かい、情熱的',
     'cfh_speechStyle': '例：丁寧語、タメ口、専門用語',
     'cfh_appearance': '例：赤い髪、高身長、黒い瞳',
@@ -4461,6 +4473,8 @@ class AppLocalizations {
     'ugcEvalReevalTimeLabel': '可重新评估时间',
     'ugcEvalReevalLater': '1小时后可重新评估。',
     // Character field labels
+    'cf_intro': '简介',
+    'cf_race': '种族',
     'cf_personality': '性格', 'cf_speechStyle': '说话方式',
     'cf_appearance': '外貌', 'cf_face': '脸部',
     'cf_bodyType': '体型', 'cf_skinTone': '肤色',
@@ -4473,6 +4487,8 @@ class AppLocalizations {
     'cf_desires': '欲望', 'cf_abilities': '能力',
     'cf_trauma': '创伤',
     // Character field hints
+    'cfh_intro': '介绍角色的100字以内简介',
+    'cfh_race': '例：人类、精灵、龙',
     'cfh_personality': '例：愤世嫉俗、分析型；温暖、热情',
     'cfh_speechStyle': '例：正式、随意、专业术语',
     'cfh_appearance': '例：红发、高个子、黑眼睛',

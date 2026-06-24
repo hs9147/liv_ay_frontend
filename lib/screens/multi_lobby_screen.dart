@@ -1320,7 +1320,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     );
   }
 
-  /// 선택한 캐릭터의 이미지 + 배경(behavioral.background) 미리보기
+  /// 선택한 캐릭터의 이미지 + 소개(static.intro) 미리보기
   Widget _buildSelectedCharacterPreview(String charId) {
     final c = _contentCharacters.firstWhere(
       (c) => c['character_id'] == charId,
@@ -1328,11 +1328,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     );
     if (c.isEmpty) return const SizedBox.shrink();
     final stat = c['static'] as Map<String, dynamic>? ?? {};
-    final beh = c['behavioral'] as Map<String, dynamic>? ?? {};
     final imageUrl = stat['base_image_url'] as String? ?? '';
-    final background = beh['background'] as String? ?? '';
+    final intro = stat['intro'] as String? ?? '';
     final name = stat['name'] as String? ?? charId;
-    if (imageUrl.isEmpty && background.isEmpty) return const SizedBox.shrink();
+    if (imageUrl.isEmpty && intro.isEmpty) return const SizedBox.shrink();
 
     return Container(
       margin: const EdgeInsets.only(top: 8),
@@ -1371,10 +1370,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     fontSize: 13,
                   ),
                 ),
-                if (background.isNotEmpty) ...[
+                if (intro.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
-                    background,
+                    intro,
                     style: TextStyle(
                       color: context.colors.textTertiary,
                       fontSize: 11,

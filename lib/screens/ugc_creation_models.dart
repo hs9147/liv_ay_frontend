@@ -21,6 +21,7 @@ class _CharacterInput {
   // Static fields
   List<String> titles = []; // 호칭 목록 (예: ["공주님", "전하"])
   String name;
+  String intro; // 소개 (100자 이내 요약)
   String race;
   String personality;
   String speechStyle;
@@ -64,6 +65,7 @@ class _CharacterInput {
 
   _CharacterInput({
     this.name = '',
+    this.intro = '',
     this.race = '',
     this.personality = '',
     this.speechStyle = '',
@@ -162,6 +164,7 @@ class _EventInput {
 
 // ── 캐릭터 선택 가능 필드 목록 (key, label, hint) ────────────────────────────────
 const _kCharStaticFields = [
+  ('intro', '소개', '캐릭터를 소개하는 100자 이내 요약'),
   ('race', '종족', '예: 인간, 엘프, 드래곤'),
   ('personality', '성격', '예: 냉소하고 분석적, 따뜻하고 열정적'),
   ('speechStyle', '말투', '예: 존댓말, 반말, 전문용어 자주 사용'),

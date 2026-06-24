@@ -26,6 +26,7 @@ List<_CharacterInput> _parseExtractedCharacters(
         final dyn = c['dynamic'] is Map ? c['dynamic'] as Map : const {};
         final parsed = _CharacterInput(
           name: _asString(st['name'], fallback: _asString(c['name'])),
+          intro: _asString(st['intro']),
           gender: _asString(st['gender'], fallback: 'unknown'),
           personality: _asString(
             st['personality'],
