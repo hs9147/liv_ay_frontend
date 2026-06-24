@@ -198,7 +198,7 @@ class AppLocalizations {
   String get dashCashoutFailed => _t('dashCashoutFailed');
   // Profile condition labels
   String get conditionAttendanceDays => _t('conditionAttendanceDays');
-  String get conditionEvalScore90 => _t('conditionEvalScore90');
+  String get conditionEvalScore80 => _t('conditionEvalScore80');
   String get conditionUniqueUsers10 => _t('conditionUniqueUsers10');
   String get conditionPlayCount100 => _t('conditionPlayCount100');
   String get conditionUniqueUsers30 => _t('conditionUniqueUsers30');
@@ -1893,7 +1893,7 @@ class AppLocalizations {
     'reportSuccessWithNote': '신고가 접수되었습니다. 검토 후 조치됩니다.',
     // Profile condition labels
     'conditionAttendanceDays': '출석 일수',
-    'conditionEvalScore90': '흥행 기대치 90점+',
+    'conditionEvalScore80': '흥행 기대치 80점+',
     'conditionUniqueUsers10': '고유 플레이어 10명+',
     'conditionPlayCount100': '플레이수 100회+',
     'conditionUniqueUsers30': '고유 플레이어 30명+',
@@ -2868,7 +2868,7 @@ class AppLocalizations {
         'Report submitted. We will review and take action.',
     // Profile condition labels
     'conditionAttendanceDays': 'Attendance Days',
-    'conditionEvalScore90': 'Popularity Score 90+',
+    'conditionEvalScore80': 'Popularity Score 80+',
     'conditionUniqueUsers10': 'Unique Players 10+',
     'conditionPlayCount100': 'Play Count 100+',
     'conditionUniqueUsers30': 'Unique Players 30+',
