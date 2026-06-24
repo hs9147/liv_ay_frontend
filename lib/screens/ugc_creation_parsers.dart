@@ -61,6 +61,7 @@ List<_CharacterInput> _parseExtractedCharacters(
             (c['titles'] as List?)?.map((e) => e.toString()).toList() ?? [];
         parsed.isProtagonist = c['is_protagonist'] as bool? ?? false;
         parsed.isPlayable = st['is_playable'] as bool? ?? true;
+        parsed.requiredAppearance = st['required_appearance'] as bool? ?? false;
         final voice = st['voice_profile'];
         if (voice is Map) {
           const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];

@@ -919,6 +919,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 'pitch': c.voiceSettings.pitch,
                 'speed': c.voiceSettings.speed,
               },
+              'required_appearance': c.requiredAppearance,
               'is_playable': c.isPlayable,
             },
             'behavioral': {
