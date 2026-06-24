@@ -986,6 +986,7 @@ class AppLocalizations {
   String get ugcUnownedItemPurchaseError => _t('ugcUnownedItemPurchaseError');
   String get ugcMediaPickerTitle => _t('ugcMediaPickerTitle');
   String get ugcMediaPickerEmpty => _t('ugcMediaPickerEmpty');
+  String get ugcIncludeAllMedia => _t('ugcIncludeAllMedia');
   String get ugcCharNameEmpty => _t('ugcCharNameEmpty');
   String get ugcEvalScoreTotal => _t('ugcEvalScoreTotal');
   String get ugcEvalResultMasterpiece => _t('ugcEvalResultMasterpiece');
@@ -1652,6 +1653,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': '구매 완료!',
     'ugcUnownedItemPurchaseError': '구매에 실패했습니다.',
     'ugcMediaPickerTitle': '캐릭터 이미지 선택',
+    'ugcIncludeAllMedia': '전체',
     'ugcMediaPickerEmpty': '저장된 캐릭터 이미지가 없습니다.',
     'ugcCharNameEmpty': '이름 없음',
     'ugcEvalScoreTotal': '/ 100',
@@ -2612,6 +2614,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': 'Purchase complete!',
     'ugcUnownedItemPurchaseError': 'Purchase failed.',
     'ugcMediaPickerTitle': 'Select Character Image',
+    'ugcIncludeAllMedia': 'All',
     'ugcMediaPickerEmpty': 'No saved character images.',
     'ugcCharNameEmpty': 'No name',
     'ugcEvalScoreTotal': '/ 100',
@@ -3566,6 +3569,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': '購入完了！',
     'ugcUnownedItemPurchaseError': '購入に失敗しました。',
     'ugcMediaPickerTitle': 'キャラクター画像を選択',
+    'ugcIncludeAllMedia': '全て',
     'ugcMediaPickerEmpty': '保存されたキャラクター画像がありません。',
     'ugcCharNameEmpty': '名前なし',
     'ugcEvalScoreTotal': '/ 100',
@@ -4435,6 +4439,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': '购买完成！',
     'ugcUnownedItemPurchaseError': '购买失败。',
     'ugcMediaPickerTitle': '选择角色图片',
+    'ugcIncludeAllMedia': '全部',
     'ugcMediaPickerEmpty': '暂无保存的角色图片。',
     'ugcCharNameEmpty': '无名称',
     'ugcEvalScoreTotal': '/ 100',

@@ -475,11 +475,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   /// (백엔드가 thumbnail_url / base_image_url만 갱신). 성공 시 onApplied로 로컬 상태 반영.
   Future<void> _applyContentImage({
     required String mediaId,
+    required String target,
+    String? characterId,
     required VoidCallback onApplied,
   }) async {
     if (mediaId.isEmpty) return;
     try {
-      await apiClient.applyMedia(mediaId);
+      await apiClient.applyMedia(
+        mediaId,
+        contentId: _contentId,
+        target: target,
+        characterId: characterId,
+      );
       if (mounted) onApplied();
     } catch (_) {
       if (mounted) {
@@ -1367,8 +1374,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   Future<void> _openCoverImagePicker() async {
     final id = _contentId;
     if (id == null) return;
-    final future = apiClient.getContentCoverImages(id);
+    final future = apiClient.getMediaLibrary(type: 'cover');
     if (!mounted) return;
+    bool showAll = false;
 
     await showModalBottomSheet(
       context: context,
@@ -1381,17 +1389,33 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         expand: false,
         initialChildSize: 0.6,
         maxChildSize: 0.9,
-        builder: (_, controller) => Column(
+        builder: (_, controller) => StatefulBuilder(
+          builder: (ctx2, setSheet) => Column(
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).ugcCoverPickerTitle,
-                style: TextStyle(
-                  color: context.colors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context).ugcCoverPickerTitle,
+                      style: TextStyle(
+                        color: context.colors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    AppLocalizations.of(context).ugcIncludeAllMedia,
+                    style: TextStyle(
+                        color: context.colors.textSecondary, fontSize: 13),
+                  ),
+                  Checkbox(
+                    value: showAll,
+                    onChanged: (v) => setSheet(() => showAll = v ?? false),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -1408,11 +1432,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   final allItems = List<Map<String, dynamic>>.from(
                     (snap.data?['items'] as List?) ?? [],
                   );
-                  final imageItems = allItems
-                      .where(
-                        (item) => (item['type'] as String? ?? '') == 'cover',
-                      )
-                      .toList();
+                  final imageItems = allItems.where((item) {
+                    if ((item['type'] as String? ?? '') != 'cover') return false;
+                    return showAll ||
+                        (item['content_id'] as String? ?? '') == id;
+                  }).toList();
                   return GridView.builder(
                     controller: controller,
                     padding: const EdgeInsets.all(12),
@@ -1465,6 +1489,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           Navigator.pop(ctx);
                           _applyContentImage(
                             mediaId: item['id'] as String? ?? '',
+                            target: 'cover',
                             onApplied: () =>
                                 setState(() => _coverImageUrl = url),
                           );
@@ -1488,6 +1513,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -2119,14 +2145,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getContentCharacterImages(id, charId);
+      final data = await apiClient.getMediaLibrary(type: 'character');
       if (!mounted) return;
       final charImages =
           (data['items'] as List? ?? []).cast<Map<String, dynamic>>();
       if (!mounted) return;
       final selected = await showDialog<Map<String, dynamic>>(
         context: context,
-        builder: (ctx) => _MediaPickerDialog(images: charImages),
+        builder: (ctx) => _MediaPickerDialog(
+          images: charImages,
+          contentId: id,
+          characterId: charId,
+        ),
       );
       if (selected == null || !mounted) return;
       if (selected['clear'] == true) {
@@ -2142,6 +2172,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (selectedUrl.isNotEmpty && mediaId.isNotEmpty && mounted) {
         await _applyContentImage(
           mediaId: mediaId,
+          target: 'character',
+          characterId: charId,
           onApplied: () => setState(() => c.imageUrl = selectedUrl),
         );
       }
@@ -6418,12 +6450,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 }
 
-class _MediaPickerDialog extends StatelessWidget {
+class _MediaPickerDialog extends StatefulWidget {
   final List<Map<String, dynamic>> images;
-  const _MediaPickerDialog({required this.images});
+  final String contentId;
+  final String characterId;
+  const _MediaPickerDialog({
+    required this.images,
+    required this.contentId,
+    required this.characterId,
+  });
+
+  @override
+  State<_MediaPickerDialog> createState() => _MediaPickerDialogState();
+}
+
+class _MediaPickerDialogState extends State<_MediaPickerDialog> {
+  bool _showAll = false;
 
   @override
   Widget build(BuildContext context) {
+    final images = widget.images.where((item) {
+      if (_showAll) return true;
+      return (item['content_id'] as String? ?? '') == widget.contentId &&
+          (item['character_id'] as String? ?? '') == widget.characterId;
+    }).toList();
     return Dialog(
       backgroundColor: context.colors.cardBg,
       insetPadding: const EdgeInsets.all(12),
@@ -6431,14 +6481,29 @@ class _MediaPickerDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              AppLocalizations.of(context).ugcMediaPickerTitle,
-              style: TextStyle(
-                color: context.colors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).ugcMediaPickerTitle,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Text(
+                  AppLocalizations.of(context).ugcIncludeAllMedia,
+                  style: TextStyle(
+                      color: context.colors.textSecondary, fontSize: 13),
+                ),
+                Checkbox(
+                  value: _showAll,
+                  onChanged: (v) => setState(() => _showAll = v ?? false),
+                ),
+              ],
             ),
           ),
           ConstrainedBox(
