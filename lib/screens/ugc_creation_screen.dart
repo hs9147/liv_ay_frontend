@@ -593,6 +593,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final ci =
               _CharacterInput(
                   name: _asString(st['name']),
+                  intro: _asString(st['intro']),
                   // 종족 미지정(인간)은 빈 값으로 유지 — 'human' 강제 안 함
                   race: _normalizeRace(_asString(st['race'])),
                   gender: st['gender'] as String? ?? 'unknown',
@@ -839,6 +840,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return {
         'static': {
           'name': c.name.trim(),
+          if (c.intro.trim().isNotEmpty) 'intro': c.intro.trim(),
           'gender': c.gender,
           'age': c.age,
           'height': null,
@@ -891,6 +893,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             if (c.characterId != null) 'character_id': c.characterId,
             'static': {
               'name': c.name.trim(),
+              if (c.intro.trim().isNotEmpty) 'intro': c.intro.trim(),
               'race': _normalizeRace(c.race),
               'gender': c.gender,
               'personality': c.personality.trim(),
@@ -5380,6 +5383,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ── 캐릭터 필드 get/set 헬퍼 ─────────────────────────────────────────────────
   String _getCharField(_CharacterInput c, String key) {
     switch (key) {
+      case 'intro':
+        return c.intro;
       case 'race':
         return c.race;
       case 'personality':
@@ -5429,6 +5434,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   void _setCharField(_CharacterInput c, String key, String value) {
     switch (key) {
+      case 'intro':
+        c.intro = value;
+        break;
       case 'race':
         c.race = value;
         break;
