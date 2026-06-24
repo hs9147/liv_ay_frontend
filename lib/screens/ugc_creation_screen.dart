@@ -251,6 +251,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     super.dispose();
   }
 
+  void _restoreScroll(double offset) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(
+          offset.clamp(0.0, _scrollController.position.maxScrollExtent),
+        );
+      }
+    });
+  }
+
   // ── 임시저장 ──────────────────────────────────────────────
 
   void _scheduleSave() {
@@ -1275,6 +1285,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return;
 
     // Step 3: API 호출
+    final scrollOffset = _scrollController.offset;
     setState(() { _isLoading = true; _isMerging = true; });
     try {
       await apiClient.mergeCharacters(
@@ -1301,7 +1312,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   : l10n.ugcCharMergeErrorNetwork;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() { _isLoading = false; _isMerging = false; });
+      if (mounted) {
+        setState(() { _isLoading = false; _isMerging = false; });
+        _restoreScroll(scrollOffset);
+      }
     }
   }
 
@@ -5545,7 +5559,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
     if (confirmed == true) {
+      final offset = _scrollController.offset;
       setState(() => c.titles.remove(title));
+      _restoreScroll(offset);
       _scheduleSave();
     }
   }
@@ -5633,7 +5649,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     constraints: const BoxConstraints(),
                     onSelected: (action) {
                       if (action == 'delete') {
+                        final offset = _scrollController.offset;
                         setState(() => _characters.removeAt(i));
+                        _restoreScroll(offset);
                       } else if (action == 'merge') {
                         _mergeCharacter(i);
                       }
