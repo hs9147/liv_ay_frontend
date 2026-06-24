@@ -28,6 +28,7 @@ List<_CharacterInput> _parseExtractedCharacters(
           name: _asString(st['name'], fallback: _asString(c['name'])),
           intro: _asString(st['intro']),
           race: _normalizeRace(_asString(st['race'])),
+          age: st['age'] as int?,
           gender: _asString(st['gender'], fallback: 'unknown'),
           personality: _asString(
             st['personality'],
@@ -58,6 +59,7 @@ List<_CharacterInput> _parseExtractedCharacters(
         );
         parsed.titles =
             (c['titles'] as List?)?.map((e) => e.toString()).toList() ?? [];
+        parsed.isProtagonist = c['is_protagonist'] as bool? ?? false;
         parsed.isPlayable = st['is_playable'] as bool? ?? true;
         final voice = st['voice_profile'];
         if (voice is Map) {
