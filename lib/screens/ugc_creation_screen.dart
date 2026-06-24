@@ -4645,12 +4645,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ('anger', AppLocalizations.of(context).ugcEmotionAnger),
       ('sadness', AppLocalizations.of(context).ugcEmotionSadness),
       ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
-      ('stress', '스트레스'),
-      ('madness', '광기'),
-      ('lethargy', '무기력'),
       ('stamina', '체력'),
-      ('fatigue', '피로'),
+      ('reason', '이성'),
+      ('will', '의지'),
       ('injury', '부상'),
+      ('stress', '스트레스'),
+      ('fatigue', '피로'),
     ];
     const relationOptions = [
       ('affection', '호의'),
