@@ -109,7 +109,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _contextCtrl.addListener(_onContentChanged);
 
     if (widget.contentId != null) {
-      _loadExistingContent();
+      _loadExistingContent(isEntry: true);
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadDraft());
     }
@@ -517,18 +517,59 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _loadExistingContent({String? contentId}) async {
+  Future<void> _loadExistingContent({String? contentId, bool isEntry = false}) async {
     final id = contentId ?? widget.contentId!;
     setState(() => _isLoading = true);
     try {
       final data = await apiClient.getMyContentDetail(id);
       if (!mounted) return;
+
+      final rawContext = data['context'] as String? ?? '';
+      final contextLimit = ref.read(userProvider).contextMaxLength;
+      // 편집 진입 시 콘텐츠가 한도를 초과하면 초과분 삭제 전 확인
+      if (isEntry && rawContext.length > contextLimit) {
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: context.colors.cardBg,
+            content: Text(
+              AppLocalizations.of(context).ugcContextOverLimitConfirm(
+                '${rawContext.length}',
+                '$contextLimit',
+              ),
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  AppLocalizations.of(context).cancel,
+                  style: TextStyle(color: context.colors.textTertiary),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.colors.accent,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  AppLocalizations.of(context).confirm,
+                  style: TextStyle(color: context.colors.textPrimary),
+                ),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        if (proceed != true) {
+          Navigator.of(context).pop(); // 진입 취소 → 이전 화면으로
+          return;
+        }
+      }
+
       _titleCtrl.text = data['title'] as String? ?? '';
       _synopsisCtrl.text = data['synopsis'] as String? ?? '';
-      _contextCtrl.text = _capLength(
-        data['context'] as String? ?? '',
-        ref.read(userProvider).contextMaxLength,
-      );
+      _contextCtrl.text = _capLength(rawContext, contextLimit);
       _contentId = id;
       _contentStatus =
           data['status'] as String? ??

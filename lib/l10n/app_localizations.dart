@@ -987,6 +987,8 @@ class AppLocalizations {
   String get ugcMediaPickerTitle => _t('ugcMediaPickerTitle');
   String get ugcMediaPickerEmpty => _t('ugcMediaPickerEmpty');
   String get ugcIncludeAllMedia => _t('ugcIncludeAllMedia');
+  String ugcContextOverLimitConfirm(String count, String limit) =>
+      _f('ugcContextOverLimitConfirm', {'count': count, 'limit': limit});
   String get ugcCharNameEmpty => _t('ugcCharNameEmpty');
   String get ugcEvalScoreTotal => _t('ugcEvalScoreTotal');
   String get ugcEvalResultMasterpiece => _t('ugcEvalResultMasterpiece');
@@ -1654,6 +1656,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseError': '구매에 실패했습니다.',
     'ugcMediaPickerTitle': '캐릭터 이미지 선택',
     'ugcIncludeAllMedia': '전체',
+    'ugcContextOverLimitConfirm': '글자수가 한도를 초과하여({count}/{limit}) 내용이 삭제됩니다. 진행하시겠습니까?',
     'ugcMediaPickerEmpty': '저장된 캐릭터 이미지가 없습니다.',
     'ugcCharNameEmpty': '이름 없음',
     'ugcEvalScoreTotal': '/ 100',
@@ -2615,6 +2618,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseError': 'Purchase failed.',
     'ugcMediaPickerTitle': 'Select Character Image',
     'ugcIncludeAllMedia': 'All',
+    'ugcContextOverLimitConfirm': 'The text exceeds the limit ({count}/{limit}); the excess will be deleted. Proceed?',
     'ugcMediaPickerEmpty': 'No saved character images.',
     'ugcCharNameEmpty': 'No name',
     'ugcEvalScoreTotal': '/ 100',
@@ -3570,6 +3574,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseError': '購入に失敗しました。',
     'ugcMediaPickerTitle': 'キャラクター画像を選択',
     'ugcIncludeAllMedia': '全て',
+    'ugcContextOverLimitConfirm': '文字数が上限を超えています（{count}/{limit}）。超過分は削除されます。続行しますか？',
     'ugcMediaPickerEmpty': '保存されたキャラクター画像がありません。',
     'ugcCharNameEmpty': '名前なし',
     'ugcEvalScoreTotal': '/ 100',
@@ -4440,6 +4445,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseError': '购买失败。',
     'ugcMediaPickerTitle': '选择角色图片',
     'ugcIncludeAllMedia': '全部',
+    'ugcContextOverLimitConfirm': '字数超出上限（{count}/{limit}），超出部分将被删除。是否继续？',
     'ugcMediaPickerEmpty': '暂无保存的角色图片。',
     'ugcCharNameEmpty': '无名称',
     'ugcEvalScoreTotal': '/ 100',
