@@ -897,8 +897,6 @@ class AppLocalizations {
   String get ugcUnlockEditDesc => _t('ugcUnlockEditDesc');
   String get ugcUnlockEditButton => _t('ugcUnlockEditButton');
   String get ugcCharNameHint => _t('ugcCharNameHint');
-  String get ugcTitleBulkAdd => _t('ugcTitleBulkAdd');
-  String get ugcTitleBulkDelete => _t('ugcTitleBulkDelete');
   String get ugcGenderLabel => _t('ugcGenderLabel');
   String get ugcGenderUnknown => _t('ugcGenderUnknown');
   String get ugcGenderMale => _t('ugcGenderMale');
@@ -1571,8 +1569,6 @@ class AppLocalizations {
     'ugcUnlockEditDesc': '수정하기를 선택하면 등록이 해제됩니다. 진행하시겠습니까?',
     'ugcUnlockEditButton': '수정하기',
     'ugcCharNameHint': '캐릭터 이름',
-    'ugcTitleBulkAdd': '성씨/이름 호칭 추가',
-    'ugcTitleBulkDelete': '호칭 전체 삭제',
     'ugcGenderLabel': '성별',
     'ugcGenderUnknown': '미지정',
     'ugcGenderMale': '남성',
@@ -2535,8 +2531,6 @@ class AppLocalizations {
         'Selecting Edit will unregister the work. Do you want to proceed?',
     'ugcUnlockEditButton': 'Edit',
     'ugcCharNameHint': 'Character name',
-    'ugcTitleBulkAdd': 'Add name titles',
-    'ugcTitleBulkDelete': 'Clear all titles',
     'ugcGenderLabel': 'Gender',
     'ugcGenderUnknown': 'Unspecified',
     'ugcGenderMale': 'Male',
@@ -3493,8 +3487,6 @@ class AppLocalizations {
     'ugcUnlockEditDesc': '編集を選択すると登録が解除されます。続行しますか？',
     'ugcUnlockEditButton': '編集する',
     'ugcCharNameHint': 'キャラクター名',
-    'ugcTitleBulkAdd': '姓名の呼称を追加',
-    'ugcTitleBulkDelete': '呼称を全削除',
     'ugcGenderLabel': '性別',
     'ugcGenderUnknown': '未指定',
     'ugcGenderMale': '男性',
@@ -4366,8 +4358,6 @@ class AppLocalizations {
     'ugcUnlockEditDesc': '选择修改将解除注册。要继续吗？',
     'ugcUnlockEditButton': '修改',
     'ugcCharNameHint': '角色名称',
-    'ugcTitleBulkAdd': '添加姓名称呼',
-    'ugcTitleBulkDelete': '清除所有称呼',
     'ugcGenderLabel': '性别',
     'ugcGenderUnknown': '未指定',
     'ugcGenderMale': '男',

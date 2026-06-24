@@ -251,16 +251,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     super.dispose();
   }
 
-  void _restoreScroll(double offset) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(
-          offset.clamp(0.0, _scrollController.position.maxScrollExtent),
-        );
-      }
-    });
-  }
-
   // ── 임시저장 ──────────────────────────────────────────────
 
   void _scheduleSave() {
@@ -1285,7 +1275,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (confirmed != true || !mounted) return;
 
     // Step 3: API 호출
-    final scrollOffset = _scrollController.offset;
     setState(() { _isLoading = true; _isMerging = true; });
     try {
       await apiClient.mergeCharacters(
@@ -1312,10 +1301,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   : l10n.ugcCharMergeErrorNetwork;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) {
-        setState(() { _isLoading = false; _isMerging = false; });
-        _restoreScroll(scrollOffset);
-      }
+      if (mounted) setState(() { _isLoading = false; _isMerging = false; });
     }
   }
 
@@ -5559,29 +5545,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
     if (confirmed == true) {
-      final offset = _scrollController.offset;
       setState(() => c.titles.remove(title));
-      _restoreScroll(offset);
       _scheduleSave();
     }
-  }
-
-  Widget _buildTitleActionButton({
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback onTap,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 16, color: context.colors.textTertiary),
-        ),
-      ),
-    );
   }
 
   Widget _buildCharacterCard(int i) {
@@ -5667,9 +5633,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     constraints: const BoxConstraints(),
                     onSelected: (action) {
                       if (action == 'delete') {
-                        final offset = _scrollController.offset;
                         setState(() => _characters.removeAt(i));
-                        _restoreScroll(offset);
                       } else if (action == 'merge') {
                         _mergeCharacter(i);
                       }
@@ -5960,74 +5924,33 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               initialValue: c.name,
               onChanged: (v) => setState(() => c.name = v),
             ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                if (c.titles.isNotEmpty)
-                  Expanded(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: c.titles
-                          .map(
-                            (t) => GestureDetector(
-                              onTap: () => _confirmDeleteTitle(c, t),
-                              child: Chip(
-                                label: Text(
-                                  t,
-                                  style: TextStyle(
-                                    color: context.colors.textSecondary,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                backgroundColor: context.colors.divider,
-                                padding: EdgeInsets.zero,
-                                visualDensity: VisualDensity.compact,
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
+            if (c.titles.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: c.titles
+                    .map(
+                      (t) => GestureDetector(
+                        onTap: () => _confirmDeleteTitle(c, t),
+                        child: Chip(
+                          label: Text(
+                            t,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
+                              fontSize: 11,
                             ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                if (c.titles.isEmpty) const Spacer(),
-                if (c.name.trim().length >= 3)
-                  _buildTitleActionButton(
-                    icon: Icons.auto_fix_high,
-                    tooltip: AppLocalizations.of(context).ugcTitleBulkAdd,
-                    onTap: () {
-                      final name = c.name.trim();
-                      final parts = <String>[];
-                      if (name.contains(' ')) {
-                        parts.addAll(name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty && p != name));
-                      } else if (name.length >= 3) {
-                        parts.addAll([name.substring(0, 1), name.substring(1)]);
-                      }
-                      if (parts.isNotEmpty) {
-                        final offset = _scrollController.offset;
-                        setState(() {
-                          for (final p in parts) {
-                            if (!c.titles.contains(p)) c.titles.add(p);
-                          }
-                        });
-                        _restoreScroll(offset);
-                        _scheduleSave();
-                      }
-                    },
-                  ),
-                if (c.titles.isNotEmpty)
-                  _buildTitleActionButton(
-                    icon: Icons.clear_all,
-                    tooltip: AppLocalizations.of(context).ugcTitleBulkDelete,
-                    onTap: () {
-                      final offset = _scrollController.offset;
-                      setState(() => c.titles.clear());
-                      _restoreScroll(offset);
-                      _scheduleSave();
-                    },
-                  ),
-              ],
-            ),
+                          ),
+                          backgroundColor: context.colors.divider,
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               children: [
