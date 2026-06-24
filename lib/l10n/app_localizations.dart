@@ -198,7 +198,7 @@ class AppLocalizations {
   String get dashCashoutFailed => _t('dashCashoutFailed');
   // Profile condition labels
   String get conditionAttendanceDays => _t('conditionAttendanceDays');
-  String get conditionEvalScore90 => _t('conditionEvalScore90');
+  String get conditionEvalScore80 => _t('conditionEvalScore80');
   String get conditionUniqueUsers10 => _t('conditionUniqueUsers10');
   String get conditionPlayCount100 => _t('conditionPlayCount100');
   String get conditionUniqueUsers30 => _t('conditionUniqueUsers30');
@@ -986,6 +986,7 @@ class AppLocalizations {
   String get ugcUnownedItemPurchaseError => _t('ugcUnownedItemPurchaseError');
   String get ugcMediaPickerTitle => _t('ugcMediaPickerTitle');
   String get ugcMediaPickerEmpty => _t('ugcMediaPickerEmpty');
+  String get ugcIncludeAllMedia => _t('ugcIncludeAllMedia');
   String get ugcCharNameEmpty => _t('ugcCharNameEmpty');
   String get ugcEvalScoreTotal => _t('ugcEvalScoreTotal');
   String get ugcEvalResultMasterpiece => _t('ugcEvalResultMasterpiece');
@@ -1444,7 +1445,7 @@ class AppLocalizations {
     'ugcExtractionFastDesc': '빠른 분석, 보석 불필요',
     'ugcExtractionPrecisionDesc': '씬 단위 정밀 분석, 긴 소설에 권장',
     'ugcParticipantsHeader': '참가자 설정',
-    'ugcMaxPlayersLabel': '참가자 수',
+    'ugcMaxPlayersLabel': '최대 참가자 수',
     'ugcPlayersSuffix': '명',
     'ugcGameModeLabel': '게임방식',
     'ugcGameModeRealtime': '실시간',
@@ -1652,6 +1653,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': '구매 완료!',
     'ugcUnownedItemPurchaseError': '구매에 실패했습니다.',
     'ugcMediaPickerTitle': '캐릭터 이미지 선택',
+    'ugcIncludeAllMedia': '전체',
     'ugcMediaPickerEmpty': '저장된 캐릭터 이미지가 없습니다.',
     'ugcCharNameEmpty': '이름 없음',
     'ugcEvalScoreTotal': '/ 100',
@@ -1893,7 +1895,7 @@ class AppLocalizations {
     'reportSuccessWithNote': '신고가 접수되었습니다. 검토 후 조치됩니다.',
     // Profile condition labels
     'conditionAttendanceDays': '출석 일수',
-    'conditionEvalScore90': '흥행 기대치 90점+',
+    'conditionEvalScore80': '흥행 기대치 80점+',
     'conditionUniqueUsers10': '고유 플레이어 10명+',
     'conditionPlayCount100': '플레이수 100회+',
     'conditionUniqueUsers30': '고유 플레이어 30명+',
@@ -2398,7 +2400,7 @@ class AppLocalizations {
     'ugcExtractionPrecisionDesc':
         'Scene-level analysis, recommended for long novels',
     'ugcParticipantsHeader': 'Player Settings',
-    'ugcMaxPlayersLabel': 'Players',
+    'ugcMaxPlayersLabel': 'Max players',
     'ugcPlayersSuffix': ' players',
     'ugcGameModeLabel': 'Game Mode',
     'ugcGameModeRealtime': 'Real-time',
@@ -2612,6 +2614,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': 'Purchase complete!',
     'ugcUnownedItemPurchaseError': 'Purchase failed.',
     'ugcMediaPickerTitle': 'Select Character Image',
+    'ugcIncludeAllMedia': 'All',
     'ugcMediaPickerEmpty': 'No saved character images.',
     'ugcCharNameEmpty': 'No name',
     'ugcEvalScoreTotal': '/ 100',
@@ -2868,7 +2871,7 @@ class AppLocalizations {
         'Report submitted. We will review and take action.',
     // Profile condition labels
     'conditionAttendanceDays': 'Attendance Days',
-    'conditionEvalScore90': 'Popularity Score 90+',
+    'conditionEvalScore80': 'Popularity Score 80+',
     'conditionUniqueUsers10': 'Unique Players 10+',
     'conditionPlayCount100': 'Play Count 100+',
     'conditionUniqueUsers30': 'Unique Players 30+',
@@ -3363,7 +3366,7 @@ class AppLocalizations {
     'ugcExtractionFastDesc': '高速分析、ジェム不要',
     'ugcExtractionPrecisionDesc': 'シーンレベル分析、長編小説に推奨',
     'ugcParticipantsHeader': 'プレイヤー設定',
-    'ugcMaxPlayersLabel': 'プレイヤー数',
+    'ugcMaxPlayersLabel': '最大プレイヤー数',
     'ugcPlayersSuffix': ' 人',
     'ugcGameModeLabel': 'ゲームモード',
     'ugcGameModeRealtime': 'リアルタイム',
@@ -3566,6 +3569,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': '購入完了！',
     'ugcUnownedItemPurchaseError': '購入に失敗しました。',
     'ugcMediaPickerTitle': 'キャラクター画像を選択',
+    'ugcIncludeAllMedia': '全て',
     'ugcMediaPickerEmpty': '保存されたキャラクター画像がありません。',
     'ugcCharNameEmpty': '名前なし',
     'ugcEvalScoreTotal': '/ 100',
@@ -4232,7 +4236,7 @@ class AppLocalizations {
     'ugcExtractionFastDesc': '快速分析，无需宝石',
     'ugcExtractionPrecisionDesc': '场景级分析，推荐用于长篇小说',
     'ugcParticipantsHeader': '玩家设置',
-    'ugcMaxPlayersLabel': '玩家数量',
+    'ugcMaxPlayersLabel': '最大玩家数量',
     'ugcPlayersSuffix': ' 人',
     'ugcGameModeLabel': '游戏模式',
     'ugcGameModeRealtime': '实时',
@@ -4435,6 +4439,7 @@ class AppLocalizations {
     'ugcUnownedItemPurchaseSuccess': '购买完成！',
     'ugcUnownedItemPurchaseError': '购买失败。',
     'ugcMediaPickerTitle': '选择角色图片',
+    'ugcIncludeAllMedia': '全部',
     'ugcMediaPickerEmpty': '暂无保存的角色图片。',
     'ugcCharNameEmpty': '无名称',
     'ugcEvalScoreTotal': '/ 100',

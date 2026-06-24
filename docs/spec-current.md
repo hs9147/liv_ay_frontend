@@ -578,7 +578,8 @@ class _EventTriggers {
 }
 ```
 
-**stat 선택지:** `joy | anger | sadness | pleasure | stress | madness | lethargy | stamina | fatigue | injury`
+**stat 선택지:** `joy | anger | sadness | pleasure | stamina | reason | will | injury | stress | fatigue`
+(감정: joy/anger/sadness/pleasure · 에너지: stamina/reason/will · 장애: injury/stress/fatigue)
 **relation 선택지:** `affection | hostility | trust | fear`
 
 ### 임시저장 흐름
@@ -605,7 +606,7 @@ class _EventTriggers {
   - `active_event_ids`, `finished_event_ids`, `possible_event_ids` (debug 전용)
   - `current_time`, `current_place`
   - `events` (단계별 요약 수)
-- `charStates = debugState['char_states']`에서 감정/정신/신체/위치 표시
+- `charStates = debugState['char_states']`에서 감정/에너지/장애/위치 표시
 - `resolveChar(id, [cs])`: `character_id` → 표시 이름 변환 헬퍼
   - `id == protagonistCharId`이고 `playerNickname`이 있으면 → 플레이어 닉네임
   - `charIdToName`에 있으면 → 해당 이름

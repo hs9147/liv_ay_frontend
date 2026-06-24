@@ -975,8 +975,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final cs = entry.value as Map? ?? {};
       final parts = <String>[];
       final emoDelta = cs['emotion_delta'] as Map? ?? {};
-      final menDelta = cs['mental_delta'] as Map? ?? {};
-      final phyDelta = cs['physical_delta'] as Map? ?? {};
+      final enDelta = cs['energy_delta'] as Map? ?? {};
+      final impDelta = cs['impairment_delta'] as Map? ?? {};
       final rawRelDelta = cs['relationship_delta'];
       final relDelta = rawRelDelta is List
           ? {for (final r in rawRelDelta) if (r is Map && r['character_id'] != null) r['character_id'] as String: r}
@@ -987,10 +987,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
       final nonZeroEmo = emoDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
       if (nonZeroEmo.isNotEmpty) parts.add('감정(${nonZeroEmo.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
-      final nonZeroMen = menDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
-      if (nonZeroMen.isNotEmpty) parts.add('정신(${nonZeroMen.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
-      final nonZeroPhy = phyDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
-      if (nonZeroPhy.isNotEmpty) parts.add('신체(${nonZeroPhy.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+      final nonZeroEn = enDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+      if (nonZeroEn.isNotEmpty) parts.add('에너지(${nonZeroEn.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+      final nonZeroImp = impDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+      if (nonZeroImp.isNotEmpty) parts.add('장애(${nonZeroImp.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
       for (final rel in relDelta.entries) {
         final relMap = rel.value is Map ? Map<String, dynamic>.from(rel.value as Map) : <String, dynamic>{};
         final nonZero = relMap.entries.where((e) => e.key != 'character_id' && (num.tryParse(e.value.toString()) ?? 0) != 0);
@@ -1112,16 +1112,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   () {
                     final cs = entry.value as Map? ?? {};
                     final emotion = cs['emotion'] as Map? ?? {};
-                    final mental = cs['mental'] as Map? ?? {};
-                    final physical = cs['physical'] as Map? ?? {};
+                    final energy = cs['energy'] as Map? ?? {};
+                    final impairment = cs['impairment'] as Map? ?? {};
                     final location = cs['location'] as Map?;
                     final emoStr = emotion.entries
                         .map((e) => '${e.key}:${e.value}')
                         .join('/');
-                    final menStr = mental.entries
+                    final enStr = energy.entries
                         .map((e) => '${e.key}:${e.value}')
                         .join('/');
-                    final phyStr = physical.entries
+                    final impStr = impairment.entries
                         .map((e) => '${e.key}:${e.value}')
                         .join('/');
                     final locStr = location != null
@@ -1131,8 +1131,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         : '';
                     final parts = [
                       if (emoStr.isNotEmpty) '감정($emoStr)',
-                      if (menStr.isNotEmpty) '정신($menStr)',
-                      if (phyStr.isNotEmpty) '신체($phyStr)',
+                      if (enStr.isNotEmpty) '에너지($enStr)',
+                      if (impStr.isNotEmpty) '장애($impStr)',
                       if (locStr.isNotEmpty) '위치($locStr)',
                     ];
                     return '${resolveChar(entry.key, cs)}: ${parts.join(' / ')}';

@@ -268,7 +268,7 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
     final l10n = AppLocalizations.of(context);
     switch (key) {
       case 'attendance_days': return l10n.conditionAttendanceDays;
-      case 'eval_score_90': return l10n.conditionEvalScore90;
+      case 'eval_score_80': return l10n.conditionEvalScore80;
       case 'unique_users_10': return l10n.conditionUniqueUsers10;
       case 'play_count_100': return l10n.conditionPlayCount100;
       case 'unique_users_30': return l10n.conditionUniqueUsers30;

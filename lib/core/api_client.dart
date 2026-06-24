@@ -553,8 +553,17 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
-  Future<Map<String, dynamic>> applyMedia(String mediaId) async {
-    final res = await _post('/media/$mediaId/apply');
+  Future<Map<String, dynamic>> applyMedia(
+    String mediaId, {
+    String? contentId,
+    String? target,
+    String? characterId,
+  }) async {
+    final res = await _post('/media/$mediaId/apply', data: {
+      if (contentId != null) 'content_id': contentId,
+      if (target != null) 'target': target,
+      if (characterId != null) 'character_id': characterId,
+    });
     return res as Map<String, dynamic>? ?? {};
   }
 
@@ -569,19 +578,6 @@ class ApiClient {
       'target': target,
       if (characterId != null) 'character_id': characterId,
     });
-    return res as Map<String, dynamic>? ?? {};
-  }
-
-  Future<Map<String, dynamic>> getContentCoverImages(String contentId) async {
-    final res = await _get('/media/content/$contentId/cover');
-    return res as Map<String, dynamic>? ?? {};
-  }
-
-  Future<Map<String, dynamic>> getContentCharacterImages(
-    String contentId,
-    String characterId,
-  ) async {
-    final res = await _get('/media/content/$contentId/character/$characterId');
     return res as Map<String, dynamic>? ?? {};
   }
 

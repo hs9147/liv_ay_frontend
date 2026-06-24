@@ -241,7 +241,7 @@
   "grade": "player | creator | pro_creator",
   "conditions": {
     "attendance_days": { "current": 3, "required": 7, "met": false },
-    "eval_score_90":   { "current": 0, "required": 1, "met": false },
+    "eval_score_80":   { "current": 0, "required": 1, "met": false },
     "unique_users_10": { "current": 2, "required": 10, "met": false },
     "play_count_100":  { "current": 30, "required": 100, "met": false },
     "unique_users_30": { "current": 2, "required": 30, "met": false },
