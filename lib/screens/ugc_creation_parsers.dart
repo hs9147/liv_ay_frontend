@@ -27,6 +27,7 @@ List<_CharacterInput> _parseExtractedCharacters(
         final parsed = _CharacterInput(
           name: _asString(st['name'], fallback: _asString(c['name'])),
           intro: _asString(st['intro']),
+          race: _normalizeRace(_asString(st['race'])),
           gender: _asString(st['gender'], fallback: 'unknown'),
           personality: _asString(
             st['personality'],
