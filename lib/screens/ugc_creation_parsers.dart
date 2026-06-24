@@ -27,6 +27,8 @@ List<_CharacterInput> _parseExtractedCharacters(
         final parsed = _CharacterInput(
           name: _asString(st['name'], fallback: _asString(c['name'])),
           intro: _asString(st['intro']),
+          race: _normalizeRace(_asString(st['race'])),
+          age: st['age'] as int?,
           gender: _asString(st['gender'], fallback: 'unknown'),
           personality: _asString(
             st['personality'],
@@ -57,6 +59,17 @@ List<_CharacterInput> _parseExtractedCharacters(
         );
         parsed.titles =
             (c['titles'] as List?)?.map((e) => e.toString()).toList() ?? [];
+        parsed.isProtagonist = c['is_protagonist'] as bool? ?? false;
+        parsed.isPlayable = st['is_playable'] as bool? ?? true;
+        parsed.requiredAppearance = st['required_appearance'] as bool? ?? false;
+        final voice = st['voice_profile'];
+        if (voice is Map) {
+          const validTones = ['활발', '냉정', '다정', '병약', '차분', '거침', '고상', '신비'];
+          final tone = voice['tone'] as String? ?? '활발';
+          parsed.voiceSettings.tone = validTones.contains(tone) ? tone : '활발';
+          parsed.voiceSettings.pitch = (voice['pitch'] as num?)?.toDouble() ?? 0.0;
+          parsed.voiceSettings.speed = (voice['speed'] as num?)?.toDouble() ?? 1.0;
+        }
         return parsed;
       })
       .where((c) => c.name.trim().isNotEmpty)

@@ -891,10 +891,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         .map(
           (c) => {
             if (c.characterId != null) 'character_id': c.characterId,
+            'is_protagonist': c.isProtagonist,
             'static': {
               'name': c.name.trim(),
               if (c.intro.trim().isNotEmpty) 'intro': c.intro.trim(),
               'race': _normalizeRace(c.race),
+              'age': c.age,
               'gender': c.gender,
               'personality': c.personality.trim(),
               'speech_style': c.speechStyle.trim(),
@@ -917,6 +919,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 'pitch': c.voiceSettings.pitch,
                 'speed': c.voiceSettings.speed,
               },
+              'required_appearance': c.requiredAppearance,
               'is_playable': c.isPlayable,
             },
             'behavioral': {
