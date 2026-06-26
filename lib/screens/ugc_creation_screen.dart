@@ -597,7 +597,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   // 종족 미지정(인간)은 빈 값으로 유지 — 'human' 강제 안 함
                   race: _normalizeRace(_asString(st['race'])),
                   gender: st['gender'] as String? ?? 'unknown',
-                  age: st['age'] as int?,
+                  age: int.tryParse(st['age']?.toString() ?? ''),
                   personality: _asString(st['personality']),
                   speechStyle: _asString(st['speech_style']),
                   appearance: _asString(st['appearance']),
