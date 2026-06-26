@@ -52,6 +52,8 @@ class AudioManager {
   }
 
   void playSfx(String event) {
+    if (_sfxVolume == 0) return;
+    
     final player = AudioPlayer();
     player.setAsset('assets/audio/sfx/$event.mp3').then((_) async {
       // BGM 볼륨 덕킹 후 SFX 재생, 완료 시 사용자 설정 볼륨으로 복원
