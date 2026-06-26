@@ -419,7 +419,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           final party = state.room?.parties[widget.partyId];
           final scene = party?.displayScene;
           if (scene == null) return;
-          if (await _confirmMediaGen('10💎',
+          if (await _confirmMediaGen('12💎',
               title: AppLocalizations.of(context).gameVideoGenTitle)) {
             _generateSceneVideo(scene.sceneId);
           }
@@ -437,7 +437,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                     color: disabled ? context.colors.textHint : Colors.cyanAccent, size: 18),
               const SizedBox(width: 4),
               Text(
-                _isGeneratingVideo ? AppLocalizations.of(context).gameVideoMaxTime : '10💎',
+                _isGeneratingVideo ? AppLocalizations.of(context).gameVideoMaxTime : '12💎',
                 style: TextStyle(
                     color: disabled ? context.colors.textHint : context.colors.textSecondary, fontSize: 11),
               ),

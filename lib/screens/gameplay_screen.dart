@@ -698,7 +698,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         onTap: disabled
             ? null
             : () async {
-                if (await _confirmMediaGen('10💎',
+                if (await _confirmMediaGen('12💎',
                     title: AppLocalizations.of(context).gameVideoGenTitle)) {
                   _generateSceneVideo();
                 }
@@ -727,7 +727,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               Text(
                 _isGeneratingVideo
                     ? AppLocalizations.of(context).gameVideoMaxTime
-                    : '10💎',
+                    : '12💎',
                 style: TextStyle(
                   color: disabled ? context.colors.textHint : context.colors.textSecondary,
                   fontSize: 11,

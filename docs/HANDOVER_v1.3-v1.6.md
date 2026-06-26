@@ -13,7 +13,7 @@
 | 파일 | 내용 |
 |---|---|
 | `lib/core/api_client.dart` | `generateSceneImage()`, `generateSceneVideo()` API URL 수정 (`/game/scene/generate-*` → `/game/generate/*`) |
-| `lib/screens/gameplay_screen.dart` | 영상 생성 비용 레이블 7💎 → 10💎 수정. `_firestoreScene` 필드 및 cloud_firestore import 추가 |
+| `lib/screens/gameplay_screen.dart` | 영상 생성 비용 레이블 7💎 → 12💎 수정. `_firestoreScene` 필드 및 cloud_firestore import 추가 |
 | `lib/screens/media_library_screen.dart` | 전면 재작성 — 다운로드 버튼(모바일: 갤러리 저장, 웹: url_launcher), 만료 카운트다운 배지, 만료 항목 필터링, storage_path/context_path/expires_at 노출 |
 | `pubspec.yaml` | `path_provider`, `image_gallery_saver`, `url_launcher` 패키지 추가 |
 

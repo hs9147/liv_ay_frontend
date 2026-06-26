@@ -26,7 +26,7 @@
 | `POST /api/v1/content/{content_id}/generate-cover` | 1💎 | 콘텐츠 표지 이미지 생성 |
 | `POST /api/v1/image/generate/character` | 1💎 | 캐릭터 이미지 생성 |
 | `POST /api/v1/game/generate/image` | 2💎 | 장면 이미지 생성 (게임플레이) |
-| `POST /api/v1/game/generate/video` | 10💎 | 장면 동영상 생성 (게임플레이) |
+| `POST /api/v1/game/generate/video` | 12💎 | 장면 동영상 생성 (게임플레이) |
 
 ### 2-2. 미디어 조회
 
