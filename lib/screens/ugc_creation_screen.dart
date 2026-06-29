@@ -2216,13 +2216,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
       final selectedUrl = selected['url'] as String? ?? '';
       final mediaId = selected['id'] as String? ?? '';
-      if (selectedUrl.isNotEmpty && mediaId.isNotEmpty && mounted) {
+      if (selectedUrl.isEmpty || !mounted) return;
+      final sameChar =
+          (selected['content_id'] as String? ?? '') == id &&
+          (selected['character_id'] as String? ?? '') == charId;
+      if (sameChar && mediaId.isNotEmpty) {
         await _applyContentImage(
           mediaId: mediaId,
           target: 'character',
           characterId: charId,
           onApplied: () => setState(() => c.imageUrl = selectedUrl),
         );
+      } else {
+        await apiClient.setCharacterImageUrl(id, charId, selectedUrl);
+        if (mounted) setState(() => c.imageUrl = selectedUrl);
       }
     } catch (_) {
       if (mounted) {
