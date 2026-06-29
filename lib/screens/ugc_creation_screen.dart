@@ -3158,14 +3158,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             await _refreshContentPreservingRoomSettings();
           }
 
-          ref.read(userProvider.notifier).refreshUser();
+          ref.read(userProvider.notifier).fetchMe();
         } else if (type == 'error') {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(event['detail'] as String? ?? 'Error')),
             );
           }
-          ref.read(userProvider.notifier).refreshUser();
+          ref.read(userProvider.notifier).fetchMe();
         }
       }
     } catch (e) {
