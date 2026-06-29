@@ -2335,7 +2335,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (confirmed != true || !mounted) return;
     }
 
-    setState(() => _isExtractingStructure = true);
+    setState(() {
+      _isExtractingStructure = true;
+      _episodes.clear();
+    });
     try {
       final user = ref.read(userProvider);
       final maxChars = user.maxCharacters;
@@ -2485,6 +2488,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() {
       _isPaidExtracting = true;
       _paidExtractStage = 'scene_extraction';
+      _episodes.clear();
       _paidExtractProcessed = 0;
       _paidExtractTotal = 0;
     });
@@ -3034,26 +3038,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   // ── 에피소드 생성 ──────────────────────────────────────────────────────
 
-  Future<bool> _ensureEventsExist() async {
-    if (_events.isNotEmpty) return true;
-    final contextLen = _contextCtrl.text.trim().length;
-    if (contextLen == 0) return true;
-    if (contextLen <= 5000) {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).ugcContextAutoFreeExtract)),
-      );
-      await _extractStructureFromContext();
-      return _events.isNotEmpty;
-    } else {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).ugcContextHasNoEvents)),
-      );
-      return false;
-    }
-  }
-
   Future<void> _generateEpisode() async {
     final synopsis = _synopsisCtrl.text.trim();
     if (synopsis.length < 10) {
@@ -3062,9 +3046,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       );
       return;
     }
-
-    if (!await _ensureEventsExist()) return;
-    if (!mounted) return;
 
     final user = ref.read(userProvider);
     if (user.gems < 1) {
@@ -3125,8 +3106,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final episodeText = event['episode_text'] as String? ?? '';
           final episodeId = event['episode_id'] as String? ?? '';
           final eventData = event['event'] as Map<String, dynamic>? ?? {};
-          final charsAdded = (event['characters_added'] as List?)?.cast<String>() ?? [];
-
           if (resultContentId != null) _contentId = resultContentId;
 
           setState(() {
@@ -3145,21 +3124,75 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _contextCtrl.text = episodeText;
             }
 
-            if (eventData.isNotEmpty) {
-              _events.add(_EventInput()
-                ..eventId = eventData['event_id'] as String? ?? ''
-                ..name = eventData['name'] as String? ?? ''
-                ..description = eventData['description'] as String? ?? eventData['summary'] as String? ?? '');
-            }
-
             _episodeDirectionCtrl.clear();
           });
 
-          if (charsAdded.isNotEmpty) {
-            await _refreshContentPreservingRoomSettings();
-          }
-
+          await _refreshContentPreservingRoomSettings();
           ref.read(userProvider.notifier).fetchMe();
+        } else if (type == 'confirm_delete') {
+          if (!mounted) return;
+          final deleteOk = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: context.colors.cardBg,
+              content: Text(
+                AppLocalizations.of(context).ugcEpisodeContextWillBeDeleted,
+                style: TextStyle(color: context.colors.textPrimary),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(AppLocalizations.of(context).cancel),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(AppLocalizations.of(context).confirm),
+                ),
+              ],
+            ),
+          );
+          if (deleteOk == true && mounted) {
+            setState(() {
+              _contextCtrl.clear();
+              _events.clear();
+              _characters.clear();
+              _relationships.clear();
+            });
+            data['force_new'] = true;
+            await for (final retryEvent in apiClient.generateEpisodeStream(data)) {
+              if (!mounted) return;
+              final rt = retryEvent['type'] as String? ?? '';
+              if (rt == 'progress') {
+                setState(() => _episodeGenStage = retryEvent['stage'] as String? ?? '');
+              } else if (rt == 'result') {
+                final resultContentId = retryEvent['content_id'] as String?;
+                final episodeText = retryEvent['episode_text'] as String? ?? '';
+                final episodeId = retryEvent['episode_id'] as String? ?? '';
+                if (resultContentId != null) _contentId = resultContentId;
+                setState(() {
+                  _episodes.add(_EpisodeInfo(
+                    episodeId: episodeId,
+                    episodeNumber: episodeNumber,
+                    text: episodeText,
+                    eventId: '',
+                    charOffset: 0,
+                    charLength: episodeText.length,
+                  ));
+                  _contextCtrl.text = episodeText;
+                  _episodeDirectionCtrl.clear();
+                });
+                await _refreshContentPreservingRoomSettings();
+                ref.read(userProvider.notifier).fetchMe();
+              } else if (rt == 'error') {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(retryEvent['detail'] as String? ?? 'Error')),
+                  );
+                }
+                ref.read(userProvider.notifier).fetchMe();
+              }
+            }
+          }
         } else if (type == 'error') {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -3230,7 +3263,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${l10n.ugcEpisodeLabel} ${ep.episodeNumber}',
+                        '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
                         style: TextStyle(
                           color: context.colors.warning,
                           fontWeight: FontWeight.bold,
@@ -4280,8 +4313,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       contextLen: contextLen,
                       contextMaxLength: user.contextMaxLength,
                     ),
-                    ..._buildEpisodeGenerationFields(),
                     ..._buildStructureExtractionFields(),
+                    ..._buildEpisodeGenerationFields(),
 
                     ..._buildGameSettingsFields(),
                     const SizedBox(height: 24),
