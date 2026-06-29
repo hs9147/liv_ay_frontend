@@ -1324,7 +1324,7 @@ class AppLocalizations {
     'gameStyleRealistic': '리얼',
     'gameStyleComics': '코믹스',
     'gameStyleDiorama': '디오라마',
-    'gameStyleGameScene': '게임장면',
+    'gameStyleGameScene': '게임CG',
     'gameStylePixelArt': '픽셀아트',
     'gameImageGenTitle': '장면 이미지 생성',
     'gameVideoGenTitle': '장면 비디오 생성',
