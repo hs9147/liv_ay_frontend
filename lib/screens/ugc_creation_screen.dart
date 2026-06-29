@@ -63,6 +63,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool? _isAppropriate;
   bool _isPublished = false;
   bool _hasChanges = false;
+  bool _hasEntrySnapshot = false;
   bool _editUnlocked = false;
   String? _contentId;
   String _contentStatus = 'draft';
@@ -274,9 +275,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   /// 저장되지 않은 수정사항이 있을 때 화면을 떠나기 전 확인.
-  Future<bool> _confirmDiscardChanges() async {
+  /// 반환: 'restore' (스냅샷 복원 후 나가기), 'leave' (그냥 나가기), null (취소)
+  Future<String?> _confirmDiscardOrRestore() async {
     final l10n = AppLocalizations.of(context);
-    final leave = await showDialog<bool>(
+    return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
@@ -285,28 +287,37 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
-          l10n.ugcLeaveConfirmMessage,
+          _hasEntrySnapshot
+              ? l10n.ugcLeaveConfirmMessageWithRestore
+              : l10n.ugcLeaveConfirmMessage,
           style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(ctx),
             child: Text(
               l10n.cancel,
               style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
+          if (_hasEntrySnapshot)
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'restore'),
+              child: Text(
+                l10n.ugcRestoreSnapshotButton,
+                style: TextStyle(color: context.colors.warning),
+              ),
+            ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => Navigator.pop(ctx, 'leave'),
             child: Text(
-              l10n.confirm,
+              l10n.ugcLeaveWithoutSaveButton,
               style: TextStyle(color: context.colors.error),
             ),
           ),
         ],
       ),
     );
-    return leave ?? false;
   }
 
   Future<void> _saveDraft() async {
@@ -438,6 +449,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final id = widget.contentId ?? _contentId;
     if (id == null || !mounted) return;
     await _loadExistingContent(contentId: id);
+  }
+
+  Future<void> _updateEntrySnapshot() async {
+    if (_contentId == null) return;
+    try {
+      await apiClient.saveContentSnapshot(_contentId!);
+      _hasEntrySnapshot = true;
+    } catch (_) {}
   }
 
   /// 추출 후 콘텐츠를 다시 불러올 때 _loadExistingContent가 참가수·멀티플레이
@@ -775,6 +794,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const {'host', 'vote', 'random'}.contains(rawConflict)
           ? rawConflict
           : 'host';
+
+      if (isEntry) {
+        try {
+          await apiClient.saveContentSnapshot(id);
+          _hasEntrySnapshot = true;
+        } catch (_) {}
+      }
 
       setState(() {});
     } catch (_) {
@@ -2366,6 +2392,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _structureRevision++;
       });
       await _refreshContentPreservingRoomSettings();
+      await _updateEntrySnapshot();
 
       if (!mounted) return;
       final warnings =
@@ -2549,6 +2576,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractCharCount = charCount;
             });
             await _refreshContentPreservingRoomSettings();
+            await _updateEntrySnapshot();
           }
         } else if (type == 'error') {
           throw ApiException(
@@ -3036,6 +3064,56 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // ── 에피소드 삭제 ──────────────────────────────────────────────────────
+
+  Future<void> _confirmDeleteEpisode(_EpisodeInfo ep) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          '${l10n.ugcEpisodeLabel} ${ep.episodeNumber} ${l10n.ugcEpisodeDeleteTitle}',
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          l10n.ugcEpisodeDeleteConfirm,
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel, style: TextStyle(color: context.colors.textTertiary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.confirm, style: TextStyle(color: context.colors.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _contentId == null) return;
+
+    setState(() => _isLoading = true);
+    try {
+      await apiClient.deleteEpisode(_contentId!, ep.episodeId);
+      await _loadExistingContent(contentId: _contentId!);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.ugcEpisodeDeleteSuccess)),
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).message
+          : l10n.ugcEpisodeDeleteError;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   // ── 에피소드 생성 ──────────────────────────────────────────────────────
 
   Future<void> _generateEpisode() async {
@@ -3269,13 +3347,30 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
-                        style: TextStyle(
-                          color: context.colors.warning,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
+                              style: TextStyle(
+                                color: context.colors.warning,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: IconButton(
+                              padding: EdgeInsets.zero,
+                              iconSize: 16,
+                              icon: Icon(Icons.delete_outline, color: context.colors.error),
+                              tooltip: l10n.ugcEpisodeDeleteTooltip,
+                              onPressed: _isLoading ? null : () => _confirmDeleteEpisode(ep),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -4250,7 +4345,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
-        if (_hasChanges && !await _confirmDiscardChanges()) return;
+        if (_hasChanges) {
+          final action = await _confirmDiscardOrRestore();
+          if (action == null) return;
+          if (action == 'restore' && _hasEntrySnapshot && _contentId != null) {
+            try {
+              await apiClient.restoreContentSnapshot(_contentId!);
+            } catch (_) {}
+          }
+        }
         if (context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
