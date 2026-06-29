@@ -57,10 +57,10 @@ class LivAyApp extends ConsumerWidget {
       themeMode: themeMode,
       theme: ThemeData.light().copyWith(
         scaffoldBackgroundColor: AppColors.light.scaffoldBg,
-        primaryColor: Colors.purpleAccent,
-        colorScheme: const ColorScheme.light(
-          primary: Colors.purpleAccent,
-          secondary: Colors.cyanAccent,
+        primaryColor: AppColors.light.accent,
+        colorScheme: ColorScheme.light(
+          primary: AppColors.light.accent,
+          secondary: AppColors.light.info,
         ),
         appBarTheme: AppBarTheme(
           backgroundColor: AppColors.light.appBarBg,
@@ -84,10 +84,10 @@ class LivAyApp extends ConsumerWidget {
       ),
       darkTheme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: AppColors.dark.scaffoldBg,
-        primaryColor: Colors.purpleAccent,
-        colorScheme: const ColorScheme.dark(
-          primary: Colors.purpleAccent,
-          secondary: Colors.cyanAccent,
+        primaryColor: AppColors.dark.accent,
+        colorScheme: ColorScheme.dark(
+          primary: AppColors.dark.accent,
+          secondary: AppColors.dark.info,
         ),
         appBarTheme: AppBarTheme(
           backgroundColor: AppColors.dark.appBarBg,
