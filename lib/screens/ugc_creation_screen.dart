@@ -3043,37 +3043,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return;
     }
 
-    if (_episodes.isEmpty && _contextCtrl.text.trim().isNotEmpty) {
-      final deleteConfirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: context.colors.cardBg,
-          content: Text(
-            AppLocalizations.of(context).ugcEpisodeContextWillBeDeleted,
-            style: TextStyle(color: context.colors.textPrimary),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(AppLocalizations.of(context).confirm),
-            ),
-          ],
-        ),
-      );
-      if (deleteConfirmed != true) return;
-      if (!mounted) return;
-      setState(() {
-        _contextCtrl.clear();
-        _events.clear();
-        _characters.clear();
-        _relationships.clear();
-      });
-    }
-
     final user = ref.read(userProvider);
     if (user.gems < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -3168,6 +3137,76 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           }
 
           ref.read(userProvider.notifier).fetchMe();
+        } else if (type == 'confirm_delete') {
+          if (!mounted) return;
+          final deleteOk = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: context.colors.cardBg,
+              content: Text(
+                AppLocalizations.of(context).ugcEpisodeContextWillBeDeleted,
+                style: TextStyle(color: context.colors.textPrimary),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(AppLocalizations.of(context).cancel),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(AppLocalizations.of(context).confirm),
+                ),
+              ],
+            ),
+          );
+          if (deleteOk == true && mounted) {
+            setState(() {
+              _contextCtrl.clear();
+              _events.clear();
+              _characters.clear();
+              _relationships.clear();
+            });
+            data['force_new'] = true;
+            await for (final retryEvent in apiClient.generateEpisodeStream(data)) {
+              if (!mounted) return;
+              final rt = retryEvent['type'] as String? ?? '';
+              if (rt == 'progress') {
+                setState(() => _episodeGenStage = retryEvent['stage'] as String? ?? '');
+              } else if (rt == 'result') {
+                final resultContentId = retryEvent['content_id'] as String?;
+                final episodeText = retryEvent['episode_text'] as String? ?? '';
+                final episodeId = retryEvent['episode_id'] as String? ?? '';
+                final eventData = retryEvent['event'] as Map<String, dynamic>? ?? {};
+                if (resultContentId != null) _contentId = resultContentId;
+                setState(() {
+                  _episodes.add(_EpisodeInfo(
+                    episodeId: episodeId,
+                    episodeNumber: episodeNumber,
+                    text: episodeText,
+                    eventId: eventData['event_id'] as String? ?? '',
+                    charOffset: 0,
+                    charLength: episodeText.length,
+                  ));
+                  _contextCtrl.text = episodeText;
+                  if (eventData.isNotEmpty) {
+                    _events.add(_EventInput()
+                      ..eventId = eventData['event_id'] as String? ?? ''
+                      ..name = eventData['name'] as String? ?? ''
+                      ..description = eventData['description'] as String? ?? eventData['summary'] as String? ?? '');
+                  }
+                  _episodeDirectionCtrl.clear();
+                });
+                ref.read(userProvider.notifier).fetchMe();
+              } else if (rt == 'error') {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(retryEvent['detail'] as String? ?? 'Error')),
+                  );
+                }
+                ref.read(userProvider.notifier).fetchMe();
+              }
+            }
+          }
         } else if (type == 'error') {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
