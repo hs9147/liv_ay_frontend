@@ -273,6 +273,14 @@ class ApiClient {
       await _post('/content/draft', data: data);
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async =>
       await _post('/content', data: data);
+  Future<void> saveContentSnapshot(String contentId) async =>
+      await _post('/content/$contentId/snapshot');
+  Future<Map<String, dynamic>> restoreContentSnapshot(String contentId) async =>
+      await _post('/content/$contentId/restore-snapshot');
+  Future<Map<String, dynamic>> deleteEpisode(String contentId, String episodeId) async {
+    final res = await _dio.delete('/content/$contentId/episodes/$episodeId');
+    return res.data as Map<String, dynamic>;
+  }
   Future<Map<String, dynamic>> extractContentStructure(
     Map<String, dynamic> data,
   ) async => await _post('/content/extract-structure', data: data);

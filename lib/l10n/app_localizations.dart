@@ -905,6 +905,14 @@ class AppLocalizations {
   String get ugcAutoSaveSuccess => _t('ugcAutoSaveSuccess');
   String get ugcLeaveConfirmTitle => _t('ugcLeaveConfirmTitle');
   String get ugcLeaveConfirmMessage => _t('ugcLeaveConfirmMessage');
+  String get ugcLeaveConfirmMessageWithRestore => _t('ugcLeaveConfirmMessageWithRestore');
+  String get ugcRestoreSnapshotButton => _t('ugcRestoreSnapshotButton');
+  String get ugcLeaveWithoutSaveButton => _t('ugcLeaveWithoutSaveButton');
+  String get ugcEpisodeDeleteTooltip => _t('ugcEpisodeDeleteTooltip');
+  String get ugcEpisodeDeleteTitle => _t('ugcEpisodeDeleteTitle');
+  String get ugcEpisodeDeleteConfirm => _t('ugcEpisodeDeleteConfirm');
+  String get ugcEpisodeDeleteSuccess => _t('ugcEpisodeDeleteSuccess');
+  String get ugcEpisodeDeleteError => _t('ugcEpisodeDeleteError');
   String get ugcSavePublishedTitle => _t('ugcSavePublishedTitle');
   String get ugcSavePublishedDesc => _t('ugcSavePublishedDesc');
   String get ugcSavePublishedButton => _t('ugcSavePublishedButton');
@@ -1594,6 +1602,14 @@ class AppLocalizations {
     'ugcAutoSaveSuccess': '자동 저장되었습니다.',
     'ugcLeaveConfirmTitle': '나가기',
     'ugcLeaveConfirmMessage': '저장되지 않은 수정사항이 버려집니다.\n작품 작성 화면을 떠나시겠습니까?',
+    'ugcLeaveConfirmMessageWithRestore': '저장되지 않은 수정사항이 있습니다.\n편집 전 상태로 되돌리거나, 현재 상태로 나갈 수 있습니다.',
+    'ugcRestoreSnapshotButton': '되돌리기',
+    'ugcLeaveWithoutSaveButton': '나가기',
+    'ugcEpisodeDeleteTooltip': '에피소드 삭제',
+    'ugcEpisodeDeleteTitle': '삭제',
+    'ugcEpisodeDeleteConfirm': '에피소드를 삭제하면 해당 내용이 컨텍스트에서도 제거됩니다.\n삭제하시겠습니까?',
+    'ugcEpisodeDeleteSuccess': '에피소드가 삭제되었습니다.',
+    'ugcEpisodeDeleteError': '에피소드 삭제에 실패했습니다.',
     'ugcSavePublishedTitle': '수정본 저장',
     'ugcSavePublishedDesc': '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
     'ugcSavePublishedButton': '저장',
@@ -2574,6 +2590,14 @@ class AppLocalizations {
     'ugcAutoSaveSuccess': 'Auto-saved.',
     'ugcLeaveConfirmTitle': 'Leave',
     'ugcLeaveConfirmMessage': 'Unsaved changes will be discarded.\nLeave the content creation screen?',
+    'ugcLeaveConfirmMessageWithRestore': 'You have unsaved changes.\nYou can restore to the state before editing, or leave as is.',
+    'ugcRestoreSnapshotButton': 'Restore',
+    'ugcLeaveWithoutSaveButton': 'Leave',
+    'ugcEpisodeDeleteTooltip': 'Delete episode',
+    'ugcEpisodeDeleteTitle': 'Delete',
+    'ugcEpisodeDeleteConfirm': 'Deleting this episode will also remove its content from the context.\nProceed?',
+    'ugcEpisodeDeleteSuccess': 'Episode deleted.',
+    'ugcEpisodeDeleteError': 'Failed to delete episode.',
     'ugcSavePublishedTitle': 'Save Changes',
     'ugcSavePublishedDesc':
         'Editing a published work sets it to saved and unpublishes it. Continue?',
@@ -3552,6 +3576,14 @@ class AppLocalizations {
     'ugcAutoSaveSuccess': '自動保存しました。',
     'ugcLeaveConfirmTitle': '退出',
     'ugcLeaveConfirmMessage': '保存されていない変更は破棄されます。\n作品作成画面を離れますか？',
+    'ugcLeaveConfirmMessageWithRestore': '保存されていない変更があります。\n編集前の状態に戻すか、現在の状態で退出できます。',
+    'ugcRestoreSnapshotButton': '元に戻す',
+    'ugcLeaveWithoutSaveButton': '退出',
+    'ugcEpisodeDeleteTooltip': 'エピソード削除',
+    'ugcEpisodeDeleteTitle': '削除',
+    'ugcEpisodeDeleteConfirm': 'エピソードを削除すると、コンテキストからも内容が削除されます。\n削除しますか？',
+    'ugcEpisodeDeleteSuccess': 'エピソードが削除されました。',
+    'ugcEpisodeDeleteError': 'エピソードの削除に失敗しました。',
     'ugcSavePublishedTitle': '変更を保存',
     'ugcSavePublishedDesc': '公開中の作品を編集すると保存済みになり非公開になります。続行しますか？',
     'ugcSavePublishedButton': '保存',
@@ -4443,6 +4475,14 @@ class AppLocalizations {
     'ugcAutoSaveSuccess': '自动保存成功。',
     'ugcLeaveConfirmTitle': '离开',
     'ugcLeaveConfirmMessage': '未保存的修改将被丢弃。\n要离开作品创作界面吗？',
+    'ugcLeaveConfirmMessageWithRestore': '有未保存的修改。\n可以恢复到编辑前的状态，或保持当前状态离开。',
+    'ugcRestoreSnapshotButton': '恢复',
+    'ugcLeaveWithoutSaveButton': '离开',
+    'ugcEpisodeDeleteTooltip': '删除剧集',
+    'ugcEpisodeDeleteTitle': '删除',
+    'ugcEpisodeDeleteConfirm': '删除剧集将同时从上下文中移除相关内容。\n确定删除吗？',
+    'ugcEpisodeDeleteSuccess': '剧集已删除。',
+    'ugcEpisodeDeleteError': '删除剧集失败。',
     'ugcSavePublishedTitle': '保存更改',
     'ugcSavePublishedDesc': '编辑已发布的作品将使其变为已保存并取消发布。继续吗？',
     'ugcSavePublishedButton': '保存',
