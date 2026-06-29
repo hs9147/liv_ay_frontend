@@ -3094,6 +3094,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'episode_number': episodeNumber,
         'user_direction': _episodeDirectionCtrl.text.trim(),
         'source_language': 'ko',
+        'is_adult': _isAdult,
       };
 
       await for (final event in apiClient.generateEpisodeStream(data)) {
@@ -3342,15 +3343,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         counter: _buildCounter(context, synopsisLen, _kSynopsisMinLength),
       ),
       const SizedBox(height: 16),
-      _buildTextField(context, 
-        label: AppLocalizations.of(context).ugcContextLabel,
-        hint: AppLocalizations.of(
-          context,
-        ).ugcContextHint(_kContextMinLength),
-        controller: _contextCtrl,
-        maxLines: 6,
-        maxLength: contextMaxLength,
-        counter: _buildCounter(context, contextLen, _kContextMinLength),
+      _buildTextField(context,
+        label: AppLocalizations.of(context).ugcEraLabel,
+        hint: AppLocalizations.of(context).ugcEraHint,
+        controller: _eraCtrl,
       ),
       const SizedBox(height: 12),
       Row(
@@ -3389,10 +3385,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ],
       ),
       const SizedBox(height: 16),
-      _buildTextField(context, 
-        label: AppLocalizations.of(context).ugcEraLabel,
-        hint: AppLocalizations.of(context).ugcEraHint,
-        controller: _eraCtrl,
+      _buildTextField(context,
+        label: AppLocalizations.of(context).ugcContextLabel,
+        hint: AppLocalizations.of(
+          context,
+        ).ugcContextHint(_kContextMinLength),
+        controller: _contextCtrl,
+        maxLines: 6,
+        maxLength: contextMaxLength,
+        counter: _buildCounter(context, contextLen, _kContextMinLength),
       ),
       const SizedBox(height: 12),
       Row(
