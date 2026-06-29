@@ -656,18 +656,35 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           color: context.colors.chipBg,
           child: Column(
             children: [
-              if (room.roomName.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    room.roomName,
-                    style: TextStyle(
-                      color: context.colors.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+              if (room.roomName.isNotEmpty || isHost)
+                GestureDetector(
+                  onTap: isHost ? () => _showRoomNameEditor(room) : null,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            room.roomName.isNotEmpty ? room.roomName : '방 제목 설정',
+                            style: TextStyle(
+                              color: room.roomName.isNotEmpty
+                                  ? context.colors.textPrimary
+                                  : context.colors.textDisabled,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isHost) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.edit, color: context.colors.textDisabled, size: 14),
+                        ],
+                      ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               Row(
@@ -1050,7 +1067,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             Row(
               children: [
                 GestureDetector(
-                  onTap: isMyParty ? () => _showPartyNameEditor(partyId, partyIndex) : null,
+                  onTap: isMyParty && party.leaderUid == myUid
+                      ? () => _showPartyNameEditor(partyId, partyIndex) : null,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1061,7 +1079,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                         style: TextStyle(
                             color: context.colors.textPrimary, fontWeight: FontWeight.bold),
                       ),
-                      if (isMyParty) ...[
+                      if (isMyParty && party.leaderUid == myUid) ...[
                         const SizedBox(width: 4),
                         Icon(Icons.edit, color: context.colors.textDisabled, size: 14),
                       ],
@@ -1203,6 +1221,52 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ? Icon(Icons.close, size: 16, color: context.colors.error)
             : null,
         onDeleted: canKick ? () => _confirmKick(partyId, member.uid, name) : null,
+    );
+  }
+
+  void _showRoomNameEditor(MultiInstance room) {
+    final ctrl = TextEditingController(text: room.roomName);
+    final l10n = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.scaffoldBg,
+        title: Text('방 제목',
+            style: TextStyle(color: context.colors.textPrimary)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLength: 30,
+          style: TextStyle(color: context.colors.textPrimary),
+          decoration: InputDecoration(
+            hintText: '방 제목 입력',
+            hintStyle: TextStyle(color: context.colors.textDisabled),
+            counterText: '',
+            filled: true,
+            fillColor: context.colors.divider,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel,
+                style: TextStyle(color: context.colors.textTertiary)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              ref.read(multiGameProvider.notifier).renameRoom(ctrl.text.trim());
+              Navigator.pop(ctx);
+            },
+            style: ElevatedButton.styleFrom(
+                backgroundColor: context.colors.accent),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
     );
   }
 

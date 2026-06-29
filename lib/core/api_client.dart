@@ -715,6 +715,14 @@ class ApiClient {
     List<String> instanceIds,
   ) async => await _post('/multi/notifications/unread-counts', data: {'instance_ids': instanceIds});
 
+  Future<Map<String, dynamic>> renameRoom(
+    String instanceId,
+    String name,
+  ) async => await _post(
+    '/multi/$instanceId/rename',
+    data: {'name': name},
+  );
+
   Future<Map<String, dynamic>> renameParty(
     String instanceId,
     String partyId,

@@ -213,6 +213,18 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     }
   }
 
+  Future<bool> renameRoom(String name) async {
+    final instanceId = state.room?.instanceId;
+    if (instanceId == null) return false;
+    try {
+      await _api.renameRoom(instanceId, name);
+      return true;
+    } catch (e) {
+      state = state.copyWith(error: () => _classifyError(e));
+      return false;
+    }
+  }
+
   Future<bool> renameParty(String partyId, String name) async {
     final instanceId = state.room?.instanceId;
     if (instanceId == null) return false;
