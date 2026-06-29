@@ -731,7 +731,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : 'none';
       _gameRulesCtrl.text = _capLength(
         (data['game_rules'] as String?) ?? '',
-        300,
+        500,
       );
       _allowLateJoin = (data['allow_late_join'] as bool?) ?? false;
       _partySizeLimit = ((data['party_size_limit'] as int?) ?? 1).clamp(1, 5);
@@ -1589,7 +1589,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'semi_realistic'},
       {'id': 'realistic'},
       {'id': 'diorama'},
-      {'id': 'game_scene'},
+      {'id': 'game_cg'},
       {'id': 'pixel_art'},
     ];
     final _loaded = ref.read(imageStylesProvider).value ?? [];
@@ -1948,7 +1948,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'semi_realistic'},
       {'id': 'realistic'},
       {'id': 'diorama'},
-      {'id': 'game_scene'},
+      {'id': 'game_cg'},
       {'id': 'pixel_art'},
     ];
     final _loaded2 = ref.read(imageStylesProvider).value ?? [];
@@ -2216,14 +2216,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
       final selectedUrl = selected['url'] as String? ?? '';
       final mediaId = selected['id'] as String? ?? '';
-      if (selectedUrl.isNotEmpty && mediaId.isNotEmpty && mounted) {
-        await _applyContentImage(
-          mediaId: mediaId,
-          target: 'character',
-          characterId: charId,
-          onApplied: () => setState(() => c.imageUrl = selectedUrl),
-        );
-      }
+      if (selectedUrl.isEmpty || mediaId.isEmpty || !mounted) return;
+      await _applyContentImage(
+        mediaId: mediaId,
+        target: 'character',
+        characterId: charId,
+        onApplied: () => setState(() => c.imageUrl = selectedUrl),
+      );
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3530,7 +3529,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${_gameRulesCtrl.text.length}/300',
+                  '${_gameRulesCtrl.text.length}/500',
                   style: TextStyle(
                     color: context.colors.textDisabled,
                     fontSize: 11,
@@ -3541,7 +3540,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             const SizedBox(height: 6),
             TextField(
               controller: _gameRulesCtrl,
-              maxLength: 300,
+              maxLength: 500,
               maxLines: 3,
               onChanged: (_) => setState(() {
                 _scheduleSave();
@@ -3569,6 +3568,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   horizontal: 12,
                   vertical: 10,
                 ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '5000자 이하 무료 추출',
+              style: TextStyle(
+                color: context.colors.textDisabled,
+                fontSize: 11,
               ),
             ),
           ],
