@@ -87,6 +87,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   String _backgroundSpecial = 'none';
   String _backgroundDescription = '기본 배경';
 
+  // 에피소드 생성
+  final List<_EpisodeInfo> _episodes = [];
+  bool _isGeneratingEpisode = false;
+  String _episodeGenStage = '';
+  final _episodeDirectionCtrl = TextEditingController();
+
   // 오디오 설정 (전체 카탈로그 아이템 맵 저장 — 소유 여부 확인 포함)
   List<Map<String, dynamic>> _audioCatalog = [];
   Map<String, dynamic>? _themeBgmItem;
@@ -246,6 +252,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     _synopsisCtrl.dispose();
     _contextCtrl.dispose();
     _eraCtrl.dispose();
+    _episodeDirectionCtrl.dispose();
     _gameRulesCtrl.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -714,6 +721,19 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _events.add(evt);
         }
       }
+      final rawEpisodes = (data['episodes'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      _episodes.clear();
+      for (final ep in rawEpisodes) {
+        _episodes.add(_EpisodeInfo(
+          episodeId: ep['episode_id'] as String? ?? '',
+          episodeNumber: ep['episode_number'] as int? ?? 0,
+          text: ep['text'] as String? ?? '',
+          eventId: ep['event_id'] as String? ?? '',
+          charOffset: ep['char_offset'] as int? ?? 0,
+          charLength: ep['char_length'] as int? ?? 0,
+        ));
+      }
+
       final bg = data['background'] as Map<String, dynamic>?;
       final thumb = data['thumbnail_url'] as String?;
       _coverImageUrl = (thumb != null && thumb.isNotEmpty)
@@ -3012,6 +3032,257 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // ── 에피소드 생성 ──────────────────────────────────────────────────────
+
+  Future<bool> _ensureEventsExist() async {
+    if (_events.isNotEmpty) return true;
+    final contextLen = _contextCtrl.text.trim().length;
+    if (contextLen == 0) return true;
+    if (contextLen <= 5000) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).ugcContextAutoFreeExtract)),
+      );
+      await _extractStructureFromContext();
+      return _events.isNotEmpty;
+    } else {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).ugcContextHasNoEvents)),
+      );
+      return false;
+    }
+  }
+
+  Future<void> _generateEpisode() async {
+    final synopsis = _synopsisCtrl.text.trim();
+    if (synopsis.length < 10) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).ugcSynopsisMinError)),
+      );
+      return;
+    }
+
+    if (!await _ensureEventsExist()) return;
+
+    final user = ref.read(userProvider);
+    if (user.gems < 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).ugcEpisodeGemInsufficient)),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(AppLocalizations.of(context).ugcEpisodeGenerateButton),
+        content: Text(AppLocalizations.of(context).ugcEpisodeConfirmGenerate),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              AppLocalizations.of(context).confirm,
+              style: TextStyle(color: context.colors.warning),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    setState(() {
+      _isGeneratingEpisode = true;
+      _episodeGenStage = '';
+    });
+
+    try {
+      final episodeNumber = _episodes.length + 1;
+      final data = {
+        if (_contentId != null) 'content_id': _contentId,
+        if (_titleCtrl.text.trim().isNotEmpty) 'title': _titleCtrl.text.trim(),
+        'synopsis': synopsis,
+        'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
+        'background_description': _backgroundDescription,
+        'episode_number': episodeNumber,
+        'user_direction': _episodeDirectionCtrl.text.trim(),
+        'source_language': 'ko',
+      };
+
+      await for (final event in apiClient.generateEpisodeStream(data)) {
+        if (!mounted) return;
+        final type = event['type'] as String? ?? '';
+        if (type == 'progress') {
+          setState(() => _episodeGenStage = event['stage'] as String? ?? '');
+        } else if (type == 'result') {
+          final resultContentId = event['content_id'] as String?;
+          final episodeText = event['episode_text'] as String? ?? '';
+          final episodeId = event['episode_id'] as String? ?? '';
+          final eventData = event['event'] as Map<String, dynamic>? ?? {};
+          final charsAdded = (event['characters_added'] as List?)?.cast<String>() ?? [];
+
+          if (resultContentId != null) _contentId = resultContentId;
+
+          setState(() {
+            _episodes.add(_EpisodeInfo(
+              episodeId: episodeId,
+              episodeNumber: episodeNumber,
+              text: episodeText,
+              eventId: eventData['event_id'] as String? ?? '',
+              charOffset: _contextCtrl.text.length,
+              charLength: episodeText.length,
+            ));
+
+            if (_contextCtrl.text.isNotEmpty) {
+              _contextCtrl.text = '${_contextCtrl.text}\n\n$episodeText';
+            } else {
+              _contextCtrl.text = episodeText;
+            }
+
+            if (eventData.isNotEmpty) {
+              _events.add(_EventInput()
+                ..eventId = eventData['event_id'] as String? ?? ''
+                ..name = eventData['name'] as String? ?? ''
+                ..description = eventData['description'] as String? ?? eventData['summary'] as String? ?? '');
+            }
+
+            _episodeDirectionCtrl.clear();
+          });
+
+          if (charsAdded.isNotEmpty) {
+            await _refreshContentPreservingRoomSettings();
+          }
+
+          ref.read(userProvider.notifier).refreshUser();
+        } else if (type == 'error') {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(event['detail'] as String? ?? 'Error')),
+            );
+          }
+          ref.read(userProvider.notifier).refreshUser();
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isGeneratingEpisode = false;
+          _episodeGenStage = '';
+        });
+      }
+    }
+  }
+
+  List<Widget> _buildEpisodeGenerationFields() {
+    final l10n = AppLocalizations.of(context);
+    return [
+      const SizedBox(height: 16),
+      if (_isGeneratingEpisode)
+        Card(
+          color: context.colors.cardBg,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                CircularProgressIndicator(color: context.colors.warning),
+                const SizedBox(height: 12),
+                Text(
+                  _episodeGenStage == 'generating'
+                      ? l10n.ugcEpisodeGenerating
+                      : _episodeGenStage == 'extracting'
+                          ? l10n.ugcEpisodeExtracting
+                          : l10n.ugcEpisodeGenerating,
+                  style: TextStyle(color: context.colors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        )
+      else ...[
+        if (_episodes.isNotEmpty) ...[
+          Text(
+            l10n.ugcEpisodeListTitle,
+            style: TextStyle(
+              color: context.colors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ..._episodes.map((ep) => Card(
+                color: context.colors.cardBg,
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${l10n.ugcEpisodeLabel} ${ep.episodeNumber}',
+                        style: TextStyle(
+                          color: context.colors.warning,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        ep.text.length > 200 ? '${ep.text.substring(0, 200)}...' : ep.text,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
+                          fontSize: 12,
+                        ),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              )),
+          const SizedBox(height: 8),
+          _buildTextField(context,
+            label: l10n.ugcEpisodeDirectionHint,
+            hint: l10n.ugcEpisodeDirectionHint,
+            controller: _episodeDirectionCtrl,
+            maxLines: 2,
+          ),
+          const SizedBox(height: 8),
+        ],
+        SizedBox(
+          width: double.infinity,
+          height: 44,
+          child: OutlinedButton.icon(
+            onPressed: (_isLoading || _isGeneratingEpisode || _isPaidExtracting || _isExtractingStructure)
+                ? null
+                : _generateEpisode,
+            icon: Icon(Icons.auto_stories, color: context.colors.warning, size: 18),
+            label: Text(
+              _episodes.isEmpty
+                  ? l10n.ugcEpisodeGenerateButton
+                  : l10n.ugcEpisodeNextButton,
+              style: TextStyle(color: context.colors.warning, fontWeight: FontWeight.bold),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: context.colors.warning),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+          ),
+        ),
+      ],
+    ];
+  }
+
   // ───────────────────────────────────────────────────────────────────────
   // build() 섹션 빌더 — 거대한 build()의 가독성을 위해 인라인 위젯 트리를 분리.
   // 모두 인스턴스 메서드로 유지되어 화면 상태에 직접 접근한다(동작 변화 없음).
@@ -4008,6 +4279,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       contextLen: contextLen,
                       contextMaxLength: user.contextMaxLength,
                     ),
+                    ..._buildEpisodeGenerationFields(),
                     ..._buildStructureExtractionFields(),
 
                     ..._buildGameSettingsFields(),
