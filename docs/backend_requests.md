@@ -457,3 +457,7 @@ Response: { ...adult_verified: true 등 }
 | 신규 구현 | `/auth/adult-verify/start` (PASS/신용카드 인증 URL 발급) + 콜백 처리 | 🔴 높음 |
 | ~~응답 필드 추가~~ | ~~`/game/next` → `game_clear`, `free_play`, `ending_story`~~ | ✅ 완료 |
 | ~~멀티 자유 플레이~~ | ~~`layer2_state.free_play` Firestore 자동 전환~~ | ✅ 완료 |
+| ~~자유 플레이 복귀~~ | ~~매턴 이벤트 재평가, primary event 감지 시 `free_play=false` 전환~~ | ✅ 완료 |
+| ~~Supabase pgvector~~ | ~~씬 임베딩 인덱싱 + 자유 플레이 벡터 검색 (top_k=3)~~ | ✅ 완료 |
+| ~~오디오 세션~~ | ~~다른 앱 재생 유지 (ambient 모드)~~ | ✅ 완료 (프론트엔드) |
+| ~~TTS 지문 제외~~ | ~~`_compute_tts_configs`가 speech만 포함, action/situation 제외~~ | ✅ 이미 구현됨 확인 |
