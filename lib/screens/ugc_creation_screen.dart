@@ -451,6 +451,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     await _loadExistingContent(contentId: id);
   }
 
+  Future<void> _updateEntrySnapshot() async {
+    if (_contentId == null) return;
+    try {
+      await apiClient.saveContentSnapshot(_contentId!);
+      _hasEntrySnapshot = true;
+    } catch (_) {}
+  }
+
   /// 추출 후 콘텐츠를 다시 불러올 때 _loadExistingContent가 참가수·멀티플레이
   /// 설정을 백엔드 값(신규 콘텐츠는 기본값)으로 덮어쓰므로, 사용자가 편집 중이던
   /// 값을 보존한다. 추출은 캐릭터·사건만 바꾸므로 이 설정들은 유지되어야 한다.
@@ -2384,6 +2392,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _structureRevision++;
       });
       await _refreshContentPreservingRoomSettings();
+      await _updateEntrySnapshot();
 
       if (!mounted) return;
       final warnings =
@@ -2567,6 +2576,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractCharCount = charCount;
             });
             await _refreshContentPreservingRoomSettings();
+            await _updateEntrySnapshot();
           }
         } else if (type == 'error') {
           throw ApiException(
