@@ -779,6 +779,7 @@ class AppLocalizations {
   String get ugcEpisodeGemInsufficient => _t('ugcEpisodeGemInsufficient');
   String get ugcContextHasNoEvents => _t('ugcContextHasNoEvents');
   String get ugcContextAutoFreeExtract => _t('ugcContextAutoFreeExtract');
+  String get ugcEpisodeContextWillBeDeleted => _t('ugcEpisodeContextWillBeDeleted');
   String get ugcSynopsisMinError => _t('ugcSynopsisMinError');
   String get ugcExtractionFastDesc => _t('ugcExtractionFastDesc');
   String get ugcExtractionPrecisionDesc => _t('ugcExtractionPrecisionDesc');
@@ -1452,7 +1453,7 @@ class AppLocalizations {
     'ugcTitleHint': '예: 달빛 아래 검사',
     'ugcSynopsisLabel': '시노프시스 (한 줄 요약)',
     'ugcSynopsisHint': '흥미를 유발할 짧은 설명을 입력해 주세요.',
-    'ugcContextLabel': '세계관 및 설정 (Context)',
+    'ugcContextLabel': '세부 스토리 (Context)',
     'ugcContextHint': '전체 이야기와 배경 설정을 자세히 적어주세요. AI 평가의 핵심 데이터입니다. (최소 {min}자)',
     'ugcNsfwLabel': '성인(NSFW) 콘텐츠',
     'ugcNsfwDesc': '선정적이거나 폭력적인 내용이 포함된 작품인 경우 켜주세요.',
@@ -1474,6 +1475,7 @@ class AppLocalizations {
     'ugcEpisodeGemInsufficient': '보석이 부족합니다. (1보석 필요)',
     'ugcContextHasNoEvents': '상세 추출 후 진행 필요합니다.',
     'ugcContextAutoFreeExtract': '무료 추출 후 진행합니다.',
+    'ugcEpisodeContextWillBeDeleted': '기존 작성내용이 삭제됩니다. 진행하시겠습니까?',
     'ugcSynopsisMinError': '시놉시스를 10자 이상 입력해주세요.',
     'ugcExtractionFastDesc': '빠른 분석, 보석 불필요',
     'ugcExtractionPrecisionDesc': '씬 단위 정밀 분석, 긴 소설에 권장',
@@ -1557,7 +1559,7 @@ class AppLocalizations {
     'ugcExtractExistingDisabled': '등록된 작품은 수정 불가합니다.',
     'ugcExtractNoTitle': '콘텐츠 제목을 먼저 입력해 주세요.',
     'ugcExtractSynopsisShort': '시노프시스는 최소 {min}자 이상 입력해 주세요.',
-    'ugcExtractContextShort': '세계관 설정은 최소 {min}자 이상 입력해 주세요.',
+    'ugcExtractContextShort': '세부 스토리는 최소 {min}자 이상 입력해 주세요.',
     'ugcExtractOverlapTitle': '구조 정보 덮어쓰기',
     'ugcExtractOverlapContent': '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.',
     'ugcExtractButton': '추출하기',
@@ -2448,6 +2450,7 @@ class AppLocalizations {
     'ugcEpisodeGemInsufficient': 'Not enough gems. (1 gem required)',
     'ugcContextHasNoEvents': 'Precision extraction required before proceeding.',
     'ugcContextAutoFreeExtract': 'Running free extraction before proceeding.',
+    'ugcEpisodeContextWillBeDeleted': 'Existing content will be deleted. Proceed?',
     'ugcSynopsisMinError': 'Please enter at least 10 characters for synopsis.',
     'ugcExtractionFastDesc': 'Quick analysis, no gem required',
     'ugcExtractionPrecisionDesc':
@@ -3435,6 +3438,7 @@ class AppLocalizations {
     'ugcEpisodeGemInsufficient': 'ジェムが不足しています。（1ジェム必要）',
     'ugcContextHasNoEvents': '精密抽出後に進行する必要があります。',
     'ugcContextAutoFreeExtract': '無料抽出後に進行します。',
+    'ugcEpisodeContextWillBeDeleted': '既存の内容が削除されます。続行しますか？',
     'ugcSynopsisMinError': 'シノプシスを10文字以上入力してください。',
     'ugcExtractionFastDesc': '高速分析、ジェム不要',
     'ugcExtractionPrecisionDesc': 'シーンレベル分析、長編小説に推奨',
@@ -4325,6 +4329,7 @@ class AppLocalizations {
     'ugcEpisodeGemInsufficient': '宝石不足（需要1颗宝石）',
     'ugcContextHasNoEvents': '需要精密提取后才能继续。',
     'ugcContextAutoFreeExtract': '免费提取后继续。',
+    'ugcEpisodeContextWillBeDeleted': '现有内容将被删除。是否继续？',
     'ugcSynopsisMinError': '请输入至少10个字符的简介。',
     'ugcExtractionFastDesc': '快速分析，无需宝石',
     'ugcExtractionPrecisionDesc': '场景级分析，推荐用于长篇小说',

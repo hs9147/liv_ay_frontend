@@ -3034,26 +3034,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   // ── 에피소드 생성 ──────────────────────────────────────────────────────
 
-  Future<bool> _ensureEventsExist() async {
-    if (_events.isNotEmpty) return true;
-    final contextLen = _contextCtrl.text.trim().length;
-    if (contextLen == 0) return true;
-    if (contextLen <= 5000) {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).ugcContextAutoFreeExtract)),
-      );
-      await _extractStructureFromContext();
-      return _events.isNotEmpty;
-    } else {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).ugcContextHasNoEvents)),
-      );
-      return false;
-    }
-  }
-
   Future<void> _generateEpisode() async {
     final synopsis = _synopsisCtrl.text.trim();
     if (synopsis.length < 10) {
@@ -3063,8 +3043,36 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return;
     }
 
-    if (!await _ensureEventsExist()) return;
-    if (!mounted) return;
+    if (_episodes.isEmpty && _contextCtrl.text.trim().isNotEmpty) {
+      final deleteConfirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: context.colors.cardBg,
+          content: Text(
+            AppLocalizations.of(context).ugcEpisodeContextWillBeDeleted,
+            style: TextStyle(color: context.colors.textPrimary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(AppLocalizations.of(context).cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(AppLocalizations.of(context).confirm),
+            ),
+          ],
+        ),
+      );
+      if (deleteConfirmed != true) return;
+      if (!mounted) return;
+      setState(() {
+        _contextCtrl.clear();
+        _events.clear();
+        _characters.clear();
+        _relationships.clear();
+      });
+    }
 
     final user = ref.read(userProvider);
     if (user.gems < 1) {
