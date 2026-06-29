@@ -3224,23 +3224,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return [
       const SizedBox(height: 16),
       if (_isGeneratingEpisode)
-        Card(
-          color: context.colors.cardBg,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                CircularProgressIndicator(color: context.colors.warning),
-                const SizedBox(height: 12),
-                Text(
-                  _episodeGenStage == 'generating'
-                      ? l10n.ugcEpisodeGenerating
-                      : _episodeGenStage == 'extracting'
-                          ? l10n.ugcEpisodeExtracting
-                          : l10n.ugcEpisodeGenerating,
-                  style: TextStyle(color: context.colors.textSecondary),
-                ),
-              ],
+        SizedBox(
+          width: double.infinity,
+          child: Card(
+            color: context.colors.cardBg,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+              child: Column(
+                children: [
+                  CircularProgressIndicator(color: context.colors.warning),
+                  const SizedBox(height: 16),
+                  Text(
+                    _episodeGenStage == 'generating'
+                        ? l10n.ugcEpisodeGenerating
+                        : _episodeGenStage == 'extracting'
+                            ? l10n.ugcEpisodeExtracting
+                            : l10n.ugcEpisodeGenerating,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         )
