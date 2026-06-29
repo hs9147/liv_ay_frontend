@@ -893,6 +893,7 @@ class AppLocalizations {
   String get ugcExtractWarningDesc => _t('ugcExtractWarningDesc');
   String get ugcExtractPaidError => _t('ugcExtractPaidError');
   String get ugcGemInsufficient => _t('ugcGemInsufficient');
+  String get ugcExtractPaidGemInsufficient => _t('ugcExtractPaidGemInsufficient');
   String get ugcEvalErrorScoreTooLow => _t('ugcEvalErrorScoreTooLow');
   String get ugcEvalErrorNetwork => _t('ugcEvalErrorNetwork');
   String get ugcAutoSaveError => _t('ugcAutoSaveError');
@@ -1575,9 +1576,9 @@ class AppLocalizations {
     'ugcExtractError': '구조 추출에 실패했습니다.',
     'ugcExtractPaidTitle': '정밀 추출',
     'ugcExtractPaidConfirmExisting':
-        '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n기존 에피소드가 삭제됩니다.\n추출 결과는 자동 저장됩니다.\n정밀 추출 시 보석 1개가 소모됩니다.',
-    'ugcExtractPaidConfirmNew': '씬 단위 정밀 분석을 실행합니다.\n추출 결과는 자동 저장됩니다.\n보석 1개가 소모됩니다. 계속하시겠습니까?',
-    'ugcExtractPaidButton': '추출하기 (💎1)',
+        '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n기존 에피소드가 삭제됩니다.\n추출 결과는 자동 저장됩니다.\n정밀 추출 시 보석 2개가 소모됩니다.',
+    'ugcExtractPaidConfirmNew': '씬 단위 정밀 분석을 실행합니다.\n추출 결과는 자동 저장됩니다.\n보석 2개가 소모됩니다. 계속하시겠습니까?',
+    'ugcExtractPaidButton': '추출하기 (💎2)',
     'ugcExtractProgressAnalyzingScenes': '장면을 분석하는 중…',
     'ugcExtractProgressAnalyzingFlow': '이야기 흐름을 파악하는 중…',
     'ugcExtractProgressAnalyzingRelations': '사건 관계를 정리하는 중…',
@@ -1590,6 +1591,7 @@ class AppLocalizations {
     'ugcExtractWarningDesc': 'AI 추출 결과를 입력 폼에 반영했습니다.',
     'ugcExtractPaidError': '정밀 추출에 실패했습니다.',
     'ugcGemInsufficient': '보석이 부족합니다. (1보석 필요)',
+    'ugcExtractPaidGemInsufficient': '보석이 부족합니다. (2보석 필요)',
     'ugcEvalErrorScoreTooLow': '60점 미만입니다. 재평가 가능 시간을 확인하세요.',
     'ugcEvalErrorNetwork': '네트워크 오류가 발생했습니다.',
     'ugcAutoSaveError': '자동 저장에 실패했습니다.',
@@ -2562,10 +2564,10 @@ class AppLocalizations {
     'ugcExtractError': 'Structure extraction failed.',
     'ugcExtractPaidTitle': 'Precision Extract',
     'ugcExtractPaidConfirmExisting':
-        'Current content will be replaced with AI results.\nExisting episodes will be deleted.\nResults will be saved automatically.\n1 gem will be consumed.',
+        'Current content will be replaced with AI results.\nExisting episodes will be deleted.\nResults will be saved automatically.\n2 gems will be consumed.',
     'ugcExtractPaidConfirmNew':
-        'Scene-level precision analysis will run.\nResults will be saved automatically.\n1 gem will be consumed. Continue?',
-    'ugcExtractPaidButton': 'Extract (💎1)',
+        'Scene-level precision analysis will run.\nResults will be saved automatically.\n2 gems will be consumed. Continue?',
+    'ugcExtractPaidButton': 'Extract (💎2)',
     'ugcExtractProgressAnalyzingScenes': 'Analyzing scenes…',
     'ugcExtractProgressAnalyzingFlow': 'Analyzing story flow…',
     'ugcExtractProgressAnalyzingRelations': 'Organizing event relationships…',
@@ -2578,6 +2580,7 @@ class AppLocalizations {
     'ugcExtractWarningDesc': 'AI extraction results applied to form.',
     'ugcExtractPaidError': 'Precision extraction failed.',
     'ugcGemInsufficient': 'Not enough gems. (1 gem required)',
+    'ugcExtractPaidGemInsufficient': 'Not enough gems. (2 gems required)',
     'ugcEvalErrorScoreTooLow': 'Score below 60. Check re-evaluation time.',
     'ugcEvalErrorNetwork': 'A network error occurred.',
     'ugcAutoSaveError': 'Auto-save failed.',
@@ -3549,9 +3552,9 @@ class AppLocalizations {
     'ugcExtractResultSaved': '抽出結果を保存しました。',
     'ugcExtractError': '構造抽出に失敗しました。',
     'ugcExtractPaidTitle': '精密抽出',
-    'ugcExtractPaidConfirmExisting': '現在のコンテンツがAI結果で置き換えられます。\n既存のエピソードは削除されます。\n結果は自動保存されます。\n1ジェムが消費されます。',
-    'ugcExtractPaidConfirmNew': 'シーンレベルの精密分析を実行します。\n結果は自動保存されます。\n1ジェムが消費されます。続行しますか？',
-    'ugcExtractPaidButton': '抽出(💎1)',
+    'ugcExtractPaidConfirmExisting': '現在のコンテンツがAI結果で置き換えられます。\n既存のエピソードは削除されます。\n結果は自動保存されます。\n2ジェムが消費されます。',
+    'ugcExtractPaidConfirmNew': 'シーンレベルの精密分析を実行します。\n結果は自動保存されます。\n2ジェムが消費されます。続行しますか？',
+    'ugcExtractPaidButton': '抽出(💎2)',
     'ugcExtractProgressAnalyzingScenes': 'シーンを分析中…',
     'ugcExtractProgressAnalyzingFlow': 'ストーリーフローを分析中…',
     'ugcExtractProgressAnalyzingRelations': 'イベント関係を整理中…',
@@ -3564,6 +3567,7 @@ class AppLocalizations {
     'ugcExtractWarningDesc': 'AI抽出結果をフォームに適用しました。',
     'ugcExtractPaidError': '精密抽出に失敗しました。',
     'ugcGemInsufficient': 'ジェムが不足しています。（1ジェム必要）',
+    'ugcExtractPaidGemInsufficient': 'ジェムが不足しています。（2ジェム必要）',
     'ugcEvalErrorScoreTooLow': 'スコアが60未満です。再評価時間を確認してください。',
     'ugcEvalErrorNetwork': 'ネットワークエラーが発生しました。',
     'ugcAutoSaveError': '自動保存に失敗しました。',
@@ -4448,9 +4452,9 @@ class AppLocalizations {
     'ugcExtractResultSaved': '提取结果已保存。',
     'ugcExtractError': '结构提取失败。',
     'ugcExtractPaidTitle': '精密提取',
-    'ugcExtractPaidConfirmExisting': '当前内容将被AI结果替换。\n现有剧集将被删除。\n结果将自动保存。\n将消耗1宝石。',
-    'ugcExtractPaidConfirmNew': '将进行场景级精密分析。\n结果将自动保存。\n将消耗1宝石。继续吗？',
-    'ugcExtractPaidButton': '提取(💎1)',
+    'ugcExtractPaidConfirmExisting': '当前内容将被AI结果替换。\n现有剧集将被删除。\n结果将自动保存。\n将消耗2宝石。',
+    'ugcExtractPaidConfirmNew': '将进行场景级精密分析。\n结果将自动保存。\n将消耗2宝石。继续吗？',
+    'ugcExtractPaidButton': '提取(💎2)',
     'ugcExtractProgressAnalyzingScenes': '正在分析场景…',
     'ugcExtractProgressAnalyzingFlow': '正在分析故事流程…',
     'ugcExtractProgressAnalyzingRelations': '正在整理事件关系…',
@@ -4463,6 +4467,7 @@ class AppLocalizations {
     'ugcExtractWarningDesc': 'AI提取结果已应用到表单。',
     'ugcExtractPaidError': '精密提取失败。',
     'ugcGemInsufficient': '宝石不足。（需要1宝石）',
+    'ugcExtractPaidGemInsufficient': '宝石不足。（需要2宝石）',
     'ugcEvalErrorScoreTooLow': '评分低于60，请查看重新评估时间。',
     'ugcEvalErrorNetwork': '发生网络错误。',
     'ugcAutoSaveError': '自动保存失败。',
