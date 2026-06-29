@@ -768,6 +768,18 @@ class AppLocalizations {
   String get ugcFreeExtractButton => _t('ugcFreeExtractButton');
   String get ugcExtractingButton => _t('ugcExtractingButton');
   String get ugcPaidExtractButton => _t('ugcPaidExtractButton');
+  String get ugcEpisodeGenerateButton => _t('ugcEpisodeGenerateButton');
+  String get ugcEpisodeNextButton => _t('ugcEpisodeNextButton');
+  String get ugcEpisodeDirectionHint => _t('ugcEpisodeDirectionHint');
+  String get ugcEpisodeGenerating => _t('ugcEpisodeGenerating');
+  String get ugcEpisodeExtracting => _t('ugcEpisodeExtracting');
+  String get ugcEpisodeListTitle => _t('ugcEpisodeListTitle');
+  String get ugcEpisodeLabel => _t('ugcEpisodeLabel');
+  String get ugcEpisodeConfirmGenerate => _t('ugcEpisodeConfirmGenerate');
+  String get ugcEpisodeGemInsufficient => _t('ugcEpisodeGemInsufficient');
+  String get ugcContextHasNoEvents => _t('ugcContextHasNoEvents');
+  String get ugcContextAutoFreeExtract => _t('ugcContextAutoFreeExtract');
+  String get ugcSynopsisMinError => _t('ugcSynopsisMinError');
   String get ugcExtractionFastDesc => _t('ugcExtractionFastDesc');
   String get ugcExtractionPrecisionDesc => _t('ugcExtractionPrecisionDesc');
   String get ugcParticipantsHeader => _t('ugcParticipantsHeader');
@@ -1450,7 +1462,19 @@ class AppLocalizations {
     'ugcCoverImageNewButton': '커버 이미지 생성 (💎1)',
     'ugcFreeExtractButton': '무료 추출',
     'ugcExtractingButton': '분석 중...',
-    'ugcPaidExtractButton': '정밀 추출 (💎1)',
+    'ugcPaidExtractButton': '정밀 추출 (💎2)',
+    'ugcEpisodeGenerateButton': '에피소드 생성 (💎1)',
+    'ugcEpisodeNextButton': '다음 에피소드 생성 (💎1)',
+    'ugcEpisodeDirectionHint': '다음 에피소드 방향을 입력하세요 (선택)',
+    'ugcEpisodeGenerating': '에피소드 생성 중...',
+    'ugcEpisodeExtracting': '사건 추출 중...',
+    'ugcEpisodeListTitle': '에피소드 목록',
+    'ugcEpisodeLabel': '에피소드',
+    'ugcEpisodeConfirmGenerate': '1보석을 사용하여 에피소드를 생성합니다.',
+    'ugcEpisodeGemInsufficient': '보석이 부족합니다. (1보석 필요)',
+    'ugcContextHasNoEvents': '상세 추출 후 진행 필요합니다.',
+    'ugcContextAutoFreeExtract': '무료 추출 후 진행합니다.',
+    'ugcSynopsisMinError': '시놉시스를 10자 이상 입력해주세요.',
     'ugcExtractionFastDesc': '빠른 분석, 보석 불필요',
     'ugcExtractionPrecisionDesc': '씬 단위 정밀 분석, 긴 소설에 권장',
     'ugcParticipantsHeader': '참가자 설정',
@@ -2412,7 +2436,19 @@ class AppLocalizations {
     'ugcCoverImageNewButton': 'Generate Cover (💎1)',
     'ugcFreeExtractButton': 'Free Extract',
     'ugcExtractingButton': 'Analyzing...',
-    'ugcPaidExtractButton': 'Precision Extract (💎1)',
+    'ugcPaidExtractButton': 'Precision Extract (💎2)',
+    'ugcEpisodeGenerateButton': 'Generate Episode (💎1)',
+    'ugcEpisodeNextButton': 'Next Episode (💎1)',
+    'ugcEpisodeDirectionHint': 'Enter direction for next episode (optional)',
+    'ugcEpisodeGenerating': 'Generating episode...',
+    'ugcEpisodeExtracting': 'Extracting event...',
+    'ugcEpisodeListTitle': 'Episodes',
+    'ugcEpisodeLabel': 'Episode',
+    'ugcEpisodeConfirmGenerate': 'Generate an episode using 1 gem.',
+    'ugcEpisodeGemInsufficient': 'Not enough gems. (1 gem required)',
+    'ugcContextHasNoEvents': 'Precision extraction required before proceeding.',
+    'ugcContextAutoFreeExtract': 'Running free extraction before proceeding.',
+    'ugcSynopsisMinError': 'Please enter at least 10 characters for synopsis.',
     'ugcExtractionFastDesc': 'Quick analysis, no gem required',
     'ugcExtractionPrecisionDesc':
         'Scene-level analysis, recommended for long novels',
@@ -3387,7 +3423,19 @@ class AppLocalizations {
     'ugcCoverImageNewButton': 'カバー生成（💎1）',
     'ugcFreeExtractButton': '無料抽出',
     'ugcExtractingButton': '分析中...',
-    'ugcPaidExtractButton': '精密抽出 (💎1)',
+    'ugcPaidExtractButton': '精密抽出 (💎2)',
+    'ugcEpisodeGenerateButton': 'エピソード生成 (💎1)',
+    'ugcEpisodeNextButton': '次のエピソード生成 (💎1)',
+    'ugcEpisodeDirectionHint': '次のエピソードの方向を入力してください（任意）',
+    'ugcEpisodeGenerating': 'エピソード生成中...',
+    'ugcEpisodeExtracting': 'イベント抽出中...',
+    'ugcEpisodeListTitle': 'エピソード一覧',
+    'ugcEpisodeLabel': 'エピソード',
+    'ugcEpisodeConfirmGenerate': '1ジェムを使用してエピソードを生成します。',
+    'ugcEpisodeGemInsufficient': 'ジェムが不足しています。（1ジェム必要）',
+    'ugcContextHasNoEvents': '精密抽出後に進行する必要があります。',
+    'ugcContextAutoFreeExtract': '無料抽出後に進行します。',
+    'ugcSynopsisMinError': 'シノプシスを10文字以上入力してください。',
     'ugcExtractionFastDesc': '高速分析、ジェム不要',
     'ugcExtractionPrecisionDesc': 'シーンレベル分析、長編小説に推奨',
     'ugcParticipantsHeader': 'プレイヤー設定',
@@ -4265,7 +4313,19 @@ class AppLocalizations {
     'ugcCoverImageNewButton': '生成封面(💎1)',
     'ugcFreeExtractButton': '免费提取',
     'ugcExtractingButton': '分析中...',
-    'ugcPaidExtractButton': '精密提取(💎1)',
+    'ugcPaidExtractButton': '精密提取(💎2)',
+    'ugcEpisodeGenerateButton': '生成剧集(💎1)',
+    'ugcEpisodeNextButton': '下一集(💎1)',
+    'ugcEpisodeDirectionHint': '输入下一集的方向（可选）',
+    'ugcEpisodeGenerating': '正在生成剧集...',
+    'ugcEpisodeExtracting': '正在提取事件...',
+    'ugcEpisodeListTitle': '剧集列表',
+    'ugcEpisodeLabel': '剧集',
+    'ugcEpisodeConfirmGenerate': '使用1颗宝石生成剧集。',
+    'ugcEpisodeGemInsufficient': '宝石不足（需要1颗宝石）',
+    'ugcContextHasNoEvents': '需要精密提取后才能继续。',
+    'ugcContextAutoFreeExtract': '免费提取后继续。',
+    'ugcSynopsisMinError': '请输入至少10个字符的简介。',
     'ugcExtractionFastDesc': '快速分析，无需宝石',
     'ugcExtractionPrecisionDesc': '场景级分析，推荐用于长篇小说',
     'ugcParticipantsHeader': '玩家设置',

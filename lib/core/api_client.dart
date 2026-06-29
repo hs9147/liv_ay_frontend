@@ -345,6 +345,72 @@ class ApiClient {
     }
   }
 
+  Stream<Map<String, dynamic>> generateEpisodeStream(
+    Map<String, dynamic> data,
+  ) async* {
+    final user = _auth.currentUser;
+    final token = user != null ? await user.getIdToken() : null;
+
+    final url = Uri.parse('$baseUrl/content/generate-episode-stream');
+    final request = http.Request('POST', url);
+    request.headers['Content-Type'] = 'application/json';
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    request.body = jsonEncode(data);
+
+    final client = http.Client();
+    try {
+      final streamedResponse = await client.send(request);
+      if (streamedResponse.statusCode != 200) {
+        final body = await streamedResponse.stream.bytesToString();
+        throw ApiException(
+          streamedResponse.statusCode,
+          _parseSseErrorDetail(body, streamedResponse.statusCode),
+        );
+      }
+
+      final buffer = StringBuffer();
+      await for (final chunk
+          in streamedResponse.stream.transform(utf8.decoder)) {
+        buffer.write(chunk);
+        var text = buffer.toString();
+
+        while (text.contains('\n\n')) {
+          final idx = text.indexOf('\n\n');
+          final block = text.substring(0, idx);
+          text = text.substring(idx + 2);
+          for (final line in block.split('\n')) {
+            if (line.startsWith('data: ')) {
+              final jsonStr = line.substring(6).trim();
+              if (jsonStr.isNotEmpty) {
+                try {
+                  yield jsonDecode(jsonStr) as Map<String, dynamic>;
+                } catch (_) {}
+              }
+            }
+          }
+        }
+        buffer.clear();
+        buffer.write(text);
+      }
+
+      final remaining = buffer.toString().trim();
+      if (remaining.isNotEmpty) {
+        for (final line in remaining.split('\n')) {
+          if (line.startsWith('data: ')) {
+            final jsonStr = line.substring(6).trim();
+            if (jsonStr.isNotEmpty) {
+              try {
+                yield jsonDecode(jsonStr) as Map<String, dynamic>;
+              } catch (_) {}
+            }
+          }
+        }
+      }
+    } finally {
+      client.close();
+    }
+  }
+
   String _parseSseErrorDetail(String body, int statusCode) {
     try {
       final data = jsonDecode(body);
@@ -352,7 +418,7 @@ class ApiClient {
         return data['detail'].toString();
       }
     } catch (_) {}
-    if (statusCode == 400) return '보석이 부족합니다. (1보석 필요)';
+    if (statusCode == 400) return '보석이 부족합니다.';
     if (statusCode == 429) return '오늘 추출 횟수를 초과했습니다.';
     if (statusCode == 403) return '권한이 없습니다.';
     return '추출에 실패했습니다.';

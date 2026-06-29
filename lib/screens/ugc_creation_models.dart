@@ -162,6 +162,24 @@ class _EventInput {
   final Set<String> expandedFields = {};
 }
 
+class _EpisodeInfo {
+  String episodeId;
+  int episodeNumber;
+  String text;
+  String eventId;
+  int charOffset;
+  int charLength;
+
+  _EpisodeInfo({
+    this.episodeId = '',
+    this.episodeNumber = 1,
+    this.text = '',
+    this.eventId = '',
+    this.charOffset = 0,
+    this.charLength = 0,
+  });
+}
+
 // ── 캐릭터 선택 가능 필드 목록 (key, label, hint) ────────────────────────────────
 const _kCharStaticFields = [
   ('intro', '소개', '캐릭터를 소개하는 100자 이내 요약'),
