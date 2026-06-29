@@ -227,7 +227,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Future<void> _showMatchResultDialog(Map<String, dynamic> result) async {
     final rate = (result['match_rate'] as num?)?.toStringAsFixed(1) ?? '—';
     final msg = result['message'] as String? ?? '';
-    final showRating = result['should_show_rating'] == true;
     await showDialog(
       context: context,
       barrierDismissible: false,

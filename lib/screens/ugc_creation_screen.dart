@@ -3064,6 +3064,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
 
     if (!await _ensureEventsExist()) return;
+    if (!mounted) return;
 
     final user = ref.read(userProvider);
     if (user.gems < 1) {
@@ -3158,14 +3159,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             await _refreshContentPreservingRoomSettings();
           }
 
-          ref.read(userProvider.notifier).refreshUser();
+          ref.read(userProvider.notifier).fetchMe();
         } else if (type == 'error') {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(event['detail'] as String? ?? 'Error')),
             );
           }
-          ref.read(userProvider.notifier).refreshUser();
+          ref.read(userProvider.notifier).fetchMe();
         }
       }
     } catch (e) {
