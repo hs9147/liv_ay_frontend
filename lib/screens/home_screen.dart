@@ -56,10 +56,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _starting = false;
   // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
   bool _deleting = false;
-  // 진입/게임 종료 후 전체 새로고침 중 — 화면 비활성화 + 로딩 표시
-  // 진입 시 곧바로 오버레이를 띄우기 위해 true로 시작한다.
-  bool _refreshing = true;
-
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
   Future<void> _runGameStart(Future<void> Function() action) async {
@@ -94,17 +90,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ]);
   }
 
-  /// 전체 새로고침 + 완료까지 전체 화면 로딩 오버레이 표시 (진입/게임 종료 후).
-  Future<void> _refreshWithOverlay() async {
-    if (!mounted) return;
-    setState(() => _refreshing = true);
-    try {
-      await _fullRefresh();
-    } finally {
-      if (mounted) setState(() => _refreshing = false);
-    }
-  }
-
   String _searchQuery = '';
   bool _searchFocused = false;
   List<String> _recentSearches = [];
@@ -115,7 +100,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshWithOverlay());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fullRefresh());
     _searchController = TextEditingController();
     _searchFocus = FocusNode()
       ..addListener(() {
@@ -157,7 +142,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    await _refreshWithOverlay();
+    await _fullRefresh();
   }
 
   Future<void> _loadRegisteredWorks() async {
@@ -238,7 +223,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    await _refreshWithOverlay();
+    await _fullRefresh();
   }
 
   /// 방 코드 입력으로 참여 (참여자)
@@ -327,7 +312,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
     );
-    await _refreshWithOverlay();
+    await _fullRefresh();
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
@@ -361,7 +346,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       );
-      await _refreshWithOverlay();
+      await _fullRefresh();
     } on DioException catch (e) {
       if (!mounted) return;
       if (e.error is ApiException) {
@@ -407,7 +392,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               MultiLobbyScreen(contentId: contentId, instanceId: instanceId),
         ),
       );
-      await _refreshWithOverlay();
+      await _fullRefresh();
       return;
     }
 
@@ -421,7 +406,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
-    await _refreshWithOverlay();
+    await _fullRefresh();
   }
 
   Future<void> _showSlotFullDialog(String contentId) async {
@@ -807,7 +792,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
-          if (_starting || _deleting || _refreshing)
+          if (_starting || _deleting)
             Positioned.fill(
               child: AbsorbPointer(
                 child: Container(
@@ -940,7 +925,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final unreadAsync = ref.watch(multiUnreadCountsProvider);
     final unreadCounts = unreadAsync.value ?? <String, int>{};
     return sessionsAsync.when(
-      loading: () => _buildResumeShell([], maxSlots, unreadCounts),
+      loading: () => _buildResumeLoading(),
       error: (_, _) => const SizedBox.shrink(),
       data: (sessions) {
         // 게임 종료(룸 종료)된 멀티플레이 세션은 이어하기 목록에서 제외
@@ -951,6 +936,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }).toList();
         return _buildResumeShell(visible.take(maxSlots).toList(), maxSlots, unreadCounts);
       },
+    );
+  }
+
+  Widget _buildResumeLoading() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: Text(
+            AppLocalizations.of(context).homeResumeSectionTitle,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: context.colors.warning,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 90,
+          child: Center(
+            child: CircularProgressIndicator(color: context.colors.warning),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
     );
   }
 
