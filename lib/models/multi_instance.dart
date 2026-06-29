@@ -407,6 +407,7 @@ class MultiInstance {
   final String gameRules;
   final bool isPublic;
   final String roomName;
+  final bool isFreePlay;
 
   const MultiInstance({
     required this.instanceId,
@@ -431,6 +432,7 @@ class MultiInstance {
     this.gameRules = '',
     this.isPublic = true,
     this.roomName = '',
+    this.isFreePlay = false,
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -476,6 +478,7 @@ class MultiInstance {
       gameRules: json['game_rules'] as String? ?? '',
       isPublic: json['is_public'] as bool? ?? true,
       roomName: json['room_name'] as String? ?? '',
+      isFreePlay: (json['layer2_state'] as Map?)?['free_play'] == true,
     );
   }
 

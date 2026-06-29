@@ -455,3 +455,5 @@ Response: { ...adult_verified: true 등 }
 | 응답 필드 추가 | `/game/sessions` → `instance_id`, `status` (멀티플레이 이어하기) | 🔴 높음 |
 | 신규 필드 수신 | `/auth/register` → `birth_date`, 서버 측 14세 미만 가입 거부 | 🔴 높음 |
 | 신규 구현 | `/auth/adult-verify/start` (PASS/신용카드 인증 URL 발급) + 콜백 처리 | 🔴 높음 |
+| ~~응답 필드 추가~~ | ~~`/game/next` → `game_clear`, `free_play`, `ending_story`~~ | ✅ 완료 |
+| ~~멀티 자유 플레이~~ | ~~`layer2_state.free_play` Firestore 자동 전환~~ | ✅ 완료 |
