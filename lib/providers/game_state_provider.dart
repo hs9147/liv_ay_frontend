@@ -177,7 +177,7 @@ class GameStateNotifier extends Notifier<GameState> {
         scene = GameScene.fromJson(Map<String, dynamic>.from(res));
       }
 
-      final newIsFreePlay = res['free_play'] == true || state.isFreePlay;
+      final newIsFreePlay = res['free_play'] == true;
       state = state.copyWith(
         isProcessing: false,
         isWaiting: false,
