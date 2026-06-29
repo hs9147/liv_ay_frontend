@@ -30,7 +30,7 @@ class PartyStatusBar extends StatelessWidget {
 
     return Container(
       height: 52,
-      color: context.colors.scaffoldBg,
+      color: context.colors.scaffoldBg.withValues(alpha: 0.4),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
