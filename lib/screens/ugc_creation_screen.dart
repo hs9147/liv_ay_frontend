@@ -1357,6 +1357,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  Future<void> _deleteCharacter(int index) async {
+    setState(() => _characters.removeAt(index));
+    if (_contentId != null) {
+      try {
+        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      } on DioException {
+        // best-effort server sync
+      }
+    }
+  }
+
   Future<void> _registerContent() async {
     if (_contentId == null) return;
     setState(() => _isLoading = true);
@@ -6067,7 +6078,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     constraints: const BoxConstraints(),
                     onSelected: (action) {
                       if (action == 'delete') {
-                        setState(() => _characters.removeAt(i));
+                        _deleteCharacter(i);
                       } else if (action == 'merge') {
                         _mergeCharacter(i);
                       }
