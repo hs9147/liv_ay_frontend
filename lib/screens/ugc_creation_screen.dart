@@ -3064,6 +3064,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
 
     if (!await _ensureEventsExist()) return;
+    if (!mounted) return;
 
     final user = ref.read(userProvider);
     if (user.gems < 1) {
