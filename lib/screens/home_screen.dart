@@ -1367,6 +1367,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final thumbnailUrl = work['thumbnail_url'] as String?;
     final isAdult = work['is_adult'] as bool? ?? false;
     final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
+    final isPublished = (work['is_published'] as bool? ?? false) ||
+        (work['status'] as String? ?? '') == 'published';
     final avgRating = (work['avg_rating'] as num?)?.toDouble() ?? 0.0;
     final ratingCount = (work['rating_count'] as num?)?.toInt() ?? 0;
     final user = ref.read(userProvider);
@@ -1423,6 +1425,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       top: 6,
                       right: 6,
                       child: _MultiplayerBadge(maxPlayers),
+                    ),
+                  if (!isPublished)
+                    Positioned(
+                      bottom: 6,
+                      left: 6,
+                      child: _PrivateBadge(),
                     ),
                 ],
               ),
@@ -1942,6 +1950,30 @@ class _AdultBadge extends StatelessWidget {
         style: TextStyle(
           color: context.colors.textPrimary,
           fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+/// 비공개 콘텐츠 썸네일에 표시하는 뱃지.
+class _PrivateBadge extends StatelessWidget {
+  const _PrivateBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: context.colors.appBarBg.withOpacity(0.75),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        '비공개',
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 9,
           fontWeight: FontWeight.bold,
         ),
       ),

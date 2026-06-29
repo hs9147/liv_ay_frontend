@@ -406,6 +406,7 @@ class MultiInstance {
   final bool tempSoloAllowed;
   final String gameRules;
   final bool isPublic;
+  final String roomName;
 
   const MultiInstance({
     required this.instanceId,
@@ -429,6 +430,7 @@ class MultiInstance {
     this.tempSoloAllowed = false,
     this.gameRules = '',
     this.isPublic = true,
+    this.roomName = '',
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -473,6 +475,7 @@ class MultiInstance {
       tempSoloAllowed: json['temp_solo_allowed'] as bool? ?? false,
       gameRules: json['game_rules'] as String? ?? '',
       isPublic: json['is_public'] as bool? ?? true,
+      roomName: json['room_name'] as String? ?? '',
     );
   }
 
@@ -498,6 +501,7 @@ class MultiInstance {
     bool? tempSoloAllowed,
     String? gameRules,
     bool? isPublic,
+    String? roomName,
   }) =>
       MultiInstance(
         instanceId: instanceId ?? this.instanceId,
@@ -523,6 +527,7 @@ class MultiInstance {
         tempSoloAllowed: tempSoloAllowed ?? this.tempSoloAllowed,
         gameRules: gameRules ?? this.gameRules,
         isPublic: isPublic ?? this.isPublic,
+        roomName: roomName ?? this.roomName,
       );
 
   bool isHost(String uid) => hostUid == uid;

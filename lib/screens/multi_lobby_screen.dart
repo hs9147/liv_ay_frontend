@@ -30,6 +30,7 @@ class MultiLobbyScreen extends ConsumerStatefulWidget {
 
 class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   final _codeController = TextEditingController();
+  final _roomNameCtrl = TextEditingController();
   String? _myUid;
   List<Map<String, dynamic>> _contentCharacters = [];
   bool _loadingCharacters = false;
@@ -85,6 +86,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   @override
   void dispose() {
     _codeController.dispose();
+    _roomNameCtrl.dispose();
     super.dispose();
   }
 
@@ -255,6 +257,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   Future<void> _createRoom() async {
     final result = await ref.read(multiGameProvider.notifier).createRoom({
       'content_id': widget.contentId,
+      'room_name': _roomNameCtrl.text.trim(),
       'is_public': _isPublic,
       'game_mode': _gameMode,
       'image_style': _imageStyle,
@@ -371,6 +374,24 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 16),
+          TextField(
+            controller: _roomNameCtrl,
+            maxLength: 30,
+            style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
+            decoration: InputDecoration(
+              hintText: '방 제목 (선택)',
+              hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 13),
+              counterText: '',
+              filled: true,
+              fillColor: context.colors.inputBg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+          ),
+          const SizedBox(height: 8),
           ElevatedButton.icon(
             icon: const Icon(Icons.add),
             label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
@@ -509,6 +530,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   Widget _buildPublicRoomCard(Map<String, dynamic> room) {
     final instanceId = room['instance_id'] as String? ?? '';
     final roomCode = room['room_code'] as String? ?? '';
+    final roomName = room['room_name'] as String? ?? '';
     final players = (room['room_players'] as Map?)?.length ?? 0;
     final maxPlayers = room['max_players'] as int? ?? 0;
     final gameMode = room['game_mode'] as String? ?? 'sync';
@@ -524,12 +546,29 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       child: ListTile(
         title: Row(
           children: [
+            if (roomName.isNotEmpty) ...[
+              Flexible(
+                child: Text(
+                  roomName,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             Text(
               roomCode,
               style: TextStyle(
-                color: context.colors.textPrimary,
+                color: roomName.isNotEmpty
+                    ? context.colors.textTertiary
+                    : context.colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
+                fontSize: roomName.isNotEmpty ? 11 : null,
               ),
             ),
             const SizedBox(width: 8),
@@ -615,27 +654,45 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           padding:
               const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           color: context.colors.chipBg,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
             children: [
-              Text(
-                '${AppLocalizations.of(context).multiLobbyInviteCode}: ',
-                style: TextStyle(color: context.colors.textTertiary),
-              ),
-              Text(
-                room.roomCode,
-                style: TextStyle(
-                  color: context.colors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 4,
+              if (room.roomName.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    room.roomName,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => _copyCode(room.roomCode),
-                child: Icon(Icons.copy,
-                    color: context.colors.textDisabled, size: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${AppLocalizations.of(context).multiLobbyInviteCode}: ',
+                    style: TextStyle(color: context.colors.textTertiary),
+                  ),
+                  Text(
+                    room.roomCode,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 4,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => _copyCode(room.roomCode),
+                    child: Icon(Icons.copy,
+                        color: context.colors.textDisabled, size: 18),
+                  ),
+                ],
               ),
             ],
           ),
