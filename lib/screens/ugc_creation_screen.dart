@@ -3106,8 +3106,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final episodeText = event['episode_text'] as String? ?? '';
           final episodeId = event['episode_id'] as String? ?? '';
           final eventData = event['event'] as Map<String, dynamic>? ?? {};
-          final charsAddedData = (event['characters_added_data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-
           if (resultContentId != null) _contentId = resultContentId;
 
           setState(() {
@@ -3126,53 +3124,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _contextCtrl.text = episodeText;
             }
 
-            if (eventData.isNotEmpty) {
-              _events.add(_EventInput()
-                ..eventId = eventData['event_id'] as String? ?? ''
-                ..name = eventData['name'] as String? ?? ''
-                ..description = eventData['description'] as String? ?? eventData['summary'] as String? ?? '');
-            }
-
-            final existingNames = _characters.map((c) => c.name).toSet();
-            for (final c in charsAddedData) {
-              final st = c['static'] as Map<String, dynamic>? ?? {};
-              final beh = c['behavioral'] as Map<String, dynamic>? ?? {};
-              final name = st['name'] as String? ?? '';
-              if (name.isEmpty || existingNames.contains(name)) continue;
-              _characters.add(_CharacterInput(
-                name: name,
-                characterId: c['character_id'] as String?,
-                gender: st['gender'] as String? ?? 'unknown',
-                ageGroup: _validAgeGroup(st['age_group']),
-                age: st['age'] as int?,
-                personality: _asString(st['personality']),
-                job: _asString(st['job']),
-                appearance: _asString(st['appearance']),
-                speechStyle: _asString(st['speech_style']),
-                race: _asString(st['race']),
-                background: _asString(beh['background']),
-                values: _asString(beh['values']),
-                abilities: _asString(beh['abilities']),
-              )..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []
-               ..isProtagonist = c['is_protagonist'] as bool? ?? false);
-              existingNames.add(name);
-            }
-
-            final triggers = eventData['triggers'] as Map<String, dynamic>? ?? {};
-            final relations = (triggers['character_relations'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-            for (final r in relations) {
-              _relationships.add(_RelationshipInput()
-                ..charA = r['char_a'] as String? ?? ''
-                ..charB = r['char_b'] as String? ?? ''
-                ..affection = r['affection'] as int? ?? 0
-                ..hostility = r['hostility'] as int? ?? 0
-                ..trust = r['trust'] as int? ?? 0
-                ..fear = r['fear'] as int? ?? 0);
-            }
-
             _episodeDirectionCtrl.clear();
           });
 
+          await _refreshContentPreservingRoomSettings();
           ref.read(userProvider.notifier).fetchMe();
         } else if (type == 'confirm_delete') {
           if (!mounted) return;
@@ -3213,60 +3168,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 final resultContentId = retryEvent['content_id'] as String?;
                 final episodeText = retryEvent['episode_text'] as String? ?? '';
                 final episodeId = retryEvent['episode_id'] as String? ?? '';
-                final eventData = retryEvent['event'] as Map<String, dynamic>? ?? {};
-                final retryCharsData = (retryEvent['characters_added_data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
                 if (resultContentId != null) _contentId = resultContentId;
                 setState(() {
                   _episodes.add(_EpisodeInfo(
                     episodeId: episodeId,
                     episodeNumber: episodeNumber,
                     text: episodeText,
-                    eventId: eventData['event_id'] as String? ?? '',
+                    eventId: '',
                     charOffset: 0,
                     charLength: episodeText.length,
                   ));
                   _contextCtrl.text = episodeText;
-                  if (eventData.isNotEmpty) {
-                    _events.add(_EventInput()
-                      ..eventId = eventData['event_id'] as String? ?? ''
-                      ..name = eventData['name'] as String? ?? ''
-                      ..description = eventData['description'] as String? ?? eventData['summary'] as String? ?? '');
-                  }
-                  for (final c in retryCharsData) {
-                    final st = c['static'] as Map<String, dynamic>? ?? {};
-                    final beh = c['behavioral'] as Map<String, dynamic>? ?? {};
-                    final name = st['name'] as String? ?? '';
-                    if (name.isEmpty) continue;
-                    _characters.add(_CharacterInput(
-                      name: name,
-                      characterId: c['character_id'] as String?,
-                      gender: st['gender'] as String? ?? 'unknown',
-                      ageGroup: _validAgeGroup(st['age_group']),
-                      age: st['age'] as int?,
-                      personality: _asString(st['personality']),
-                      job: _asString(st['job']),
-                      appearance: _asString(st['appearance']),
-                      speechStyle: _asString(st['speech_style']),
-                      race: _asString(st['race']),
-                      background: _asString(beh['background']),
-                      values: _asString(beh['values']),
-                      abilities: _asString(beh['abilities']),
-                    )..titles = (st['titles'] as List?)?.map((e) => e.toString()).toList() ?? []
-                     ..isProtagonist = c['is_protagonist'] as bool? ?? false);
-                  }
-                  final triggers = eventData['triggers'] as Map<String, dynamic>? ?? {};
-                  final relations = (triggers['character_relations'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-                  for (final r in relations) {
-                    _relationships.add(_RelationshipInput()
-                      ..charA = r['char_a'] as String? ?? ''
-                      ..charB = r['char_b'] as String? ?? ''
-                      ..affection = r['affection'] as int? ?? 0
-                      ..hostility = r['hostility'] as int? ?? 0
-                      ..trust = r['trust'] as int? ?? 0
-                      ..fear = r['fear'] as int? ?? 0);
-                  }
                   _episodeDirectionCtrl.clear();
                 });
+                await _refreshContentPreservingRoomSettings();
                 ref.read(userProvider.notifier).fetchMe();
               } else if (rt == 'error') {
                 if (mounted) {
@@ -4398,8 +4313,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       contextLen: contextLen,
                       contextMaxLength: user.contextMaxLength,
                     ),
-                    ..._buildEpisodeGenerationFields(),
                     ..._buildStructureExtractionFields(),
+                    ..._buildEpisodeGenerationFields(),
 
                     ..._buildGameSettingsFields(),
                     const SizedBox(height: 24),
