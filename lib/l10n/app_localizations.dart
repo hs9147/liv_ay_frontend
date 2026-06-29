@@ -651,6 +651,10 @@ class AppLocalizations {
   String get gameMultiWaiting => _t('gameMultiWaiting');
   String gameMultiWaitingCount(String count, String total) =>
       _f('gameMultiWaitingCount', {'count': count, 'total': total});
+  String get gameClearTitle => _t('gameClearTitle');
+  String get gameClearContinue => _t('gameClearContinue');
+  String get gameFreePlayBadge => _t('gameFreePlayBadge');
+  String get gameFreePlayCost => _t('gameFreePlayCost');
   String get gameDebugTitle => _t('gameDebugTitle');
   String get gameDebugButton => _t('gameDebugButton');
   String get gameDebugTimePlaceSection => _t('gameDebugTimePlaceSection');
@@ -1346,6 +1350,10 @@ class AppLocalizations {
     'gameVideoMaxTime': '최대 5분...',
     'gameMultiWaiting': '다른 플레이어의 제출을 기다리는 중...',
     'gameMultiWaitingCount': '{count}/{total}명 제출 완료',
+    'gameClearTitle': '게임 클리어!',
+    'gameClearContinue': '자유 플레이로 계속',
+    'gameFreePlayBadge': '자유 플레이',
+    'gameFreePlayCost': '5코인',
     'gameDebugTitle': '🛠 디버그 정보',
     'gameDebugButton': '디버그',
     'gameDebugTimePlaceSection': '시간/장소',
@@ -2300,6 +2308,10 @@ class AppLocalizations {
     'gameVideoMaxTime': 'Up to 5 min...',
     'gameMultiWaiting': 'Waiting for other players...',
     'gameMultiWaitingCount': '{count}/{total} submitted',
+    'gameClearTitle': 'Game Clear!',
+    'gameClearContinue': 'Continue in Free Play',
+    'gameFreePlayBadge': 'Free Play',
+    'gameFreePlayCost': '5 coins',
     'gameDebugTitle': '🛠 Debug Info',
     'gameDebugButton': 'Debug',
     'gameDebugTimePlaceSection': 'Time / Location',
@@ -3273,6 +3285,10 @@ class AppLocalizations {
     'gameVideoMaxTime': '最大5分...',
     'gameMultiWaiting': '他のプレイヤーを待っています...',
     'gameMultiWaitingCount': '{count}/{total} 送信済み',
+    'gameClearTitle': 'ゲームクリア！',
+    'gameClearContinue': 'フリープレイで続ける',
+    'gameFreePlayBadge': 'フリープレイ',
+    'gameFreePlayCost': '5コイン',
     'gameDebugTitle': '🛠 デバッグ情報',
     'gameDebugButton': 'デバッグ',
     'gameDebugTimePlaceSection': '時間・場所',
@@ -4147,6 +4163,10 @@ class AppLocalizations {
     'gameVideoMaxTime': '最多5分钟...',
     'gameMultiWaiting': '等待其他玩家...',
     'gameMultiWaitingCount': '{count}/{total} 已提交',
+    'gameClearTitle': '游戏通关！',
+    'gameClearContinue': '继续自由游玩',
+    'gameFreePlayBadge': '自由游玩',
+    'gameFreePlayCost': '5金币',
     'gameDebugTitle': '🛠 调试信息',
     'gameDebugButton': '调试',
     'gameDebugTimePlaceSection': '时间/地点',

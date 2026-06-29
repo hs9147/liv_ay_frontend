@@ -336,7 +336,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       ),
                     ),
                     Text(
-                      AppLocalizations.of(context).gameChoiceCost,
+                      ref.read(gameStateProvider).isFreePlay ? '🪙5' : AppLocalizations.of(context).gameChoiceCost,
                       style: TextStyle(color: context.colors.textPrimary, fontSize: 11),
                     ),
                   ],
@@ -394,6 +394,36 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         backgroundColor: Colors.orange.shade800,
         duration: const Duration(seconds: 5),
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _showGameClearDialog(String endingStory) {
+    final loc = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text(loc.gameClearTitle, textAlign: TextAlign.center),
+        content: SingleChildScrollView(
+          child: Text(endingStory.isNotEmpty ? endingStory : loc.gameClearTitle),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              ref.read(gameStateProvider.notifier).dismissGameClear();
+            },
+            child: Text(loc.gameClearContinue),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              _confirmEndGame();
+            },
+            child: Text(loc.gameEndButton),
+          ),
+        ],
       ),
     );
   }
@@ -1401,6 +1431,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         _showWarningBanner(warning);
         ref.read(gameStateProvider.notifier).clearWarning();
       }
+      if (next.isGameClear && !(prev?.isGameClear ?? false)) {
+        _showGameClearDialog(next.endingStory ?? '');
+      }
     });
 
     if (activeScene == null) {
@@ -1686,6 +1719,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 children: [
                   // 화풍 선택 칩
                   _buildStyleChip(),
+                  if (gameState.isFreePlay) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        AppLocalizations.of(context).gameFreePlayBadge,
+                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 6),
                   _buildMediaGenButton(
                     icon: Icons.image_outlined,

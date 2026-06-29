@@ -33,6 +33,9 @@ class GameState {
   final bool isWaiting; // 다른 플레이어의 제출 대기 중
   final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
   final String? warningMessage; // 안전 필터 경고 메시지
+  final bool isFreePlay;
+  final bool isGameClear;
+  final String? endingStory;
 
   const GameState({
     this.sessionId = '',
@@ -50,6 +53,9 @@ class GameState {
     this.isWaiting = false,
     this.actionQueue = const [],
     this.warningMessage,
+    this.isFreePlay = false,
+    this.isGameClear = false,
+    this.endingStory,
   });
 
   GameState copyWith({
@@ -68,6 +74,9 @@ class GameState {
     bool? isWaiting,
     List<String>? actionQueue,
     String? Function()? warningMessage,
+    bool? isFreePlay,
+    bool? isGameClear,
+    String? Function()? endingStory,
   }) {
     return GameState(
       sessionId: sessionId ?? this.sessionId,
@@ -85,6 +94,9 @@ class GameState {
       isWaiting: isWaiting ?? this.isWaiting,
       actionQueue: actionQueue ?? this.actionQueue,
       warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
+      isFreePlay: isFreePlay ?? this.isFreePlay,
+      isGameClear: isGameClear ?? this.isGameClear,
+      endingStory: endingStory != null ? endingStory() : this.endingStory,
     );
   }
 }
@@ -131,6 +143,8 @@ class GameStateNotifier extends Notifier<GameState> {
       knownCharIds: _mergeKnownChars(scene, const {}),
       debugState: debugState,
       warningMessage: warning,
+      isFreePlay: initialScene?['free_play'] == true,
+      isGameClear: initialScene?['game_clear'] == true,
     );
     if (initialScene != null) _handleAudio(initialScene);
   }
@@ -163,6 +177,7 @@ class GameStateNotifier extends Notifier<GameState> {
         scene = GameScene.fromJson(Map<String, dynamic>.from(res));
       }
 
+      final newIsFreePlay = res['free_play'] == true;
       state = state.copyWith(
         isProcessing: false,
         isWaiting: false,
@@ -182,6 +197,9 @@ class GameStateNotifier extends Notifier<GameState> {
         }(),
         shouldShowRating: res['should_show_rating'] == true,
         warningMessage: () => res['warning_message'] as String?,
+        isFreePlay: newIsFreePlay,
+        isGameClear: res['game_clear'] == true,
+        endingStory: () => res['ending_story'] as String?,
       );
     } on DioException catch (e) {
       state = state.copyWith(
@@ -213,6 +231,10 @@ class GameStateNotifier extends Notifier<GameState> {
 
   void clearWarning() {
     state = state.copyWith(warningMessage: () => null);
+  }
+
+  void dismissGameClear() {
+    state = state.copyWith(isGameClear: false);
   }
 
   /// 선착순 정책 거부(403) 시 대기 상태로 전환.
