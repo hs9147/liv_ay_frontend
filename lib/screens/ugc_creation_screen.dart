@@ -1589,7 +1589,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'semi_realistic'},
       {'id': 'realistic'},
       {'id': 'diorama'},
-      {'id': 'game_scene'},
+      {'id': 'game_cg'},
       {'id': 'pixel_art'},
     ];
     final _loaded = ref.read(imageStylesProvider).value ?? [];
@@ -1948,7 +1948,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       {'id': 'semi_realistic'},
       {'id': 'realistic'},
       {'id': 'diorama'},
-      {'id': 'game_scene'},
+      {'id': 'game_cg'},
       {'id': 'pixel_art'},
     ];
     final _loaded2 = ref.read(imageStylesProvider).value ?? [];

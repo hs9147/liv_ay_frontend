@@ -453,7 +453,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         {'id': 'semi_realistic'},
         {'id': 'realistic'},
         {'id': 'diorama'},
-        {'id': 'game_scene'},
+        {'id': 'game_cg'},
         {'id': 'pixel_art'},
       ];
 

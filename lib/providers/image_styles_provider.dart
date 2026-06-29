@@ -28,8 +28,8 @@ String styleLabel(AppLocalizations l10n, String? id) {
       return l10n.gameStyleRealistic;
     case 'diorama':
       return l10n.gameStyleDiorama;
-    case 'game_scene':
-      return l10n.gameStyleGameScene;
+    case 'game_cg':
+      return l10n.gameStyleGameCg;
     case 'pixel_art':
       return l10n.gameStylePixelArt;
     default:

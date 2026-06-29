@@ -627,7 +627,7 @@ class AppLocalizations {
   String get gameStyleRealistic => _t('gameStyleRealistic');
   String get gameStyleComics => _t('gameStyleComics');
   String get gameStyleDiorama => _t('gameStyleDiorama');
-  String get gameStyleGameScene => _t('gameStyleGameScene');
+  String get gameStyleGameCg => _t('gameStyleGameCg');
   String get gameStylePixelArt => _t('gameStylePixelArt');
   String get gameImageGenFailed => _t('gameImageGenFailed');
   String get gameVideoGenFailed => _t('gameVideoGenFailed');
@@ -1324,7 +1324,7 @@ class AppLocalizations {
     'gameStyleRealistic': '리얼',
     'gameStyleComics': '코믹스',
     'gameStyleDiorama': '디오라마',
-    'gameStyleGameScene': '게임CG',
+    'gameStyleGameCg': '게임CG',
     'gameStylePixelArt': '픽셀아트',
     'gameImageGenTitle': '장면 이미지 생성',
     'gameVideoGenTitle': '장면 비디오 생성',
@@ -2277,7 +2277,7 @@ class AppLocalizations {
     'gameStyleRealistic': 'Realistic',
     'gameStyleComics': 'Comics',
     'gameStyleDiorama': 'Diorama',
-    'gameStyleGameScene': 'Game Scene',
+    'gameStyleGameCg': 'Game CG',
     'gameStylePixelArt': 'Pixel Art',
     'gameImageGenTitle': 'Scene Image Generation',
     'gameVideoGenTitle': 'Scene Video Generation',
@@ -3251,7 +3251,7 @@ class AppLocalizations {
     'gameStyleRealistic': 'リアル',
     'gameStyleComics': 'アメコミ',
     'gameStyleDiorama': 'ジオラマ',
-    'gameStyleGameScene': 'ゲームシーン',
+    'gameStyleGameCg': 'ゲームCG',
     'gameStylePixelArt': 'ピクセルアート',
     'gameImageGenTitle': 'シーン画像生成',
     'gameVideoGenTitle': 'シーン動画生成',
@@ -4125,7 +4125,7 @@ class AppLocalizations {
     'gameStyleRealistic': '写实',
     'gameStyleComics': '美式漫画',
     'gameStyleDiorama': '立体模型',
-    'gameStyleGameScene': '游戏画面',
+    'gameStyleGameCg': '游戏CG',
     'gameStylePixelArt': '像素风',
     'gameImageGenTitle': '场景图片生成',
     'gameVideoGenTitle': '场景视频生成',

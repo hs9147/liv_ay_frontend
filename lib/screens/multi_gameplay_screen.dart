@@ -171,7 +171,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         {'id': 'semi_realistic'},
         {'id': 'realistic'},
         {'id': 'diorama'},
-        {'id': 'game_scene'},
+        {'id': 'game_cg'},
         {'id': 'pixel_art'},
       ];
 
