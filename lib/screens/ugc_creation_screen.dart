@@ -2335,7 +2335,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (confirmed != true || !mounted) return;
     }
 
-    setState(() => _isExtractingStructure = true);
+    setState(() {
+      _isExtractingStructure = true;
+      _episodes.clear();
+    });
     try {
       final user = ref.read(userProvider);
       final maxChars = user.maxCharacters;
@@ -2485,6 +2488,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     setState(() {
       _isPaidExtracting = true;
       _paidExtractStage = 'scene_extraction';
+      _episodes.clear();
       _paidExtractProcessed = 0;
       _paidExtractTotal = 0;
     });
