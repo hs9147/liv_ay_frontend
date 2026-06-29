@@ -3230,7 +3230,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${l10n.ugcEpisodeLabel} ${ep.episodeNumber}',
+                        '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
                         style: TextStyle(
                           color: context.colors.warning,
                           fontWeight: FontWeight.bold,
