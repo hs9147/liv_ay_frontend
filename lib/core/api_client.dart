@@ -567,19 +567,6 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
-  Future<Map<String, dynamic>> setCharacterImageUrl(
-    String contentId,
-    String characterId,
-    String url,
-  ) async {
-    final res = await _post('/media/set-character-image', data: {
-      'content_id': contentId,
-      'character_id': characterId,
-      'url': url,
-    });
-    return res as Map<String, dynamic>? ?? {};
-  }
-
   /// 커버/캐릭터 이미지를 '없음'으로 초기화.
   Future<Map<String, dynamic>> clearContentImage(
     String contentId,
