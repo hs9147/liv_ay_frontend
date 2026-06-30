@@ -3234,6 +3234,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             }
 
             _episodeDirectionCtrl.clear();
+            _isGeneratingEpisode = false;
+            _episodeGenStage = '';
           });
 
           await _refreshContent();
