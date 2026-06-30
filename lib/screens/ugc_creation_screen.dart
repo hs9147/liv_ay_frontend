@@ -3363,15 +3363,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         )
       else ...[
-        if (_episodes.isNotEmpty) ...[
-          _buildTextField(context,
-            label: l10n.ugcEpisodeDirectionHint,
-            hint: l10n.ugcEpisodeDirectionHint,
-            controller: _episodeDirectionCtrl,
-            maxLines: 2,
-          ),
-          const SizedBox(height: 8),
-        ],
+        _buildTextField(context,
+          label: l10n.ugcEpisodeDirectionHint,
+          hint: l10n.ugcEpisodeDirectionHint,
+          controller: _episodeDirectionCtrl,
+          maxLines: 2,
+        ),
+        const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
           height: 44,
