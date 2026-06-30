@@ -2399,6 +2399,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'context': _contextCtrl.text.trim(),
         'max_characters': maxChars,
         'max_events': maxEvts,
+        'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
+        'background_description': _backgroundDescription,
+        'is_adult': _isAdult,
         if (_contentId != null) 'content_id': _contentId,
       });
       if (!mounted) return;
@@ -2552,6 +2555,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'max_characters': user.maxCharacters,
         'max_events': user.maxEvents,
         'source_language': ref.read(userProvider).uiLanguage,
+        'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
+        'background_description': _backgroundDescription,
+        'is_adult': _isAdult,
         if (_contentId != null) 'content_id': _contentId,
       })) {
         if (!mounted) break;
