@@ -51,6 +51,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isGeneratingCover = false;
   final Set<int> _generatingCharacterIndices = {};
   bool _isExtractingStructure = false;
+  String? _deletingEpisodeId;
   bool _isPaidExtracting = false;
   String _paidExtractStage =
       ''; // '' | 'scene_extraction' | 'event_determination' | 'event_relationship'
@@ -3117,7 +3118,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (confirmed != true || !mounted || _contentId == null) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _deletingEpisodeId = ep.episodeId;
+    });
     try {
       await apiClient.deleteEpisode(_contentId!, ep.episodeId);
       await _loadExistingContent(contentId: _contentId!);
@@ -3133,7 +3137,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : l10n.ugcEpisodeDeleteError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _deletingEpisodeId = null;
+        });
+      }
     }
   }
 
@@ -3388,7 +3397,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                             child: IconButton(
                               padding: EdgeInsets.zero,
                               iconSize: 16,
-                              icon: Icon(Icons.delete_outline, color: context.colors.error),
+                              icon: _deletingEpisodeId == ep.episodeId
+                                  ? SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        color: context.colors.error,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Icon(Icons.delete_outline, color: context.colors.error),
                               tooltip: l10n.ugcEpisodeDeleteTooltip,
                               onPressed: _isLoading ? null : () => _confirmDeleteEpisode(ep),
                             ),
