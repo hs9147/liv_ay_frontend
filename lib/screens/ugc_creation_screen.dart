@@ -472,44 +472,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } catch (_) {}
   }
 
-  /// 추출 후 콘텐츠를 다시 불러올 때 _loadExistingContent가 참가수·멀티플레이
-  /// 설정을 백엔드 값(신규 콘텐츠는 기본값)으로 덮어쓰므로, 사용자가 편집 중이던
-  /// 값을 보존한다. 추출은 캐릭터·사건만 바꾸므로 이 설정들은 유지되어야 한다.
-  Future<void> _refreshContentPreservingRoomSettings() async {
-    final maxPlayers = _maxPlayers;
-    final gameMode = _gameMode;
-    final turnTimeLimit = _turnTimeLimit;
-    final timeoutChange = _timeoutChange;
-    final gameRules = _gameRulesCtrl.text;
-    final allowLateJoin = _allowLateJoin;
-    final partySizeLimit = _partySizeLimit;
-    final allowPartyChange = _allowPartyChange;
-    final individualActivityAllowed = _individualActivityAllowed;
-    final tempSoloAllowed = _tempSoloAllowed;
-    final characterSelection = _characterSelection;
-    final characterSelectionPublic = _characterSelectionPublic;
-    final conflictResolution = _conflictResolution;
-
-    await _refreshContent();
-    if (!mounted) return;
-
-    setState(() {
-      _maxPlayers = maxPlayers;
-      _gameMode = gameMode;
-      _turnTimeLimit = turnTimeLimit;
-      _timeoutChange = timeoutChange;
-      _gameRulesCtrl.text = gameRules;
-      _allowLateJoin = allowLateJoin;
-      _partySizeLimit = partySizeLimit;
-      _allowPartyChange = allowPartyChange;
-      _individualActivityAllowed = individualActivityAllowed;
-      _tempSoloAllowed = tempSoloAllowed;
-      _characterSelection = characterSelection;
-      _characterSelectionPublic = characterSelectionPublic;
-      _conflictResolution = conflictResolution;
-    });
-  }
-
   /// 커버·캐릭터 이미지 수정: 전체 구조 저장 없이 보관함 이미지를 콘텐츠에 바로 적용
   /// (백엔드가 thumbnail_url / base_image_url만 갱신). 성공 시 onApplied로 로컬 상태 반영.
   Future<void> _applyContentImage({
@@ -2396,6 +2358,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (confirmed != true || !mounted) return;
     }
 
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
+
     setState(() {
       _isExtractingStructure = true;
       _episodes.clear();
@@ -2429,7 +2394,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _evalResult = null;
         _structureRevision++;
       });
-      await _refreshContentPreservingRoomSettings();
+      await _refreshContent();
       await _updateEntrySnapshot();
 
       if (!mounted) return;
@@ -2550,6 +2515,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (confirmed != true || !mounted) return;
 
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
+
     setState(() {
       _isPaidExtracting = true;
       _paidExtractStage = 'scene_extraction';
@@ -2616,7 +2584,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _paidExtractEventCount = eventCount;
               _paidExtractCharCount = charCount;
             });
-            await _refreshContentPreservingRoomSettings();
+            await _refreshContent();
             await _updateEntrySnapshot();
           }
         } else if (type == 'error') {
@@ -2946,8 +2914,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _saveDraftToApi() async {
-    if (_isLoading) return;
+  Future<bool> _saveDraftToApi() async {
+    if (_isLoading) return false;
     setState(() { _isLoading = true; _isSaving = true; });
     try {
       final res = await apiClient.saveContentDraft(
@@ -2968,19 +2936,27 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         );
       }
+      return true;
     } on DioException catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return false;
     } finally {
       if (mounted) setState(() { _isLoading = false; _isSaving = false; });
     }
   }
 
-  Future<void> _savePublishedAsDraft() async {
-    if (_contentId == null) return;
+  /// 구조 추출/에피소드 생성 실행 전 제목·시놉시스·시대배경·성인 콘텐츠 여부·
+  /// 원본 콘텐츠를 저장. 공개작이면 비공개 전환 동의를 먼저 받는다.
+  Future<bool> _saveBeforeAiAction() {
+    return _isPublished ? _savePublishedAsDraft() : _saveDraftToApi();
+  }
+
+  Future<bool> _savePublishedAsDraft() async {
+    if (_contentId == null) return false;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -3016,7 +2992,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted) return false;
 
     setState(() { _isLoading = true; _isSaving = true; });
     try {
@@ -3033,12 +3009,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         );
       }
+      return true;
     } on DioException catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return false;
     } finally {
       if (mounted) setState(() { _isLoading = false; _isSaving = false; });
     }
@@ -3205,6 +3183,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (confirmed != true) return;
 
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
+
     setState(() {
       _isGeneratingEpisode = true;
       _episodeGenStage = '';
@@ -3255,7 +3236,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             _episodeDirectionCtrl.clear();
           });
 
-          await _refreshContentPreservingRoomSettings();
+          await _refreshContent();
           ref.read(userProvider.notifier).fetchMe();
         } else if (type == 'error') {
           if (mounted) {
@@ -4541,7 +4522,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
             ),
           ),
-          if (_isMerging)
+          if (_isMerging || isInitialLoading)
             Center(
               child: CircularProgressIndicator(color: context.colors.accent),
             ),
