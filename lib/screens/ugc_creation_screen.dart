@@ -4541,7 +4541,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
             ),
           ),
-          if (_isMerging)
+          if (_isMerging || isInitialLoading)
             Center(
               child: CircularProgressIndicator(color: context.colors.accent),
             ),
