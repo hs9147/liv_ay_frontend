@@ -320,6 +320,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
+  Future<void> _saveBeforeLeave() async {
+    try {
+      if (_isPublished && _contentId != null) {
+        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      } else {
+        await apiClient.saveContentDraft(_buildContentPayload(draft: true));
+      }
+    } catch (_) {
+      // best-effort save before leaving
+    }
+  }
+
   Future<void> _saveDraft() async {
     // 저장(saved) 이상으로 진행된 콘텐츠는 더 이상 "이어서 작성" 대상 임시저장이 아닙니다.
     if (_contentStatus != 'draft') {
@@ -4363,6 +4375,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             try {
               await apiClient.restoreContentSnapshot(_contentId!);
             } catch (_) {}
+          } else if (action == 'leave') {
+            await _saveBeforeLeave();
           }
         }
         if (context.mounted) Navigator.of(context).pop();
