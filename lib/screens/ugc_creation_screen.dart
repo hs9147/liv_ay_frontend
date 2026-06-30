@@ -3267,6 +3267,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final l10n = AppLocalizations.of(context);
     return [
       const SizedBox(height: 16),
+      Text(
+        l10n.ugcEpisodeGenerationSubtitle,
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 8),
       if (_episodes.isNotEmpty) ...[
         Text(
           l10n.ugcEpisodeListTitle,
