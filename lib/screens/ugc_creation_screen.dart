@@ -2396,6 +2396,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (confirmed != true || !mounted) return;
     }
 
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
+
     setState(() {
       _isExtractingStructure = true;
       _episodes.clear();
@@ -2549,6 +2552,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
 
     setState(() {
       _isPaidExtracting = true;
@@ -2946,8 +2952,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  Future<void> _saveDraftToApi() async {
-    if (_isLoading) return;
+  Future<bool> _saveDraftToApi() async {
+    if (_isLoading) return false;
     setState(() { _isLoading = true; _isSaving = true; });
     try {
       final res = await apiClient.saveContentDraft(
@@ -2968,19 +2974,27 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         );
       }
+      return true;
     } on DioException catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return false;
     } finally {
       if (mounted) setState(() { _isLoading = false; _isSaving = false; });
     }
   }
 
-  Future<void> _savePublishedAsDraft() async {
-    if (_contentId == null) return;
+  /// 구조 추출/에피소드 생성 실행 전 제목·시놉시스·시대배경·성인 콘텐츠 여부·
+  /// 원본 콘텐츠를 저장. 공개작이면 비공개 전환 동의를 먼저 받는다.
+  Future<bool> _saveBeforeAiAction() {
+    return _isPublished ? _savePublishedAsDraft() : _saveDraftToApi();
+  }
+
+  Future<bool> _savePublishedAsDraft() async {
+    if (_contentId == null) return false;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -3016,7 +3030,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted) return false;
 
     setState(() { _isLoading = true; _isSaving = true; });
     try {
@@ -3033,12 +3047,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         );
       }
+      return true;
     } on DioException catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return false;
     } finally {
       if (mounted) setState(() { _isLoading = false; _isSaving = false; });
     }
@@ -3204,6 +3220,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ),
     );
     if (confirmed != true) return;
+
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
 
     setState(() {
       _isGeneratingEpisode = true;
