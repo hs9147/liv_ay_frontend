@@ -4315,6 +4315,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
+    final isInitialLoading = _isLoading && isEditing && _titleCtrl.text.isEmpty;
 
     void scrollTo(GlobalKey key) {
       final ctx = key.currentContext;
@@ -4403,11 +4404,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
           ],
         ),
-        body: _isLoading && widget.contentId != null && _titleCtrl.text.isEmpty
-            ? Center(
-                child: CircularProgressIndicator(color: context.colors.accent),
-              )
-            : Column(
+        body: Column(
                 children: [
                   Expanded(
                     child: Stack(
@@ -4422,7 +4419,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
                 child: AbsorbPointer(
-                  absorbing: _isRegistrationLocked,
+                  absorbing: _isRegistrationLocked || isInitialLoading,
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
