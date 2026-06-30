@@ -1029,6 +1029,7 @@ class AppLocalizations {
   String get ugcEvalRegisterButton => _t('ugcEvalRegisterButton');
   String get ugcEvalReevalTimeLabel => _t('ugcEvalReevalTimeLabel');
   String get ugcEvalReevalLater => _t('ugcEvalReevalLater');
+  String get ugcEvalReasonLabel => _t('ugcEvalReasonLabel');
 
   // Dynamic field labels (used by _kCharStaticFields / _kCharBehavioralFields / _kEventOptionalFields)
   String charFieldLabel(String key) => _t('cf_$key');
@@ -1726,6 +1727,7 @@ class AppLocalizations {
     'ugcEvalRegisterButton': '작품 등록하기',
     'ugcEvalReevalTimeLabel': '재평가 가능 시각',
     'ugcEvalReevalLater': '재평가는 1시간 이후에 가능합니다.',
+    'ugcEvalReasonLabel': '평가 코멘트',
     'cf_intro': '소개',
     'cf_race': '종족',
     'cf_personality': '성격', 'cf_speechStyle': '말투',
@@ -2720,6 +2722,7 @@ class AppLocalizations {
     'ugcEvalRegisterButton': 'Register Work',
     'ugcEvalReevalTimeLabel': 'Re-evaluation available at',
     'ugcEvalReevalLater': 'Re-evaluation available after 1 hour.',
+    'ugcEvalReasonLabel': 'Evaluation Comment',
     // Character field labels
     'cf_intro': 'Introduction',
     'cf_race': 'Race',
@@ -3707,6 +3710,7 @@ class AppLocalizations {
     'ugcEvalRegisterButton': '作品を登録',
     'ugcEvalReevalTimeLabel': '再評価可能時刻',
     'ugcEvalReevalLater': '1時間後に再評価できます。',
+    'ugcEvalReasonLabel': '評価コメント',
     // Character field labels
     'cf_intro': '紹介',
     'cf_race': '種族',
@@ -4609,6 +4613,7 @@ class AppLocalizations {
     'ugcEvalRegisterButton': '注册作品',
     'ugcEvalReevalTimeLabel': '可重新评估时间',
     'ugcEvalReevalLater': '1小时后可重新评估。',
+    'ugcEvalReasonLabel': '评估意见',
     // Character field labels
     'cf_intro': '简介',
     'cf_race': '种族',
