@@ -3373,7 +3373,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         )
       else ...[
         _buildTextField(context,
-          label: l10n.ugcEpisodeDirectionHint,
           hint: l10n.ugcEpisodeDirectionHint,
           controller: _episodeDirectionCtrl,
           maxLines: 2,

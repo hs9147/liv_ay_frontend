@@ -108,7 +108,7 @@ Widget _buildCounter(BuildContext context, int current, int minimum) {
 }
 
 Widget _buildTextField(BuildContext context, {
-  required String label,
+  String? label,
   required String hint,
   required TextEditingController controller,
   int maxLines = 1,
@@ -119,8 +119,10 @@ Widget _buildTextField(BuildContext context, {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
-      const SizedBox(height: 8),
+      if (label != null) ...[
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+        const SizedBox(height: 8),
+      ],
       TextField(
         controller: controller,
         maxLines: maxLines,
