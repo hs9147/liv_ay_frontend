@@ -1488,6 +1488,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return hasCharacters || _relationships.isNotEmpty || _events.isNotEmpty;
   }
 
+  bool _contextEditWarningShown = false;
+
+  void _onContextDirectEdit(String _) {
+    if (_contextEditWarningShown) return;
+    if (!_hasStructureInput && _episodes.isEmpty) return;
+    _contextEditWarningShown = true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).ugcContextEditWarning)),
+    );
+  }
+
   Future<void> _openCoverImagePicker() async {
     final id = _contentId;
     if (id == null) return;
@@ -3480,6 +3491,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         maxLines: 6,
         maxLength: contextMaxLength,
         counter: _buildCounter(context, contextLen, _kContextMinLength),
+        onChanged: _onContextDirectEdit,
       ),
       const SizedBox(height: 12),
       Row(

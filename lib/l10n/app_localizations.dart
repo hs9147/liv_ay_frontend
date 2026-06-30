@@ -869,6 +869,7 @@ class AppLocalizations {
       _f('ugcExtractContextShort', {'min': '$min'});
   String get ugcExtractOverlapTitle => _t('ugcExtractOverlapTitle');
   String get ugcExtractOverlapContent => _t('ugcExtractOverlapContent');
+  String get ugcContextEditWarning => _t('ugcContextEditWarning');
   String get ugcExtractButton => _t('ugcExtractButton');
   String get ugcExtractResultSaved => _t('ugcExtractResultSaved');
   String get ugcExtractError => _t('ugcExtractError');
@@ -1571,6 +1572,7 @@ class AppLocalizations {
     'ugcExtractContextShort': '원본 스토리는 최소 {min}자 이상 입력해 주세요.',
     'ugcExtractOverlapTitle': '구조 정보 덮어쓰기',
     'ugcExtractOverlapContent': '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n기존 에피소드가 삭제됩니다.\n추출 결과는 자동 저장됩니다.',
+    'ugcContextEditWarning': '원본 스토리를 직접 수정하면 이미 추출된 구조나 생성된 에피소드의 위치 정보가 어긋날 수 있습니다.',
     'ugcExtractButton': '추출하기',
     'ugcExtractResultSaved': '추출 결과가 저장되었습니다.',
     'ugcExtractError': '구조 추출에 실패했습니다.',
@@ -2559,6 +2561,8 @@ class AppLocalizations {
     'ugcExtractOverlapTitle': 'Overwrite Structure',
     'ugcExtractOverlapContent':
         'Replace current characters, relationships, and events with AI extraction results.\nExisting episodes will be deleted.\nResults will be saved automatically.',
+    'ugcContextEditWarning':
+        'Editing the original story directly may desync the position data of already extracted structure or generated episodes.',
     'ugcExtractButton': 'Extract',
     'ugcExtractResultSaved': 'Extraction results saved.',
     'ugcExtractError': 'Structure extraction failed.',
@@ -3548,6 +3552,7 @@ class AppLocalizations {
     'ugcExtractContextShort': '世界観は最低{min}文字必要です。',
     'ugcExtractOverlapTitle': '構造を上書き',
     'ugcExtractOverlapContent': '現在のキャラクター・関係性・イベントをAI抽出結果で置き換えます。\n既存のエピソードは削除されます。\n結果は自動保存されます。',
+    'ugcContextEditWarning': '原文を直接修正すると、既に抽出された構造や生成されたエピソードの位置情報がずれる可能性があります。',
     'ugcExtractButton': '抽出',
     'ugcExtractResultSaved': '抽出結果を保存しました。',
     'ugcExtractError': '構造抽出に失敗しました。',
@@ -4448,6 +4453,7 @@ class AppLocalizations {
     'ugcExtractContextShort': '世界观至少需要{min}个字符。',
     'ugcExtractOverlapTitle': '覆盖结构',
     'ugcExtractOverlapContent': '用AI提取结果替换当前角色、关系和事件。\n现有剧集将被删除。\n结果将自动保存。',
+    'ugcContextEditWarning': '直接修改原文可能导致已提取的结构或已生成剧集的位置信息错位。',
     'ugcExtractButton': '提取',
     'ugcExtractResultSaved': '提取结果已保存。',
     'ugcExtractError': '结构提取失败。',

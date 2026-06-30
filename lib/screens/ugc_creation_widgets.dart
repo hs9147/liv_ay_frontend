@@ -114,6 +114,7 @@ Widget _buildTextField(BuildContext context, {
   int maxLines = 1,
   int? maxLength,
   Widget? counter,
+  ValueChanged<String>? onChanged,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,6 +125,7 @@ Widget _buildTextField(BuildContext context, {
         controller: controller,
         maxLines: maxLines,
         maxLength: maxLength,
+        onChanged: onChanged,
         style: TextStyle(color: context.colors.textPrimary),
         decoration: InputDecoration(
           hintText: hint,
