@@ -765,6 +765,7 @@ class AppLocalizations {
   String get ugcEraHint => _t('ugcEraHint');
   String get ugcCoverImageExistingButton => _t('ugcCoverImageExistingButton');
   String get ugcCoverImageNewButton => _t('ugcCoverImageNewButton');
+  String get ugcStructureExtractionSubtitle => _t('ugcStructureExtractionSubtitle');
   String get ugcFreeExtractButton => _t('ugcFreeExtractButton');
   String get ugcExtractingButton => _t('ugcExtractingButton');
   String get ugcPaidExtractButton => _t('ugcPaidExtractButton');
@@ -1461,7 +1462,7 @@ class AppLocalizations {
     'ugcTitleHint': '예: 달빛 아래 검사',
     'ugcSynopsisLabel': '시노프시스 (한 줄 요약)',
     'ugcSynopsisHint': '흥미를 유발할 짧은 설명을 입력해 주세요.',
-    'ugcContextLabel': '세부 스토리 (Context)',
+    'ugcContextLabel': '원본 스토리 (Context)',
     'ugcContextHint': '전체 이야기와 배경 설정을 자세히 적어주세요. AI 평가의 핵심 데이터입니다. (최소 {min}자)',
     'ugcNsfwLabel': '성인(NSFW) 콘텐츠',
     'ugcNsfwDesc': '선정적이거나 폭력적인 내용이 포함된 작품인 경우 켜주세요.',
@@ -1469,6 +1470,7 @@ class AppLocalizations {
     'ugcEraHint': '예: 조선시대 중기, 근미래 디스토피아, 현대 한국 (미입력 시 "현대")',
     'ugcCoverImageExistingButton': '커버 이미지 다시 생성하기 (💎1)',
     'ugcCoverImageNewButton': '커버 이미지 생성 (💎1)',
+    'ugcStructureExtractionSubtitle': '원본 스토리에서 인물 및 사건 추출',
     'ugcFreeExtractButton': '무료 추출',
     'ugcExtractingButton': '분석 중...',
     'ugcPaidExtractButton': '정밀 추출 (💎2)',
@@ -1566,7 +1568,7 @@ class AppLocalizations {
     'ugcExtractExistingDisabled': '등록된 작품은 수정 불가합니다.',
     'ugcExtractNoTitle': '콘텐츠 제목을 먼저 입력해 주세요.',
     'ugcExtractSynopsisShort': '시노프시스는 최소 {min}자 이상 입력해 주세요.',
-    'ugcExtractContextShort': '세부 스토리는 최소 {min}자 이상 입력해 주세요.',
+    'ugcExtractContextShort': '원본 스토리는 최소 {min}자 이상 입력해 주세요.',
     'ugcExtractOverlapTitle': '구조 정보 덮어쓰기',
     'ugcExtractOverlapContent': '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n기존 에피소드가 삭제됩니다.\n추출 결과는 자동 저장됩니다.',
     'ugcExtractButton': '추출하기',
@@ -2452,6 +2454,7 @@ class AppLocalizations {
     'ugcEraHint': 'e.g. Joseon mid-period, near-future dystopia, modern Korea',
     'ugcCoverImageExistingButton': 'Regenerate Cover (💎1)',
     'ugcCoverImageNewButton': 'Generate Cover (💎1)',
+    'ugcStructureExtractionSubtitle': 'Extract characters and events from the original story',
     'ugcFreeExtractButton': 'Free Extract',
     'ugcExtractingButton': 'Analyzing...',
     'ugcPaidExtractButton': 'Precision Extract (💎2)',
@@ -3448,6 +3451,7 @@ class AppLocalizations {
     'ugcEraHint': '例：中世日本、近未来ディストピア、現代',
     'ugcCoverImageExistingButton': 'カバー再生成（💎1）',
     'ugcCoverImageNewButton': 'カバー生成（💎1）',
+    'ugcStructureExtractionSubtitle': '原作ストーリーから人物と事件を抽出',
     'ugcFreeExtractButton': '無料抽出',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密抽出 (💎2)',
@@ -4347,6 +4351,7 @@ class AppLocalizations {
     'ugcEraHint': '例：中世纪、近未来反乌托邦、现代中国',
     'ugcCoverImageExistingButton': '重新生成封面（💎1）',
     'ugcCoverImageNewButton': '生成封面(💎1)',
+    'ugcStructureExtractionSubtitle': '从原始故事中提取人物和事件',
     'ugcFreeExtractButton': '免费提取',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密提取(💎2)',

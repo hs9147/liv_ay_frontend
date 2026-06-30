@@ -3269,6 +3269,74 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final l10n = AppLocalizations.of(context);
     return [
       const SizedBox(height: 16),
+      if (_episodes.isNotEmpty) ...[
+        Text(
+          l10n.ugcEpisodeListTitle,
+          style: TextStyle(
+            color: context.colors.textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ..._episodes.map((ep) => Card(
+              color: context.colors.cardBg,
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
+                            style: TextStyle(
+                              color: context.colors.warning,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            iconSize: 16,
+                            icon: _deletingEpisodeId == ep.episodeId
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      color: context.colors.error,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Icon(Icons.delete_outline, color: context.colors.error),
+                            tooltip: l10n.ugcEpisodeDeleteTooltip,
+                            onPressed: _isLoading ? null : () => _confirmDeleteEpisode(ep),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      ep.text.length > 200 ? '${ep.text.substring(0, 200)}...' : ep.text,
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
+                        fontSize: 12,
+                      ),
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            )),
+        const SizedBox(height: 8),
+      ],
       if (_isGeneratingEpisode)
         SizedBox(
           width: double.infinity,
@@ -3298,72 +3366,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         )
       else ...[
         if (_episodes.isNotEmpty) ...[
-          Text(
-            l10n.ugcEpisodeListTitle,
-            style: TextStyle(
-              color: context.colors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ..._episodes.map((ep) => Card(
-                color: context.colors.cardBg,
-                margin: const EdgeInsets.only(bottom: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
-                              style: TextStyle(
-                                color: context.colors.warning,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 28,
-                            height: 28,
-                            child: IconButton(
-                              padding: EdgeInsets.zero,
-                              iconSize: 16,
-                              icon: _deletingEpisodeId == ep.episodeId
-                                  ? SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        color: context.colors.error,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Icon(Icons.delete_outline, color: context.colors.error),
-                              tooltip: l10n.ugcEpisodeDeleteTooltip,
-                              onPressed: _isLoading ? null : () => _confirmDeleteEpisode(ep),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        ep.text.length > 200 ? '${ep.text.substring(0, 200)}...' : ep.text,
-                        style: TextStyle(
-                          color: context.colors.textSecondary,
-                          fontSize: 12,
-                        ),
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              )),
-          const SizedBox(height: 8),
           _buildTextField(context,
             label: l10n.ugcEpisodeDirectionHint,
             hint: l10n.ugcEpisodeDirectionHint,
@@ -3547,6 +3549,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   List<Widget> _buildStructureExtractionFields() {
     return [
       const SizedBox(height: 12),
+      Text(
+        AppLocalizations.of(context).ugcStructureExtractionSubtitle,
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 8),
       if (_isPaidExtracting)
         _buildPaidExtractionProgress()
       else
