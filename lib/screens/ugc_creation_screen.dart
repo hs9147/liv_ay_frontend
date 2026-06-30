@@ -3267,6 +3267,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final l10n = AppLocalizations.of(context);
     return [
       const SizedBox(height: 16),
+      Text(
+        l10n.ugcEpisodeGenerationSubtitle,
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 8),
       if (_episodes.isNotEmpty) ...[
         Text(
           l10n.ugcEpisodeListTitle,
@@ -3363,15 +3372,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         )
       else ...[
-        if (_episodes.isNotEmpty) ...[
-          _buildTextField(context,
-            label: l10n.ugcEpisodeDirectionHint,
-            hint: l10n.ugcEpisodeDirectionHint,
-            controller: _episodeDirectionCtrl,
-            maxLines: 2,
-          ),
-          const SizedBox(height: 8),
-        ],
+        _buildTextField(context,
+          label: l10n.ugcEpisodeDirectionHint,
+          hint: l10n.ugcEpisodeDirectionHint,
+          controller: _episodeDirectionCtrl,
+          maxLines: 2,
+        ),
+        const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
           height: 44,

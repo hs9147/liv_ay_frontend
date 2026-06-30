@@ -766,6 +766,7 @@ class AppLocalizations {
   String get ugcCoverImageExistingButton => _t('ugcCoverImageExistingButton');
   String get ugcCoverImageNewButton => _t('ugcCoverImageNewButton');
   String get ugcStructureExtractionSubtitle => _t('ugcStructureExtractionSubtitle');
+  String get ugcEpisodeGenerationSubtitle => _t('ugcEpisodeGenerationSubtitle');
   String get ugcFreeExtractButton => _t('ugcFreeExtractButton');
   String get ugcExtractingButton => _t('ugcExtractingButton');
   String get ugcPaidExtractButton => _t('ugcPaidExtractButton');
@@ -1472,6 +1473,7 @@ class AppLocalizations {
     'ugcCoverImageExistingButton': '커버 이미지 다시 생성하기 (💎1)',
     'ugcCoverImageNewButton': '커버 이미지 생성 (💎1)',
     'ugcStructureExtractionSubtitle': '원본 스토리에서 인물 및 사건 추출',
+    'ugcEpisodeGenerationSubtitle': '새로운 에피소드를 작성하고 인물 및 사건 추출',
     'ugcFreeExtractButton': '무료 추출',
     'ugcExtractingButton': '분석 중...',
     'ugcPaidExtractButton': '정밀 추출 (💎2)',
@@ -2457,6 +2459,7 @@ class AppLocalizations {
     'ugcCoverImageExistingButton': 'Regenerate Cover (💎1)',
     'ugcCoverImageNewButton': 'Generate Cover (💎1)',
     'ugcStructureExtractionSubtitle': 'Extract characters and events from the original story',
+    'ugcEpisodeGenerationSubtitle': 'Write a new episode and extract characters and events',
     'ugcFreeExtractButton': 'Free Extract',
     'ugcExtractingButton': 'Analyzing...',
     'ugcPaidExtractButton': 'Precision Extract (💎2)',
@@ -3456,6 +3459,7 @@ class AppLocalizations {
     'ugcCoverImageExistingButton': 'カバー再生成（💎1）',
     'ugcCoverImageNewButton': 'カバー生成（💎1）',
     'ugcStructureExtractionSubtitle': '原作ストーリーから人物と事件を抽出',
+    'ugcEpisodeGenerationSubtitle': '新しいエピソードを作成し人物と事件を抽出',
     'ugcFreeExtractButton': '無料抽出',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密抽出 (💎2)',
@@ -4357,6 +4361,7 @@ class AppLocalizations {
     'ugcCoverImageExistingButton': '重新生成封面（💎1）',
     'ugcCoverImageNewButton': '生成封面(💎1)',
     'ugcStructureExtractionSubtitle': '从原始故事中提取人物和事件',
+    'ugcEpisodeGenerationSubtitle': '撰写新剧集并提取人物和事件',
     'ugcFreeExtractButton': '免费提取',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密提取(💎2)',
