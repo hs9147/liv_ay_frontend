@@ -1718,20 +1718,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 children: [
                   // 화풍 선택 칩
                   _buildStyleChip(),
-                  if (gameState.isFreePlay) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context).gameFreePlayBadge,
-                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
                   const SizedBox(width: 6),
                   _buildMediaGenButton(
                     icon: Icons.image_outlined,
@@ -1750,6 +1736,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   ),
                   const SizedBox(width: 6),
                   _buildVideoGenButton(isWaitingAI),
+                  if (gameState.isFreePlay) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        AppLocalizations.of(context).gameFreePlayBadge,
+                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
