@@ -579,6 +579,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final adultVerified = ref.read(userProvider).isAdultVerified;
       _isAdult = adultVerified && (data['is_adult'] as bool? ?? false);
       _isAppropriate = data['is_appropriate'] as bool?;
+      final evalDetail = data['eval_detail'] as Map<String, dynamic>?;
+      if (evalDetail != null && evalDetail['total'] != null) {
+        _evalResult = evalDetail;
+      }
+      final nextEvalAt = DateTime.tryParse(
+        evalDetail?['next_eval_allowed_at'] as String? ?? '',
+      )?.toLocal();
+      _nextEvaluationAt = (nextEvalAt != null && nextEvalAt.isAfter(DateTime.now()))
+          ? nextEvalAt
+          : null;
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -4305,6 +4315,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
     final isInitialLoading = _isLoading && isEditing && _titleCtrl.text.isEmpty;
+    final evalInCooldown =
+        _nextEvaluationAt != null && _nextEvaluationAt!.isAfter(DateTime.now());
+    final evalPassed = _evalResult != null &&
+        (_evalResult!['total'] as int? ?? 0) >= 60 &&
+        _isAppropriate != false;
+    final showEvalButton = _evalResult == null || (!evalPassed && !evalInCooldown);
 
     void scrollTo(GlobalKey key) {
       final ctx = key.currentContext;
@@ -4345,11 +4361,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final action = await _confirmDiscardOrRestore();
           if (action == null) return;
           if (action == 'restore' && _hasEntrySnapshot && _contentId != null) {
-            try {
-              await apiClient.restoreContentSnapshot(_contentId!);
-            } catch (_) {}
+            final cid = _contentId!;
+            unawaited(() async {
+              try {
+                await apiClient.restoreContentSnapshot(cid);
+              } catch (_) {}
+            }());
           } else if (action == 'leave') {
-            await _saveBeforeLeave();
+            unawaited(_saveBeforeLeave());
           }
         }
         if (context.mounted) Navigator.of(context).pop();
@@ -4408,7 +4427,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
                 child: AbsorbPointer(
-                  absorbing: _isRegistrationLocked || isInitialLoading,
+                  absorbing: _isRegistrationLocked,
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -4491,7 +4510,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                     const SizedBox(height: 32),
                     SizedBox(key: _keyEval),
-                    if (_evalResult == null)
+                    if (showEvalButton)
                       SizedBox(
                         width: double.infinity,
                         height: 50,
@@ -4530,9 +4549,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ),
             ),
           ),
-          if (_isMerging || isInitialLoading)
+          if (_isMerging)
             Center(
               child: CircularProgressIndicator(color: context.colors.accent),
+            ),
+          if (isInitialLoading)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
             ),
           _buildFloatingIndex(),
           // 저장 중에는 화면 비활성화 + 로딩 표시
@@ -6834,6 +6865,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ],
             ),
+          if ((_evalResult!['reason'] as String?)?.isNotEmpty == true) ...[
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                AppLocalizations.of(context).ugcEvalReasonLabel,
+                style: TextStyle(color: context.colors.textSecondary, fontSize: 12),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _evalResult!['reason'] as String,
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
+            ),
+          ],
           const SizedBox(height: 24),
           if (canRegister) ...[
             SizedBox(

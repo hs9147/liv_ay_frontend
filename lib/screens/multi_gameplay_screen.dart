@@ -787,20 +787,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   child: Row(
                     children: [
                       _buildStyleChip(),
-                      if (ref.watch(multiGameProvider).room?.isFreePlay ?? false) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context).gameFreePlayBadge,
-                            style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
                       const SizedBox(width: 6),
                       _buildMediaGenButton(
                         icon: Icons.image_outlined,
@@ -817,6 +803,20 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       ),
                       const SizedBox(width: 6),
                       _buildVideoGenButton(),
+                      if (ref.watch(multiGameProvider).room?.isFreePlay ?? false) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            AppLocalizations.of(context).gameFreePlayBadge,
+                            style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
                       const Spacer(),
                       Text(
                         '턴 ${party.turnCount}',
