@@ -39,6 +39,7 @@ class _CharacterInput {
   String forbidden;
   String talent;
   String? imageUrl;
+  String? closeupImageUrl;
   String? characterId;
   // Behavioral fields
   String background;
@@ -83,6 +84,7 @@ class _CharacterInput {
     this.forbidden = '',
     this.talent = '',
     this.imageUrl,
+    this.closeupImageUrl,
     this.characterId,
     this.background = '',
     this.goals = '',

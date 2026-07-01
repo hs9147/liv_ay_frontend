@@ -21,6 +21,8 @@ class MediaLibraryScreen extends StatefulWidget {
 class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _items = [];
+  // 캐릭터 전신 이미지(id) → 짝지어진 클로즈업 미디어 항목.
+  Map<String, Map<String, dynamic>> _closeupPairs = {};
   bool _isLoading = true;
   late final TabController _tabController;
 
@@ -58,24 +60,56 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
   Future<void> _loadMedia() async {
     setState(() => _isLoading = true);
     try {
+      final selectedType = _selectedType;
       final res = await apiClient.getMediaLibrary(
-        type: _selectedType.isEmpty ? null : _selectedType,
+        type: selectedType.isEmpty ? null : selectedType,
       );
-      final now = DateTime.now().toUtc();
-      final allItems = List<Map<String, dynamic>>.from(
+      var allItems = List<Map<String, dynamic>>.from(
           (res['items'] as List?) ?? []);
-      setState(() {
-        _items = allItems.where((item) {
-          final url = item['url'] as String? ?? '';
-          if (url.isEmpty) return false;
-          final expiresAtStr = item['expires_at'] as String? ?? '';
-          if (expiresAtStr.isEmpty) return true;
-          try {
-            return DateTime.parse(expiresAtStr).isAfter(now);
-          } catch (_) {
-            return true;
+      // 캐릭터 탭에서는 클로즈업(버스트샷)도 함께 불러와 전신 이미지와 짝지어 표시한다.
+      if (selectedType == 'character') {
+        final closeupRes = await apiClient.getMediaLibrary(type: 'character_closeup');
+        allItems = [
+          ...allItems,
+          ...List<Map<String, dynamic>>.from(
+              (closeupRes['items'] as List?) ?? []),
+        ];
+      }
+      final now = DateTime.now().toUtc();
+      final filtered = allItems.where((item) {
+        final url = item['url'] as String? ?? '';
+        if (url.isEmpty) return false;
+        final expiresAtStr = item['expires_at'] as String? ?? '';
+        if (expiresAtStr.isEmpty) return true;
+        try {
+          return DateTime.parse(expiresAtStr).isAfter(now);
+        } catch (_) {
+          return true;
+        }
+      }).toList();
+
+      // 클로즈업을 짝이 되는 전신 이미지에 붙이고, 짝지어진 클로즈업은 별도
+      // 카드로 표시하지 않는다 (전신 카드의 대표 이미지로 사용).
+      final fullBodyIds =
+          filtered.where((it) => it['type'] == 'character').map((it) => it['id'] as String).toSet();
+      final closeupPairs = <String, Map<String, dynamic>>{};
+      for (final item in filtered) {
+        if (item['type'] == 'character_closeup') {
+          final pairedId = item['paired_media_id'] as String?;
+          if (pairedId != null && fullBodyIds.contains(pairedId)) {
+            closeupPairs[pairedId] = item;
           }
-        }).toList();
+        }
+      }
+      final display = filtered.where((item) {
+        if (item['type'] != 'character_closeup') return true;
+        final pairedId = item['paired_media_id'] as String?;
+        return pairedId == null || !closeupPairs.containsKey(pairedId);
+      }).toList();
+
+      setState(() {
+        _items = display;
+        _closeupPairs = closeupPairs;
       });
     } catch (_) {
       if (mounted) {
@@ -250,6 +284,25 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     final isVideo = item['type'] == 'video';
     final type = item['type'] as String? ?? '';
     final canApply = type == 'cover' || type == 'character';
+    final pairedCloseup = type == 'character' ? _closeupPairs[item['id']] : null;
+    final pairedUrl = pairedCloseup?['url'] as String? ?? '';
+
+    Widget imageBox(String imgUrl, String? cacheKey) => CachedNetworkImage(
+          imageUrl: imgUrl,
+          cacheKey: cacheKey,
+          height: 260,
+          fit: BoxFit.contain,
+          placeholder: (_, __) => SizedBox(
+            height: 260,
+            child: Center(
+              child: CircularProgressIndicator(color: context.colors.textDisabled),
+            ),
+          ),
+          errorWidget: (_, __, ___) => Icon(
+              Icons.broken_image,
+              size: 64,
+              color: context.colors.textHint),
+        );
 
     showDialog(
       context: context,
@@ -260,22 +313,16 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isVideo && url.isNotEmpty)
-              CachedNetworkImage(
-                imageUrl: url,
-                cacheKey: item['id'] as String?,
-                height: 300,
-                fit: BoxFit.contain,
-                placeholder: (_, __) => SizedBox(
-                  height: 300,
-                  child: Center(
-                    child: CircularProgressIndicator(color: context.colors.textDisabled),
-                  ),
-                ),
-                errorWidget: (_, __, ___) => Icon(
-                    Icons.broken_image,
-                    size: 64,
-                    color: context.colors.textHint),
-              )
+              pairedUrl.isNotEmpty
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Expanded(child: imageBox(url, item['id'] as String?)),
+                        const SizedBox(width: 6),
+                        Expanded(child: imageBox(pairedUrl, pairedCloseup!['id'] as String?)),
+                      ],
+                    )
+                  : imageBox(url, item['id'] as String?)
             else
               Container(
                 height: 200,
@@ -425,6 +472,11 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     final type = item['type'] as String? ?? '';
     final canApply = type == 'cover' || type == 'character';
     final expiry = _formatExpiry(item);
+    // 클로즈업이 있으면 대표(썸네일) 이미지로 사용, 없으면 전신 이미지 사용.
+    final pairedCloseup = type == 'character' ? _closeupPairs[item['id']] : null;
+    final thumbnailUrl = (pairedCloseup?['url'] as String?)?.isNotEmpty == true
+        ? pairedCloseup!['url'] as String
+        : url;
     final typeEmoji = switch (type) {
       'video' => '🎥',
       'character' => '👤',
@@ -452,8 +504,10 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                           color: context.colors.info, size: 48),
                     )
                   : CachedNetworkImage(
-                      imageUrl: url,
-                      cacheKey: item['id'] as String?,
+                      imageUrl: thumbnailUrl,
+                      cacheKey: pairedCloseup != null
+                          ? pairedCloseup['id'] as String?
+                          : item['id'] as String?,
                       fit: BoxFit.cover,
                       placeholder: (_, __) => Center(
                         child: CircularProgressIndicator(

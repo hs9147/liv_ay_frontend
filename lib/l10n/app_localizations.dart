@@ -957,6 +957,9 @@ class AppLocalizations {
   String get ugcPlayableLabel => _t('ugcPlayableLabel');
   String get ugcCharImageGenButtonNew => _t('ugcCharImageGenButtonNew');
   String get ugcCharImageGenButtonRegen => _t('ugcCharImageGenButtonRegen');
+  String get ugcCharCloseupGenTitle => _t('ugcCharCloseupGenTitle');
+  String get ugcCharCloseupGenButtonNew => _t('ugcCharCloseupGenButtonNew');
+  String get ugcCharCloseupGenButtonRegen => _t('ugcCharCloseupGenButtonRegen');
   String get ugcCharDeleteTooltip => _t('ugcCharDeleteTooltip');
   String get ugcCharMergeAction => _t('ugcCharMergeAction');
   String get ugcCharDeleteAction => _t('ugcCharDeleteAction');
@@ -1658,6 +1661,9 @@ class AppLocalizations {
     'ugcPlayableLabel': '플레이 가능',
     'ugcCharImageGenButtonNew': 'AI로 캐릭터 이미지 생성 (💎1)',
     'ugcCharImageGenButtonRegen': '이미지 다시 생성 (💎1)',
+    'ugcCharCloseupGenTitle': '클로즈업 이미지 생성',
+    'ugcCharCloseupGenButtonNew': '클로즈업 이미지 생성 (💎1)',
+    'ugcCharCloseupGenButtonRegen': '클로즈업 다시 생성 (💎1)',
     'ugcCharDeleteTooltip': '캐릭터 삭제',
     'ugcCharMergeAction': '다른 캐릭터로 병합',
     'ugcCharDeleteAction': '삭제',
@@ -2653,6 +2659,9 @@ class AppLocalizations {
     'ugcPlayableLabel': 'Playable',
     'ugcCharImageGenButtonNew': 'Generate Character Image (💎1)',
     'ugcCharImageGenButtonRegen': 'Regenerate Image (💎1)',
+    'ugcCharCloseupGenTitle': 'Generate Closeup Image',
+    'ugcCharCloseupGenButtonNew': 'Generate Closeup Image (💎1)',
+    'ugcCharCloseupGenButtonRegen': 'Regenerate Closeup (💎1)',
     'ugcCharDeleteTooltip': 'Delete Character',
     'ugcCharMergeAction': 'Merge into Another',
     'ugcCharDeleteAction': 'Delete',
@@ -3641,6 +3650,9 @@ class AppLocalizations {
     'ugcPlayableLabel': 'プレイ可能',
     'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎1）',
     'ugcCharImageGenButtonRegen': '画像再生成（💎1）',
+    'ugcCharCloseupGenTitle': 'クローズアップ画像生成',
+    'ugcCharCloseupGenButtonNew': 'クローズアップ画像生成（💎1）',
+    'ugcCharCloseupGenButtonRegen': 'クローズアップ再生成（💎1）',
     'ugcCharDeleteTooltip': 'キャラクターを削除',
     'ugcCharMergeAction': '別のキャラクターに統合',
     'ugcCharDeleteAction': '削除',
@@ -4544,6 +4556,9 @@ class AppLocalizations {
     'ugcPlayableLabel': '可操控',
     'ugcCharImageGenButtonNew': '生成角色图片（💎1）',
     'ugcCharImageGenButtonRegen': '重新生成图片（💎1）',
+    'ugcCharCloseupGenTitle': '生成特写图片',
+    'ugcCharCloseupGenButtonNew': '生成特写图片（💎1）',
+    'ugcCharCloseupGenButtonRegen': '重新生成特写（💎1）',
     'ugcCharDeleteTooltip': '删除角色',
     'ugcCharMergeAction': '合并到其他角色',
     'ugcCharDeleteAction': '删除',
