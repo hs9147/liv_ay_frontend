@@ -1066,7 +1066,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final saved = await _autoSave();
         if (!saved) return false;
       } else {
-        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+        final res = await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+        _applyCharacterIdsFromResponse(res);
       }
       return true;
     } catch (_) {
