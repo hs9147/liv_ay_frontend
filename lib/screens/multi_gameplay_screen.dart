@@ -1126,17 +1126,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           if (displayScene == null && !isProcessing && party.displaySceneStatus != 'error')
             const Positioned.fill(child: AbsorbPointer()),
 
-          // 파티 나가기 처리 중 — 화면 비활성화 + 로딩 표시
+          // 파티 나가기 처리 중 — 로딩 표시 (상단바)
           if (_leavingParty)
-            Positioned.fill(
-              child: AbsorbPointer(
-                child: Container(
-                  color: context.colors.scaffoldBg.withOpacity(0.5),
-                  child: const Center(
-                    child: CircularProgressIndicator(
-                      color: Colors.purpleAccent,
-                    ),
-                  ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
                 ),
               ),
             ),
