@@ -1310,7 +1310,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           SnackBar(content: Text(AppLocalizations.of(context).gameGenericError)),
         );
       }
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('[TTS] playback error: $e\n$st');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).gameGenericError)),
