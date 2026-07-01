@@ -4361,11 +4361,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final action = await _confirmDiscardOrRestore();
           if (action == null) return;
           if (action == 'restore' && _hasEntrySnapshot && _contentId != null) {
-            try {
-              await apiClient.restoreContentSnapshot(_contentId!);
-            } catch (_) {}
+            final cid = _contentId!;
+            unawaited(() async {
+              try {
+                await apiClient.restoreContentSnapshot(cid);
+              } catch (_) {}
+            }());
           } else if (action == 'leave') {
-            await _saveBeforeLeave();
+            unawaited(_saveBeforeLeave());
           }
         }
         if (context.mounted) Navigator.of(context).pop();
