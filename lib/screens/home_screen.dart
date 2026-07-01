@@ -791,17 +791,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
+          // 게임 시작/삭제 진행 중 — 로딩 표시 (상단바)
           if (_starting || _deleting)
-            Positioned.fill(
-              child: AbsorbPointer(
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: context.colors.accent,
-                    ),
-                  ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
                 ),
               ),
             ),

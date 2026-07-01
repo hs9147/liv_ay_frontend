@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -10,6 +11,27 @@ class ApiException implements Exception {
   final int statusCode;
   final String message;
   ApiException(this.statusCode, this.message);
+}
+
+// AI 호출 등 처리 시간이 길어 백그라운드 전환 중 타임아웃/네트워크 오류가 나기 쉬운
+// 엔드포인트 목록. 서버가 Idempotency-Key로 응답을 캐싱하므로, 네트워크 오류 시
+// 같은 키로 즉시 1회 재시도해도 AI 재호출이나 과금 중복이 발생하지 않는다.
+bool _isIdempotentPath(String path) {
+  const exact = {
+    '/game/next',
+    '/game/hint',
+    '/game/generate/image',
+    '/game/generate/video',
+    '/image/generate/character',
+  };
+  if (exact.contains(path)) return true;
+  return path.startsWith('/multi/') &&
+      (path.endsWith('/next') || path.endsWith('/solo'));
+}
+
+String _generateIdempotencyKey() {
+  final rand = Random.secure();
+  return List.generate(32, (_) => rand.nextInt(16).toRadixString(16)).join();
 }
 
 class ApiClient {
@@ -50,6 +72,13 @@ class ApiClient {
           options.headers['Authorization'] = 'Bearer $token';
         }
         options.headers['Content-Type'] = 'application/json';
+        if (options.method == 'POST' && _isIdempotentPath(options.path)) {
+          final key =
+              options.extra['idempotencyKey'] as String? ??
+              _generateIdempotencyKey();
+          options.extra['idempotencyKey'] = key;
+          options.headers['Idempotency-Key'] = key;
+        }
         return handler.next(options);
       },
       onError: (DioException e, handler) async {
@@ -57,6 +86,19 @@ class ApiClient {
         final requestOptions = e.requestOptions;
 
         if (e.response == null) {
+          final alreadyIdempotentRetried =
+              requestOptions.extra['idempotencyRetried'] == true;
+          if (!alreadyIdempotentRetried &&
+              requestOptions.method == 'POST' &&
+              _isIdempotentPath(requestOptions.path)) {
+            requestOptions.extra['idempotencyRetried'] = true;
+            try {
+              final response = await _dio.fetch(requestOptions);
+              return handler.resolve(response);
+            } catch (_) {
+              // 재시도도 실패하면 아래의 기존 네트워크 오류 처리로 진행
+            }
+          }
           String message = '서버와 연결할 수 없습니다.';
           if (e.type == DioExceptionType.connectionTimeout ||
               e.type == DioExceptionType.receiveTimeout) {
