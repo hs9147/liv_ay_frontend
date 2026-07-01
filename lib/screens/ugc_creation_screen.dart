@@ -50,6 +50,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isSaving = false;
   bool _isGeneratingCover = false;
   final Set<int> _generatingCharacterIndices = {};
+  final Set<int> _generatingCloseupIndices = {};
   bool _isExtractingStructure = false;
   String? _deletingEpisodeId;
   bool _isPaidExtracting = false;
@@ -624,6 +625,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   imageUrl: (st['base_image_url'] as String?)?.isNotEmpty == true
                       ? st['base_image_url'] as String?
                       : null,
+                  closeupImageUrl: (st['closeup_image_url'] as String?)?.isNotEmpty == true
+                      ? st['closeup_image_url'] as String?
+                      : null,
                   characterId: c['character_id'] as String?,
                   ageGroup: _validAgeGroup(st['age_group']),
                   background: _asString(beh['background']),
@@ -893,6 +897,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           if (c.titles.isNotEmpty) 'titles': c.titles,
           if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
             'base_image_url': c.imageUrl,
+          if (c.closeupImageUrl != null && c.closeupImageUrl!.isNotEmpty)
+            'closeup_image_url': c.closeupImageUrl,
           'voice_profile': {
             'tone': c.voiceSettings.tone,
             'pitch': c.voiceSettings.pitch,
@@ -945,6 +951,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               if (c.titles.isNotEmpty) 'titles': c.titles,
               if (c.imageUrl != null && c.imageUrl!.isNotEmpty)
                 'base_image_url': c.imageUrl,
+              if (c.closeupImageUrl != null && c.closeupImageUrl!.isNotEmpty)
+                'closeup_image_url': c.closeupImageUrl,
               'voice_profile': {
                 'tone': c.voiceSettings.tone,
                 'pitch': c.voiceSettings.pitch,
@@ -1180,13 +1188,66 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         },
       );
       if (url != null && url.isNotEmpty && mounted) {
-        setState(() => c.imageUrl = url);
+        // 전신 이미지가 바뀌면 이전 전신을 참조로 만든 클로즈업은 더 이상 일치하지
+        // 않으므로 함께 초기화한다 (전신·클로즈업은 세트로 움직임).
+        setState(() {
+          c.imageUrl = url;
+          c.closeupImageUrl = null;
+        });
         await _refreshContent();
       }
     } finally {
       syncReadyDisposed = true;
       syncReady.dispose();
       if (mounted) setState(() => _generatingCharacterIndices.remove(index));
+    }
+  }
+
+  /// 클로즈업(버스트샷) 이미지 생성 — 전신 이미지가 있어야 생성 가능 (img2img 참조).
+  Future<void> _openCloseupImageGen(int index) async {
+    final c = _characters[index];
+    if (c.imageUrl == null || c.imageUrl!.isEmpty) return;
+
+    if (mounted) setState(() => _generatingCloseupIndices.add(index));
+    final syncReady = ValueNotifier<bool?>(null);
+    var syncReadyDisposed = false;
+    unawaited(_syncBeforeImageGen().then((ok) {
+      if (!syncReadyDisposed) syncReady.value = ok;
+    }));
+
+    try {
+      final url = await _showStylePickerAndGenerate(
+        title: '${c.name} ${AppLocalizations.of(context).ugcCharCloseupGenTitle}',
+        syncReady: syncReady,
+        onGenerate: (style) {
+          final charId = c.characterId;
+          if (charId == null || charId.isEmpty) {
+            return Future<Map<String, dynamic>>.error(
+              DioException(
+                requestOptions: RequestOptions(path: ''),
+                error: ApiException(
+                  0,
+                  AppLocalizations.of(context).ugcCharIdError,
+                ),
+              ),
+            );
+          }
+          return apiClient.generateCharacterCloseup({
+            'content_id': _contentId!,
+            'character_id': charId,
+            'target': 'character',
+            'style': style,
+          });
+        },
+      );
+      if (url != null && url.isNotEmpty && mounted) {
+        setState(() => c.closeupImageUrl = url);
+        await _refreshContent();
+      }
+    } finally {
+      syncReadyDisposed = true;
+      syncReady.dispose();
+      if (mounted) setState(() => _generatingCloseupIndices.remove(index));
     }
   }
 
@@ -6202,13 +6263,49 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           ),
                   ),
                 ),
+                const SizedBox(width: 6),
+                Container(
+                  width: 72,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: context.colors.inputBg,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: (c.closeupImageUrl != null && c.closeupImageUrl!.isNotEmpty)
+                          ? context.colors.info.withOpacity(0.4)
+                          : context.colors.divider,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: c.closeupImageUrl == null || c.closeupImageUrl!.isEmpty
+                      ? Center(
+                          child: Icon(
+                            Icons.crop_free,
+                            color: context.colors.border,
+                            size: 28,
+                          ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: c.closeupImageUrl!,
+                          cacheKey:
+                              '${c.characterId}_closeup_${c.closeupImageUrl.hashCode}',
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) => Icon(
+                            Icons.broken_image,
+                            color: context.colors.border,
+                            size: 36,
+                          ),
+                        ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: (_isLoading || _generatingCharacterIndices.contains(i))
+                        onPressed: (_isLoading ||
+                                _generatingCharacterIndices.contains(i) ||
+                                _generatingCloseupIndices.contains(i))
                             ? null
                             : () => _openImageGen(i),
                         icon: Icon(
@@ -6224,6 +6321,42 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               : AppLocalizations.of(
                                   context,
                                 ).ugcCharImageGenButtonRegen,
+                          style: TextStyle(
+                            color: context.colors.info,
+                            fontSize: 12,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: context.colors.info),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 32),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      OutlinedButton.icon(
+                        onPressed: (_isLoading ||
+                                _generatingCharacterIndices.contains(i) ||
+                                _generatingCloseupIndices.contains(i) ||
+                                c.imageUrl == null ||
+                                c.imageUrl!.isEmpty)
+                            ? null
+                            : () => _openCloseupImageGen(i),
+                        icon: Icon(
+                          Icons.crop_free,
+                          color: context.colors.info,
+                          size: 16,
+                        ),
+                        label: Text(
+                          c.closeupImageUrl == null || c.closeupImageUrl!.isEmpty
+                              ? AppLocalizations.of(
+                                  context,
+                                ).ugcCharCloseupGenButtonNew
+                              : AppLocalizations.of(
+                                  context,
+                                ).ugcCharCloseupGenButtonRegen,
                           style: TextStyle(
                             color: context.colors.info,
                             fontSize: 12,
