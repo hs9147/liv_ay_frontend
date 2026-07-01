@@ -1765,7 +1765,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     Text(
                       AppLocalizations.of(context).ugcCoverGenMaxChars,
                       style: TextStyle(
-                        color: selectedIds.length >= 3
+                        color: selectedIds.length >= 4
                             ? context.colors.accent
                             : context.colors.textDisabled,
                         fontSize: 11,
@@ -1780,7 +1780,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   children: selectableChars.map((c) {
                     final id = c.characterId!;
                     final isSelected = selectedIds.contains(id);
-                    final canSelect = isSelected || selectedIds.length < 3;
+                    final canSelect = isSelected || selectedIds.length < 4;
                     return GestureDetector(
                       onTap: canSelect
                           ? () => setSheet(() {
@@ -1941,7 +1941,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                     ),
                                   )
                                 : Text(
-                                    AppLocalizations.of(context).ugcCoverGenGenerate,
+                                    '${AppLocalizations.of(context).ugcCoverGenGenerate} (💎${selectedIds.length >= 2 ? 3 : selectedIds.length + 1})',
                                     style: TextStyle(color: context.colors.textPrimary),
                                   ),
                           ),
