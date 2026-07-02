@@ -256,6 +256,13 @@ class AppLocalizations {
   String get supportReportHint => _t('supportReportHint');
   String get supportSubmit => _t('supportSubmit');
   String get supportSubmitted => _t('supportSubmitted');
+  String get supportCategoryLabel => _t('supportCategoryLabel');
+  String get supportCategoryRequired => _t('supportCategoryRequired');
+  String get inquiryCategoryPayment => _t('inquiryCategoryPayment');
+  String get inquiryCategoryBug => _t('inquiryCategoryBug');
+  String get inquiryCategoryAccount => _t('inquiryCategoryAccount');
+  String get inquiryCategoryContent => _t('inquiryCategoryContent');
+  String get inquiryCategoryOther => _t('inquiryCategoryOther');
   String get termsTitle => _t('termsTitle');
   // Pro Subscription Screen
   String get proAppbarTitle => _t('proAppbarTitle');
@@ -1099,6 +1106,13 @@ class AppLocalizations {
     'supportReportHint': '신고 내용을 입력하세요.',
     'supportSubmit': '제출',
     'supportSubmitted': '접수되었습니다. 검토 후 조치됩니다.',
+    'supportCategoryLabel': '유형 선택',
+    'supportCategoryRequired': '유형을 선택해 주세요.',
+    'inquiryCategoryPayment': '결제/환불',
+    'inquiryCategoryBug': '버그/오류',
+    'inquiryCategoryAccount': '계정',
+    'inquiryCategoryContent': '콘텐츠',
+    'inquiryCategoryOther': '기타',
     'termsTitle': '이용약관 및 개인정보 처리방침',
     'save': '저장', 'retry': '재시도', 'none': '없음', 'later': '나중에',
     'complete': '완료', 'allowed': '허용', 'denied': '불허',
@@ -2073,6 +2087,13 @@ class AppLocalizations {
     'supportReportHint': 'Enter report details.',
     'supportSubmit': 'Submit',
     'supportSubmitted': 'Submitted. We will review and take action.',
+    'supportCategoryLabel': 'Select a category',
+    'supportCategoryRequired': 'Please select a category.',
+    'inquiryCategoryPayment': 'Payment/Refund',
+    'inquiryCategoryBug': 'Bug/Error',
+    'inquiryCategoryAccount': 'Account',
+    'inquiryCategoryContent': 'Content',
+    'inquiryCategoryOther': 'Other',
     'termsTitle': 'Terms of Service & Privacy Policy',
     'save': 'Save', 'retry': 'Retry', 'none': 'None', 'later': 'Later',
     'complete': 'Done', 'allowed': 'Allowed', 'denied': 'Denied',
@@ -3092,6 +3113,19 @@ class AppLocalizations {
     'supportReportHint': '通報内容を入力してください。',
     'supportSubmit': '送信',
     'supportSubmitted': '受け付けました。確認後に対応します。',
+    'supportCategoryLabel': '種類を選択',
+    'supportCategoryRequired': '種類を選択してください。',
+    'inquiryCategoryPayment': '決済/返金',
+    'inquiryCategoryBug': 'バグ/エラー',
+    'inquiryCategoryAccount': 'アカウント',
+    'inquiryCategoryContent': 'コンテンツ',
+    'inquiryCategoryOther': 'その他',
+    'reportReasonSpam': 'スパム',
+    'reportReasonHate': 'ヘイト発言',
+    'reportReasonAdult': 'アダルトコンテンツ',
+    'reportReasonCopyright': '著作権侵害',
+    'reportReasonPrivacy': '個人情報の露出',
+    'reportReasonOther': 'その他',
     'termsTitle': '利用規約・プライバシーポリシー',
     'save': '保存', 'retry': '再試行', 'none': 'なし', 'later': '後で',
     'complete': '完了', 'allowed': '許可', 'denied': '拒否',
@@ -4001,6 +4035,19 @@ class AppLocalizations {
     'supportReportHint': '请输入举报内容。',
     'supportSubmit': '提交',
     'supportSubmitted': '已受理，我们会审核并处理。',
+    'supportCategoryLabel': '选择类型',
+    'supportCategoryRequired': '请选择类型。',
+    'inquiryCategoryPayment': '支付/退款',
+    'inquiryCategoryBug': '错误/故障',
+    'inquiryCategoryAccount': '账户',
+    'inquiryCategoryContent': '内容',
+    'inquiryCategoryOther': '其他',
+    'reportReasonSpam': '垃圾信息',
+    'reportReasonHate': '仇恨言论',
+    'reportReasonAdult': '成人内容',
+    'reportReasonCopyright': '侵犯版权',
+    'reportReasonPrivacy': '泄露个人信息',
+    'reportReasonOther': '其他',
     'termsTitle': '服务条款与隐私政策',
     'save': '保存', 'retry': '重试', 'none': '无', 'later': '稍后',
     'complete': '完成', 'allowed': '允许', 'denied': '拒绝',

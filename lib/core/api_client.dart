@@ -1000,10 +1000,11 @@ class ApiClient {
   // ── 고객센터 문의/신고 ───────────────────────────────────
   Future<Map<String, dynamic>> createSupportInquiry(
     String type,
+    String category,
     String content,
   ) async => await _post(
     '/support/inquiry',
-    data: {'type': type, 'content': content},
+    data: {'type': type, 'category': category, 'content': content},
   );
 
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
