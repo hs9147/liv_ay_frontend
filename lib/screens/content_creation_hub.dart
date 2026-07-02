@@ -289,7 +289,7 @@ Future<void> _onNewContent() async {
                                   } else if (action == 'publish') {
                                     _confirmPublish(context, id, title);
                                   } else if (action == 'copy') {
-                                    _showCopyLinkDialog(context, id, maxPlayers);
+                                    _copyLink(context, id, maxPlayers);
                                   } else if (action == 'duplicate') {
                                     _duplicateContent(context, id: id, title: title);
                                   } else if (action == 'delete') {
@@ -540,54 +540,8 @@ void _confirmAndDelete(
     }
   }
 
-  void _showCopyLinkDialog(BuildContext context, String id, int maxPlayers) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ctx.colors.cardBg,
-        title: Text(AppLocalizations.of(ctx).creatorMenuCopyLink,
-            style: TextStyle(color: ctx.colors.textPrimary)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.person, color: ctx.colors.iconSecondary),
-              title: Text(AppLocalizations.of(ctx).creatorMenuCopyLinkSingle,
-                  style: TextStyle(color: ctx.colors.textPrimary)),
-              trailing: Icon(Icons.copy, color: ctx.colors.iconSecondary),
-              onTap: () {
-                Navigator.pop(ctx);
-                _copyLink(context, id, multiplayer: false);
-              },
-            ),
-            if (maxPlayers > 1)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.groups, color: ctx.colors.iconSecondary),
-                title: Text(AppLocalizations.of(ctx).creatorMenuCopyLinkMulti,
-                    style: TextStyle(color: ctx.colors.textPrimary)),
-                trailing: Icon(Icons.copy, color: ctx.colors.iconSecondary),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _copyLink(context, id, multiplayer: true);
-                },
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(ctx).cancel,
-                style: TextStyle(color: ctx.colors.textTertiary)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _copyLink(BuildContext context, String id, {required bool multiplayer}) {
-    final link = multiplayer
+  void _copyLink(BuildContext context, String id, int maxPlayers) {
+    final link = maxPlayers > 1
         ? DeepLinkService.buildMultiLink(id)
         : DeepLinkService.buildPlayLink(id);
     Clipboard.setData(ClipboardData(text: link));

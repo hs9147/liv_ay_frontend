@@ -582,8 +582,6 @@ class AppLocalizations {
   String get creatorMenuUnpublish => _t('creatorMenuUnpublish');
   String get creatorMenuPublish => _t('creatorMenuPublish');
   String get creatorMenuCopyLink => _t('creatorMenuCopyLink');
-  String get creatorMenuCopyLinkSingle => _t('creatorMenuCopyLinkSingle');
-  String get creatorMenuCopyLinkMulti => _t('creatorMenuCopyLinkMulti');
   String get creatorMenuDuplicate => _t('creatorMenuDuplicate');
   String get creatorMenuDelete => _t('creatorMenuDelete');
   String get creatorDeleteConfirmTitle => _t('creatorDeleteConfirmTitle');
@@ -1317,8 +1315,6 @@ class AppLocalizations {
     'creatorMenuUnpublish': '비공개 전환',
     'creatorMenuPublish': '공개하기',
     'creatorMenuCopyLink': '링크 복사',
-    'creatorMenuCopyLinkSingle': '싱글 플레이 링크 복사',
-    'creatorMenuCopyLinkMulti': '멀티 로비 링크 복사',
     'creatorMenuDuplicate': '복제하기',
     'creatorMenuDelete': '삭제하기',
     'creatorDeleteConfirmTitle': '작품 삭제',
@@ -2304,8 +2300,6 @@ class AppLocalizations {
     'creatorMenuUnpublish': 'Unpublish',
     'creatorMenuPublish': 'Publish',
     'creatorMenuCopyLink': 'Copy Link',
-    'creatorMenuCopyLinkSingle': 'Copy Single-Play Link',
-    'creatorMenuCopyLinkMulti': 'Copy Multiplayer Lobby Link',
     'creatorMenuDuplicate': 'Duplicate',
     'creatorMenuDelete': 'Delete',
     'creatorDeleteConfirmTitle': 'Delete Work',
@@ -3317,8 +3311,6 @@ class AppLocalizations {
     'creatorMenuUnpublish': '非公開にする',
     'creatorMenuPublish': '公開する',
     'creatorMenuCopyLink': 'リンクをコピー',
-    'creatorMenuCopyLinkSingle': 'シングルプレイリンクをコピー',
-    'creatorMenuCopyLinkMulti': 'マルチロビーリンクをコピー',
     'creatorMenuDuplicate': '複製',
     'creatorMenuDelete': '削除',
     'creatorDeleteConfirmTitle': '作品を削除',
@@ -4227,8 +4219,6 @@ class AppLocalizations {
     'creatorMenuUnpublish': '取消发布',
     'creatorMenuPublish': '发布',
     'creatorMenuCopyLink': '复制链接',
-    'creatorMenuCopyLinkSingle': '复制单人链接',
-    'creatorMenuCopyLinkMulti': '复制多人大厅链接',
     'creatorMenuDuplicate': '复制',
     'creatorMenuDelete': '删除',
     'creatorDeleteConfirmTitle': '删除作品',
