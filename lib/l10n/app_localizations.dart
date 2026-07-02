@@ -288,6 +288,8 @@ class AppLocalizations {
   String get multiLobbyAppbarTitle => _t('multiLobbyAppbarTitle');
   String get multiLobbyInviteCopied => _t('multiLobbyInviteCopied');
   String get multiLobbyJoinError => _t('multiLobbyJoinError');
+  String get multiLobbyContentLoadError => _t('multiLobbyContentLoadError');
+  String get multiLobbyAdultBlocked => _t('multiLobbyAdultBlocked');
   String get multiLobbyCreateError => _t('multiLobbyCreateError');
   String get multiLobbyRoomCreateError => _t('multiLobbyRoomCreateError');
   String get multiLobbyInviteTooltip => _t('multiLobbyInviteTooltip');
@@ -1974,6 +1976,8 @@ class AppLocalizations {
     'multiLobbyAppbarTitle': '멀티플레이 로비',
     'multiLobbyInviteCopied': '초대 코드가 복사되었습니다.',
     'multiLobbyJoinError': '세션 참여에 실패했습니다.',
+    'multiLobbyContentLoadError': '콘텐츠 정보를 불러오지 못했습니다.',
+    'multiLobbyAdultBlocked': '성인인증이 필요한 콘텐츠입니다. 성인인증 후 이용해 주세요.',
     'multiLobbyCreateError': '세션 생성에 실패했습니다.',
     'multiLobbyRoomCreateError': '방 생성에 실패했습니다.',
     'multiLobbyInviteTooltip': '초대 코드 복사',
@@ -2987,6 +2991,8 @@ class AppLocalizations {
     'multiLobbyAppbarTitle': 'Multiplayer Lobby',
     'multiLobbyInviteCopied': 'Invite code copied.',
     'multiLobbyJoinError': 'Failed to join session.',
+    'multiLobbyContentLoadError': 'Failed to load content info.',
+    'multiLobbyAdultBlocked': 'This content requires adult verification.',
     'multiLobbyCreateError': 'Failed to create session.',
     'multiLobbyRoomCreateError': 'Failed to create room.',
     'multiLobbyInviteTooltip': 'Copy invite code',
@@ -3894,6 +3900,8 @@ class AppLocalizations {
     'multiLobbyAppbarTitle': 'マルチプレイロビー',
     'multiLobbyInviteCopied': '招待コードをコピーしました。',
     'multiLobbyJoinError': '入室失敗',
+    'multiLobbyContentLoadError': 'コンテンツ情報の読み込みに失敗しました。',
+    'multiLobbyAdultBlocked': '成人認証が必要なコンテンツです。',
     'multiLobbyCreateError': 'パーティ作成失敗',
     'multiLobbyRoomCreateError': 'ルーム作成失敗',
     'multiLobbyInviteTooltip': '招待コードをコピー',
@@ -4796,6 +4804,8 @@ class AppLocalizations {
     'multiLobbyAppbarTitle': '多人游戏大厅',
     'multiLobbyInviteCopied': '邀请码已复制。',
     'multiLobbyJoinError': '加入失败',
+    'multiLobbyContentLoadError': '无法加载内容信息。',
+    'multiLobbyAdultBlocked': '此内容需要成人认证。',
     'multiLobbyCreateError': '组队失败',
     'multiLobbyRoomCreateError': '房间创建失败',
     'multiLobbyInviteTooltip': '复制邀请码',

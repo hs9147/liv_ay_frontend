@@ -793,6 +793,10 @@ class ApiClient {
   Future<Map<String, dynamic>> joinRoomByCode(String roomCode) async =>
       await _post('/multi/room/join/code/$roomCode');
 
+  /// 방 참가자용 콘텐츠 상세 (비공개 콘텐츠 우회 조회, 성인 콘텐츠는 403)
+  Future<Map<String, dynamic>> getRoomContent(String instanceId) async =>
+      await _get('/multi/room/$instanceId/content');
+
   Future<Map<String, dynamic>> joinRoomById(String instanceId) async =>
       await _post('/multi/room/$instanceId/join');
 
