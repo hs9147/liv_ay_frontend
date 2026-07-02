@@ -580,16 +580,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final adultVerified = ref.read(userProvider).isAdultVerified;
       _isAdult = adultVerified && (data['is_adult'] as bool? ?? false);
       _isAppropriate = data['is_appropriate'] as bool?;
-      final evalDetail = data['eval_detail'] as Map<String, dynamic>?;
-      if (evalDetail != null && evalDetail['total'] != null) {
-        _evalResult = evalDetail;
-      }
-      final nextEvalAt = DateTime.tryParse(
-        evalDetail?['next_eval_allowed_at'] as String? ?? '',
-      )?.toLocal();
-      _nextEvaluationAt = (nextEvalAt != null && nextEvalAt.isAfter(DateTime.now()))
-          ? nextEvalAt
-          : null;
+      // 평가 결과/재평가 쿨다운은 화면 진입 시 로딩하지 않고, "평가하기" 클릭 시 응답으로만 표시한다.
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -1283,10 +1274,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final nextAt = data is Map
               ? data['next_evaluation_at'] as String?
               : null;
-          if (nextAt != null && mounted) {
-            setState(
-              () => _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal(),
-            );
+          if (mounted) {
+            setState(() {
+              if (nextAt != null) {
+                _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal();
+              }
+              if (data is Map && data['total'] != null) {
+                _evalResult = Map<String, dynamic>.from(data);
+              }
+            });
           }
           msg = AppLocalizations.of(context).ugcEvalErrorScoreTooLow;
         } else {
