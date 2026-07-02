@@ -416,7 +416,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     _listenSse(instanceId);
   }
 
-  void _listenSse(String instanceId) async {
+  void _listenSse(String instanceId, {bool forceTokenRefresh = false}) async {
     // 재연결 진입 시 이전 구독/클라이언트를 정리해 누수를 방지한다.
     _cancelSse();
     final url = _api.roomStreamUrl(instanceId);
@@ -425,7 +425,9 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
 
     String? token;
     try {
-      token = await user.getIdToken(true); // 항상 최신 토큰 사용
+      // 재연결마다 강제 갱신하면 매번 네트워크 왕복이 발생하므로 기본은 캐시된 토큰을 쓰고,
+      // 인증 실패(401)로 재연결하는 경우에만 강제 갱신한다.
+      token = await user.getIdToken(forceTokenRefresh);
     } catch (e) {
       debugPrint('SSE token refresh failed: $e');
       Future.delayed(const Duration(seconds: 5), () {
@@ -446,8 +448,9 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       if (response.statusCode != 200) {
         debugPrint('SSE HTTP ${response.statusCode}');
         if (response.statusCode == 404 || response.statusCode == 410) return;
+        final needsFreshToken = response.statusCode == 401;
         Future.delayed(const Duration(seconds: 5), () {
-          if (!_disposed) _listenSse(instanceId);
+          if (!_disposed) _listenSse(instanceId, forceTokenRefresh: needsFreshToken);
         });
         return;
       }
