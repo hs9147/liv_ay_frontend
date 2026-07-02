@@ -90,7 +90,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   String _selectedStyle = 'anime';
   static const _stylePrefKey = 'game_scene_style';
   final List<Map<String, dynamic>> _sessionMedia = [];
-  // character_id → base_image_url (파티 상태 아바타에 사용)
+  // character_id → closeup_image_url(없으면 base_image_url) (파티 상태 아바타에 사용)
   Map<String, String> _characterImages = {};
   bool _charImagesRequested = false;
   String _lastBgUrl = '';
@@ -149,7 +149,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       for (final c in chars) {
         final m = Map<String, dynamic>.from(c as Map);
         final id = m['character_id'] as String?;
-        final url = (m['static'] as Map?)?['base_image_url'] as String?;
+        final static = m['static'] as Map?;
+        final closeupUrl = static?['closeup_image_url'] as String?;
+        final baseUrl = static?['base_image_url'] as String?;
+        final url = (closeupUrl != null && closeupUrl.isNotEmpty)
+            ? closeupUrl
+            : baseUrl;
         if (id != null && url != null && url.isNotEmpty) map[id] = url;
       }
       if (mounted && map.isNotEmpty) {
@@ -790,12 +795,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       const SizedBox(width: 6),
                       _buildMediaGenButton(
                         icon: Icons.image_outlined,
-                        label: '2💎',
+                        label: '3💎',
                         isLoading: _isGeneratingMedia,
                         onTap: (_isGeneratingMedia || _isGeneratingVideo)
                             ? null
                             : () async {
-                                if (await _confirmMediaGen('2💎',
+                                if (await _confirmMediaGen('3💎',
                                     title: AppLocalizations.of(context).gameImageGenTitle)) {
                                   _generateSceneImage(displayScene.sceneId);
                                 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
+import '../services/deep_link_service.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'ugc_creation_screen.dart';
 import '../core/app_colors.dart';
@@ -219,6 +220,7 @@ Future<void> _onNewContent() async {
                             final isPublished = item['is_published'] as bool? ?? false;
                             final isRegistered = item['is_registered'] as bool? ?? false;
                             final evalScore = item['eval_score'] as int? ?? 0;
+                            final maxPlayers = item['max_players'] as int? ?? 1;
                             final status = item['status'] as String? ??
                                 (isPublished ? 'published' : isRegistered ? 'registered' : 'saved');
 
@@ -287,7 +289,7 @@ Future<void> _onNewContent() async {
                                   } else if (action == 'publish') {
                                     _confirmPublish(context, id, title);
                                   } else if (action == 'copy') {
-                                    _copyLink(context, id);
+                                    _copyLink(context, id, maxPlayers);
                                   } else if (action == 'duplicate') {
                                     _duplicateContent(context, id: id, title: title);
                                   } else if (action == 'delete') {
@@ -538,8 +540,11 @@ void _confirmAndDelete(
     }
   }
 
-  void _copyLink(BuildContext context, String id) {
-    Clipboard.setData(ClipboardData(text: 'https://liv-ay.com/play/$id'));
+  void _copyLink(BuildContext context, String id, int maxPlayers) {
+    final link = maxPlayers > 1
+        ? DeepLinkService.buildMultiLink(id)
+        : DeepLinkService.buildPlayLink(id);
+    Clipboard.setData(ClipboardData(text: link));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).creatorLinkCopied)),
     );

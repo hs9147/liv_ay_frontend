@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   String? _myUid;
   List<Map<String, dynamic>> _contentCharacters = [];
   bool _loadingCharacters = false;
+  bool _charLoadFailed = false;
   List<Map<String, dynamic>> _publicRooms = [];
   bool _loadingPublicRooms = false;
   final Map<String, String> _partyNames = {};
@@ -130,6 +132,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(err)));
     }
+    // 이전에 콘텐츠 조회가 실패했다면(비공개 등) 참가자 권한으로 재시도
+    if (ok && mounted) _loadCharacters();
   }
 
   Future<void> _createParty() async {
@@ -153,9 +157,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Future<void> _loadCharacters() async {
     if (_loadingCharacters || _contentCharacters.isNotEmpty) return;
-    setState(() => _loadingCharacters = true);
+    setState(() {
+      _loadingCharacters = true;
+      _charLoadFailed = false;
+    });
     try {
-      final detail = await apiClient.getContentDetail(widget.contentId);
+      // 방에 이미 참가한 상태면 참가자 권한으로 조회 (비공개 콘텐츠 우회)
+      final instanceId = ref.read(multiGameProvider).room?.instanceId;
+      final detail = instanceId != null
+          ? await apiClient.getRoomContent(instanceId)
+          : await apiClient.getContentDetail(widget.contentId);
       final chars = (detail['characters'] as List?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
@@ -186,10 +197,45 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           _partySizeLimit = contentPartySize > cap ? cap : contentPartySize;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (!mounted) return;
+      final statusCode = (e is DioException && e.error is ApiException)
+          ? (e.error as ApiException).statusCode
+          : null;
+      if (statusCode == 403) {
+        // 성인 콘텐츠 미인증 등 접근 불가: 경고 후 방에서 나가고 화면 종료
+        await _blockAccess();
+      } else {
+        setState(() => _charLoadFailed = true);
+      }
     } finally {
       if (mounted) setState(() => _loadingCharacters = false);
     }
+  }
+
+  Future<void> _blockAccess() async {
+    final l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        content: Text(
+          l10n.multiLobbyAdultBlocked,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (ref.read(multiGameProvider).room != null) {
+      ref.read(multiGameProvider.notifier).leaveRoom();
+    }
+    Navigator.of(context).pop();
   }
 
   /// 캐릭터 ID → 이름 (없으면 ID 그대로)
@@ -361,8 +407,37 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             : room == null
                 ? _buildJoinOrCreate()
                 : _contentCharacters.isEmpty
-                    ? const Center(child: CircularProgressIndicator())
+                    ? (_charLoadFailed
+                        ? _buildCharLoadError()
+                        : const Center(child: CircularProgressIndicator()))
                     : _buildLobby(room),
+      ),
+    );
+  }
+
+  /// 콘텐츠 정보 로딩 실패 시 무한로딩 대신 에러 + 재시도 표시
+  Widget _buildCharLoadError() {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.multiLobbyContentLoadError,
+            style: TextStyle(color: context.colors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: _loadCharacters,
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: context.colors.border),
+            ),
+            child: Text(
+              l10n.retry,
+              style: TextStyle(color: context.colors.textPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -611,6 +686,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(err)));
                   }
+                  // 이전에 콘텐츠 조회가 실패했다면(비공개 등) 참가자 권한으로 재시도
+                  if (ok && mounted) _loadCharacters();
                 },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF2D6BE4),
