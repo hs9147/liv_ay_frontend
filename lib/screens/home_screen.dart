@@ -96,6 +96,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late TextEditingController _searchController;
   late FocusNode _searchFocus;
   StreamSubscription<String>? _deepLinkSub;
+  StreamSubscription<ContentLink>? _contentLinkSub;
 
   @override
   void initState() {
@@ -116,6 +117,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _joinByDeepLink(initial));
     }
     _deepLinkSub = DeepLinkService.instance.onRoomCode.listen(_joinByDeepLink);
+
+    final initialContent = DeepLinkService.instance.initialContentLink;
+    if (initialContent != null) {
+      DeepLinkService.instance.consumeInitialContentLink();
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _openByContentLink(initialContent));
+    }
+    _contentLinkSub =
+        DeepLinkService.instance.onContentLink.listen(_openByContentLink);
+  }
+
+  Future<void> _openByContentLink(ContentLink link) async {
+    if (!mounted) return;
+    if (link.mode == 'multi') {
+      await _startMultiGame(link.contentId, '');
+    } else {
+      await _startNewGame(link.contentId);
+    }
   }
 
   Future<void> _joinByDeepLink(String roomCode) async {
@@ -165,6 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _deepLinkSub?.cancel();
+    _contentLinkSub?.cancel();
     _midnightTimer?.cancel();
     _searchController.dispose();
     _searchFocus.dispose();
