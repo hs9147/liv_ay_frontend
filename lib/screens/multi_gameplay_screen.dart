@@ -94,6 +94,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   Map<String, String> _characterImages = {};
   bool _charImagesRequested = false;
   String _lastBgUrl = '';
+  int _lastValidNamesSourceCount = -1;
 
   @override
   void initState() {
@@ -644,13 +645,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           (_) => _loadCharacterImages(room.contentId));
     }
 
-    // 토큰 검증용 유효 이름 세트 갱신
-    _inputController.validNames = {
-      ...party.knownCharacters.map((c) => c.name),
-      ...party.activeMembers
-          .map((m) => room.roomPlayers[m.uid]?.nickname ?? '')
-          .where((n) => n.isNotEmpty),
-    };
+    // 토큰 검증용 유효 이름 세트 갱신 — 주소록/파티원 수가 바뀔 때만 재계산(매 씬 업데이트마다 재생성 방지)
+    final validNamesSourceCount = party.knownCharacters.length + party.activeMembers.length;
+    if (validNamesSourceCount != _lastValidNamesSourceCount) {
+      _lastValidNamesSourceCount = validNamesSourceCount;
+      _inputController.validNames = {
+        ...party.knownCharacters.map((c) => c.name),
+        ...party.activeMembers
+            .map((m) => room.roomPlayers[m.uid]?.nickname ?? '')
+            .where((n) => n.isNotEmpty),
+      };
+    }
 
     // 상태 변화 감지
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
@@ -770,7 +775,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             Positioned.fill(
               child: CachedNetworkImage(
                 imageUrl: bgUrl,
-                cacheKey: bgUrl.hashCode.toString(),
                 fit: BoxFit.cover,
                 errorWidget: (_, __, ___) => const SizedBox.shrink(),
               ),
@@ -808,7 +812,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       ),
                       const SizedBox(width: 6),
                       _buildVideoGenButton(),
-                      if (ref.watch(multiGameProvider).room?.isFreePlay ?? false) ...[
+                      if (room.isFreePlay) ...[
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

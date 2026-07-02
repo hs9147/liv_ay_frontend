@@ -1456,7 +1456,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             child: _currentBgUrl.isNotEmpty
                 ? CachedNetworkImage(
                     imageUrl: _currentBgUrl,
-                    cacheKey: _currentBgUrl.hashCode.toString(),
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) =>
                         ColoredBox(color: context.colors.scaffoldBg),
