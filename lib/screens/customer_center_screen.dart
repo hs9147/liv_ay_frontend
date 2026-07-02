@@ -93,53 +93,56 @@ class CustomerCenterScreen extends StatelessWidget {
           backgroundColor: context.colors.cardBg,
           title: Text(isReport ? l10n.supportReport : l10n.supportInquiry,
               style: TextStyle(color: context.colors.textPrimary)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: selectedCategory,
-                isExpanded: true,
-                dropdownColor: context.colors.cardBg,
-                style: TextStyle(color: context.colors.textPrimary),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: context.colors.inputBg,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                hint: Text(l10n.supportCategoryLabel,
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.supportCategoryLabel,
                     style: TextStyle(
-                        color: context.colors.textDisabled, fontSize: 13)),
-                items: [
-                  for (final c in categories)
-                    DropdownMenuItem(value: c.key, child: Text(c.value)),
-                ],
-                onChanged: (v) => setDialogState(() => selectedCategory = v),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                maxLength: 500,
-                maxLines: 5,
-                style: TextStyle(color: context.colors.textPrimary),
-                decoration: InputDecoration(
-                  hintText:
-                      isReport ? l10n.supportReportHint : l10n.supportInquiryHint,
-                  hintStyle:
-                      TextStyle(color: context.colors.textDisabled, fontSize: 13),
-                  filled: true,
-                  fillColor: context.colors.inputBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
+                        color: context.colors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  ...categories.map((c) => RadioListTile<String>(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(c.value,
+                            style: TextStyle(
+                                color: context.colors.textPrimary,
+                                fontSize: 14)),
+                        value: c.key,
+                        groupValue: selectedCategory,
+                        activeColor: context.colors.accent,
+                        onChanged: (v) =>
+                            setDialogState(() => selectedCategory = v),
+                      )),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller,
+                    maxLength: 500,
+                    maxLines: 4,
+                    style: TextStyle(color: context.colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: isReport
+                          ? l10n.supportReportHint
+                          : l10n.supportInquiryHint,
+                      hintStyle: TextStyle(
+                          color: context.colors.textDisabled, fontSize: 13),
+                      filled: true,
+                      fillColor: context.colors.inputBg,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
           actions: [
             TextButton(
