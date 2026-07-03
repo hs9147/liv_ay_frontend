@@ -15,6 +15,12 @@ import '../services/deep_link_service.dart';
 import '../widgets/notification_panel.dart';
 import 'multi_gameplay_screen.dart';
 
+const _gameLanguageFlags = {'ko': '🇰🇷', 'en': '🇺🇸', 'ja': '🇯🇵', 'zh': '🇨🇳'};
+const _gameLanguageNames = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '中文'};
+
+String _gameLanguageLabel(String code) =>
+    '${_gameLanguageFlags[code] ?? ''} ${_gameLanguageNames[code] ?? code}'.trim();
+
 class MultiLobbyScreen extends ConsumerStatefulWidget {
   final String contentId;
   final String? instanceId; // null이면 새 방 생성
@@ -835,6 +841,13 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           color: context.colors.chipBg,
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  _gameLanguageLabel(room.gameLanguage),
+                  style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                ),
+              ),
               if (room.roomName.isNotEmpty || isHost)
                 GestureDetector(
                   onTap: isHost ? () => _showRoomNameEditor(room) : null,
