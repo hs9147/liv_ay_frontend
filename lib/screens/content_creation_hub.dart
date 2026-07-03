@@ -221,6 +221,7 @@ Future<void> _onNewContent() async {
                             final isRegistered = item['is_registered'] as bool? ?? false;
                             final evalScore = item['eval_score'] as int? ?? 0;
                             final maxPlayers = item['max_players'] as int? ?? 1;
+                            final isExtracting = item['is_extracting'] as bool? ?? false;
                             final status = item['status'] as String? ??
                                 (isPublished ? 'published' : isRegistered ? 'registered' : 'saved');
 
@@ -231,9 +232,11 @@ Future<void> _onNewContent() async {
                               'published' => AppLocalizations.of(ctx).creatorStatusPublished,
                               _ => AppLocalizations.of(ctx).creatorStatusCheckNeeded,
                             };
-                            final subtitleText = status == 'draft'
-                                ? statusLabel
-                                : '$statusLabel • 평가 $evalScore점';
+                            final subtitleText = isExtracting
+                                ? AppLocalizations.of(ctx).creatorStatusExtracting
+                                : status == 'draft'
+                                    ? statusLabel
+                                    : '$statusLabel • 평가 $evalScore점';
                             final subtitleColor = switch (status) {
                               'draft' => Colors.amberAccent,
                               'saved' => ctx.colors.textTertiary,
@@ -332,12 +335,19 @@ Future<void> _onNewContent() async {
                                   ),
                                 ],
                               ),
-                              onTap: () => Navigator.push(
-                                ctx,
-                                MaterialPageRoute(
-                                  builder: (_) => UGCCreationScreen(contentId: id),
-                                ),
-                              ).then((_) => _loadMyWorks()),
+                              onTap: isExtracting
+                                  ? () => ScaffoldMessenger.of(ctx).showSnackBar(
+                                        SnackBar(
+                                          content: Text(AppLocalizations.of(ctx)
+                                              .creatorExtractingBlockedMsg),
+                                        ),
+                                      )
+                                  : () => Navigator.push(
+                                        ctx,
+                                        MaterialPageRoute(
+                                          builder: (_) => UGCCreationScreen(contentId: id),
+                                        ),
+                                      ).then((_) => _loadMyWorks()),
                             );
                           },
                         ),
