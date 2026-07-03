@@ -351,17 +351,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   isLoadingHint
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.amber,
+                            color: context.colors.warning,
                           ),
                         )
                       : Icon(
                           Icons.lightbulb,
-                          color: disabled ? Colors.grey : Colors.amber,
+                          color: disabled ? Colors.grey : context.colors.warning,
                           size: 20,
                         ),
                   Text(
@@ -738,18 +738,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_isGeneratingVideo)
-                const SizedBox(
+                SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
-                    color: Colors.cyanAccent,
+                    color: context.colors.info,
                     strokeWidth: 2,
                   ),
                 )
               else
                 Icon(
                   Icons.videocam_outlined,
-                  color: disabled ? context.colors.textHint : Colors.cyanAccent,
+                  color: disabled ? context.colors.textHint : context.colors.info,
                   size: 18,
                 ),
               const SizedBox(width: 4),
@@ -788,18 +788,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isLoading)
-                const SizedBox(
+                SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
-                    color: Colors.cyanAccent,
+                    color: context.colors.info,
                     strokeWidth: 2,
                   ),
                 )
               else
                 Icon(
                   icon,
-                  color: disabled ? context.colors.textHint : Colors.cyanAccent,
+                  color: disabled ? context.colors.textHint : context.colors.info,
                   size: 18,
                 ),
               const SizedBox(width: 4),
@@ -1081,8 +1081,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             Center(
               child: Text(
                 AppLocalizations.of(context).gameDebugTitle,
-                style: const TextStyle(
-                  color: Colors.cyanAccent,
+                style: TextStyle(
+                  color: context.colors.info,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -1520,13 +1520,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             color: context.colors.scaffoldBg.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: Colors.amber.withValues(alpha: 0.3),
+                              color: context.colors.warning.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Text(
                             activeScene.outcomeDescription!,
-                            style: const TextStyle(
-                              color: Colors.amber,
+                            style: TextStyle(
+                              color: context.colors.warning,
                               fontSize: 13,
                               fontStyle: FontStyle.italic,
                             ),
@@ -1741,7 +1741,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha: 0.85),
+                        color: context.colors.warning.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -1778,16 +1778,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.bug_report_outlined,
-                                color: Colors.cyanAccent,
+                                color: context.colors.info,
                                 size: 18,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 AppLocalizations.of(context).gameDebugButton,
-                                style: const TextStyle(
-                                  color: Colors.cyanAccent,
+                                style: TextStyle(
+                                  color: context.colors.info,
                                   fontSize: 11,
                                 ),
                               ),

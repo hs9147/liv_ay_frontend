@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/creator_provider.dart';
@@ -42,8 +43,8 @@ class CommonAppBarActions extends ConsumerWidget {
               ),
               Text(
                 '${user.coins}',
-                style: const TextStyle(
-                    color: Colors.yellow,
+                style: TextStyle(
+                    color: context.colors.warning,
                     fontWeight: FontWeight.bold,
                     fontSize: 13),
               ),
@@ -54,8 +55,8 @@ class CommonAppBarActions extends ConsumerWidget {
               ),
               Text(
                 '${user.gems}',
-                style: const TextStyle(
-                    color: Colors.cyanAccent,
+                style: TextStyle(
+                    color: context.colors.info,
                     fontWeight: FontWeight.bold,
                     fontSize: 13),
               ),
@@ -63,8 +64,8 @@ class CommonAppBarActions extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Text(
                   '💰 $cash',
-                  style: const TextStyle(
-                      color: Colors.amber,
+                  style: TextStyle(
+                      color: context.colors.warning,
                       fontWeight: FontWeight.bold,
                       fontSize: 13),
                 ),

@@ -343,7 +343,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.monetization_on, color: Colors.amber, size: 18),
+                    Icon(Icons.monetization_on, color: context.colors.warning, size: 18),
                     const SizedBox(width: 6),
                     Text('캐시 시세',
                         style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),

@@ -404,7 +404,7 @@ class _MultiSessionLobbyScreenState
                   Row(
                     children: [
                       if (isHost)
-                        _badge(AppLocalizations.of(context).sessionHostBadge, Colors.amber),
+                        _badge(AppLocalizations.of(context).sessionHostBadge, context.colors.warning),
                       if (isMe) ...[
                         if (isHost) const SizedBox(width: 4),
                         _badge(AppLocalizations.of(context).sessionMeBadge, context.colors.accent),

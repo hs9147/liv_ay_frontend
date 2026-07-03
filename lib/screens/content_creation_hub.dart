@@ -165,16 +165,16 @@ Future<void> _onNewContent() async {
                                   Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color:
-                                          Colors.cyan.withValues(alpha: 0.2),
+                                      color: context.colors.info
+                                          .withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(8),
                                       border:
-                                          Border.all(color: Colors.cyanAccent),
+                                          Border.all(color: context.colors.info),
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.stars,
-                                            color: Colors.cyanAccent),
+                                        Icon(Icons.stars,
+                                            color: context.colors.info),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
@@ -238,9 +238,9 @@ Future<void> _onNewContent() async {
                                     ? statusLabel
                                     : '$statusLabel • 평가 $evalScore점';
                             final subtitleColor = switch (status) {
-                              'draft' => Colors.amberAccent,
+                              'draft' => ctx.colors.warning,
                               'saved' => ctx.colors.textTertiary,
-                              'registered' => Colors.cyanAccent,
+                              'registered' => ctx.colors.info,
                               'published' => Colors.greenAccent,
                               _ => ctx.colors.textTertiary,
                             };
@@ -260,12 +260,12 @@ Future<void> _onNewContent() async {
                                 height: 48,
                                 decoration: BoxDecoration(
                                   color: status == 'draft'
-                                      ? Colors.amber.withValues(alpha: 0.12)
+                                      ? ctx.colors.warning.withValues(alpha: 0.12)
                                       : ctx.colors.cardBgElevated,
                                   borderRadius: BorderRadius.circular(8),
                                   border: status == 'draft'
                                       ? Border.all(
-                                          color: Colors.amberAccent
+                                          color: ctx.colors.warning
                                               .withValues(alpha: 0.35))
                                       : null,
                                 ),

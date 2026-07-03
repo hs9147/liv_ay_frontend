@@ -473,6 +473,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               backgroundColor: context.colors.accentButton,
+              foregroundColor: Colors.white,
             ),
             onPressed: _createRoom,
           ),
@@ -559,6 +560,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 onPressed: _joinByCode,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2D6BE4),
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 14),
                 ),
@@ -691,6 +693,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF2D6BE4),
+            foregroundColor: Colors.white,
             disabledBackgroundColor: context.colors.divider,
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
@@ -919,6 +922,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: context.colors.accentButton,
+                      foregroundColor: Colors.white,
                       disabledBackgroundColor: context.colors.divider,
                     ),
                     child: Text(
@@ -979,9 +983,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       ),
       style: ElevatedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        backgroundColor: isReady ? Colors.green : context.colors.divider,
+        backgroundColor: isReady ? context.colors.successSurface : context.colors.divider,
         disabledBackgroundColor: context.colors.divider,
-        foregroundColor: context.colors.textPrimary,
+        foregroundColor: isReady ? context.colors.success : context.colors.textPrimary,
       ),
     );
   }
@@ -1190,8 +1194,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   Chip(
                     label: Text(
                         AppLocalizations.of(context).multiLobbyMyParty,
-                        style: TextStyle(
-                            color: context.colors.textPrimary, fontSize: 11)),
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 11)),
                     backgroundColor: context.colors.accentButton,
                     padding: EdgeInsets.zero,
                   ),
@@ -1271,7 +1275,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final showReady = !isLeader && member.isReady && room.status == InstanceStatus.waiting;
     return Chip(
         avatar: isLeader
-            ? const Icon(Icons.star, color: Colors.amber, size: 16)
+            ? Icon(Icons.star, color: context.colors.warning, size: 16)
             : showReady
                 ? Icon(Icons.check_circle, color: context.colors.success, size: 16)
                 : null,
@@ -1339,7 +1343,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               Navigator.pop(ctx);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.accent),
+                backgroundColor: context.colors.accent,
+                foregroundColor: Colors.white),
             child: Text(l10n.confirm),
           ),
         ],
@@ -1390,7 +1395,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               Navigator.pop(ctx);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.accent),
+                backgroundColor: context.colors.accent,
+                foregroundColor: Colors.white),
             child: Text(l10n.confirm),
           ),
         ],
@@ -1625,7 +1631,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               Navigator.pop(ctx);
               ref.read(multiGameProvider.notifier).kickMember(partyId, targetUid);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: context.colors.error),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: context.colors.error, foregroundColor: Colors.white),
             child: Text(AppLocalizations.of(context).multiLobbyKickConfirmButton),
           ),
         ],
@@ -1829,6 +1836,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                 },
                 style: ElevatedButton.styleFrom(
                     backgroundColor: context.colors.accent,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14)),
                 child: Text(AppLocalizations.of(context).confirm),
               ),
@@ -1858,7 +1866,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
         }),
         selectedColor: context.colors.accent,
         labelStyle: TextStyle(
-            color: _gameMode == value ? context.colors.textPrimary : context.colors.textTertiary),
+            color: _gameMode == value ? Colors.white : context.colors.textTertiary),
         backgroundColor: context.colors.divider,
       );
 
@@ -1869,7 +1877,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
         selectedColor: context.colors.accent,
         labelStyle: TextStyle(
             color:
-                _timeoutChange == value ? context.colors.textPrimary : context.colors.textTertiary),
+                _timeoutChange == value ? Colors.white : context.colors.textTertiary),
         backgroundColor: context.colors.divider,
       );
 
@@ -1880,7 +1888,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
         selectedColor: context.colors.accent,
         labelStyle: TextStyle(
             color:
-                _characterSelection == value ? context.colors.textPrimary : context.colors.textTertiary),
+                _characterSelection == value ? Colors.white : context.colors.textTertiary),
         backgroundColor: context.colors.divider,
       );
 
