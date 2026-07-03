@@ -1277,7 +1277,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     },
                     child: Text(
                       AppLocalizations.of(context).homeDailyRewardButton,
-                      style: TextStyle(color: context.colors.textPrimary),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                 ],

@@ -111,9 +111,9 @@ Future<void> _onNewContent() async {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                icon: Icon(Icons.add, color: context.colors.iconPrimary),
+                icon: const Icon(Icons.add, color: Colors.white),
                 label: Text(AppLocalizations.of(context).creatorNewContentButton,
-                    style: TextStyle(color: context.colors.textPrimary, fontSize: 16)),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.accent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
