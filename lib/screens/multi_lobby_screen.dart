@@ -36,7 +36,11 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   final _roomNameCtrl = TextEditingController();
   String? _myUid;
   List<Map<String, dynamic>> _contentCharacters = [];
-  bool _loadingCharacters = false;
+  // 콘텐츠 기본값(_loadCharacters)이 반영되기 전 첫 프레임에서도 "새 방 만들기"가
+  // 눌리지 않도록 처음부터 로딩 상태로 시작한다 (초기값 false로 두면 initState의
+  // addPostFrameCallback이 실행되기 전 프레임에 버튼이 잠깐 활성 상태로 그려진다).
+  bool _loadingCharacters = true;
+  bool _charLoadInProgress = false; // _loadCharacters 재진입 방지용 (버튼 표시와 별개)
   bool _charLoadFailed = false;
   List<Map<String, dynamic>> _publicRooms = [];
   bool _loadingPublicRooms = false;
@@ -180,7 +184,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   }
 
   Future<void> _loadCharacters() async {
-    if (_loadingCharacters || _contentCharacters.isNotEmpty) return;
+    if (_charLoadInProgress || _contentCharacters.isNotEmpty) return;
+    _charLoadInProgress = true;
     setState(() {
       _loadingCharacters = true;
       _charLoadFailed = false;
@@ -233,6 +238,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         setState(() => _charLoadFailed = true);
       }
     } finally {
+      _charLoadInProgress = false;
       if (mounted) setState(() => _loadingCharacters = false);
     }
   }
