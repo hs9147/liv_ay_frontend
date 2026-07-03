@@ -580,7 +580,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final adultVerified = ref.read(userProvider).isAdultVerified;
       _isAdult = adultVerified && (data['is_adult'] as bool? ?? false);
       _isAppropriate = data['is_appropriate'] as bool?;
-      // 평가 결과/재평가 쿨다운은 화면 진입 시 로딩하지 않고, "평가하기" 클릭 시 응답으로만 표시한다.
+      final evalDetail = data['eval_detail'] as Map<String, dynamic>?;
+      if (evalDetail != null && evalDetail['total'] != null) {
+        _evalResult = evalDetail;
+        final nextAt = evalDetail['next_eval_allowed_at'] as String?;
+        if (nextAt != null) {
+          _nextEvaluationAt = DateTime.tryParse(nextAt)?.toLocal();
+        }
+      }
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -4461,7 +4468,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final evalPassed = _evalResult != null &&
         (_evalResult!['total'] as int? ?? 0) >= 60 &&
         _isAppropriate != false;
-    final showEvalButton = _evalResult == null || (!evalPassed && !evalInCooldown);
+    final showEvalButton = _contentStatus != 'registered' &&
+        (_evalResult == null || (!evalPassed && !evalInCooldown));
 
     void scrollTo(GlobalKey key) {
       final ctx = key.currentContext;
