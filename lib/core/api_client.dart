@@ -395,6 +395,10 @@ class ApiClient {
     }
   }
 
+  /// 진행 중인 상세 추출 취소 요청 (AI 호출 도중에는 다음 단계 경계에서 중단됨)
+  Future<void> cancelExtraction(String contentId) async =>
+      await _post('/content/$contentId/extraction/cancel');
+
   Stream<Map<String, dynamic>> generateEpisodeStream(
     Map<String, dynamic> data,
   ) async* {

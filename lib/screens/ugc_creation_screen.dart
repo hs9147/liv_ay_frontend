@@ -4478,6 +4478,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (_isPaidExtracting) {
           final cancelExtraction = await _confirmCancelExtraction();
           if (!cancelExtraction) return;
+          if (_contentId != null) {
+            unawaited(apiClient.cancelExtraction(_contentId!).catchError((_) {}));
+          }
           if (context.mounted) Navigator.of(context).pop();
           return;
         }
