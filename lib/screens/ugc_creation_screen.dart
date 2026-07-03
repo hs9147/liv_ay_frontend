@@ -580,15 +580,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final adultVerified = ref.read(userProvider).isAdultVerified;
       _isAdult = adultVerified && (data['is_adult'] as bool? ?? false);
       _isAppropriate = data['is_appropriate'] as bool?;
-      // 마지막 평가 결과/재평가 쿨다운을 화면 진입 시에도 로딩해 재평가 전까지 유지되도록 한다.
-      final evalDetail = data['eval_detail'] as Map<String, dynamic>?;
-      if (evalDetail != null && evalDetail['total'] != null) {
-        _evalResult = evalDetail;
-        final nextAllowedAt = evalDetail['next_eval_allowed_at'] as String?;
-        if (nextAllowedAt != null) {
-          _nextEvaluationAt = DateTime.tryParse(nextAllowedAt)?.toLocal();
-        }
-      }
+      // 평가 결과/재평가 쿨다운은 화면 진입 시 로딩하지 않고, "평가하기" 클릭 시 응답으로만 표시한다.
 
       final chars =
           (data['characters'] as List?)?.cast<Map<String, dynamic>>() ?? [];
