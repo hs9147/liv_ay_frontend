@@ -630,9 +630,22 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final room = state.room;
 
     if (room == null || party == null) {
+      // 전체화면 로딩은 화면 중앙 원이 아니라 상단 로딩바로 통일한다.
       return Scaffold(
         backgroundColor: context.colors.cardBg,
-        body: Center(child: CircularProgressIndicator(color: context.colors.textTertiary)),
+        body: Stack(
+          children: [
+            Positioned(
+              top: 0, left: 0, right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
 

@@ -426,20 +426,50 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ],
           ],
         ),
-        body: _joiningByCode
-            ? const Center(child: CircularProgressIndicator())
-            : _joinError != null
-                ? _buildJoinCodeError()
-                : state.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : room == null
-                        ? _buildJoinOrCreate()
-                        : _contentCharacters.isEmpty
-                            ? (_charLoadFailed
-                                ? _buildCharLoadError()
-                                : const Center(child: CircularProgressIndicator()))
-                            : _buildLobby(room),
+        body: _buildBody(state, room),
       ),
+    );
+  }
+
+  /// 전체화면 로딩은 화면 중앙 원이 아니라 상단 로딩바로 통일한다.
+  Widget _buildBody(MultiGameState state, MultiInstance? room) {
+    Widget content;
+    bool showTopBar = false;
+    if (_joiningByCode) {
+      content = const SizedBox.shrink();
+      showTopBar = true;
+    } else if (_joinError != null) {
+      content = _buildJoinCodeError();
+    } else if (state.isLoading) {
+      content = const SizedBox.shrink();
+      showTopBar = true;
+    } else if (room == null) {
+      content = _buildJoinOrCreate();
+    } else if (_contentCharacters.isEmpty) {
+      if (_charLoadFailed) {
+        content = _buildCharLoadError();
+      } else {
+        content = const SizedBox.shrink();
+        showTopBar = true;
+      }
+    } else {
+      content = _buildLobby(room);
+    }
+
+    return Stack(
+      children: [
+        content,
+        if (showTopBar)
+          Positioned(
+            top: 0, left: 0, right: 0,
+            child: IgnorePointer(
+              child: LinearProgressIndicator(
+                color: context.colors.accent,
+                backgroundColor: Colors.transparent,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
