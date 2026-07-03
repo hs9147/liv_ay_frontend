@@ -713,7 +713,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           evt.description = ev['description'] as String? ?? '';
           evt.summary = ev['summary'] as String? ?? '';
           evt.stageRange =
-              (ev['stage_range'] as List?)?.map((e) => e.toString()).toList() ??
+              (ev['stage_range'] as List?)
+                  ?.map((e) => _asInt(e, fallback: 1).clamp(0, 6))
+                  .toList() ??
               [];
           final triggersData = ev['triggers'] as Map<String, dynamic>?;
           if (triggersData != null) {
@@ -5247,7 +5249,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                   Chip(
                     label: Text(
-                      ev.stageRange.join(' → '),
+                      ev.stageRange
+                          .map(
+                            (s) => AppLocalizations.of(context).eventStageLabel(s),
+                          )
+                          .join(' → '),
                       style: TextStyle(
                         color: context.colors.textSecondary,
                         fontSize: 11,

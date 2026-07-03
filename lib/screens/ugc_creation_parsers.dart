@@ -124,7 +124,7 @@ List<_EventInput> _parseExtractedEvents(dynamic raw, {int maxEvents = 9}) {
           ..summary = _asString(data['summary'])
           ..stageRange =
               (data['stage_range'] as List?)
-                  ?.map((e) => e.toString())
+                  ?.map((e) => _asInt(e, fallback: 1).clamp(0, 6))
                   .toList() ??
               []
           ..triggers = data.containsKey('second_occurrence_condition')

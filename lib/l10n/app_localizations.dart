@@ -1055,6 +1055,7 @@ class AppLocalizations {
   String charFieldHint(String key) => _t('cfh_$key');
   String eventFieldLabel(String key) => _t('ef_$key');
   String eventFieldHint(String key) => _t('efh_$key');
+  String eventStageLabel(int stage) => _t('stage_$stage');
 
   // ── Language Settings ─────────────────────────────────────────────────────
   String get langSettingsTitle => _t('langSettingsTitle');
@@ -1720,6 +1721,13 @@ class AppLocalizations {
     'ugcEventNameLabel': '사건명',
     'ugcEventNameHint': '예: 첫 문담',
     'ugcEventStageRange': '발생 구간',
+    'stage_0': '미발생',
+    'stage_1': '도입',
+    'stage_2': '전개',
+    'stage_3': '위기',
+    'stage_4': '절정',
+    'stage_5': '결론',
+    'stage_6': '종료',
     'ugcEventPriority': '중요도',
     'ugcEventTriggersTitle': '발생조건',
     'ugcEventTriggersEventStages': '사건 진행단계 조건',
@@ -2734,6 +2742,13 @@ class AppLocalizations {
     'ugcEventNameLabel': 'Event Name',
     'ugcEventNameHint': 'e.g. First Meeting',
     'ugcEventStageRange': 'Stage Range',
+    'stage_0': 'Not Occurred',
+    'stage_1': 'Introduction',
+    'stage_2': 'Development',
+    'stage_3': 'Crisis',
+    'stage_4': 'Climax',
+    'stage_5': 'Resolution',
+    'stage_6': 'End',
     'ugcEventPriority': 'Priority',
     'ugcEventTriggersTitle': 'Trigger Conditions',
     'ugcEventTriggersEventStages': 'Event Stage Conditions',
@@ -3747,6 +3762,13 @@ class AppLocalizations {
     'ugcEventNameLabel': 'イベント名',
     'ugcEventNameHint': '例：初めての出会い',
     'ugcEventStageRange': 'ステージ範囲',
+    'stage_0': '未発生',
+    'stage_1': '導入',
+    'stage_2': '展開',
+    'stage_3': '危機',
+    'stage_4': '絶頂',
+    'stage_5': '結論',
+    'stage_6': '終了',
     'ugcEventPriority': '優先度',
     'ugcEventTriggersTitle': 'トリガー条件',
     'ugcEventTriggersEventStages': 'イベントステージ条件',
@@ -4675,6 +4697,13 @@ class AppLocalizations {
     'ugcEventNameLabel': '事件名称',
     'ugcEventNameHint': '例：初次相遇',
     'ugcEventStageRange': '阶段范围',
+    'stage_0': '未发生',
+    'stage_1': '导入',
+    'stage_2': '发展',
+    'stage_3': '危机',
+    'stage_4': '高潮',
+    'stage_5': '结局',
+    'stage_6': '结束',
     'ugcEventPriority': '优先级',
     'ugcEventTriggersTitle': '触发条件',
     'ugcEventTriggersEventStages': '事件阶段条件',
