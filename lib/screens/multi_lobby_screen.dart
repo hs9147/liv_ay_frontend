@@ -468,14 +468,23 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ),
           const SizedBox(height: 8),
           ElevatedButton.icon(
-            icon: const Icon(Icons.add),
+            icon: _loadingCharacters
+                ? SizedBox(
+                    width: 16, height: 16,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white),
+                  )
+                : const Icon(Icons.add),
             label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               backgroundColor: context.colors.accentButton,
               foregroundColor: Colors.white,
             ),
-            onPressed: _createRoom,
+            // 콘텐츠 기본 설정(_loadCharacters)이 반영되기 전에 방을 만들면
+            // 방 설정 화면을 열어본 적 없는 방이 라이브러리 기본값(_gameMode 등
+            // 필드 초기값)으로 생성돼 콘텐츠에 설정된 기본값이 무시된다.
+            onPressed: _loadingCharacters ? null : _createRoom,
           ),
           const SizedBox(height: 8),
           // 방 설정 버튼 + 공개/비공개 토글
