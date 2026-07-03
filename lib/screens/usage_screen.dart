@@ -42,7 +42,7 @@ class _UsageScreenState extends State<UsageScreen> {
   Color _tierColor(String tier) {
     switch (tier) {
       case 'creator': return context.colors.info;
-      case 'pro_user': return Colors.amber;
+      case 'pro_user': return context.colors.warning;
       case 'pro_creator': return context.colors.accent;
       default: return context.colors.textTertiary;
     }

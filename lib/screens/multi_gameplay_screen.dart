@@ -436,11 +436,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_isGeneratingVideo)
-                const SizedBox(width: 14, height: 14,
-                    child: CircularProgressIndicator(color: Colors.cyanAccent, strokeWidth: 2))
+                SizedBox(width: 14, height: 14,
+                    child: CircularProgressIndicator(color: context.colors.info, strokeWidth: 2))
               else
                 Icon(Icons.videocam_outlined,
-                    color: disabled ? context.colors.textHint : Colors.cyanAccent, size: 18),
+                    color: disabled ? context.colors.textHint : context.colors.info, size: 18),
               const SizedBox(width: 4),
               Text(
                 _isGeneratingVideo ? AppLocalizations.of(context).gameVideoMaxTime : '12💎',
@@ -817,7 +817,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.85),
+                            color: context.colors.warning.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -1289,15 +1289,15 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 10, height: 10,
                       child: CircularProgressIndicator(
-                          strokeWidth: 1.5, color: Colors.cyanAccent),
+                          strokeWidth: 1.5, color: context.colors.info),
                     ),
                     const SizedBox(width: 4),
                     Text(AppLocalizations.of(context).gameMultiProcessingStart,
-                        style: const TextStyle(
-                            color: Colors.cyanAccent, fontSize: 11)),
+                        style: TextStyle(
+                            color: context.colors.info, fontSize: 11)),
                   ],
                 ),
             ],
@@ -1537,7 +1537,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
             Divider(color: context.colors.divider),
             ListTile(
-              leading: const Icon(Icons.logout, color: Colors.cyanAccent),
+              leading: Icon(Icons.logout, color: context.colors.info),
               title: Text(
                 l10n.gameMultiExitTemporary,
                 style: TextStyle(color: context.colors.textPrimary),

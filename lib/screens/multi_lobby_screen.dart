@@ -1274,7 +1274,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final showReady = !isLeader && member.isReady && room.status == InstanceStatus.waiting;
     return Chip(
         avatar: isLeader
-            ? const Icon(Icons.star, color: Colors.amber, size: 16)
+            ? Icon(Icons.star, color: context.colors.warning, size: 16)
             : showReady
                 ? Icon(Icons.check_circle, color: context.colors.success, size: 16)
                 : null,

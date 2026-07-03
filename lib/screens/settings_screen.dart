@@ -469,11 +469,11 @@ class _ThemeToggle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.light_mode, size: 16,
-            color: isDark ? context.colors.textDisabled : Colors.amber),
+            color: isDark ? context.colors.textDisabled : context.colors.warning),
         const SizedBox(width: 4),
         Text(l10n.settingsThemeLight,
             style: TextStyle(
-                color: isDark ? context.colors.textDisabled : Colors.amber, fontSize: 12)),
+                color: isDark ? context.colors.textDisabled : context.colors.warning, fontSize: 12)),
         const SizedBox(width: 4),
         Switch(
           value: isDark,

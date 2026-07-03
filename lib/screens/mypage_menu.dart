@@ -187,7 +187,7 @@ class _CreatorStatusCardState extends State<_CreatorStatusCard> {
         children: [
           Row(
             children: [
-              const Icon(Icons.star_outline, color: Colors.amber, size: 20),
+              Icon(Icons.star_outline, color: context.colors.warning, size: 20),
               const SizedBox(width: 8),
               Text(
                 '${l10n.profileCreatorStatusTitle} $gradeName',

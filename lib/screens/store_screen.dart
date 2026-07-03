@@ -132,7 +132,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent),
+            style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.info),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               AppLocalizations.of(context).storePurchaseButton,
@@ -268,7 +268,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+            style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.warning),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               AppLocalizations.of(context).storePurchaseButton,
@@ -495,7 +495,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 backgroundColor: isOwned
                     ? Colors.grey.shade800
                     : (userGems >= gemCost
-                          ? Colors.cyanAccent
+                          ? context.colors.info
                           : Colors.grey.shade700),
                 padding: const EdgeInsets.symmetric(vertical: 8),
               ),
@@ -593,7 +593,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       decoration: BoxDecoration(
         color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.cyan.withValues(alpha: 0.5)),
+        border: Border.all(color: context.colors.info.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,8 +607,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               ),
               Text(
                 '💎 ${user.gems}',
-                style: const TextStyle(
-                  color: Colors.cyanAccent,
+                style: TextStyle(
+                  color: context.colors.info,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -631,7 +631,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                     suffixText: AppLocalizations.of(
                       context,
                     ).storeExchangeGemsSuffix,
-                    suffixStyle: const TextStyle(color: Colors.cyanAccent),
+                    suffixStyle: TextStyle(color: context.colors.info),
                     filled: true,
                     fillColor: context.colors.inputBg,
                     border: OutlineInputBorder(
@@ -649,7 +649,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               ElevatedButton(
                 onPressed: user.gems > 0 ? _exchangeGems : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.cyanAccent,
+                  backgroundColor: context.colors.info,
                   disabledBackgroundColor: Colors.grey.shade800,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -720,7 +720,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           color: context.colors.cardBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isPopular ? Colors.cyanAccent : context.colors.divider,
+            color: isPopular ? context.colors.info : context.colors.divider,
             width: isPopular ? 2 : 1,
           ),
         ),
@@ -732,7 +732,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.cyanAccent,
+                  color: context.colors.info,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -746,10 +746,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               ),
             Text(
               '💎 $gemAmount',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
-                color: Colors.cyanAccent,
+                color: context.colors.info,
               ),
             ),
             const SizedBox(height: 4),
@@ -883,7 +883,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         decoration: BoxDecoration(
           color: context.colors.scaffoldBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+          border: Border.all(color: context.colors.warning.withValues(alpha: 0.5)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -901,8 +901,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             const SizedBox(height: 4),
             Text(
               cost,
-              style: const TextStyle(
-                color: Colors.amber,
+              style: TextStyle(
+                color: context.colors.warning,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),

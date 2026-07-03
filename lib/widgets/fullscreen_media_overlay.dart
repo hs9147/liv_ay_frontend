@@ -223,8 +223,8 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.access_time,
-                              size: 13, color: Colors.amberAccent),
+                          Icon(Icons.access_time,
+                              size: 13, color: context.colors.warning),
                           const SizedBox(width: 4),
                           Text(
                             '생성 후 24시간 이내 다운로드 및 조회 가능',

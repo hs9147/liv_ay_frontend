@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
+import '../core/app_colors.dart';
 
 class RatingStarsWidget extends StatefulWidget {
   final String contentId;
@@ -88,7 +89,7 @@ class _RatingStarsWidgetState extends State<RatingStarsWidget> {
         return IconButton(
           icon: Icon(
             index < _selectedScore ? Icons.star : Icons.star_border,
-            color: Colors.amber,
+            color: context.colors.warning,
             size: 36,
           ),
           // 통신 중일 때는 버튼을 비활성화하여 중복 터치(따닥) 방지
