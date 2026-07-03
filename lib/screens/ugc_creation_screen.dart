@@ -2445,6 +2445,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
         'background_description': _backgroundDescription,
         'is_adult': _isAdult,
+        'source_language': ref.read(userProvider).uiLanguage,
         if (_contentId != null) 'content_id': _contentId,
       });
       if (!mounted) return;
