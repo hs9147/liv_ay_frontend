@@ -982,9 +982,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       ),
       style: ElevatedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        backgroundColor: isReady ? Colors.green : context.colors.divider,
+        backgroundColor: isReady ? context.colors.successSurface : context.colors.divider,
         disabledBackgroundColor: context.colors.divider,
-        foregroundColor: context.colors.textPrimary,
+        foregroundColor: isReady ? context.colors.success : context.colors.textPrimary,
       ),
     );
   }
