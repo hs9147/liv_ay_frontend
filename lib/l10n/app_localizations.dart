@@ -366,6 +366,13 @@ class AppLocalizations {
   String get homeJoinButton => _t('homeJoinButton');
   String get homeMultiSessionJoinFailed => _t('homeMultiSessionJoinFailed');
   String get homeGameStartFailed => _t('homeGameStartFailed');
+  String get homeNameChoiceTitle => _t('homeNameChoiceTitle');
+  String get homeNameChoiceNickname => _t('homeNameChoiceNickname');
+  String get homeNameChoiceCharacter => _t('homeNameChoiceCharacter');
+  String get homeNameChoiceCustom => _t('homeNameChoiceCustom');
+  String get homeNameChoiceCustomHint => _t('homeNameChoiceCustomHint');
+  String get homeNameChoiceCustomGemNotice => _t('homeNameChoiceCustomGemNotice');
+  String get homeNameChoiceGemInsufficient => _t('homeNameChoiceGemInsufficient');
   String get homeGameSessionsLoadFailed => _t('homeGameSessionsLoadFailed');
   String get homeGameSlotFullTitle => _t('homeGameSlotFullTitle');
   String get homeGameSlotFullContent => _t('homeGameSlotFullContent');
@@ -1136,6 +1143,13 @@ class AppLocalizations {
     'homeJoinButton': '참여',
     'homeMultiSessionJoinFailed': '세션 참여에 실패했습니다.',
     'homeGameStartFailed': '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'homeNameChoiceTitle': '이름 선택',
+    'homeNameChoiceNickname': '닉네임',
+    'homeNameChoiceCharacter': '캐릭터 이름',
+    'homeNameChoiceCustom': '직접 입력',
+    'homeNameChoiceCustomHint': '이름 입력',
+    'homeNameChoiceCustomGemNotice': '1보석 소모',
+    'homeNameChoiceGemInsufficient': '보석이 부족합니다. 기본 이름으로 시작합니다.',
     'homeGameSessionsLoadFailed': '진행 중인 게임 목록을 불러오지 못했습니다.',
     'homeGameSlotFullTitle': '게임 슬롯이 가득 찼습니다',
     'homeGameSlotFullContent': '삭제할 게임을 선택해 주세요.',
@@ -2133,6 +2147,13 @@ class AppLocalizations {
     'homeJoinButton': 'Join',
     'homeMultiSessionJoinFailed': 'Failed to join session.',
     'homeGameStartFailed': 'Failed to start game. Please try again.',
+    'homeNameChoiceTitle': 'Choose Your Name',
+    'homeNameChoiceNickname': 'Nickname',
+    'homeNameChoiceCharacter': "Character's Name",
+    'homeNameChoiceCustom': 'Custom',
+    'homeNameChoiceCustomHint': 'Enter a name',
+    'homeNameChoiceCustomGemNotice': 'Costs 1 gem',
+    'homeNameChoiceGemInsufficient': 'Not enough gems. Starting with the default name.',
     'homeGameSessionsLoadFailed': 'Failed to load game list.',
     'homeGameSlotFullTitle': 'Game Slots Full',
     'homeGameSlotFullContent': 'Please select a game to delete.',
@@ -3179,6 +3200,13 @@ class AppLocalizations {
     'homeJoinButton': '参加',
     'homeMultiSessionJoinFailed': 'セッションへの参加に失敗しました。',
     'homeGameStartFailed': 'ゲームの開始に失敗しました。再試行してください。',
+    'homeNameChoiceTitle': '名前を選択',
+    'homeNameChoiceNickname': 'ニックネーム',
+    'homeNameChoiceCharacter': 'キャラクターの名前',
+    'homeNameChoiceCustom': '直接入力',
+    'homeNameChoiceCustomHint': '名前を入力',
+    'homeNameChoiceCustomGemNotice': '宝石1個消費',
+    'homeNameChoiceGemInsufficient': '宝石が不足しています。デフォルトの名前で開始します。',
     'homeGameSessionsLoadFailed': 'ゲームリストの読み込みに失敗しました。',
     'homeGameSlotFullTitle': 'ゲームスロットが満杯',
     'homeGameSlotFullContent': '削除するゲームを選択してください。',
@@ -4115,6 +4143,13 @@ class AppLocalizations {
     'homeJoinButton': '加入',
     'homeMultiSessionJoinFailed': '加入会话失败。',
     'homeGameStartFailed': '游戏启动失败，请重试。',
+    'homeNameChoiceTitle': '选择称呼',
+    'homeNameChoiceNickname': '昵称',
+    'homeNameChoiceCharacter': '角色姓名',
+    'homeNameChoiceCustom': '自定义',
+    'homeNameChoiceCustomHint': '输入名字',
+    'homeNameChoiceCustomGemNotice': '消耗1颗宝石',
+    'homeNameChoiceGemInsufficient': '宝石不足，将使用默认名称开始。',
     'homeGameSessionsLoadFailed': '加载游戏列表失败。',
     'homeGameSlotFullTitle': '游戏槽位已满',
     'homeGameSlotFullContent': '请选择要删除的游戏。',

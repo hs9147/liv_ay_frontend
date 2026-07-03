@@ -302,18 +302,156 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await _fullRefresh();
   }
 
+  /// 싱글플레이 시작 시 부를 이름 선택 다이얼로그.
+  /// 기본 선택은 닉네임이며, 항상 선택값을 반환한다(취소 불가 — 세션은 이미 생성 중).
+  Future<({String choice, String? customName})> _showNameChoiceDialog(
+    String nickname,
+  ) async {
+    String selected = 'nickname';
+    final customCtrl = TextEditingController();
+    final result = await showDialog<({String choice, String? customName})>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: context.colors.cardBg,
+          title: Text(
+            AppLocalizations.of(context).homeNameChoiceTitle,
+            style: TextStyle(color: context.colors.textPrimary),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RadioListTile<String>(
+                contentPadding: EdgeInsets.zero,
+                value: 'nickname',
+                groupValue: selected,
+                activeColor: context.colors.accent,
+                onChanged: (v) =>
+                    setDialogState(() => selected = v ?? 'nickname'),
+                title: Text(
+                  nickname.isEmpty
+                      ? AppLocalizations.of(context).homeNameChoiceNickname
+                      : '${AppLocalizations.of(context).homeNameChoiceNickname} ($nickname)',
+                  style: TextStyle(color: context.colors.textPrimary),
+                ),
+              ),
+              RadioListTile<String>(
+                contentPadding: EdgeInsets.zero,
+                value: 'character',
+                groupValue: selected,
+                activeColor: context.colors.accent,
+                onChanged: (v) =>
+                    setDialogState(() => selected = v ?? 'character'),
+                title: Text(
+                  AppLocalizations.of(context).homeNameChoiceCharacter,
+                  style: TextStyle(color: context.colors.textPrimary),
+                ),
+              ),
+              RadioListTile<String>(
+                contentPadding: EdgeInsets.zero,
+                value: 'custom',
+                groupValue: selected,
+                activeColor: context.colors.accent,
+                onChanged: (v) =>
+                    setDialogState(() => selected = v ?? 'custom'),
+                title: Text(
+                  '${AppLocalizations.of(context).homeNameChoiceCustom} '
+                  '(${AppLocalizations.of(context).homeNameChoiceCustomGemNotice})',
+                  style: TextStyle(color: context.colors.textPrimary),
+                ),
+              ),
+              if (selected == 'custom')
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 12, top: 4),
+                  child: TextField(
+                    controller: customCtrl,
+                    autofocus: true,
+                    maxLength: 20,
+                    style: TextStyle(color: context.colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText:
+                          AppLocalizations.of(context).homeNameChoiceCustomHint,
+                      hintStyle: TextStyle(color: context.colors.textDisabled),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: context.colors.accent,
+              ),
+              onPressed: () {
+                if (selected == 'custom' && customCtrl.text.trim().isEmpty) {
+                  return;
+                }
+                Navigator.pop(ctx, (
+                  choice: selected,
+                  customName:
+                      selected == 'custom' ? customCtrl.text.trim() : null,
+                ));
+              },
+              child: Text(
+                AppLocalizations.of(context).confirm,
+                style: TextStyle(color: context.colors.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    customCtrl.dispose();
+    return result ?? (choice: 'nickname', customName: null);
+  }
+
   /// 새 게임 시작 — 항상 새 세션 생성
   Future<void> _startNewGame(
     String contentId, {
     bool isMyContent = false,
   }) async {
     try {
-      final res = await apiClient.startGame(
+      // 첫 장면 생성을 먼저 백그라운드로 시작해두고, 이름 선택은 그동안 병행 진행한다.
+      final startFuture = apiClient.startGame(
         contentId,
         1,
         isMyContent: isMyContent,
       );
+      final nickname = ref.read(userProvider).nickname;
+      final nameChoice = await _showNameChoiceDialog(nickname);
+      var res = await startFuture;
       final sessionId = res['session_id'] as String? ?? '';
+
+      if (!mounted) return;
+
+      // 기본값(닉네임)과 다른 이름을 선택한 경우에만 표시용 장면을 다시 반영한다.
+      if (nameChoice.choice != 'nickname' && sessionId.isNotEmpty) {
+        try {
+          final nameRes = await apiClient.setPlayerName(
+            sessionId,
+            nameChoice.choice,
+            customName: nameChoice.customName,
+          );
+          if (nameRes['first_scene'] is Map) {
+            res = {...res, 'first_scene': nameRes['first_scene']};
+          }
+        } on DioException catch (e) {
+          if (!mounted) return;
+          if (e.error is ApiException &&
+              (e.error as ApiException).statusCode == 402) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  AppLocalizations.of(context).homeNameChoiceGemInsufficient,
+                ),
+              ),
+            );
+          }
+          // 이름 반영 실패는 게임 시작 자체를 막지 않고 기본 장면으로 계속 진행한다.
+        }
+      }
 
       if (!mounted) return;
       await Navigator.push(
