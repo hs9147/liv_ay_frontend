@@ -658,8 +658,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 ),
                 child: Text(
                   AppLocalizations.of(context).storeExchangeButton,
-                  style: TextStyle(
-                    color: Colors.black,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -813,8 +813,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                         : AppLocalizations.of(
                             context,
                           ).storeProSubscriptionButton,
-                    style: TextStyle(
-                      color: context.colors.textPrimary,
+                    style: const TextStyle(
+                      color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
