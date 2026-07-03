@@ -14,6 +14,7 @@ import '../models/game_scene.dart';
 import '../providers/multi_game_provider.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
+import '../services/ad_manager.dart';
 import '../widgets/vote_dialog.dart';
 import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
@@ -95,12 +96,25 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _charImagesRequested = false;
   String _lastBgUrl = '';
   int _lastValidNamesSourceCount = -1;
+  // 다음 턴 제출 횟수 — N턴마다 전면 광고 표시에 사용 (화면 진입 시마다 0부터 재계산)
+  int _adTurnCount = 0;
+  static const int _interstitialAdTurnInterval = 5;
 
   @override
   void initState() {
     super.initState();
     _myUid = FirebaseAuth.instance.currentUser?.uid;
     _loadSavedStyle();
+    if (!ref.read(userProvider).isAdDisabled) adManager.loadInterstitialAd();
+  }
+
+  /// 선택지/직접 입력 제출 시 호출. PRO 미구독자는 N턴마다 전면 광고를 표시한다.
+  void _maybeShowInterstitialAd() {
+    _adTurnCount++;
+    if (_adTurnCount % _interstitialAdTurnInterval == 0 &&
+        !ref.read(userProvider).isAdDisabled) {
+      adManager.showInterstitialAd();
+    }
   }
 
   @override
@@ -458,6 +472,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   Future<void> _submitChoice(int choiceId) async {
     if (_submitting) return;
+    _maybeShowInterstitialAd();
     setState(() => _submitting = true);
     try {
       await ref
@@ -481,6 +496,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     }
 
     _inputController.clear();
+    _maybeShowInterstitialAd();
     setState(() => _submitting = true);
     try {
       await ref
