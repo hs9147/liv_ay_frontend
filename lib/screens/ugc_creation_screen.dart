@@ -1243,10 +1243,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   }
 
   Future<void> _requestEvaluation() async {
-    if (_isLoading) return;
-    // 미구입 항목 확인
-    final canProceed = await _confirmUnownedItems();
-    if (!canProceed || !mounted) return;
+    // 미구입 항목 확인 (아이템 상점 활성화 시 주석 해제)
+    // final canProceed = await _confirmUnownedItems();
+    // if (!canProceed || !mounted) return;
     setState(() => _isLoading = true);
     try {
       final ok = await _saveForEvaluation();
@@ -4372,7 +4371,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final contextLen = _contextCtrl.text.trim().length;
     final synopsisLen = _synopsisCtrl.text.trim().length;
     final isEditing = widget.contentId != null;
-    final isInitialLoading = _isLoading && isEditing && _titleCtrl.text.isEmpty;
     final evalInCooldown =
         _nextEvaluationAt != null && _nextEvaluationAt!.isAfter(DateTime.now());
     final evalPassed = _evalResult != null &&
@@ -4485,7 +4483,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
                 child: AbsorbPointer(
-                  absorbing: _isRegistrationLocked,
+                  absorbing: _isRegistrationLocked || _isLoading,
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -4579,23 +4577,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               0.6,
                             ),
                           ),
-                          child: _isLoading
-                              ? SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    color: context.colors.textPrimary,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  AppLocalizations.of(context).ugcEvalButton,
-                                  style: TextStyle(
-                                    color: context.colors.textPrimary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
+                          child: Text(
+                            AppLocalizations.of(context).ugcEvalButton,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                         ),
                       )
                     else
@@ -4611,7 +4600,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Center(
               child: CircularProgressIndicator(color: context.colors.accent),
             ),
-          if (isInitialLoading)
+          if (_isLoading)
             Positioned(
               top: 0,
               left: 0,
