@@ -706,6 +706,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           (data['events'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       if (evts.isNotEmpty) {
         _events.clear();
+        // required_characters/forbidden_characters는 서버에 character_id로 저장되므로
+        // 편집 UI(이름 기반 선택 칩) 표시를 위해 이름으로 되돌린다.
+        final idToName = {
+          for (final c in _characters)
+            if (c.characterId != null) c.characterId!: c.name.trim(),
+        };
         for (final ev in evts) {
           final evt = _EventInput();
           evt.eventId = ev['event_id'] as String? ?? '';
@@ -720,6 +726,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           final triggersData = ev['triggers'] as Map<String, dynamic>?;
           if (triggersData != null) {
             evt.triggers = _parseTriggers(triggersData);
+            evt.triggers.requiredCharacters = evt.triggers.requiredCharacters
+                .map((v) => idToName[v] ?? v)
+                .toList();
+            evt.triggers.forbiddenCharacters = evt.triggers.forbiddenCharacters
+                .map((v) => idToName[v] ?? v)
+                .toList();
           }
           final rawPriority =
               (ev['priority'] as int?)?.clamp(0, 3) ??
