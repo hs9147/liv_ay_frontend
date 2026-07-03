@@ -156,7 +156,7 @@ class _EventInput {
   String name = '';
   String description = '';
   String summary = '';
-  List<String> stageRange = []; // 예) ['도입', '결말']
+  List<int> stageRange = []; // 0~6 정수 척도, 예) [1, 5]
   _EventTriggers triggers = _EventTriggers();
   EventPriority priority = EventPriority.main; // 0=긴급 1=메인 2=서브 3=일상
   bool allowRepeat = false;
