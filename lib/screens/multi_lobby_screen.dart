@@ -18,11 +18,13 @@ import 'multi_gameplay_screen.dart';
 class MultiLobbyScreen extends ConsumerStatefulWidget {
   final String contentId;
   final String? instanceId; // null이면 새 방 생성
+  final String? roomCode; // 코드로 참여 시 사용 (contentId는 참여 후 확정됨)
 
   const MultiLobbyScreen({
     super.key,
     required this.contentId,
     this.instanceId,
+    this.roomCode,
   });
 
   @override
@@ -40,6 +42,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   bool _loadingPublicRooms = false;
   final Map<String, String> _partyNames = {};
   String? _contentTitle;
+  late String _contentId = widget.contentId;
+  bool _joiningByCode = false;
+  String? _joinError;
 
   // 방 설정 기본값
   String _gameMode = 'sync';
@@ -62,7 +67,26 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   }
 
   Future<void> _init() async {
-    if (widget.instanceId != null) {
+    if (widget.roomCode != null) {
+      setState(() => _joiningByCode = true);
+      final ok = await ref
+          .read(multiGameProvider.notifier)
+          .joinRoomByCode(widget.roomCode!);
+      if (!mounted) return;
+      if (!ok) {
+        setState(() {
+          _joiningByCode = false;
+          _joinError = ref.read(multiGameProvider).error?.message ??
+              AppLocalizations.of(context).homeMultiSessionJoinFailed;
+        });
+        return;
+      }
+      final joinedContentId = ref.read(multiGameProvider).room?.contentId ?? '';
+      setState(() {
+        _contentId = joinedContentId;
+        _joiningByCode = false;
+      });
+    } else if (widget.instanceId != null) {
       await ref
           .read(multiGameProvider.notifier)
           .joinRoomById(widget.instanceId!);
@@ -75,7 +99,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     if (_loadingPublicRooms) return;
     setState(() => _loadingPublicRooms = true);
     try {
-      final rooms = await apiClient.getPublicRooms(widget.contentId);
+      final rooms = await apiClient.getPublicRooms(_contentId);
       if (mounted) {
         setState(() => _publicRooms = rooms.cast<Map<String, dynamic>>());
       }
@@ -166,7 +190,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       final instanceId = ref.read(multiGameProvider).room?.instanceId;
       final detail = instanceId != null
           ? await apiClient.getRoomContent(instanceId)
-          : await apiClient.getContentDetail(widget.contentId);
+          : await apiClient.getContentDetail(_contentId);
       final chars = (detail['characters'] as List?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
@@ -302,7 +326,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   Future<void> _createRoom() async {
     final result = await ref.read(multiGameProvider.notifier).createRoom({
-      'content_id': widget.contentId,
+      'content_id': _contentId,
       'room_name': _roomNameCtrl.text.trim(),
       'is_public': _isPublic,
       'game_mode': _gameMode,
@@ -402,15 +426,45 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             ],
           ],
         ),
-        body: state.isLoading
+        body: _joiningByCode
             ? const Center(child: CircularProgressIndicator())
-            : room == null
-                ? _buildJoinOrCreate()
-                : _contentCharacters.isEmpty
-                    ? (_charLoadFailed
-                        ? _buildCharLoadError()
-                        : const Center(child: CircularProgressIndicator()))
-                    : _buildLobby(room),
+            : _joinError != null
+                ? _buildJoinCodeError()
+                : state.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : room == null
+                        ? _buildJoinOrCreate()
+                        : _contentCharacters.isEmpty
+                            ? (_charLoadFailed
+                                ? _buildCharLoadError()
+                                : const Center(child: CircularProgressIndicator()))
+                            : _buildLobby(room),
+      ),
+    );
+  }
+
+  /// 코드로 방 참여 실패 시 에러 + 뒤로가기 표시
+  Widget _buildJoinCodeError() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _joinError ?? '',
+            style: TextStyle(color: context.colors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: context.colors.border),
+            ),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: TextStyle(color: context.colors.textPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }
