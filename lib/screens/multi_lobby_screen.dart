@@ -1804,11 +1804,9 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
                 _charSelChip('random', l10n.multiLobbyCharSelRandom),
               ],
             ),
-            if (_characterSelection == 'player') ...[
-              const SizedBox(height: 6),
-              _switchRow(l10n.multiLobbyCharPublic, _characterSelectionPublic,
-                  (v) => setState(() => _characterSelectionPublic = v)),
-            ],
+            const SizedBox(height: 6),
+            _switchRow(l10n.multiLobbyCharPublic, _characterSelectionPublic,
+                (v) => setState(() => _characterSelectionPublic = v)),
             const SizedBox(height: 4),
 
             // 토글들
