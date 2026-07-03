@@ -55,13 +55,28 @@ class _UsageScreenState extends State<UsageScreen> {
         title: Text(AppLocalizations.of(context).usageAppbarTitle),
         backgroundColor: context.colors.appBarBg,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _usage == null
-              ? Center(
-                  child: Text(AppLocalizations.of(context).usageLoadError,
-                      style: TextStyle(color: context.colors.textTertiary)))
-              : _buildBody(),
+      // 전체화면 로딩은 화면 중앙 원이 아니라 상단 로딩바로 통일한다.
+      body: Stack(
+        children: [
+          _loading
+              ? const SizedBox.shrink()
+              : _usage == null
+                  ? Center(
+                      child: Text(AppLocalizations.of(context).usageLoadError,
+                          style: TextStyle(color: context.colors.textTertiary)))
+                  : _buildBody(),
+          if (_loading)
+            Positioned(
+              top: 0, left: 0, right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

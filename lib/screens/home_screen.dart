@@ -139,27 +139,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _joinByDeepLink(String roomCode) async {
     if (!mounted) return;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Center(
-        child: CircularProgressIndicator(color: context.colors.accent),
-      ),
-    );
     ref.read(multiGameProvider.notifier).reset();
-    final ok = await ref.read(multiGameProvider.notifier).joinRoomByCode(roomCode);
-    if (!mounted) return;
-    Navigator.pop(context);
-    if (!ok) {
-      final err = ref.read(multiGameProvider).error?.message ??
-          AppLocalizations.of(context).homeMultiSessionJoinFailed;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
-      return;
-    }
-    final contentId = ref.read(multiGameProvider).room?.contentId ?? '';
+    // 참여 여부를 미리 확인하지 않고 로비 화면으로 바로 전환해, 참여 처리는
+    // MultiLobbyScreen 안에서(화면 전환 후) 로딩 표시와 함께 진행한다.
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
+      MaterialPageRoute(
+        builder: (_) => MultiLobbyScreen(contentId: '', roomCode: roomCode),
+      ),
     );
     await _fullRefresh();
   }
@@ -303,34 +290,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (roomCode == null || !mounted) return;
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Center(
-        child: CircularProgressIndicator(color: context.colors.accent),
-      ),
-    );
-
     ref.read(multiGameProvider.notifier).reset();
-    final ok = await ref
-        .read(multiGameProvider.notifier)
-        .joinRoomByCode(roomCode);
-
-    if (!mounted) return;
-    Navigator.pop(context);
-
-    if (!ok) {
-      final err =
-          ref.read(multiGameProvider).error?.message ??
-          AppLocalizations.of(context).homeMultiSessionJoinFailed;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
-      return;
-    }
-
-    final contentId = ref.read(multiGameProvider).room?.contentId ?? '';
+    // 참여 여부를 미리 확인하지 않고 로비 화면으로 바로 전환해, 참여 처리는
+    // MultiLobbyScreen 안에서(화면 전환 후) 로딩 표시와 함께 진행한다.
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
+      MaterialPageRoute(
+        builder: (_) => MultiLobbyScreen(contentId: '', roomCode: roomCode),
+      ),
     );
     await _fullRefresh();
   }
