@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:app_links/app_links.dart';
+import '../core/api_client.dart';
 
 class ContentLink {
   final String contentId;
@@ -77,7 +78,12 @@ class DeepLinkService {
     return null;
   }
 
+  // 백엔드의 /play, /multi 리다이렉트 페이지를 거쳐 앱(livay://) 딥링크로 연결.
+  // 앱 미설치 시에도 열리도록 https 링크로 공유한다.
+  static String get _webBase =>
+      ApiClient.baseUrl.replaceFirst(RegExp(r'/api/v1/?$'), '');
+
   static String buildInviteLink(String roomCode) => 'livay://join/$roomCode';
-  static String buildPlayLink(String contentId) => 'livay://play/$contentId';
-  static String buildMultiLink(String contentId) => 'livay://multi/$contentId';
+  static String buildPlayLink(String contentId) => '$_webBase/play/$contentId';
+  static String buildMultiLink(String contentId) => '$_webBase/multi/$contentId';
 }
