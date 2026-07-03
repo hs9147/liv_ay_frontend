@@ -2558,9 +2558,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           AppLocalizations.of(context).ugcExtractPaidTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
-        content: Text(
-          confirmMsg,
-          style: TextStyle(color: context.colors.textSecondary),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              confirmMsg,
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppLocalizations.of(context).ugcExtractNoRefundNotice,
+              style: TextStyle(color: context.colors.warning, fontSize: 12),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -2664,20 +2675,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      await _showExtractErrorAndLeave(e.message);
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).message
           : AppLocalizations.of(context).ugcExtractPaidError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      await _showExtractErrorAndLeave(msg);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      await _showExtractErrorAndLeave(e.toString());
     } finally {
       if (mounted) {
         setState(() {
@@ -2688,6 +2695,83 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         });
       }
     }
+  }
+
+  /// 상세 추출 중 오류 발생 시: 오류 안내 후 창작 허브(이전 화면)로 돌아간다.
+  /// 무료 추출은 1회 호출이라 재시도할 진행 상태가 없어 자연스럽게 취소된다.
+  Future<void> _showExtractErrorAndLeave(String message) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          AppLocalizations.of(ctx).ugcExtractErrorDialogTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          message,
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              AppLocalizations.of(ctx).confirm,
+              style: TextStyle(color: context.colors.accent),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  /// 상세 추출 진행 중 화면을 나가려 할 때 취소 확인.
+  /// true면 추출을 포기하고 나가는 것에 동의한 것.
+  Future<bool> _confirmCancelExtraction() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          l10n.ugcExtractCancelConfirmTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.ugcExtractCancelConfirmMessage,
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.ugcExtractNoRefundNotice,
+              style: TextStyle(color: context.colors.warning, fontSize: 12),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.ugcExtractCancelWaitButton,
+              style: TextStyle(color: context.colors.textTertiary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
   }
 
   Widget _buildPaidExtractionComplete() {
@@ -4413,6 +4497,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
+        if (_isPaidExtracting) {
+          final cancelExtraction = await _confirmCancelExtraction();
+          if (!cancelExtraction) return;
+          if (_contentId != null) {
+            unawaited(apiClient.cancelExtraction(_contentId!).catchError((_) {}));
+          }
+          if (context.mounted) Navigator.of(context).pop();
+          return;
+        }
         if (_hasChanges) {
           final action = await _confirmDiscardOrRestore();
           if (action == null) return;

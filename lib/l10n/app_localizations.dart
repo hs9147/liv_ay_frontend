@@ -885,6 +885,11 @@ class AppLocalizations {
   String get ugcExtractButton => _t('ugcExtractButton');
   String get ugcExtractResultSaved => _t('ugcExtractResultSaved');
   String get ugcExtractError => _t('ugcExtractError');
+  String get ugcExtractErrorDialogTitle => _t('ugcExtractErrorDialogTitle');
+  String get ugcExtractCancelConfirmTitle => _t('ugcExtractCancelConfirmTitle');
+  String get ugcExtractCancelConfirmMessage => _t('ugcExtractCancelConfirmMessage');
+  String get ugcExtractCancelWaitButton => _t('ugcExtractCancelWaitButton');
+  String get ugcExtractNoRefundNotice => _t('ugcExtractNoRefundNotice');
   String get ugcExtractPaidTitle => _t('ugcExtractPaidTitle');
   String get ugcExtractPaidConfirmExisting =>
       _t('ugcExtractPaidConfirmExisting');
@@ -1602,6 +1607,11 @@ class AppLocalizations {
     'ugcExtractButton': '추출하기',
     'ugcExtractResultSaved': '추출 결과가 저장되었습니다.',
     'ugcExtractError': '구조 추출에 실패했습니다.',
+    'ugcExtractErrorDialogTitle': '추출 오류',
+    'ugcExtractCancelConfirmTitle': '추출 진행 중',
+    'ugcExtractCancelConfirmMessage': '상세 추출 진행 중입니다. 추출을 취소하시겠습니까?',
+    'ugcExtractCancelWaitButton': '계속 대기',
+    'ugcExtractNoRefundNotice': '실행 중인 AI 호출은 취소되지 않으며, 추출을 중단해도 보석은 환불되지 않습니다.',
     'ugcExtractPaidTitle': '정밀 추출',
     'ugcExtractPaidConfirmExisting':
         '현재 입력된 캐릭터, 인물관계, 사건을 AI 추출 결과로 교체합니다.\n기존 에피소드가 삭제됩니다.\n추출 결과는 자동 저장됩니다.\n정밀 추출 시 보석 2개가 소모됩니다.',
@@ -2608,6 +2618,11 @@ class AppLocalizations {
     'ugcExtractButton': 'Extract',
     'ugcExtractResultSaved': 'Extraction results saved.',
     'ugcExtractError': 'Structure extraction failed.',
+    'ugcExtractErrorDialogTitle': 'Extraction Error',
+    'ugcExtractCancelConfirmTitle': 'Extraction in Progress',
+    'ugcExtractCancelConfirmMessage': 'Detailed extraction is in progress. Do you want to cancel it?',
+    'ugcExtractCancelWaitButton': 'Keep Waiting',
+    'ugcExtractNoRefundNotice': 'The AI call already in progress cannot be cancelled, and gems are not refunded if you stop the extraction.',
     'ugcExtractPaidTitle': 'Precision Extract',
     'ugcExtractPaidConfirmExisting':
         'Current content will be replaced with AI results.\nExisting episodes will be deleted.\nResults will be saved automatically.\n2 gems will be consumed.',
@@ -3620,6 +3635,11 @@ class AppLocalizations {
     'ugcExtractButton': '抽出',
     'ugcExtractResultSaved': '抽出結果を保存しました。',
     'ugcExtractError': '構造抽出に失敗しました。',
+    'ugcExtractErrorDialogTitle': '抽出エラー',
+    'ugcExtractCancelConfirmTitle': '抽出進行中',
+    'ugcExtractCancelConfirmMessage': '詳細抽出が進行中です。抽出をキャンセルしますか？',
+    'ugcExtractCancelWaitButton': '待機を続ける',
+    'ugcExtractNoRefundNotice': '実行中のAI呼び出しはキャンセルされず、抽出を中断しても宝石は返金されません。',
     'ugcExtractPaidTitle': '精密抽出',
     'ugcExtractPaidConfirmExisting': '現在のコンテンツがAI結果で置き換えられます。\n既存のエピソードは削除されます。\n結果は自動保存されます。\n2ジェムが消費されます。',
     'ugcExtractPaidConfirmNew': 'シーンレベルの精密分析を実行します。\n結果は自動保存されます。\n2ジェムが消費されます。続行しますか？',
@@ -4543,6 +4563,11 @@ class AppLocalizations {
     'ugcExtractButton': '提取',
     'ugcExtractResultSaved': '提取结果已保存。',
     'ugcExtractError': '结构提取失败。',
+    'ugcExtractErrorDialogTitle': '提取错误',
+    'ugcExtractCancelConfirmTitle': '正在提取',
+    'ugcExtractCancelConfirmMessage': '详细提取正在进行中。要取消提取吗？',
+    'ugcExtractCancelWaitButton': '继续等待',
+    'ugcExtractNoRefundNotice': '正在执行的AI调用无法取消，中断提取也不会退还宝石。',
     'ugcExtractPaidTitle': '精密提取',
     'ugcExtractPaidConfirmExisting': '当前内容将被AI结果替换。\n现有剧集将被删除。\n结果将自动保存。\n将消耗2宝石。',
     'ugcExtractPaidConfirmNew': '将进行场景级精密分析。\n结果将自动保存。\n将消耗2宝石。继续吗？',
