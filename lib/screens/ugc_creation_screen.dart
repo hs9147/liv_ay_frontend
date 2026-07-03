@@ -3353,7 +3353,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'background_description': _backgroundDescription,
         'episode_number': episodeNumber,
         'user_direction': _episodeDirectionCtrl.text.trim(),
-        'source_language': 'ko',
+        'source_language': ref.read(userProvider).uiLanguage,
         'is_adult': _isAdult,
       };
 
