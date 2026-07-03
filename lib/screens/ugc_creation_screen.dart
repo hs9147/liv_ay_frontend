@@ -2558,9 +2558,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           AppLocalizations.of(context).ugcExtractPaidTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
-        content: Text(
-          confirmMsg,
-          style: TextStyle(color: context.colors.textSecondary),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              confirmMsg,
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppLocalizations.of(context).ugcExtractNoRefundNotice,
+              style: TextStyle(color: context.colors.warning, fontSize: 12),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -2727,9 +2738,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           l10n.ugcExtractCancelConfirmTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
-        content: Text(
-          l10n.ugcExtractCancelConfirmMessage,
-          style: TextStyle(color: context.colors.textSecondary),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.ugcExtractCancelConfirmMessage,
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.ugcExtractNoRefundNotice,
+              style: TextStyle(color: context.colors.warning, fontSize: 12),
+            ),
+          ],
         ),
         actions: [
           TextButton(
