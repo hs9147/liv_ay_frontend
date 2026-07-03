@@ -1244,9 +1244,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _requestEvaluation() async {
     if (_isLoading) return;
-    // 미구입 항목 확인
-    final canProceed = await _confirmUnownedItems();
-    if (!canProceed || !mounted) return;
+    // 미구입 항목 확인 (아이템 상점 활성화 시 주석 해제)
+    // final canProceed = await _confirmUnownedItems();
+    // if (!canProceed || !mounted) return;
     setState(() => _isLoading = true);
     try {
       final ok = await _saveForEvaluation();
@@ -4484,7 +4484,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
                 child: AbsorbPointer(
-                  absorbing: _isRegistrationLocked || _isLoading,
+                  absorbing: _isRegistrationLocked,
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
