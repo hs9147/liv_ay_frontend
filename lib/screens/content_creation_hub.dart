@@ -241,7 +241,7 @@ Future<void> _onNewContent() async {
                               'draft' => ctx.colors.warning,
                               'saved' => ctx.colors.textTertiary,
                               'registered' => ctx.colors.info,
-                              'published' => Colors.greenAccent,
+                              'published' => ctx.colors.success,
                               _ => ctx.colors.textTertiary,
                             };
 
