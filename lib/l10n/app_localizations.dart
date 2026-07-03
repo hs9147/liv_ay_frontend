@@ -416,6 +416,7 @@ class AppLocalizations {
   String get homeFeaturedLoadFailed => _t('homeFeaturedLoadFailed');
   String get homeTrendingLoadFailed => _t('homeTrendingLoadFailed');
   String get homeDetailsBadge => _t('homeDetailsBadge');
+  String get homeWorkIntroBackgroundLabel => _t('homeWorkIntroBackgroundLabel');
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   String get authTagline => _t('authTagline');
@@ -1192,6 +1193,7 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': '데이터를 불러오지 못했습니다.',
     'homeTrendingLoadFailed': '인기작을 불러오지 못했습니다.',
     'homeDetailsBadge': '자세히',
+    'homeWorkIntroBackgroundLabel': '배경',
     'authTagline': 'AI와 함께 만들어가는 비주얼 노벨',
     'authGoogleButton': 'Google로 계속하기',
     'authAppleButton': 'Apple로 계속하기',
@@ -2197,6 +2199,7 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': 'Failed to load data.',
     'homeTrendingLoadFailed': 'Failed to load trending content.',
     'homeDetailsBadge': 'Details',
+    'homeWorkIntroBackgroundLabel': 'Background',
     // Auth
     'authTagline': 'Visual Novel Created with AI',
     'authGoogleButton': 'Continue with Google',
@@ -3251,6 +3254,7 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': 'データの読み込みに失敗しました。',
     'homeTrendingLoadFailed': 'トレンドコンテンツの読み込みに失敗しました。',
     'homeDetailsBadge': '詳細',
+    'homeWorkIntroBackgroundLabel': '背景',
     // Auth
     'authTagline': 'AIで作るビジュアルノベル',
     'authGoogleButton': 'Googleで続ける',
@@ -4195,6 +4199,7 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': '加载数据失败。',
     'homeTrendingLoadFailed': '加载热门内容失败。',
     'homeDetailsBadge': '详情',
+    'homeWorkIntroBackgroundLabel': '背景',
     // Auth
     'authTagline': 'AI创作的视觉小说',
     'authGoogleButton': '使用Google继续',

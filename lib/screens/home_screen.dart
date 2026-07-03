@@ -64,7 +64,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String title,
     required String synopsis,
     String? thumbnailUrl,
+    String backgroundDescription = '',
+    bool isAdult = false,
+    int maxPlayers = 1,
   }) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
@@ -102,6 +106,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (isAdult || maxPlayers > 1) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isAdult) const _AdultBadge(),
+                            if (isAdult && maxPlayers > 1) const SizedBox(width: 6),
+                            if (maxPlayers > 1) _MultiplayerBadge(maxPlayers),
+                          ],
+                        ),
+                      ],
+                      if (backgroundDescription.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.homeWorkIntroBackgroundLabel,
+                          style: TextStyle(
+                            color: context.colors.textTertiary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          backgroundDescription,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
+                            fontSize: 13,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Text(
                         synopsis,
@@ -120,7 +155,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
                   child: Text(
-                    AppLocalizations.of(context).close,
+                    l10n.close,
                     style: TextStyle(color: context.colors.accent),
                   ),
                 ),
@@ -1581,6 +1616,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         work['content_id'] as String? ?? work['id'] as String? ?? '';
     final title = work['title'] as String? ?? '';
     final synopsis = work['synopsis'] as String? ?? '';
+    final backgroundDescription = work['background_description'] as String? ?? '';
     final thumbnailUrl = work['thumbnail_url'] as String?;
     final isAdult = work['is_adult'] as bool? ?? false;
     final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
@@ -1659,6 +1695,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             title: title,
                             synopsis: synopsis,
                             thumbnailUrl: thumbnailUrl,
+                            backgroundDescription: backgroundDescription,
+                            isAdult: isAdult,
+                            maxPlayers: maxPlayers,
                           );
                         },
                       ),
@@ -1870,6 +1909,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           title: content.title,
                           synopsis: content.synopsis,
                           thumbnailUrl: content.thumbnailUrl,
+                          backgroundDescription: content.backgroundDescription,
+                          isAdult: content.isAdult,
+                          maxPlayers: content.maxPlayers,
                         );
                       },
                     ),
@@ -1973,6 +2015,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       title: content.title,
                                       synopsis: content.synopsis,
                                       thumbnailUrl: content.thumbnailUrl,
+                                      backgroundDescription: content.backgroundDescription,
+                                      isAdult: content.isAdult,
+                                      maxPlayers: content.maxPlayers,
                                     );
                                   },
                                 ),
@@ -2162,6 +2207,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             title: content.title,
                                             synopsis: content.synopsis,
                                             thumbnailUrl: content.thumbnailUrl,
+                                            backgroundDescription: content.backgroundDescription,
+                                            isAdult: content.isAdult,
+                                            maxPlayers: content.maxPlayers,
                                           );
                                         },
                                       ),
