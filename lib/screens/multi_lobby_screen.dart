@@ -473,7 +473,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               backgroundColor: context.colors.accentButton,
-              foregroundColor: context.colors.textPrimary,
+              foregroundColor: Colors.white,
             ),
             onPressed: _createRoom,
           ),
@@ -560,7 +560,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 onPressed: _joinByCode,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2D6BE4),
-                  foregroundColor: context.colors.textPrimary,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 14),
                 ),
@@ -693,7 +693,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                 },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF2D6BE4),
-            foregroundColor: context.colors.textPrimary,
+            foregroundColor: Colors.white,
             disabledBackgroundColor: context.colors.divider,
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
