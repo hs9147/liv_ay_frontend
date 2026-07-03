@@ -547,6 +547,18 @@ class ApiClient {
     });
   }
 
+  /// 싱글플레이 시작 직후 이름 선택 반영 (nickname|character|custom, custom은 1보석).
+  Future<Map<String, dynamic>> setPlayerName(
+    String sessionId,
+    String nameChoice, {
+    String? customName,
+  }) async {
+    return await _post('/game/sessions/$sessionId/name', data: {
+      'name_choice': nameChoice,
+      if (customName != null) 'custom_name': customName,
+    });
+  }
+
   Future<Map<String, dynamic>> nextTurn(
     String sessionId, {
     int? choiceId,

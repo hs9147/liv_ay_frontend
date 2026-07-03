@@ -13,6 +13,7 @@ import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
+import '../services/ad_manager.dart';
 import '../services/audio_manager.dart';
 import '../widgets/fullscreen_media_overlay.dart';
 import '../widgets/multi_player_status_bar.dart';
@@ -67,6 +68,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   String _selectedStyle = 'anime';
   // 멀티플레이어 Firestore 구독
   StreamSubscription<DocumentSnapshot>? _firestoreSub;
+  // 다음 턴 요청 횟수 — N턴마다 전면 광고 표시에 사용 (세션 진입 시마다 0부터 재계산)
+  int _turnCount = 0;
+  static const int _interstitialAdTurnInterval = 5;
 
   @override
   void initState() {
@@ -74,6 +78,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     WidgetsBinding.instance.addObserver(this);
 
     _loadSavedStyle();
+    if (!ref.read(userProvider).isAdDisabled) adManager.loadInterstitialAd();
     if (widget.isMulti) _subscribeFirestore();
     Future.microtask(() async {
       final notifier = ref.read(gameStateProvider.notifier);
@@ -294,9 +299,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: ElevatedButton(
                 onPressed: disabled
                     ? null
-                    : () => ref
-                          .read(gameStateProvider.notifier)
-                          .applyAction(choiceId: choice.id),
+                    : () => _submitAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.scaffoldBg.withValues(alpha: 0.50),
                   side: BorderSide(color: context.colors.border),
@@ -495,6 +498,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   Future<void> _saveStyle(String style) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_stylePrefKey, style);
+  }
+
+  /// 선택지/직접 입력 제출 공통 처리. PRO 미구독자는 N턴마다 전면 광고를 표시한다.
+  void _submitAction({int? choiceId, String? customText}) {
+    _turnCount++;
+    if (_turnCount % _interstitialAdTurnInterval == 0 &&
+        !ref.read(userProvider).isAdDisabled) {
+      adManager.showInterstitialAd();
+    }
+    ref
+        .read(gameStateProvider.notifier)
+        .applyAction(choiceId: choiceId, customText: customText);
   }
 
   // ── 이미지/영상 생성 ────────────────────────────────────────
@@ -1668,9 +1683,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                       final text = _inputController.text.trim();
                                       if (text.isNotEmpty) {
                                         _inputController.clear();
-                                        ref
-                                            .read(gameStateProvider.notifier)
-                                            .applyAction(customText: text);
+                                        _submitAction(customText: text);
                                       }
                                     },
                             ),

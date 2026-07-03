@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
+import '../widgets/banner_ad_widget.dart';
 import 'auth_screen.dart';
 import 'home_screen.dart';
 import 'content_creation_hub.dart';
@@ -35,18 +36,24 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
     }
     return Scaffold(
       body: _screens[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (i) => setState(() => _currentIndex = i),
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: context.colors.appBarBg,
-        selectedItemColor: context.colors.accent,
-        unselectedItemColor: context.colors.textTertiary,
-        items: [
-          BottomNavigationBarItem(icon: const Icon(Icons.home), label: AppLocalizations.of(context).navHome),
-          BottomNavigationBarItem(icon: const Icon(Icons.edit), label: AppLocalizations.of(context).navCreator),
-          BottomNavigationBarItem(icon: const Icon(Icons.store), label: AppLocalizations.of(context).navStore),
-          BottomNavigationBarItem(icon: const Icon(Icons.person), label: AppLocalizations.of(context).navProfile),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BannerAdWidget(),
+          BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: (i) => setState(() => _currentIndex = i),
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: context.colors.appBarBg,
+            selectedItemColor: context.colors.accent,
+            unselectedItemColor: context.colors.textTertiary,
+            items: [
+              BottomNavigationBarItem(icon: const Icon(Icons.home), label: AppLocalizations.of(context).navHome),
+              BottomNavigationBarItem(icon: const Icon(Icons.edit), label: AppLocalizations.of(context).navCreator),
+              BottomNavigationBarItem(icon: const Icon(Icons.store), label: AppLocalizations.of(context).navStore),
+              BottomNavigationBarItem(icon: const Icon(Icons.person), label: AppLocalizations.of(context).navProfile),
+            ],
+          ),
         ],
       ),
     );
