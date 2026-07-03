@@ -1402,7 +1402,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         (work['status'] as String? ?? '') == 'published';
     final avgRating = (work['avg_rating'] as num?)?.toDouble() ?? 0.0;
     final ratingCount = (work['rating_count'] as num?)?.toInt() ?? 0;
-    final user = ref.read(userProvider);
 
     return Container(
       width: 140,
@@ -1480,7 +1479,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          if (user.isCreator && ratingCount > 0)
+          if (ratingCount > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
@@ -1626,6 +1625,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           shadows: [Shadow(color: Colors.black, blurRadius: 5)],
                         ),
                       ),
+                      if (content.authorIsProCreator && content.ratingCount > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.star, color: Colors.amber, size: 14),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
+                                style: TextStyle(
+                                  color: context.colors.textSecondary,
+                                  fontSize: 11,
+                                  shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
