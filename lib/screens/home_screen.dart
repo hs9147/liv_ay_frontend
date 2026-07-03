@@ -52,6 +52,86 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
+  // 각 홈 섹션에서 "자세히" 배지로 선택된 항목의 content_id. 섹션별로 최대
+  // 1개만 선택 상태를 유지하며(직전 선택 항목만 제목 자동 스크롤이 동작),
+  // 새 항목을 선택하면 이전 선택은 자동으로 해제된다.
+  String? _selectedFeaturedId;
+  String? _selectedTrendingId;
+  String? _selectedMyWorkId;
+  String? _selectedRecentId;
+
+  void _showWorkIntroDialog({
+    required String title,
+    required String synopsis,
+    String? thumbnailUrl,
+  }) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: context.colors.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360, maxHeight: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (thumbnailUrl != null)
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  child: CachedNetworkImage(
+                    imageUrl: thumbnailUrl,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        synopsis,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8, top: 4),
+                child: TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(
+                    AppLocalizations.of(context).close,
+                    style: TextStyle(color: context.colors.accent),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
   bool _starting = false;
   // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
@@ -71,8 +151,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// 홈 데이터 전체 새로고침: 기대작/인기작/최신작/세션 + 유저 + 등록 작품.
   /// 모든 로딩이 끝날 때까지 대기한다. (당겨서 새로고침에서도 재사용)
   Future<void> _fullRefresh() async {
-    ref.invalidate(featuredContentsProvider);
-    ref.invalidate(trendingContentsProvider);
+    invalidateFeaturedIfStale(ref);
+    invalidateTrendingIfStale(ref);
     ref.invalidate(recentContentsProvider);
     ref.invalidate(gameSessionsProvider);
     Future<void> ignoreErr(Future<dynamic> f) async {
@@ -1500,6 +1580,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final contentId =
         work['content_id'] as String? ?? work['id'] as String? ?? '';
     final title = work['title'] as String? ?? '';
+    final synopsis = work['synopsis'] as String? ?? '';
     final thumbnailUrl = work['thumbnail_url'] as String?;
     final isAdult = work['is_adult'] as bool? ?? false;
     final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
@@ -1567,16 +1648,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       left: 6,
                       child: _PrivateBadge(),
                     ),
+                  if (synopsis.isNotEmpty)
+                    Positioned(
+                      bottom: 6,
+                      right: 6,
+                      child: _DetailsBadge(
+                        onTap: () {
+                          setState(() => _selectedMyWorkId = contentId);
+                          _showWorkIntroDialog(
+                            title: title,
+                            synopsis: synopsis,
+                            thumbnailUrl: thumbnailUrl,
+                          );
+                        },
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: _AutoScrollTitle(
+              text: title,
+              active: _selectedMyWorkId == contentId,
               style: TextStyle(
                 color: context.colors.textPrimary,
                 fontSize: 12,
@@ -1703,8 +1798,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        content.title,
+                      _AutoScrollTitle(
+                        text: content.title,
+                        active: _selectedFeaturedId == content.contentId,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -1762,6 +1858,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     top: 10,
                     right: 10,
                     child: _MultiplayerBadge(content.maxPlayers),
+                  ),
+                if (content.synopsis.isNotEmpty)
+                  Positioned(
+                    bottom: 10,
+                    right: 10,
+                    child: _DetailsBadge(
+                      onTap: () {
+                        setState(() => _selectedFeaturedId = content.contentId);
+                        _showWorkIntroDialog(
+                          title: content.title,
+                          synopsis: content.synopsis,
+                          thumbnailUrl: content.thumbnailUrl,
+                        );
+                      },
+                    ),
                   ),
               ],
             ),
@@ -1851,6 +1962,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 right: 6,
                                 child: _MultiplayerBadge(content.maxPlayers),
                               ),
+                            if (content.synopsis.isNotEmpty)
+                              Positioned(
+                                bottom: 6,
+                                right: 6,
+                                child: _DetailsBadge(
+                                  onTap: () {
+                                    setState(() => _selectedTrendingId = content.contentId);
+                                    _showWorkIntroDialog(
+                                      title: content.title,
+                                      synopsis: content.synopsis,
+                                      thumbnailUrl: content.thumbnailUrl,
+                                    );
+                                  },
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -1859,10 +1985,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              content.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            _AutoScrollTitle(
+                              text: content.title,
+                              active: _selectedTrendingId == content.contentId,
                               style: TextStyle(
                                 color: context.colors.textPrimary,
                                 fontWeight: FontWeight.bold,
@@ -2026,6 +2151,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       right: 6,
                                       child: _MultiplayerBadge(content.maxPlayers),
                                     ),
+                                  if (content.synopsis.isNotEmpty)
+                                    Positioned(
+                                      bottom: 6,
+                                      right: 6,
+                                      child: _DetailsBadge(
+                                        onTap: () {
+                                          setState(() => _selectedRecentId = content.contentId);
+                                          _showWorkIntroDialog(
+                                            title: content.title,
+                                            synopsis: content.synopsis,
+                                            thumbnailUrl: content.thumbnailUrl,
+                                          );
+                                        },
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -2034,10 +2174,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    content.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                  _AutoScrollTitle(
+                                    text: content.title,
+                                    active: _selectedRecentId == content.contentId,
                                     style: TextStyle(
                                       color: context.colors.textPrimary,
                                       fontWeight: FontWeight.bold,
@@ -2163,6 +2302,138 @@ class _MultiplayerBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 콘텐츠 썸네일 우하단에 표시하는 "자세히" 뱃지. 탭하면 해당 항목을
+/// 선택 상태로 만들고(제목 자동 스크롤 대상) 작품 소개 팝업을 띄운다.
+class _DetailsBadge extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _DetailsBadge({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        decoration: BoxDecoration(
+          color: context.colors.appBarBg.withOpacity(0.7),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.info_outline, color: context.colors.textPrimary, size: 11),
+            const SizedBox(width: 2),
+            Text(
+              AppLocalizations.of(context).homeDetailsBadge,
+              style: TextStyle(
+                color: context.colors.textPrimary,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 평소에는 1줄 말줄임으로 표시하다가, [active]가 true이고 텍스트가 넘칠 때만
+/// 좌우로 자동 스크롤(마퀴)한다. 넘치지 않으면 [active] 여부와 상관없이
+/// 정적으로 표시된다.
+class _AutoScrollTitle extends StatefulWidget {
+  final String text;
+  final TextStyle style;
+  final bool active;
+
+  const _AutoScrollTitle({
+    required this.text,
+    required this.style,
+    required this.active,
+  });
+
+  @override
+  State<_AutoScrollTitle> createState() => _AutoScrollTitleState();
+}
+
+class _AutoScrollTitleState extends State<_AutoScrollTitle> {
+  final _scrollController = ScrollController();
+  int _loopToken = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _startLoop();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AutoScrollTitle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) {
+      _startLoop();
+    } else if (!widget.active && oldWidget.active) {
+      _loopToken++;
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    }
+  }
+
+  void _startLoop() {
+    final token = ++_loopToken;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runLoop(token));
+  }
+
+  Future<void> _runLoop(int token) async {
+    if (!mounted || token != _loopToken || !_scrollController.hasClients) return;
+    final maxExtent = _scrollController.position.maxScrollExtent;
+    if (maxExtent <= 0) return; // 넘치지 않으면 스크롤할 필요 없음
+
+    await Future.delayed(const Duration(milliseconds: 700));
+    while (mounted && token == _loopToken) {
+      await _scrollController.animateTo(
+        maxExtent,
+        duration: Duration(milliseconds: (maxExtent * 25).clamp(800, 6000).round()),
+        curve: Curves.linear,
+      );
+      if (!mounted || token != _loopToken) return;
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (!mounted || token != _loopToken) return;
+      await _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOut,
+      );
+      if (!mounted || token != _loopToken) return;
+      await Future.delayed(const Duration(milliseconds: 900));
+    }
+  }
+
+  @override
+  void dispose() {
+    _loopToken++;
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active) {
+      return Text(
+        widget.text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: widget.style,
+      );
+    }
+    return SingleChildScrollView(
+      controller: _scrollController,
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: Text(widget.text, maxLines: 1, softWrap: false, style: widget.style),
     );
   }
 }
