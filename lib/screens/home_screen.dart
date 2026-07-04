@@ -64,7 +64,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String title,
     required String synopsis,
     String? thumbnailUrl,
-    String backgroundDescription = '',
+    String era = '',
     bool isAdult = false,
     int maxPlayers = 1,
   }) {
@@ -75,75 +75,89 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         backgroundColor: context.colors.cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360, maxHeight: 480),
+          constraints: const BoxConstraints(maxWidth: 360),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (thumbnailUrl != null)
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                  child: CachedNetworkImage(
-                    imageUrl: thumbnailUrl,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                child: AspectRatio(
+                  aspectRatio: 2 / 3,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (isAdult || maxPlayers > 1) ...[
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (isAdult) const _AdultBadge(),
-                            if (isAdult && maxPlayers > 1) const SizedBox(width: 6),
-                            if (maxPlayers > 1) _MultiplayerBadge(maxPlayers),
-                          ],
-                        ),
-                      ],
-                      if (backgroundDescription.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.homeWorkIntroBackgroundLabel,
-                          style: TextStyle(
-                            color: context.colors.textTertiary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                      if (thumbnailUrl != null)
+                        CachedNetworkImage(
+                          imageUrl: thumbnailUrl,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, _, _) => Container(
+                            color: context.colors.cardBgElevated,
+                            child: Icon(Icons.auto_stories,
+                                size: 64, color: context.colors.textHint),
                           ),
+                        )
+                      else
+                        Container(
+                          color: context.colors.cardBgElevated,
+                          child: Icon(Icons.auto_stories,
+                              size: 64, color: context.colors.textHint),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          backgroundDescription,
-                          style: TextStyle(
-                            color: context.colors.textSecondary,
-                            fontSize: 13,
-                            height: 1.4,
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withOpacity(0.85),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Text(
-                        synopsis,
-                        style: TextStyle(
-                          color: context.colors.textSecondary,
-                          fontSize: 13,
-                          height: 1.4,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                title,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (era.isNotEmpty || isAdult || maxPlayers > 1) ...[
+                                const SizedBox(height: 6),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (era.isNotEmpty) _EraBadge(era),
+                                    if (era.isNotEmpty && (isAdult || maxPlayers > 1))
+                                      const SizedBox(width: 6),
+                                    if (isAdult) const _AdultBadge(),
+                                    if (isAdult && maxPlayers > 1) const SizedBox(width: 6),
+                                    if (maxPlayers > 1) _MultiplayerBadge(maxPlayers),
+                                  ],
+                                ),
+                              ],
+                              const SizedBox(height: 8),
+                              Text(
+                                synopsis,
+                                maxLines: 6,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white.withOpacity(0.9),
+                                  fontSize: 13,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -1616,7 +1630,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         work['content_id'] as String? ?? work['id'] as String? ?? '';
     final title = work['title'] as String? ?? '';
     final synopsis = work['synopsis'] as String? ?? '';
-    final backgroundDescription = work['background_description'] as String? ?? '';
+    final era = work['era'] as String? ?? '';
     final thumbnailUrl = work['thumbnail_url'] as String?;
     final isAdult = work['is_adult'] as bool? ?? false;
     final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
@@ -1701,7 +1715,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             title: title,
                             synopsis: synopsis,
                             thumbnailUrl: thumbnailUrl,
-                            backgroundDescription: backgroundDescription,
+                            era: era,
                             isAdult: isAdult,
                             maxPlayers: maxPlayers,
                           );
@@ -1927,7 +1941,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           title: content.title,
                           synopsis: content.synopsis,
                           thumbnailUrl: content.thumbnailUrl,
-                          backgroundDescription: content.backgroundDescription,
+                          era: content.era,
                           isAdult: content.isAdult,
                           maxPlayers: content.maxPlayers,
                         );
@@ -2038,7 +2052,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       title: content.title,
                                       synopsis: content.synopsis,
                                       thumbnailUrl: content.thumbnailUrl,
-                                      backgroundDescription: content.backgroundDescription,
+                                      era: content.era,
                                       isAdult: content.isAdult,
                                       maxPlayers: content.maxPlayers,
                                     );
@@ -2242,7 +2256,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             title: content.title,
                                             synopsis: content.synopsis,
                                             thumbnailUrl: content.thumbnailUrl,
-                                            backgroundDescription: content.backgroundDescription,
+                                            era: content.era,
                                             isAdult: content.isAdult,
                                             maxPlayers: content.maxPlayers,
                                           );
@@ -2384,6 +2398,32 @@ class _MultiplayerBadge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 콘텐츠 자세히 팝업에 표시하는 시대배경(era) 뱃지.
+class _EraBadge extends StatelessWidget {
+  final String era;
+
+  const _EraBadge(this.era);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: context.colors.appBarBg.withOpacity(0.54),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        era,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
