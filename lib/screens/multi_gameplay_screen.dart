@@ -414,9 +414,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             children: [
               if (isLoading)
                 SizedBox(width: 14, height: 14,
-                    child: CircularProgressIndicator(color: context.colors.accent, strokeWidth: 2))
+                    child: CircularProgressIndicator(color: context.colors.info, strokeWidth: 2))
               else
-                Icon(icon, color: disabled ? context.colors.textHint : context.colors.accent, size: 18),
+                Icon(icon, color: disabled ? context.colors.textHint : context.colors.info, size: 18),
               const SizedBox(width: 4),
               Text(label, style: TextStyle(
                   color: disabled ? context.colors.textHint : context.colors.textSecondary, fontSize: 11)),
