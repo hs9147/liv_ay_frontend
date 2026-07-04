@@ -54,6 +54,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isExtractingStructure = false;
   String? _deletingEpisodeId;
   bool _isPaidExtracting = false;
+  // 편집 진입 시 이미 백그라운드에서 진행 중이던 추출을 이어서 구독하는 경우에만 true.
+  // 화면 전체 입력을 잠그고 진행 상황을 전면에 표시하는 데 쓰인다.
+  bool _entryExtractionLocked = false;
   String _paidExtractStage =
       ''; // '' | 'scene_extraction' | 'event_determination' | 'event_relationship'
   int _paidExtractProcessed = 0;
@@ -814,6 +817,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           await apiClient.saveContentSnapshot(id);
           _hasEntrySnapshot = true;
         } catch (_) {}
+      }
+
+      // 편집 진입 시점에 이미 백그라운드에서 추출이 진행 중이었다면
+      // (다른 화면에서 "백그라운드에서 진행"을 선택하고 나간 경우 등) 그 진행
+      // 상황을 이어서 구독하고, 완료될 때까지 화면 전체 입력을 잠근다.
+      if (isEntry && (data['is_extracting'] as bool? ?? false)) {
+        unawaited(_resumeExtractionWatch(id));
       }
 
       setState(() {});
@@ -2526,6 +2536,93 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  /// contentId의 상세 추출 진행 상황을 구독하며 [_paidExtractStage] 등 진행률
+  /// 상태를 갱신한다. result/error를 받으면 스트림이 끝나며, error는 예외로 던진다.
+  Future<void> _consumeExtractionProgress(String contentId) async {
+    await for (final event in apiClient.watchExtractionProgress(contentId)) {
+      if (!mounted) break;
+      final type = event['type'] as String?;
+
+      if (type == 'progress') {
+        final stage = event['stage'] as String? ?? '';
+        if (stage == 'scene_extraction') {
+          setState(() {
+            _paidExtractStage = stage;
+            _paidExtractProcessed =
+                (event['accumulated_chars'] as num?)?.toInt() ?? 0;
+            _paidExtractTotal = (event['total_chars'] as num?)?.toInt() ?? 0;
+          });
+        } else if (stage == 'event_determination') {
+          setState(() {
+            _paidExtractStage = stage;
+            _paidExtractProcessed =
+                (event['processed_scenes'] as num?)?.toInt() ?? 0;
+            _paidExtractTotal = (event['total_scenes'] as num?)?.toInt() ?? 0;
+          });
+        } else if (stage == 'event_relationship') {
+          setState(() {
+            _paidExtractStage = stage;
+            _paidExtractProcessed = 0;
+            _paidExtractTotal = 0;
+          });
+        }
+      } else if (type == 'result') {
+        final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
+        final charCount =
+            (event['character_count'] as num?)?.toInt() ??
+            (event['char_count'] as num?)?.toInt() ??
+            0;
+        if (mounted) {
+          setState(() {
+            _evalResult = null;
+            _paidExtractionComplete = true;
+            _paidExtractEventCount = eventCount;
+            _paidExtractCharCount = charCount;
+          });
+          await _refreshContent();
+          await _updateEntrySnapshot();
+        }
+      } else if (type == 'error') {
+        throw ApiException(
+          500,
+          event['detail']?.toString() ??
+              AppLocalizations.of(context).ugcExtractError,
+        );
+      }
+    }
+  }
+
+  /// 편집 화면 진입 시 이미 백그라운드에서 추출이 진행 중이던 콘텐츠라면,
+  /// 그 진행 상황을 이어서 구독한다. 완료/오류 전까지 화면 전체 입력을 잠근다.
+  Future<void> _resumeExtractionWatch(String contentId) async {
+    setState(() {
+      _isPaidExtracting = true;
+      _entryExtractionLocked = true;
+      _paidExtractStage = 'scene_extraction';
+      _paidExtractProcessed = 0;
+      _paidExtractTotal = 0;
+    });
+    try {
+      await _consumeExtractionProgress(contentId);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      await _showExtractErrorAndLeave(e.message);
+    } catch (e) {
+      if (!mounted) return;
+      await _showExtractErrorAndLeave(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPaidExtracting = false;
+          _entryExtractionLocked = false;
+          _paidExtractStage = '';
+          _paidExtractProcessed = 0;
+          _paidExtractTotal = 0;
+        });
+      }
+    }
+  }
+
   Future<void> _extractStructurePaid() async {
     if (_isLoading || _isExtractingStructure || _isPaidExtracting) return;
 
@@ -2661,60 +2758,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kPrefContentId, startedContentId);
 
-      await for (final event
-          in apiClient.watchExtractionProgress(startedContentId)) {
-        if (!mounted) break;
-        final type = event['type'] as String?;
-
-        if (type == 'progress') {
-          final stage = event['stage'] as String? ?? '';
-          if (stage == 'scene_extraction') {
-            setState(() {
-              _paidExtractStage = stage;
-              _paidExtractProcessed =
-                  (event['accumulated_chars'] as num?)?.toInt() ?? 0;
-              _paidExtractTotal = (event['total_chars'] as num?)?.toInt() ?? 0;
-            });
-          } else if (stage == 'event_determination') {
-            setState(() {
-              _paidExtractStage = stage;
-              _paidExtractProcessed =
-                  (event['processed_scenes'] as num?)?.toInt() ?? 0;
-              _paidExtractTotal = (event['total_scenes'] as num?)?.toInt() ?? 0;
-            });
-          } else if (stage == 'event_relationship') {
-            setState(() {
-              _paidExtractStage = stage;
-              _paidExtractProcessed = 0;
-              _paidExtractTotal = 0;
-            });
-          }
-        } else if (type == 'result') {
-          // content_id는 추출 시작 시점에 이미 확보해 저장했으므로 여기서는
-          // 다시 반영할 필요가 없다.
-          final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
-          final charCount =
-              (event['character_count'] as num?)?.toInt() ??
-              (event['char_count'] as num?)?.toInt() ??
-              0;
-          if (mounted) {
-            setState(() {
-              _evalResult = null;
-              _paidExtractionComplete = true;
-              _paidExtractEventCount = eventCount;
-              _paidExtractCharCount = charCount;
-            });
-            await _refreshContent();
-            await _updateEntrySnapshot();
-          }
-        } else if (type == 'error') {
-          throw ApiException(
-            500,
-            event['detail']?.toString() ??
-                AppLocalizations.of(context).ugcExtractError,
-          );
-        }
-      }
+      await _consumeExtractionProgress(startedContentId);
     } on ApiException catch (e) {
       if (!mounted) return;
       await _showExtractErrorAndLeave(e.message);
@@ -4587,7 +4631,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               IconButton(
                 icon: Icon(Icons.edit_outlined, color: context.colors.info),
                 tooltip: AppLocalizations.of(context).ugcUnlockEditTooltip,
-                onPressed: _isLoading ? null : _confirmUnlockEdit,
+                onPressed: (_isLoading || _entryExtractionLocked) ? null : _confirmUnlockEdit,
               ),
             ] else if (_isPublished && _hasChanges) ...[
               IconButton(
@@ -4596,20 +4640,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   color: context.colors.warning,
                 ),
                 tooltip: AppLocalizations.of(context).ugcSavePublishedTooltip,
-                onPressed: _isLoading ? null : _savePublishedAsDraft,
+                onPressed: (_isLoading || _entryExtractionLocked) ? null : _savePublishedAsDraft,
               ),
             ] else if (!_isPublished) ...[
               IconButton(
                 icon: Icon(Icons.save_outlined, color: context.colors.info),
                 tooltip: AppLocalizations.of(context).ugcSaveTooltip,
-                onPressed: _isLoading ? null : _saveDraftToApi,
+                onPressed: (_isLoading || _entryExtractionLocked) ? null : _saveDraftToApi,
               ),
             ],
             if (_contentId != null)
               IconButton(
                 icon: Icon(Icons.delete_outline, color: context.colors.error),
                 tooltip: AppLocalizations.of(context).ugcDeleteTooltip,
-                onPressed: _isLoading ? null : _confirmDeleteContent,
+                onPressed: (_isLoading || _entryExtractionLocked) ? null : _confirmDeleteContent,
               ),
           ],
         ),
@@ -4628,7 +4672,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
                 child: AbsorbPointer(
-                  absorbing: _isRegistrationLocked || _isLoading,
+                  absorbing: _isRegistrationLocked || _isLoading || _entryExtractionLocked,
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -4754,6 +4798,22 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 child: LinearProgressIndicator(
                   color: context.colors.accent,
                   backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+          if (_entryExtractionLocked)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {},
+                child: Container(
+                  color: context.colors.scaffoldBg.withOpacity(0.92),
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: _buildPaidExtractionProgress(),
+                    ),
+                  ),
                 ),
               ),
             ),

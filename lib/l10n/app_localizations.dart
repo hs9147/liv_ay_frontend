@@ -596,7 +596,6 @@ class AppLocalizations {
   String get creatorStatusCheckNeeded => _t('creatorStatusCheckNeeded');
   String get creatorStatusEvalScore => _t('creatorStatusEvalScore');
   String get creatorStatusExtracting => _t('creatorStatusExtracting');
-  String get creatorExtractingBlockedMsg => _t('creatorExtractingBlockedMsg');
   String get creatorMenuUnpublish => _t('creatorMenuUnpublish');
   String get creatorMenuPublish => _t('creatorMenuPublish');
   String get creatorMenuCopyLink => _t('creatorMenuCopyLink');
@@ -1354,7 +1353,6 @@ class AppLocalizations {
     'creatorStatusCheckNeeded': '확인필요',
     'creatorStatusEvalScore': '평가',
     'creatorStatusExtracting': '추출 중',
-    'creatorExtractingBlockedMsg': '추출이 진행 중입니다. 완료 후 다시 시도해주세요.',
     'creatorMenuUnpublish': '비공개 전환',
     'creatorMenuPublish': '공개하기',
     'creatorMenuCopyLink': '링크 복사',
@@ -2370,7 +2368,6 @@ class AppLocalizations {
     'creatorStatusCheckNeeded': 'Review Needed',
     'creatorStatusEvalScore': 'Score',
     'creatorStatusExtracting': 'Extracting',
-    'creatorExtractingBlockedMsg': 'Extraction is in progress. Please try again after it finishes.',
     'creatorMenuUnpublish': 'Unpublish',
     'creatorMenuPublish': 'Publish',
     'creatorMenuCopyLink': 'Copy Link',
@@ -3418,7 +3415,6 @@ class AppLocalizations {
     'creatorStatusCheckNeeded': '要確認',
     'creatorStatusEvalScore': 'スコア',
     'creatorStatusExtracting': '抽出中',
-    'creatorExtractingBlockedMsg': '抽出が進行中です。完了後にもう一度お試しください。',
     'creatorMenuUnpublish': '非公開にする',
     'creatorMenuPublish': '公開する',
     'creatorMenuCopyLink': 'リンクをコピー',
@@ -4363,7 +4359,6 @@ class AppLocalizations {
     'creatorStatusCheckNeeded': '需要审核',
     'creatorStatusEvalScore': '评分',
     'creatorStatusExtracting': '提取中',
-    'creatorExtractingBlockedMsg': '提取正在进行中,请完成后再试。',
     'creatorMenuUnpublish': '取消发布',
     'creatorMenuPublish': '发布',
     'creatorMenuCopyLink': '复制链接',
