@@ -4801,20 +4801,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ),
             ),
-          if (_entryExtractionLocked)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Container(
-                  color: context.colors.scaffoldBg.withOpacity(0.92),
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: _buildPaidExtractionProgress(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
           _buildFloatingIndex(),
           // 저장 중 로딩 표시 (상단바)
           if (_isSaving)
