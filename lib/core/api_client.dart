@@ -330,7 +330,7 @@ class ApiClient {
   /// 유료 추출 시작 (백그라운드) — 보석 2개 소모.
   /// 서버가 즉시 content_id만 반환하고 연결을 닫으므로 Cloud Run 요청
   /// timeout의 영향을 받지 않는다. 실제 진행 상황은 [pollExtractionProgress]로
-  /// 주기적으로 조회한다.
+  /// 롱폴링 조회한다.
   Future<String> startContentStructureExtraction(
     Map<String, dynamic> data,
   ) async {
@@ -338,12 +338,20 @@ class ApiClient {
     return res['content_id'] as String;
   }
 
-  /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 한 번 조회한다.
-  /// 서버 메모리의 최신 스냅샷을 즉시 반환하는 폴링용 호출이라, 호출이 타임아웃되거나
-  /// 실패해도 그냥 다시 호출하면 된다(멱등). result 또는 error를 받을 때까지
-  /// 호출자가 반복 호출해야 한다.
-  Future<Map<String, dynamic>> pollExtractionProgress(String contentId) async {
-    final res = await _get('/content/$contentId/extraction/progress');
+  /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 롱폴링으로
+  /// 조회한다. 서버가 sinceSeq보다 새로운 이벤트가 생기거나 시간이 만료될 때까지
+  /// 최대한 연결을 유지하다가 응답하므로, 매 호출 사이 대기 없이 바로 이어서
+  /// 호출하면 된다. 응답의 'seq'를 다음 호출의 sinceSeq로 넘긴다. 이 호출이
+  /// 타임아웃되거나 실패해도 그냥 같은 sinceSeq로 다시 호출하면 된다(멱등).
+  /// result 또는 error를 받을 때까지 호출자가 반복 호출해야 한다.
+  Future<Map<String, dynamic>> pollExtractionProgress(
+    String contentId, {
+    int sinceSeq = 0,
+  }) async {
+    final res = await _get(
+      '/content/$contentId/extraction/progress',
+      query: {'since_seq': sinceSeq},
+    );
     return res as Map<String, dynamic>;
   }
 

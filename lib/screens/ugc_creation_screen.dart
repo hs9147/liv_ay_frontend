@@ -2536,23 +2536,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  static const _kExtractPollInterval = Duration(seconds: 1);
+  static const _kExtractPollRetryDelay = Duration(seconds: 1);
 
-  /// contentId의 상세 추출 진행 상황을 주기적으로 폴링하며 [_paidExtractStage] 등
-  /// 진행률 상태를 갱신한다. result를 받으면 폴링을 멈추고, error는 예외로 던진다.
-  /// 폴링 호출이 타임아웃되거나 네트워크 오류가 나도 그냥 잠시 후 다시 호출한다
-  /// (매 호출이 서버 메모리의 최신 스냅샷을 멱등적으로 반환하므로 안전하다).
+  /// contentId의 상세 추출 진행 상황을 롱폴링하며 [_paidExtractStage] 등 진행률
+  /// 상태를 갱신한다. 서버가 새 이벤트가 생기거나 시간이 만료될 때까지 연결을
+  /// 최대한 유지하다 응답하므로 성공 시엔 대기 없이 바로 이어서 호출한다.
+  /// result를 받으면 폴링을 멈추고, error는 예외로 던진다. 호출이 타임아웃되거나
+  /// 네트워크 오류가 나면 잠시 후 같은 지점부터 다시 호출한다(멱등).
   Future<void> _consumeExtractionProgress(String contentId) async {
+    int sinceSeq = 0;
     while (true) {
       if (!mounted) return;
       Map<String, dynamic> event;
       try {
-        event = await apiClient.pollExtractionProgress(contentId);
+        event = await apiClient.pollExtractionProgress(
+          contentId,
+          sinceSeq: sinceSeq,
+        );
       } catch (_) {
-        await Future.delayed(_kExtractPollInterval);
+        await Future.delayed(_kExtractPollRetryDelay);
         continue;
       }
       if (!mounted) return;
+      sinceSeq = (event['seq'] as num?)?.toInt() ?? sinceSeq;
       final type = event['type'] as String?;
 
       if (type == 'progress') {
@@ -2600,8 +2606,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               AppLocalizations.of(context).ugcExtractError,
         );
       }
-
-      await Future.delayed(_kExtractPollInterval);
     }
   }
 
