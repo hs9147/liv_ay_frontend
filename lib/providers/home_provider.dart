@@ -3,6 +3,30 @@ import '../models/content_summary.dart';
 import '../core/api_client.dart';
 import 'user_provider.dart';
 
+// 기대작/인기작은 서버 집계가 1시간 단위로만 바뀌므로, 그보다 자주 새로고침할
+// 필요가 없다. 마지막 성공 조회 시각을 기록해두고, 홈 새로고침 시 아직
+// 캐시가 유효하면(1시간 이내) invalidate를 건너뛰어 불필요한 재조회를 막는다.
+const sectionCacheTtl = Duration(hours: 1);
+DateTime? _featuredFetchedAt;
+DateTime? _trendingFetchedAt;
+
+bool _isSectionCacheStale(DateTime? fetchedAt) =>
+    fetchedAt == null || DateTime.now().difference(fetchedAt) >= sectionCacheTtl;
+
+/// 기대작 캐시가 유효하면(1시간 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
+void invalidateFeaturedIfStale(WidgetRef ref) {
+  if (_isSectionCacheStale(_featuredFetchedAt)) {
+    ref.invalidate(featuredContentsProvider);
+  }
+}
+
+/// 인기작 캐시가 유효하면(1시간 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
+void invalidateTrendingIfStale(WidgetRef ref) {
+  if (_isSectionCacheStale(_trendingFetchedAt)) {
+    ref.invalidate(trendingContentsProvider);
+  }
+}
+
 // 오늘의 기대작 (90점 이상, 랜덤 셔플) Provider
 final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
   final user = ref.watch(userProvider);
@@ -11,9 +35,11 @@ final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
     category: user.preferredCategory, playMode: user.preferredPlayMode,
   );
   final items = (data['items'] as List?) ?? [];
-  return items
+  final result = items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
       .toList();
+  _featuredFetchedAt = DateTime.now();
+  return result;
 });
 
 // 최신 인기작 (최대 7일 연장) Provider
@@ -24,9 +50,11 @@ final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
     category: user.preferredCategory, playMode: user.preferredPlayMode,
   );
   final items = (data['items'] as List?) ?? [];
-  return items
+  final result = items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
       .toList();
+  _trendingFetchedAt = DateTime.now();
+  return result;
 });
 
 // 진행 중인 게임 세션 목록 Provider

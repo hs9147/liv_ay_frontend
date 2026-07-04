@@ -4,6 +4,7 @@ class ContentSummary {
   final String authorNickname;
   final String title;
   final String synopsis;
+  final String backgroundDescription;
   final int evalScore;
   final bool isAdult;
   final bool isFeatured;
@@ -18,7 +19,8 @@ class ContentSummary {
   ContentSummary({
     required this.contentId, required this.authorUid, this.authorNickname = '',
     required this.title,
-    required this.synopsis, required this.evalScore, required this.isAdult,
+    required this.synopsis, this.backgroundDescription = '',
+    required this.evalScore, required this.isAdult,
     required this.isFeatured, required this.playCount, this.thumbnailUrl,
     this.maxPlayers = 1, this.status = 'published',
     this.avgRating = 0.0, this.ratingCount = 0,
@@ -34,6 +36,7 @@ class ContentSummary {
       authorNickname: json['author_nickname'] ?? '',
       title: json['title'] ?? '',
       synopsis: json['synopsis'] ?? '',
+      backgroundDescription: json['background_description'] ?? '',
       evalScore: json['eval_score'] ?? 0,
       isAdult: json['is_adult'] ?? false,
       isFeatured: json['is_featured'] ?? false,

@@ -772,6 +772,27 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         );
         ref.read(multiGameProvider.notifier).clearWarning();
       }
+      // 멀티 파티 씬 생성 실패 알림 (display_scene이 아니라 알림 채널로 전달됨).
+      // errorNotificationId로 "이미 본 실패"인지 판단해, 재연결 등 무관한 스냅샷에서
+      // 같은 알림이 다시 와도 중복 표시하지 않는다.
+      final errorBody = next.room?.errorNotificationBody;
+      final errorId = next.room?.errorNotificationId;
+      if (errorBody != null && errorId != null && errorId != prev?.room?.errorNotificationId && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(errorBody)),
+              ],
+            ),
+            backgroundColor: Colors.orange.shade800,
+            duration: const Duration(seconds: 5),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     });
 
     final scene = party.displayScene;

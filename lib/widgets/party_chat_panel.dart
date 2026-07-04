@@ -72,6 +72,17 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _partyChatSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub1;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmSub2;
+  // 아직 대화를 열지 않은 상대의 DM도 실시간으로 감지하기 위한 전체 수신함 리스너
+  // (target_uid == 나). 열어둔 대화 표시용 _dmSub1/_dmSub2와는 별개.
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dmInboxSub;
+  final Set<String> _seenDmInbox = {};
+  // 최초 스냅샷(과거 이력 일괄 전달)은 라이브 알림 대상에서 제외하기 위한 플래그
+  bool _partyChatReady = false;
+  bool _dmInboxReady = false;
+  // 플레이 중 실시간으로 이미 본 메시지는 읽음 시각을 서버에 반영 — 매 메시지마다
+  // 호출하지 않도록 짧게 디바운스한다.
+  Timer? _partyReadDebounce;
+  Timer? _dmReadDebounce;
 
   @override
   void initState() {
@@ -80,6 +91,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _tabController.addListener(_onTabChanged);
     _loadPartyInitial();
     _subscribePartyChat();
+    _subscribeDmInbox();
     _loadDmPreviews();
   }
 
@@ -88,10 +100,44 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     _partyChatSub?.cancel();
     _dmSub1?.cancel();
     _dmSub2?.cancel();
+    _dmInboxSub?.cancel();
+    _partyReadDebounce?.cancel();
+    _dmReadDebounce?.cancel();
     _tabController.dispose();
     _msgController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _showLiveMessageSnackBar(String senderNickname, String content) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '$senderNickname: $content',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        duration: const Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _scheduleMarkRead(String channel) {
+    void call() {
+      apiClient.markMessagesRead(widget.instanceId, channel).catchError((e) {
+        dev.log('PartyChatPanel: mark read ($channel) failed: $e');
+      });
+    }
+
+    if (channel == 'party') {
+      _partyReadDebounce?.cancel();
+      _partyReadDebounce = Timer(const Duration(milliseconds: 1500), call);
+    } else {
+      _dmReadDebounce?.cancel();
+      _dmReadDebounce = Timer(const Duration(milliseconds: 1500), call);
+    }
   }
 
   void _onTabChanged() {
@@ -127,19 +173,62 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   void _onPartySnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
     if (!mounted) return;
     var added = false;
+    final liveFromOthers = <ChatMessage>[];
     for (final change in snapshot.docChanges) {
       if (change.type != DocumentChangeType.added) continue;
       final m = ChatMessage.fromFirestore(change.doc);
       if (_seenParty.add(m.messageId)) {
         _partyMsgs.add(m);
         added = true;
+        if (_partyChatReady && m.senderUid != widget.myUid) {
+          liveFromOthers.add(m);
+        }
       }
+    }
+    _partyChatReady = true;
+    if (liveFromOthers.isNotEmpty) {
+      for (final m in liveFromOthers) {
+        _showLiveMessageSnackBar(m.senderNickname, m.content);
+      }
+      _scheduleMarkRead('party');
     }
     if (!added) return;
     setState(_sortParty);
     if (_partyMsgs.isNotEmpty) _oldestPartyId = _partyMsgs.first.messageId;
     widget.onNewMessage?.call();
     _scrollToBottom();
+  }
+
+  void _subscribeDmInbox() {
+    _dmInboxSub = _messagesCollection
+        .where('type', isEqualTo: 'dm')
+        .where('target_uid', isEqualTo: widget.myUid)
+        .snapshots()
+        .listen(_onDmInboxSnapshot, onError: (e) {
+      dev.log('PartyChatPanel: Firestore DM inbox listener error: $e');
+    });
+  }
+
+  /// 아직 대화를 열지 않은 상대의 DM도 실시간으로 감지하기 위한 전체 수신함
+  /// 리스너 콜백. 목록 표시는 _onDmSnapshot(열어둔 대화)이 맡고, 여기서는
+  /// 라이브 스낵바 + 읽음 처리만 담당한다.
+  void _onDmInboxSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    if (!mounted) return;
+    final liveMsgs = <ChatMessage>[];
+    for (final change in snapshot.docChanges) {
+      if (change.type != DocumentChangeType.added) continue;
+      final m = ChatMessage.fromFirestore(change.doc);
+      if (_seenDmInbox.add(m.messageId) && _dmInboxReady) {
+        liveMsgs.add(m);
+      }
+    }
+    _dmInboxReady = true;
+    if (liveMsgs.isEmpty) return;
+    widget.onNewMessage?.call();
+    for (final m in liveMsgs) {
+      _showLiveMessageSnackBar(m.senderNickname, m.content);
+    }
+    _scheduleMarkRead('dm');
   }
 
   Future<void> _loadPartyMedia() async {

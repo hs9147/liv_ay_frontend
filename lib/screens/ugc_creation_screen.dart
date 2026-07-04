@@ -2640,7 +2640,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     });
 
     try {
-      await for (final event in apiClient.extractContentStructureStream({
+      // 서버는 즉시 content_id만 반환하고 백그라운드로 추출을 이어간다
+      // (Cloud Run 요청 timeout의 영향을 받지 않음). 이후 진행 상황은
+      // contents_public/{content_id}.extraction_progress 필드를 Firestore
+      // 리스너로 구독해서 받는다 — 앱이 잠시 백그라운드로 가거나 네트워크가
+      // 끊겨도 재연결 시 최신 상태를 그대로 이어받는다.
+      final startedContentId = await apiClient.startContentStructureExtraction({
         'title': _titleCtrl.text.trim(),
         'synopsis': _synopsisCtrl.text.trim(),
         'context': _contextCtrl.text.trim(),
@@ -2651,7 +2656,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         'background_description': _backgroundDescription,
         'is_adult': _isAdult,
         if (_contentId != null) 'content_id': _contentId,
-      })) {
+      });
+      _contentId = startedContentId;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kPrefContentId, startedContentId);
+
+      await for (final event
+          in apiClient.watchExtractionProgress(startedContentId)) {
         if (!mounted) break;
         final type = event['type'] as String?;
 
@@ -2679,12 +2690,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             });
           }
         } else if (type == 'result') {
-          final resultContentId = event['content_id'] as String?;
-          if (resultContentId != null) {
-            _contentId = resultContentId;
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setString(_kPrefContentId, resultContentId);
-          }
+          // content_id는 추출 시작 시점에 이미 확보해 저장했으므로 여기서는
+          // 다시 반영할 필요가 없다.
           final eventCount = (event['event_count'] as num?)?.toInt() ?? 0;
           final charCount =
               (event['character_count'] as num?)?.toInt() ??

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -327,71 +328,30 @@ class ApiClient {
     Map<String, dynamic> data,
   ) async => await _post('/content/extract-structure', data: data);
 
-  /// 유료 추출 (SSE 스트리밍) — 보석 1개 소모
-  /// 반환 스트림: progress / result / error 이벤트 Map
-  Stream<Map<String, dynamic>> extractContentStructureStream(
+  /// 유료 추출 시작 (백그라운드 + Firestore 리스너) — 보석 2개 소모.
+  /// 서버가 즉시 content_id만 반환하고 연결을 닫으므로 Cloud Run 요청
+  /// timeout의 영향을 받지 않는다. 실제 진행 상황은 [watchExtractionProgress]로
+  /// contents_public/{content_id}.extraction_progress 필드를 구독해 받는다.
+  Future<String> startContentStructureExtraction(
     Map<String, dynamic> data,
-  ) async* {
-    final user = _auth.currentUser;
-    final token = user != null ? await user.getIdToken() : null;
+  ) async {
+    final res = await _post('/content/extract-structure-async', data: data);
+    return res['content_id'] as String;
+  }
 
-    final url = Uri.parse('$baseUrl/content/extract-structure-stream');
-    final request = http.Request('POST', url);
-    request.headers['Content-Type'] = 'application/json';
-    if (token != null) request.headers['Authorization'] = 'Bearer $token';
-    request.body = jsonEncode(data);
-
-    final client = http.Client();
-    try {
-      final streamedResponse = await client.send(request);
-      if (streamedResponse.statusCode != 200) {
-        final body = await streamedResponse.stream.bytesToString();
-        throw ApiException(
-          streamedResponse.statusCode,
-          _parseSseErrorDetail(body, streamedResponse.statusCode),
-        );
-      }
-
-      final buffer = StringBuffer();
-      await for (final chunk
-          in streamedResponse.stream.transform(utf8.decoder)) {
-        buffer.write(chunk);
-        var text = buffer.toString();
-
-        while (text.contains('\n\n')) {
-          final idx = text.indexOf('\n\n');
-          final block = text.substring(0, idx);
-          text = text.substring(idx + 2);
-          for (final line in block.split('\n')) {
-            if (line.startsWith('data: ')) {
-              final jsonStr = line.substring(6).trim();
-              if (jsonStr.isNotEmpty) {
-                try {
-                  yield jsonDecode(jsonStr) as Map<String, dynamic>;
-                } catch (_) {}
-              }
-            }
-          }
-        }
-        buffer.clear();
-        buffer.write(text);
-      }
-
-      final remaining = buffer.toString().trim();
-      if (remaining.isNotEmpty) {
-        for (final line in remaining.split('\n')) {
-          if (line.startsWith('data: ')) {
-            final jsonStr = line.substring(6).trim();
-            if (jsonStr.isNotEmpty) {
-              try {
-                yield jsonDecode(jsonStr) as Map<String, dynamic>;
-              } catch (_) {}
-            }
-          }
-        }
-      }
-    } finally {
-      client.close();
+  /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 구독한다.
+  /// extract-structure-stream과 동일한 이벤트(progress/result/error)를 방출하며,
+  /// result 또는 error 이벤트를 방출한 뒤 스트림을 닫는다. 리스너 특성상 앱이
+  /// 백그라운드로 전환되거나 네트워크가 잠시 끊겨도 재연결 시 최신 상태를 이어받는다.
+  Stream<Map<String, dynamic>> watchExtractionProgress(String contentId) async* {
+    final docRef =
+        FirebaseFirestore.instance.collection('contents_public').doc(contentId);
+    await for (final snap in docRef.snapshots()) {
+      final progress = snap.data()?['extraction_progress'] as Map<String, dynamic>?;
+      if (progress == null) continue;
+      yield progress;
+      final type = progress['type'] as String?;
+      if (type == 'result' || type == 'error') return;
     }
   }
 
@@ -970,6 +930,12 @@ class ApiClient {
       query: {'limit': limit},
     );
     return (res as Map?)?['messages'] as List? ?? [];
+  }
+
+  /// 플레이 중 채팅/DM을 Firestore 리스너로 실시간으로 이미 봤을 때, 목록을
+  /// 다시 불러오지 않고 읽음 시각만 갱신한다. channel: "party" | "dm"
+  Future<void> markMessagesRead(String instanceId, String channel) async {
+    await _post('/multi/$instanceId/messages/read', data: {'channel': channel});
   }
 
   // ── Party Media ─────────────────────────────────────────

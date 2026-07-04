@@ -408,6 +408,11 @@ class MultiInstance {
   final bool isPublic;
   final String roomName;
   final bool isFreePlay;
+  final String gameLanguage;
+  // 본인의 최신 씬 생성 실패 알림(있을 때만). Room SSE 스트림에서만 채워지며,
+  // display_scene은 성공한 최종 씬만 담기 때문에 실패는 이 필드로 분리해서 받는다.
+  final String? errorNotificationId;
+  final String? errorNotificationBody;
 
   const MultiInstance({
     required this.instanceId,
@@ -433,6 +438,9 @@ class MultiInstance {
     this.isPublic = true,
     this.roomName = '',
     this.isFreePlay = false,
+    this.gameLanguage = 'ko',
+    this.errorNotificationId,
+    this.errorNotificationBody,
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -479,6 +487,9 @@ class MultiInstance {
       isPublic: json['is_public'] as bool? ?? true,
       roomName: json['room_name'] as String? ?? '',
       isFreePlay: (json['layer2_state'] as Map?)?['free_play'] == true,
+      gameLanguage: json['game_language'] as String? ?? 'ko',
+      errorNotificationId: (json['error_notification'] as Map?)?['id'] as String?,
+      errorNotificationBody: (json['error_notification'] as Map?)?['body'] as String?,
     );
   }
 
