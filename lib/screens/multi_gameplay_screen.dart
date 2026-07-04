@@ -1748,7 +1748,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 style: TextStyle(color: context.colors.textTertiary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () async {
               Navigator.pop(ctx);
               final contentId = room?.contentId ?? '';

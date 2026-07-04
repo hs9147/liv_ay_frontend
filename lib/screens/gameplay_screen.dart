@@ -168,6 +168,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             ),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppLocalizations.of(context).gameEndButton),
           ),
