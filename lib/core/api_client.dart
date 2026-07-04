@@ -932,6 +932,12 @@ class ApiClient {
     return (res as Map?)?['messages'] as List? ?? [];
   }
 
+  /// 플레이 중 채팅/DM을 Firestore 리스너로 실시간으로 이미 봤을 때, 목록을
+  /// 다시 불러오지 않고 읽음 시각만 갱신한다. channel: "party" | "dm"
+  Future<void> markMessagesRead(String instanceId, String channel) async {
+    await _post('/multi/$instanceId/messages/read', data: {'channel': channel});
+  }
+
   // ── Party Media ─────────────────────────────────────────
   Future<Map<String, dynamic>> sharePartyMedia(
     String instanceId,
