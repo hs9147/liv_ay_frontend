@@ -898,6 +898,7 @@ class AppLocalizations {
   String get ugcExtractCancelConfirmMessage => _t('ugcExtractCancelConfirmMessage');
   String get ugcExtractCancelWaitButton => _t('ugcExtractCancelWaitButton');
   String get ugcExtractBackgroundButton => _t('ugcExtractBackgroundButton');
+  String get ugcExtractStopButton => _t('ugcExtractStopButton');
   String get ugcExtractNoRefundNotice => _t('ugcExtractNoRefundNotice');
   String get ugcExtractPaidTitle => _t('ugcExtractPaidTitle');
   String get ugcExtractPaidConfirmExisting =>
@@ -1630,6 +1631,7 @@ class AppLocalizations {
     'ugcExtractCancelConfirmMessage': '상세 추출 진행 중입니다. 백그라운드에서 계속 진행하거나 추출을 취소할 수 있습니다.',
     'ugcExtractCancelWaitButton': '계속 대기',
     'ugcExtractBackgroundButton': '백그라운드에서 진행',
+    'ugcExtractStopButton': '추출 중단',
     'ugcExtractNoRefundNotice': '실행 중인 AI 호출은 취소되지 않으며, 추출을 중단해도 보석은 환불되지 않습니다.',
     'ugcExtractPaidTitle': '정밀 추출',
     'ugcExtractPaidConfirmExisting':
@@ -2657,6 +2659,7 @@ class AppLocalizations {
     'ugcExtractCancelConfirmMessage': 'Detailed extraction is in progress. You can let it continue in the background or cancel it.',
     'ugcExtractCancelWaitButton': 'Keep Waiting',
     'ugcExtractBackgroundButton': 'Continue in Background',
+    'ugcExtractStopButton': 'Stop Extraction',
     'ugcExtractNoRefundNotice': 'The AI call already in progress cannot be cancelled, and gems are not refunded if you stop the extraction.',
     'ugcExtractPaidTitle': 'Precision Extract',
     'ugcExtractPaidConfirmExisting':
@@ -3690,6 +3693,7 @@ class AppLocalizations {
     'ugcExtractCancelConfirmMessage': '詳細抽出が進行中です。バックグラウンドで続行するか、抽出をキャンセルできます。',
     'ugcExtractCancelWaitButton': '待機を続ける',
     'ugcExtractBackgroundButton': 'バックグラウンドで続行',
+    'ugcExtractStopButton': '抽出を中断',
     'ugcExtractNoRefundNotice': '実行中のAI呼び出しはキャンセルされず、抽出を中断しても宝石は返金されません。',
     'ugcExtractPaidTitle': '精密抽出',
     'ugcExtractPaidConfirmExisting': '現在のコンテンツがAI結果で置き換えられます。\n既存のエピソードは削除されます。\n結果は自動保存されます。\n2ジェムが消費されます。',
@@ -4634,6 +4638,7 @@ class AppLocalizations {
     'ugcExtractCancelConfirmMessage': '详细提取正在进行中。可以让它在后台继续，或取消提取。',
     'ugcExtractCancelWaitButton': '继续等待',
     'ugcExtractBackgroundButton': '在后台继续',
+    'ugcExtractStopButton': '中断提取',
     'ugcExtractNoRefundNotice': '正在执行的AI调用无法取消，中断提取也不会退还宝石。',
     'ugcExtractPaidTitle': '精密提取',
     'ugcExtractPaidConfirmExisting': '当前内容将被AI结果替换。\n现有剧集将被删除。\n结果将自动保存。\n将消耗2宝石。',
