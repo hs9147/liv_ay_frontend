@@ -2858,7 +2858,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'cancel'),
             child: Text(
-              l10n.cancel,
+              l10n.ugcExtractStopButton,
               style: TextStyle(color: context.colors.error),
             ),
           ),
