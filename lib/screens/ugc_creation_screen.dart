@@ -4803,9 +4803,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
           if (_entryExtractionLocked)
             Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {},
+              child: IgnorePointer(
                 child: Container(
                   color: context.colors.scaffoldBg.withOpacity(0.92),
                   child: Center(

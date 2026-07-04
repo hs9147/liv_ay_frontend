@@ -340,8 +340,8 @@ class ApiClient {
   }
 
   /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 구독한다.
-  /// extract-structure-stream과 동일한 이벤트(progress/result/error)를 방출하며,
-  /// result 또는 error 이벤트를 방출한 뒤 스트림을 닫는다. 리스너 특성상 앱이
+  /// progress/result/error 이벤트를 방출하며, result 또는 error 이벤트를
+  /// 방출한 뒤 스트림을 닫는다. 리스너 특성상 앱이
   /// 백그라운드로 전환되거나 네트워크가 잠시 끊겨도 재연결 시 최신 상태를 이어받는다.
   Stream<Map<String, dynamic>> watchExtractionProgress(String contentId) async* {
     final docRef =
