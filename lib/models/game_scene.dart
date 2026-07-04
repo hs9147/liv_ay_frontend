@@ -12,7 +12,6 @@ class GameScene {
   final int coinBalance;
   final int turnCount;
   final String? warningMessage;
-  final String? warningId;
   final bool gameClear;
   final bool freePlay;
   final String? endingStory;
@@ -25,7 +24,6 @@ class GameScene {
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
     this.coinBalance = 0, this.turnCount = 0,
     this.warningMessage,
-    this.warningId,
     this.gameClear = false,
     this.freePlay = false,
     this.endingStory,
@@ -57,7 +55,6 @@ class GameScene {
       coinBalance: (json['coin_balance'] as num?)?.toInt() ?? 0,
       turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
       warningMessage: json['warning_message'] as String?,
-      warningId: json['warning_id'] as String?,
       gameClear: json['game_clear'] == true,
       freePlay: json['free_play'] == true,
       endingStory: json['ending_story'] as String?,
