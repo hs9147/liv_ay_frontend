@@ -2768,11 +2768,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
-  /// 상세 추출 진행 중 화면을 나가려 할 때 취소 확인.
-  /// true면 추출을 포기하고 나가는 것에 동의한 것.
-  Future<bool> _confirmCancelExtraction() async {
+  /// 추출 진행 중 화면을 나가려 할 때 선택지를 묻는다.
+  /// 반환값: 'background'(백그라운드에서 계속 진행하고 나가기), 'cancel'(추출 취소하고
+  /// 나가기), null(계속 보기 — 화면에 남음).
+  Future<String?> _confirmLeaveDuringExtraction() async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<bool>(
+    return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
@@ -2797,14 +2798,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(ctx, null),
             child: Text(
               l10n.ugcExtractCancelWaitButton,
               style: TextStyle(color: context.colors.textTertiary),
             ),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => Navigator.pop(ctx, 'background'),
+            child: Text(
+              l10n.ugcExtractBackgroundButton,
+              style: TextStyle(color: context.colors.info),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'cancel'),
             child: Text(
               l10n.cancel,
               style: TextStyle(color: context.colors.error),
@@ -2813,7 +2821,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ],
       ),
     );
-    return result ?? false;
   }
 
   Widget _buildPaidExtractionComplete() {
@@ -4541,11 +4548,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       onPopInvokedWithResult: (bool didPop, _) async {
         if (didPop) return;
         if (_isPaidExtracting) {
-          final cancelExtraction = await _confirmCancelExtraction();
-          if (!cancelExtraction) return;
-          if (_contentId != null) {
+          final action = await _confirmLeaveDuringExtraction();
+          if (action == null) return;
+          if (action == 'cancel' && _contentId != null) {
             unawaited(apiClient.cancelExtraction(_contentId!).catchError((_) {}));
           }
+          // action == 'background': 아무것도 하지 않고 나간다 — 추출은 서버에서
+          // 계속 진행되며, 완료되면 creation hub의 is_extracting 표시가 해제된다.
           if (context.mounted) Navigator.of(context).pop();
           return;
         }
