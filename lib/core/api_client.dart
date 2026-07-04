@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -328,10 +327,10 @@ class ApiClient {
     Map<String, dynamic> data,
   ) async => await _post('/content/extract-structure', data: data);
 
-  /// 유료 추출 시작 (백그라운드 + Firestore 리스너) — 보석 2개 소모.
+  /// 유료 추출 시작 (백그라운드) — 보석 2개 소모.
   /// 서버가 즉시 content_id만 반환하고 연결을 닫으므로 Cloud Run 요청
-  /// timeout의 영향을 받지 않는다. 실제 진행 상황은 [watchExtractionProgress]로
-  /// contents_public/{content_id}.extraction_progress 필드를 구독해 받는다.
+  /// timeout의 영향을 받지 않는다. 실제 진행 상황은 [pollExtractionProgress]로
+  /// 주기적으로 조회한다.
   Future<String> startContentStructureExtraction(
     Map<String, dynamic> data,
   ) async {
@@ -339,20 +338,13 @@ class ApiClient {
     return res['content_id'] as String;
   }
 
-  /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 구독한다.
-  /// progress/result/error 이벤트를 방출하며, result 또는 error 이벤트를
-  /// 방출한 뒤 스트림을 닫는다. 리스너 특성상 앱이
-  /// 백그라운드로 전환되거나 네트워크가 잠시 끊겨도 재연결 시 최신 상태를 이어받는다.
-  Stream<Map<String, dynamic>> watchExtractionProgress(String contentId) async* {
-    final docRef =
-        FirebaseFirestore.instance.collection('contents_public').doc(contentId);
-    await for (final snap in docRef.snapshots()) {
-      final progress = snap.data()?['extraction_progress'] as Map<String, dynamic>?;
-      if (progress == null) continue;
-      yield progress;
-      final type = progress['type'] as String?;
-      if (type == 'result' || type == 'error') return;
-    }
+  /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 한 번 조회한다.
+  /// 서버 메모리의 최신 스냅샷을 즉시 반환하는 폴링용 호출이라, 호출이 타임아웃되거나
+  /// 실패해도 그냥 다시 호출하면 된다(멱등). result 또는 error를 받을 때까지
+  /// 호출자가 반복 호출해야 한다.
+  Future<Map<String, dynamic>> pollExtractionProgress(String contentId) async {
+    final res = await _get('/content/$contentId/extraction/progress');
+    return res as Map<String, dynamic>;
   }
 
   /// 진행 중인 상세 추출 취소 요청 (AI 호출 도중에는 다음 단계 경계에서 중단됨)

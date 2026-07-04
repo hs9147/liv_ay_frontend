@@ -2536,11 +2536,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  /// contentId의 상세 추출 진행 상황을 구독하며 [_paidExtractStage] 등 진행률
-  /// 상태를 갱신한다. result/error를 받으면 스트림이 끝나며, error는 예외로 던진다.
+  static const _kExtractPollInterval = Duration(seconds: 1);
+
+  /// contentId의 상세 추출 진행 상황을 주기적으로 폴링하며 [_paidExtractStage] 등
+  /// 진행률 상태를 갱신한다. result를 받으면 폴링을 멈추고, error는 예외로 던진다.
+  /// 폴링 호출이 타임아웃되거나 네트워크 오류가 나도 그냥 잠시 후 다시 호출한다
+  /// (매 호출이 서버 메모리의 최신 스냅샷을 멱등적으로 반환하므로 안전하다).
   Future<void> _consumeExtractionProgress(String contentId) async {
-    await for (final event in apiClient.watchExtractionProgress(contentId)) {
-      if (!mounted) break;
+    while (true) {
+      if (!mounted) return;
+      Map<String, dynamic> event;
+      try {
+        event = await apiClient.pollExtractionProgress(contentId);
+      } catch (_) {
+        await Future.delayed(_kExtractPollInterval);
+        continue;
+      }
+      if (!mounted) return;
       final type = event['type'] as String?;
 
       if (type == 'progress') {
@@ -2572,16 +2584,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             (event['character_count'] as num?)?.toInt() ??
             (event['char_count'] as num?)?.toInt() ??
             0;
-        if (mounted) {
-          setState(() {
-            _evalResult = null;
-            _paidExtractionComplete = true;
-            _paidExtractEventCount = eventCount;
-            _paidExtractCharCount = charCount;
-          });
-          await _refreshContent();
-          await _updateEntrySnapshot();
-        }
+        setState(() {
+          _evalResult = null;
+          _paidExtractionComplete = true;
+          _paidExtractEventCount = eventCount;
+          _paidExtractCharCount = charCount;
+        });
+        await _refreshContent();
+        await _updateEntrySnapshot();
+        return;
       } else if (type == 'error') {
         throw ApiException(
           500,
@@ -2589,6 +2600,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               AppLocalizations.of(context).ugcExtractError,
         );
       }
+
+      await Future.delayed(_kExtractPollInterval);
     }
   }
 
