@@ -36,6 +36,9 @@ class MultiGameState {
   final bool isWaiting;        // sync 모드: 다른 파티원 제출 대기 중
   final GameScene? soloScene;  // 개인행동 중 별도 장면
   final String? warningMessage; // 안전 필터 경고 메시지
+  // warningMessage와 함께 오는 발생 식별자. 같은 경고 문구가 문서에 남아있는
+  // 동안 무관한 스냅샷이 재전달돼도(재연결 등) 이미 본 경고인지 구분하는 데 쓴다.
+  final String? warningId;
   final bool isSelectingCharacter;
   final bool isTogglingSolo;
 
@@ -46,6 +49,7 @@ class MultiGameState {
     this.isWaiting = false,
     this.soloScene,
     this.warningMessage,
+    this.warningId,
     this.isSelectingCharacter = false,
     this.isTogglingSolo = false,
   });
@@ -57,6 +61,7 @@ class MultiGameState {
     bool? isWaiting,
     GameScene? Function()? soloScene,
     String? Function()? warningMessage,
+    String? Function()? warningId,
     bool? isSelectingCharacter,
     bool? isTogglingSolo,
   }) => MultiGameState(
@@ -66,6 +71,7 @@ class MultiGameState {
     isWaiting: isWaiting ?? this.isWaiting,
     soloScene: soloScene != null ? soloScene() : this.soloScene,
     warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
+    warningId: warningId != null ? warningId() : this.warningId,
     isSelectingCharacter: isSelectingCharacter ?? this.isSelectingCharacter,
     isTogglingSolo: isTogglingSolo ?? this.isTogglingSolo,
   );
@@ -486,6 +492,9 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
                     isWaiting: _shouldKeepWaiting(room),
                     warningMessage: partyScene?.warningMessage != null
                         ? () => partyScene!.warningMessage
+                        : null,
+                    warningId: partyScene?.warningId != null
+                        ? () => partyScene!.warningId
                         : null,
                   );
                 } catch (e) {

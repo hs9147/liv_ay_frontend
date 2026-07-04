@@ -755,7 +755,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         ref.read(multiGameProvider.notifier).clearError();
       }
       final warning = next.warningMessage;
-      if (warning != null && warning != prev?.warningMessage && mounted) {
+      // warningId가 있는 경고(멀티 파티 씬 생성 실패 등, SSE로 반복 전달될 수 있음)는
+      // id로 "이미 본 경고"인지 판단하고, id가 없는 경고(직접 응답으로 오는 안전 필터
+      // 경고 등)는 기존처럼 문구 자체로 판단한다.
+      final warningChanged = next.warningId != null
+          ? next.warningId != prev?.warningId
+          : warning != prev?.warningMessage;
+      if (warning != null && warningChanged && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
