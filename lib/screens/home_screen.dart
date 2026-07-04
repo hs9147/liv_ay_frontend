@@ -1823,66 +1823,78 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: context.colors.cardBgElevated,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: context.colors.info, width: 2),
-                    image: DecorationImage(
-                      image: NetworkImage(
-                        content.thumbnailUrl ??
-                            'https://via.placeholder.com/800x400/1E1E2C/FFFFFF?text=No+Image',
-                      ),
-                      fit: BoxFit.cover,
-                    ),
+                    image: content.thumbnailUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(content.thumbnailUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                   ),
-                  alignment: Alignment.bottomLeft,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
                     children: [
-                      _AutoScrollTitle(
-                        text: content.title,
-                        active: _selectedFeaturedId == content.contentId,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: context.colors.textPrimary,
-                          shadows: const [Shadow(color: Colors.black, blurRadius: 10)],
+                      if (content.thumbnailUrl == null)
+                        Center(
+                          child: Icon(Icons.auto_stories, color: context.colors.textHint, size: 64),
                         ),
-                      ),
-                      if (content.authorNickname.isNotEmpty)
-                        Text(
-                          '@${content.authorNickname}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: context.colors.textSecondary,
-                            shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
-                          ),
-                        ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${AppLocalizations.of(context).homeFeaturedEvalScore} ${content.evalScore}',
-                        style: TextStyle(
-                          color: context.colors.info,
-                          fontWeight: FontWeight.bold,
-                          shadows: const [Shadow(color: Colors.black, blurRadius: 5)],
-                        ),
-                      ),
-                      if (content.authorIsProCreator && content.ratingCount > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Row(
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.star, color: context.colors.warning, size: 14),
-                              const SizedBox(width: 3),
-                              Text(
-                                '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
+                              _AutoScrollTitle(
+                                text: content.title,
+                                active: _selectedFeaturedId == content.contentId,
                                 style: TextStyle(
-                                  color: context.colors.textSecondary,
-                                  fontSize: 11,
-                                  shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: context.colors.textPrimary,
+                                  shadows: const [Shadow(color: Colors.black, blurRadius: 10)],
                                 ),
                               ),
+                              if (content.authorNickname.isNotEmpty)
+                                Text(
+                                  '@${content.authorNickname}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.colors.textSecondary,
+                                    shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
+                                  ),
+                                ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${AppLocalizations.of(context).homeFeaturedEvalScore} ${content.evalScore}',
+                                style: TextStyle(
+                                  color: context.colors.info,
+                                  fontWeight: FontWeight.bold,
+                                  shadows: const [Shadow(color: Colors.black, blurRadius: 5)],
+                                ),
+                              ),
+                              if (content.authorIsProCreator && content.ratingCount > 0)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.star, color: context.colors.warning, size: 14),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
+                                        style: TextStyle(
+                                          color: context.colors.textSecondary,
+                                          fontSize: 11,
+                                          shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                             ],
                           ),
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -1980,17 +1992,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Container(
                               width: double.infinity,
                               decoration: BoxDecoration(
+                                color: context.colors.cardBgElevated,
                                 borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(11),
                                 ),
-                                image: DecorationImage(
-                                  image: NetworkImage(
-                                    content.thumbnailUrl ??
-                                        'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Trending',
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
+                                image: content.thumbnailUrl != null
+                                    ? DecorationImage(
+                                        image: NetworkImage(content.thumbnailUrl!),
+                                        fit: BoxFit.cover,
+                                      )
+                                    : null,
                               ),
+                              child: content.thumbnailUrl == null
+                                  ? Center(
+                                      child: Icon(Icons.auto_stories, color: context.colors.textHint, size: 40),
+                                    )
+                                  : null,
                             ),
                             if (content.isAdult)
                               const Positioned(
@@ -2168,21 +2185,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     borderRadius: const BorderRadius.vertical(
                                       top: Radius.circular(11),
                                     ),
-                                    child: CachedNetworkImage(
-                                      imageUrl:
-                                          content.thumbnailUrl ??
-                                          'https://via.placeholder.com/300x300/2A2A3E/FFFFFF?text=Recent',
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      fit: BoxFit.cover,
-                                      errorWidget: (_, _, _) => Center(
-                                        child: Icon(
-                                          Icons.image,
-                                          color: context.colors.border,
-                                          size: 42,
-                                        ),
-                                      ),
-                                    ),
+                                    child: content.thumbnailUrl != null
+                                        ? CachedNetworkImage(
+                                            imageUrl: content.thumbnailUrl!,
+                                            width: double.infinity,
+                                            height: double.infinity,
+                                            fit: BoxFit.cover,
+                                            errorWidget: (_, _, _) => Container(
+                                              color: context.colors.cardBgElevated,
+                                              alignment: Alignment.center,
+                                              child: Icon(
+                                                Icons.auto_stories,
+                                                color: context.colors.textHint,
+                                                size: 42,
+                                              ),
+                                            ),
+                                          )
+                                        : Container(
+                                            width: double.infinity,
+                                            height: double.infinity,
+                                            color: context.colors.cardBgElevated,
+                                            alignment: Alignment.center,
+                                            child: Icon(
+                                              Icons.auto_stories,
+                                              color: context.colors.textHint,
+                                              size: 42,
+                                            ),
+                                          ),
                                   ),
                                   if (content.isAdult)
                                     const Positioned(
