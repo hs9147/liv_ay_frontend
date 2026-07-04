@@ -335,19 +335,12 @@ Future<void> _onNewContent() async {
                                   ),
                                 ],
                               ),
-                              onTap: isExtracting
-                                  ? () => ScaffoldMessenger.of(ctx).showSnackBar(
-                                        SnackBar(
-                                          content: Text(AppLocalizations.of(ctx)
-                                              .creatorExtractingBlockedMsg),
-                                        ),
-                                      )
-                                  : () => Navigator.push(
-                                        ctx,
-                                        MaterialPageRoute(
-                                          builder: (_) => UGCCreationScreen(contentId: id),
-                                        ),
-                                      ).then((_) => _loadMyWorks()),
+                              onTap: () => Navigator.push(
+                                    ctx,
+                                    MaterialPageRoute(
+                                      builder: (_) => UGCCreationScreen(contentId: id),
+                                    ),
+                                  ).then((_) => _loadMyWorks()),
                             );
                           },
                         ),
