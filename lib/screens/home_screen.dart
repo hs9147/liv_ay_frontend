@@ -1650,16 +1650,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           width: double.infinity,
                           height: double.infinity,
                           errorWidget: (_, __, ___) => Container(
+                            width: double.infinity,
+                            height: double.infinity,
                             color: context.colors.cardBgElevated,
+                            alignment: Alignment.center,
                             child: Icon(
-                              Icons.image,
+                              Icons.auto_stories,
                               color: context.colors.textHint,
                               size: 40,
                             ),
                           ),
                         )
                       : Container(
+                          width: double.infinity,
+                          height: double.infinity,
                           color: context.colors.cardBgElevated,
+                          alignment: Alignment.center,
                           child: Icon(
                             Icons.auto_stories,
                             color: context.colors.textHint,
