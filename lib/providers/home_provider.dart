@@ -3,27 +3,36 @@ import '../models/content_summary.dart';
 import '../core/api_client.dart';
 import 'user_provider.dart';
 
-// 기대작/인기작은 서버 집계가 1시간 단위로만 바뀌므로, 그보다 자주 새로고침할
-// 필요가 없다. 마지막 성공 조회 시각을 기록해두고, 홈 새로고침 시 아직
-// 캐시가 유효하면(1시간 이내) invalidate를 건너뛰어 불필요한 재조회를 막는다.
-const sectionCacheTtl = Duration(hours: 1);
+// 홈 화면 목록(기대작/인기작/신작)은 백엔드에도 자체 TTL 캐시가 있어(기대작·인기작
+// 1시간, 신작 10분) 그보다 자주 새로고침해도 서버 응답 자체가 잘 바뀌지 않는다.
+// 마지막 성공 조회 시각을 기록해두고, 홈 새로고침 시 아직 캐시가 유효하면(5분 이내)
+// invalidate를 건너뛰어 불필요한 재조회를 막는다.
+const sectionCacheTtl = Duration(minutes: 5);
 DateTime? _featuredFetchedAt;
 DateTime? _trendingFetchedAt;
+DateTime? _recentFetchedAt;
 
 bool _isSectionCacheStale(DateTime? fetchedAt) =>
     fetchedAt == null || DateTime.now().difference(fetchedAt) >= sectionCacheTtl;
 
-/// 기대작 캐시가 유효하면(1시간 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
+/// 기대작 캐시가 유효하면(5분 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
 void invalidateFeaturedIfStale(WidgetRef ref) {
   if (_isSectionCacheStale(_featuredFetchedAt)) {
     ref.invalidate(featuredContentsProvider);
   }
 }
 
-/// 인기작 캐시가 유효하면(1시간 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
+/// 인기작 캐시가 유효하면(5분 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
 void invalidateTrendingIfStale(WidgetRef ref) {
   if (_isSectionCacheStale(_trendingFetchedAt)) {
     ref.invalidate(trendingContentsProvider);
+  }
+}
+
+/// 신작 캐시가 유효하면(5분 이내) 그대로 두고, 만료됐을 때만 새로고침한다.
+void invalidateRecentIfStale(WidgetRef ref) {
+  if (_isSectionCacheStale(_recentFetchedAt)) {
+    ref.invalidate(recentContentsProvider);
   }
 }
 
@@ -104,10 +113,12 @@ final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async 
     category: user.preferredCategory, playMode: user.preferredPlayMode,
   );
   final items = (data['items'] as List?) ?? [];
-  return items
+  final result = items
       .map((e) => ContentSummary.fromJson(e as Map<String, dynamic>))
       .where((c) => c.status == 'published')
       .toList();
+  _recentFetchedAt = DateTime.now();
+  return result;
 });
 
 // 인기 검색어 top 10

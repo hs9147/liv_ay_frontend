@@ -202,7 +202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _fullRefresh() async {
     invalidateFeaturedIfStale(ref);
     invalidateTrendingIfStale(ref);
-    ref.invalidate(recentContentsProvider);
+    invalidateRecentIfStale(ref);
     ref.invalidate(gameSessionsProvider);
     Future<void> ignoreErr(Future<dynamic> f) async {
       try {
