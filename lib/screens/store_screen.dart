@@ -160,7 +160,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).storePurchaseFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -231,7 +231,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).storeExchangeFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -297,7 +297,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).storePurchaseFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }

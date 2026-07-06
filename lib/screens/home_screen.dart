@@ -621,7 +621,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SnackBar(
           content: Text(
             (e.error is ApiException)
-                ? (e.error as ApiException).message
+                ? (e.error as ApiException).localizedMessage(context)
                 : AppLocalizations.of(context).homeGameStartFailed,
           ),
         ),

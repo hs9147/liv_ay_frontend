@@ -1137,7 +1137,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (mounted) {
         final msg = (e.error is ApiException)
-            ? (e.error as ApiException).message
+            ? (e.error as ApiException).localizedMessage(context)
             : AppLocalizations.of(context).ugcAutoSaveError;
         ScaffoldMessenger.of(
           context,
@@ -1179,7 +1179,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return false;
@@ -1435,7 +1435,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           : code == 403
               ? l10n.ugcCharMergeError403
               : (e.error is ApiException)
-                  ? (e.error as ApiException).message
+                  ? (e.error as ApiException).localizedMessage(context)
                   : l10n.ugcCharMergeErrorNetwork;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -1473,7 +1473,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcRegisterError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -1542,7 +1542,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).authGenericError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -2057,7 +2057,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
         final msg = (e.error is ApiException)
-            ? (e.error as ApiException).message
+            ? (e.error as ApiException).localizedMessage(context)
             : AppLocalizations.of(context).ugcImageGenError;
         ScaffoldMessenger.of(
           context,
@@ -2280,7 +2280,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
         final msg = (e.error is ApiException)
-            ? (e.error as ApiException).message
+            ? (e.error as ApiException).localizedMessage(context)
             : AppLocalizations.of(context).ugcImageGenError;
         ScaffoldMessenger.of(
           context,
@@ -2528,7 +2528,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcExtractError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -2777,7 +2777,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcExtractPaidError;
       await _showExtractErrorAndLeave(msg);
     } catch (e) {
@@ -3196,7 +3196,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return false;
@@ -3269,7 +3269,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcSaveError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return false;
@@ -3331,7 +3331,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).ugcRegisterError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -3384,7 +3384,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : l10n.ugcEpisodeDeleteError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -4926,7 +4926,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       } on DioException catch (e) {
         if (!mounted) return;
         final msg = (e.error is ApiException)
-            ? (e.error as ApiException).message
+            ? (e.error as ApiException).localizedMessage(context)
             : AppLocalizations.of(context).ugcUnownedItemPurchaseError;
         ScaffoldMessenger.of(
           context,

@@ -742,7 +742,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           case MultiGameErrorType.conflict:
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(error.message),
+                content: Text(error.localizedMessage(context)),
               ),
             );
           case MultiGameErrorType.network:
@@ -802,7 +802,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final displayScene = hasSoloScene ? state.soloScene : scene;
     final isAsync = room.gameMode == 'async';
     final isSoloMode = myMember?.status == MemberStatus.solo;
-    final soloEnabled = room.individualActivityAllowed || room.tempSoloAllowed;
+    final soloEnabled = room.tempSoloAllowed;
     final otherMembers = party.members.values
         .where((m) => m.uid != uid && m.isActive)
         .toList();
