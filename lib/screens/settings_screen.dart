@@ -43,7 +43,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).settingsSaveFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } catch (_) {

@@ -4,13 +4,30 @@ import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
+import '../l10n/app_localizations.dart';
+
 // 커스텀 예외 클래스 (UI에서 캐치하기 위함)
+// code/params가 있으면 백엔드가 구조화된 에러(코드화된 detail)를 보낸 것으로,
+// localizedMessage()로 로컬라이즈해 표시한다. code가 없으면(마이그레이션 전
+// 백엔드 응답) message를 그대로 표시하는 기존 동작을 유지한다.
 class ApiException implements Exception {
   final int statusCode;
   final String message;
-  ApiException(this.statusCode, this.message);
+  final String? code;
+  final Map<String, dynamic> params;
+  ApiException(this.statusCode, this.message, {this.code, this.params = const {}});
+}
+
+extension ApiExceptionL10n on ApiException {
+  /// 코드가 있고 매핑이 존재하면 로컬라이즈된 문자열을, 아니면 원문 message를 반환.
+  String localizedMessage(BuildContext context) {
+    final c = code;
+    if (c == null) return message;
+    return AppLocalizations.of(context).errorMessageOrNull(c, params) ?? message;
+  }
 }
 
 // AI 호출 등 처리 시간이 길어 백그라운드 전환 중 타임아웃/네트워크 오류가 나기 쉬운
@@ -129,6 +146,21 @@ class ApiClient {
 
         final data = e.response?.data;
         final rawDetail = data is Map ? data['detail'] : null;
+
+        // 구조화된 에러: {"code": "ITEM_NOT_FOUND", "params": {...}} — errorMessages.resolve()가 로컬라이즈한다.
+        if (rawDetail is Map && rawDetail['code'] is String) {
+          final code = rawDetail['code'] as String;
+          final params = rawDetail['params'] is Map
+              ? Map<String, dynamic>.from(rawDetail['params'] as Map)
+              : <String, dynamic>{};
+          return handler.reject(
+            DioException(
+              requestOptions: requestOptions,
+              response: e.response,
+              error: ApiException(statusCode ?? 500, code, code: code, params: params),
+            ),
+          );
+        }
 
         final String detail = rawDetail is List
             ? rawDetail

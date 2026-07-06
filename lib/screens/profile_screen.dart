@@ -252,7 +252,7 @@ class ProfileScreen extends ConsumerWidget {
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : l10n.myPageNicknameChangeFailed;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
@@ -268,7 +268,7 @@ class ProfileScreen extends ConsumerWidget {
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : AppLocalizations.of(context).myPageNsfwChangeFailed;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
@@ -313,7 +313,7 @@ class ProfileScreen extends ConsumerWidget {
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : l10n.myPageAdultVerifTitle;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
@@ -358,7 +358,7 @@ class ProfileScreen extends ConsumerWidget {
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : l10n.myPageWithdrawTitle;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
@@ -395,7 +395,7 @@ class ProfileScreen extends ConsumerWidget {
     } on DioException catch (e) {
       if (!context.mounted) return;
       final msg = e.error is ApiException
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : l10n.navCancelDeletionError;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red),

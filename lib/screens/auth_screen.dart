@@ -598,7 +598,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     } on DioException catch (e) {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : '회원가입 중 서버 오류가 발생했습니다.';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       await FirebaseAuth.instance.signOut();
@@ -936,7 +936,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             } on DioException catch (e) {
               if (!ctx.mounted) return;
               final msg = (e.error is ApiException)
-                  ? (e.error as ApiException).message
+                  ? (e.error as ApiException).localizedMessage(ctx)
                   : AppLocalizations.of(ctx).authGenericError;
               if (ctx.mounted)
                 setSheet(() {

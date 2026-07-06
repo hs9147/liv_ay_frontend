@@ -64,7 +64,7 @@ class _ReportScreenState extends State<ReportScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
-          ? (e.error as ApiException).message
+          ? (e.error as ApiException).localizedMessage(context)
           : l10n.reportFailed;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
