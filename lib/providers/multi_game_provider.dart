@@ -6,7 +6,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:flutter/widgets.dart';
+
 import '../core/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../models/game_scene.dart';
 
@@ -14,17 +17,25 @@ import '../models/game_scene.dart';
 
 enum MultiGameErrorType {
   insufficientCoin, // 402 또는 코인 부족
-  gameInactive,     // 400: 게임이 활성 상태가 아님
+  gameInactive,     // 400 + code == GAME_NOT_ACTIVE: 방/게임이 실제로 종료된 경우
   permissionDenied, // 403: 권한 없음 (조용히 무시)
-  conflict,         // 409: 중복 선택 등 충돌
+  conflict,         // 409 또는 그 외 400: 메시지만 표시, 방 목록으로 이동하지 않음
   network,
 }
 
 class MultiGameError {
   final MultiGameErrorType type;
   final String message;
+  final String? code;
+  final Map<String, dynamic> params;
 
-  const MultiGameError(this.type, this.message);
+  const MultiGameError(this.type, this.message, {this.code, this.params = const {}});
+
+  String localizedMessage(BuildContext context) {
+    final c = code;
+    if (c == null) return message;
+    return AppLocalizations.of(context).errorMessageOrNull(c, params) ?? message;
+  }
 }
 
 // ── State ─────────────────────────────────────────────────────
@@ -102,21 +113,30 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       final api = e.error as ApiException;
       switch (api.statusCode) {
         case 402:
-          return MultiGameError(MultiGameErrorType.insufficientCoin, api.message);
+          return MultiGameError(MultiGameErrorType.insufficientCoin, api.message,
+              code: api.code, params: api.params);
         case 403:
-          return MultiGameError(MultiGameErrorType.permissionDenied, api.message);
+          return MultiGameError(MultiGameErrorType.permissionDenied, api.message,
+              code: api.code, params: api.params);
         case 409:
-          return MultiGameError(MultiGameErrorType.conflict, api.message);
+          return MultiGameError(MultiGameErrorType.conflict, api.message,
+              code: api.code, params: api.params);
         case 400:
+          // GAME_NOT_ACTIVE(방/게임이 실제로 종료됨)만 방 목록으로 강제 이동시키고,
+          // 그 외 400(파티/캐릭터 관련 등)은 메시지만 표시해 화면에 남긴다.
+          if (api.code == 'GAME_NOT_ACTIVE') {
+            return MultiGameError(MultiGameErrorType.gameInactive, api.message,
+                code: api.code, params: api.params);
+          }
           final isCoinError = api.message.toLowerCase().contains('coin');
           return MultiGameError(
-            isCoinError
-                ? MultiGameErrorType.insufficientCoin
-                : MultiGameErrorType.gameInactive,
+            isCoinError ? MultiGameErrorType.insufficientCoin : MultiGameErrorType.conflict,
             api.message,
+            code: api.code, params: api.params,
           );
         default:
-          return MultiGameError(MultiGameErrorType.network, api.message);
+          return MultiGameError(MultiGameErrorType.network, api.message,
+              code: api.code, params: api.params);
       }
     }
     return MultiGameError(MultiGameErrorType.network, e.toString());

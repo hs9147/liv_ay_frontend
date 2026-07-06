@@ -742,7 +742,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           case MultiGameErrorType.conflict:
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(error.message),
+                content: Text(error.localizedMessage(context)),
               ),
             );
           case MultiGameErrorType.network:
