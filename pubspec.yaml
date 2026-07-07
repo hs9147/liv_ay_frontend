@@ -54,7 +54,7 @@ flutter:
     - assets/audio/sfx/
 
 flutter_launcher_icons:
-  android: false
+  android: true
   ios: true
   image_path: "assets/icon/liv_ay_icon.png"
   adaptive_icon_background: "#FFFFFF"
