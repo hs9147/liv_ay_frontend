@@ -196,7 +196,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 contentId: widget.contentId,
                 onRated: () {
                   Future.delayed(const Duration(milliseconds: 500), () {
-                    if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+                    if (dialogContext.mounted &&
+                        Navigator.canPop(dialogContext)) {
                       Navigator.pop(dialogContext);
                     }
                   });
@@ -205,7 +206,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               actions: [
                 TextButton(
                   onPressed: () {
-                    if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+                    if (dialogContext.mounted &&
+                        Navigator.canPop(dialogContext)) {
                       Navigator.pop(dialogContext);
                     }
                   },
@@ -302,7 +304,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     ? null
                     : () => _submitAction(choiceId: choice.id),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: context.colors.scaffoldBg.withValues(alpha: 0.50),
+                  backgroundColor: context.colors.scaffoldBg.withValues(
+                    alpha: 0.50,
+                  ),
                   side: BorderSide(color: context.colors.border),
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
@@ -339,8 +343,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       ),
                     ),
                     Text(
-                      ref.read(gameStateProvider).isFreePlay ? '🪙5' : AppLocalizations.of(context).gameChoiceCost,
-                      style: TextStyle(color: context.colors.textPrimary, fontSize: 11),
+                      ref.read(gameStateProvider).isFreePlay
+                          ? '🪙5'
+                          : AppLocalizations.of(context).gameChoiceCost,
+                      style: TextStyle(
+                        color: context.colors.textPrimary,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -365,13 +374,17 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         )
                       : Icon(
                           Icons.lightbulb,
-                          color: disabled ? Colors.grey : context.colors.warning,
+                          color: disabled
+                              ? Colors.grey
+                              : context.colors.warning,
                           size: 20,
                         ),
                   Text(
                     AppLocalizations.of(context).gameHintCost,
                     style: TextStyle(
-                      color: disabled ? Colors.grey : context.colors.textPrimary,
+                      color: disabled
+                          ? Colors.grey
+                          : context.colors.textPrimary,
                       fontSize: 10,
                     ),
                   ),
@@ -389,7 +402,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Expanded(child: Text(message)),
           ],
@@ -409,7 +426,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       builder: (ctx) => AlertDialog(
         title: Text(loc.gameClearTitle, textAlign: TextAlign.center),
         content: SingleChildScrollView(
-          child: Text(endingStory.isNotEmpty ? endingStory : loc.gameClearTitle),
+          child: Text(
+            endingStory.isNotEmpty ? endingStory : loc.gameClearTitle,
+          ),
         ),
         actions: [
           TextButton(
@@ -480,15 +499,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   static const _stylePrefKey = 'game_scene_style';
   // 백엔드 스타일 목록을 못 받았을 때의 폴백. id만 필요하며 라벨은 styleLabel()로 해석한다.
   List<Map<String, dynamic>> _fallbackStyles() => const [
-        {'id': 'anime'},
-        {'id': 'webtoon'},
-        {'id': 'comics'},
-        {'id': 'semi_realistic'},
-        {'id': 'realistic'},
-        {'id': 'diorama'},
-        {'id': 'game_cg'},
-        {'id': 'pixel_art'},
-      ];
+    {'id': 'anime'},
+    {'id': 'webtoon'},
+    {'id': 'comics'},
+    {'id': 'semi_realistic'},
+    {'id': 'realistic'},
+    {'id': 'diorama'},
+    {'id': 'game_cg'},
+    {'id': 'pixel_art'},
+  ];
 
   Future<void> _loadSavedStyle() async {
     final prefs = await SharedPreferences.getInstance();
@@ -536,7 +555,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 ListTile(
                   dense: true,
                   title: Text(
-                    styleLabel(AppLocalizations.of(context), s['id'] as String?),
+                    styleLabel(
+                      AppLocalizations.of(context),
+                      s['id'] as String?,
+                    ),
                     style: TextStyle(color: context.colors.textPrimary),
                   ),
                   trailing: _selectedStyle == (s['id'] as String? ?? '')
@@ -692,7 +714,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Widget _buildStyleChip() {
-    final currentLabel = styleLabel(AppLocalizations.of(context), _selectedStyle);
+    final currentLabel = styleLabel(
+      AppLocalizations.of(context),
+      _selectedStyle,
+    );
     return Material(
       color: context.colors.scaffoldBg.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(20),
@@ -718,7 +743,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               const SizedBox(width: 4),
               Text(
                 currentLabel,
-                style: TextStyle(color: context.colors.textSecondary, fontSize: 11),
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 11,
+                ),
               ),
               const SizedBox(width: 2),
               Icon(
@@ -743,8 +771,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         onTap: disabled
             ? null
             : () async {
-                if (await _confirmMediaGen('12💎',
-                    title: AppLocalizations.of(context).gameVideoGenTitle)) {
+                if (await _confirmMediaGen(
+                  '12💎',
+                  title: AppLocalizations.of(context).gameVideoGenTitle,
+                )) {
                   _generateSceneVideo();
                 }
               },
@@ -765,7 +795,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               else
                 Icon(
                   Icons.videocam_outlined,
-                  color: disabled ? context.colors.textHint : context.colors.info,
+                  color: disabled
+                      ? context.colors.textHint
+                      : context.colors.info,
                   size: 18,
                 ),
               const SizedBox(width: 4),
@@ -774,7 +806,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     ? AppLocalizations.of(context).gameVideoMaxTime
                     : '12💎',
                 style: TextStyle(
-                  color: disabled ? context.colors.textHint : context.colors.textSecondary,
+                  color: disabled
+                      ? context.colors.textHint
+                      : context.colors.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -815,14 +849,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               else
                 Icon(
                   icon,
-                  color: disabled ? context.colors.textHint : context.colors.info,
+                  color: disabled
+                      ? context.colors.textHint
+                      : context.colors.info,
                   size: 18,
                 ),
               const SizedBox(width: 4),
               Text(
                 cost,
                 style: TextStyle(
-                  color: disabled ? context.colors.textHint : context.colors.textSecondary,
+                  color: disabled
+                      ? context.colors.textHint
+                      : context.colors.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -882,7 +920,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.dialogBg,
         title: Text(AppLocalizations.of(context).gameStorePopupTitle),
-        content: Text(message, style: TextStyle(color: context.colors.textSecondary)),
+        content: Text(
+          message,
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -908,9 +949,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       _showDebugSheetInner();
     } catch (e, st) {
       debugPrint('[Debug] _showDebugSheet error: $e\n$st');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('디버그 시트 오류: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('디버그 시트 오류: $e')));
     }
   }
 
@@ -927,7 +968,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // character_id → 표시 이름
     // 주인공/플레이어: 닉네임, 임시 캐릭터: role_hint (임시)
     String resolveChar(String id, [Map? cs]) {
-      if (protagonistCharId != null && id == protagonistCharId && playerNickname.isNotEmpty) {
+      if (protagonistCharId != null &&
+          id == protagonistCharId &&
+          playerNickname.isNotEmpty) {
         return playerNickname;
       }
       if (charIdToName.containsKey(id)) return charIdToName[id]!;
@@ -938,24 +981,29 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // event_id → 표시 이름 (없으면 id 그대로)
     String resolveEvent(String id) => eventIdToName[id] ?? id;
 
+    final _replaceIdMap = <String, String>{};
+    if (protagonistCharId != null && playerNickname.isNotEmpty) {
+      _replaceIdMap[protagonistCharId] = playerNickname;
+    }
+    _replaceIdMap.addAll(charIdToName);
+    _replaceIdMap.addAll(eventIdToName);
+
+    final _validIdKeys = _replaceIdMap.keys.where((k) => k.isNotEmpty).toList();
+    _validIdKeys.sort((a, b) => b.length.compareTo(a.length));
+
+    RegExp? _idRegex;
+    if (_validIdKeys.isNotEmpty) {
+      _idRegex = RegExp(
+        r'\b(' + _validIdKeys.map(RegExp.escape).join('|') + r')\b',
+      );
+    }
+
     // 텍스트 내 캐릭터/사건 id를 이름으로 치환
     String replaceIdsWithNames(String text) {
-      if (text.isEmpty) return text;
-      var result = text;
-      final idMap = <String, String>{};
-      if (protagonistCharId != null && playerNickname.isNotEmpty) {
-        idMap[protagonistCharId] = playerNickname;
-      }
-      idMap.addAll(charIdToName);
-      idMap.addAll(eventIdToName);
-      for (final entry in idMap.entries) {
-        if (entry.key.isEmpty) continue;
-        result = result.replaceAll(
-          RegExp(r'\b' + RegExp.escape(entry.key) + r'\b'),
-          entry.value,
-        );
-      }
-      return result;
+      if (text.isEmpty || _idRegex == null) return text;
+      return text.replaceAllMapped(_idRegex!, (match) {
+        return _replaceIdMap[match.group(0)!] ?? match.group(0)!;
+      });
     }
 
     final ct = worldState['current_time'];
@@ -997,23 +1045,33 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final scOutcome = stateChanges['outcome_description']?.toString() ?? '';
     final rawScChar = stateChanges['char_states'];
     final scCharStates = rawScChar is List
-        ? {for (final c in rawScChar) if (c is Map && c['character_id'] != null) c['character_id'] as String: c}
-        : rawScChar is Map ? Map<String, dynamic>.from(rawScChar) : <String, dynamic>{};
+        ? {
+            for (final c in rawScChar)
+              if (c is Map && c['character_id'] != null)
+                c['character_id'] as String: c,
+          }
+        : rawScChar is Map
+        ? Map<String, dynamic>.from(rawScChar)
+        : <String, dynamic>{};
     final scEventUpdates = stateChanges['event_updates'] as Map? ?? {};
     final scTime = stateChanges['current_time'] as Map?;
     final scSite = stateChanges['current_site'] as Map?;
 
     if (scOutcome.isNotEmpty) scLines.add('결과: $scOutcome');
     if (scTime != null) {
-      final tv = [scTime['year'], scTime['date'], scTime['day_of_week'], scTime['time_period']]
-          .where((v) => v != null && v.toString().isNotEmpty)
-          .join(' ');
+      final tv = [
+        scTime['year'],
+        scTime['date'],
+        scTime['day_of_week'],
+        scTime['time_period'],
+      ].where((v) => v != null && v.toString().isNotEmpty).join(' ');
       if (tv.isNotEmpty) scLines.add('시간→ $tv');
     }
     if (scSite != null) {
-      final sv = [scSite['region'], scSite['place']]
-          .where((v) => v != null && v.toString().isNotEmpty)
-          .join(' > ');
+      final sv = [
+        scSite['region'],
+        scSite['place'],
+      ].where((v) => v != null && v.toString().isNotEmpty).join(' > ');
       if (sv.isNotEmpty) scLines.add('장소→ $sv');
     }
     for (final entry in scCharStates.entries) {
@@ -1024,46 +1082,82 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       final impDelta = cs['impairment_delta'] as Map? ?? {};
       final rawRelDelta = cs['relationship_delta'];
       final relDelta = rawRelDelta is List
-          ? {for (final r in rawRelDelta) if (r is Map && r['character_id'] != null) r['character_id'] as String: r}
-          : rawRelDelta is Map ? Map<String, dynamic>.from(rawRelDelta) : <String, dynamic>{};
+          ? {
+              for (final r in rawRelDelta)
+                if (r is Map && r['character_id'] != null)
+                  r['character_id'] as String: r,
+            }
+          : rawRelDelta is Map
+          ? Map<String, dynamic>.from(rawRelDelta)
+          : <String, dynamic>{};
       final loc = cs['location'] as Map?;
       final app = cs['appearance'] as Map?;
       final secret = cs['reveal_secret']?.toString() ?? '';
 
-      final nonZeroEmo = emoDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
-      if (nonZeroEmo.isNotEmpty) parts.add('감정(${nonZeroEmo.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
-      final nonZeroEn = enDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
-      if (nonZeroEn.isNotEmpty) parts.add('에너지(${nonZeroEn.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
-      final nonZeroImp = impDelta.entries.where((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
-      if (nonZeroImp.isNotEmpty) parts.add('장애(${nonZeroImp.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+      final nonZeroEmo = emoDelta.entries.where(
+        (e) => (num.tryParse(e.value.toString()) ?? 0) != 0,
+      );
+      if (nonZeroEmo.isNotEmpty)
+        parts.add(
+          '감정(${nonZeroEmo.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+        );
+      final nonZeroEn = enDelta.entries.where(
+        (e) => (num.tryParse(e.value.toString()) ?? 0) != 0,
+      );
+      if (nonZeroEn.isNotEmpty)
+        parts.add(
+          '에너지(${nonZeroEn.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+        );
+      final nonZeroImp = impDelta.entries.where(
+        (e) => (num.tryParse(e.value.toString()) ?? 0) != 0,
+      );
+      if (nonZeroImp.isNotEmpty)
+        parts.add(
+          '장애(${nonZeroImp.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+        );
       for (final rel in relDelta.entries) {
-        final relMap = rel.value is Map ? Map<String, dynamic>.from(rel.value as Map) : <String, dynamic>{};
-        final nonZero = relMap.entries.where((e) => e.key != 'character_id' && (num.tryParse(e.value.toString()) ?? 0) != 0);
+        final relMap = rel.value is Map
+            ? Map<String, dynamic>.from(rel.value as Map)
+            : <String, dynamic>{};
+        final nonZero = relMap.entries.where(
+          (e) =>
+              e.key != 'character_id' &&
+              (num.tryParse(e.value.toString()) ?? 0) != 0,
+        );
         if (nonZero.isNotEmpty) {
-          parts.add('→${resolveChar(rel.key)}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})');
+          parts.add(
+            '→${resolveChar(rel.key)}(${nonZero.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+          );
         }
       }
       if (loc != null) {
-        final locStr = [loc['region'], loc['place']]
-            .where((v) => v != null && v.toString().isNotEmpty)
-            .join(' > ');
+        final locStr = [
+          loc['region'],
+          loc['place'],
+        ].where((v) => v != null && v.toString().isNotEmpty).join(' > ');
         if (locStr.isNotEmpty) parts.add('위치→$locStr');
       }
       if (app != null) {
         final appParts = <String>[];
-        if (app['outfit'] != null && app['outfit'].toString().isNotEmpty) appParts.add('복장:${app['outfit']}');
-        if (app['hair'] != null && app['hair'].toString().isNotEmpty) appParts.add('헤어:${app['hair']}');
+        if (app['outfit'] != null && app['outfit'].toString().isNotEmpty)
+          appParts.add('복장:${app['outfit']}');
+        if (app['hair'] != null && app['hair'].toString().isNotEmpty)
+          appParts.add('헤어:${app['hair']}');
         if (appParts.isNotEmpty) parts.add('외형(${appParts.join('/')})');
       }
       if (secret.isNotEmpty) parts.add('비밀:$secret');
-      scLines.add('${resolveChar(entry.key, cs)}: ${parts.isEmpty ? '변화없음' : parts.join(' / ')}');
+      scLines.add(
+        '${resolveChar(entry.key, cs)}: ${parts.isEmpty ? '변화없음' : parts.join(' / ')}',
+      );
     }
     final activated = scEventUpdates.entries
         .where((e) => (e.value as Map?)?['activate'] == true)
         .map((e) => e.key)
         .toList();
     if (activated.isNotEmpty) {
-      scLines.add('사건활성화: ${activated.map((id) => resolveEvent(id.toString())).join(", ")}');
+      scLines.add(
+        '사건활성화: ${activated.map((id) => resolveEvent(id.toString())).join(", ")}',
+      );
     }
     if (scLines.isEmpty) scLines.add('변화 없음');
 
@@ -1117,35 +1211,51 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             ]),
             const SizedBox(height: 10),
             _debugSection('프롬프트 캐릭터', () {
-              final canonical = List<String>.from(debugState['canonical_characters'] ?? []);
-              final charsToShow = List<String>.from(debugState['chars_to_show'] ?? []);
+              final canonical = List<String>.from(
+                debugState['canonical_characters'] ?? [],
+              );
+              final charsToShow = List<String>.from(
+                debugState['chars_to_show'] ?? [],
+              );
               return [
                 'canonical: ${canonical.isEmpty ? '없음' : canonical.map((n) => replaceIdsWithNames(n)).join(', ')}',
                 'chars_to_show: ${charsToShow.isEmpty ? '없음' : charsToShow.map((id) => resolveChar(id)).join(', ')}',
               ];
             }()),
             const SizedBox(height: 10),
-            _debugSection(AppLocalizations.of(context).gameDebugEventsSection, () {
-              final activeEntries = eventsState.entries
-                  .where((e) => activeIds.contains(e.key))
-                  .toList();
-              if (activeEntries.isEmpty) return ['활성화된 사건 없음'];
-              return [
-                for (final entry in activeEntries)
-                  () {
-                    final ev = entry.value as Map? ?? {};
-                    final evStageRaw = (ev['stage'] as num?)?.toDouble() ?? 0.0;
-                    final evStageIdx = evStageRaw.floor().clamp(0, stageNames.length - 1);
-                    final evStageName = stageNames[evStageIdx];
-                    final stageSummary =
-                        replaceIdsWithNames(ev['stage_summary']?.toString() ?? '');
-                    final similarity = (ev['similarity'] as num?)?.toDouble();
-                    final simStr = similarity != null ? ' 유사도:${similarity.toStringAsFixed(2)}' : '';
-                    final summaryStr = stageSummary.isNotEmpty ? ' "$stageSummary"' : '';
-                    return '🟡 ${resolveEvent(entry.key)} $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
-                  }(),
-              ];
-            }()),
+            _debugSection(
+              AppLocalizations.of(context).gameDebugEventsSection,
+              () {
+                final activeEntries = eventsState.entries
+                    .where((e) => activeIds.contains(e.key))
+                    .toList();
+                if (activeEntries.isEmpty) return ['활성화된 사건 없음'];
+                return [
+                  for (final entry in activeEntries)
+                    () {
+                      final ev = entry.value as Map? ?? {};
+                      final evStageRaw =
+                          (ev['stage'] as num?)?.toDouble() ?? 0.0;
+                      final evStageIdx = evStageRaw.floor().clamp(
+                        0,
+                        stageNames.length - 1,
+                      );
+                      final evStageName = stageNames[evStageIdx];
+                      final stageSummary = replaceIdsWithNames(
+                        ev['stage_summary']?.toString() ?? '',
+                      );
+                      final similarity = (ev['similarity'] as num?)?.toDouble();
+                      final simStr = similarity != null
+                          ? ' 유사도:${similarity.toStringAsFixed(2)}'
+                          : '';
+                      final summaryStr = stageSummary.isNotEmpty
+                          ? ' "$stageSummary"'
+                          : '';
+                      return '🟡 ${resolveEvent(entry.key)} $evStageName(${evStageRaw.toStringAsFixed(1)})$simStr$summaryStr';
+                    }(),
+                ];
+              }(),
+            ),
             const SizedBox(height: 10),
             _debugSection(AppLocalizations.of(context).gameDebugCharSection, () {
               final changedEntries = charStates.entries
@@ -1171,7 +1281,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         .join('/');
                     final locStr = location != null
                         ? [location['region'], location['place']]
-                              .where((v) => v != null && v.toString().isNotEmpty)
+                              .where(
+                                (v) => v != null && v.toString().isNotEmpty,
+                              )
                               .join(' > ')
                         : '';
                     final parts = [
@@ -1192,16 +1304,29 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 final rels = cs['relationships'] as Map? ?? {};
                 final charName = resolveChar(charEntry.key, cs);
                 final csChange = scCharStates[charEntry.key] is Map
-                    ? Map<String, dynamic>.from(scCharStates[charEntry.key] as Map) : <String, dynamic>{};
+                    ? Map<String, dynamic>.from(
+                        scCharStates[charEntry.key] as Map,
+                      )
+                    : <String, dynamic>{};
                 final rawRelD = csChange['relationship_delta'];
                 final relDeltaMap = rawRelD is List
-                    ? {for (final r in rawRelD) if (r is Map && r['character_id'] != null) r['character_id'] as String: r}
-                    : rawRelD is Map ? Map<String, dynamic>.from(rawRelD) : <String, dynamic>{};
+                    ? {
+                        for (final r in rawRelD)
+                          if (r is Map && r['character_id'] != null)
+                            r['character_id'] as String: r,
+                      }
+                    : rawRelD is Map
+                    ? Map<String, dynamic>.from(rawRelD)
+                    : <String, dynamic>{};
                 for (final relEntry in rels.entries) {
                   final delta = relDeltaMap[relEntry.key] is Map
-                      ? Map<String, dynamic>.from(relDeltaMap[relEntry.key] as Map) : <String, dynamic>{};
-                  final hasChange = delta.entries
-                      .any((e) => (num.tryParse(e.value.toString()) ?? 0) != 0);
+                      ? Map<String, dynamic>.from(
+                          relDeltaMap[relEntry.key] as Map,
+                        )
+                      : <String, dynamic>{};
+                  final hasChange = delta.entries.any(
+                    (e) => (num.tryParse(e.value.toString()) ?? 0) != 0,
+                  );
                   if (!hasChange) continue;
                   final rv = relEntry.value as Map? ?? {};
                   final parts = <String>[];
@@ -1288,7 +1413,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     if (_isTtsLoading) return;
     if (ttsConfigs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).gameTtsNotSupported)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).gameTtsNotSupported),
+        ),
       );
       return;
     }
@@ -1323,14 +1450,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).gameGenericError)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).gameGenericError),
+          ),
         );
       }
     } catch (e, st) {
       debugPrint('[TTS] playback error: $e\n$st');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).gameGenericError)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).gameGenericError),
+          ),
         );
       }
     } finally {
@@ -1467,179 +1598,205 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         onTap: () => FocusScope.of(context).unfocus(),
         child: Stack(
           children: [
-          // 1층: 배경 이미지 (없으면 검정)
-          Positioned.fill(
-            child: _currentBgUrl.isNotEmpty
-                ? CachedNetworkImage(
-                    imageUrl: _currentBgUrl,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) =>
-                        ColoredBox(color: context.colors.scaffoldBg),
-                  )
-                : ColoredBox(color: context.colors.scaffoldBg),
-          ),
+            // 1층: 배경 이미지 (없으면 검정)
+            Positioned.fill(
+              child: _currentBgUrl.isNotEmpty
+                  ? CachedNetworkImage(
+                      imageUrl: _currentBgUrl,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) =>
+                          ColoredBox(color: context.colors.scaffoldBg),
+                    )
+                  : ColoredBox(color: context.colors.scaffoldBg),
+            ),
 
-          // 2층: 텍스트/UI (전체 스크롤)
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                // SafeArea + 버튼 높이(~44) 아래까지 확장
-                maxHeight:
-                    MediaQuery.of(context).size.height -
-                    MediaQuery.of(context).padding.top -
-                    44,
-              ),
-              child: Container(
-                color: Colors.transparent,
-                padding: const EdgeInsets.all(16).copyWith(
-                  bottom: 16 + MediaQuery.of(context).padding.bottom,
+            // 2층: 텍스트/UI (전체 스크롤)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  // SafeArea + 버튼 높이(~44) 아래까지 확장
+                  maxHeight:
+                      MediaQuery.of(context).size.height -
+                      MediaQuery.of(context).padding.top -
+                      44,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // 직접 입력을 제외한 본문만 스크롤
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                      if (activeScene.situation.isNotEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            activeScene.situation,
-                            style: TextStyle(
-                              color: context.colors.textSecondary,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-
-                      if (activeScene.outcomeDescription != null &&
-                          activeScene.outcomeDescription!.isNotEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: context.colors.warning.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Text(
-                            activeScene.outcomeDescription!,
-                            style: TextStyle(
-                              color: context.colors.warning,
-                              fontSize: 13,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-
-                      if (activeScene.dialogue.isNotEmpty)
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: context.colors.accent.withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Stack(
+                child: Container(
+                  color: Colors.transparent,
+                  padding: const EdgeInsets.all(16).copyWith(
+                    bottom: 16 + MediaQuery.of(context).padding.bottom,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 직접 입력을 제외한 본문만 스크롤
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(right: 32),
-                                child: Text(
-                                  activeScene.dialogue,
-                                  style: TextStyle(
-                                    color: context.colors.textSecondary,
-                                    fontStyle: FontStyle.italic,
+                              if (activeScene.situation.isNotEmpty)
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: context.colors.scaffoldBg.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
-                                  textAlign: TextAlign.center,
+                                  child: Text(
+                                    activeScene.situation,
+                                    style: TextStyle(
+                                      color: context.colors.textSecondary,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                              ),
-                              Positioned(
-                                right: 0,
-                                top: 0,
-                                child: GestureDetector(
-                                  onTap: () =>
-                                      _playDialogueTts(activeScene.ttsConfigs),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
+
+                              if (activeScene.outcomeDescription != null &&
+                                  activeScene.outcomeDescription!.isNotEmpty)
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: context.colors.scaffoldBg.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: context.colors.warning.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    activeScene.outcomeDescription!,
+                                    style: TextStyle(
+                                      color: context.colors.warning,
+                                      fontSize: 13,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+
+                              if (activeScene.dialogue.isNotEmpty)
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: context.colors.scaffoldBg.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: context.colors.accent.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Stack(
                                     children: [
-                                      _isTtsLoading
-                                          ? SizedBox(
-                                              width: 18,
-                                              height: 18,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: context.colors.textDisabled,
-                                              ),
-                                            )
-                                          : Icon(
-                                              Icons.volume_up_outlined,
-                                              color: context.colors.textDisabled,
-                                              size: 18,
-                                            ),
-                                      if (_ttsCoinCost(activeScene.ttsConfigs) > 0)
-                                        Text(
-                                          '🪙 ${_ttsCoinCost(activeScene.ttsConfigs)}',
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 32,
+                                        ),
+                                        child: Text(
+                                          activeScene.dialogue,
                                           style: TextStyle(
-                                            color: context.colors.textDisabled,
-                                            fontSize: 10,
+                                            color: context.colors.textSecondary,
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                      Positioned(
+                                        right: 0,
+                                        top: 0,
+                                        child: GestureDetector(
+                                          onTap: () => _playDialogueTts(
+                                            activeScene.ttsConfigs,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              _isTtsLoading
+                                                  ? SizedBox(
+                                                      width: 18,
+                                                      height: 18,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                            color: context
+                                                                .colors
+                                                                .textDisabled,
+                                                          ),
+                                                    )
+                                                  : Icon(
+                                                      Icons.volume_up_outlined,
+                                                      color: context
+                                                          .colors
+                                                          .textDisabled,
+                                                      size: 18,
+                                                    ),
+                                              if (_ttsCoinCost(
+                                                    activeScene.ttsConfigs,
+                                                  ) >
+                                                  0)
+                                                Text(
+                                                  '🪙 ${_ttsCoinCost(activeScene.ttsConfigs)}',
+                                                  style: TextStyle(
+                                                    color: context
+                                                        .colors
+                                                        .textDisabled,
+                                                    fontSize: 10,
+                                                  ),
+                                                ),
+                                            ],
                                           ),
                                         ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                              ),
+
+                              if ((activeScene.choices?.isNotEmpty ?? false) &&
+                                  !isWaitingAI)
+                                ...activeScene.choices!.map(
+                                  (choice) =>
+                                      _buildChoiceCard(choice, isWaitingAI),
+                                ),
+
+                              // 멀티: 충돌 해결 정책 힌트
+                              if (widget.isMulti &&
+                                  widget.conflictResolution != null &&
+                                  !isMultiWaiting)
+                                _buildConflictHint(widget.conflictResolution!),
                             ],
                           ),
                         ),
-
-                      if ((activeScene.choices?.isNotEmpty ?? false) &&
-                          !isWaitingAI)
-                        ...activeScene.choices!.map(
-                          (choice) => _buildChoiceCard(choice, isWaitingAI),
-                        ),
-
-                      // 멀티: 충돌 해결 정책 힌트
-                      if (widget.isMulti &&
-                          widget.conflictResolution != null &&
-                          !isMultiWaiting)
-                        _buildConflictHint(widget.conflictResolution!),
-                          ],
-                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
-                    // 직접 입력 (스크롤에서 제외, 하단 고정)
-                    Row(
-                      children: [
+                      // 직접 입력 (스크롤에서 제외, 하단 고정)
+                      Row(
+                        children: [
                           Expanded(
                             child: TextField(
                               controller: _inputController,
                               enabled: !isWaitingAI,
-                              style: TextStyle(color: context.colors.textPrimary),
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
+                              ),
                               // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
                               keyboardType: TextInputType.multiline,
                               textInputAction: TextInputAction.newline,
@@ -1649,9 +1806,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 hintText: AppLocalizations.of(
                                   context,
                                 ).gameCustomInputHint,
-                                hintStyle: TextStyle(color: context.colors.textPrimary),
+                                hintStyle: TextStyle(
+                                  color: context.colors.textPrimary,
+                                ),
                                 filled: true,
-                                fillColor: context.colors.scaffoldBg.withValues(alpha: 0.85),
+                                fillColor: context.colors.scaffoldBg.withValues(
+                                  alpha: 0.85,
+                                ),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 12,
@@ -1668,7 +1829,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             decoration: BoxDecoration(
                               color: isWaitingAI
                                   ? Colors.grey.shade900
-                                  : context.colors.accent.withValues(alpha: 0.2),
+                                  : context.colors.accent.withValues(
+                                      alpha: 0.2,
+                                    ),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: IconButton(
@@ -1697,93 +1860,142 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
             ),
 
-          // 4층: AI 로딩 오버레이
-          if (isWaitingAI)
-            Positioned.fill(
-              child: Container(
-                color: context.colors.scaffoldBg.withValues(alpha: 0.6),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(color: context.colors.accent),
-                      SizedBox(height: 20),
-                      Text(
-                        AppLocalizations.of(context).gameLoadingText,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+            // 4층: AI 로딩 오버레이
+            if (isWaitingAI)
+              Positioned.fill(
+                child: Container(
+                  color: context.colors.scaffoldBg.withValues(alpha: 0.6),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(color: context.colors.accent),
+                        SizedBox(height: 20),
+                        Text(
+                          AppLocalizations.of(context).gameLoadingText,
+                          style: TextStyle(
+                            color: context.colors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+            // 5층: 화풍 선택 + 이미지/영상 생성 버튼 (좌상단)
+            Positioned(
+              top: 0,
+              left: 16,
+              child: SafeArea(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 화풍 선택 칩
+                    _buildStyleChip(),
+                    const SizedBox(width: 6),
+                    _buildMediaGenButton(
+                      icon: Icons.image_outlined,
+                      cost: '3💎',
+                      isLoading: _isGeneratingMedia,
+                      onTap:
+                          (_isGeneratingMedia ||
+                              _isGeneratingVideo ||
+                              isWaitingAI)
+                          ? null
+                          : () async {
+                              if (await _confirmMediaGen(
+                                '3💎',
+                                title: AppLocalizations.of(
+                                  context,
+                                ).gameImageGenTitle,
+                              ))
+                                _generateSceneImage();
+                            },
+                    ),
+                    const SizedBox(width: 6),
+                    _buildVideoGenButton(isWaitingAI),
+                    if (gameState.isFreePlay) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.colors.warning.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).gameFreePlayBadge,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
 
-          // 5층: 화풍 선택 + 이미지/영상 생성 버튼 (좌상단)
-          Positioned(
-            top: 0,
-            left: 16,
-            child: SafeArea(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 화풍 선택 칩
-                  _buildStyleChip(),
-                  const SizedBox(width: 6),
-                  _buildMediaGenButton(
-                    icon: Icons.image_outlined,
-                    cost: '3💎',
-                    isLoading: _isGeneratingMedia,
-                    onTap:
-                        (_isGeneratingMedia ||
-                            _isGeneratingVideo ||
-                            isWaitingAI)
-                        ? null
-                        : () async {
-                            if (await _confirmMediaGen('3💎',
-                                title: AppLocalizations.of(context).gameImageGenTitle))
-                              _generateSceneImage();
-                          },
-                  ),
-                  const SizedBox(width: 6),
-                  _buildVideoGenButton(isWaitingAI),
-                  if (gameState.isFreePlay) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: context.colors.warning.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(12),
+            // 6층: 게임 종료 + 디버그 버튼 (우상단)
+            Positioned(
+              top: 0,
+              right: 16,
+              child: SafeArea(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.isMyContent) ...[
+                      Material(
+                        color: context.colors.scaffoldBg.withValues(
+                          alpha: 0.55,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _showDebugSheet,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.bug_report_outlined,
+                                  color: context.colors.info,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  AppLocalizations.of(context).gameDebugButton,
+                                  style: TextStyle(
+                                    color: context.colors.info,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                      child: Text(
-                        AppLocalizations.of(context).gameFreePlayBadge,
-                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-
-          // 6층: 게임 종료 + 디버그 버튼 (우상단)
-          Positioned(
-            top: 0,
-            right: 16,
-            child: SafeArea(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.isMyContent) ...[
+                      const SizedBox(width: 8),
+                    ],
                     Material(
                       color: context.colors.scaffoldBg.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(20),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
-                        onTap: _showDebugSheet,
+                        onTap: (gameState.isEndingGame || isWaitingAI)
+                            ? null
+                            : _confirmEndGame,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -1793,15 +2005,19 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.bug_report_outlined,
-                                color: context.colors.info,
+                                Icons.flag_outlined,
+                                color: (gameState.isEndingGame || isWaitingAI)
+                                    ? context.colors.border
+                                    : context.colors.error,
                                 size: 18,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                AppLocalizations.of(context).gameDebugButton,
+                                AppLocalizations.of(context).gameEndButton,
                                 style: TextStyle(
-                                  color: context.colors.info,
+                                  color: (gameState.isEndingGame || isWaitingAI)
+                                      ? context.colors.border
+                                      : context.colors.textSecondary,
                                   fontSize: 11,
                                 ),
                               ),
@@ -1810,118 +2026,76 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
                   ],
-                  Material(
-                    color: context.colors.scaffoldBg.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: (gameState.isEndingGame || isWaitingAI)
-                          ? null
-                          : _confirmEndGame,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
+                ),
+              ),
+            ),
+
+            // 7층: 멀티 플레이어 상태바 (최상단)
+            if (widget.isMulti)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: MultiPlayerStatusBar(
+                    players: widget.multiPlayers,
+                    actionQueue: gameState.actionQueue,
+                    myUid: widget.myUid ?? '',
+                  ),
+                ),
+              ),
+
+            // 8층: 멀티 대기 오버레이 (플레이어 제출 대기 중)
+            if (isMultiWaiting)
+              Positioned.fill(
+                child: Container(
+                  color: context.colors.scaffoldBg.withValues(alpha: 0.65),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(color: context.colors.accent),
+                        const SizedBox(height: 20),
+                        Text(
+                          AppLocalizations.of(context).gameMultiWaiting,
+                          style: TextStyle(
+                            color: context.colors.textPrimary,
+                            fontSize: 15,
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.flag_outlined,
-                              color: (gameState.isEndingGame || isWaitingAI)
-                                  ? context.colors.border
-                                  : context.colors.error,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              AppLocalizations.of(context).gameEndButton,
-                              style: TextStyle(
-                                color: (gameState.isEndingGame || isWaitingAI)
-                                    ? context.colors.border
-                                    : context.colors.textSecondary,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: 6),
+                        Text(
+                          AppLocalizations.of(context).gameMultiWaitingCount(
+                            gameState.actionQueue.length.toString(),
+                            widget.multiPlayers.length.toString(),
+                          ),
+                          style: TextStyle(
+                            color: context.colors.textTertiary,
+                            fontSize: 13,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-
-          // 7층: 멀티 플레이어 상태바 (최상단)
-          if (widget.isMulti)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                bottom: false,
-                child: MultiPlayerStatusBar(
-                  players: widget.multiPlayers,
-                  actionQueue: gameState.actionQueue,
-                  myUid: widget.myUid ?? '',
                 ),
               ),
-            ),
 
-          // 8층: 멀티 대기 오버레이 (플레이어 제출 대기 중)
-          if (isMultiWaiting)
-            Positioned.fill(
-              child: Container(
-                color: context.colors.scaffoldBg.withValues(alpha: 0.65),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(
-                        color: context.colors.accent,
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        AppLocalizations.of(context).gameMultiWaiting,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        AppLocalizations.of(context).gameMultiWaitingCount(
-                          gameState.actionQueue.length.toString(),
-                          widget.multiPlayers.length.toString(),
-                        ),
-                        style: TextStyle(
-                          color: context.colors.textTertiary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
+            // 9층: 게임 종료 처리 중 — 로딩 표시 (상단바)
+            if (gameState.isEndingGame)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: LinearProgressIndicator(
+                    color: context.colors.accent,
+                    backgroundColor: Colors.transparent,
                   ),
                 ),
               ),
-            ),
-
-          // 9층: 게임 종료 처리 중 — 로딩 표시 (상단바)
-          if (gameState.isEndingGame)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: LinearProgressIndicator(
-                  color: context.colors.accent,
-                  backgroundColor: Colors.transparent,
-                ),
-              ),
-            ),
-        ],
+          ],
         ),
       ),
     );
@@ -1960,5 +2134,4 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       ),
     );
   }
-
 }
