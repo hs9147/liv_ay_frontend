@@ -324,8 +324,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               final res = await apiClient.startAdultVerify(method);
               final url = res['verification_url'] as String?;
               if (url != null) {
-                await launchUrl(Uri.parse(url),
-                    mode: LaunchMode.externalApplication);
+                final uri = Uri.tryParse(url);
+                if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+                  await launchUrl(uri,
+                      mode: LaunchMode.externalApplication);
+                }
               }
               if (ctx.mounted)
                 setSheet(() {

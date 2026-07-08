@@ -77,7 +77,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
     try {
       if (kIsWeb) {
         final uri = Uri.tryParse(widget.url);
-        if (uri != null) {
+        if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
         return;
@@ -118,7 +118,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
 
   Future<void> _openVideo() async {
     final uri = Uri.tryParse(widget.url);
-    if (uri != null) {
+    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
