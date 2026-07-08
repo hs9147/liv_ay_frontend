@@ -75,6 +75,8 @@ class MultiGameplayScreen extends ConsumerStatefulWidget {
 }
 
 class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
+  static final Map<String, Future<Map<String, dynamic>>> _contentDetailCache = {};
+
   final _inputController = _TokenHighlightController();
   bool _chatOpen = false;
   bool _hasUnread = false;
@@ -158,7 +160,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   Future<void> _loadCharacterImages(String contentId) async {
     if (contentId.isEmpty) return;
     try {
-      final detail = await apiClient.getContentDetail(contentId);
+      final cached = _contentDetailCache[contentId];
+      final future = cached ?? apiClient.getContentDetail(contentId).catchError((e) {
+        _contentDetailCache.remove(contentId);
+        throw e;
+      });
+      _contentDetailCache[contentId] = future;
+
+      final detail = await future;
       final chars = (detail['characters'] as List?) ?? [];
       final map = <String, String>{};
       for (final c in chars) {
