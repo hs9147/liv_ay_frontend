@@ -622,7 +622,11 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   controller: _gemExchangeCtrl,
                   keyboardType: TextInputType.number,
                   enabled: user.gems > 0,
-                  style: TextStyle(color: context.colors.textPrimary),
+                  style: TextStyle(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.light.textPrimary
+                        : context.colors.textPrimary,
+                  ),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(
                       context,
