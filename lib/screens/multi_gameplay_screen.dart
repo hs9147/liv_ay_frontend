@@ -14,6 +14,7 @@ import '../models/game_scene.dart';
 import '../providers/multi_game_provider.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
+import '../providers/home_provider.dart';
 import '../services/ad_manager.dart';
 import '../widgets/vote_dialog.dart';
 import '../widgets/party_status_bar.dart';
@@ -1780,6 +1781,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               if (mounted && shouldRate && contentId.isNotEmpty) {
                 await _showRatingDialog(contentId);
               }
+              ref.invalidate(gameSessionsProvider);
               if (mounted) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
