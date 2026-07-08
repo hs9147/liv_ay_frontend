@@ -144,7 +144,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
 
     if (kIsWeb) {
       final uri = Uri.tryParse(url);
-      if (uri != null && await canLaunchUrl(uri)) {
+      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
       return;
@@ -359,7 +359,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                         foregroundColor: context.colors.info),
                     onPressed: () async {
                       final uri = Uri.tryParse(url);
-                      if (uri != null) {
+                      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
                         await launchUrl(uri,
                             mode: LaunchMode.externalApplication);
                       }
