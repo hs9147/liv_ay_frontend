@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
 import '../core/api_client.dart';
 
 class ContentLink {
@@ -49,7 +50,9 @@ class DeepLinkService {
       final seg = uri.pathSegments.firstOrNull;
       if (seg != null && seg.isNotEmpty) return seg.toUpperCase();
     } else if (uri.pathSegments.firstOrNull == 'join') {
-      if (uri.pathSegments.length >= 2) return uri.pathSegments[1].toUpperCase();
+      if (uri.pathSegments.length >= 2 && uri.pathSegments[1].isNotEmpty) {
+        return uri.pathSegments[1].toUpperCase();
+      }
     }
     final code = uri.queryParameters['code'];
     if ((uri.host == 'join' || uri.pathSegments.firstOrNull == 'join') &&
@@ -70,10 +73,12 @@ class DeepLinkService {
       }
     } else if (uri.pathSegments.length >= 2 &&
         (uri.pathSegments[0] == 'play' || uri.pathSegments[0] == 'multi')) {
-      return ContentLink(
-        contentId: uri.pathSegments[1],
-        mode: uri.pathSegments[0],
-      );
+      if (uri.pathSegments[1].isNotEmpty) {
+        return ContentLink(
+          contentId: uri.pathSegments[1],
+          mode: uri.pathSegments[0],
+        );
+      }
     }
     return null;
   }
@@ -86,4 +91,10 @@ class DeepLinkService {
   static String buildInviteLink(String roomCode) => 'livay://join/$roomCode';
   static String buildPlayLink(String contentId) => '$_webBase/play/$contentId';
   static String buildMultiLink(String contentId) => '$_webBase/multi/$contentId';
+
+  @visibleForTesting
+  String? extractRoomCodeForTest(Uri uri) => _extractRoomCode(uri);
+
+  @visibleForTesting
+  ContentLink? extractContentLinkForTest(Uri uri) => _extractContentLink(uri);
 }

@@ -18,7 +18,12 @@ class ApiException implements Exception {
   final String message;
   final String? code;
   final Map<String, dynamic> params;
-  ApiException(this.statusCode, this.message, {this.code, this.params = const {}});
+  ApiException(
+    this.statusCode,
+    this.message, {
+    this.code,
+    this.params = const {},
+  });
 }
 
 extension ApiExceptionL10n on ApiException {
@@ -26,7 +31,8 @@ extension ApiExceptionL10n on ApiException {
   String localizedMessage(BuildContext context) {
     final c = code;
     if (c == null) return message;
-    return AppLocalizations.of(context).errorMessageOrNull(c, params) ?? message;
+    return AppLocalizations.of(context).errorMessageOrNull(c, params) ??
+        message;
   }
 }
 
@@ -62,7 +68,7 @@ class ApiClient {
       }
       return 'http://192.168.219.100:8000/api/v1';
     }
-    return 'http://182.211.50.119:8000/api/v1';
+    return 'https://182.211.50.119:8000/api/v1';
   }
 
   final Dio _dio;
@@ -134,7 +140,9 @@ class ApiClient {
           try {
             requestOptions.extra['retried'] = true;
             final newToken = await _auth.currentUser!.getIdToken(true);
-            final newHeaders = Map<String, dynamic>.from(requestOptions.headers);
+            final newHeaders = Map<String, dynamic>.from(
+              requestOptions.headers,
+            );
             newHeaders['Authorization'] = 'Bearer $newToken';
             requestOptions.headers = newHeaders;
             final response = await _dio.fetch(requestOptions);
@@ -157,7 +165,12 @@ class ApiClient {
             DioException(
               requestOptions: requestOptions,
               response: e.response,
-              error: ApiException(statusCode ?? 500, code, code: code, params: params),
+              error: ApiException(
+                statusCode ?? 500,
+                code,
+                code: code,
+                params: params,
+              ),
             ),
           );
         }
@@ -220,24 +233,28 @@ class ApiClient {
     String nickname, {
     String? deviceLocale,
     String? birthDate,
-  }) async =>
-      await _post(
-        '/auth/register',
-        data: {
-          'nickname': nickname,
-          'device_id': await _getSafeDeviceId(),
-          if (deviceLocale != null) 'device_locale': deviceLocale,
-          if (birthDate != null) 'birth_date': birthDate,
-        },
-      );
+  }) async => await _post(
+    '/auth/register',
+    data: {
+      'nickname': nickname,
+      'device_id': await _getSafeDeviceId(),
+      if (deviceLocale != null) 'device_locale': deviceLocale,
+      if (birthDate != null) 'birth_date': birthDate,
+    },
+  );
 
   Future<Map<String, dynamic>> getMe() async => await _get('/auth/me');
   Future<Map<String, dynamic>> verifyPhone() async =>
       await _post('/auth/phone-verify');
   Future<Map<String, dynamic>> sendEmailCode(String email) async =>
       await _post('/auth/email-verify/send', data: {'email': email});
-  Future<Map<String, dynamic>> verifyEmailCode(String email, String code) async =>
-      await _post('/auth/email-verify/confirm', data: {'email': email, 'code': code});
+  Future<Map<String, dynamic>> verifyEmailCode(
+    String email,
+    String code,
+  ) async => await _post(
+    '/auth/email-verify/confirm',
+    data: {'email': email, 'code': code},
+  );
   Future<Map<String, dynamic>> getDailyCoin() async =>
       await _post('/auth/daily-coin');
   Future<Map<String, dynamic>> watchAdCoin() async =>
@@ -290,23 +307,27 @@ class ApiClient {
   Future<void> patchNotifications(bool enabled) async =>
       await _dio.patch('/auth/notifications', data: {'enabled': enabled});
   Future<void> patchPreferences({String? category, String? playMode}) async =>
-      await _dio.patch('/auth/preferences', data: {
-        if (category != null) 'preferred_category': category,
-        if (playMode != null) 'preferred_play_mode': playMode,
-      });
+      await _dio.patch(
+        '/auth/preferences',
+        data: {
+          if (category != null) 'preferred_category': category,
+          if (playMode != null) 'preferred_play_mode': playMode,
+        },
+      );
   Future<Map<String, dynamic>> getCreatorStatus() async =>
       await _get('/auth/creator-status');
   Future<Map<String, dynamic>> claimMonthlyGem() async =>
       await _post('/auth/claim-monthly-gem');
-  Future<Map<String, dynamic>> getUsage() async =>
-      await _get('/auth/usage');
+  Future<Map<String, dynamic>> getUsage() async => await _get('/auth/usage');
 
   Future<List<String>> getTrendingSearches({int size = 100}) async {
     final res = await _get('/content/search/trending', query: {'size': size});
     return (res['queries'] as List?)?.cast<String>() ?? [];
   }
 
-  Future<List<Map<String, dynamic>>> getTrendingAuthors({int size = 100}) async {
+  Future<List<Map<String, dynamic>>> getTrendingAuthors({
+    int size = 100,
+  }) async {
     final res = await _get('/content/authors/trending', query: {'size': size});
     return (res['authors'] as List?)?.cast<Map<String, dynamic>>() ?? [];
   }
@@ -343,18 +364,23 @@ class ApiClient {
       await _get('/content/$id');
   Future<Map<String, dynamic>> getMyContentDetail(String id) async =>
       await _get('/content/me/$id');
-  Future<Map<String, dynamic>> saveContentDraft(Map<String, dynamic> data) async =>
-      await _post('/content/draft', data: data);
+  Future<Map<String, dynamic>> saveContentDraft(
+    Map<String, dynamic> data,
+  ) async => await _post('/content/draft', data: data);
   Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async =>
       await _post('/content', data: data);
   Future<void> saveContentSnapshot(String contentId) async =>
       await _post('/content/$contentId/snapshot');
   Future<Map<String, dynamic>> restoreContentSnapshot(String contentId) async =>
       await _post('/content/$contentId/restore-snapshot');
-  Future<Map<String, dynamic>> deleteEpisode(String contentId, String episodeId) async {
+  Future<Map<String, dynamic>> deleteEpisode(
+    String contentId,
+    String episodeId,
+  ) async {
     final res = await _dio.delete('/content/$contentId/episodes/$episodeId');
     return res.data as Map<String, dynamic>;
   }
+
   Future<Map<String, dynamic>> extractContentStructure(
     Map<String, dynamic> data,
   ) async => await _post('/content/extract-structure', data: data);
@@ -408,8 +434,9 @@ class ApiClient {
       }
 
       final buffer = StringBuffer();
-      await for (final chunk
-          in streamedResponse.stream.transform(utf8.decoder)) {
+      await for (final chunk in streamedResponse.stream.transform(
+        utf8.decoder,
+      )) {
         buffer.write(chunk);
         var text = buffer.toString();
 
@@ -475,26 +502,25 @@ class ApiClient {
     String contentId, {
     required String charAId,
     required String charBId,
-  }) async =>
-      await _post('/content/$contentId/characters/merge', data: {
-        'char_a_id': charAId,
-        'char_b_id': charBId,
-      });
+  }) async => await _post(
+    '/content/$contentId/characters/merge',
+    data: {'char_a_id': charAId, 'char_b_id': charBId},
+  );
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;
   }
+
   Future<Map<String, dynamic>> submitRating(String id, int score) async =>
       await _post('/content/rate', data: {'content_id': id, 'score': score});
   Future<Map<String, dynamic>> reportContent(
     String id,
     String reason,
     String description,
-  ) async =>
-      await _post('/content/$id/report', data: {
-        'reason': reason,
-        'description': description,
-      });
+  ) async => await _post(
+    '/content/$id/report',
+    data: {'reason': reason, 'description': description},
+  );
 
   Future<Map<String, dynamic>> getMyContents() async {
     final res = await _get('/content/me/list');
@@ -512,7 +538,9 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> updateContent(
-      String contentId, Map<String, dynamic> data) async {
+    String contentId,
+    Map<String, dynamic> data,
+  ) async {
     final res = await _dio.patch('/content/$contentId', data: data);
     return res.data as Map<String, dynamic>;
   }
@@ -525,11 +553,14 @@ class ApiClient {
     int slot, {
     bool isMyContent = false,
   }) async {
-    return await _post('/game/start', data: {
-      'content_id': contentId,
-      'slot': slot,
-      if (isMyContent) 'is_my_content': true,
-    });
+    return await _post(
+      '/game/start',
+      data: {
+        'content_id': contentId,
+        'slot': slot,
+        if (isMyContent) 'is_my_content': true,
+      },
+    );
   }
 
   /// 싱글플레이 시작 직후 이름 선택 반영 (nickname|character|custom, custom은 1보석).
@@ -538,10 +569,13 @@ class ApiClient {
     String nameChoice, {
     String? customName,
   }) async {
-    return await _post('/game/sessions/$sessionId/name', data: {
-      'name_choice': nameChoice,
-      if (customName != null) 'custom_name': customName,
-    });
+    return await _post(
+      '/game/sessions/$sessionId/name',
+      data: {
+        'name_choice': nameChoice,
+        if (customName != null) 'custom_name': customName,
+      },
+    );
   }
 
   Future<Map<String, dynamic>> nextTurn(
@@ -603,16 +637,11 @@ class ApiClient {
     int choiceId,
   ) async => await _post(
     '/game/hint',
-    data: {
-      'session_id': sessionId,
-      'choice_id': choiceId,
-    },
+    data: {'session_id': sessionId, 'choice_id': choiceId},
   );
 
-  Future<Map<String, dynamic>> endGame(String sessionId) async => await _post(
-    '/game/end',
-    data: {'session_id': sessionId},
-  );
+  Future<Map<String, dynamic>> endGame(String sessionId) async =>
+      await _post('/game/end', data: {'session_id': sessionId});
 
   // ==========================================
   // 4. Image API
@@ -679,11 +708,14 @@ class ApiClient {
     String? target,
     String? characterId,
   }) async {
-    final res = await _post('/media/$mediaId/apply', data: {
-      if (contentId != null) 'content_id': contentId,
-      if (target != null) 'target': target,
-      if (characterId != null) 'character_id': characterId,
-    });
+    final res = await _post(
+      '/media/$mediaId/apply',
+      data: {
+        if (contentId != null) 'content_id': contentId,
+        if (target != null) 'target': target,
+        if (characterId != null) 'character_id': characterId,
+      },
+    );
     return res as Map<String, dynamic>? ?? {};
   }
 
@@ -693,11 +725,14 @@ class ApiClient {
     String target, {
     String? characterId,
   }) async {
-    final res = await _post('/media/clear', data: {
-      'content_id': contentId,
-      'target': target,
-      if (characterId != null) 'character_id': characterId,
-    });
+    final res = await _post(
+      '/media/clear',
+      data: {
+        'content_id': contentId,
+        'target': target,
+        if (characterId != null) 'character_id': characterId,
+      },
+    );
     return res as Map<String, dynamic>? ?? {};
   }
 
@@ -706,12 +741,15 @@ class ApiClient {
     List<String> characterIds = const [],
     String style = 'anime',
   }) async {
-    final res = await _dio.post('/content/generate/cover', data: {
-      'content_id': contentId,
-      'character_ids': characterIds,
-      'target': 'cover',
-      'style': style,
-    });
+    final res = await _dio.post(
+      '/content/generate/cover',
+      data: {
+        'content_id': contentId,
+        'character_ids': characterIds,
+        'target': 'cover',
+        'style': style,
+      },
+    );
     return res.data as Map<String, dynamic>;
   }
 
@@ -742,8 +780,10 @@ class ApiClient {
   // 7. Audio API
   // ==========================================
   Future<List<Map<String, dynamic>>> getAudioCatalog({String? category}) async {
-    final res = await _get('/audio/catalog',
-        query: {if (category != null) 'category': category});
+    final res = await _get(
+      '/audio/catalog',
+      query: {if (category != null) 'category': category},
+    );
     final raw = (res as Map?)?['items'] as List? ?? res as List? ?? [];
     return raw
         .cast<Map<String, dynamic>>()
@@ -758,8 +798,10 @@ class ApiClient {
   // 8. Shop API
   // ==========================================
   Future<List<Map<String, dynamic>>> getShopItems({String? category}) async {
-    final res = await _get('/shop/items',
-        query: {if (category != null) 'category': category});
+    final res = await _get(
+      '/shop/items',
+      query: {if (category != null) 'category': category},
+    );
     final items = (res as Map?)?['items'] as List? ?? res as List? ?? [];
     return items.cast<Map<String, dynamic>>();
   }
@@ -823,29 +865,26 @@ class ApiClient {
     String partyId,
   ) async => await _post('/multi/$instanceId/party/$partyId/leave');
 
-  Future<Map<String, dynamic>> leaveRoom(
-    String instanceId,
-  ) async => await _post('/multi/room/$instanceId/leave');
+  Future<Map<String, dynamic>> leaveRoom(String instanceId) async =>
+      await _post('/multi/room/$instanceId/leave');
 
-  Future<Map<String, dynamic>> endMultiGame(
-    String instanceId,
-  ) async => await _delete('/multi/room/$instanceId');
+  Future<Map<String, dynamic>> endMultiGame(String instanceId) async =>
+      await _delete('/multi/room/$instanceId');
 
-  Future<Map<String, dynamic>> getMultiNotifications(
-    String instanceId,
-  ) async => await _get('/multi/room/$instanceId/notifications');
+  Future<Map<String, dynamic>> getMultiNotifications(String instanceId) async =>
+      await _get('/multi/room/$instanceId/notifications');
 
   Future<Map<String, dynamic>> getMultiUnreadCounts(
     List<String> instanceIds,
-  ) async => await _post('/multi/notifications/unread-counts', data: {'instance_ids': instanceIds});
+  ) async => await _post(
+    '/multi/notifications/unread-counts',
+    data: {'instance_ids': instanceIds},
+  );
 
   Future<Map<String, dynamic>> renameRoom(
     String instanceId,
     String name,
-  ) async => await _post(
-    '/multi/$instanceId/rename',
-    data: {'name': name},
-  );
+  ) async => await _post('/multi/$instanceId/rename', data: {'name': name});
 
   Future<Map<String, dynamic>> renameParty(
     String instanceId,
@@ -881,9 +920,8 @@ class ApiClient {
     String instanceId,
     String partyId,
     String targetUid,
-  ) async => await _post(
-    '/multi/$instanceId/party/$partyId/vote/expel/$targetUid',
-  );
+  ) async =>
+      await _post('/multi/$instanceId/party/$partyId/vote/expel/$targetUid');
 
   Future<Map<String, dynamic>> respondToVote(
     String instanceId,
@@ -904,7 +942,8 @@ class ApiClient {
   }) async {
     final body = <String, dynamic>{};
     if (choiceId != null) body['choice_id'] = choiceId;
-    if (customText != null && customText.isNotEmpty) body['custom_text'] = customText;
+    if (customText != null && customText.isNotEmpty)
+      body['custom_text'] = customText;
     return await _post('/multi/$instanceId/party/$partyId/next', data: body);
   }
 
@@ -1044,9 +1083,8 @@ class ApiClient {
       },
       options: Options(responseType: ResponseType.bytes),
     );
-    final coinSpent = int.tryParse(
-      res.headers.value('X-Coin-Spent') ?? '',
-    ) ?? 0;
+    final coinSpent =
+        int.tryParse(res.headers.value('X-Coin-Spent') ?? '') ?? 0;
     return (res.data as List<int>, coinSpent);
   }
 }
