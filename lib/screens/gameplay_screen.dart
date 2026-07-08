@@ -1545,7 +1545,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 style: TextStyle(
                                   color: (gameState.isEndingGame || isWaitingAI)
                                       ? context.colors.border
-                                      : Colors.white,
+                                      : AppColors.dark.textPrimary,
                                   fontSize: 11,
                                 ),
                               ),
