@@ -705,12 +705,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _themeBgmItem = (themeUrl != null && themeUrl.isNotEmpty)
             ? {'url': themeUrl}
             : null;
-        final charBgm = audioSettings['character_bgm'] as Map<String, dynamic>?;
-        if (charBgm != null) {
+        final charBgm =
+            audioSettings['character_bgm'] as Map<String, dynamic>?;
+        if (charBgm != null && _characters.isNotEmpty) {
+          final emotionKeys = _characters.first.emotionBgmItems.keys.toList();
           for (final c in _characters) {
             final key = c.characterId ?? c.name.trim();
             final emotions = charBgm[key] as Map<String, dynamic>?;
-            for (final emotion in c.emotionBgmItems.keys.toList()) {
+            for (final emotion in emotionKeys) {
               final url =
                   (emotions?[emotion] as Map<String, dynamic>?)?['url']
                       as String?;
