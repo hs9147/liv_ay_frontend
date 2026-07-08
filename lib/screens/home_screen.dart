@@ -50,6 +50,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (mounted) setState(() => _claimedKstDate = null);
     });
   }
+
   List<Map<String, dynamic>> _myRegisteredWorks = [];
 
   // 각 홈 섹션에서 "자세히" 배지로 선택된 항목의 content_id. 섹션별로 최대
@@ -81,7 +82,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
                 child: AspectRatio(
                   aspectRatio: 2 / 3,
                   child: Stack(
@@ -93,15 +96,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           fit: BoxFit.cover,
                           errorWidget: (_, _, _) => Container(
                             color: context.colors.cardBgElevated,
-                            child: Icon(Icons.auto_stories,
-                                size: 64, color: context.colors.textHint),
+                            child: Icon(
+                              Icons.auto_stories,
+                              size: 64,
+                              color: context.colors.textHint,
+                            ),
                           ),
                         )
                       else
                         Container(
                           color: context.colors.cardBgElevated,
-                          child: Icon(Icons.auto_stories,
-                              size: 64, color: context.colors.textHint),
+                          child: Icon(
+                            Icons.auto_stories,
+                            size: 64,
+                            color: context.colors.textHint,
+                          ),
                         ),
                       Positioned(
                         left: 0,
@@ -131,17 +140,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              if (era.isNotEmpty || isAdult || maxPlayers > 1) ...[
+                              if (era.isNotEmpty ||
+                                  isAdult ||
+                                  maxPlayers > 1) ...[
                                 const SizedBox(height: 6),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     if (era.isNotEmpty) _EraBadge(era),
-                                    if (era.isNotEmpty && (isAdult || maxPlayers > 1))
+                                    if (era.isNotEmpty &&
+                                        (isAdult || maxPlayers > 1))
                                       const SizedBox(width: 6),
                                     if (isAdult) const _AdultBadge(),
-                                    if (isAdult && maxPlayers > 1) const SizedBox(width: 6),
-                                    if (maxPlayers > 1) _MultiplayerBadge(maxPlayers),
+                                    if (isAdult && maxPlayers > 1)
+                                      const SizedBox(width: 6),
+                                    if (maxPlayers > 1)
+                                      _MultiplayerBadge(maxPlayers),
                                   ],
                                 ),
                               ],
@@ -185,6 +199,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _starting = false;
   // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
   bool _deleting = false;
+
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
   Future<void> _runGameStart(Future<void> Function() action) async {
@@ -209,6 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         await f;
       } catch (_) {}
     }
+
     await Future.wait([
       ignoreErr(ref.read(userProvider.notifier).fetchMe()),
       ignoreErr(_loadRegisteredWorks()),
@@ -243,18 +259,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final initial = DeepLinkService.instance.initialRoomCode;
     if (initial != null) {
       DeepLinkService.instance.consumeInitial();
-      WidgetsBinding.instance.addPostFrameCallback((_) => _joinByDeepLink(initial));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _joinByDeepLink(initial),
+      );
     }
     _deepLinkSub = DeepLinkService.instance.onRoomCode.listen(_joinByDeepLink);
 
     final initialContent = DeepLinkService.instance.initialContentLink;
     if (initialContent != null) {
       DeepLinkService.instance.consumeInitialContentLink();
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _openByContentLink(initialContent));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _openByContentLink(initialContent),
+      );
     }
-    _contentLinkSub =
-        DeepLinkService.instance.onContentLink.listen(_openByContentLink);
+    _contentLinkSub = DeepLinkService.instance.onContentLink.listen(
+      _openByContentLink,
+    );
   }
 
   Future<void> _openByContentLink(ContentLink link) async {
@@ -500,8 +520,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     maxLength: 20,
                     style: TextStyle(color: context.colors.textPrimary),
                     decoration: InputDecoration(
-                      hintText:
-                          AppLocalizations.of(context).homeNameChoiceCustomHint,
+                      hintText: AppLocalizations.of(
+                        context,
+                      ).homeNameChoiceCustomHint,
                       hintStyle: TextStyle(color: context.colors.textDisabled),
                     ),
                   ),
@@ -519,8 +540,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 }
                 Navigator.pop(ctx, (
                   choice: selected,
-                  customName:
-                      selected == 'custom' ? customCtrl.text.trim() : null,
+                  customName: selected == 'custom'
+                      ? customCtrl.text.trim()
+                      : null,
                 ));
               },
               child: Text(
@@ -593,7 +615,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ? {
                     ...Map<String, dynamic>.from(res['first_scene'] as Map),
                     if (res['debug'] != null) 'debug': res['debug'],
-                    if (res['char_states'] != null) 'char_states': res['char_states'],
+                    if (res['char_states'] != null)
+                      'char_states': res['char_states'],
                   }
                 : null,
             isMyContent: isMyContent,
@@ -702,7 +725,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               Text(
                 AppLocalizations.of(context).homeGameSlotFullContent,
-                style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 12),
               ConstrainedBox(
@@ -721,11 +747,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             title,
-                            style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
+                              fontSize: 14,
+                            ),
                           ),
                           subtitle: Text(
                             '${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
-                            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                            style: TextStyle(
+                              color: context.colors.textTertiary,
+                              fontSize: 12,
+                            ),
                           ),
                           trailing: Icon(
                             Icons.delete_outline,
@@ -820,7 +852,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Future<void> _confirmDeleteMultiSession(String instanceId, String title) async {
+  Future<void> _confirmDeleteMultiSession(
+    String instanceId,
+    String title,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -921,12 +956,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               subtitle: Text(
                 AppLocalizations.of(context).homeContentPlayMultiSubtitle,
-                style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
+                style: TextStyle(
+                  color: context.colors.textDisabled,
+                  fontSize: 12,
+                ),
               ),
               onTap: () {
                 Navigator.pop(context);
                 _runGameStart(
-                    () => _startMultiGame(content.contentId, content.title));
+                  () => _startMultiGame(content.contentId, content.title),
+                );
               },
             ),
             ListTile(
@@ -1116,7 +1155,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onPressed: _clearRecentSearches,
                   child: Text(
                     AppLocalizations.of(context).homeRecentSearchesClearAll,
-                    style: TextStyle(color: context.colors.textDisabled, fontSize: 12),
+                    style: TextStyle(
+                      color: context.colors.textDisabled,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -1187,7 +1229,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               s['status'] as String? ?? s['room_status'] as String? ?? '';
           return status != 'ended';
         }).toList();
-        return _buildResumeShell(visible.take(maxSlots).toList(), maxSlots, unreadCounts);
+        return _buildResumeShell(
+          visible.take(maxSlots).toList(),
+          maxSlots,
+          unreadCounts,
+        );
       },
     );
   }
@@ -1219,7 +1265,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildResumeShell(List<Map<String, dynamic>> sessions, int maxSlots, Map<String, int> unreadCounts) {
+  Widget _buildResumeShell(
+    List<Map<String, dynamic>> sessions,
+    int maxSlots,
+    Map<String, int> unreadCounts,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1256,7 +1306,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildResumeCard(Map<String, dynamic> session, Map<String, int> unreadCounts) {
+  Widget _buildResumeCard(
+    Map<String, dynamic> session,
+    Map<String, int> unreadCounts,
+  ) {
     final sessionId = session['session_id'] as String? ?? '';
     final contentId = session['content_id'] as String? ?? '';
     final isMyContent = session['is_my_content'] as bool? ?? false;
@@ -1272,23 +1325,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final showReviewIcon = !hasRated && turns >= 10;
 
     return Container(
-        width: 200,
-        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-        decoration: BoxDecoration(
-          color: context.colors.cardBgElevated,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: context.colors.warning.withValues(alpha: 0.5)),
+      width: 200,
+      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: context.colors.cardBgElevated,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: context.colors.warning.withValues(alpha: 0.5),
         ),
-        child: Row(
-          children: [
-            GestureDetector(
-              onTap: () => _runGameStart(() => _resumeWithSession(
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => _runGameStart(
+              () => _resumeWithSession(
                 sessionId,
                 contentId,
                 isMyContent: isMyContent,
                 instanceId: instanceId,
-              )),
-              child: Stack(
+              ),
+            ),
+            child: Stack(
               clipBehavior: Clip.none,
               children: [
                 Icon(
@@ -1301,65 +1358,86 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     right: -4,
                     top: -4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
                         color: context.colors.error,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
                       child: Text(
                         unread > 99 ? '99+' : '$unread',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: context.colors.textPrimary, fontSize: 9, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: context.colors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '$turns ${AppLocalizations.of(context).homeTurnsProgress}',
-                        style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text(
+                      '$turns ${AppLocalizations.of(context).homeTurnsProgress}',
+                      style: TextStyle(
+                        color: context.colors.textTertiary,
+                        fontSize: 11,
                       ),
-                      if (showReviewIcon) ...[
-                        const SizedBox(width: 6),
-                        Icon(Icons.rate_review_outlined, color: context.colors.warning, size: 14),
-                      ],
+                    ),
+                    if (showReviewIcon) ...[
+                      const SizedBox(width: 6),
+                      Icon(
+                        Icons.rate_review_outlined,
+                        color: context.colors.warning,
+                        size: 14,
+                      ),
                     ],
-                  ),
-                ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () => instanceId != null && instanceId.isNotEmpty
+                ? _confirmDeleteMultiSession(instanceId, title)
+                : _confirmDeleteSession(sessionId, title),
+            child: Padding(
+              padding: const EdgeInsets.all(4.0),
+              child: Icon(
+                Icons.close,
+                color: context.colors.textDisabled,
+                size: 18,
               ),
             ),
-            GestureDetector(
-              onTap: () => instanceId != null && instanceId.isNotEmpty
-                  ? _confirmDeleteMultiSession(instanceId, title)
-                  : _confirmDeleteSession(sessionId, title),
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Icon(Icons.close, color: context.colors.textDisabled, size: 18),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1375,7 +1453,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add_circle_outline, color: context.colors.textHint, size: 28),
+          Icon(
+            Icons.add_circle_outline,
+            color: context.colors.textHint,
+            size: 28,
+          ),
           const SizedBox(height: 4),
           Text(
             '${AppLocalizations.of(context).homeEmptySlotLabel} $slotNumber',
@@ -1446,7 +1528,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       content.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+                      style: TextStyle(
+                        color: context.colors.textPrimary,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                   if (content.authorNickname.isNotEmpty) ...[
@@ -1455,7 +1540,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       '@${content.authorNickname}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
+                      style: TextStyle(
+                        color: context.colors.textDisabled,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ],
@@ -1464,12 +1552,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 content.synopsis,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                style: TextStyle(
+                  color: context.colors.textTertiary,
+                  fontSize: 12,
+                ),
               ),
-              trailing: Icon(
-                Icons.play_arrow,
-                color: context.colors.accent,
-              ),
+              trailing: Icon(Icons.play_arrow, color: context.colors.accent),
               onTap: () => _runGameStart(() => _handleContentTap(content)),
               onLongPress: () => _showContentOptions(context, content),
             );
@@ -1497,7 +1585,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   Text(
                     AppLocalizations.of(context).homeDailyRewardTitle,
-                    style: TextStyle(fontSize: 16, color: context.colors.textPrimary),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: context.colors.textPrimary,
+                    ),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
@@ -1634,7 +1725,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final thumbnailUrl = work['thumbnail_url'] as String?;
     final isAdult = work['is_adult'] as bool? ?? false;
     final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
-    final isPublished = (work['is_published'] as bool? ?? false) ||
+    final isPublished =
+        (work['is_published'] as bool? ?? false) ||
         (work['status'] as String? ?? '') == 'published';
     final avgRating = (work['avg_rating'] as num?)?.toDouble() ?? 0.0;
     final ratingCount = (work['rating_count'] as num?)?.toInt() ?? 0;
@@ -1687,11 +1779,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                   if (isAdult)
-                    const Positioned(
-                      top: 6,
-                      left: 6,
-                      child: _AdultBadge(),
-                    ),
+                    const Positioned(top: 6, left: 6, child: _AdultBadge()),
                   if (maxPlayers > 1)
                     Positioned(
                       top: 6,
@@ -1699,11 +1787,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _MultiplayerBadge(maxPlayers),
                     ),
                   if (!isPublished)
-                    Positioned(
-                      bottom: 6,
-                      left: 6,
-                      child: _PrivateBadge(),
-                    ),
+                    Positioned(bottom: 6, left: 6, child: _PrivateBadge()),
                   if (synopsis.isNotEmpty)
                     Positioned(
                       bottom: 6,
@@ -1747,7 +1831,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(width: 2),
                   Text(
                     '${avgRating.toStringAsFixed(1)} ($ratingCount)',
-                    style: TextStyle(color: context.colors.textTertiary, fontSize: 10),
+                    style: TextStyle(
+                      color: context.colors.textTertiary,
+                      fontSize: 10,
+                    ),
                   ),
                 ],
               ),
@@ -1778,8 +1865,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _runGameStart(
-                      () => _handleMyWorkPlay(contentId, title)),
+                  onTap: () =>
+                      _runGameStart(() => _handleMyWorkPlay(contentId, title)),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -1855,7 +1942,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       if (content.thumbnailUrl == null)
                         Center(
-                          child: Icon(Icons.auto_stories, color: context.colors.textHint, size: 64),
+                          child: Icon(
+                            Icons.auto_stories,
+                            color: context.colors.textHint,
+                            size: 64,
+                          ),
                         ),
                       Padding(
                         padding: const EdgeInsets.all(16),
@@ -1867,12 +1958,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             children: [
                               _AutoScrollTitle(
                                 text: content.title,
-                                active: _selectedFeaturedId == content.contentId,
+                                active:
+                                    _selectedFeaturedId == content.contentId,
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                   color: context.colors.textPrimary,
-                                  shadows: const [Shadow(color: Colors.black, blurRadius: 10)],
+                                  shadows: const [
+                                    Shadow(color: Colors.black, blurRadius: 10),
+                                  ],
                                 ),
                               ),
                               if (content.authorNickname.isNotEmpty)
@@ -1881,7 +1975,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: context.colors.textSecondary,
-                                    shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
+                                    shadows: const [
+                                      Shadow(
+                                        color: Colors.black,
+                                        blurRadius: 6,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               const SizedBox(height: 4),
@@ -1890,22 +1989,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 style: TextStyle(
                                   color: context.colors.info,
                                   fontWeight: FontWeight.bold,
-                                  shadows: const [Shadow(color: Colors.black, blurRadius: 5)],
+                                  shadows: const [
+                                    Shadow(color: Colors.black, blurRadius: 5),
+                                  ],
                                 ),
                               ),
-                              if (content.authorIsProCreator && content.ratingCount > 0)
+                              if (content.authorIsProCreator &&
+                                  content.ratingCount > 0)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.star, color: context.colors.warning, size: 14),
+                                      Icon(
+                                        Icons.star,
+                                        color: context.colors.warning,
+                                        size: 14,
+                                      ),
                                       const SizedBox(width: 3),
                                       Text(
                                         '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
                                         style: TextStyle(
                                           color: context.colors.textSecondary,
                                           fontSize: 11,
-                                          shadows: const [Shadow(color: Colors.black, blurRadius: 6)],
+                                          shadows: const [
+                                            Shadow(
+                                              color: Colors.black,
+                                              blurRadius: 6,
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],
@@ -1919,11 +2030,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 if (content.isAdult)
-                  const Positioned(
-                    top: 10,
-                    left: 10,
-                    child: _AdultBadge(),
-                  ),
+                  const Positioned(top: 10, left: 10, child: _AdultBadge()),
                 if (content.isMultiplayer)
                   Positioned(
                     top: 10,
@@ -2018,14 +2125,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                                 image: content.thumbnailUrl != null
                                     ? DecorationImage(
-                                        image: NetworkImage(content.thumbnailUrl!),
+                                        image: NetworkImage(
+                                          content.thumbnailUrl!,
+                                        ),
                                         fit: BoxFit.cover,
                                       )
                                     : null,
                               ),
                               child: content.thumbnailUrl == null
                                   ? Center(
-                                      child: Icon(Icons.auto_stories, color: context.colors.textHint, size: 40),
+                                      child: Icon(
+                                        Icons.auto_stories,
+                                        color: context.colors.textHint,
+                                        size: 40,
+                                      ),
                                     )
                                   : null,
                             ),
@@ -2047,7 +2160,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 right: 6,
                                 child: _DetailsBadge(
                                   onTap: () {
-                                    setState(() => _selectedTrendingId = content.contentId);
+                                    setState(
+                                      () => _selectedTrendingId =
+                                          content.contentId,
+                                    );
                                     _showWorkIntroDialog(
                                       title: content.title,
                                       synopsis: content.synopsis,
@@ -2104,16 +2220,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ],
                             ),
-                            if (content.authorIsProCreator && content.ratingCount > 0)
+                            if (content.authorIsProCreator &&
+                                content.ratingCount > 0)
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Row(
                                   children: [
-                                    Icon(Icons.star, color: context.colors.warning, size: 14),
+                                    Icon(
+                                      Icons.star,
+                                      color: context.colors.warning,
+                                      size: 14,
+                                    ),
                                     const SizedBox(width: 3),
                                     Text(
                                       '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
-                                      style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                                      style: TextStyle(
+                                        color: context.colors.textTertiary,
+                                        fontSize: 11,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -2212,7 +2336,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             height: double.infinity,
                                             fit: BoxFit.cover,
                                             errorWidget: (_, _, _) => Container(
-                                              color: context.colors.cardBgElevated,
+                                              color:
+                                                  context.colors.cardBgElevated,
                                               alignment: Alignment.center,
                                               child: Icon(
                                                 Icons.auto_stories,
@@ -2224,7 +2349,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         : Container(
                                             width: double.infinity,
                                             height: double.infinity,
-                                            color: context.colors.cardBgElevated,
+                                            color:
+                                                context.colors.cardBgElevated,
                                             alignment: Alignment.center,
                                             child: Icon(
                                               Icons.auto_stories,
@@ -2243,7 +2369,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     Positioned(
                                       top: 6,
                                       right: 6,
-                                      child: _MultiplayerBadge(content.maxPlayers),
+                                      child: _MultiplayerBadge(
+                                        content.maxPlayers,
+                                      ),
                                     ),
                                   if (content.synopsis.isNotEmpty)
                                     Positioned(
@@ -2251,7 +2379,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       right: 6,
                                       child: _DetailsBadge(
                                         onTap: () {
-                                          setState(() => _selectedRecentId = content.contentId);
+                                          setState(
+                                            () => _selectedRecentId =
+                                                content.contentId,
+                                          );
                                           _showWorkIntroDialog(
                                             title: content.title,
                                             synopsis: content.synopsis,
@@ -2273,7 +2404,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 children: [
                                   _AutoScrollTitle(
                                     text: content.title,
-                                    active: _selectedRecentId == content.contentId,
+                                    active:
+                                        _selectedRecentId == content.contentId,
                                     style: TextStyle(
                                       color: context.colors.textPrimary,
                                       fontWeight: FontWeight.bold,
@@ -2290,16 +2422,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         fontSize: 11,
                                       ),
                                     ),
-                                  if (content.authorIsProCreator && content.ratingCount > 0)
+                                  if (content.authorIsProCreator &&
+                                      content.ratingCount > 0)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 2),
                                       child: Row(
                                         children: [
-                                          Icon(Icons.star, color: context.colors.warning, size: 14),
+                                          Icon(
+                                            Icons.star,
+                                            color: context.colors.warning,
+                                            size: 14,
+                                          ),
                                           const SizedBox(width: 3),
                                           Text(
                                             '${content.avgRating.toStringAsFixed(1)} (${content.ratingCount})',
-                                            style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
+                                            style: TextStyle(
+                                              color:
+                                                  context.colors.textTertiary,
+                                              fontSize: 11,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -2334,10 +2475,10 @@ class _AdultBadge extends StatelessWidget {
         color: context.colors.error.withOpacity(0.85),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
+      child: const Text(
         'R',
         style: TextStyle(
-          color: context.colors.textPrimary,
+          color: Colors.white,
           fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
@@ -2449,7 +2590,11 @@ class _DetailsBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.info_outline, color: context.colors.textPrimary, size: 11),
+            Icon(
+              Icons.info_outline,
+              color: context.colors.textPrimary,
+              size: 11,
+            ),
             const SizedBox(width: 2),
             Text(
               AppLocalizations.of(context).homeDetailsBadge,
@@ -2511,7 +2656,8 @@ class _AutoScrollTitleState extends State<_AutoScrollTitle> {
   }
 
   Future<void> _runLoop(int token) async {
-    if (!mounted || token != _loopToken || !_scrollController.hasClients) return;
+    if (!mounted || token != _loopToken || !_scrollController.hasClients)
+      return;
     final maxExtent = _scrollController.position.maxScrollExtent;
     if (maxExtent <= 0) return; // 넘치지 않으면 스크롤할 필요 없음
 
@@ -2519,7 +2665,9 @@ class _AutoScrollTitleState extends State<_AutoScrollTitle> {
     while (mounted && token == _loopToken) {
       await _scrollController.animateTo(
         maxExtent,
-        duration: Duration(milliseconds: (maxExtent * 25).clamp(800, 6000).round()),
+        duration: Duration(
+          milliseconds: (maxExtent * 25).clamp(800, 6000).round(),
+        ),
         curve: Curves.linear,
       );
       if (!mounted || token != _loopToken) return;
@@ -2556,7 +2704,12 @@ class _AutoScrollTitleState extends State<_AutoScrollTitle> {
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
       physics: const NeverScrollableScrollPhysics(),
-      child: Text(widget.text, maxLines: 1, softWrap: false, style: widget.style),
+      child: Text(
+        widget.text,
+        maxLines: 1,
+        softWrap: false,
+        style: widget.style,
+      ),
     );
   }
 }

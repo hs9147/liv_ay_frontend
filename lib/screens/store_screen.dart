@@ -268,7 +268,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.warning),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ctx.colors.warning,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               AppLocalizations.of(context).storePurchaseButton,
@@ -389,7 +391,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               const SizedBox(height: 4),
               Text(
                 AppLocalizations.of(context).storeProCashStoreSubtitle,
-                style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                style: TextStyle(
+                  color: context.colors.textTertiary,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 12),
               _buildProCashStore(),
@@ -400,7 +405,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       ),
     );
   }
-
 
   Widget _buildShopItemTab(String category, int userGems) {
     final isLoading = _shopLoading[category] == true;
@@ -462,7 +466,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isOwned ? Colors.green.withValues(alpha: 0.6) : context.colors.divider,
+          color: isOwned
+              ? Colors.green.withValues(alpha: 0.6)
+              : context.colors.divider,
         ),
       ),
       child: Column(
@@ -482,7 +488,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           Expanded(
             child: Text(
               description,
-              style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 12,
+              ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
@@ -558,7 +567,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 AppLocalizations.of(
                   context,
                 ).storeAdWatchRemaining('$adViewsLeft'),
-                style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                style: TextStyle(
+                  color: context.colors.textTertiary,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -622,7 +634,11 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   controller: _gemExchangeCtrl,
                   keyboardType: TextInputType.number,
                   enabled: user.gems > 0,
-                  style: TextStyle(color: context.colors.textPrimary),
+                  style: TextStyle(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.black
+                        : context.colors.textPrimary,
+                  ),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(
                       context,
@@ -755,7 +771,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             const SizedBox(height: 4),
             Text(
               label,
-              style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 12,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -793,7 +812,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             end: Alignment.centerRight,
           ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.colors.accent.withValues(alpha: 0.5)),
+          border: Border.all(
+            color: context.colors.accent.withValues(alpha: 0.5),
+          ),
         ),
         child: Row(
           children: [
@@ -825,7 +846,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                         : AppLocalizations.of(
                             context,
                           ).storeProSubscriptionPrice,
-                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                    style: TextStyle(
+                      color: context.colors.textTertiary,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -883,7 +907,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         decoration: BoxDecoration(
           color: context.colors.scaffoldBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.colors.warning.withValues(alpha: 0.5)),
+          border: Border.all(
+            color: context.colors.warning.withValues(alpha: 0.5),
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
