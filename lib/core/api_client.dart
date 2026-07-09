@@ -1053,6 +1053,17 @@ class ApiClient {
     data: {'type': type, 'category': category, 'content': content},
   );
 
+  // ── 공지사항 조회 ───────────────────────────────────────
+  Future<Map<String, dynamic>> getNotices({int limit = 20, int offset = 0}) async {
+    final res = await _get('/support/notices', query: {'limit': limit, 'offset': offset});
+    return Map<String, dynamic>.from(res as Map);
+  }
+
+  Future<Map<String, dynamic>> getLatestNotice() async {
+    final res = await _get('/support/notices/latest');
+    return Map<String, dynamic>.from(res as Map);
+  }
+
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>
       '$baseUrl/multi/room/$instanceId/stream';

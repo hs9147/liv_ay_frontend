@@ -22,6 +22,8 @@ import 'report_screen.dart';
 import 'store_screen.dart';
 import 'ugc_creation_screen.dart';
 import 'content_search_screen.dart';
+import 'notice_list_screen.dart';
+import 'notice_detail_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -33,6 +35,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String? _claimedKstDate;
   Timer? _midnightTimer;
+  Map<String, dynamic>? _latestNotice;
+  bool _loadingNotice = true;
 
   static String _todayKst() {
     final now = DateTime.now().toUtc().add(const Duration(hours: 9));
@@ -204,6 +208,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Future<void> _loadLatestNotice() async {
+    try {
+      final res = await apiClient.getLatestNotice();
+      if (mounted) {
+        setState(() {
+          _latestNotice = res['notice'];
+          _loadingNotice = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingNotice = false);
+    }
+  }
+
   /// 홈 데이터 전체 새로고침: 기대작/인기작/최신작/세션 + 유저 + 등록 작품.
   /// 모든 로딩이 끝날 때까지 대기한다. (당겨서 새로고침에서도 재사용)
   Future<void> _fullRefresh() async {
@@ -223,6 +241,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ignoreErr(ref.read(trendingContentsProvider.future)),
       ignoreErr(ref.read(recentContentsProvider.future)),
       ignoreErr(ref.read(gameSessionsProvider.future)),
+      ignoreErr(_loadLatestNotice()),
     ]);
   }
 
@@ -1015,6 +1034,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   else if (_searchFocused || _recentSearches.isNotEmpty)
                     _buildSearchLanding()
                   else ...[
+                    _buildLatestNoticeSection(),
                     _buildBanners(context, ref, user),
                     const SizedBox(height: 16),
                     _buildResumeSection(sessionsAsync),
@@ -1649,6 +1669,88 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           ...activeBanners.expand((banner) => [banner, const SizedBox(height: 10)]).toList()..removeLast()
         ],
+      ),
+    );
+  }
+
+  Widget _buildLatestNoticeSection() {
+    if (_loadingNotice || _latestNotice == null) return const SizedBox.shrink();
+    final isPinned = _latestNotice!['is_pinned'] as bool? ?? false;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => NoticeDetailScreen(notice: _latestNotice!),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: context.colors.cardBg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isPinned
+                  ? context.colors.error.withValues(alpha: 0.3)
+                  : context.colors.divider,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isPinned ? Icons.campaign : Icons.notifications_none,
+                color: isPinned ? context.colors.error : context.colors.accent,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _latestNotice!['title'] as String? ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isPinned ? FontWeight.bold : FontWeight.normal,
+                    color: context.colors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NoticeListScreen(),
+                    ),
+                  );
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '더보기',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: context.colors.textDisabled,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 14,
+                      color: context.colors.textDisabled,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
