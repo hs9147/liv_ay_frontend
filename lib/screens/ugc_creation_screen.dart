@@ -47,6 +47,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final List<_RelationshipInput> _relationships = [];
   final List<_EventInput> _events = [];
 
+  bool _menuExpanded = false;
   bool _isLoading = false;
   bool _isMerging = false;
   bool _isSaving = false;
@@ -705,8 +706,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _themeBgmItem = (themeUrl != null && themeUrl.isNotEmpty)
             ? {'url': themeUrl}
             : null;
-        final charBgm =
-            audioSettings['character_bgm'] as Map<String, dynamic>?;
+        final charBgm = audioSettings['character_bgm'] as Map<String, dynamic>?;
         if (charBgm != null && _characters.isNotEmpty) {
           final emotionKeys = _characters.first.emotionBgmItems.keys.toList();
           for (final c in _characters) {
@@ -4698,43 +4698,62 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _FloatingIndexButton(
-              icon: Icons.vertical_align_top,
-              label: l10n.ugcFloatingTop,
-              onTap: () => _scrollController.animateTo(
-                0,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-              ),
+              icon: Icons.menu,
+              label: 'Menu',
+              onTap: () => setState(() {
+                _menuExpanded = !_menuExpanded;
+              }),
             ),
-            const SizedBox(height: 6),
-            _FloatingIndexButton(
-              icon: Icons.person,
-              label: l10n.ugcFloatingCharacters,
-              onTap: () => scrollTo(_keyCharacters),
-            ),
-            const SizedBox(height: 6),
-            _FloatingIndexButton(
-              icon: Icons.people,
-              label: l10n.ugcFloatingRelations,
-              onTap: () => scrollTo(_keyRelationships),
-            ),
-            const SizedBox(height: 6),
-            _FloatingIndexButton(
-              icon: Icons.event_note,
-              label: l10n.ugcFloatingEvents,
-              onTap: () => scrollTo(_keyEvents),
-            ),
-            const SizedBox(height: 6),
-            _FloatingIndexButton(
-              icon: Icons.music_note,
-              label: l10n.ugcFloatingMusic,
-              onTap: () => scrollTo(_keyAudio),
-            ),
-            const SizedBox(height: 6),
-            _FloatingIndexButton(
-              icon: Icons.star,
-              label: l10n.ugcFloatingRegister,
-              onTap: () => scrollTo(_keyEval),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              child: _menuExpanded
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 6),
+                        _FloatingIndexButton(
+                          icon: Icons.vertical_align_top,
+                          label: l10n.ugcFloatingTop,
+                          onTap: () => _scrollController.animateTo(
+                            0,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        _FloatingIndexButton(
+                          icon: Icons.person,
+                          label: l10n.ugcFloatingCharacters,
+                          onTap: () => scrollTo(_keyCharacters),
+                        ),
+                        const SizedBox(height: 6),
+                        _FloatingIndexButton(
+                          icon: Icons.people,
+                          label: l10n.ugcFloatingRelations,
+                          onTap: () => scrollTo(_keyRelationships),
+                        ),
+                        const SizedBox(height: 6),
+                        _FloatingIndexButton(
+                          icon: Icons.event_note,
+                          label: l10n.ugcFloatingEvents,
+                          onTap: () => scrollTo(_keyEvents),
+                        ),
+                        const SizedBox(height: 6),
+                        _FloatingIndexButton(
+                          icon: Icons.music_note,
+                          label: l10n.ugcFloatingMusic,
+                          onTap: () => scrollTo(_keyAudio),
+                        ),
+                        const SizedBox(height: 6),
+                        _FloatingIndexButton(
+                          icon: Icons.star,
+                          label: l10n.ugcFloatingRegister,
+                          onTap: () => scrollTo(_keyEval),
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
             ),
           ],
         ),
