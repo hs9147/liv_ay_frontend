@@ -1090,6 +1090,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     style:
                         TextStyle(color: ctx.colors.textSecondary, fontSize: 13),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    AppLocalizations.of(context).emailSpamCheckNotice,
+                    style:
+                        TextStyle(color: ctx.colors.textTertiary, fontSize: 12),
+                  ),
                   const SizedBox(height: 12),
                   _sheetField(AppLocalizations.of(context).authOtpLabel,
                       controller: codeCtrl,
