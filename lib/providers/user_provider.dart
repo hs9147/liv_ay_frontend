@@ -30,6 +30,8 @@ class UserState {
   final bool notificationsEnabled;
   final String preferredCategory;
   final String preferredPlayMode;
+  final DateTime? lastAttendanceAt;
+  final bool hasAchieved90Score;
 
   const UserState({
     required this.coins,
@@ -54,6 +56,8 @@ class UserState {
     this.notificationsEnabled = false,
     this.preferredCategory = 'all',
     this.preferredPlayMode = 'all',
+    this.lastAttendanceAt,
+    this.hasAchieved90Score = false,
   });
 
   UserState.empty()
@@ -78,7 +82,9 @@ class UserState {
       gameLanguage = 'ko',
       notificationsEnabled = false,
       preferredCategory = 'all',
-      preferredPlayMode = 'all';
+      preferredPlayMode = 'all',
+      lastAttendanceAt = null,
+      hasAchieved90Score = false;
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -127,6 +133,8 @@ class UserState {
     bool? notificationsEnabled,
     String? preferredCategory,
     String? preferredPlayMode,
+    DateTime? lastAttendanceAt,
+    bool? hasAchieved90Score,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -150,6 +158,8 @@ class UserState {
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     preferredCategory: preferredCategory ?? this.preferredCategory,
     preferredPlayMode: preferredPlayMode ?? this.preferredPlayMode,
+    lastAttendanceAt: lastAttendanceAt ?? this.lastAttendanceAt,
+    hasAchieved90Score: hasAchieved90Score ?? this.hasAchieved90Score,
   );
 }
 
@@ -250,6 +260,8 @@ class UserNotifier extends Notifier<UserState> {
         notificationsEnabled: data['notifications_enabled'] as bool? ?? false,
         preferredCategory: data['preferred_category'] as String? ?? 'all',
         preferredPlayMode: data['preferred_play_mode'] as String? ?? 'all',
+        lastAttendanceAt: parseDt(data['last_attendance_at']),
+        hasAchieved90Score: data['has_achieved_90_score'] as bool? ?? false,
       );
     } catch (_) {}
   }

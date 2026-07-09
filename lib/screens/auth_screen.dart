@@ -902,6 +902,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _showEmailAuthSheet() async {
     final emailCtrl = TextEditingController();
     final pwCtrl = TextEditingController();
+    final pwConfirmCtrl = TextEditingController();
     final codeCtrl = TextEditingController();
     bool isRegister = false;
     bool codeSent = false;
@@ -919,10 +920,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           Future<void> sendCode() async {
             final email = emailCtrl.text.trim();
             final pw = pwCtrl.text;
-            if (email.isEmpty || pw.isEmpty) return;
+            if (email.isEmpty || pw.isEmpty || (isRegister && pwConfirmCtrl.text.isEmpty)) return;
             if (pw.length < 6) {
               setSheet(() => sheetError =
                   AppLocalizations.of(context).authWeakPassword);
+              return;
+            }
+            if (isRegister && pw != pwConfirmCtrl.text) {
+              setSheet(() => sheetError = '비밀번호와 비밀번호 확인이 일치하지 않습니다.');
               return;
             }
             setSheet(() {
@@ -960,6 +965,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             final pw = pwCtrl.text;
             final code = codeCtrl.text.trim();
             if (code.isEmpty) return;
+            if (pw != pwConfirmCtrl.text) {
+              setSheet(() => sheetError = '비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+              return;
+            }
             setSheet(() {
               sheetError = null;
               sheetLoading = true;
@@ -1083,6 +1092,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(height: 12),
                   _sheetField(AppLocalizations.of(context).authPasswordLabel,
                       controller: pwCtrl, obscure: true),
+                  if (isRegister) ...[
+                    const SizedBox(height: 12),
+                    _sheetField('비밀번호 확인',
+                        controller: pwConfirmCtrl, obscure: true),
+                  ],
                 ] else ...[
                   Text(
                     AppLocalizations.of(context)
@@ -1155,6 +1169,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               isRegister = !isRegister;
                               codeSent = false;
                               codeCtrl.clear();
+                              pwConfirmCtrl.clear();
                               sheetError = null;
                             }),
                     child: Text(
@@ -1174,6 +1189,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
     emailCtrl.dispose();
     pwCtrl.dispose();
+    pwConfirmCtrl.dispose();
     codeCtrl.dispose();
   }
 

@@ -38,10 +38,12 @@ void invalidateRecentIfStale(WidgetRef ref) {
 
 // 오늘의 기대작 (90점 이상, 랜덤 셔플) Provider
 final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
-  final user = ref.watch(userProvider);
+  final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
+  final category = ref.watch(userProvider.select((u) => u.preferredCategory));
+  final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
   final data = await apiClient.getContentList(
-    featured: true, adult: user.nsfwEnabled,
-    category: user.preferredCategory, playMode: user.preferredPlayMode,
+    featured: true, adult: nsfw,
+    category: category, playMode: playMode,
   );
   final items = (data['items'] as List?) ?? [];
   final result = items
@@ -53,10 +55,12 @@ final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
 
 // 최신 인기작 (최대 7일 연장) Provider
 final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
-  final user = ref.watch(userProvider);
+  final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
+  final category = ref.watch(userProvider.select((u) => u.preferredCategory));
+  final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
   final data = await apiClient.getContentList(
-    trending: true, adult: user.nsfwEnabled,
-    category: user.preferredCategory, playMode: user.preferredPlayMode,
+    trending: true, adult: nsfw,
+    category: category, playMode: playMode,
   );
   final items = (data['items'] as List?) ?? [];
   final result = items
@@ -94,10 +98,12 @@ final multiUnreadCountsProvider = FutureProvider<Map<String, int>>((ref) async {
 final contentSearchProvider =
     FutureProvider.family<List<ContentSummary>, String>((ref, q) async {
   if (q.trim().isEmpty) return [];
-  final user = ref.watch(userProvider);
+  final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
+  final category = ref.watch(userProvider.select((u) => u.preferredCategory));
+  final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
   final data = await apiClient.getContentList(
-    q: q.trim(), adult: user.nsfwEnabled,
-    category: user.preferredCategory, playMode: user.preferredPlayMode,
+    q: q.trim(), adult: nsfw,
+    category: category, playMode: playMode,
   );
   final items = (data['items'] as List?) ?? [];
   return items
@@ -107,10 +113,12 @@ final contentSearchProvider =
 
 // 최근 등록 콘텐츠 Provider (공개된 작품만 표시)
 final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async {
-  final user = ref.watch(userProvider);
+  final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
+  final category = ref.watch(userProvider.select((u) => u.preferredCategory));
+  final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
   final data = await apiClient.getContentList(
-    page: 1, size: 10, adult: user.nsfwEnabled,
-    category: user.preferredCategory, playMode: user.preferredPlayMode,
+    page: 1, size: 10, adult: nsfw,
+    category: category, playMode: playMode,
   );
   final items = (data['items'] as List?) ?? [];
   final result = items

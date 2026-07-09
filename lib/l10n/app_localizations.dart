@@ -418,6 +418,7 @@ class AppLocalizations {
   String get homeDailyRewardAlreadyClaimed =>
       _t('homeDailyRewardAlreadyClaimed');
   String get homeFirstContentBanner => _t('homeFirstContentBanner');
+  String get home90ScoreBanner => _t('home90ScoreBanner');
   String get homeMyWorksSectionTitle => _t('homeMyWorksSectionTitle');
   String get homeFeaturedNoData => _t('homeFeaturedNoData');
   String get homeFeaturedEvalScore => _t('homeFeaturedEvalScore');
@@ -1196,6 +1197,7 @@ class AppLocalizations {
     'homeDailyRewardSuccess': '20 코인을 받았습니다!',
     'homeDailyRewardAlreadyClaimed': '이미 오늘 출석 보상을 수령하셨습니다.',
     'homeFirstContentBanner': '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
+    'home90ScoreBanner': '흥행 기대작(90점 이상)을 달성하고 200 코인을 받아보세요!',
     'homeMyWorksSectionTitle': '✏️ 나의 작품',
     'homeFeaturedNoData': '현재 등록된 기대작이 없습니다.',
     'homeFeaturedEvalScore': '★ AI 기대치:',
@@ -2349,6 +2351,7 @@ class AppLocalizations {
     'homeDailyRewardSuccess': 'You received 20 coins!',
     'homeDailyRewardAlreadyClaimed': 'Already claimed today\'s reward.',
     'homeFirstContentBanner': 'Publish your first content and earn 100 coins!',
+    'home90ScoreBanner': 'Achieve a viral content (90+ score) and earn 200 coins!',
     'homeMyWorksSectionTitle': '✏️ My Works',
     'homeFeaturedNoData': 'No featured content yet.',
     'homeFeaturedEvalScore': '★ AI Score:',
@@ -3551,6 +3554,7 @@ class AppLocalizations {
     'homeDailyRewardSuccess': '20コインを受け取りました！',
     'homeDailyRewardAlreadyClaimed': '本日の報酬は受け取り済みです。',
     'homeFirstContentBanner': '最初のコンテンツを公開して100コインを獲得！',
+    'home90ScoreBanner': 'ヒット期待作（90点以上）を達成して200コインを獲得！',
     'homeMyWorksSectionTitle': '✏️ 自分の作品',
     'homeFeaturedNoData': 'おすすめコンテンツはまだありません。',
     'homeFeaturedEvalScore': '★ AIスコア:',
@@ -4643,6 +4647,7 @@ class AppLocalizations {
     'homeDailyRewardSuccess': '获得20金币！',
     'homeDailyRewardAlreadyClaimed': '今日奖励已领取。',
     'homeFirstContentBanner': '发布您的第一个内容获得100金币！',
+    'home90ScoreBanner': '达成爆款期待作（90分以上）获得200金币！',
     'homeMyWorksSectionTitle': '✏️ 我的作品',
     'homeFeaturedNoData': '暂无精选内容。',
     'homeFeaturedEvalScore': '★ AI评分:',

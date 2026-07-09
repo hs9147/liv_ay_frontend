@@ -39,7 +39,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
-  bool get _dailyClaimed => _claimedKstDate == _todayKst();
+  bool _isDailyClaimed(UserState user) {
+    if (_claimedKstDate == _todayKst()) return true;
+    final lastAt = user.lastAttendanceAt;
+    if (lastAt == null) return false;
+    final lastKst = lastAt.toUtc().add(const Duration(hours: 9));
+    final today = DateTime.now().toUtc().add(const Duration(hours: 9));
+    return lastKst.year == today.year && lastKst.month == today.month && lastKst.day == today.day;
+  }
 
   void _markClaimedAndScheduleReset() {
     _claimedKstDate = _todayKst();
@@ -1479,114 +1486,168 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Widget _buildDailyRewardBanner(BuildContext context, WidgetRef ref, UserState user) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: context.colors.accent.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.accent),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            AppLocalizations.of(context).homeDailyRewardTitle,
+            style: TextStyle(fontSize: 16, color: context.colors.textPrimary),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: context.colors.accent,
+            ),
+            onPressed: () async {
+              try {
+                final res = await apiClient.getDailyCoin();
+                if (res['coin_balance'] != null) {
+                  ref
+                      .read(userProvider.notifier)
+                      .syncBalance(res['coin_balance'] as int);
+                }
+                if (context.mounted) {
+                  setState(_markClaimedAndScheduleReset);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        res['message'] ??
+                            AppLocalizations.of(
+                              context,
+                            ).homeDailyRewardSuccess,
+                      ),
+                    ),
+                  );
+                }
+              } on DioException catch (e) {
+                if (e.error is ApiException &&
+                    (e.error as ApiException).statusCode == 429) {
+                  if (context.mounted) {
+                    setState(_markClaimedAndScheduleReset);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).homeDailyRewardAlreadyClaimed,
+                        ),
+                      ),
+                    );
+                  }
+                }
+              }
+            },
+            child: Text(
+              AppLocalizations.of(context).homeDailyRewardButton,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFirstContentBanner(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
+      ).then((_) => _loadRegisteredWorks()),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.colors.info.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.colors.info),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.edit_note, color: context.colors.info),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).homeFirstContentBanner,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.colors.textPrimary,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: context.colors.info,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _build90ScoreBanner(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
+      ).then((_) => _loadRegisteredWorks()),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.colors.accent.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.colors.accent),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.military_tech, color: context.colors.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).home90ScoreBanner,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.colors.textPrimary,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: context.colors.accent,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildBanners(BuildContext context, WidgetRef ref, UserState user) {
+    final activeBanners = <Widget>[];
+
+    if (!_isDailyClaimed(user)) {
+      activeBanners.add(_buildDailyRewardBanner(context, ref, user));
+    }
+    if (!user.firstContentPosted) {
+      activeBanners.add(_buildFirstContentBanner(context));
+    }
+    if (!user.hasAchieved90Score) {
+      activeBanners.add(_build90ScoreBanner(context));
+    }
+
+    if (activeBanners.isEmpty) return const SizedBox.shrink();
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         children: [
-          if (!_dailyClaimed)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.colors.accent.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: context.colors.accent),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).homeDailyRewardTitle,
-                    style: TextStyle(fontSize: 16, color: context.colors.textPrimary),
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.colors.accent,
-                    ),
-                    onPressed: () async {
-                      try {
-                        final res = await apiClient.getDailyCoin();
-                        if (res['coin_balance'] != null) {
-                          ref
-                              .read(userProvider.notifier)
-                              .syncBalance(res['coin_balance'] as int);
-                        }
-                        if (context.mounted) {
-                          setState(_markClaimedAndScheduleReset);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                res['message'] ??
-                                    AppLocalizations.of(
-                                      context,
-                                    ).homeDailyRewardSuccess,
-                              ),
-                            ),
-                          );
-                        }
-                      } on DioException catch (e) {
-                        if (e.error is ApiException &&
-                            (e.error as ApiException).statusCode == 429) {
-                          if (context.mounted) {
-                            setState(_markClaimedAndScheduleReset);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).homeDailyRewardAlreadyClaimed,
-                                ),
-                              ),
-                            );
-                          }
-                        }
-                      }
-                    },
-                    child: Text(
-                      AppLocalizations.of(context).homeDailyRewardButton,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (!user.firstContentPosted) ...[
-            const SizedBox(height: 10),
-            GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
-              ).then((_) => _loadRegisteredWorks()),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: context.colors.info.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: context.colors.info),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.edit_note, color: context.colors.info),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context).homeFirstContentBanner,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 14,
-                      color: context.colors.info,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          ...activeBanners.expand((banner) => [banner, const SizedBox(height: 10)]).toList()..removeLast()
         ],
       ),
     );

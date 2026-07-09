@@ -15,6 +15,9 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
     final l10n = AppLocalizations.of(context);
+    final isEmailUser = FirebaseAuth.instance.currentUser?.providerData
+            .any((p) => p.providerId == 'password') ??
+        false;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myPageAppbarTitle)),
       body: ListView(
@@ -123,6 +126,18 @@ class ProfileScreen extends ConsumerWidget {
                 value: user.nsfwEnabled,
                 activeColor: context.colors.accent,
                 onChanged: (val) => _toggleNsfw(context, ref, val),
+              ),
+            ),
+          ],
+
+          if (isEmailUser) ...[
+            Card(
+              color: context.colors.cardBg,
+              child: ListTile(
+                leading: Icon(Icons.lock_outline, color: context.colors.accent),
+                title: Text('비밀번호 변경', style: TextStyle(color: context.colors.textPrimary)),
+                trailing: Icon(Icons.chevron_right, color: context.colors.textTertiary),
+                onTap: () => _showChangePasswordDialog(context),
               ),
             ),
             const SizedBox(height: 8),
@@ -401,6 +416,163 @@ class ProfileScreen extends ConsumerWidget {
         SnackBar(content: Text(msg), backgroundColor: Colors.red),
       );
     }
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final currentPwCtrl = TextEditingController();
+    final newPwCtrl = TextEditingController();
+    final confirmPwCtrl = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (dialogCtx, setState) {
+            bool loading = false;
+            String? errorMsg;
+
+            Future<void> submit() async {
+              final currentPw = currentPwCtrl.text;
+              final newPw = newPwCtrl.text;
+              final confirmPw = confirmPwCtrl.text;
+
+              if (currentPw.isEmpty || newPw.isEmpty || confirmPw.isEmpty) {
+                setState(() => errorMsg = '모든 필드를 입력해 주세요.');
+                return;
+              }
+              if (newPw.length < 6) {
+                setState(() => errorMsg = '새 비밀번호는 6자 이상이어야 합니다.');
+                return;
+              }
+              if (newPw != confirmPw) {
+                setState(() => errorMsg = '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+                return;
+              }
+
+              setState(() {
+                loading = true;
+                errorMsg = null;
+              });
+
+              try {
+                final user = FirebaseAuth.instance.currentUser;
+                if (user != null && user.email != null) {
+                  final credential = EmailAuthProvider.credential(
+                    email: user.email!,
+                    password: currentPw,
+                  );
+                  await user.reauthenticateWithCredential(credential);
+                  await user.updatePassword(newPw);
+
+                  if (dialogCtx.mounted) {
+                    Navigator.pop(dialogCtx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('비밀번호가 성공적으로 변경되었습니다.')),
+                    );
+                  }
+                } else {
+                  setState(() {
+                    errorMsg = '사용자 정보를 찾을 수 없습니다.';
+                    loading = false;
+                  });
+                }
+              } on FirebaseAuthException catch (e) {
+                setState(() {
+                  loading = false;
+                  if (e.code == 'wrong-password') {
+                    errorMsg = '현재 비밀번호가 올바르지 않습니다.';
+                  } else if (e.code == 'weak-password') {
+                    errorMsg = '새 비밀번호가 너무 취약합니다.';
+                  } else {
+                    errorMsg = '비밀번호 변경 실패: ${e.message}';
+                  }
+                });
+              } catch (e) {
+                setState(() {
+                  loading = false;
+                  errorMsg = '오류가 발생했습니다. 다시 시도해 주세요.';
+                });
+              }
+            }
+
+            return AlertDialog(
+              backgroundColor: context.colors.dialogBg,
+              title: Text('비밀번호 변경', style: TextStyle(color: context.colors.textPrimary)),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: currentPwCtrl,
+                      obscureText: true,
+                      style: TextStyle(color: context.colors.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: '현재 비밀번호',
+                        labelStyle: TextStyle(color: context.colors.textSecondary),
+                        hintText: '현재 비밀번호를 입력해 주세요.',
+                        hintStyle: TextStyle(color: context.colors.textDisabled),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: newPwCtrl,
+                      obscureText: true,
+                      style: TextStyle(color: context.colors.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: '새 비밀번호',
+                        labelStyle: TextStyle(color: context.colors.textSecondary),
+                        hintText: '새 비밀번호를 입력해 주세요.',
+                        hintStyle: TextStyle(color: context.colors.textDisabled),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: confirmPwCtrl,
+                      obscureText: true,
+                      style: TextStyle(color: context.colors.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: '새 비밀번호 확인',
+                        labelStyle: TextStyle(color: context.colors.textSecondary),
+                        hintText: '새 비밀번호를 다시 입력해 주세요.',
+                        hintStyle: TextStyle(color: context.colors.textDisabled),
+                      ),
+                    ),
+                    if (errorMsg != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        errorMsg!,
+                        style: TextStyle(color: context.colors.error, fontSize: 13),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: loading ? null : () => Navigator.pop(dialogCtx),
+                  child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+                ),
+                TextButton(
+                  onPressed: loading ? null : submit,
+                  child: loading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text('변경', style: TextStyle(color: context.colors.accent)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    currentPwCtrl.dispose();
+    newPwCtrl.dispose();
+    confirmPwCtrl.dispose();
   }
 }
 
