@@ -36,7 +36,17 @@ class CustomerCenterScreen extends StatelessWidget {
             title: l10n.supportTerms,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const TermsScreen()),
+              MaterialPageRoute(builder: (_) => const TermsScreen(type: 'terms')),
+            ),
+          ),
+          Divider(color: context.colors.divider, height: 1),
+          _tile(
+            context,
+            icon: Icons.privacy_tip_outlined,
+            title: '개인정보처리방침',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TermsScreen(type: 'privacy')),
             ),
           ),
           Divider(color: context.colors.divider, height: 1),

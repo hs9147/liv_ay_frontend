@@ -1587,12 +1587,62 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ),
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.only(top: 14),
-                            child: Text(
-                              AppLocalizations.of(context)
-                                  .authTermsCheckboxLabel,
-                              style: TextStyle(
-                                  color: ctx.colors.textSecondary, fontSize: 12),
+                            padding: const EdgeInsets.only(top: 12, bottom: 8),
+                            child: RichText(
+                              text: TextSpan(
+                                style: TextStyle(
+                                  color: ctx.colors.textSecondary,
+                                  fontSize: 12,
+                                  height: 1.5,
+                                ),
+                                children: [
+                                  const TextSpan(text: 'CHO-FAM '),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                          ctx,
+                                          MaterialPageRoute(
+                                            builder: (_) => const TermsScreen(type: 'terms'),
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        '이용약관',
+                                        style: TextStyle(
+                                          color: ctx.colors.accent,
+                                          fontWeight: FontWeight.bold,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const TextSpan(text: ' 및 '),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                          ctx,
+                                          MaterialPageRoute(
+                                            builder: (_) => const TermsScreen(type: 'privacy'),
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        '개인정보처리방침',
+                                        style: TextStyle(
+                                          color: ctx.colors.accent,
+                                          fontWeight: FontWeight.bold,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const TextSpan(text: '에 동의합니다. (필수)'),
+                                ],
+                              ),
                             ),
                           ),
                         ),
