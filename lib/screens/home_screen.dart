@@ -76,6 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String synopsis,
     String? thumbnailUrl,
     String era = '',
+    String genre = '',
     bool isAdult = false,
     int maxPlayers = 1,
   }) {
@@ -142,20 +143,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              if (era.isNotEmpty || isAdult || maxPlayers > 1) ...[
-                                const SizedBox(height: 6),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (era.isNotEmpty) _EraBadge(era),
-                                    if (era.isNotEmpty && (isAdult || maxPlayers > 1))
-                                      const SizedBox(width: 6),
-                                    if (isAdult) const _AdultBadge(),
-                                    if (isAdult && maxPlayers > 1) const SizedBox(width: 6),
-                                    if (maxPlayers > 1) _MultiplayerBadge(maxPlayers),
-                                  ],
-                                ),
-                              ],
+                              if (era.isNotEmpty || genre.isNotEmpty || isAdult || maxPlayers > 1) ...[
+                                 const SizedBox(height: 6),
+                                 Wrap(
+                                   spacing: 6,
+                                   runSpacing: 4,
+                                   crossAxisAlignment: WrapCrossAlignment.center,
+                                   children: [
+                                     if (genre.isNotEmpty) _GenreBadge(genre),
+                                     if (era.isNotEmpty) _EraBadge(era),
+                                     if (isAdult) const _AdultBadge(),
+                                     if (maxPlayers > 1) _MultiplayerBadge(maxPlayers),
+                                   ],
+                                 ),
+                               ],
                               const SizedBox(height: 8),
                               Text(
                                 synopsis,
@@ -1794,6 +1795,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final title = work['title'] as String? ?? '';
     final synopsis = work['synopsis'] as String? ?? '';
     final era = work['era'] as String? ?? '';
+    final genre = work['genre'] as String? ?? '';
     final thumbnailUrl = work['thumbnail_url'] as String?;
     final isAdult = work['is_adult'] as bool? ?? false;
     final maxPlayers = (work['max_players'] as num?)?.toInt() ?? 1;
@@ -1879,6 +1881,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             synopsis: synopsis,
                             thumbnailUrl: thumbnailUrl,
                             era: era,
+                            genre: genre,
                             isAdult: isAdult,
                             maxPlayers: maxPlayers,
                           );
@@ -2105,6 +2108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           synopsis: content.synopsis,
                           thumbnailUrl: content.thumbnailUrl,
                           era: content.era,
+                          genre: content.genre,
                           isAdult: content.isAdult,
                           maxPlayers: content.maxPlayers,
                         );
@@ -2216,6 +2220,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       synopsis: content.synopsis,
                                       thumbnailUrl: content.thumbnailUrl,
                                       era: content.era,
+                                      genre: content.genre,
                                       isAdult: content.isAdult,
                                       maxPlayers: content.maxPlayers,
                                     );
@@ -2420,6 +2425,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             synopsis: content.synopsis,
                                             thumbnailUrl: content.thumbnailUrl,
                                             era: content.era,
+                                            genre: content.genre,
                                             isAdult: content.isAdult,
                                             maxPlayers: content.maxPlayers,
                                           );
@@ -2582,6 +2588,32 @@ class _EraBadge extends StatelessWidget {
       ),
       child: Text(
         era,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+/// 콘텐츠 자세히 팝업에 표시하는 장르(genre) 뱃지.
+class _GenreBadge extends StatelessWidget {
+  final String genre;
+
+  const _GenreBadge(this.genre);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: context.colors.accent.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        genre,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10,

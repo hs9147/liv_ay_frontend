@@ -2423,18 +2423,18 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     return result?.applied == true ? generatedUrl : null;
   }
 
-  Future<void> _openMediaLibraryForCharacter(int charIndex) async {
+  Future<void> _openMediaLibraryForCharacter(int charIndex, {bool isCloseup = false}) async {
     final c = _characters[charIndex];
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
         title: Text(
-          AppLocalizations.of(context).ugcCharImageModTitle,
+          isCloseup ? '클로즈업 이미지 변경' : AppLocalizations.of(context).ugcCharImageModTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
-          AppLocalizations.of(context).ugcCharImageModQuestion,
+          isCloseup ? '보관함에서 이 캐릭터의 클로즈업 이미지를 불러오시겠습니까?' : AppLocalizations.of(context).ugcCharImageModQuestion,
           style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
@@ -2451,7 +2451,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              AppLocalizations.of(context).ugcCharImageModButton,
+              isCloseup ? '변경하기' : AppLocalizations.of(context).ugcCharImageModButton,
               style: TextStyle(color: context.colors.textPrimary),
             ),
           ),
@@ -2466,7 +2466,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final data = await apiClient.getMediaLibrary(type: 'character');
+      final targetType = isCloseup ? 'character_closeup' : 'character';
+      final data = await apiClient.getMediaLibrary(type: targetType);
       if (!mounted) return;
       final charImages = (data['items'] as List? ?? [])
           .cast<Map<String, dynamic>>();
@@ -2482,9 +2483,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (selected == null || !mounted) return;
       if (selected['clear'] == true) {
         await _clearContentImage(
-          target: 'character',
+          target: targetType,
           characterId: charId,
-          onCleared: () => setState(() => c.imageUrl = null),
+          onCleared: () => setState(() {
+            if (isCloseup) {
+              c.closeupImageUrl = null;
+            } else {
+              c.imageUrl = null;
+              c.closeupImageUrl = null;
+            }
+          }),
         );
         return;
       }
@@ -2493,9 +2501,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       if (selectedUrl.isEmpty || mediaId.isEmpty || !mounted) return;
       await _applyContentImage(
         mediaId: mediaId,
-        target: 'character',
+        target: targetType,
         characterId: charId,
-        onApplied: () => setState(() => c.imageUrl = selectedUrl),
+        onApplied: () => setState(() {
+          if (isCloseup) {
+            c.closeupImageUrl = selectedUrl;
+          } else {
+            c.imageUrl = selectedUrl;
+            c.closeupImageUrl = null;
+          }
+        }),
       );
     } catch (_) {
       if (mounted) {
@@ -6708,40 +6723,79 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Container(
-                  width: 72,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: context.colors.inputBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color:
-                          (c.closeupImageUrl != null &&
-                              c.closeupImageUrl!.isNotEmpty)
-                          ? context.colors.info.withOpacity(0.4)
-                          : context.colors.divider,
+                GestureDetector(
+                  onTap: _isLoading
+                      ? null
+                      : () => _openMediaLibraryForCharacter(i, isCloseup: true),
+                  child: Container(
+                    width: 72,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: context.colors.inputBg,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color:
+                            (c.closeupImageUrl != null &&
+                                c.closeupImageUrl!.isNotEmpty)
+                            ? context.colors.info.withOpacity(0.4)
+                            : context.colors.divider,
+                      ),
                     ),
+                    clipBehavior: Clip.antiAlias,
+                    child: c.closeupImageUrl == null || c.closeupImageUrl!.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.crop_free,
+                                  color: context.colors.border,
+                                  size: 28,
+                                ),
+                                const SizedBox(height: 4),
+                                Icon(
+                                  Icons.add_circle_outline,
+                                  color: context.colors.border,
+                                  size: 14,
+                                ),
+                              ],
+                            ),
+                          )
+                        : Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              CachedNetworkImage(
+                                imageUrl: c.closeupImageUrl!,
+                                cacheKey:
+                                    '${c.characterId}_closeup_${c.closeupImageUrl.hashCode}',
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Icon(
+                                  Icons.broken_image,
+                                  color: context.colors.border,
+                                  size: 36,
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  color: context.colors.scaffoldBg.withValues(
+                                    alpha: 0.45,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 2,
+                                  ),
+                                  child: Icon(
+                                    Icons.edit,
+                                    color: context.colors.textSecondary,
+                                    size: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: c.closeupImageUrl == null || c.closeupImageUrl!.isEmpty
-                      ? Center(
-                          child: Icon(
-                            Icons.crop_free,
-                            color: context.colors.border,
-                            size: 28,
-                          ),
-                        )
-                      : CachedNetworkImage(
-                          imageUrl: c.closeupImageUrl!,
-                          cacheKey:
-                              '${c.characterId}_closeup_${c.closeupImageUrl.hashCode}',
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) => Icon(
-                            Icons.broken_image,
-                            color: context.colors.border,
-                            size: 36,
-                          ),
-                        ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

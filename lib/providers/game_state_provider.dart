@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../models/game_scene.dart';
+import 'user_provider.dart';
 import '../services/audio_manager.dart';
 
 // ── Error types ────────────────────────────────────────────────────────────────────
@@ -262,11 +263,13 @@ class GameStateNotifier extends Notifier<GameState> {
       final characters = (detail['characters'] as List?) ?? [];
       final map = <String, String>{};
       String? protagonistId;
+      final lang = ref.read(userProvider).gameLanguage;
       for (final char in characters) {
         final id = char['character_id'] as String? ?? '';
-        final name =
-            ((char['static'] ?? char['external']) as Map?)?['name']
-                as String? ??
+        final staticMap = (char['static'] ?? char['external']) as Map?;
+        final nameI18n = staticMap?['name_i18n'] as Map?;
+        final name = (nameI18n?[lang] as String?) ??
+            (staticMap?['name'] as String?) ??
             id;
         if (id.isNotEmpty) {
           map[id] = name;
