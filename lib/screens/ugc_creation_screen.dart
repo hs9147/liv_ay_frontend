@@ -4078,6 +4078,83 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         ],
       ),
+      const SizedBox(height: 16),
+      SizedBox(key: _keyAudio),
+      Text(
+        AppLocalizations.of(context).ugcMainThemeBgm,
+        style: TextStyle(
+          color: context.colors.textPrimary,
+          fontWeight: FontWeight.bold,
+          fontSize: 15,
+        ),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: context.colors.cardBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.colors.divider),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
+                ),
+                const SizedBox(width: 8),
+                if (_isGeneratingThemeBgm)
+                  const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  OutlinedButton.icon(
+                    onPressed: _isLoading
+                        ? null
+                        : () => _generateBgmFlow(bgmType: 'theme'),
+                    icon: Icon(
+                      Icons.auto_awesome,
+                      color: context.colors.accent,
+                      size: 16,
+                    ),
+                    label: Text(
+                      (_themeBgmItem?['url'] as String?)?.isNotEmpty == true
+                          ? AppLocalizations.of(context).ugcBgmGenButtonRegen
+                          : AppLocalizations.of(context).ugcBgmGenButtonNew,
+                      style: TextStyle(
+                        color: context.colors.accent,
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: context.colors.accent),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      minimumSize: const Size(0, 32),
+                    ),
+                  ),
+              ],
+            ),
+            if (_audioCatalog.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  AppLocalizations.of(context).ugcBgmShopNote,
+                  style: TextStyle(
+                    color: context.colors.border,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     ];
   }
 
@@ -5043,14 +5120,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 ..._events.asMap().entries.map(
-                                  (e) => _buildEventCard(e.key),
+                          (e) => _buildEventCard(e.key),
                                 ),
 
                                 const SizedBox(height: 24),
-
-                                // 오디오 설정 섹션
-                                SizedBox(key: _keyAudio),
-                                _buildAudioSettingsSection(),
 
                                 const SizedBox(height: 32),
                                 SizedBox(key: _keyEval),
@@ -5296,96 +5369,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
   }
 
-  Widget _buildAudioSettingsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context).ugcAudioSection,
-          style: TextStyle(
-            color: context.colors.textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 15,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: context.colors.cardBg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: context.colors.divider),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context).ugcMainThemeBgm,
-                style: TextStyle(
-                  color: context.colors.textTertiary,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
-                  ),
-                  const SizedBox(width: 8),
-                  if (_isGeneratingThemeBgm)
-                    const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  else
-                    OutlinedButton.icon(
-                      onPressed: _isLoading
-                          ? null
-                          : () => _generateBgmFlow(bgmType: 'theme'),
-                      icon: Icon(
-                        Icons.auto_awesome,
-                        color: context.colors.accent,
-                        size: 16,
-                      ),
-                      label: Text(
-                        (_themeBgmItem?['url'] as String?)?.isNotEmpty == true
-                            ? AppLocalizations.of(context).ugcBgmGenButtonRegen
-                            : AppLocalizations.of(context).ugcBgmGenButtonNew,
-                        style: TextStyle(
-                          color: context.colors.accent,
-                          fontSize: 12,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: context.colors.accent),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        minimumSize: const Size(0, 32),
-                      ),
-                    ),
-                ],
-              ),
-              if (_audioCatalog.isEmpty)
-                Padding(
-                  padding: EdgeInsets.only(top: 4),
-                  child: Text(
-                    AppLocalizations.of(context).ugcBgmShopNote,
-                    style: TextStyle(
-                      color: context.colors.border,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+
 
   Widget _buildRelationshipCard(int i) {
     final r = _relationships[i];
