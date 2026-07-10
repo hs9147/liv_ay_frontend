@@ -14,6 +14,7 @@ class BannerAdWidget extends ConsumerStatefulWidget {
 
 class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   BannerAd? _bannerAd;
+  bool _adLoadedOrLoading = false;
 
   // 출시 전 AdMob 콘솔에서 발급받은 운영 광고 단위 ID로 교체 필요 (F-P0-4)
   // 아래는 Google 공식 테스트 '배너 광고 단위' ID
@@ -24,12 +25,11 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb && !ref.read(userProvider).isAdDisabled) {
-      _loadAd();
-    }
   }
 
   void _loadAd() {
+    if (_adLoadedOrLoading) return;
+    _adLoadedOrLoading = true;
     final ad = BannerAd(
       adUnitId: _adUnitId,
       size: AdSize.banner,
@@ -38,7 +38,15 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
         onAdLoaded: (ad) {
           if (mounted) setState(() => _bannerAd = ad as BannerAd);
         },
-        onAdFailedToLoad: (ad, _) => ad.dispose(),
+        onAdFailedToLoad: (ad, _) {
+          ad.dispose();
+          if (mounted) {
+            setState(() {
+              _bannerAd = null;
+              _adLoadedOrLoading = false;
+            });
+          }
+        },
       ),
     );
     ad.load();
@@ -52,9 +60,23 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isAdDisabled = ref.watch(userProvider.select((s) => s.isAdDisabled));
+    final user = ref.watch(userProvider);
+    
+    // 기본값은 끄기 (유저 정보가 로드되기 전에는 배너 광고를 요청하거나 노출하지 않음)
+    if (user.nickname.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // 조건 확인 (PRO 구독 등으로 광고 비활성화 상태이거나 웹 환경인 경우 끄기)
+    if (user.isAdDisabled || kIsWeb) {
+      return const SizedBox.shrink();
+    }
+
+    // 조건이 확인되면 배너 로드 및 보이기
+    _loadAd();
+
     final ad = _bannerAd;
-    if (isAdDisabled || kIsWeb || ad == null) {
+    if (ad == null) {
       return const SizedBox.shrink();
     }
     return SizedBox(

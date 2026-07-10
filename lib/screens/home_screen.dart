@@ -1650,6 +1650,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildBanners(BuildContext context, WidgetRef ref, UserState user) {
+    // 기본값은 끄기 (유저 정보가 로드되기 전에는 모든 배너를 숨김)
+    if (user.nickname.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     final activeBanners = <Widget>[];
 
     if (!_isDailyClaimed(user)) {
