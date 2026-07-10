@@ -7874,13 +7874,158 @@ class _MediaPickerDialogState extends State<_MediaPickerDialog> {
                     ),
                   ),
                 ),
+                Text(
+                  AppLocalizations.of(context).ugcIncludeAllMedia,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
+                Checkbox(
+                  value: _showAll,
+                  onChanged: (v) => setState(() => _showAll = v ?? false),
+                ),
               ],
+            ),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.5,
+            ),
+            child: GridView.builder(
+              padding: const EdgeInsets.all(12),
+              shrinkWrap: true,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.75,
+              ),
+              itemCount: images.length + 1,
+              itemBuilder: (ctx, idx) {
+                if (idx == 0) {
+                  return GestureDetector(
+                    onTap: () => Navigator.pop(ctx, {'clear': true}),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: context.colors.border),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.block, color: context.colors.textTertiary),
+                          const SizedBox(height: 4),
+                          Text(
+                            AppLocalizations.of(context).none,
+                            style: TextStyle(
+                              color: context.colors.textTertiary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                final item = images[idx - 1];
+                final url = item['url'] as String? ?? '';
+                return GestureDetector(
+                  onTap: () => Navigator.pop(ctx, item),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CachedNetworkImage(
+                      imageUrl: url,
+                      cacheKey: item['id'] as String?,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => Container(
+                        color: context.colors.scaffoldBg.withValues(
+                          alpha: 0.26,
+                        ),
+                        child: Icon(
+                          Icons.broken_image,
+                          color: context.colors.border,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                AppLocalizations.of(context).cancel,
+                style: TextStyle(color: context.colors.textTertiary),
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _FloatingIndexButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _FloatingIndexButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.colors.cardBg.withValues(alpha: 0.9),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: context.colors.border.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Icon(icon, size: 18, color: context.colors.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
+class _BgmGenerationSheet extends StatefulWidget {
+  final ApiClient apiClient;
+  final WidgetRef ref;
+  final String contentId;
+  final String bgmType;
+  final String? characterId;
+  final String? characterName;
+  final String? emotion;
+  final ValueChanged<String> onSuccess;
+
+  const _BgmGenerationSheet({
+    required this.apiClient,
+    required this.ref,
+    required this.contentId,
+    required this.bgmType,
+    this.characterId,
+    this.characterName,
+    this.emotion,
+    required this.onSuccess,
+  });
+
+  @override
+  State<_BgmGenerationSheet> createState() => _BgmGenerationSheetState();
 }
 
 class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {

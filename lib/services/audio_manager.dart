@@ -104,9 +104,6 @@ class AudioManager {
       }
       await player.setVolume(_sfxVolume);
       await player.play();
-      await player.playerStateStream
-          .firstWhere((s) => s.processingState == ProcessingState.completed)
-          .timeout(const Duration(seconds: 30));
     } finally {
       await _bgmPlayer.setVolume(_bgmVolume);
       await player.dispose();
