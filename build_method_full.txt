@@ -1,0 +1,569 @@
+  // ── build ────────────────────────────────────────────────────────────────────
+
+  @override
+  Widget build(BuildContext context) {
+    final gameState = ref.watch(gameStateProvider);
+    final activeScene = gameState.currentScene;
+    // 멀티 대기 중이면 선택지 비활성
+    final isMultiWaiting = widget.isMulti && gameState.isWaiting;
+    final isWaitingAI = gameState.isProcessing || isMultiWaiting;
+
+    // 에러/레이팅 리스너 — build에서 호출해야 ref.listen이 정상 작동함
+    ref.listen<GameState>(gameStateProvider, (prev, next) {
+      if (prev?.currentScene?.sceneId != next.currentScene?.sceneId) {
+        _ttsCache.clear();
+        final balance = next.currentScene?.coinBalance;
+        if (balance != null && balance > 0) {
+          ref.read(userProvider.notifier).syncBalance(balance);
+        }
+      }
+      final error = next.fatalError;
+      if (error != null && error != prev?.fatalError) {
+        switch (error) {
+          case GameErrorType.insufficientCoin:
+            _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
+          case GameErrorType.insufficientGem:
+            _showStorePopup(AppLocalizations.of(context).gameInsufficientGem);
+          case GameErrorType.rateLimit:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).gameRateLimitError),
+              ),
+            );
+          case GameErrorType.firstPolicyRejected:
+            if (widget.isMulti && widget.conflictResolution == 'first') {
+              // 선착순 정책: 다른 플레이어가 먼저 제출 → 대기 상태로 전환
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).gameFirstPolicyRejected,
+                  ),
+                ),
+              );
+              ref.read(gameStateProvider.notifier).setWaiting();
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).gamePermissionDenied,
+                  ),
+                ),
+              );
+            }
+          case GameErrorType.network:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).gameNetworkError),
+              ),
+            );
+        }
+      }
+      if (next.shouldShowRating && !(prev?.shouldShowRating ?? false)) {
+        _showRatingDialogSafe();
+      }
+      final warning = next.warningMessage;
+      if (warning != null && warning != prev?.warningMessage) {
+        _showWarningBanner(warning);
+        ref.read(gameStateProvider.notifier).clearWarning();
+      }
+      if (next.isGameClear && !(prev?.isGameClear ?? false)) {
+        _showGameClearDialog(next.endingStory ?? '');
+      }
+    });
+
+    if (activeScene == null) {
+      return Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: context.colors.accent),
+        ),
+      );
+    }
+
+    return Scaffold(
+      // 직접 입력 중 빈 화면을 터치하면 키패드 닫기
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Stack(
+          children: [
+          // 1층: 배경 이미지 (없으면 검정)
+          Positioned.fill(
+            child: _currentBgUrl.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: _currentBgUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) =>
+                        ColoredBox(color: context.colors.scaffoldBg),
+                  )
+                : ColoredBox(color: context.colors.scaffoldBg),
+          ),
+
+          // 2층: 텍스트/UI (전체 스크롤)
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                // SafeArea + 버튼 높이(~44) 아래까지 확장
+                maxHeight:
+                    MediaQuery.of(context).size.height -
+                    MediaQuery.of(context).padding.top -
+                    44,
+              ),
+              child: Container(
+                color: Colors.transparent,
+                padding: const EdgeInsets.all(16).copyWith(
+                  bottom: 16 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 직접 입력을 제외한 본문만 스크롤
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                      if (activeScene.situation.isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            activeScene.situation,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
+                              fontStyle: FontStyle.italic,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+
+                      if (activeScene.outcomeDescription != null &&
+                          activeScene.outcomeDescription!.isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: context.colors.warning.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Text(
+                            activeScene.outcomeDescription!,
+                            style: TextStyle(
+                              color: context.colors.warning,
+                              fontSize: 13,
+                              fontStyle: FontStyle.italic,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+
+                      if (activeScene.dialogue.isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: context.colors.accent.withValues(alpha: 0.5),
+                            ),
+                          ),
+                          child: Stack(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 32),
+                                child: Text(
+                                  activeScene.dialogue,
+                                  style: TextStyle(
+                                    color: context.colors.textSecondary,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                top: 0,
+                                child: GestureDetector(
+                                  onTap: () =>
+                                      _playDialogueTts(activeScene.ttsConfigs),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _isTtsLoading
+                                          ? SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: context.colors.textDisabled,
+                                              ),
+                                            )
+                                          : Icon(
+                                              Icons.volume_up_outlined,
+                                              color: context.colors.textDisabled,
+                                              size: 18,
+                                            ),
+                                      if (_ttsCoinCost(activeScene.ttsConfigs) > 0)
+                                        Text(
+                                          '🪙 ${_ttsCoinCost(activeScene.ttsConfigs)}',
+                                          style: TextStyle(
+                                            color: context.colors.textDisabled,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      if ((activeScene.choices?.isNotEmpty ?? false) &&
+                          !isWaitingAI)
+                        ...activeScene.choices!.map(
+                          (choice) => _buildChoiceCard(choice, isWaitingAI),
+                        ),
+
+                      // 멀티: 충돌 해결 정책 힌트
+                      if (widget.isMulti &&
+                          widget.conflictResolution != null &&
+                          !isMultiWaiting)
+                        _buildConflictHint(widget.conflictResolution!),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // 직접 입력 (스크롤에서 제외, 하단 고정)
+                    Row(
+                      children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _inputController,
+                              enabled: !isWaitingAI,
+                              style: TextStyle(color: context.colors.textPrimary),
+                              // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.newline,
+                              minLines: 1,
+                              maxLines: 5,
+                              decoration: InputDecoration(
+                                hintText: AppLocalizations.of(
+                                  context,
+                                ).gameCustomInputHint,
+                                hintStyle: TextStyle(color: context.colors.textPrimary),
+                                filled: true,
+                                fillColor: context.colors.scaffoldBg.withValues(alpha: 0.85),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: isWaitingAI
+                                  ? Colors.grey.shade900
+                                  : context.colors.accent.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.send,
+                                color: isWaitingAI
+                                    ? context.colors.textDisabled
+                                    : context.colors.accent,
+                              ),
+                              onPressed: isWaitingAI
+                                  ? null
+                                  : () {
+                                      final text = _inputController.text.trim();
+                                      if (text.isNotEmpty) {
+                                        _inputController.clear();
+                                        _submitAction(customText: text);
+                                      }
+                                    },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // 4층: AI 로딩 오버레이
+          if (isWaitingAI)
+            Positioned.fill(
+              child: Container(
+                color: context.colors.scaffoldBg.withValues(alpha: 0.6),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: context.colors.accent),
+                      SizedBox(height: 20),
+                      Text(
+                        AppLocalizations.of(context).gameLoadingText,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // 5층: 화풍 선택 + 이미지/영상 생성 버튼 (좌상단)
+          Positioned(
+            top: 0,
+            left: 16,
+            child: SafeArea(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 화풍 선택 칩
+                  _buildStyleChip(),
+                  const SizedBox(width: 6),
+                  _buildMediaGenButton(
+                    icon: Icons.image_outlined,
+                    cost: '3💎',
+                    isLoading: _isGeneratingMedia,
+                    onTap:
+                        (_isGeneratingMedia ||
+                            _isGeneratingVideo ||
+                            isWaitingAI)
+                        ? null
+                        : () async {
+                            if (await _confirmMediaGen('3💎',
+                                title: AppLocalizations.of(context).gameImageGenTitle))
+                              _generateSceneImage();
+                          },
+                  ),
+                  const SizedBox(width: 6),
+                  _buildVideoGenButton(isWaitingAI),
+                  if (gameState.isFreePlay) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: context.colors.warning.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        AppLocalizations.of(context).gameFreePlayBadge,
+                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
+          // 6층: 게임 종료 + 디버그 버튼 (우상단)
+          Positioned(
+            top: 0,
+            right: 16,
+            child: SafeArea(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.isMyContent) ...[
+                    Material(
+                      color: context.colors.scaffoldBg.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(20),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: _showDebugSheet,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 7,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.bug_report_outlined,
+                                color: context.colors.info,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                AppLocalizations.of(context).gameDebugButton,
+                                style: TextStyle(
+                                  color: context.colors.info,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Material(
+                    color: context.colors.scaffoldBg.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: (gameState.isEndingGame || isWaitingAI)
+                          ? null
+                          : _confirmEndGame,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.flag_outlined,
+                              color: (gameState.isEndingGame || isWaitingAI)
+                                  ? context.colors.border
+                                  : context.colors.error,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              AppLocalizations.of(context).gameEndButton,
+                              style: TextStyle(
+                                color: (gameState.isEndingGame || isWaitingAI)
+                                    ? context.colors.border
+                                    : context.colors.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // 7층: 멀티 플레이어 상태바 (최상단)
+          if (widget.isMulti)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: MultiPlayerStatusBar(
+                  players: widget.multiPlayers,
+                  actionQueue: gameState.actionQueue,
+                  myUid: widget.myUid ?? '',
+                ),
+              ),
+            ),
+
+          // 8층: 멀티 대기 오버레이 (플레이어 제출 대기 중)
+          if (isMultiWaiting)
+            Positioned.fill(
+              child: Container(
+                color: context.colors.scaffoldBg.withValues(alpha: 0.65),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(
+                        color: context.colors.accent,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        AppLocalizations.of(context).gameMultiWaiting,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        AppLocalizations.of(context).gameMultiWaitingCount(
+                          gameState.actionQueue.length.toString(),
+                          widget.multiPlayers.length.toString(),
+                        ),
+                        style: TextStyle(
+                          color: context.colors.textTertiary,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // 9층: 게임 종료 처리 중 — 로딩 표시 (상단바)
+          if (gameState.isEndingGame)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+        ],
+        ),
+      ),
+    );
+  }
+
+  // ── 멀티: 충돌 해결 정책 힌트 ─────────────────────────────────
+
+  Widget _buildConflictHint(String resolution) {
+    final l10n = AppLocalizations.of(context);
+    String icon;
+    String text;
+    switch (resolution) {
+      case 'host':
+        icon = '👑';
+        text = l10n.gameConflictHostText;
+      case 'majority':
+        icon = '🗳';
+        text = l10n.gameConflictMajorityText;
+      case 'first':
+        icon = '⚡';
+        text = l10n.gameConflictFirstText;
+      default:
+        return const SizedBox.shrink();
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 4),
