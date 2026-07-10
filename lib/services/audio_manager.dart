@@ -14,6 +14,7 @@ class AudioManager {
 
   double get bgmVolume => _bgmVolume;
   double get sfxVolume => _sfxVolume;
+  AudioPlayer get bgmPlayer => _bgmPlayer;
 
   AudioManager() {
     _initAudioSession();

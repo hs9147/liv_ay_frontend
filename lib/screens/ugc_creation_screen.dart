@@ -14,6 +14,7 @@ import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
 import '../services/audio_manager.dart';
+import 'package:just_audio/just_audio.dart';
 
 part 'ugc_creation_models.dart';
 part 'ugc_creation_parsers.dart';
@@ -4940,6 +4941,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       );
     }
 
+    Widget _buildFloatingBgmControl() {
+      final audio = ref.read(audioManagerProvider);
+      return StreamBuilder<PlayerState>(
+        stream: audio.bgmPlayer.playerStateStream,
+        builder: (context, snapshot) {
+          final state = snapshot.data;
+          if (state == null || state.processingState == ProcessingState.idle) {
+            return const SizedBox.shrink();
+          }
+          return Positioned(
+            bottom: 16,
+            left: 16,
+            right: 16,
+            child: BgmPreviewFloatingBar(audioManager: audio),
+          );
+        },
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
@@ -5181,6 +5201,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       ),
                     ),
                   _buildFloatingIndex(),
+                  _buildFloatingBgmControl(),
                   // 저장 중 로딩 표시 (상단바)
                   if (_isSaving)
                     Positioned(
@@ -8412,6 +8433,175 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class BgmPreviewFloatingBar extends StatefulWidget {
+  final AudioManager audioManager;
+
+  const BgmPreviewFloatingBar({super.key, required this.audioManager});
+
+  @override
+  State<BgmPreviewFloatingBar> createState() => _BgmPreviewFloatingBarState();
+}
+
+class _BgmPreviewFloatingBarState extends State<BgmPreviewFloatingBar> {
+  late final AudioPlayer _player;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
+  PlayerState? _playerState;
+  StreamSubscription? _posSub;
+  StreamSubscription? _stateSub;
+  StreamSubscription? _durSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _player = widget.audioManager.bgmPlayer;
+    _position = _player.position;
+    _duration = _player.duration ?? Duration.zero;
+    _playerState = _player.playerState;
+
+    _posSub = _player.positionStream.listen((p) {
+      if (mounted) setState(() => _position = p);
+    });
+    _stateSub = _player.playerStateStream.listen((s) {
+      if (mounted) setState(() => _playerState = s);
+    });
+    _durSub = _player.durationStream.listen((d) {
+      if (mounted) setState(() => _duration = d ?? Duration.zero);
+    });
+  }
+
+  @override
+  void dispose() {
+    _posSub?.cancel();
+    _stateSub?.cancel();
+    _durSub?.cancel();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration d) {
+    final minutes = d.inMinutes;
+    final seconds = d.inSeconds % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isPlaying = _playerState?.playing ?? false;
+    final totalMs = _duration.inMilliseconds.toDouble();
+    final currentMs = _position.inMilliseconds.toDouble();
+    final maxSlider = totalMs > 0 ? totalMs : (currentMs > 0 ? currentMs : 1.0);
+    final valueSlider = currentMs.clamp(0.0, maxSlider);
+
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: context.colors.cardBgElevated.withOpacity(0.95),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: context.colors.divider),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.music_note, color: context.colors.accent, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'BGM 미리듣기',
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: Icon(Icons.close, color: context.colors.textDisabled, size: 20),
+                  onPressed: () => widget.audioManager.stopBgm(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                    color: context.colors.accent,
+                    size: 32,
+                  ),
+                  onPressed: () {
+                    if (isPlaying) {
+                      _player.pause();
+                    } else {
+                      _player.play();
+                    }
+                  },
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    Icons.stop_circle_outlined,
+                    color: context.colors.textSecondary,
+                    size: 32,
+                  ),
+                  onPressed: () => widget.audioManager.stopBgm(),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 3,
+                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                      overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                      activeTrackColor: context.colors.accent,
+                      inactiveTrackColor: context.colors.divider,
+                      thumbColor: context.colors.accent,
+                    ),
+                    child: Slider(
+                      min: 0.0,
+                      max: maxSlider,
+                      value: valueSlider,
+                      onChanged: (v) {
+                        _player.seek(Duration(milliseconds: v.toInt()));
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${_formatDuration(_position)} / ${_formatDuration(_duration)}',
+                  style: TextStyle(
+                    color: context.colors.textTertiary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -536,6 +536,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
           actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx, (
+                  choice: 'cancel',
+                  customName: null as String?,
+                ));
+              },
+              child: Text(
+                '뒤로가기',
+                style: TextStyle(color: context.colors.textSecondary),
+              ),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: context.colors.accent,
@@ -560,7 +572,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
     customCtrl.dispose();
-    return result ?? (choice: 'nickname', customName: null);
+    return result ?? (choice: 'cancel', customName: null);
   }
 
   /// 새 게임 시작 — 항상 새 세션 생성
@@ -577,6 +589,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
       final nickname = ref.read(userProvider).nickname;
       final nameChoice = await _showNameChoiceDialog(nickname);
+
+      if (nameChoice.choice == 'cancel') {
+        try {
+          final res = await startFuture;
+          final sessionId = res['session_id'] as String? ?? '';
+          if (sessionId.isNotEmpty) {
+            await apiClient.deleteGameSession(sessionId);
+          }
+        } catch (_) {}
+        return;
+      }
+
       var res = await startFuture;
       final sessionId = res['session_id'] as String? ?? '';
 
