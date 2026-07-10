@@ -656,6 +656,38 @@ class ApiClient {
   ) async => await _post('/image/generate/character/closeup', data: request);
 
   // ==========================================
+  // 4.5 BGM API
+  // ==========================================
+  Future<Map<String, dynamic>> getThemeBgmPrompt(
+    String contentId,
+  ) async => await _post('/audio/bgm/prompt/theme', data: {'content_id': contentId});
+
+  Future<Map<String, dynamic>> getCharacterBgmPrompt({
+    required String contentId,
+    required String characterId,
+    required String emotion,
+  }) async => await _post('/audio/bgm/prompt/character', data: {
+        'content_id': contentId,
+        'character_id': characterId,
+        'emotion': emotion,
+      });
+
+  Future<Map<String, dynamic>> generateBgm({
+    required String contentId,
+    required String bgmType,
+    required String prompt,
+    String? characterId,
+    String? emotion,
+  }) async => await _post('/audio/bgm/generate', data: {
+        'content_id': contentId,
+        'bgm_type': bgmType,
+        'prompt': prompt,
+        if (characterId != null) 'character_id': characterId,
+        if (emotion != null) 'emotion': emotion,
+      });
+
+
+  // ==========================================
   // 5. Credit API
   // ==========================================
   Future<Map<String, dynamic>> getProducts() async =>

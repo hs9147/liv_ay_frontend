@@ -52,6 +52,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isMerging = false;
   bool _isSaving = false;
   bool _isGeneratingCover = false;
+  bool _isGeneratingThemeBgm = false;
+  final Set<String> _generatingCharBgmKeys = {};
   final Set<int> _generatingCharacterIndices = {};
   final Set<int> _generatingCloseupIndices = {};
   bool _isExtractingStructure = false;
@@ -1145,6 +1147,87 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     }
     return unowned;
+  }
+
+  /// BGM 생성 플로우 실행 (프롬프트 계획 및 작곡)
+  Future<void> _generateBgmFlow({
+    required String bgmType,
+    _CharacterInput? charInput,
+    String? emotion,
+  }) async {
+    final syncOk = await _syncBeforeImageGen();
+    if (!syncOk) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('작품 저장에 실패했습니다. 먼저 저장해주세요.')),
+        );
+      }
+      return;
+    }
+
+    final contentId = _contentId;
+    if (contentId == null) return;
+
+    if (bgmType == 'character' && charInput?.characterId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('캐릭터 ID를 찾을 수 없습니다. 다시 시도해주세요.')),
+        );
+      }
+      return;
+    }
+
+    final bgmKey = bgmType == 'theme' ? 'theme' : '${charInput!.characterId}_$emotion';
+    setState(() {
+      if (bgmType == 'theme') {
+        _isGeneratingThemeBgm = true;
+      } else {
+        _generatingCharBgmKeys.add(bgmKey);
+      }
+    });
+
+    try {
+      if (!mounted) return;
+      await showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: context.colors.cardBg,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (ctx) {
+          return _BgmGenerationSheet(
+            apiClient: apiClient,
+            ref: ref,
+            contentId: contentId,
+            bgmType: bgmType,
+            characterId: charInput?.characterId,
+            characterName: charInput?.name,
+            emotion: emotion,
+            onSuccess: (url) {
+              setState(() {
+                if (bgmType == 'theme') {
+                  _themeBgmItem = {'url': url, 'owned': true};
+                } else if (charInput != null && emotion != null) {
+                  charInput.emotionBgmItems[emotion] = {'url': url, 'owned': true};
+                }
+              });
+              _scheduleSave();
+            },
+          );
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          if (bgmType == 'theme') {
+            _isGeneratingThemeBgm = false;
+          } else {
+            _generatingCharBgmKeys.remove(bgmKey);
+          }
+        });
+      }
+    }
   }
 
   /// 이미지 생성 전 콘텐츠 동기화: 신규면 autoSave, 기존이면 updateContent
@@ -5148,9 +5231,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     Map<String, dynamic>? selected,
     void Function(Map<String, dynamic>?) onSelect,
   ) {
-    final currentId = selected?['item_id'] as String?;
+    final currentUrl = selected?['url'] as String?;
     return DropdownButton<String?>(
-      value: currentId,
+      value: currentUrl,
       isExpanded: true,
       dropdownColor: context.colors.cardBgElevated,
       style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
@@ -5164,9 +5247,14 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           value: null,
           child: Text(AppLocalizations.of(context).ugcBgmNone),
         ),
+        if (currentUrl != null && currentUrl.isNotEmpty && !_audioCatalog.any((i) => i['url'] == currentUrl))
+          DropdownMenuItem<String?>(
+            value: currentUrl,
+            child: Text('AI 생성 BGM', style: TextStyle(color: context.colors.accent)),
+          ),
         for (final item in _audioCatalog)
           DropdownMenuItem<String?>(
-            value: item['item_id'] as String?,
+            value: item['url'] as String?,
             child: Row(
               children: [
                 if (item['owned'] != true)
@@ -5193,12 +5281,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
           ),
       ],
-      onChanged: (selectedId) {
-        final item = selectedId == null
+      onChanged: (selectedUrl) {
+        final item = selectedUrl == null
             ? null
             : _audioCatalog.firstWhere(
-                (i) => i['item_id'] == selectedId,
-                orElse: () => <String, dynamic>{},
+                (i) => i['url'] == selectedUrl,
+                orElse: () => <String, dynamic>{'url': selectedUrl, 'owned': true},
               );
         _onSelectCatalogItem(item?.isEmpty == true ? null : item, onSelect);
       },
@@ -5236,7 +5324,26 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildBgmDropdown(_themeBgmItem, (v) => _themeBgmItem = v),
+                  ),
+                  const SizedBox(width: 8),
+                  if (_isGeneratingThemeBgm)
+                    const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  else
+                    IconButton(
+                      icon: Icon(Icons.auto_awesome, color: context.colors.accent, size: 20),
+                      tooltip: '테마 BGM AI 생성',
+                      onPressed: () => _generateBgmFlow(bgmType: 'theme'),
+                    ),
+                ],
+              ),
               if (_audioCatalog.isEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 4),
@@ -7444,6 +7551,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         c.emotionBgmItems[emotion] = v;
                       }),
                     ),
+                    const SizedBox(width: 8),
+                    if (_generatingCharBgmKeys.contains('${c.characterId}_$emotion'))
+                      const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      IconButton(
+                        icon: Icon(Icons.auto_awesome, color: context.colors.accent, size: 18),
+                        tooltip: '캐릭터 BGM AI 생성',
+                        onPressed: () => _generateBgmFlow(
+                          bgmType: 'character',
+                          charInput: c,
+                          emotion: emotion,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -7828,6 +7952,405 @@ class _FloatingIndexButton extends StatelessWidget {
           ),
           child: Icon(icon, size: 18, color: context.colors.textSecondary),
         ),
+      ),
+    );
+  }
+}
+
+class _BgmGenerationSheet extends StatefulWidget {
+  final ApiClient apiClient;
+  final WidgetRef ref;
+  final String contentId;
+  final String bgmType;
+  final String? characterId;
+  final String? characterName;
+  final String? emotion;
+  final ValueChanged<String> onSuccess;
+
+  const _BgmGenerationSheet({
+    required this.apiClient,
+    required this.ref,
+    required this.contentId,
+    required this.bgmType,
+    this.characterId,
+    this.characterName,
+    this.emotion,
+    required this.onSuccess,
+  });
+
+  @override
+  State<_BgmGenerationSheet> createState() => _BgmGenerationSheetState();
+}
+
+class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
+  bool _isLoadingPrompt = true;
+  bool _isGeneratingBgm = false;
+  String? _errorMsg;
+
+  String _title = '';
+  String _genre = '';
+  String _style = '';
+  String _mood = '';
+  String _songStructure = '';
+  late TextEditingController _promptController;
+
+  String? _generatedUrl;
+  bool _isPlaying = false;
+
+  Timer? _countdownTimer;
+  int _elapsedSeconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _promptController = TextEditingController();
+    _fetchPromptPlan();
+  }
+
+  @override
+  void dispose() {
+    _promptController.dispose();
+    _countdownTimer?.cancel();
+    if (_isPlaying) {
+      widget.ref.read(audioManagerProvider).stopBgm();
+    }
+    super.dispose();
+  }
+
+  Future<void> _fetchPromptPlan() async {
+    setState(() {
+      _isLoadingPrompt = true;
+      _errorMsg = null;
+    });
+    try {
+      Map<String, dynamic> result;
+      if (widget.bgmType == 'theme') {
+        result = await widget.apiClient.getThemeBgmPrompt(widget.contentId);
+      } else {
+        result = await widget.apiClient.getCharacterBgmPrompt(
+          contentId: widget.contentId,
+          characterId: widget.characterId!,
+          emotion: widget.emotion!,
+        );
+      }
+
+      setState(() {
+        _title = result['title'] as String? ?? '';
+        _genre = result['genre'] as String? ?? '';
+        _style = result['style'] as String? ?? '';
+        _mood = result['mood'] as String? ?? '';
+        _songStructure = result['song_structure'] as String? ?? '';
+        _promptController.text = result['prompt'] as String? ?? '';
+        _isLoadingPrompt = false;
+      });
+    } catch (e) {
+      setState(() {
+        _errorMsg = '음악 기획안 생성에 실패했습니다: $e';
+        _isLoadingPrompt = false;
+      });
+    }
+  }
+
+  void _startComposition() async {
+    setState(() {
+      _isGeneratingBgm = true;
+      _errorMsg = null;
+      _elapsedSeconds = 0;
+    });
+
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() {
+        _elapsedSeconds++;
+      });
+    });
+
+    try {
+      final result = await widget.apiClient.generateBgm(
+        contentId: widget.contentId,
+        bgmType: widget.bgmType,
+        prompt: _promptController.text,
+        characterId: widget.characterId,
+        emotion: widget.emotion,
+      );
+
+      _countdownTimer?.cancel();
+      final url = result['audio_url'] as String;
+
+      setState(() {
+        _generatedUrl = url;
+        _isGeneratingBgm = false;
+      });
+
+      widget.onSuccess(url);
+      _togglePlayback();
+    } catch (e) {
+      _countdownTimer?.cancel();
+      setState(() {
+        _isGeneratingBgm = false;
+        if (e.toString().contains('402') || e.toString().contains('INSUFFICIENT_GEM_BALANCE')) {
+          _errorMsg = '보석이 부족합니다. (필요 비용: 2보석)';
+        } else {
+          _errorMsg = 'BGM 작곡에 실패했습니다: $e';
+        }
+      });
+    }
+  }
+
+  void _togglePlayback() {
+    if (_generatedUrl == null) return;
+    final audio = widget.ref.read(audioManagerProvider);
+    if (_isPlaying) {
+      audio.stopBgm();
+      setState(() => _isPlaying = false);
+    } else {
+      audio.playBgm(_generatedUrl!);
+      setState(() => _isPlaying = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isTheme = widget.bgmType == 'theme';
+    final emotionLabels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
+    final targetLabel = isTheme
+        ? '메인 테마 BGM'
+        : '${widget.characterName} - ${emotionLabels[widget.emotion] ?? widget.emotion} BGM';
+
+    return Container(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 32,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.colors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'AI BGM 작곡가',
+              style: TextStyle(
+                color: context.colors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              targetLabel,
+              style: TextStyle(
+                color: context.colors.accent,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            if (_errorMsg != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: context.colors.error.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: context.colors.error.withOpacity(0.3)),
+                ),
+                child: Text(
+                  _errorMsg!,
+                  style: TextStyle(color: context.colors.error, fontSize: 13),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (_isLoadingPrompt)
+              Column(
+                children: [
+                  const SizedBox(height: 40),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(
+                    'AI가 작품 컨텍스트를 분석하여\nBGM 기획안을 작성하고 있습니다...',
+                    style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              )
+            else if (_isGeneratingBgm)
+              Column(
+                children: [
+                  const SizedBox(height: 40),
+                  const CircularProgressIndicator(strokeWidth: 4),
+                  const SizedBox(height: 16),
+                  Text(
+                    'AI가 음악을 작곡하고 있습니다...\n(최대 3분 소요, 경과시간: $_elapsedSeconds초)',
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '멜로디 구성, 비트 메이킹, 악기 믹싱을 실시간 진행 중입니다.',
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              )
+            else if (_generatedUrl != null)
+              Column(
+                children: [
+                  const SizedBox(height: 20),
+                  Icon(Icons.check_circle_outline, color: context.colors.success, size: 64),
+                  const SizedBox(height: 16),
+                  Text(
+                    'AI BGM 생성 완료!',
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: context.colors.accent,
+                      foregroundColor: context.colors.textPrimary,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    ),
+                    icon: Icon(_isPlaying ? Icons.stop : Icons.play_arrow),
+                    label: Text(_isPlaying ? '정지' : '생성된 음악 듣기'),
+                    onPressed: _togglePlayback,
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: context.colors.cardBgElevated,
+                        foregroundColor: context.colors.textSecondary,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('완료'),
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: context.colors.cardBgElevated,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: context.colors.divider),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildPlanRow('곡 제목', _title),
+                    _buildPlanRow('장르', _genre),
+                    _buildPlanRow('스타일', _style),
+                    _buildPlanRow('분위기', _mood),
+                    _buildPlanRow('곡 구조', _songStructure),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'AI 작곡 프롬프트 (편집 가능)',
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _promptController,
+                maxLines: 3,
+                style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
+                decoration: InputDecoration(
+                  fillColor: context.colors.cardBgElevated,
+                  filled: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: context.colors.border),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _fetchPromptPlan,
+                      child: const Text('다시 기획'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: context.colors.accent,
+                        foregroundColor: context.colors.textPrimary,
+                      ),
+                      onPressed: _startComposition,
+                      child: const Text('BGM 작곡하기 (보석 2개)'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlanRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 70,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: context.colors.textTertiary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value.isNotEmpty ? value : '-',
+              style: TextStyle(
+                color: context.colors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
