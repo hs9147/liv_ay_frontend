@@ -192,8 +192,16 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         );
         setState(() => _isAdProcessing = false);
       },
-      onError: (msg) {
+      onError: (code) {
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        final msg = switch (code) {
+          AdErrorCode.adDisabled => l10n.adErrorDisabled,
+          AdErrorCode.webUnsupported => l10n.adErrorWebUnsupported,
+          AdErrorCode.notReady => l10n.adErrorNotReady,
+          AdErrorCode.playbackError => l10n.adErrorPlayback,
+          AdErrorCode.dailyLimitExceeded => l10n.adErrorDailyLimitExceeded,
+        };
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(msg)));
@@ -842,13 +850,14 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Widget _buildProCashStore() {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         Expanded(
           child: _buildCashProductCard(
             icon: '💎',
-            title: '보석 10개',
-            cost: '1000 캐시',
+            title: l10n.storeGemCount('10'),
+            cost: l10n.storeCashCost('1000'),
             onTap: () => _buyCashProduct('gem_small', 10, 1000),
           ),
         ),
@@ -856,8 +865,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         Expanded(
           child: _buildCashProductCard(
             icon: '💎',
-            title: '보석 60개',
-            cost: '5000 캐시',
+            title: l10n.storeGemCount('60'),
+            cost: l10n.storeCashCost('5000'),
             onTap: () => _buyCashProduct('gem_large', 60, 5000),
           ),
         ),
@@ -865,8 +874,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         Expanded(
           child: _buildCashProductCard(
             icon: '💎',
-            title: '보석 300개',
-            cost: '20,000 캐시',
+            title: l10n.storeGemCount('300'),
+            cost: l10n.storeCashCost('20,000'),
             onTap: () => _buyCashProduct('gem_mega', 300, 20000),
           ),
         ),

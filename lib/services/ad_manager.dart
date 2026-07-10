@@ -5,6 +5,14 @@ import '../core/api_client.dart';
 import '../core/app_globals.dart';
 import '../providers/user_provider.dart';
 
+enum AdErrorCode {
+  adDisabled,
+  webUnsupported,
+  notReady,
+  playbackError,
+  dailyLimitExceeded,
+}
+
 class AdManager {
   RewardedAd? _rewardedAd;
   bool _isAdLoaded = false;
@@ -44,22 +52,24 @@ class AdManager {
     );
   }
 
+  /// [onError]는 로컬라이즈용 에러 코드를 전달한다 (AdErrorCode 참고).
+  /// 호출부에서 AppLocalizations로 변환해 표시해야 한다.
   void showAd({
     required void Function() onRewardGranted,
-    required void Function(String) onError,
+    required void Function(AdErrorCode) onError,
   }) {
     if (_isAdDisabledForUser()) {
-      onError('광고 없는 이용권이 적용 중입니다.');
+      onError(AdErrorCode.adDisabled);
       return;
     }
 
     if (kIsWeb) {
-      onError('web에서는 광고 시청이 지원되지 않습니다. 모바일 앱에서 이용해주세요.');
+      onError(AdErrorCode.webUnsupported);
       return;
     }
 
     if (!_isAdLoaded || _rewardedAd == null) {
-      onError('광고가 아직 준비되지 않았습니다. 잠시 후 다시 시도해주세요.');
+      onError(AdErrorCode.notReady);
       return;
     }
 
@@ -70,7 +80,7 @@ class AdManager {
       },
       onAdFailedToShowFullScreenContent: (ad, _) {
         ad.dispose();
-        onError('광고 재생 중 오류가 발생했습니다.');
+        onError(AdErrorCode.playbackError);
       },
     );
 
@@ -89,7 +99,7 @@ class AdManager {
         onRewardGranted(); // UI 업데이트 (Riverpod 재화 증가 등)
       } catch (e) {
         // 하루 3회 초과 시 백엔드에서 에러(429) 반환
-        onError("오늘 광고 시청 한도(3회)를 초과했습니다.");
+        onError(AdErrorCode.dailyLimitExceeded);
       }
     });
   }

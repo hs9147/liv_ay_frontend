@@ -951,7 +951,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       debugPrint('[Debug] _showDebugSheet error: $e\n$st');
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('디버그 시트 오류: $e')));
+      ).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).gameplayDebugSheetError('$e'))));
     }
   }
 
@@ -983,8 +984,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final audio = ref.read(audioManagerProvider);
     if (audio.sfxVolume == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('볼륨이 0입니다'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).gameplayVolumeZero),
         ),
       );
       return;

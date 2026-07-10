@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 import '../services/audio_manager.dart';
 
 class VolumeSettingsScreen extends ConsumerStatefulWidget {
@@ -26,10 +27,11 @@ class _VolumeSettingsScreenState extends ConsumerState<VolumeSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final audio = ref.read(audioManagerProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('음량 설정'),
+        title: Text(l10n.volumeSettingsTitle),
         backgroundColor: context.colors.appBarBg,
       ),
       body: ListView(
@@ -38,7 +40,7 @@ class _VolumeSettingsScreenState extends ConsumerState<VolumeSettingsScreen> {
           _VolumeRow(
             icon: Icons.music_note_outlined,
             label: 'BGM',
-            subtitle: '배경 음악 볼륨',
+            subtitle: l10n.volumeBgmSubtitle,
             value: _bgmVolume,
             onChanged: (v) {
               setState(() => _bgmVolume = v);
@@ -48,8 +50,8 @@ class _VolumeSettingsScreenState extends ConsumerState<VolumeSettingsScreen> {
           const SizedBox(height: 32),
           _VolumeRow(
             icon: Icons.volume_up_outlined,
-            label: '효과음',
-            subtitle: 'SFX 볼륨',
+            label: l10n.volumeSfxLabel,
+            subtitle: l10n.volumeSfxSubtitle,
             value: _sfxVolume,
             onChanged: (v) {
               setState(() => _sfxVolume = v);

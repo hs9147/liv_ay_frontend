@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 class RatingStarsWidget extends StatefulWidget {
   final String contentId;
@@ -35,7 +36,7 @@ class _RatingStarsWidgetState extends State<RatingStarsWidget> {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("평가가 등록되었습니다. 감사합니다!")),
+          SnackBar(content: Text(AppLocalizations.of(context).ratingSubmitSuccess)),
         );
         // 성공 시 팝업 닫기 콜백 실행
         if (widget.onRated != null) widget.onRated!();
@@ -49,7 +50,7 @@ class _RatingStarsWidgetState extends State<RatingStarsWidget> {
           // ⭐️ 2. 이미 평가한 경우 (409 중복) - 로컬 자가치유 불필요, 서버가 이미 알고 있음
           if (apiError.statusCode == 409) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("이미 평가하신 콘텐츠입니다.")),
+              SnackBar(content: Text(AppLocalizations.of(context).ratingAlreadyRated)),
             );
             // 이미 평가했으므로 성공한 것과 동일하게 팝업을 닫아줌
             if (widget.onRated != null) widget.onRated!();
@@ -59,7 +60,7 @@ class _RatingStarsWidgetState extends State<RatingStarsWidget> {
         
         // 기타 네트워크 에러 시
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("평가 등록 중 오류가 발생했습니다.")),
+          SnackBar(content: Text(AppLocalizations.of(context).ratingSubmitError)),
         );
         
         // 에러가 났으므로 다시 누를 수 있도록 상태 초기화
@@ -71,7 +72,7 @@ class _RatingStarsWidgetState extends State<RatingStarsWidget> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("알 수 없는 오류가 발생했습니다.")),
+          SnackBar(content: Text(AppLocalizations.of(context).ratingUnknownError)),
         );
         setState(() {
           _selectedScore = 0;

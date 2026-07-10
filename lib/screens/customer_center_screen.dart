@@ -20,7 +20,7 @@ class CustomerCenterScreen extends StatelessWidget {
           _tile(
             context,
             icon: Icons.campaign_outlined,
-            title: '공지사항',
+            title: l10n.noticeTitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const NoticeListScreen()),
@@ -54,7 +54,7 @@ class CustomerCenterScreen extends StatelessWidget {
           _tile(
             context,
             icon: Icons.privacy_tip_outlined,
-            title: '개인정보처리방침',
+            title: l10n.privacyPolicyTitle,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const TermsScreen(type: 'privacy')),

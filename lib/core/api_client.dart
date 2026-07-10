@@ -122,15 +122,14 @@ class ApiClient {
               // 재시도도 실패하면 아래의 기존 네트워크 오류 처리로 진행
             }
           }
-          String message = '서버와 연결할 수 없습니다.';
-          if (e.type == DioExceptionType.connectionTimeout ||
-              e.type == DioExceptionType.receiveTimeout) {
-            message = '연결 시간이 초과되었습니다.';
-          }
+          final isTimeout = e.type == DioExceptionType.connectionTimeout ||
+              e.type == DioExceptionType.receiveTimeout;
+          final code = isTimeout ? 'CONNECTION_TIMEOUT' : 'NETWORK_UNAVAILABLE';
+          final message = isTimeout ? '연결 시간이 초과되었습니다.' : '서버와 연결할 수 없습니다.';
           return handler.reject(
             DioException(
               requestOptions: requestOptions,
-              error: ApiException(0, message),
+              error: ApiException(0, message, code: code),
             ),
           );
         }
@@ -190,7 +189,11 @@ class ApiClient {
           DioException(
             requestOptions: requestOptions,
             response: e.response,
-            error: ApiException(statusCode ?? 500, detail),
+            error: ApiException(
+              statusCode ?? 500,
+              detail,
+              code: rawDetail == null ? 'GENERIC_SERVER_ERROR' : null,
+            ),
           ),
         );
       },
@@ -427,10 +430,9 @@ class ApiClient {
       final streamedResponse = await client.send(request);
       if (streamedResponse.statusCode != 200) {
         final body = await streamedResponse.stream.bytesToString();
-        throw ApiException(
-          streamedResponse.statusCode,
-          _parseSseErrorDetail(body, streamedResponse.statusCode),
-        );
+        final (detail, code) =
+            _parseSseErrorDetail(body, streamedResponse.statusCode);
+        throw ApiException(streamedResponse.statusCode, detail, code: code);
       }
 
       final buffer = StringBuffer();
@@ -477,17 +479,19 @@ class ApiClient {
     }
   }
 
-  String _parseSseErrorDetail(String body, int statusCode) {
+  (String, String?) _parseSseErrorDetail(String body, int statusCode) {
     try {
       final data = jsonDecode(body);
       if (data is Map && data['detail'] != null) {
-        return data['detail'].toString();
+        return (data['detail'].toString(), null);
       }
     } catch (_) {}
-    if (statusCode == 400) return '보석이 부족합니다.';
-    if (statusCode == 429) return '오늘 추출 횟수를 초과했습니다.';
-    if (statusCode == 403) return '권한이 없습니다.';
-    return '추출에 실패했습니다.';
+    if (statusCode == 400) return ('보석이 부족합니다.', 'INSUFFICIENT_GEM');
+    if (statusCode == 429) {
+      return ('오늘 추출 횟수를 초과했습니다.', 'DAILY_EXTRACT_LIMIT_EXCEEDED');
+    }
+    if (statusCode == 403) return ('권한이 없습니다.', 'EXTRACT_PERMISSION_DENIED');
+    return ('추출에 실패했습니다.', 'EXTRACT_FAILED');
   }
 
   Future<Map<String, dynamic>> evaluateContent(String id) async =>

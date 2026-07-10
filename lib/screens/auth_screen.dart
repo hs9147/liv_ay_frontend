@@ -132,6 +132,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   // 최초 가입 시 전화번호·성인 인증 온보딩 시트
   Future<void> _showOnboardingSheet() async {
+    final l10n = AppLocalizations.of(context);
     final hasPhone = FirebaseAuth.instance.currentUser?.providerData
             .any((p) => p.providerId == 'phone') ??
         false;
@@ -181,15 +182,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       if (res['reward_granted'] == true && mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text(
-                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                              l10n.linkedPhoneRewardGranted(res['gem_balance'].toString())),
                         ));
                       }
                     } on DioException catch (e) {
                       final code = e.response?.statusCode;
                       if (mounted) {
                         final msg = code == 409
-                            ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
-                            : '전화번호 인증을 다시 시도해 주세요.';
+                            ? l10n.linkedPhoneVerifyErrorDuplicate
+                            : l10n.linkedPhoneVerifyErrorGeneric;
                         ScaffoldMessenger.of(context)
                             .showSnackBar(SnackBar(content: Text(msg)));
                       }
@@ -206,7 +207,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 verificationFailed: (FirebaseAuthException e) {
                   if (ctx.mounted)
                     setSheet(() {
-                      _obError = '인증 실패: ${e.message}';
+                      _obError = l10n.authVerificationFailed(e.message ?? '');
                       _obLoading = false;
                     });
                 },
@@ -221,7 +222,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             } catch (_) {
               if (ctx.mounted)
                 setSheet(() {
-                  _obError = '인증 요청에 실패했습니다.';
+                  _obError = l10n.authVerificationRequestFailed;
                   _obLoading = false;
                 });
             }
@@ -247,7 +248,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (res['reward_granted'] == true && mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text(
-                        '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                        l10n.linkedPhoneRewardGranted(res['gem_balance'].toString())),
                   ));
                 }
               } on DioException catch (e) {
@@ -255,8 +256,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (ctx.mounted) {
                   setSheet(() {
                     _obError = code == 409
-                        ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
-                        : '전화번호 인증을 다시 시도해 주세요.';
+                        ? l10n.linkedPhoneVerifyErrorDuplicate
+                        : l10n.linkedPhoneVerifyErrorGeneric;
                     _obLoading = false;
                   });
                 }
@@ -271,16 +272,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               if (ctx.mounted)
                 setSheet(() {
                   _obError = e.code == 'invalid-verification-code'
-                      ? '인증 코드가 올바르지 않습니다.'
+                      ? l10n.authInvalidVerificationCode
                       : e.code == 'credential-already-in-use'
-                          ? '이미 다른 계정에 연동된 번호입니다.'
-                          : '오류: ${e.message}';
+                          ? l10n.authCredentialAlreadyLinked
+                          : l10n.authErrorWithMessage(e.message ?? '');
                   _obLoading = false;
                 });
             } catch (_) {
               if (ctx.mounted)
                 setSheet(() {
-                  _obError = '오류가 발생했습니다.';
+                  _obError = l10n.authGenericError;
                   _obLoading = false;
                 });
             }
@@ -478,7 +479,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     child: CircularProgressIndicator(
                                         color: ctx.colors.textPrimary, strokeWidth: 2))
                                 : Text(
-                                    otpSent ? '인증하기' : '인증 코드 받기',
+                                    otpSent ? l10n.authVerifyButton : l10n.authSendCodeButton,
                                     style: TextStyle(
                                         color: ctx.colors.textPrimary,
                                         fontWeight: FontWeight.bold),
@@ -587,10 +588,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       await FirebaseAuth.instance.signOut();
       return false;
     }
+    final l10n = AppLocalizations.of(context);
     try {
       final locale = PlatformDispatcher.instance.locale;
       await apiClient.registerUser(
-        signup.nickname.isEmpty ? (suggestedName ?? '뉴비') : signup.nickname,
+        signup.nickname.isEmpty
+            ? (suggestedName ?? l10n.authDefaultNickname)
+            : signup.nickname,
         deviceLocale: locale.languageCode,
         birthDate: _formatDate(signup.birthDate),
       );
@@ -603,7 +607,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (!mounted) return false;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).localizedMessage(context)
-          : '회원가입 중 서버 오류가 발생했습니다.';
+          : l10n.authSignupServerError;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       await FirebaseAuth.instance.signOut();
       return false;
@@ -647,7 +651,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         try {
           final locale = PlatformDispatcher.instance.locale;
           await apiClient.registerUser(
-            uc.user?.displayName ?? '유저',
+            uc.user?.displayName ?? AppLocalizations.of(context).authDefaultUserName,
             deviceLocale: locale.languageCode,
           );
         } catch (_) {}
@@ -658,13 +662,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           e.code != GoogleSignInExceptionCode.canceled &&
           e.code != GoogleSignInExceptionCode.interrupted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Google 오류: ${e.description ?? e.code.name}')));
+            content: Text(AppLocalizations.of(context)
+                .authGoogleError(e.description ?? e.code.name))));
       }
       if (mounted) setState(() => _loadingMethod = null);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('로그인 실패: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context).authSignInFailed('$e'))));
         setState(() => _loadingMethod = null);
       }
     }
@@ -730,7 +735,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         try {
           final locale = PlatformDispatcher.instance.locale;
           await apiClient.registerUser(
-            uc.user?.displayName ?? '유저',
+            uc.user?.displayName ?? AppLocalizations.of(context).authDefaultUserName,
             deviceLocale: locale.languageCode,
           );
         } catch (_) {}
@@ -738,14 +743,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _goToMain();
     } on SignInWithAppleAuthorizationException catch (e) {
       if (mounted && e.code != AuthorizationErrorCode.canceled) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Apple 로그인 오류: ${e.message}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                AppLocalizations.of(context).authAppleError('${e.message}'))));
       }
       if (mounted) setState(() => _loadingMethod = null);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Apple 로그인 실패: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content:
+                Text(AppLocalizations.of(context).authAppleSignInFailed('$e'))));
         setState(() => _loadingMethod = null);
       }
     }
@@ -928,7 +935,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               return;
             }
             if (isRegister && pw != pwConfirmCtrl.text) {
-              setSheet(() => sheetError = '비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+              setSheet(() => sheetError =
+                  AppLocalizations.of(ctx).authPasswordMismatch);
               return;
             }
             setSheet(() {
@@ -967,7 +975,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             final code = codeCtrl.text.trim();
             if (code.isEmpty) return;
             if (pw != pwConfirmCtrl.text) {
-              setSheet(() => sheetError = '비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+              setSheet(() => sheetError =
+                  AppLocalizations.of(ctx).authPasswordMismatch);
               return;
             }
             setSheet(() {
@@ -1095,7 +1104,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       controller: pwCtrl, obscure: true),
                   if (isRegister) ...[
                     const SizedBox(height: 12),
-                    _sheetField('비밀번호 확인',
+                    _sheetField(AppLocalizations.of(context).authPasswordConfirmLabel,
                         controller: pwConfirmCtrl, obscure: true),
                   ],
                 ] else ...[
@@ -1218,6 +1227,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   // 전화번호 로그인
   // ───────────────────────────────────────────────────────────────────────────
   Future<void> _showPhoneAuthSheet() async {
+    final l10n = AppLocalizations.of(context);
     final phoneCtrl = TextEditingController();
     final otpCtrl = TextEditingController();
     bool otpSent = false;
@@ -1265,7 +1275,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         if (res['reward_granted'] == true && mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text(
-                                '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                                l10n.linkedPhoneRewardGranted(res['gem_balance'].toString())),
                           ));
                         }
                       } catch (_) {}
@@ -1278,7 +1288,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 },
                 verificationFailed: (FirebaseAuthException e) {
                   if (ctx.mounted) setSheet(() {
-                    sheetError = '인증 실패: ${e.message}';
+                    sheetError = l10n.authVerificationFailed(e.message ?? '');
                     sheetLoading = false;
                   });
                 },
@@ -1295,7 +1305,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               );
             } catch (_) {
               if (ctx.mounted) setSheet(() {
-                sheetError = '인증 요청에 실패했습니다.';
+                sheetError = l10n.authVerificationRequestFailed;
                 sheetLoading = false;
               });
             }
@@ -1327,7 +1337,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   if (res['reward_granted'] == true && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
-                          '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                          l10n.linkedPhoneRewardGranted(res['gem_balance'].toString())),
                     ));
                   }
                 } catch (_) {}
@@ -1337,13 +1347,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             } on FirebaseAuthException catch (e) {
               if (ctx.mounted) setSheet(() {
                 sheetError = e.code == 'invalid-verification-code'
-                    ? '인증 코드가 올바르지 않습니다.'
-                    : '오류: ${e.message}';
+                    ? l10n.authInvalidVerificationCode
+                    : l10n.authErrorWithMessage(e.message ?? '');
                 sheetLoading = false;
               });
             } catch (_) {
               if (ctx.mounted) setSheet(() {
-                sheetError = '오류가 발생했습니다.';
+                sheetError = l10n.authGenericError;
                 sheetLoading = false;
               });
             }
@@ -1456,6 +1466,48 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           .showSnackBar(SnackBar(content: Text('익명 로그인 실패: $e')));
       setState(() => _loadingMethod = null);
     }
+  }
+
+  // 이용약관/개인정보처리방침 동의 문구를 언어별 어순에 맞게 조립한다.
+  // {terms}/{privacy} 자리에 각각 탭 가능한 링크 스팬을 끼워 넣는다.
+  List<InlineSpan> _buildTermsAgreementSpans(
+    BuildContext ctx,
+    AppLocalizations l10n,
+    TextStyle linkStyle,
+  ) {
+    final template = l10n.authTermsAgreementTemplate;
+    final pattern = RegExp(r'\{terms\}|\{privacy\}');
+    final spans = <InlineSpan>[];
+    int last = 0;
+    for (final m in pattern.allMatches(template)) {
+      if (m.start > last) {
+        spans.add(TextSpan(text: template.substring(last, m.start)));
+      }
+      final isTerms = m.group(0) == '{terms}';
+      spans.add(WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: GestureDetector(
+          onTap: () {
+            Navigator.push(
+              ctx,
+              MaterialPageRoute(
+                builder: (_) =>
+                    TermsScreen(type: isTerms ? 'terms' : 'privacy'),
+              ),
+            );
+          },
+          child: Text(
+            isTerms ? l10n.authTermsLabel : l10n.privacyPolicyTitle,
+            style: linkStyle,
+          ),
+        ),
+      ));
+      last = m.end;
+    }
+    if (last < template.length) {
+      spans.add(TextSpan(text: template.substring(last)));
+    }
+    return spans;
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -1596,53 +1648,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                   fontSize: 12,
                                   height: 1.5,
                                 ),
-                                children: [
-                                  const TextSpan(text: 'CHO-FAM '),
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        Navigator.push(
-                                          ctx,
-                                          MaterialPageRoute(
-                                            builder: (_) => const TermsScreen(type: 'terms'),
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        '이용약관',
-                                        style: TextStyle(
-                                          color: ctx.colors.accent,
-                                          fontWeight: FontWeight.bold,
-                                          decoration: TextDecoration.underline,
-                                        ),
-                                      ),
-                                    ),
+                                children: _buildTermsAgreementSpans(
+                                  ctx,
+                                  AppLocalizations.of(context),
+                                  TextStyle(
+                                    color: ctx.colors.accent,
+                                    fontWeight: FontWeight.bold,
+                                    decoration: TextDecoration.underline,
                                   ),
-                                  const TextSpan(text: ' 및 '),
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        Navigator.push(
-                                          ctx,
-                                          MaterialPageRoute(
-                                            builder: (_) => const TermsScreen(type: 'privacy'),
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        '개인정보처리방침',
-                                        style: TextStyle(
-                                          color: ctx.colors.accent,
-                                          fontWeight: FontWeight.bold,
-                                          decoration: TextDecoration.underline,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const TextSpan(text: '에 동의합니다. (필수)'),
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -1689,8 +1703,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, null),
-                child:
-                    const Text('취소', style: TextStyle(color: Colors.grey))),
+                child: Text(AppLocalizations.of(context).cancel,
+                    style: const TextStyle(color: Colors.grey))),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     backgroundColor: ctx.colors.accent),

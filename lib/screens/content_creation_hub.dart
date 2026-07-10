@@ -236,7 +236,8 @@ Future<void> _onNewContent() async {
                                 ? AppLocalizations.of(ctx).creatorStatusExtracting
                                 : status == 'draft'
                                     ? statusLabel
-                                    : '$statusLabel • 평가 $evalScore점';
+                                    : AppLocalizations.of(ctx).creatorStatusWithScore(
+                                        statusLabel, evalScore.toString());
                             final subtitleColor = switch (status) {
                               'draft' => ctx.colors.warning,
                               'saved' => ctx.colors.textTertiary,

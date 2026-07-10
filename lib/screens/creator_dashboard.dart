@@ -321,6 +321,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
   }
 
   Widget _buildCashRateCard(AsyncValue<Map<String, dynamic>> cashRateAsync) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       color: context.colors.dialogBg,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -330,7 +331,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           loading: () => Center(
               child: CircularProgressIndicator(color: context.colors.accent)),
           error: (_, __) => Text(
-            '캐시 시세를 불러올 수 없습니다.',
+            l10n.dashCashRateLoadError,
             style: TextStyle(color: context.colors.error, fontSize: 13),
           ),
           data: (data) {
@@ -345,26 +346,26 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                   children: [
                     Icon(Icons.monetization_on, color: context.colors.warning, size: 18),
                     const SizedBox(width: 6),
-                    Text('캐시 시세',
+                    Text(l10n.dashCashRateTitle,
                         style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
                     const Spacer(),
-                    Text('기준일: $date',
+                    Text(l10n.dashCashRateDate(date),
                         style: TextStyle(color: context.colors.textDisabled, fontSize: 11)),
                   ],
                 ),
                 const SizedBox(height: 12),
-                _cashRateRow('캐시 시세', '${cashRate.toStringAsFixed(2)} KRW / 보석'),
+                _cashRateRow(l10n.dashCashRateTitle, '${cashRate.toStringAsFixed(2)} KRW / ${l10n.dashCashRateGemUnit}'),
                 const SizedBox(height: 6),
-                _cashRateRow('수익률', '$revenueRate%'),
+                _cashRateRow(l10n.dashCashRateRevenueRate, '$revenueRate%'),
                 const SizedBox(height: 6),
                 _cashRateRow(
-                  '예상 로열티',
-                  '${royalty.toStringAsFixed(4)} KRW / 보석',
+                  l10n.dashCashRateExpectedRoyalty,
+                  '${royalty.toStringAsFixed(4)} KRW / ${l10n.dashCashRateGemUnit}',
                   highlight: true,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '* 보석 1개 소비 시 크리에이터에게 귀속되는 예상 금액입니다.\n* 매일 자정 업데이트됩니다.',
+                  l10n.dashCashRateFootnote,
                   style: TextStyle(color: context.colors.textDisabled, fontSize: 11),
                 ),
               ],

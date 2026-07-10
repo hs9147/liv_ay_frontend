@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 import 'notice_detail_screen.dart';
 
 class NoticeListScreen extends StatefulWidget {
@@ -36,7 +37,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('공지사항을 불러오는 중 오류가 발생했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).noticeLoadError)),
         );
       }
     }
@@ -47,13 +48,13 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
       appBar: AppBar(
-        title: const Text('공지사항 목록'),
+        title: Text(AppLocalizations.of(context).noticeListTitle),
         backgroundColor: context.colors.appBarBg,
       ),
       body: _items.isEmpty && !_loading
           ? Center(
               child: Text(
-                '공지사항이 없습니다.',
+                AppLocalizations.of(context).noticeEmpty,
                 style: TextStyle(color: context.colors.textDisabled),
               ),
             )
@@ -101,7 +102,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
                               border: Border.all(color: context.colors.error),
                             ),
                             child: Text(
-                              '중요',
+                              AppLocalizations.of(context).noticeImportantBadge,
                               style: TextStyle(
                                 color: context.colors.error,
                                 fontSize: 10,

@@ -7,6 +7,7 @@ import '../models/content_summary.dart';
 import '../providers/home_provider.dart';
 import '../widgets/empty_state.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 const _kRecentSearchKey = 'recent_search_history';
 const _kMaxHistory = 10;
@@ -92,7 +93,8 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: context.colors.appBarBg,
-        title: const Text('검색', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+        title: Text(AppLocalizations.of(context).searchAppbarTitle,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         elevation: 0,
       ),
       body: Column(
@@ -124,7 +126,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                         textInputAction: TextInputAction.search,
                         onSubmitted: _submitSearch,
                         decoration: InputDecoration(
-                          hintText: '제목, 키워드로 검색...',
+                          hintText: AppLocalizations.of(context).searchHint,
                           hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 13),
                           border: InputBorder.none,
                           icon: Icon(Icons.search, color: context.colors.textDisabled, size: 20),
@@ -171,7 +173,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                     Icon(Icons.trending_up,
                         color: context.colors.accent, size: 16),
                     const SizedBox(width: 6),
-                    Text('인기 검색어',
+                    Text(AppLocalizations.of(context).searchTrendingQueries,
                         style: TextStyle(
                             color: context.colors.textSecondary,
                             fontWeight: FontWeight.bold,
@@ -188,7 +190,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                       Icon(Icons.person_pin_outlined,
                           color: context.colors.accent, size: 16),
                       const SizedBox(width: 6),
-                      Text('인기 작가',
+                      Text(AppLocalizations.of(context).searchTrendingAuthors,
                           style: TextStyle(
                               color: context.colors.textSecondary,
                               fontWeight: FontWeight.bold,
@@ -225,7 +227,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
             children: [
-              Text('최근 검색',
+              Text(AppLocalizations.of(context).searchRecentSearches,
                   style: TextStyle(
                       color: context.colors.textSecondary,
                       fontSize: 13,
@@ -233,7 +235,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
               const Spacer(),
               TextButton(
                 onPressed: _clearHistory,
-                child: Text('전체 삭제',
+                child: Text(AppLocalizations.of(context).searchClearAll,
                     style:
                         TextStyle(color: context.colors.textDisabled, fontSize: 12)),
               ),
@@ -273,7 +275,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
       data: (list) {
         if (list.isEmpty) {
           return Center(
-              child: Text('데이터 없음',
+              child: Text(AppLocalizations.of(context).searchNoData,
                   style: TextStyle(color: context.colors.textDisabled, fontSize: 12)));
         }
         return ListView.builder(
@@ -321,7 +323,7 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
       data: (list) {
         if (list.isEmpty) {
           return Center(
-              child: Text('데이터 없음',
+              child: Text(AppLocalizations.of(context).searchNoData,
                   style: TextStyle(color: context.colors.textDisabled, fontSize: 12)));
         }
         return ListView.builder(
@@ -373,7 +375,8 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
                                   fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis),
-                          Text('${playCount}회',
+                          Text(
+                              '$playCount${AppLocalizations.of(context).homeTrendingPlays}',
                               style: TextStyle(
                                   color: context.colors.textDisabled, fontSize: 11)),
                         ],
@@ -397,14 +400,14 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
       loading: () => Center(
           child: CircularProgressIndicator(color: context.colors.accent)),
       error: (_, __) => ErrorState(
-        message: '검색 중 오류가 발생했습니다.',
+        message: AppLocalizations.of(context).searchError,
         onRetry: () => ref.invalidate(contentSearchProvider(_query)),
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const EmptyState(
+          return EmptyState(
             icon: Icons.search_off,
-            message: '검색 결과가 없습니다.',
+            message: AppLocalizations.of(context).searchNoResults,
           );
         }
         return ListView.separated(

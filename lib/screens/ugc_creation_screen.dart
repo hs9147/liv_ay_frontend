@@ -1509,7 +1509,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               (c) => SimpleDialogOption(
                 onPressed: () => Navigator.pop(ctx, c),
                 child: Text(
-                  c.name.trim().isEmpty ? '(이름 없음)' : c.name.trim(),
+                  c.name.trim().isEmpty ? l10n.ugcCharUnnamed : c.name.trim(),
                   style: TextStyle(color: context.colors.textSecondary),
                 ),
               ),
@@ -1519,8 +1519,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (target == null || !mounted) return;
 
-    final aName = source.name.trim().isEmpty ? '(이름 없음)' : source.name.trim();
-    final bName = target.name.trim().isEmpty ? '(이름 없음)' : target.name.trim();
+    final aName = source.name.trim().isEmpty ? l10n.ugcCharUnnamed : source.name.trim();
+    final bName = target.name.trim().isEmpty ? l10n.ugcCharUnnamed : target.name.trim();
 
     // Step 2: 확인 다이얼로그
     final confirmed = await showDialog<bool>(
@@ -2519,11 +2519,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
         title: Text(
-          isCloseup ? '클로즈업 이미지 변경' : AppLocalizations.of(context).ugcCharImageModTitle,
+          isCloseup ? AppLocalizations.of(context).ugcCharCloseupModTitle : AppLocalizations.of(context).ugcCharImageModTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
-          isCloseup ? '보관함에서 이 캐릭터의 클로즈업 이미지를 불러오시겠습니까?' : AppLocalizations.of(context).ugcCharImageModQuestion,
+          isCloseup ? AppLocalizations.of(context).ugcCharCloseupModQuestion : AppLocalizations.of(context).ugcCharImageModQuestion,
           style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
@@ -2540,7 +2540,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              isCloseup ? '변경하기' : AppLocalizations.of(context).ugcCharImageModButton,
+              isCloseup ? AppLocalizations.of(context).ugcCharCloseupModButton : AppLocalizations.of(context).ugcCharImageModButton,
               style: TextStyle(color: context.colors.textPrimary),
             ),
           ),
@@ -5747,7 +5747,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       .map(
                         (p) => DropdownMenuItem(
                           value: p,
-                          child: Text('${p.index} ${p.label}'),
+                          child: Text('${p.index} ${p.label(AppLocalizations.of(context))}'),
                         ),
                       )
                       .toList(),
@@ -5780,25 +5780,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ('anger', AppLocalizations.of(context).ugcEmotionAnger),
       ('sadness', AppLocalizations.of(context).ugcEmotionSadness),
       ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
-      ('stamina', '체력'),
-      ('reason', '이성'),
-      ('will', '의지'),
-      ('injury', '부상'),
-      ('stress', '스트레스'),
-      ('fatigue', '피로'),
+      ('stamina', AppLocalizations.of(context).ugcStatStamina),
+      ('reason', AppLocalizations.of(context).ugcStatReason),
+      ('will', AppLocalizations.of(context).ugcStatWill),
+      ('injury', AppLocalizations.of(context).ugcStatInjury),
+      ('stress', AppLocalizations.of(context).ugcStatStress),
+      ('fatigue', AppLocalizations.of(context).ugcStatFatigue),
     ];
-    const relationOptions = [
-      ('affection', '호의'),
-      ('hostility', '악의'),
-      ('trust', '신뢰'),
-      ('fear', '두려움'),
+    final relationOptions = [
+      ('affection', AppLocalizations.of(context).ugcTriggerRelationAffection),
+      ('hostility', AppLocalizations.of(context).ugcTriggerRelationHostility),
+      ('trust', AppLocalizations.of(context).ugcTriggerRelationTrust),
+      ('fear', AppLocalizations.of(context).ugcTriggerRelationFear),
     ];
 
     final stageItems = EventStage.values
         .map(
           (s) => DropdownMenuItem<int>(
             value: s.index,
-            child: Text('${s.index} ${s.label}'),
+            child: Text('${s.index} ${s.label(AppLocalizations.of(context))}'),
           ),
         )
         .toList();
@@ -6617,7 +6617,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
         content: Text(
-          '${c.name}의 호칭 \'$title\'을 삭제하시겠습니까?',
+          AppLocalizations.of(context).ugcDeleteTitleConfirm(c.name, title),
           style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
@@ -6690,7 +6690,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Text(
-                  c.name.trim().isEmpty ? '캐릭터 ${i + 1}' : c.name.trim(),
+                  c.name.trim().isEmpty
+                      ? AppLocalizations.of(context).ugcCharDefaultName((i + 1).toString())
+                      : c.name.trim(),
                   style: TextStyle(
                     color: context.colors.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -7052,7 +7054,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '주인공',
+                                AppLocalizations.of(context).ugcCharProtagonistLabel,
                                 style: TextStyle(
                                   color: context.colors.textSecondary,
                                   fontSize: 12,
@@ -7698,7 +7700,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'NSFW 여부',
+                  AppLocalizations.of(context).ugcEvalNsfwLabel,
                   style: TextStyle(color: context.colors.textSecondary),
                 ),
                 Row(
@@ -7714,7 +7716,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      (_evalResult!['is_nsfw'] == true) ? 'NSFW' : '일반',
+                      (_evalResult!['is_nsfw'] == true)
+                          ? 'NSFW'
+                          : AppLocalizations.of(context).ugcEvalNsfwNormal,
                       style: TextStyle(
                         color: (_evalResult!['is_nsfw'] == true)
                             ? context.colors.warning
@@ -7780,7 +7784,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   Padding(
                     padding: EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\n콘텐츠의 NSFW 설정을 확인해 주세요.',
+                      AppLocalizations.of(context).ugcEvalNsfwBlockedWarning,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: context.colors.error,

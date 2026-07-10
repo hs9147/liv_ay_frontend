@@ -422,15 +422,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         thumbnailUrl: thumbnailUrl,
       );
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('파티에 공유되었습니다.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context).multiGameplaySharedToParty)));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('파티 공유에 실패했습니다.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context).multiGameplayShareFailed)));
       }
     }
   }
@@ -1059,7 +1057,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         ],
                         const Spacer(),
                         Text(
-                          '턴 ${party.turnCount}',
+                          AppLocalizations.of(context)
+                              .multiGameplayTurnCount(party.turnCount.toString()),
                           style: TextStyle(
                             color: context.colors.textTertiary,
                             fontSize: 12,
@@ -1115,7 +1114,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          isAsync ? '실시간 모드' : '턴제 모드',
+                          isAsync
+                              ? AppLocalizations.of(context).multiGameplayRealtimeMode
+                              : AppLocalizations.of(context).multiGameplayTurnBasedMode,
                           style: TextStyle(
                             color: isAsync
                                 ? Colors.orangeAccent
@@ -1146,8 +1147,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                               const SizedBox(width: 3),
                               Text(
                                 timeLimitSec >= 3600
-                                    ? '${timeLimitSec ~/ 3600}시간'
-                                    : '${timeLimitSec ~/ 60}분',
+                                    ? AppLocalizations.of(context)
+                                        .durationHoursLabel((timeLimitSec ~/ 3600).toString())
+                                    : AppLocalizations.of(context)
+                                        .durationMinutesLabel((timeLimitSec ~/ 60).toString()),
                                 style: TextStyle(
                                   color: context.colors.textTertiary,
                                   fontSize: 10,
@@ -1246,14 +1249,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                           ),
                                           SizedBox(height: 12),
                                           Text(
-                                            '씬 생성에 실패했습니다.',
+                                            AppLocalizations.of(context)
+                                                .multiGameplaySceneGenerationFailed,
                                             style: TextStyle(
                                               color: Colors.redAccent,
                                             ),
                                           ),
                                           SizedBox(height: 4),
                                           Text(
-                                            '행동을 다시 제출해 주세요.',
+                                            AppLocalizations.of(context)
+                                                .multiGameplayResubmitAction,
                                             style: TextStyle(
                                               color:
                                                   context.colors.textTertiary,
@@ -2281,10 +2286,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   }
 
   void _showVoteResultSnackbar(PartyVote vote) {
+    final l10n = AppLocalizations.of(context);
     final isExpel = vote.type == VoteType.expel;
     final approved = vote.status == VoteStatus.approved;
-    final label = isExpel ? '추방 투표' : '합류 신청';
-    final result = approved ? '승인됨' : '거부됨';
+    final label = isExpel ? l10n.multiGameplayExpelVote : l10n.multiGameplayJoinRequest;
+    final result = approved ? l10n.multiGameplayApproved : l10n.multiGameplayRejected;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$label $result'),
@@ -2300,7 +2306,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       builder: (_) => AlertDialog(
         backgroundColor: context.colors.cardBg,
         title: Text(
-          '추방 투표',
+          AppLocalizations.of(context).multiGameplayExpelVote,
           style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Column(

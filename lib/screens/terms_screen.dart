@@ -58,7 +58,7 @@ class _TermsScreenState extends State<TermsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final title = widget.type == 'privacy' ? '개인정보처리방침' : l10n.termsTitle;
+    final title = widget.type == 'privacy' ? l10n.privacyPolicyTitle : l10n.termsTitle;
 
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
@@ -76,7 +76,7 @@ class _TermsScreenState extends State<TermsScreen> {
                       )
                     : Text(
                         widget.type == 'privacy'
-                            ? 'CHO-FAM 서비스는 이용자의 개인정보를 소중하게 관리합니다. 자세한 방침은 공식 웹사이트(https://cho-fam.web.app/privacy.html)에서 확인하실 수 있습니다.'
+                            ? l10n.privacyFallbackText
                             : l10n.authTermsText,
                         style: TextStyle(
                           color: context.colors.textSecondary,

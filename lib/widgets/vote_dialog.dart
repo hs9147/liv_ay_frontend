@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 
 class VoteDialog extends StatelessWidget {
@@ -16,11 +17,13 @@ class VoteDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isExpel = vote.type == VoteType.expel;
-    final title = isExpel ? '방출 투표' : '파티 합류 신청';
+    final title = isExpel ? l10n.voteExpelTitle : l10n.voteJoinRequestTitle;
+    final targetUid = vote.targetUid.substring(0, 8);
     final message = isExpel
-        ? '${vote.targetUid.substring(0, 8)}... 님을 파티에서 방출하시겠습니까?'
-        : '${vote.targetUid.substring(0, 8)}... 님의 파티 합류를 승인하시겠습니까?';
+        ? l10n.voteExpelMessage(targetUid)
+        : l10n.voteJoinMessage(targetUid);
 
     final pending = vote.responses.values
         .where((r) => r == VoteResponseValue.pending)
@@ -84,7 +87,7 @@ class VoteDialog extends StatelessWidget {
             const SizedBox(height: 20),
             if (alreadyVoted)
               Text(
-                '투표 완료: ${_responseLabel(myResponse)}',
+                l10n.voteCompletedLabel(_responseLabel(l10n, myResponse)),
                 style: TextStyle(color: context.colors.textTertiary),
               )
             else
@@ -97,7 +100,7 @@ class VoteDialog extends StatelessWidget {
                         side: BorderSide(color: context.colors.error),
                         foregroundColor: context.colors.error,
                       ),
-                      child: const Text('반대'),
+                      child: Text(l10n.voteReject),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -107,7 +110,7 @@ class VoteDialog extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.colors.accent,
                       ),
-                      child: const Text('찬성'),
+                      child: Text(l10n.voteAgree),
                     ),
                   ),
                 ],
@@ -117,7 +120,7 @@ class VoteDialog extends StatelessWidget {
               TextButton(
                 onPressed: () => onRespond('abstain'),
                 child: Text(
-                  '기권',
+                  l10n.voteAbstain,
                   style: TextStyle(color: context.colors.textDisabled),
                 ),
               ),
@@ -127,12 +130,12 @@ class VoteDialog extends StatelessWidget {
     );
   }
 
-  String _responseLabel(VoteResponseValue r) {
+  String _responseLabel(AppLocalizations l10n, VoteResponseValue r) {
     return switch (r) {
-      VoteResponseValue.agree => '찬성',
-      VoteResponseValue.reject => '반대',
-      VoteResponseValue.abstain => '기권',
-      VoteResponseValue.pending => '미결',
+      VoteResponseValue.agree => l10n.voteAgree,
+      VoteResponseValue.reject => l10n.voteReject,
+      VoteResponseValue.abstain => l10n.voteAbstain,
+      VoteResponseValue.pending => l10n.votePending,
     };
   }
 }

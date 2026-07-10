@@ -84,7 +84,8 @@ class GameDebugSheet extends ConsumerWidget {
     final region = site?['region']?.toString() ?? '';
     final place = site?['place']?.toString() ?? '';
 
-    final stageNames = EventStage.values.map((s) => s.label).toList();
+    final l10n = AppLocalizations.of(context);
+    final stageNames = EventStage.values.map((s) => s.label(l10n)).toList();
 
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);

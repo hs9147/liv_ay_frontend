@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 /// 멀티플레이어 게임 중 상단에 표시되는 플레이어 제출 현황 바.
 class MultiPlayerStatusBar extends StatelessWidget {
@@ -28,7 +29,8 @@ class MultiPlayerStatusBar extends StatelessWidget {
           ...players.take(8).map((uid) => _buildAvatar(context, uid)),
           const Spacer(),
           Text(
-            '$submitted/$total명 제출',
+            AppLocalizations.of(context)
+                .multiSubmittedCount(submitted.toString(), total.toString()),
             style: TextStyle(
               color: submitted == total
                   ? context.colors.success
