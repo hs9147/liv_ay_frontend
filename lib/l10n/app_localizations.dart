@@ -1331,6 +1331,45 @@ class AppLocalizations {
   String get ugcBgmPreviewTitle => _t('ugcBgmPreviewTitle');
   String get ugcBgmSaveRequiredError => _t('ugcBgmSaveRequiredError');
   String get ugcBgmCharacterIdNotFound => _t('ugcBgmCharacterIdNotFound');
+
+  // ── Added: game debug panel follow-up ──────────────────────────
+  String gameDebugTempCharSuffix(String hint) => _f('gameDebugTempCharSuffix', {'hint': hint});
+  String gameDebugOutcomeLine(String outcome) => _f('gameDebugOutcomeLine', {'outcome': outcome});
+  String gameDebugTimeArrowLine(String time) => _f('gameDebugTimeArrowLine', {'time': time});
+  String gameDebugPlaceArrowLine(String place) => _f('gameDebugPlaceArrowLine', {'place': place});
+  String gameDebugParenLine(String label, String content) => _f('gameDebugParenLine', {'label': label, 'content': content});
+  String get gameDebugEmotionLabel => _t('gameDebugEmotionLabel');
+  String get gameDebugEnergyLabel => _t('gameDebugEnergyLabel');
+  String get gameDebugImpairmentLabel => _t('gameDebugImpairmentLabel');
+  String gameDebugLocationArrowLine(String location) => _f('gameDebugLocationArrowLine', {'location': location});
+  String gameDebugOutfitLine(String outfit) => _f('gameDebugOutfitLine', {'outfit': outfit});
+  String gameDebugHairLine(String hair) => _f('gameDebugHairLine', {'hair': hair});
+  String get gameDebugAppearanceLabel => _t('gameDebugAppearanceLabel');
+  String gameDebugSecretLine(String secret) => _f('gameDebugSecretLine', {'secret': secret});
+  String get gameDebugNoChangeCompact => _t('gameDebugNoChangeCompact');
+  String gameDebugEventActivatedLine(String events) => _f('gameDebugEventActivatedLine', {'events': events});
+  String get gameDebugNoChanges => _t('gameDebugNoChanges');
+  String get gameDebugNoStageChanges => _t('gameDebugNoStageChanges');
+  String gameDebugStageTransition(String event, String prev, String curr) => _f('gameDebugStageTransition', {'event': event, 'prev': prev, 'curr': curr});
+  String get gameDebugReferencedSceneSection => _t('gameDebugReferencedSceneSection');
+  String gameDebugSceneIdLine(String id) => _f('gameDebugSceneIdLine', {'id': id});
+  String gameDebugScenePositionLine(String pct) => _f('gameDebugScenePositionLine', {'pct': pct});
+  String get gameDebugPromptCharsSection => _t('gameDebugPromptCharsSection');
+  String get gameDebugNoActiveEvents => _t('gameDebugNoActiveEvents');
+  String gameDebugSimilarityLine(String value) => _f('gameDebugSimilarityLine', {'value': value});
+  String get gameDebugNoStateChanges => _t('gameDebugNoStateChanges');
+  String get gameDebugLocationLabel => _t('gameDebugLocationLabel');
+  String get gameDebugRelationshipsSection => _t('gameDebugRelationshipsSection');
+  String get gameDebugNoRelationshipChanges => _t('gameDebugNoRelationshipChanges');
+  String get gameDebugBgmNone => _t('gameDebugBgmNone');
+  String gameDebugBgmLine(String trackType, String url, String action) => _f('gameDebugBgmLine', {'trackType': trackType, 'url': url, 'action': action});
+  String gameDebugSfxLine(String sfx) => _f('gameDebugSfxLine', {'sfx': sfx});
+  String get gameDebugTtsNone => _t('gameDebugTtsNone');
+  String gameDebugTtsDefault(String charId) => _f('gameDebugTtsDefault', {'charId': charId});
+  String get gameDebugRawStateChangesSection => _t('gameDebugRawStateChangesSection');
+  String get gameDebugStageChangesSection => _t('gameDebugStageChangesSection');
+  String gameDebugTimeLine(String value) => _f('gameDebugTimeLine', {'value': value});
+  String gameDebugPlaceLine(String value) => _f('gameDebugPlaceLine', {'value': value});
   static const Map<String, Map<String, String>> _l = {
     'ko': _ko,
     'en': _en,
@@ -2707,6 +2746,44 @@ class AppLocalizations {
     'ugcBgmPreviewTitle': 'BGM 미리듣기',
     'ugcBgmSaveRequiredError': '작품 저장에 실패했습니다. 먼저 저장해주세요.',
     'ugcBgmCharacterIdNotFound': '캐릭터 ID를 찾을 수 없습니다. 다시 시도해주세요.',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint} (임시)',
+    'gameDebugOutcomeLine': '결과: {outcome}',
+    'gameDebugTimeArrowLine': '시간→ {time}',
+    'gameDebugPlaceArrowLine': '장소→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': '감정',
+    'gameDebugEnergyLabel': '에너지',
+    'gameDebugImpairmentLabel': '장애',
+    'gameDebugLocationArrowLine': '위치→{location}',
+    'gameDebugOutfitLine': '복장:{outfit}',
+    'gameDebugHairLine': '헤어:{hair}',
+    'gameDebugAppearanceLabel': '외형',
+    'gameDebugSecretLine': '비밀:{secret}',
+    'gameDebugNoChangeCompact': '변화없음',
+    'gameDebugEventActivatedLine': '사건활성화: {events}',
+    'gameDebugNoChanges': '변화 없음',
+    'gameDebugNoStageChanges': '단계 변경 없음',
+    'gameDebugStageTransition': '{event}: {prev}단계 → {curr}단계',
+    'gameDebugReferencedSceneSection': '참조 씬',
+    'gameDebugSceneIdLine': '씬 ID: {id}',
+    'gameDebugScenePositionLine': '위치: {pct}%',
+    'gameDebugPromptCharsSection': '프롬프트 캐릭터',
+    'gameDebugNoActiveEvents': '활성화된 사건 없음',
+    'gameDebugSimilarityLine': '유사도:{value}',
+    'gameDebugNoStateChanges': '상태 변화 없음',
+    'gameDebugLocationLabel': '위치',
+    'gameDebugRelationshipsSection': '캐릭터 관계',
+    'gameDebugNoRelationshipChanges': '관계 변화 없음',
+    'gameDebugBgmNone': '🎵 BGM: 없음',
+    'gameDebugBgmLine': '🎵 BGM: [{trackType}] {url} ({action})',
+    'gameDebugSfxLine': '🔊 SFX: {sfx}',
+    'gameDebugTtsNone': '🗣 TTS: 없음',
+    'gameDebugTtsDefault': '🗣 TTS: {charId} (기본)',
+    'gameDebugRawStateChangesSection': '상태 변화 (raw)',
+    'gameDebugStageChangesSection': '스테이지 변화',
+    'gameDebugTimeLine': '시간: {value}',
+    'gameDebugPlaceLine': '장소: {value}',
   };
   static const Map<String, String> _en = {
     // Common
@@ -4122,6 +4199,44 @@ class AppLocalizations {
     'ugcBgmPreviewTitle': 'BGM Preview',
     'ugcBgmSaveRequiredError': 'Failed to save your work. Please save it first.',
     'ugcBgmCharacterIdNotFound': 'Character ID not found. Please try again.',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint} (temp)',
+    'gameDebugOutcomeLine': 'Result: {outcome}',
+    'gameDebugTimeArrowLine': 'Time→ {time}',
+    'gameDebugPlaceArrowLine': 'Place→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': 'Emotion',
+    'gameDebugEnergyLabel': 'Energy',
+    'gameDebugImpairmentLabel': 'Impairment',
+    'gameDebugLocationArrowLine': 'Location→{location}',
+    'gameDebugOutfitLine': 'Outfit:{outfit}',
+    'gameDebugHairLine': 'Hair:{hair}',
+    'gameDebugAppearanceLabel': 'Appearance',
+    'gameDebugSecretLine': 'Secret:{secret}',
+    'gameDebugNoChangeCompact': 'No change',
+    'gameDebugEventActivatedLine': 'Events activated: {events}',
+    'gameDebugNoChanges': 'No changes',
+    'gameDebugNoStageChanges': 'No stage changes',
+    'gameDebugStageTransition': '{event}: Stage {prev} → Stage {curr}',
+    'gameDebugReferencedSceneSection': 'Referenced Scene',
+    'gameDebugSceneIdLine': 'Scene ID: {id}',
+    'gameDebugScenePositionLine': 'Location: {pct}%',
+    'gameDebugPromptCharsSection': 'Prompt Characters',
+    'gameDebugNoActiveEvents': 'No active events',
+    'gameDebugSimilarityLine': 'Similarity:{value}',
+    'gameDebugNoStateChanges': 'No state changes',
+    'gameDebugLocationLabel': 'Location',
+    'gameDebugRelationshipsSection': 'Character Relationships',
+    'gameDebugNoRelationshipChanges': 'No relationship changes',
+    'gameDebugBgmNone': '🎵 BGM: None',
+    'gameDebugBgmLine': '🎵 BGM: [{trackType}] {url} ({action})',
+    'gameDebugSfxLine': '🔊 SFX: {sfx}',
+    'gameDebugTtsNone': '🗣 TTS: None',
+    'gameDebugTtsDefault': '🗣 TTS: {charId} (default)',
+    'gameDebugRawStateChangesSection': 'State Changes (raw)',
+    'gameDebugStageChangesSection': 'Stage Changes',
+    'gameDebugTimeLine': 'Time: {value}',
+    'gameDebugPlaceLine': 'Place: {value}',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -5501,6 +5616,44 @@ class AppLocalizations {
     'ugcBgmPreviewTitle': 'BGMプレビュー',
     'ugcBgmSaveRequiredError': '作品の保存に失敗しました。先に保存してください。',
     'ugcBgmCharacterIdNotFound': 'キャラクターIDが見つかりません。もう一度お試しください。',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint}（仮）',
+    'gameDebugOutcomeLine': '結果: {outcome}',
+    'gameDebugTimeArrowLine': '時間→ {time}',
+    'gameDebugPlaceArrowLine': '場所→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': '感情',
+    'gameDebugEnergyLabel': 'エネルギー',
+    'gameDebugImpairmentLabel': '障害',
+    'gameDebugLocationArrowLine': '位置→{location}',
+    'gameDebugOutfitLine': '服装:{outfit}',
+    'gameDebugHairLine': '髪型:{hair}',
+    'gameDebugAppearanceLabel': '外見',
+    'gameDebugSecretLine': '秘密:{secret}',
+    'gameDebugNoChangeCompact': '変化なし',
+    'gameDebugEventActivatedLine': 'イベント発動: {events}',
+    'gameDebugNoChanges': '変化なし',
+    'gameDebugNoStageChanges': '段階変更なし',
+    'gameDebugStageTransition': '{event}: 第{prev}段階 → 第{curr}段階',
+    'gameDebugReferencedSceneSection': '参照シーン',
+    'gameDebugSceneIdLine': 'シーンID: {id}',
+    'gameDebugScenePositionLine': '位置: {pct}%',
+    'gameDebugPromptCharsSection': 'プロンプトキャラクター',
+    'gameDebugNoActiveEvents': '発動中のイベントなし',
+    'gameDebugSimilarityLine': '類似度:{value}',
+    'gameDebugNoStateChanges': '状態変化なし',
+    'gameDebugLocationLabel': '位置',
+    'gameDebugRelationshipsSection': 'キャラクター関係',
+    'gameDebugNoRelationshipChanges': '関係変化なし',
+    'gameDebugBgmNone': '🎵 BGM: なし',
+    'gameDebugBgmLine': '🎵 BGM: [{trackType}] {url} ({action})',
+    'gameDebugSfxLine': '🔊 SFX: {sfx}',
+    'gameDebugTtsNone': '🗣 TTS: なし',
+    'gameDebugTtsDefault': '🗣 TTS: {charId}（デフォルト）',
+    'gameDebugRawStateChangesSection': '状態変化 (raw)',
+    'gameDebugStageChangesSection': 'ステージ変化',
+    'gameDebugTimeLine': '時間: {value}',
+    'gameDebugPlaceLine': '場所: {value}',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -6873,6 +7026,44 @@ class AppLocalizations {
     'ugcBgmPreviewTitle': 'BGM试听',
     'ugcBgmSaveRequiredError': '作品保存失败，请先保存。',
     'ugcBgmCharacterIdNotFound': '找不到角色ID，请重试。',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint}（临时）',
+    'gameDebugOutcomeLine': '结果：{outcome}',
+    'gameDebugTimeArrowLine': '时间→ {time}',
+    'gameDebugPlaceArrowLine': '地点→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': '情绪',
+    'gameDebugEnergyLabel': '能量',
+    'gameDebugImpairmentLabel': '障碍',
+    'gameDebugLocationArrowLine': '位置→{location}',
+    'gameDebugOutfitLine': '服装:{outfit}',
+    'gameDebugHairLine': '发型:{hair}',
+    'gameDebugAppearanceLabel': '外貌',
+    'gameDebugSecretLine': '秘密:{secret}',
+    'gameDebugNoChangeCompact': '无变化',
+    'gameDebugEventActivatedLine': '事件激活：{events}',
+    'gameDebugNoChanges': '无变化',
+    'gameDebugNoStageChanges': '无阶段变化',
+    'gameDebugStageTransition': '{event}：第{prev}阶段 → 第{curr}阶段',
+    'gameDebugReferencedSceneSection': '参考场景',
+    'gameDebugSceneIdLine': '场景ID：{id}',
+    'gameDebugScenePositionLine': '位置：{pct}%',
+    'gameDebugPromptCharsSection': '提示词角色',
+    'gameDebugNoActiveEvents': '无激活事件',
+    'gameDebugSimilarityLine': '相似度:{value}',
+    'gameDebugNoStateChanges': '无状态变化',
+    'gameDebugLocationLabel': '位置',
+    'gameDebugRelationshipsSection': '角色关系',
+    'gameDebugNoRelationshipChanges': '无关系变化',
+    'gameDebugBgmNone': '🎵 BGM：无',
+    'gameDebugBgmLine': '🎵 BGM：[{trackType}] {url}（{action}）',
+    'gameDebugSfxLine': '🔊 SFX：{sfx}',
+    'gameDebugTtsNone': '🗣 TTS：无',
+    'gameDebugTtsDefault': '🗣 TTS：{charId}（默认）',
+    'gameDebugRawStateChangesSection': '状态变化（raw）',
+    'gameDebugStageChangesSection': '阶段变化',
+    'gameDebugTimeLine': '时间：{value}',
+    'gameDebugPlaceLine': '地点：{value}',
   };
 }
 
