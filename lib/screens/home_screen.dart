@@ -10,6 +10,7 @@ import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
+import '../providers/locale_provider.dart';
 import '../models/content_summary.dart';
 import '../services/deep_link_service.dart';
 import '../widgets/empty_state.dart';
@@ -211,7 +212,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _loadLatestNotice() async {
     try {
-      final res = await apiClient.getLatestNotice();
+      final res = await apiClient.getLatestNotice(lang: ref.read(localeProvider).languageCode);
       if (mounted) {
         setState(() {
           _latestNotice = res['notice'];

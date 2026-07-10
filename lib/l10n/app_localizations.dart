@@ -1128,6 +1128,7 @@ class AppLocalizations {
   String get noticeImportantBadge => _t('noticeImportantBadge');
   String get noticeTitle => _t('noticeTitle');
   String get noticeImportantNotice => _t('noticeImportantNotice');
+  String get noticeNoMorePosts => _t('noticeNoMorePosts');
   String get privacyPolicyTitle => _t('privacyPolicyTitle');
   String get privacyFallbackText => _t('privacyFallbackText');
   String get volumeSettingsTitle => _t('volumeSettingsTitle');
@@ -2545,6 +2546,7 @@ class AppLocalizations {
     'noticeImportantBadge': '중요',
     'noticeTitle': '공지사항',
     'noticeImportantNotice': '중요 공지',
+    'noticeNoMorePosts': '게시물이 없습니다',
     'privacyPolicyTitle': '개인정보처리방침',
     'privacyFallbackText': 'CHO-FAM 서비스는 이용자의 개인정보를 소중하게 관리합니다. 자세한 방침은 공식 웹사이트(https://cho-fam.web.app/privacy.html)에서 확인하실 수 있습니다.',
     'volumeSettingsTitle': '음량 설정',
@@ -4003,6 +4005,7 @@ class AppLocalizations {
     'noticeImportantBadge': 'Important',
     'noticeTitle': 'Notices',
     'noticeImportantNotice': 'Important Notice',
+    'noticeNoMorePosts': 'No more posts',
     'privacyPolicyTitle': 'Privacy Policy',
     'privacyFallbackText': 'CHO-FAM values and protects your personal information. For details, please see our official website (https://cho-fam.web.app/privacy.html).',
     'volumeSettingsTitle': 'Volume Settings',
@@ -5425,6 +5428,7 @@ class AppLocalizations {
     'noticeImportantBadge': '重要',
     'noticeTitle': 'お知らせ',
     'noticeImportantNotice': '重要なお知らせ',
+    'noticeNoMorePosts': 'これ以上投稿はありません',
     'privacyPolicyTitle': 'プライバシーポリシー',
     'privacyFallbackText': 'CHO-FAMサービスは利用者の個人情報を大切に管理しています。詳しい方針は公式ウェブサイト(https://cho-fam.web.app/privacy.html)でご確認いただけます。',
     'volumeSettingsTitle': '音量設定',
@@ -6840,6 +6844,7 @@ class AppLocalizations {
     'noticeImportantBadge': '重要',
     'noticeTitle': '公告',
     'noticeImportantNotice': '重要公告',
+    'noticeNoMorePosts': '没有更多帖子了',
     'privacyPolicyTitle': '隐私政策',
     'privacyFallbackText': 'CHO-FAM服务重视并妥善管理用户的个人信息。详细政策请查看官方网站(https://cho-fam.web.app/privacy.html)。',
     'volumeSettingsTitle': '音量设置',
