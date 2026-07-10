@@ -1370,6 +1370,12 @@ class AppLocalizations {
   String get gameDebugStageChangesSection => _t('gameDebugStageChangesSection');
   String gameDebugTimeLine(String value) => _f('gameDebugTimeLine', {'value': value});
   String gameDebugPlaceLine(String value) => _f('gameDebugPlaceLine', {'value': value});
+
+  // ── Added: match-rate description (frontend) ──────────────────
+  String get gameMatchRateExcellent => _t('gameMatchRateExcellent');
+  String get gameMatchRateGreat => _t('gameMatchRateGreat');
+  String get gameMatchRateHalf => _t('gameMatchRateHalf');
+  String get gameMatchRateDifferent => _t('gameMatchRateDifferent');
   static const Map<String, Map<String, String>> _l = {
     'ko': _ko,
     'en': _en,
@@ -2784,6 +2790,11 @@ class AppLocalizations {
     'gameDebugStageChangesSection': '스테이지 변화',
     'gameDebugTimeLine': '시간: {value}',
     'gameDebugPlaceLine': '장소: {value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': '원작을 거의 완벽하게 재현했습니다! 놀라운 이야기 감각이에요.',
+    'gameMatchRateGreat': '원작과 꽤 비슷하게 흘러갔네요! 이야기 감각이 뛰어나요.',
+    'gameMatchRateHalf': '원작과 절반 정도 일치했어요. 당신만의 이야기가 만들어졌군요.',
+    'gameMatchRateDifferent': '원작과 많이 달라졌어요. 완전히 새로운 이야기를 만들었네요!',
   };
   static const Map<String, String> _en = {
     // Common
@@ -4237,6 +4248,11 @@ class AppLocalizations {
     'gameDebugStageChangesSection': 'Stage Changes',
     'gameDebugTimeLine': 'Time: {value}',
     'gameDebugPlaceLine': 'Place: {value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': 'You recreated the original almost perfectly! Your storytelling instincts are amazing.',
+    'gameMatchRateGreat': 'Your story followed the original quite closely! You have a great sense of storytelling.',
+    'gameMatchRateHalf': 'Your story matched the original about halfway. You\'ve created a story of your own.',
+    'gameMatchRateDifferent': 'Your story diverged a lot from the original. You created a completely new story!',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -5654,6 +5670,11 @@ class AppLocalizations {
     'gameDebugStageChangesSection': 'ステージ変化',
     'gameDebugTimeLine': '時間: {value}',
     'gameDebugPlaceLine': '場所: {value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': '原作をほぼ完璧に再現しました！素晴らしい物語のセンスです。',
+    'gameMatchRateGreat': '原作とかなり近い展開でしたね！物語のセンスが優れています。',
+    'gameMatchRateHalf': '原作と半分ほど一致しました。あなただけの物語が生まれましたね。',
+    'gameMatchRateDifferent': '原作から大きく変わりました。まったく新しい物語を作り上げましたね！',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -7064,6 +7085,11 @@ class AppLocalizations {
     'gameDebugStageChangesSection': '阶段变化',
     'gameDebugTimeLine': '时间：{value}',
     'gameDebugPlaceLine': '地点：{value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': '几乎完美重现了原作！你的故事感真是惊人。',
+    'gameMatchRateGreat': '剧情走向与原作相当接近！你的叙事感很出色。',
+    'gameMatchRateHalf': '与原作大约一致了一半，你创造出了属于自己的故事。',
+    'gameMatchRateDifferent': '与原作大不相同，你创造了一个全新的故事！',
   };
 }
 
