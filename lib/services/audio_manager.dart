@@ -23,13 +23,14 @@ class AudioManager {
   Future<void> _initAudioSession() async {
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration(
-      avAudioSessionCategory: AVAudioSessionCategory.ambient,
+      avAudioSessionCategory: AVAudioSessionCategory.playback,
       androidAudioAttributes: AndroidAudioAttributes(
         contentType: AndroidAudioContentType.music,
         usage: AndroidAudioUsage.game,
       ),
       androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
     ));
+    await session.setActive(true);
   }
 
   Future<void> _loadVolumes() async {
