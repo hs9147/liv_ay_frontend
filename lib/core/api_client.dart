@@ -1092,13 +1092,19 @@ class ApiClient {
   );
 
   // ── 공지사항 조회 ───────────────────────────────────────
-  Future<Map<String, dynamic>> getNotices({int limit = 20, int offset = 0}) async {
-    final res = await _get('/support/notices', query: {'limit': limit, 'offset': offset});
+  Future<Map<String, dynamic>> getNotices({int limit = 20, int offset = 0, String? lang}) async {
+    final res = await _get('/support/notices', query: {
+      'limit': limit,
+      'offset': offset,
+      if (lang != null) 'lang': lang,
+    });
     return Map<String, dynamic>.from(res as Map);
   }
 
-  Future<Map<String, dynamic>> getLatestNotice() async {
-    final res = await _get('/support/notices/latest');
+  Future<Map<String, dynamic>> getLatestNotice({String? lang}) async {
+    final res = await _get('/support/notices/latest', query: {
+      if (lang != null) 'lang': lang,
+    });
     return Map<String, dynamic>.from(res as Map);
   }
 
