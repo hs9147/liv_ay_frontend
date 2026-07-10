@@ -13,6 +13,7 @@ import '../models/event_enums.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import '../services/audio_manager.dart';
 
 part 'ugc_creation_models.dart';
 part 'ugc_creation_parsers.dart';

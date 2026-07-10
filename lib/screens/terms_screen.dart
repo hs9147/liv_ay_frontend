@@ -110,7 +110,7 @@ class _TermsScreenState extends State<TermsScreen> {
     bodyContent = bodyContent.replaceAll(RegExp(r'<footer[^>]*>[\s\S]*?</footer>'), '');
 
     final List<Widget> widgets = [];
-    final regExp = RegExp(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>');
+    final regExp = RegExp(r'''<img[^>]+src=["']([^"']+)["'][^>]*>''');
 
     int lastIndex = 0;
     for (final match in regExp.allMatches(bodyContent)) {

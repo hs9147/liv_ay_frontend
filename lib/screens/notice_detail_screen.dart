@@ -79,7 +79,7 @@ class NoticeDetailScreen extends StatelessWidget {
 
   List<Widget> _parseHtmlToWidgets(String html, BuildContext context) {
     final List<Widget> widgets = [];
-    final regExp = RegExp(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>');
+    final regExp = RegExp(r'''<img[^>]+src=["']([^"']+)["'][^>]*>''');
 
     int lastIndex = 0;
     for (final match in regExp.allMatches(html)) {

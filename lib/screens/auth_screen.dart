@@ -18,6 +18,7 @@ import '../core/phone_utils.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'main_navigation.dart';
+import 'terms_screen.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
