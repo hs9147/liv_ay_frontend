@@ -8043,10 +8043,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
   String _moodLocal = '';
   String _songStructure = '';
   String _songStructureLocal = '';
-  late TextEditingController _promptController;
-
   String _englishPrompt = '';
-  String _originalPromptLocal = '';
 
   String? _generatedUrl;
   bool _isPlaying = false;
@@ -8057,13 +8054,11 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
   @override
   void initState() {
     super.initState();
-    _promptController = TextEditingController();
     _fetchPromptPlan();
   }
 
   @override
   void dispose() {
-    _promptController.dispose();
     _countdownTimer?.cancel();
     if (_isPlaying) {
       widget.ref.read(audioManagerProvider).stopBgm();
@@ -8115,11 +8110,6 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
         _songStructure = _safeString(result['song_structure']);
         _songStructureLocal = _safeString(result['song_structure_local']);
         _englishPrompt = _safeString(result['prompt']);
-        _originalPromptLocal = _safeString(result['prompt_local']);
-        if (_originalPromptLocal.isEmpty) {
-          _originalPromptLocal = _englishPrompt;
-        }
-        _promptController.text = _originalPromptLocal;
         _isLoadingPrompt = false;
       });
     } catch (e) {
@@ -8143,9 +8133,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       });
     });
 
-    final String promptToSend = _promptController.text == _originalPromptLocal
-        ? _englishPrompt
-        : _promptController.text;
+    final String promptToSend = _englishPrompt;
 
     try {
       final result = await widget.apiClient.generateBgm(
@@ -8372,29 +8360,6 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                     _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
                     _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
                   ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'AI 작곡 프롬프트 (편집 가능)',
-                style: TextStyle(
-                  color: context.colors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _promptController,
-                maxLines: 3,
-                style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
-                decoration: InputDecoration(
-                  fillColor: context.colors.cardBgElevated,
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: context.colors.border),
-                  ),
                 ),
               ),
               const SizedBox(height: 24),
