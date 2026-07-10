@@ -3,6 +3,7 @@ import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import 'terms_screen.dart';
+import 'notice_list_screen.dart';
 
 /// 고객센터 — 문의하기 / 신고하기 / 약관 조회.
 class CustomerCenterScreen extends StatelessWidget {
@@ -16,6 +17,16 @@ class CustomerCenterScreen extends StatelessWidget {
       body: ListView(
         children: [
           const SizedBox(height: 8),
+          _tile(
+            context,
+            icon: Icons.campaign_outlined,
+            title: '공지사항',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NoticeListScreen()),
+            ),
+          ),
+          Divider(color: context.colors.divider, height: 1),
           _tile(
             context,
             icon: Icons.mail_outline,

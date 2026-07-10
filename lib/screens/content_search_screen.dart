@@ -92,30 +92,64 @@ class _ContentSearchScreenState extends ConsumerState<ContentSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: context.colors.appBarBg,
-        titleSpacing: 0,
-        title: TextField(
-          controller: _ctrl,
-          autofocus: true,
-          style: TextStyle(color: context.colors.textPrimary),
-          textInputAction: TextInputAction.search,
-          onSubmitted: _submitSearch,
-          decoration: InputDecoration(
-            hintText: '제목, 키워드로 검색...',
-            hintStyle: TextStyle(color: context.colors.textDisabled),
-            border: InputBorder.none,
-            suffixIcon: _query.isNotEmpty
-                ? IconButton(
-                    icon: Icon(Icons.close, color: context.colors.textDisabled),
-                    onPressed: () {
-                      _ctrl.clear();
-                      setState(() => _query = '');
-                    },
-                  )
-                : null,
-          ),
-        ),
+        title: const Text('검색', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+        elevation: 0,
       ),
-      body: _query.isEmpty ? _buildIdleView() : _buildSearchResults(),
+      body: Column(
+        children: [
+          Expanded(
+            child: _query.isEmpty ? _buildIdleView() : _buildSearchResults(),
+          ),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: context.colors.cardBgElevated,
+                border: Border(top: BorderSide(color: context.colors.divider)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: context.colors.inputBg,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: TextField(
+                        controller: _ctrl,
+                        autofocus: true,
+                        style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: _submitSearch,
+                        decoration: InputDecoration(
+                          hintText: '제목, 키워드로 검색...',
+                          hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 13),
+                          border: InputBorder.none,
+                          icon: Icon(Icons.search, color: context.colors.textDisabled, size: 20),
+                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                          suffixIcon: _query.isNotEmpty
+                              ? IconButton(
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  icon: Icon(Icons.close, color: context.colors.textDisabled, size: 18),
+                                  onPressed: () {
+                                    _ctrl.clear();
+                                    setState(() => _query = '');
+                                  },
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

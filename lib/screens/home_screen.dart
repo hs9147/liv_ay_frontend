@@ -1025,11 +1025,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildSearchBar(),
-                  ),
-                  const SizedBox(height: 16),
                   if (_searchQuery.isNotEmpty)
                     _buildSearchResults(_searchQuery)
                   else if (_searchFocused || _recentSearches.isNotEmpty)
@@ -1069,6 +1064,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     _buildTrendingSection(context, trendingAsync),
                     _buildRecentSection(),
                   ],
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: _buildSearchBar(),
+                  ),
                 ],
               ),
             ),

@@ -1205,14 +1205,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             characterId: charInput?.characterId,
             characterName: charInput?.name,
             emotion: emotion,
-            onSuccess: (url) {
+            onSuccess: (url, title) {
               setState(() {
+                final item = {'url': url, 'name': title, 'owned': true};
                 if (bgmType == 'theme') {
-                  _themeBgmItem = {'url': url, 'owned': true};
+                  _themeBgmItem = item;
                 } else if (charInput != null && emotion != null) {
-                  charInput.emotionBgmItems[emotion] = {'url': url, 'owned': true};
+                  charInput.emotionBgmItems[emotion] = item;
                 }
               });
+              _loadAudioCatalog();
               _scheduleSave();
             },
           );
@@ -7995,7 +7997,7 @@ class _BgmGenerationSheet extends StatefulWidget {
   final String? characterId;
   final String? characterName;
   final String? emotion;
-  final ValueChanged<String> onSuccess;
+  final void Function(String url, String title) onSuccess;
 
   const _BgmGenerationSheet({
     required this.apiClient,
@@ -8060,9 +8062,12 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
 
   String _formatPlanValue(String local, String eng) {
     if (local.isEmpty && eng.isEmpty) return '-';
-    if (local.isEmpty) return eng;
-    if (eng.isEmpty || local == eng) return local;
-    return '$local ($eng)';
+    final locale = Localizations.localeOf(context).languageCode;
+    if (locale == 'en') {
+      return eng.isNotEmpty ? eng : local;
+    } else {
+      return local.isNotEmpty ? local : eng;
+    }
   }
 
   Future<void> _fetchPromptPlan() async {
@@ -8118,6 +8123,9 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
     });
 
     final String promptToSend = _englishPrompt;
+    final String titleToSend = Localizations.localeOf(context).languageCode == 'en'
+        ? (_title.isNotEmpty ? _title : _titleLocal)
+        : (_titleLocal.isNotEmpty ? _titleLocal : _title);
 
     try {
       final result = await widget.apiClient.generateBgm(
@@ -8126,6 +8134,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
         prompt: promptToSend,
         characterId: widget.characterId,
         emotion: widget.emotion,
+        title: titleToSend,
       );
 
       _countdownTimer?.cancel();
@@ -8136,7 +8145,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
         _isGeneratingBgm = false;
       });
 
-      widget.onSuccess(url);
+      widget.onSuccess(url, titleToSend);
       _togglePlayback();
     } catch (e) {
       _countdownTimer?.cancel();

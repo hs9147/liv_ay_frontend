@@ -678,12 +678,14 @@ class ApiClient {
     required String prompt,
     String? characterId,
     String? emotion,
+    String? title,
   }) async => await _post('/audio/bgm/generate', data: {
         'content_id': contentId,
         'bgm_type': bgmType,
         'prompt': prompt,
         if (characterId != null) 'character_id': characterId,
         if (emotion != null) 'emotion': emotion,
+        if (title != null) 'title': title,
       });
 
 
