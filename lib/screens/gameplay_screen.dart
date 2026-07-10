@@ -980,6 +980,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // 대사 음성(TTS) 합성 및 순차 재생
   Future<void> _playDialogueTts(List<Map<String, dynamic>> ttsConfigs) async {
     if (_isTtsLoading) return;
+    final audio = ref.read(audioManagerProvider);
+    if (audio.sfxVolume == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('볼륨이 0입니다'),
+        ),
+      );
+      return;
+    }
     if (ttsConfigs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -990,7 +999,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     }
     setState(() => _isTtsLoading = true);
     try {
-      final audio = ref.read(audioManagerProvider);
       for (final cfg in ttsConfigs) {
         final text = cfg['text']?.toString() ?? '';
         if (text.isEmpty) continue;

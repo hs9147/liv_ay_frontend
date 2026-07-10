@@ -7901,7 +7901,6 @@ class _MediaPickerDialogState extends State<_MediaPickerDialog> {
                 mainAxisSpacing: 8,
                 childAspectRatio: 0.75,
               ),
-              // index 0 = '없음'(선택 해제), 이후 보관함 이미지
               itemCount: images.length + 1,
               itemBuilder: (ctx, idx) {
                 if (idx == 0) {
@@ -8035,10 +8034,15 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
   String? _errorMsg;
 
   String _title = '';
+  String _titleLocal = '';
   String _genre = '';
+  String _genreLocal = '';
   String _style = '';
+  String _styleLocal = '';
   String _mood = '';
+  String _moodLocal = '';
   String _songStructure = '';
+  String _songStructureLocal = '';
   late TextEditingController _promptController;
 
   String _englishPrompt = '';
@@ -8075,6 +8079,13 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
     return val.toString();
   }
 
+  String _formatPlanValue(String local, String eng) {
+    if (local.isEmpty && eng.isEmpty) return '-';
+    if (local.isEmpty) return eng;
+    if (eng.isEmpty || local == eng) return local;
+    return '$local ($eng)';
+  }
+
   Future<void> _fetchPromptPlan() async {
     setState(() {
       _isLoadingPrompt = true;
@@ -8094,10 +8105,15 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
 
       setState(() {
         _title = _safeString(result['title']);
+        _titleLocal = _safeString(result['title_local']);
         _genre = _safeString(result['genre']);
+        _genreLocal = _safeString(result['genre_local']);
         _style = _safeString(result['style']);
+        _styleLocal = _safeString(result['style_local']);
         _mood = _safeString(result['mood']);
+        _moodLocal = _safeString(result['mood_local']);
         _songStructure = _safeString(result['song_structure']);
+        _songStructureLocal = _safeString(result['song_structure_local']);
         _englishPrompt = _safeString(result['prompt']);
         _originalPromptLocal = _safeString(result['prompt_local']);
         if (_originalPromptLocal.isEmpty) {
@@ -8280,6 +8296,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   const SizedBox(height: 40),
                 ],
               )
+
             else if (_generatedUrl != null)
               Column(
                 children: [
@@ -8294,7 +8311,26 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: context.colors.cardBgElevated,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: context.colors.divider),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildPlanRow('곡 제목', _formatPlanValue(_titleLocal, _title)),
+                        _buildPlanRow('장르', _formatPlanValue(_genreLocal, _genre)),
+                        _buildPlanRow('스타일', _formatPlanValue(_styleLocal, _style)),
+                        _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
+                        _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.accent,
@@ -8330,11 +8366,11 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildPlanRow('곡 제목', _title),
-                    _buildPlanRow('장르', _genre),
-                    _buildPlanRow('스타일', _style),
-                    _buildPlanRow('분위기', _mood),
-                    _buildPlanRow('곡 구조', _songStructure),
+                    _buildPlanRow('곡 제목', _formatPlanValue(_titleLocal, _title)),
+                    _buildPlanRow('장르', _formatPlanValue(_genreLocal, _genre)),
+                    _buildPlanRow('스타일', _formatPlanValue(_styleLocal, _style)),
+                    _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
+                    _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
                   ],
                 ),
               ),
