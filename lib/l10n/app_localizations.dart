@@ -1306,6 +1306,31 @@ class AppLocalizations {
   String get ugcEvalNsfwLabel => _t('ugcEvalNsfwLabel');
   String get ugcEvalNsfwNormal => _t('ugcEvalNsfwNormal');
   String get ugcEvalNsfwBlockedWarning => _t('ugcEvalNsfwBlockedWarning');
+
+  // ── Added: BGM composer follow-up ──────────────────────────────
+  String get ugcFreeExtractLimit => _t('ugcFreeExtractLimit');
+  String get ugcBgmAiGenerated => _t('ugcBgmAiGenerated');
+  String ugcBgmPlanGenerationFailed(String message) => _f('ugcBgmPlanGenerationFailed', {'message': message});
+  String get ugcBgmInsufficientGem => _t('ugcBgmInsufficientGem');
+  String ugcBgmCompositionFailed(String message) => _f('ugcBgmCompositionFailed', {'message': message});
+  String get ugcBgmMainThemeLabel => _t('ugcBgmMainThemeLabel');
+  String get ugcBgmComposerTitle => _t('ugcBgmComposerTitle');
+  String get ugcBgmPlanningInProgress => _t('ugcBgmPlanningInProgress');
+  String ugcBgmComposingInProgress(String seconds) => _f('ugcBgmComposingInProgress', {'seconds': seconds});
+  String get ugcBgmComposingDetail => _t('ugcBgmComposingDetail');
+  String get ugcBgmGenerationComplete => _t('ugcBgmGenerationComplete');
+  String get ugcBgmPlanSongTitle => _t('ugcBgmPlanSongTitle');
+  String get ugcBgmPlanGenre => _t('ugcBgmPlanGenre');
+  String get ugcBgmPlanStyle => _t('ugcBgmPlanStyle');
+  String get ugcBgmPlanMood => _t('ugcBgmPlanMood');
+  String get ugcBgmPlanSongStructure => _t('ugcBgmPlanSongStructure');
+  String get ugcBgmStopButton => _t('ugcBgmStopButton');
+  String get ugcBgmListenButton => _t('ugcBgmListenButton');
+  String get ugcBgmReplanButton => _t('ugcBgmReplanButton');
+  String get ugcBgmComposeButton => _t('ugcBgmComposeButton');
+  String get ugcBgmPreviewTitle => _t('ugcBgmPreviewTitle');
+  String get ugcBgmSaveRequiredError => _t('ugcBgmSaveRequiredError');
+  String get ugcBgmCharacterIdNotFound => _t('ugcBgmCharacterIdNotFound');
   static const Map<String, Map<String, String>> _l = {
     'ko': _ko,
     'en': _en,
@@ -2658,6 +2683,30 @@ class AppLocalizations {
     'ugcEvalNsfwLabel': 'NSFW 여부',
     'ugcEvalNsfwNormal': '일반',
     'ugcEvalNsfwBlockedWarning': 'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\\n콘텐츠의 NSFW 설정을 확인해 주세요.',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': '5000자 이하 무료 추출',
+    'ugcBgmAiGenerated': 'AI 생성 BGM',
+    'ugcBgmPlanGenerationFailed': '음악 기획안 생성에 실패했습니다: {message}',
+    'ugcBgmInsufficientGem': '보석이 부족합니다. (필요 비용: 2보석)',
+    'ugcBgmCompositionFailed': 'BGM 작곡에 실패했습니다: {message}',
+    'ugcBgmMainThemeLabel': '메인 테마 BGM',
+    'ugcBgmComposerTitle': 'AI BGM 작곡가',
+    'ugcBgmPlanningInProgress': 'AI가 작품 컨텍스트를 분석하여\\nBGM 기획안을 작성하고 있습니다...',
+    'ugcBgmComposingInProgress': 'AI가 음악을 작곡하고 있습니다...\\n(최대 3분 소요, 경과시간: {seconds}초)',
+    'ugcBgmComposingDetail': '멜로디 구성, 비트 메이킹, 악기 믹싱을 실시간 진행 중입니다.',
+    'ugcBgmGenerationComplete': 'AI BGM 생성 완료!',
+    'ugcBgmPlanSongTitle': '곡 제목',
+    'ugcBgmPlanGenre': '장르',
+    'ugcBgmPlanStyle': '스타일',
+    'ugcBgmPlanMood': '분위기',
+    'ugcBgmPlanSongStructure': '곡 구조',
+    'ugcBgmStopButton': '정지',
+    'ugcBgmListenButton': '생성된 음악 듣기',
+    'ugcBgmReplanButton': '다시 기획',
+    'ugcBgmComposeButton': 'BGM 작곡하기 (보석 2개)',
+    'ugcBgmPreviewTitle': 'BGM 미리듣기',
+    'ugcBgmSaveRequiredError': '작품 저장에 실패했습니다. 먼저 저장해주세요.',
+    'ugcBgmCharacterIdNotFound': '캐릭터 ID를 찾을 수 없습니다. 다시 시도해주세요.',
   };
   static const Map<String, String> _en = {
     // Common
@@ -4049,6 +4098,30 @@ class AppLocalizations {
     'ugcEvalNsfwLabel': 'NSFW Status',
     'ugcEvalNsfwNormal': 'General',
     'ugcEvalNsfwBlockedWarning': 'This was classified as NSFW content, but your NSFW setting is off, so it cannot be registered.\\nPlease check the content\'s NSFW setting.',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': 'Free extraction for 5,000 characters or less',
+    'ugcBgmAiGenerated': 'AI-Generated BGM',
+    'ugcBgmPlanGenerationFailed': 'Failed to generate the music plan: {message}',
+    'ugcBgmInsufficientGem': 'Not enough gems. (Cost: 2 gems)',
+    'ugcBgmCompositionFailed': 'Failed to compose the BGM: {message}',
+    'ugcBgmMainThemeLabel': 'Main Theme BGM',
+    'ugcBgmComposerTitle': 'AI BGM Composer',
+    'ugcBgmPlanningInProgress': 'The AI is analyzing your work\'s context\\nand drafting a BGM plan...',
+    'ugcBgmComposingInProgress': 'The AI is composing the music...\\n(Takes up to 3 minutes, elapsed: {seconds}s)',
+    'ugcBgmComposingDetail': 'Composing the melody, making the beat, and mixing instruments in real time.',
+    'ugcBgmGenerationComplete': 'AI BGM generation complete!',
+    'ugcBgmPlanSongTitle': 'Song Title',
+    'ugcBgmPlanGenre': 'Genre',
+    'ugcBgmPlanStyle': 'Style',
+    'ugcBgmPlanMood': 'Mood',
+    'ugcBgmPlanSongStructure': 'Song Structure',
+    'ugcBgmStopButton': 'Stop',
+    'ugcBgmListenButton': 'Listen to Generated Music',
+    'ugcBgmReplanButton': 'Re-plan',
+    'ugcBgmComposeButton': 'Compose BGM (2 Gems)',
+    'ugcBgmPreviewTitle': 'BGM Preview',
+    'ugcBgmSaveRequiredError': 'Failed to save your work. Please save it first.',
+    'ugcBgmCharacterIdNotFound': 'Character ID not found. Please try again.',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -5404,6 +5477,30 @@ class AppLocalizations {
     'ugcEvalNsfwLabel': 'NSFWかどうか',
     'ugcEvalNsfwNormal': '一般',
     'ugcEvalNsfwBlockedWarning': 'NSFWコンテンツと判定されましたが、NSFW設定がオフのため登録できません。\\nコンテンツのNSFW設定をご確認ください。',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': '5000文字以下は無料抽出',
+    'ugcBgmAiGenerated': 'AI生成BGM',
+    'ugcBgmPlanGenerationFailed': '音楽企画案の生成に失敗しました: {message}',
+    'ugcBgmInsufficientGem': 'ジェムが不足しています。(必要コスト: 2ジェム)',
+    'ugcBgmCompositionFailed': 'BGM作曲に失敗しました: {message}',
+    'ugcBgmMainThemeLabel': 'メインテーマBGM',
+    'ugcBgmComposerTitle': 'AI BGM作曲家',
+    'ugcBgmPlanningInProgress': 'AIが作品のコンテキストを分析して\\nBGM企画案を作成しています...',
+    'ugcBgmComposingInProgress': 'AIが音楽を作曲しています...\\n(最大3分かかります、経過時間: {seconds}秒)',
+    'ugcBgmComposingDetail': 'メロディー構成、ビートメイキング、楽器ミキシングをリアルタイムで進行中です。',
+    'ugcBgmGenerationComplete': 'AI BGM生成完了！',
+    'ugcBgmPlanSongTitle': '曲のタイトル',
+    'ugcBgmPlanGenre': 'ジャンル',
+    'ugcBgmPlanStyle': 'スタイル',
+    'ugcBgmPlanMood': '雰囲気',
+    'ugcBgmPlanSongStructure': '曲の構成',
+    'ugcBgmStopButton': '停止',
+    'ugcBgmListenButton': '生成した音楽を聴く',
+    'ugcBgmReplanButton': '再企画',
+    'ugcBgmComposeButton': 'BGMを作曲する (ジェム2個)',
+    'ugcBgmPreviewTitle': 'BGMプレビュー',
+    'ugcBgmSaveRequiredError': '作品の保存に失敗しました。先に保存してください。',
+    'ugcBgmCharacterIdNotFound': 'キャラクターIDが見つかりません。もう一度お試しください。',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -6752,6 +6849,30 @@ class AppLocalizations {
     'ugcEvalNsfwLabel': '是否为NSFW',
     'ugcEvalNsfwNormal': '普通',
     'ugcEvalNsfwBlockedWarning': '已被判定为NSFW内容，但NSFW设置已关闭，无法注册。\\n请检查内容的NSFW设置。',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': '5000字以内免费提取',
+    'ugcBgmAiGenerated': 'AI生成BGM',
+    'ugcBgmPlanGenerationFailed': '音乐方案生成失败：{message}',
+    'ugcBgmInsufficientGem': '宝石不足。（所需费用：2颗宝石）',
+    'ugcBgmCompositionFailed': 'BGM作曲失败：{message}',
+    'ugcBgmMainThemeLabel': '主题曲BGM',
+    'ugcBgmComposerTitle': 'AI BGM作曲家',
+    'ugcBgmPlanningInProgress': 'AI正在分析作品背景\\n并撰写BGM方案...',
+    'ugcBgmComposingInProgress': 'AI正在作曲...\\n（最长需3分钟，已用时：{seconds}秒）',
+    'ugcBgmComposingDetail': '正在实时进行旋律编写、节拍制作和乐器混音。',
+    'ugcBgmGenerationComplete': 'AI BGM生成完成！',
+    'ugcBgmPlanSongTitle': '歌曲标题',
+    'ugcBgmPlanGenre': '流派',
+    'ugcBgmPlanStyle': '风格',
+    'ugcBgmPlanMood': '氛围',
+    'ugcBgmPlanSongStructure': '歌曲结构',
+    'ugcBgmStopButton': '停止',
+    'ugcBgmListenButton': '试听生成的音乐',
+    'ugcBgmReplanButton': '重新策划',
+    'ugcBgmComposeButton': '作曲BGM（2颗宝石）',
+    'ugcBgmPreviewTitle': 'BGM试听',
+    'ugcBgmSaveRequiredError': '作品保存失败，请先保存。',
+    'ugcBgmCharacterIdNotFound': '找不到角色ID，请重试。',
   };
 }
 

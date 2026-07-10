@@ -1161,7 +1161,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!syncOk) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('작품 저장에 실패했습니다. 먼저 저장해주세요.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmSaveRequiredError)),
         );
       }
       return;
@@ -1173,7 +1173,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (bgmType == 'character' && charInput?.characterId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('캐릭터 ID를 찾을 수 없습니다. 다시 시도해주세요.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmCharacterIdNotFound)),
         );
       }
       return;
@@ -4544,7 +4544,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '5000자 이하 무료 추출',
+              AppLocalizations.of(context).ugcFreeExtractLimit,
               style: TextStyle(
                 color: context.colors.textDisabled,
                 fontSize: 11,
@@ -5349,7 +5349,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (currentUrl != null && currentUrl.isNotEmpty && !_audioCatalog.any((i) => i['url'] == currentUrl))
           DropdownMenuItem<String?>(
             value: currentUrl,
-            child: Text('AI 생성 BGM', style: TextStyle(color: context.colors.accent)),
+            child: Text(AppLocalizations.of(context).ugcBgmAiGenerated, style: TextStyle(color: context.colors.accent)),
           ),
         for (final item in _audioCatalog)
           DropdownMenuItem<String?>(
@@ -8128,7 +8128,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       });
     } catch (e) {
       setState(() {
-        _errorMsg = '음악 기획안 생성에 실패했습니다: $e';
+        _errorMsg = AppLocalizations.of(context).ugcBgmPlanGenerationFailed('$e');
         _isLoadingPrompt = false;
       });
     }
@@ -8177,9 +8177,9 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       setState(() {
         _isGeneratingBgm = false;
         if (e.toString().contains('402') || e.toString().contains('INSUFFICIENT_GEM_BALANCE')) {
-          _errorMsg = '보석이 부족합니다. (필요 비용: 2보석)';
+          _errorMsg = AppLocalizations.of(context).ugcBgmInsufficientGem;
         } else {
-          _errorMsg = 'BGM 작곡에 실패했습니다: $e';
+          _errorMsg = AppLocalizations.of(context).ugcBgmCompositionFailed('$e');
         }
       });
     }
@@ -8199,10 +8199,16 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bool isTheme = widget.bgmType == 'theme';
-    final emotionLabels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
+    final emotionLabels = {
+      '희': l10n.ugcEmotionJoy,
+      '노': l10n.ugcEmotionAnger,
+      '애': l10n.ugcEmotionSadness,
+      '락': l10n.ugcEmotionPleasure,
+    };
     final targetLabel = isTheme
-        ? '메인 테마 BGM'
+        ? l10n.ugcBgmMainThemeLabel
         : '${widget.characterName} - ${emotionLabels[widget.emotion] ?? widget.emotion} BGM';
 
     return Container(
@@ -8229,7 +8235,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
             ),
             const SizedBox(height: 16),
             Text(
-              'AI BGM 작곡가',
+              l10n.ugcBgmComposerTitle,
               style: TextStyle(
                 color: context.colors.textPrimary,
                 fontSize: 18,
@@ -8271,7 +8277,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   const CircularProgressIndicator(),
                   const SizedBox(height: 16),
                   Text(
-                    'AI가 작품 컨텍스트를 분석하여\nBGM 기획안을 작성하고 있습니다...',
+                    l10n.ugcBgmPlanningInProgress,
                     style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
                     textAlign: TextAlign.center,
                   ),
@@ -8285,7 +8291,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   const CircularProgressIndicator(strokeWidth: 4),
                   const SizedBox(height: 16),
                   Text(
-                    'AI가 음악을 작곡하고 있습니다...\n(최대 3분 소요, 경과시간: $_elapsedSeconds초)',
+                    l10n.ugcBgmComposingInProgress(_elapsedSeconds.toString()),
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 14,
@@ -8295,7 +8301,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '멜로디 구성, 비트 메이킹, 악기 믹싱을 실시간 진행 중입니다.',
+                    l10n.ugcBgmComposingDetail,
                     style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
@@ -8310,7 +8316,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   Icon(Icons.check_circle_outline, color: context.colors.success, size: 64),
                   const SizedBox(height: 16),
                   Text(
-                    'AI BGM 생성 완료!',
+                    l10n.ugcBgmGenerationComplete,
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 16,
@@ -8328,11 +8334,11 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildPlanRow('곡 제목', _formatPlanValue(_titleLocal, _title)),
-                        _buildPlanRow('장르', _formatPlanValue(_genreLocal, _genre)),
-                        _buildPlanRow('스타일', _formatPlanValue(_styleLocal, _style)),
-                        _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
-                        _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
+                        _buildPlanRow(l10n.ugcBgmPlanSongTitle, _formatPlanValue(_titleLocal, _title)),
+                        _buildPlanRow(l10n.ugcBgmPlanGenre, _formatPlanValue(_genreLocal, _genre)),
+                        _buildPlanRow(l10n.ugcBgmPlanStyle, _formatPlanValue(_styleLocal, _style)),
+                        _buildPlanRow(l10n.ugcBgmPlanMood, _formatPlanValue(_moodLocal, _mood)),
+                        _buildPlanRow(l10n.ugcBgmPlanSongStructure, _formatPlanValue(_songStructureLocal, _songStructure)),
                       ],
                     ),
                   ),
@@ -8344,7 +8350,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     ),
                     icon: Icon(_isPlaying ? Icons.stop : Icons.play_arrow),
-                    label: Text(_isPlaying ? '정지' : '생성된 음악 듣기'),
+                    label: Text(_isPlaying ? l10n.ugcBgmStopButton : l10n.ugcBgmListenButton),
                     onPressed: _togglePlayback,
                   ),
                   const SizedBox(height: 24),
@@ -8356,7 +8362,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                         foregroundColor: context.colors.textSecondary,
                       ),
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('완료'),
+                      child: Text(l10n.complete),
                     ),
                   ),
                 ],
@@ -8372,11 +8378,11 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildPlanRow('곡 제목', _formatPlanValue(_titleLocal, _title)),
-                    _buildPlanRow('장르', _formatPlanValue(_genreLocal, _genre)),
-                    _buildPlanRow('스타일', _formatPlanValue(_styleLocal, _style)),
-                    _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
-                    _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
+                    _buildPlanRow(l10n.ugcBgmPlanSongTitle, _formatPlanValue(_titleLocal, _title)),
+                    _buildPlanRow(l10n.ugcBgmPlanGenre, _formatPlanValue(_genreLocal, _genre)),
+                    _buildPlanRow(l10n.ugcBgmPlanStyle, _formatPlanValue(_styleLocal, _style)),
+                    _buildPlanRow(l10n.ugcBgmPlanMood, _formatPlanValue(_moodLocal, _mood)),
+                    _buildPlanRow(l10n.ugcBgmPlanSongStructure, _formatPlanValue(_songStructureLocal, _songStructure)),
                   ],
                 ),
               ),
@@ -8386,7 +8392,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _fetchPromptPlan,
-                      child: const Text('다시 기획'),
+                      child: Text(l10n.ugcBgmReplanButton),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -8398,7 +8404,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                         foregroundColor: context.colors.textPrimary,
                       ),
                       onPressed: _startComposition,
-                      child: const Text('BGM 작곡하기 (보석 2개)'),
+                      child: Text(l10n.ugcBgmComposeButton),
                     ),
                   ),
                 ],
@@ -8526,7 +8532,7 @@ class _BgmPreviewFloatingBarState extends State<BgmPreviewFloatingBar> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'BGM 미리듣기',
+                    AppLocalizations.of(context).ugcBgmPreviewTitle,
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 13,
