@@ -1,3 +1,5 @@
+import '../l10n/app_localizations.dart';
+
 enum EventPriority {
   urgent,     // 0 — 긴급
   main,       // 1 — 메인
@@ -16,9 +18,22 @@ enum EventStage {
 }
 
 extension EventPriorityLabel on EventPriority {
-  String get label => const ['긴급', '메인', '서브', '일상'][index];
+  String label(AppLocalizations l10n) => switch (this) {
+        EventPriority.urgent => l10n.eventPriorityUrgent,
+        EventPriority.main => l10n.eventPriorityMain,
+        EventPriority.sub => l10n.eventPrioritySub,
+        EventPriority.daily => l10n.eventPriorityDaily,
+      };
 }
 
 extension EventStageLabel on EventStage {
-  String get label => const ['미발생', '도입', '전개', '위기', '절정', '결론', '종료'][index];
+  String label(AppLocalizations l10n) => switch (this) {
+        EventStage.none => l10n.eventStageNone,
+        EventStage.intro => l10n.eventStageIntro,
+        EventStage.develop => l10n.eventStageDevelop,
+        EventStage.crisis => l10n.eventStageCrisis,
+        EventStage.climax => l10n.eventStageClimax,
+        EventStage.conclusion => l10n.eventStageConclusion,
+        EventStage.end => l10n.eventStageEnd,
+      };
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -77,7 +78,7 @@ class ErrorState extends StatelessWidget {
                   foregroundColor: context.colors.warning,
                   side: BorderSide(color: context.colors.warning),
                 ),
-                child: const Text('다시 시도'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ],

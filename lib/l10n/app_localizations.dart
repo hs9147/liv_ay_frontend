@@ -1120,6 +1120,262 @@ class AppLocalizations {
   String get settingsThemeDark => _t('settingsThemeDark');
 
   // ── String data ───────────────────────────────────────────────────────────
+
+  // ── Added: multilingual audit follow-up ──────────────────────────
+  String get noticeListTitle => _t('noticeListTitle');
+  String get noticeLoadError => _t('noticeLoadError');
+  String get noticeEmpty => _t('noticeEmpty');
+  String get noticeImportantBadge => _t('noticeImportantBadge');
+  String get noticeTitle => _t('noticeTitle');
+  String get noticeImportantNotice => _t('noticeImportantNotice');
+  String get privacyPolicyTitle => _t('privacyPolicyTitle');
+  String get privacyFallbackText => _t('privacyFallbackText');
+  String get volumeSettingsTitle => _t('volumeSettingsTitle');
+  String get volumeBgmSubtitle => _t('volumeBgmSubtitle');
+  String get volumeSfxLabel => _t('volumeSfxLabel');
+  String get volumeSfxSubtitle => _t('volumeSfxSubtitle');
+  String multiSubmittedCount(String submitted, String total) => _f('multiSubmittedCount', {'submitted': submitted, 'total': total});
+  String get notifJustNow => _t('notifJustNow');
+  String notifMinutesAgo(String minutes) => _f('notifMinutesAgo', {'minutes': minutes});
+  String notifHoursAgo(String hours) => _f('notifHoursAgo', {'hours': hours});
+  String notifDaysAgo(String days) => _f('notifDaysAgo', {'days': days});
+  String get ratingSubmitSuccess => _t('ratingSubmitSuccess');
+  String get ratingAlreadyRated => _t('ratingAlreadyRated');
+  String get ratingSubmitError => _t('ratingSubmitError');
+  String get ratingUnknownError => _t('ratingUnknownError');
+  String get voteExpelTitle => _t('voteExpelTitle');
+  String get voteJoinRequestTitle => _t('voteJoinRequestTitle');
+  String voteExpelMessage(String uid) => _f('voteExpelMessage', {'uid': uid});
+  String voteJoinMessage(String uid) => _f('voteJoinMessage', {'uid': uid});
+  String voteCompletedLabel(String response) => _f('voteCompletedLabel', {'response': response});
+  String get voteReject => _t('voteReject');
+  String get voteAgree => _t('voteAgree');
+  String get voteAbstain => _t('voteAbstain');
+  String get votePending => _t('votePending');
+  String get mediaAvailability24h => _t('mediaAvailability24h');
+  String get mediaPartyShare => _t('mediaPartyShare');
+  String get mediaDownloadButton => _t('mediaDownloadButton');
+  String creatorStatusWithScore(String status, String score) => _f('creatorStatusWithScore', {'status': status, 'score': score});
+  String charCountMinimum(String minimum) => _f('charCountMinimum', {'minimum': minimum});
+  String get goBack => _t('goBack');
+  String get seeMore => _t('seeMore');
+  String get adErrorDisabled => _t('adErrorDisabled');
+  String get adErrorWebUnsupported => _t('adErrorWebUnsupported');
+  String get adErrorNotReady => _t('adErrorNotReady');
+  String get adErrorPlayback => _t('adErrorPlayback');
+  String get adErrorDailyLimitExceeded => _t('adErrorDailyLimitExceeded');
+  String get purchaseStreamError => _t('purchaseStreamError');
+  String get purchaseStoreUnavailable => _t('purchaseStoreUnavailable');
+  String purchaseProductNotFound(String productId) => _f('purchaseProductNotFound', {'productId': productId});
+  String get purchaseStoreConnectFailed => _t('purchaseStoreConnectFailed');
+  String get purchaseFailed => _t('purchaseFailed');
+  String get purchaseProSubscriptionActivated => _t('purchaseProSubscriptionActivated');
+  String purchaseGemCharged(String balance) => _f('purchaseGemCharged', {'balance': balance});
+  String get purchaseVerificationFailed => _t('purchaseVerificationFailed');
+  String storeGemCount(String count) => _f('storeGemCount', {'count': count});
+  String storeCashCost(String cost) => _f('storeCashCost', {'cost': cost});
+  String linkedPhoneRewardGranted(String balance) => _f('linkedPhoneRewardGranted', {'balance': balance});
+  String get linkedPhoneVerifyErrorDuplicate => _t('linkedPhoneVerifyErrorDuplicate');
+  String get linkedPhoneVerifyErrorGeneric => _t('linkedPhoneVerifyErrorGeneric');
+  String authVerificationFailed(String message) => _f('authVerificationFailed', {'message': message});
+  String get authVerificationRequestFailed => _t('authVerificationRequestFailed');
+  String get authInvalidVerificationCode => _t('authInvalidVerificationCode');
+  String get authCredentialAlreadyLinked => _t('authCredentialAlreadyLinked');
+  String authErrorWithMessage(String message) => _f('authErrorWithMessage', {'message': message});
+  String get authVerifyButton => _t('authVerifyButton');
+  String get authSendCodeButton => _t('authSendCodeButton');
+  String get authDefaultNickname => _t('authDefaultNickname');
+  String get authSignupServerError => _t('authSignupServerError');
+  String get authDefaultUserName => _t('authDefaultUserName');
+  String authGoogleError(String message) => _f('authGoogleError', {'message': message});
+  String authSignInFailed(String message) => _f('authSignInFailed', {'message': message});
+  String authAppleError(String message) => _f('authAppleError', {'message': message});
+  String authAppleSignInFailed(String message) => _f('authAppleSignInFailed', {'message': message});
+  String get authTermsAgreementTemplate => _t('authTermsAgreementTemplate');
+  String get authTermsLabel => _t('authTermsLabel');
+  String get profileCategoryPrefTitle => _t('profileCategoryPrefTitle');
+  String get profileCategoryAll => _t('profileCategoryAll');
+  String get profileCategoryFemale => _t('profileCategoryFemale');
+  String get profileCategoryMale => _t('profileCategoryMale');
+  String get profilePlayModeTitle => _t('profilePlayModeTitle');
+  String get profilePlayModeAll => _t('profilePlayModeAll');
+  String get profilePlayModeSingle => _t('profilePlayModeSingle');
+  String get profilePlayModeMulti => _t('profilePlayModeMulti');
+  String get profileChangePasswordTitle => _t('profileChangePasswordTitle');
+  String get profileChangePasswordFillAll => _t('profileChangePasswordFillAll');
+  String get profileChangePasswordTooShort => _t('profileChangePasswordTooShort');
+  String get profileChangePasswordConfirmMismatch => _t('profileChangePasswordConfirmMismatch');
+  String get profileChangePasswordSuccess => _t('profileChangePasswordSuccess');
+  String get profileChangePasswordUserNotFound => _t('profileChangePasswordUserNotFound');
+  String get profileChangePasswordWrongCurrent => _t('profileChangePasswordWrongCurrent');
+  String get profileChangePasswordTooWeak => _t('profileChangePasswordTooWeak');
+  String profileChangePasswordFailed(String message) => _f('profileChangePasswordFailed', {'message': message});
+  String get profileChangePasswordRetry => _t('profileChangePasswordRetry');
+  String get profileChangePasswordCurrentLabel => _t('profileChangePasswordCurrentLabel');
+  String get profileChangePasswordCurrentHint => _t('profileChangePasswordCurrentHint');
+  String get profileChangePasswordNewLabel => _t('profileChangePasswordNewLabel');
+  String get profileChangePasswordNewHint => _t('profileChangePasswordNewHint');
+  String get profileChangePasswordConfirmLabel => _t('profileChangePasswordConfirmLabel');
+  String get profileChangePasswordConfirmHint => _t('profileChangePasswordConfirmHint');
+  String get profileChangePasswordSubmit => _t('profileChangePasswordSubmit');
+  String get profileSavePreferenceFailed => _t('profileSavePreferenceFailed');
+  String durationHoursLabel(String hours) => _f('durationHoursLabel', {'hours': hours});
+  String durationMinutesLabel(String minutes) => _f('durationMinutesLabel', {'minutes': minutes});
+  String get multiLobbyRoomAppbarTitle => _t('multiLobbyRoomAppbarTitle');
+  String get multiLobbyRoomNameHintOptional => _t('multiLobbyRoomNameHintOptional');
+  String get multiLobbyAvailableRooms => _t('multiLobbyAvailableRooms');
+  String get multiLobbyNoWaitingRooms => _t('multiLobbyNoWaitingRooms');
+  String multiLobbyPlayersCount(String players, String max) => _f('multiLobbyPlayersCount', {'players': players, 'max': max});
+  String get multiLobbyJoinFailed => _t('multiLobbyJoinFailed');
+  String get multiLobbyFull => _t('multiLobbyFull');
+  String get multiLobbySetRoomName => _t('multiLobbySetRoomName');
+  String get multiLobbyReadyComplete => _t('multiLobbyReadyComplete');
+  String get multiLobbyReady => _t('multiLobbyReady');
+  String get multiLobbyRoomNameTitle => _t('multiLobbyRoomNameTitle');
+  String get multiLobbyRoomNameInputHint => _t('multiLobbyRoomNameInputHint');
+  String get searchAppbarTitle => _t('searchAppbarTitle');
+  String get searchHint => _t('searchHint');
+  String get searchTrendingQueries => _t('searchTrendingQueries');
+  String get searchTrendingAuthors => _t('searchTrendingAuthors');
+  String get searchRecentSearches => _t('searchRecentSearches');
+  String get searchClearAll => _t('searchClearAll');
+  String get searchNoData => _t('searchNoData');
+  String get searchError => _t('searchError');
+  String get searchNoResults => _t('searchNoResults');
+
+  // ── Added: multilingual audit follow-up batch 2 ──────────────────
+  String get dashCashRateLoadError => _t('dashCashRateLoadError');
+  String get dashCashRateTitle => _t('dashCashRateTitle');
+  String dashCashRateDate(String date) => _f('dashCashRateDate', {'date': date});
+  String get dashCashRateGemUnit => _t('dashCashRateGemUnit');
+  String get dashCashRateRevenueRate => _t('dashCashRateRevenueRate');
+  String get dashCashRateExpectedRoyalty => _t('dashCashRateExpectedRoyalty');
+  String get dashCashRateFootnote => _t('dashCashRateFootnote');
+  String gameplayDebugSheetError(String message) => _f('gameplayDebugSheetError', {'message': message});
+  String get gameplayVolumeZero => _t('gameplayVolumeZero');
+  String get multiGameplaySharedToParty => _t('multiGameplaySharedToParty');
+  String get multiGameplayShareFailed => _t('multiGameplayShareFailed');
+  String multiGameplayTurnCount(String count) => _f('multiGameplayTurnCount', {'count': count});
+  String get multiGameplayRealtimeMode => _t('multiGameplayRealtimeMode');
+  String get multiGameplayTurnBasedMode => _t('multiGameplayTurnBasedMode');
+  String get multiGameplaySceneGenerationFailed => _t('multiGameplaySceneGenerationFailed');
+  String get multiGameplayResubmitAction => _t('multiGameplayResubmitAction');
+  String get multiGameplayExpelVote => _t('multiGameplayExpelVote');
+  String get multiGameplayJoinRequest => _t('multiGameplayJoinRequest');
+  String get multiGameplayApproved => _t('multiGameplayApproved');
+  String get multiGameplayRejected => _t('multiGameplayRejected');
+  String get partyChatTabLabel => _t('partyChatTabLabel');
+  String get partyChatLoadOlderMessages => _t('partyChatLoadOlderMessages');
+  String get partyChatNoOtherPlayers => _t('partyChatNoOtherPlayers');
+  String partyChatPartyLabelWithNick(String nick) => _f('partyChatPartyLabelWithNick', {'nick': nick});
+  String get partyChatPartyLabel => _t('partyChatPartyLabel');
+  String get partyChatMyMedia => _t('partyChatMyMedia');
+  String get partyChatNoGeneratedMedia => _t('partyChatNoGeneratedMedia');
+  String get partyChatNoSharedMedia => _t('partyChatNoSharedMedia');
+  String get partyChatMessageHint => _t('partyChatMessageHint');
+
+  // ── Added: multilingual audit follow-up batch 3 ──────────────────
+  String get eventPriorityUrgent => _t('eventPriorityUrgent');
+  String get eventPriorityMain => _t('eventPriorityMain');
+  String get eventPrioritySub => _t('eventPrioritySub');
+  String get eventPriorityDaily => _t('eventPriorityDaily');
+  String get eventStageNone => _t('eventStageNone');
+  String get eventStageIntro => _t('eventStageIntro');
+  String get eventStageDevelop => _t('eventStageDevelop');
+  String get eventStageCrisis => _t('eventStageCrisis');
+  String get eventStageClimax => _t('eventStageClimax');
+  String get eventStageConclusion => _t('eventStageConclusion');
+  String get eventStageEnd => _t('eventStageEnd');
+  String get ugcStatStamina => _t('ugcStatStamina');
+  String get ugcStatReason => _t('ugcStatReason');
+  String get ugcStatWill => _t('ugcStatWill');
+  String get ugcStatInjury => _t('ugcStatInjury');
+  String get ugcStatStress => _t('ugcStatStress');
+  String get ugcStatFatigue => _t('ugcStatFatigue');
+  String get ugcTriggerRelationAffection => _t('ugcTriggerRelationAffection');
+  String get ugcTriggerRelationHostility => _t('ugcTriggerRelationHostility');
+  String get ugcTriggerRelationTrust => _t('ugcTriggerRelationTrust');
+  String get ugcTriggerRelationFear => _t('ugcTriggerRelationFear');
+  String get ugcCharUnnamed => _t('ugcCharUnnamed');
+  String get ugcCharCloseupModTitle => _t('ugcCharCloseupModTitle');
+  String get ugcCharCloseupModQuestion => _t('ugcCharCloseupModQuestion');
+  String get ugcCharCloseupModButton => _t('ugcCharCloseupModButton');
+  String ugcDeleteTitleConfirm(String name, String title) => _f('ugcDeleteTitleConfirm', {'name': name, 'title': title});
+  String ugcCharDefaultName(String index) => _f('ugcCharDefaultName', {'index': index});
+  String get ugcCharProtagonistLabel => _t('ugcCharProtagonistLabel');
+  String get ugcEvalNsfwLabel => _t('ugcEvalNsfwLabel');
+  String get ugcEvalNsfwNormal => _t('ugcEvalNsfwNormal');
+  String get ugcEvalNsfwBlockedWarning => _t('ugcEvalNsfwBlockedWarning');
+
+  // ── Added: BGM composer follow-up ──────────────────────────────
+  String get ugcFreeExtractLimit => _t('ugcFreeExtractLimit');
+  String get ugcBgmAiGenerated => _t('ugcBgmAiGenerated');
+  String ugcBgmPlanGenerationFailed(String message) => _f('ugcBgmPlanGenerationFailed', {'message': message});
+  String get ugcBgmInsufficientGem => _t('ugcBgmInsufficientGem');
+  String ugcBgmCompositionFailed(String message) => _f('ugcBgmCompositionFailed', {'message': message});
+  String get ugcBgmMainThemeLabel => _t('ugcBgmMainThemeLabel');
+  String get ugcBgmComposerTitle => _t('ugcBgmComposerTitle');
+  String get ugcBgmPlanningInProgress => _t('ugcBgmPlanningInProgress');
+  String ugcBgmComposingInProgress(String seconds) => _f('ugcBgmComposingInProgress', {'seconds': seconds});
+  String get ugcBgmComposingDetail => _t('ugcBgmComposingDetail');
+  String get ugcBgmGenerationComplete => _t('ugcBgmGenerationComplete');
+  String get ugcBgmPlanSongTitle => _t('ugcBgmPlanSongTitle');
+  String get ugcBgmPlanGenre => _t('ugcBgmPlanGenre');
+  String get ugcBgmPlanStyle => _t('ugcBgmPlanStyle');
+  String get ugcBgmPlanMood => _t('ugcBgmPlanMood');
+  String get ugcBgmPlanSongStructure => _t('ugcBgmPlanSongStructure');
+  String get ugcBgmStopButton => _t('ugcBgmStopButton');
+  String get ugcBgmListenButton => _t('ugcBgmListenButton');
+  String get ugcBgmReplanButton => _t('ugcBgmReplanButton');
+  String get ugcBgmComposeButton => _t('ugcBgmComposeButton');
+  String get ugcBgmPreviewTitle => _t('ugcBgmPreviewTitle');
+  String get ugcBgmSaveRequiredError => _t('ugcBgmSaveRequiredError');
+  String get ugcBgmCharacterIdNotFound => _t('ugcBgmCharacterIdNotFound');
+
+  // ── Added: game debug panel follow-up ──────────────────────────
+  String gameDebugTempCharSuffix(String hint) => _f('gameDebugTempCharSuffix', {'hint': hint});
+  String gameDebugOutcomeLine(String outcome) => _f('gameDebugOutcomeLine', {'outcome': outcome});
+  String gameDebugTimeArrowLine(String time) => _f('gameDebugTimeArrowLine', {'time': time});
+  String gameDebugPlaceArrowLine(String place) => _f('gameDebugPlaceArrowLine', {'place': place});
+  String gameDebugParenLine(String label, String content) => _f('gameDebugParenLine', {'label': label, 'content': content});
+  String get gameDebugEmotionLabel => _t('gameDebugEmotionLabel');
+  String get gameDebugEnergyLabel => _t('gameDebugEnergyLabel');
+  String get gameDebugImpairmentLabel => _t('gameDebugImpairmentLabel');
+  String gameDebugLocationArrowLine(String location) => _f('gameDebugLocationArrowLine', {'location': location});
+  String gameDebugOutfitLine(String outfit) => _f('gameDebugOutfitLine', {'outfit': outfit});
+  String gameDebugHairLine(String hair) => _f('gameDebugHairLine', {'hair': hair});
+  String get gameDebugAppearanceLabel => _t('gameDebugAppearanceLabel');
+  String gameDebugSecretLine(String secret) => _f('gameDebugSecretLine', {'secret': secret});
+  String get gameDebugNoChangeCompact => _t('gameDebugNoChangeCompact');
+  String gameDebugEventActivatedLine(String events) => _f('gameDebugEventActivatedLine', {'events': events});
+  String get gameDebugNoChanges => _t('gameDebugNoChanges');
+  String get gameDebugNoStageChanges => _t('gameDebugNoStageChanges');
+  String gameDebugStageTransition(String event, String prev, String curr) => _f('gameDebugStageTransition', {'event': event, 'prev': prev, 'curr': curr});
+  String get gameDebugReferencedSceneSection => _t('gameDebugReferencedSceneSection');
+  String gameDebugSceneIdLine(String id) => _f('gameDebugSceneIdLine', {'id': id});
+  String gameDebugScenePositionLine(String pct) => _f('gameDebugScenePositionLine', {'pct': pct});
+  String get gameDebugPromptCharsSection => _t('gameDebugPromptCharsSection');
+  String get gameDebugNoActiveEvents => _t('gameDebugNoActiveEvents');
+  String gameDebugSimilarityLine(String value) => _f('gameDebugSimilarityLine', {'value': value});
+  String get gameDebugNoStateChanges => _t('gameDebugNoStateChanges');
+  String get gameDebugLocationLabel => _t('gameDebugLocationLabel');
+  String get gameDebugRelationshipsSection => _t('gameDebugRelationshipsSection');
+  String get gameDebugNoRelationshipChanges => _t('gameDebugNoRelationshipChanges');
+  String get gameDebugBgmNone => _t('gameDebugBgmNone');
+  String gameDebugBgmLine(String trackType, String url, String action) => _f('gameDebugBgmLine', {'trackType': trackType, 'url': url, 'action': action});
+  String gameDebugSfxLine(String sfx) => _f('gameDebugSfxLine', {'sfx': sfx});
+  String get gameDebugTtsNone => _t('gameDebugTtsNone');
+  String gameDebugTtsDefault(String charId) => _f('gameDebugTtsDefault', {'charId': charId});
+  String get gameDebugRawStateChangesSection => _t('gameDebugRawStateChangesSection');
+  String get gameDebugStageChangesSection => _t('gameDebugStageChangesSection');
+  String gameDebugTimeLine(String value) => _f('gameDebugTimeLine', {'value': value});
+  String gameDebugPlaceLine(String value) => _f('gameDebugPlaceLine', {'value': value});
+
+  // ── Added: match-rate description (frontend) ──────────────────
+  String get gameMatchRateExcellent => _t('gameMatchRateExcellent');
+  String get gameMatchRateGreat => _t('gameMatchRateGreat');
+  String get gameMatchRateHalf => _t('gameMatchRateHalf');
+  String get gameMatchRateDifferent => _t('gameMatchRateDifferent');
   static const Map<String, Map<String, String>> _l = {
     'ko': _ko,
     'en': _en,
@@ -2282,6 +2538,263 @@ class AppLocalizations {
     'error_WITHDRAW_ALREADY_REQUESTED': '이미 탈퇴가 요청되었습니다.',
     'error_WITHDRAW_HOLD_EXPIRED': '탈퇴 보류 기간이 만료되었습니다.',
     'error_WITHDRAW_HOLD_NOT_EXPIRED': '탈퇴 보류 기간이 아직 끝나지 않았습니다.',
+    // ── Added: multilingual audit follow-up ──
+    'noticeListTitle': '공지사항 목록',
+    'noticeLoadError': '공지사항을 불러오는 중 오류가 발생했습니다.',
+    'noticeEmpty': '공지사항이 없습니다.',
+    'noticeImportantBadge': '중요',
+    'noticeTitle': '공지사항',
+    'noticeImportantNotice': '중요 공지',
+    'privacyPolicyTitle': '개인정보처리방침',
+    'privacyFallbackText': 'CHO-FAM 서비스는 이용자의 개인정보를 소중하게 관리합니다. 자세한 방침은 공식 웹사이트(https://cho-fam.web.app/privacy.html)에서 확인하실 수 있습니다.',
+    'volumeSettingsTitle': '음량 설정',
+    'volumeBgmSubtitle': '배경 음악 볼륨',
+    'volumeSfxLabel': '효과음',
+    'volumeSfxSubtitle': 'SFX 볼륨',
+    'multiSubmittedCount': '{submitted}/{total}명 제출',
+    'notifJustNow': '방금',
+    'notifMinutesAgo': '{minutes}분',
+    'notifHoursAgo': '{hours}시간',
+    'notifDaysAgo': '{days}일',
+    'ratingSubmitSuccess': '평가가 등록되었습니다. 감사합니다!',
+    'ratingAlreadyRated': '이미 평가하신 콘텐츠입니다.',
+    'ratingSubmitError': '평가 등록 중 오류가 발생했습니다.',
+    'ratingUnknownError': '알 수 없는 오류가 발생했습니다.',
+    'voteExpelTitle': '방출 투표',
+    'voteJoinRequestTitle': '파티 합류 신청',
+    'voteExpelMessage': '{uid}... 님을 파티에서 방출하시겠습니까?',
+    'voteJoinMessage': '{uid}... 님의 파티 합류를 승인하시겠습니까?',
+    'voteCompletedLabel': '투표 완료: {response}',
+    'voteReject': '반대',
+    'voteAgree': '찬성',
+    'voteAbstain': '기권',
+    'votePending': '미결',
+    'mediaAvailability24h': '생성 후 24시간 이내 다운로드 및 조회 가능',
+    'mediaPartyShare': '파티 공유',
+    'mediaDownloadButton': '다운로드',
+    'creatorStatusWithScore': '{status} • 평가 {score}점',
+    'charCountMinimum': '{minimum}자 이상',
+    'goBack': '뒤로가기',
+    'seeMore': '더보기',
+    'error_NETWORK_UNAVAILABLE': '서버와 연결할 수 없습니다.',
+    'error_CONNECTION_TIMEOUT': '연결 시간이 초과되었습니다.',
+    'error_GENERIC_SERVER_ERROR': '서버 오류',
+    'error_INSUFFICIENT_GEM': '보석이 부족합니다.',
+    'error_DAILY_EXTRACT_LIMIT_EXCEEDED': '오늘 추출 횟수를 초과했습니다.',
+    'error_EXTRACT_PERMISSION_DENIED': '권한이 없습니다.',
+    'error_EXTRACT_FAILED': '추출에 실패했습니다.',
+    'adErrorDisabled': '광고 없는 이용권이 적용 중입니다.',
+    'adErrorWebUnsupported': 'web에서는 광고 시청이 지원되지 않습니다. 모바일 앱에서 이용해주세요.',
+    'adErrorNotReady': '광고가 아직 준비되지 않았습니다. 잠시 후 다시 시도해주세요.',
+    'adErrorPlayback': '광고 재생 중 오류가 발생했습니다.',
+    'adErrorDailyLimitExceeded': '오늘 광고 시청 한도(3회)를 초과했습니다.',
+    'purchaseStreamError': '결제 스트림 오류가 발생했습니다.',
+    'purchaseStoreUnavailable': '스토어 결제를 사용할 수 없는 환경입니다.',
+    'purchaseProductNotFound': '상품을 찾을 수 없습니다: {productId}',
+    'purchaseStoreConnectFailed': '스토어에 연결할 수 없습니다.',
+    'purchaseFailed': '결제에 실패했습니다. 다시 시도해 주세요.',
+    'purchaseProSubscriptionActivated': '프로 구독이 활성화되었습니다!',
+    'purchaseGemCharged': '💎 보석이 충전되었습니다! (잔액: {balance} 보석)',
+    'purchaseVerificationFailed': '결제 검증에 실패했습니다. 영수증을 보관해 주세요.',
+    'storeGemCount': '보석 {count}개',
+    'storeCashCost': '{cost} 캐시',
+    'linkedPhoneRewardGranted': '5보석이 지급되었습니다! 잔액: {balance}',
+    'linkedPhoneVerifyErrorDuplicate': '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.',
+    'linkedPhoneVerifyErrorGeneric': '전화번호 인증을 다시 시도해 주세요.',
+    'authVerificationFailed': '인증 실패: {message}',
+    'authVerificationRequestFailed': '인증 요청에 실패했습니다.',
+    'authInvalidVerificationCode': '인증 코드가 올바르지 않습니다.',
+    'authCredentialAlreadyLinked': '이미 다른 계정에 연동된 번호입니다.',
+    'authErrorWithMessage': '오류: {message}',
+    'authVerifyButton': '인증하기',
+    'authSendCodeButton': '인증 코드 받기',
+    'authDefaultNickname': '뉴비',
+    'authSignupServerError': '회원가입 중 서버 오류가 발생했습니다.',
+    'authDefaultUserName': '유저',
+    'authGoogleError': 'Google 오류: {message}',
+    'authSignInFailed': '로그인 실패: {message}',
+    'authAppleError': 'Apple 로그인 오류: {message}',
+    'authAppleSignInFailed': 'Apple 로그인 실패: {message}',
+    'authTermsAgreementTemplate': 'CHO-FAM {terms} 및 {privacy}에 동의합니다. (필수)',
+    'authTermsLabel': '이용약관',
+    'profileCategoryPrefTitle': '선호 카테고리',
+    'profileCategoryAll': '무관',
+    'profileCategoryFemale': '여성향',
+    'profileCategoryMale': '남성향',
+    'profilePlayModeTitle': '플레이 방식',
+    'profilePlayModeAll': '모두',
+    'profilePlayModeSingle': '싱글',
+    'profilePlayModeMulti': '멀티',
+    'profileChangePasswordTitle': '비밀번호 변경',
+    'profileChangePasswordFillAll': '모든 필드를 입력해 주세요.',
+    'profileChangePasswordTooShort': '새 비밀번호는 6자 이상이어야 합니다.',
+    'profileChangePasswordConfirmMismatch': '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.',
+    'profileChangePasswordSuccess': '비밀번호가 성공적으로 변경되었습니다.',
+    'profileChangePasswordUserNotFound': '사용자 정보를 찾을 수 없습니다.',
+    'profileChangePasswordWrongCurrent': '현재 비밀번호가 올바르지 않습니다.',
+    'profileChangePasswordTooWeak': '새 비밀번호가 너무 취약합니다.',
+    'profileChangePasswordFailed': '비밀번호 변경 실패: {message}',
+    'profileChangePasswordRetry': '오류가 발생했습니다. 다시 시도해 주세요.',
+    'profileChangePasswordCurrentLabel': '현재 비밀번호',
+    'profileChangePasswordCurrentHint': '현재 비밀번호를 입력해 주세요.',
+    'profileChangePasswordNewLabel': '새 비밀번호',
+    'profileChangePasswordNewHint': '새 비밀번호를 입력해 주세요.',
+    'profileChangePasswordConfirmLabel': '새 비밀번호 확인',
+    'profileChangePasswordConfirmHint': '새 비밀번호를 다시 입력해 주세요.',
+    'profileChangePasswordSubmit': '변경',
+    'profileSavePreferenceFailed': '설정 저장에 실패했습니다.',
+    'durationHoursLabel': '{hours}시간',
+    'durationMinutesLabel': '{minutes}분',
+    'multiLobbyRoomAppbarTitle': '멀티플레이 방',
+    'multiLobbyRoomNameHintOptional': '방 제목 (선택)',
+    'multiLobbyAvailableRooms': '입장 가능한 방',
+    'multiLobbyNoWaitingRooms': '대기 중인 방이 없습니다.',
+    'multiLobbyPlayersCount': '{players} / {max} 명',
+    'multiLobbyJoinFailed': '입장 실패',
+    'multiLobbyFull': '만원',
+    'multiLobbySetRoomName': '방 제목 설정',
+    'multiLobbyReadyComplete': '준비 완료',
+    'multiLobbyReady': '준비',
+    'multiLobbyRoomNameTitle': '방 제목',
+    'multiLobbyRoomNameInputHint': '방 제목 입력',
+    'searchAppbarTitle': '검색',
+    'searchHint': '제목, 키워드로 검색...',
+    'searchTrendingQueries': '인기 검색어',
+    'searchTrendingAuthors': '인기 작가',
+    'searchRecentSearches': '최근 검색',
+    'searchClearAll': '전체 삭제',
+    'searchNoData': '데이터 없음',
+    'searchError': '검색 중 오류가 발생했습니다.',
+    'searchNoResults': '검색 결과가 없습니다.',
+    // ── Added: multilingual audit follow-up batch 2 ──
+    'dashCashRateLoadError': '캐시 시세를 불러올 수 없습니다.',
+    'dashCashRateTitle': '캐시 시세',
+    'dashCashRateDate': '기준일: {date}',
+    'dashCashRateGemUnit': '보석',
+    'dashCashRateRevenueRate': '수익률',
+    'dashCashRateExpectedRoyalty': '예상 로열티',
+    'dashCashRateFootnote': '* 보석 1개 소비 시 크리에이터에게 귀속되는 예상 금액입니다.\\n* 매일 자정 업데이트됩니다.',
+    'gameplayDebugSheetError': '디버그 시트 오류: {message}',
+    'gameplayVolumeZero': '볼륨이 0입니다',
+    'multiGameplaySharedToParty': '파티에 공유되었습니다.',
+    'multiGameplayShareFailed': '파티 공유에 실패했습니다.',
+    'multiGameplayTurnCount': '턴 {count}',
+    'multiGameplayRealtimeMode': '실시간 모드',
+    'multiGameplayTurnBasedMode': '턴제 모드',
+    'multiGameplaySceneGenerationFailed': '씬 생성에 실패했습니다.',
+    'multiGameplayResubmitAction': '행동을 다시 제출해 주세요.',
+    'multiGameplayExpelVote': '추방 투표',
+    'multiGameplayJoinRequest': '합류 신청',
+    'multiGameplayApproved': '승인됨',
+    'multiGameplayRejected': '거부됨',
+    'partyChatTabLabel': '파티 채팅',
+    'partyChatLoadOlderMessages': '더 이전 메시지 불러오기',
+    'partyChatNoOtherPlayers': '같은 룸의 다른 플레이어가 없습니다.',
+    'partyChatPartyLabelWithNick': '({nick} 파티)',
+    'partyChatPartyLabel': '(파티)',
+    'partyChatMyMedia': '내 미디어',
+    'partyChatNoGeneratedMedia': '생성한 미디어가 없습니다.',
+    'partyChatNoSharedMedia': '공유된 미디어가 없습니다.',
+    'partyChatMessageHint': '메시지 입력...',
+    // ── Added: multilingual audit follow-up batch 3 ──
+    'eventPriorityUrgent': '긴급',
+    'eventPriorityMain': '메인',
+    'eventPrioritySub': '서브',
+    'eventPriorityDaily': '일상',
+    'eventStageNone': '미발생',
+    'eventStageIntro': '도입',
+    'eventStageDevelop': '전개',
+    'eventStageCrisis': '위기',
+    'eventStageClimax': '절정',
+    'eventStageConclusion': '결론',
+    'eventStageEnd': '종료',
+    'ugcStatStamina': '체력',
+    'ugcStatReason': '이성',
+    'ugcStatWill': '의지',
+    'ugcStatInjury': '부상',
+    'ugcStatStress': '스트레스',
+    'ugcStatFatigue': '피로',
+    'ugcTriggerRelationAffection': '호의',
+    'ugcTriggerRelationHostility': '악의',
+    'ugcTriggerRelationTrust': '신뢰',
+    'ugcTriggerRelationFear': '두려움',
+    'ugcCharUnnamed': '(이름 없음)',
+    'ugcCharCloseupModTitle': '클로즈업 이미지 변경',
+    'ugcCharCloseupModQuestion': '보관함에서 이 캐릭터의 클로즈업 이미지를 불러오시겠습니까?',
+    'ugcCharCloseupModButton': '변경하기',
+    'ugcDeleteTitleConfirm': '{name}의 호칭 \'{title}\'을 삭제하시겠습니까?',
+    'ugcCharDefaultName': '캐릭터 {index}',
+    'ugcCharProtagonistLabel': '주인공',
+    'ugcEvalNsfwLabel': 'NSFW 여부',
+    'ugcEvalNsfwNormal': '일반',
+    'ugcEvalNsfwBlockedWarning': 'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\\n콘텐츠의 NSFW 설정을 확인해 주세요.',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': '5000자 이하 무료 추출',
+    'ugcBgmAiGenerated': 'AI 생성 BGM',
+    'ugcBgmPlanGenerationFailed': '음악 기획안 생성에 실패했습니다: {message}',
+    'ugcBgmInsufficientGem': '보석이 부족합니다. (필요 비용: 2보석)',
+    'ugcBgmCompositionFailed': 'BGM 작곡에 실패했습니다: {message}',
+    'ugcBgmMainThemeLabel': '메인 테마 BGM',
+    'ugcBgmComposerTitle': 'AI BGM 작곡가',
+    'ugcBgmPlanningInProgress': 'AI가 작품 컨텍스트를 분석하여\\nBGM 기획안을 작성하고 있습니다...',
+    'ugcBgmComposingInProgress': 'AI가 음악을 작곡하고 있습니다...\\n(최대 3분 소요, 경과시간: {seconds}초)',
+    'ugcBgmComposingDetail': '멜로디 구성, 비트 메이킹, 악기 믹싱을 실시간 진행 중입니다.',
+    'ugcBgmGenerationComplete': 'AI BGM 생성 완료!',
+    'ugcBgmPlanSongTitle': '곡 제목',
+    'ugcBgmPlanGenre': '장르',
+    'ugcBgmPlanStyle': '스타일',
+    'ugcBgmPlanMood': '분위기',
+    'ugcBgmPlanSongStructure': '곡 구조',
+    'ugcBgmStopButton': '정지',
+    'ugcBgmListenButton': '생성된 음악 듣기',
+    'ugcBgmReplanButton': '다시 기획',
+    'ugcBgmComposeButton': 'BGM 작곡하기 (보석 2개)',
+    'ugcBgmPreviewTitle': 'BGM 미리듣기',
+    'ugcBgmSaveRequiredError': '작품 저장에 실패했습니다. 먼저 저장해주세요.',
+    'ugcBgmCharacterIdNotFound': '캐릭터 ID를 찾을 수 없습니다. 다시 시도해주세요.',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint} (임시)',
+    'gameDebugOutcomeLine': '결과: {outcome}',
+    'gameDebugTimeArrowLine': '시간→ {time}',
+    'gameDebugPlaceArrowLine': '장소→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': '감정',
+    'gameDebugEnergyLabel': '에너지',
+    'gameDebugImpairmentLabel': '장애',
+    'gameDebugLocationArrowLine': '위치→{location}',
+    'gameDebugOutfitLine': '복장:{outfit}',
+    'gameDebugHairLine': '헤어:{hair}',
+    'gameDebugAppearanceLabel': '외형',
+    'gameDebugSecretLine': '비밀:{secret}',
+    'gameDebugNoChangeCompact': '변화없음',
+    'gameDebugEventActivatedLine': '사건활성화: {events}',
+    'gameDebugNoChanges': '변화 없음',
+    'gameDebugNoStageChanges': '단계 변경 없음',
+    'gameDebugStageTransition': '{event}: {prev}단계 → {curr}단계',
+    'gameDebugReferencedSceneSection': '참조 씬',
+    'gameDebugSceneIdLine': '씬 ID: {id}',
+    'gameDebugScenePositionLine': '위치: {pct}%',
+    'gameDebugPromptCharsSection': '프롬프트 캐릭터',
+    'gameDebugNoActiveEvents': '활성화된 사건 없음',
+    'gameDebugSimilarityLine': '유사도:{value}',
+    'gameDebugNoStateChanges': '상태 변화 없음',
+    'gameDebugLocationLabel': '위치',
+    'gameDebugRelationshipsSection': '캐릭터 관계',
+    'gameDebugNoRelationshipChanges': '관계 변화 없음',
+    'gameDebugBgmNone': '🎵 BGM: 없음',
+    'gameDebugBgmLine': '🎵 BGM: [{trackType}] {url} ({action})',
+    'gameDebugSfxLine': '🔊 SFX: {sfx}',
+    'gameDebugTtsNone': '🗣 TTS: 없음',
+    'gameDebugTtsDefault': '🗣 TTS: {charId} (기본)',
+    'gameDebugRawStateChangesSection': '상태 변화 (raw)',
+    'gameDebugStageChangesSection': '스테이지 변화',
+    'gameDebugTimeLine': '시간: {value}',
+    'gameDebugPlaceLine': '장소: {value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': '원작을 거의 완벽하게 재현했습니다! 놀라운 이야기 감각이에요.',
+    'gameMatchRateGreat': '원작과 꽤 비슷하게 흘러갔네요! 이야기 감각이 뛰어나요.',
+    'gameMatchRateHalf': '원작과 절반 정도 일치했어요. 당신만의 이야기가 만들어졌군요.',
+    'gameMatchRateDifferent': '원작과 많이 달라졌어요. 완전히 새로운 이야기를 만들었네요!',
   };
   static const Map<String, String> _en = {
     // Common
@@ -3483,6 +3996,263 @@ class AppLocalizations {
     'error_WITHDRAW_ALREADY_REQUESTED': 'Withdrawal has already been requested.',
     'error_WITHDRAW_HOLD_EXPIRED': 'The withdrawal hold period has expired.',
     'error_WITHDRAW_HOLD_NOT_EXPIRED': 'The withdrawal hold period has not ended yet.',
+    // ── Added: multilingual audit follow-up ──
+    'noticeListTitle': 'Notice List',
+    'noticeLoadError': 'Failed to load notices.',
+    'noticeEmpty': 'No notices.',
+    'noticeImportantBadge': 'Important',
+    'noticeTitle': 'Notices',
+    'noticeImportantNotice': 'Important Notice',
+    'privacyPolicyTitle': 'Privacy Policy',
+    'privacyFallbackText': 'CHO-FAM values and protects your personal information. For details, please see our official website (https://cho-fam.web.app/privacy.html).',
+    'volumeSettingsTitle': 'Volume Settings',
+    'volumeBgmSubtitle': 'Background music volume',
+    'volumeSfxLabel': 'SFX',
+    'volumeSfxSubtitle': 'SFX volume',
+    'multiSubmittedCount': '{submitted}/{total} submitted',
+    'notifJustNow': 'Just now',
+    'notifMinutesAgo': '{minutes}m',
+    'notifHoursAgo': '{hours}h',
+    'notifDaysAgo': '{days}d',
+    'ratingSubmitSuccess': 'Your rating has been submitted. Thank you!',
+    'ratingAlreadyRated': 'You have already rated this content.',
+    'ratingSubmitError': 'An error occurred while submitting your rating.',
+    'ratingUnknownError': 'An unknown error occurred.',
+    'voteExpelTitle': 'Expel Vote',
+    'voteJoinRequestTitle': 'Party Join Request',
+    'voteExpelMessage': 'Expel {uid}... from the party?',
+    'voteJoinMessage': 'Approve {uid}... to join the party?',
+    'voteCompletedLabel': 'Vote complete: {response}',
+    'voteReject': 'Reject',
+    'voteAgree': 'Agree',
+    'voteAbstain': 'Abstain',
+    'votePending': 'Pending',
+    'mediaAvailability24h': 'Available for download and viewing within 24 hours of creation',
+    'mediaPartyShare': 'Share with Party',
+    'mediaDownloadButton': 'Download',
+    'creatorStatusWithScore': '{status} • Score {score}',
+    'charCountMinimum': '{minimum}+ characters',
+    'goBack': 'Go Back',
+    'seeMore': 'See More',
+    'error_NETWORK_UNAVAILABLE': 'Cannot connect to the server.',
+    'error_CONNECTION_TIMEOUT': 'Connection timed out.',
+    'error_GENERIC_SERVER_ERROR': 'Server error',
+    'error_INSUFFICIENT_GEM': 'Not enough gems.',
+    'error_DAILY_EXTRACT_LIMIT_EXCEEDED': 'You have exceeded today\'s extraction limit.',
+    'error_EXTRACT_PERMISSION_DENIED': 'You do not have permission.',
+    'error_EXTRACT_FAILED': 'Extraction failed.',
+    'adErrorDisabled': 'Your ad-free pass is currently active.',
+    'adErrorWebUnsupported': 'Watching ads is not supported on the web. Please use the mobile app.',
+    'adErrorNotReady': 'The ad is not ready yet. Please try again in a moment.',
+    'adErrorPlayback': 'An error occurred while playing the ad.',
+    'adErrorDailyLimitExceeded': 'You have exceeded today\'s ad viewing limit (3 times).',
+    'purchaseStreamError': 'A purchase stream error occurred.',
+    'purchaseStoreUnavailable': 'Store purchases are not available in this environment.',
+    'purchaseProductNotFound': 'Product not found: {productId}',
+    'purchaseStoreConnectFailed': 'Could not connect to the store.',
+    'purchaseFailed': 'Purchase failed. Please try again.',
+    'purchaseProSubscriptionActivated': 'Your Pro subscription has been activated!',
+    'purchaseGemCharged': '💎 Gems have been charged! (Balance: {balance} gems)',
+    'purchaseVerificationFailed': 'Purchase verification failed. Please keep your receipt.',
+    'storeGemCount': '{count} Gems',
+    'storeCashCost': '{cost} Cash',
+    'linkedPhoneRewardGranted': 'You received 5 gems! Balance: {balance}',
+    'linkedPhoneVerifyErrorDuplicate': 'This number cannot be verified. Please use a different number.',
+    'linkedPhoneVerifyErrorGeneric': 'Please try phone verification again.',
+    'authVerificationFailed': 'Verification failed: {message}',
+    'authVerificationRequestFailed': 'The verification request failed.',
+    'authInvalidVerificationCode': 'The verification code is incorrect.',
+    'authCredentialAlreadyLinked': 'This number is already linked to another account.',
+    'authErrorWithMessage': 'Error: {message}',
+    'authVerifyButton': 'Verify',
+    'authSendCodeButton': 'Get Verification Code',
+    'authDefaultNickname': 'Newbie',
+    'authSignupServerError': 'A server error occurred during sign-up.',
+    'authDefaultUserName': 'User',
+    'authGoogleError': 'Google error: {message}',
+    'authSignInFailed': 'Sign-in failed: {message}',
+    'authAppleError': 'Apple sign-in error: {message}',
+    'authAppleSignInFailed': 'Apple sign-in failed: {message}',
+    'authTermsAgreementTemplate': 'I agree to CHO-FAM\'s {terms} and {privacy}. (Required)',
+    'authTermsLabel': 'Terms of Service',
+    'profileCategoryPrefTitle': 'Preferred Category',
+    'profileCategoryAll': 'No Preference',
+    'profileCategoryFemale': 'Female-oriented',
+    'profileCategoryMale': 'Male-oriented',
+    'profilePlayModeTitle': 'Play Mode',
+    'profilePlayModeAll': 'All',
+    'profilePlayModeSingle': 'Single',
+    'profilePlayModeMulti': 'Multi',
+    'profileChangePasswordTitle': 'Change Password',
+    'profileChangePasswordFillAll': 'Please fill in all fields.',
+    'profileChangePasswordTooShort': 'Your new password must be at least 6 characters.',
+    'profileChangePasswordConfirmMismatch': 'The new password and confirmation do not match.',
+    'profileChangePasswordSuccess': 'Your password has been changed successfully.',
+    'profileChangePasswordUserNotFound': 'User information not found.',
+    'profileChangePasswordWrongCurrent': 'Your current password is incorrect.',
+    'profileChangePasswordTooWeak': 'Your new password is too weak.',
+    'profileChangePasswordFailed': 'Failed to change password: {message}',
+    'profileChangePasswordRetry': 'An error occurred. Please try again.',
+    'profileChangePasswordCurrentLabel': 'Current Password',
+    'profileChangePasswordCurrentHint': 'Please enter your current password.',
+    'profileChangePasswordNewLabel': 'New Password',
+    'profileChangePasswordNewHint': 'Please enter your new password.',
+    'profileChangePasswordConfirmLabel': 'Confirm New Password',
+    'profileChangePasswordConfirmHint': 'Please re-enter your new password.',
+    'profileChangePasswordSubmit': 'Change',
+    'profileSavePreferenceFailed': 'Failed to save settings.',
+    'durationHoursLabel': '{hours}h',
+    'durationMinutesLabel': '{minutes}m',
+    'multiLobbyRoomAppbarTitle': 'Multiplayer Room',
+    'multiLobbyRoomNameHintOptional': 'Room name (optional)',
+    'multiLobbyAvailableRooms': 'Available Rooms',
+    'multiLobbyNoWaitingRooms': 'No rooms waiting.',
+    'multiLobbyPlayersCount': '{players} / {max}',
+    'multiLobbyJoinFailed': 'Failed to join',
+    'multiLobbyFull': 'Full',
+    'multiLobbySetRoomName': 'Set Room Name',
+    'multiLobbyReadyComplete': 'Ready',
+    'multiLobbyReady': 'Ready Up',
+    'multiLobbyRoomNameTitle': 'Room Name',
+    'multiLobbyRoomNameInputHint': 'Enter room name',
+    'searchAppbarTitle': 'Search',
+    'searchHint': 'Search by title or keyword...',
+    'searchTrendingQueries': 'Trending Searches',
+    'searchTrendingAuthors': 'Trending Authors',
+    'searchRecentSearches': 'Recent Searches',
+    'searchClearAll': 'Clear All',
+    'searchNoData': 'No data',
+    'searchError': 'An error occurred while searching.',
+    'searchNoResults': 'No search results.',
+    // ── Added: multilingual audit follow-up batch 2 ──
+    'dashCashRateLoadError': 'Unable to load the cash exchange rate.',
+    'dashCashRateTitle': 'Cash Exchange Rate',
+    'dashCashRateDate': 'As of: {date}',
+    'dashCashRateGemUnit': 'Gem',
+    'dashCashRateRevenueRate': 'Revenue Rate',
+    'dashCashRateExpectedRoyalty': 'Expected Royalty',
+    'dashCashRateFootnote': '* This is the estimated amount attributed to the creator per gem consumed.\\n* Updated daily at midnight.',
+    'gameplayDebugSheetError': 'Debug sheet error: {message}',
+    'gameplayVolumeZero': 'Volume is 0',
+    'multiGameplaySharedToParty': 'Shared with the party.',
+    'multiGameplayShareFailed': 'Failed to share with the party.',
+    'multiGameplayTurnCount': 'Turn {count}',
+    'multiGameplayRealtimeMode': 'Real-time Mode',
+    'multiGameplayTurnBasedMode': 'Turn-based Mode',
+    'multiGameplaySceneGenerationFailed': 'Failed to generate the scene.',
+    'multiGameplayResubmitAction': 'Please resubmit your action.',
+    'multiGameplayExpelVote': 'Expel Vote',
+    'multiGameplayJoinRequest': 'Join Request',
+    'multiGameplayApproved': 'Approved',
+    'multiGameplayRejected': 'Rejected',
+    'partyChatTabLabel': 'Party Chat',
+    'partyChatLoadOlderMessages': 'Load older messages',
+    'partyChatNoOtherPlayers': 'There are no other players in this room.',
+    'partyChatPartyLabelWithNick': '({nick}\'s Party)',
+    'partyChatPartyLabel': '(Party)',
+    'partyChatMyMedia': 'My Media',
+    'partyChatNoGeneratedMedia': 'No media generated yet.',
+    'partyChatNoSharedMedia': 'No media shared yet.',
+    'partyChatMessageHint': 'Enter a message...',
+    // ── Added: multilingual audit follow-up batch 3 ──
+    'eventPriorityUrgent': 'Urgent',
+    'eventPriorityMain': 'Main',
+    'eventPrioritySub': 'Sub',
+    'eventPriorityDaily': 'Daily',
+    'eventStageNone': 'Not Started',
+    'eventStageIntro': 'Intro',
+    'eventStageDevelop': 'Development',
+    'eventStageCrisis': 'Crisis',
+    'eventStageClimax': 'Climax',
+    'eventStageConclusion': 'Conclusion',
+    'eventStageEnd': 'End',
+    'ugcStatStamina': 'Stamina',
+    'ugcStatReason': 'Reason',
+    'ugcStatWill': 'Will',
+    'ugcStatInjury': 'Injury',
+    'ugcStatStress': 'Stress',
+    'ugcStatFatigue': 'Fatigue',
+    'ugcTriggerRelationAffection': 'Affection',
+    'ugcTriggerRelationHostility': 'Hostility',
+    'ugcTriggerRelationTrust': 'Trust',
+    'ugcTriggerRelationFear': 'Fear',
+    'ugcCharUnnamed': '(Unnamed)',
+    'ugcCharCloseupModTitle': 'Change Closeup Image',
+    'ugcCharCloseupModQuestion': 'Load this character\'s closeup image from your library?',
+    'ugcCharCloseupModButton': 'Change',
+    'ugcDeleteTitleConfirm': 'Delete {name}\'s title \'{title}\'?',
+    'ugcCharDefaultName': 'Character {index}',
+    'ugcCharProtagonistLabel': 'Protagonist',
+    'ugcEvalNsfwLabel': 'NSFW Status',
+    'ugcEvalNsfwNormal': 'General',
+    'ugcEvalNsfwBlockedWarning': 'This was classified as NSFW content, but your NSFW setting is off, so it cannot be registered.\\nPlease check the content\'s NSFW setting.',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': 'Free extraction for 5,000 characters or less',
+    'ugcBgmAiGenerated': 'AI-Generated BGM',
+    'ugcBgmPlanGenerationFailed': 'Failed to generate the music plan: {message}',
+    'ugcBgmInsufficientGem': 'Not enough gems. (Cost: 2 gems)',
+    'ugcBgmCompositionFailed': 'Failed to compose the BGM: {message}',
+    'ugcBgmMainThemeLabel': 'Main Theme BGM',
+    'ugcBgmComposerTitle': 'AI BGM Composer',
+    'ugcBgmPlanningInProgress': 'The AI is analyzing your work\'s context\\nand drafting a BGM plan...',
+    'ugcBgmComposingInProgress': 'The AI is composing the music...\\n(Takes up to 3 minutes, elapsed: {seconds}s)',
+    'ugcBgmComposingDetail': 'Composing the melody, making the beat, and mixing instruments in real time.',
+    'ugcBgmGenerationComplete': 'AI BGM generation complete!',
+    'ugcBgmPlanSongTitle': 'Song Title',
+    'ugcBgmPlanGenre': 'Genre',
+    'ugcBgmPlanStyle': 'Style',
+    'ugcBgmPlanMood': 'Mood',
+    'ugcBgmPlanSongStructure': 'Song Structure',
+    'ugcBgmStopButton': 'Stop',
+    'ugcBgmListenButton': 'Listen to Generated Music',
+    'ugcBgmReplanButton': 'Re-plan',
+    'ugcBgmComposeButton': 'Compose BGM (2 Gems)',
+    'ugcBgmPreviewTitle': 'BGM Preview',
+    'ugcBgmSaveRequiredError': 'Failed to save your work. Please save it first.',
+    'ugcBgmCharacterIdNotFound': 'Character ID not found. Please try again.',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint} (temp)',
+    'gameDebugOutcomeLine': 'Result: {outcome}',
+    'gameDebugTimeArrowLine': 'Time→ {time}',
+    'gameDebugPlaceArrowLine': 'Place→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': 'Emotion',
+    'gameDebugEnergyLabel': 'Energy',
+    'gameDebugImpairmentLabel': 'Impairment',
+    'gameDebugLocationArrowLine': 'Location→{location}',
+    'gameDebugOutfitLine': 'Outfit:{outfit}',
+    'gameDebugHairLine': 'Hair:{hair}',
+    'gameDebugAppearanceLabel': 'Appearance',
+    'gameDebugSecretLine': 'Secret:{secret}',
+    'gameDebugNoChangeCompact': 'No change',
+    'gameDebugEventActivatedLine': 'Events activated: {events}',
+    'gameDebugNoChanges': 'No changes',
+    'gameDebugNoStageChanges': 'No stage changes',
+    'gameDebugStageTransition': '{event}: Stage {prev} → Stage {curr}',
+    'gameDebugReferencedSceneSection': 'Referenced Scene',
+    'gameDebugSceneIdLine': 'Scene ID: {id}',
+    'gameDebugScenePositionLine': 'Location: {pct}%',
+    'gameDebugPromptCharsSection': 'Prompt Characters',
+    'gameDebugNoActiveEvents': 'No active events',
+    'gameDebugSimilarityLine': 'Similarity:{value}',
+    'gameDebugNoStateChanges': 'No state changes',
+    'gameDebugLocationLabel': 'Location',
+    'gameDebugRelationshipsSection': 'Character Relationships',
+    'gameDebugNoRelationshipChanges': 'No relationship changes',
+    'gameDebugBgmNone': '🎵 BGM: None',
+    'gameDebugBgmLine': '🎵 BGM: [{trackType}] {url} ({action})',
+    'gameDebugSfxLine': '🔊 SFX: {sfx}',
+    'gameDebugTtsNone': '🗣 TTS: None',
+    'gameDebugTtsDefault': '🗣 TTS: {charId} (default)',
+    'gameDebugRawStateChangesSection': 'State Changes (raw)',
+    'gameDebugStageChangesSection': 'Stage Changes',
+    'gameDebugTimeLine': 'Time: {value}',
+    'gameDebugPlaceLine': 'Place: {value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': 'You recreated the original almost perfectly! Your storytelling instincts are amazing.',
+    'gameMatchRateGreat': 'Your story followed the original quite closely! You have a great sense of storytelling.',
+    'gameMatchRateHalf': 'Your story matched the original about halfway. You\'ve created a story of your own.',
+    'gameMatchRateDifferent': 'Your story diverged a lot from the original. You created a completely new story!',
   };
   static const Map<String, String> _ja = {
     // Common
@@ -4344,6 +5114,74 @@ class AppLocalizations {
     'dashValidationError': '銀行コードと口座番号を入力してください。',
     'dashCashoutSuccess': '✅ 申請が完了しました。翌月10日に支払われます。',
     'dashCashoutFailed': '申請に失敗しました。後でもう一度お試しください。',
+    // Multi Session Lobby
+    'sessionMinPlayers': '最低2人必要です。',
+    'sessionStartFailed': 'ゲームの開始に失敗しました。',
+    'sessionIdCopied': 'セッションIDをコピーしました。',
+    'sessionContentLabel': 'コンテンツ',
+    'sessionIdLabel': 'セッションID',
+    'sessionCopyButton': 'コピー',
+    'sessionConflictLabel': '競合解決',
+    'sessionPlayersCount': '{current} / {max}人',
+    'sessionParticipantsLabel': '参加者',
+    'sessionStarting': '開始中...',
+    'sessionWaitingForHost': 'ホストがゲームを開始すると自動的に始まります。',
+    'sessionHostBadge': 'ホスト',
+    'sessionMeBadge': '自分',
+    'sessionWaitingSlot': '待機中...',
+    // Report Screen
+    'reportAppbarTitle': '報告',
+    'reportTargetTypeContent': 'コンテンツ',
+    'reportTargetTypeComment': 'コメント',
+    'reportTargetTypeUser': 'ユーザー',
+    'reportDetailHint': '詳細を入力してください(任意)',
+    'reportSubmitButton': '報告を送信',
+    'reportSuccess': '報告を受け付けました。',
+    'reportFailed': '報告に失敗しました。',
+    'reportTypeLabel': '報告タイプ',
+    'reportReasonLabel': '報告理由',
+    'reportDetailLabel': '詳細内容',
+    // Pro Subscription Screen
+    'proAppbarTitle': 'PRO購読',
+    'proCurrentPlan': '現在のプラン',
+    'proUserPlan': '一般ユーザー',
+    'proCreatorPlan': 'クリエイター',
+    'proProUserPlan': 'PROユーザー',
+    'proProCreatorPlan': 'PROクリエイター',
+    'proSubscribeButton': '購読する',
+    'proManageButton': '購読管理',
+    'proLoadError': '購読情報を読み込めませんでした。',
+    'proFeaturesTitle': '特典',
+    'proBenefit1': '収益の現金化(10,000コイン以上で申請可能)',
+    'proBenefit2': '広告なしの体験(購読期間中)',
+    'proBenefit3': 'プレミアムクリエイター分析ダッシュボード',
+    'proBenefit4': 'プロフィールPROバッジ',
+    'proBenefit5': 'ゲームターン10%割引(近日適用予定)',
+    'proProPlanLabel': 'PRO購読中',
+    'proFreePlanLabel': '現在無料プラン',
+    'proEnjoyingLabel': 'すべてのPRO特典をご利用中です',
+    'proUpgradePrompt': '購読してプレミアム特典を楽しもう',
+    'proMonthlyLabel': '月額購読',
+    'proMonthlyPrice': '₩11,000 / 月',
+    'proSubscribingLabel': '購読中',
+    'proStartButton': 'PRO購読を始める',
+    'proRestoreButton': '購入を復元',
+    'proLegalText':
+        '・購読はApp Store / Google Playで管理されます。\n・次回請求日の24時間前までに解約しない場合、自動更新されます。\n・返金は各ストアのポリシーに従います。',
+    'reportSelectReason': '報告理由を選択してください。',
+    'reportMinLength': '報告内容を10文字以上入力してください。',
+    'reportDetailTitle': '詳細を入力してください。(10文字以上)',
+    'reportDetailPlaceholder': '報告内容を詳しく説明してください。',
+    'reportFalseWarning': '虚偽の報告はサービス利用が制限される場合があります。',
+    'reportSubmitLabel': '報告受付',
+    'reportSuccessWithNote': '報告を受け付けました。確認後、対応いたします。',
+    // Profile condition labels
+    'conditionAttendanceDays': '出席日数',
+    'conditionEvalScore80': '人気スコア80点以上',
+    'conditionUniqueUsers10': 'ユニークプレイヤー10人以上',
+    'conditionPlayCount100': 'プレイ回数100回以上',
+    'conditionUniqueUsers30': 'ユニークプレイヤー30人以上',
+    'conditionRating1535': '評価15件+評点3.5以上',
     // Multi Lobby Screen
     'multiLobbyAppbarTitle': 'マルチプレイロビー',
     'multiLobbyInviteCopied': '招待コードをコピーしました。',
@@ -4580,6 +5418,263 @@ class AppLocalizations {
     'error_WITHDRAW_ALREADY_REQUESTED': 'すでに退会申請済みです。',
     'error_WITHDRAW_HOLD_EXPIRED': '退会保留期間が終了しました。',
     'error_WITHDRAW_HOLD_NOT_EXPIRED': '退会保留期間がまだ終了していません。',
+    // ── Added: multilingual audit follow-up ──
+    'noticeListTitle': 'お知らせ一覧',
+    'noticeLoadError': 'お知らせの読み込み中にエラーが発生しました。',
+    'noticeEmpty': 'お知らせがありません。',
+    'noticeImportantBadge': '重要',
+    'noticeTitle': 'お知らせ',
+    'noticeImportantNotice': '重要なお知らせ',
+    'privacyPolicyTitle': 'プライバシーポリシー',
+    'privacyFallbackText': 'CHO-FAMサービスは利用者の個人情報を大切に管理しています。詳しい方針は公式ウェブサイト(https://cho-fam.web.app/privacy.html)でご確認いただけます。',
+    'volumeSettingsTitle': '音量設定',
+    'volumeBgmSubtitle': '背景音楽の音量',
+    'volumeSfxLabel': '効果音',
+    'volumeSfxSubtitle': '効果音の音量',
+    'multiSubmittedCount': '{submitted}/{total}人が提出済み',
+    'notifJustNow': 'たった今',
+    'notifMinutesAgo': '{minutes}分',
+    'notifHoursAgo': '{hours}時間',
+    'notifDaysAgo': '{days}日',
+    'ratingSubmitSuccess': '評価が登録されました。ありがとうございます!',
+    'ratingAlreadyRated': 'すでに評価済みのコンテンツです。',
+    'ratingSubmitError': '評価の登録中にエラーが発生しました。',
+    'ratingUnknownError': '不明なエラーが発生しました。',
+    'voteExpelTitle': '追放投票',
+    'voteJoinRequestTitle': 'パーティー参加申請',
+    'voteExpelMessage': '{uid}...さんをパーティーから追放しますか?',
+    'voteJoinMessage': '{uid}...さんのパーティー参加を承認しますか?',
+    'voteCompletedLabel': '投票完了: {response}',
+    'voteReject': '反対',
+    'voteAgree': '賛成',
+    'voteAbstain': '棄権',
+    'votePending': '保留',
+    'mediaAvailability24h': '生成後24時間以内にダウンロード・閲覧が可能です',
+    'mediaPartyShare': 'パーティーに共有',
+    'mediaDownloadButton': 'ダウンロード',
+    'creatorStatusWithScore': '{status} • 評価{score}点',
+    'charCountMinimum': '{minimum}文字以上',
+    'goBack': '戻る',
+    'seeMore': 'もっと見る',
+    'error_NETWORK_UNAVAILABLE': 'サーバーに接続できません。',
+    'error_CONNECTION_TIMEOUT': '接続がタイムアウトしました。',
+    'error_GENERIC_SERVER_ERROR': 'サーバーエラー',
+    'error_INSUFFICIENT_GEM': 'ジェムが不足しています。',
+    'error_DAILY_EXTRACT_LIMIT_EXCEEDED': '本日の抽出回数を超過しました。',
+    'error_EXTRACT_PERMISSION_DENIED': '権限がありません。',
+    'error_EXTRACT_FAILED': '抽出に失敗しました。',
+    'adErrorDisabled': '広告なしチケットが適用中です。',
+    'adErrorWebUnsupported': 'ウェブでは広告視聴がサポートされていません。モバイルアプリをご利用ください。',
+    'adErrorNotReady': '広告がまだ準備できていません。しばらくしてからもう一度お試しください。',
+    'adErrorPlayback': '広告再生中にエラーが発生しました。',
+    'adErrorDailyLimitExceeded': '本日の広告視聴上限(3回)を超過しました。',
+    'purchaseStreamError': '購入ストリームでエラーが発生しました。',
+    'purchaseStoreUnavailable': 'この環境ではストア決済を利用できません。',
+    'purchaseProductNotFound': '商品が見つかりません: {productId}',
+    'purchaseStoreConnectFailed': 'ストアに接続できません。',
+    'purchaseFailed': '購入に失敗しました。もう一度お試しください。',
+    'purchaseProSubscriptionActivated': 'PRO購読が有効になりました！',
+    'purchaseGemCharged': '💎 ジェムがチャージされました！(残高: {balance}ジェム)',
+    'purchaseVerificationFailed': '購入の確認に失敗しました。領収書を保管してください。',
+    'storeGemCount': 'ジェム{count}個',
+    'storeCashCost': '{cost}キャッシュ',
+    'linkedPhoneRewardGranted': '5ジェムが付与されました！残高: {balance}',
+    'linkedPhoneVerifyErrorDuplicate': '認証できない番号です。別の番号をご使用ください。',
+    'linkedPhoneVerifyErrorGeneric': '電話番号認証をもう一度お試しください。',
+    'authVerificationFailed': '認証に失敗しました: {message}',
+    'authVerificationRequestFailed': '認証リクエストに失敗しました。',
+    'authInvalidVerificationCode': '認証コードが正しくありません。',
+    'authCredentialAlreadyLinked': 'すでに別のアカウントに連携済みの番号です。',
+    'authErrorWithMessage': 'エラー: {message}',
+    'authVerifyButton': '認証する',
+    'authSendCodeButton': '認証コードを取得',
+    'authDefaultNickname': 'ニュービー',
+    'authSignupServerError': '会員登録中にサーバーエラーが発生しました。',
+    'authDefaultUserName': 'ユーザー',
+    'authGoogleError': 'Googleエラー: {message}',
+    'authSignInFailed': 'ログインに失敗しました: {message}',
+    'authAppleError': 'Appleログインエラー: {message}',
+    'authAppleSignInFailed': 'Appleログインに失敗しました: {message}',
+    'authTermsAgreementTemplate': 'CHO-FAMの{terms}および{privacy}に同意します。(必須)',
+    'authTermsLabel': '利用規約',
+    'profileCategoryPrefTitle': '好みのカテゴリー',
+    'profileCategoryAll': '指定なし',
+    'profileCategoryFemale': '女性向け',
+    'profileCategoryMale': '男性向け',
+    'profilePlayModeTitle': 'プレイ方式',
+    'profilePlayModeAll': 'すべて',
+    'profilePlayModeSingle': 'シングル',
+    'profilePlayModeMulti': 'マルチ',
+    'profileChangePasswordTitle': 'パスワード変更',
+    'profileChangePasswordFillAll': 'すべての項目を入力してください。',
+    'profileChangePasswordTooShort': '新しいパスワードは6文字以上必要です。',
+    'profileChangePasswordConfirmMismatch': '新しいパスワードと確認用パスワードが一致しません。',
+    'profileChangePasswordSuccess': 'パスワードが正常に変更されました。',
+    'profileChangePasswordUserNotFound': 'ユーザー情報が見つかりません。',
+    'profileChangePasswordWrongCurrent': '現在のパスワードが正しくありません。',
+    'profileChangePasswordTooWeak': '新しいパスワードが脆弱すぎます。',
+    'profileChangePasswordFailed': 'パスワード変更に失敗しました: {message}',
+    'profileChangePasswordRetry': 'エラーが発生しました。もう一度お試しください。',
+    'profileChangePasswordCurrentLabel': '現在のパスワード',
+    'profileChangePasswordCurrentHint': '現在のパスワードを入力してください。',
+    'profileChangePasswordNewLabel': '新しいパスワード',
+    'profileChangePasswordNewHint': '新しいパスワードを入力してください。',
+    'profileChangePasswordConfirmLabel': '新しいパスワード（確認）',
+    'profileChangePasswordConfirmHint': '新しいパスワードをもう一度入力してください。',
+    'profileChangePasswordSubmit': '変更',
+    'profileSavePreferenceFailed': '設定の保存に失敗しました。',
+    'durationHoursLabel': '{hours}時間',
+    'durationMinutesLabel': '{minutes}分',
+    'multiLobbyRoomAppbarTitle': 'マルチプレイルーム',
+    'multiLobbyRoomNameHintOptional': 'ルーム名（任意）',
+    'multiLobbyAvailableRooms': '入室可能な部屋',
+    'multiLobbyNoWaitingRooms': '待機中の部屋はありません。',
+    'multiLobbyPlayersCount': '{players} / {max}人',
+    'multiLobbyJoinFailed': '入室失敗',
+    'multiLobbyFull': '満室',
+    'multiLobbySetRoomName': 'ルーム名を設定',
+    'multiLobbyReadyComplete': '準備完了',
+    'multiLobbyReady': '準備',
+    'multiLobbyRoomNameTitle': 'ルーム名',
+    'multiLobbyRoomNameInputHint': 'ルーム名を入力',
+    'searchAppbarTitle': '検索',
+    'searchHint': 'タイトル、キーワードで検索...',
+    'searchTrendingQueries': '人気の検索語',
+    'searchTrendingAuthors': '人気の作者',
+    'searchRecentSearches': '最近の検索',
+    'searchClearAll': 'すべて削除',
+    'searchNoData': 'データなし',
+    'searchError': '検索中にエラーが発生しました。',
+    'searchNoResults': '検索結果がありません。',
+    // ── Added: multilingual audit follow-up batch 2 ──
+    'dashCashRateLoadError': 'キャッシュレートを読み込めません。',
+    'dashCashRateTitle': 'キャッシュレート',
+    'dashCashRateDate': '基準日: {date}',
+    'dashCashRateGemUnit': 'ジェム',
+    'dashCashRateRevenueRate': '収益率',
+    'dashCashRateExpectedRoyalty': '予想ロイヤリティ',
+    'dashCashRateFootnote': '* 1ジェム消費時にクリエイターに帰属する推定金額です。\\n* 毎日午前0時に更新されます。',
+    'gameplayDebugSheetError': 'デバッグシートエラー: {message}',
+    'gameplayVolumeZero': '音量が0です',
+    'multiGameplaySharedToParty': 'パーティーに共有されました。',
+    'multiGameplayShareFailed': 'パーティーへの共有に失敗しました。',
+    'multiGameplayTurnCount': 'ターン{count}',
+    'multiGameplayRealtimeMode': 'リアルタイムモード',
+    'multiGameplayTurnBasedMode': 'ターン制モード',
+    'multiGameplaySceneGenerationFailed': 'シーン生成に失敗しました。',
+    'multiGameplayResubmitAction': '行動を再度送信してください。',
+    'multiGameplayExpelVote': '追放投票',
+    'multiGameplayJoinRequest': '参加申請',
+    'multiGameplayApproved': '承認済み',
+    'multiGameplayRejected': '拒否済み',
+    'partyChatTabLabel': 'パーティーチャット',
+    'partyChatLoadOlderMessages': 'それ以前のメッセージを読み込む',
+    'partyChatNoOtherPlayers': '同じルームに他のプレイヤーがいません。',
+    'partyChatPartyLabelWithNick': '({nick}のパーティー)',
+    'partyChatPartyLabel': '(パーティー)',
+    'partyChatMyMedia': 'マイメディア',
+    'partyChatNoGeneratedMedia': '生成したメディアがありません。',
+    'partyChatNoSharedMedia': '共有されたメディアがありません。',
+    'partyChatMessageHint': 'メッセージを入力...',
+    // ── Added: multilingual audit follow-up batch 3 ──
+    'eventPriorityUrgent': '緊急',
+    'eventPriorityMain': 'メイン',
+    'eventPrioritySub': 'サブ',
+    'eventPriorityDaily': '日常',
+    'eventStageNone': '未発生',
+    'eventStageIntro': '導入',
+    'eventStageDevelop': '展開',
+    'eventStageCrisis': '危機',
+    'eventStageClimax': '絶頂',
+    'eventStageConclusion': '結論',
+    'eventStageEnd': '終了',
+    'ugcStatStamina': '体力',
+    'ugcStatReason': '理性',
+    'ugcStatWill': '意志',
+    'ugcStatInjury': '負傷',
+    'ugcStatStress': 'ストレス',
+    'ugcStatFatigue': '疲労',
+    'ugcTriggerRelationAffection': '好意',
+    'ugcTriggerRelationHostility': '悪意',
+    'ugcTriggerRelationTrust': '信頼',
+    'ugcTriggerRelationFear': '恐れ',
+    'ugcCharUnnamed': '(名前なし)',
+    'ugcCharCloseupModTitle': 'クローズアップ画像を変更',
+    'ugcCharCloseupModQuestion': '保管庫からこのキャラクターのクローズアップ画像を読み込みますか?',
+    'ugcCharCloseupModButton': '変更する',
+    'ugcDeleteTitleConfirm': '{name}の呼称「{title}」を削除しますか?',
+    'ugcCharDefaultName': 'キャラクター{index}',
+    'ugcCharProtagonistLabel': '主人公',
+    'ugcEvalNsfwLabel': 'NSFWかどうか',
+    'ugcEvalNsfwNormal': '一般',
+    'ugcEvalNsfwBlockedWarning': 'NSFWコンテンツと判定されましたが、NSFW設定がオフのため登録できません。\\nコンテンツのNSFW設定をご確認ください。',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': '5000文字以下は無料抽出',
+    'ugcBgmAiGenerated': 'AI生成BGM',
+    'ugcBgmPlanGenerationFailed': '音楽企画案の生成に失敗しました: {message}',
+    'ugcBgmInsufficientGem': 'ジェムが不足しています。(必要コスト: 2ジェム)',
+    'ugcBgmCompositionFailed': 'BGM作曲に失敗しました: {message}',
+    'ugcBgmMainThemeLabel': 'メインテーマBGM',
+    'ugcBgmComposerTitle': 'AI BGM作曲家',
+    'ugcBgmPlanningInProgress': 'AIが作品のコンテキストを分析して\\nBGM企画案を作成しています...',
+    'ugcBgmComposingInProgress': 'AIが音楽を作曲しています...\\n(最大3分かかります、経過時間: {seconds}秒)',
+    'ugcBgmComposingDetail': 'メロディー構成、ビートメイキング、楽器ミキシングをリアルタイムで進行中です。',
+    'ugcBgmGenerationComplete': 'AI BGM生成完了！',
+    'ugcBgmPlanSongTitle': '曲のタイトル',
+    'ugcBgmPlanGenre': 'ジャンル',
+    'ugcBgmPlanStyle': 'スタイル',
+    'ugcBgmPlanMood': '雰囲気',
+    'ugcBgmPlanSongStructure': '曲の構成',
+    'ugcBgmStopButton': '停止',
+    'ugcBgmListenButton': '生成した音楽を聴く',
+    'ugcBgmReplanButton': '再企画',
+    'ugcBgmComposeButton': 'BGMを作曲する (ジェム2個)',
+    'ugcBgmPreviewTitle': 'BGMプレビュー',
+    'ugcBgmSaveRequiredError': '作品の保存に失敗しました。先に保存してください。',
+    'ugcBgmCharacterIdNotFound': 'キャラクターIDが見つかりません。もう一度お試しください。',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint}（仮）',
+    'gameDebugOutcomeLine': '結果: {outcome}',
+    'gameDebugTimeArrowLine': '時間→ {time}',
+    'gameDebugPlaceArrowLine': '場所→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': '感情',
+    'gameDebugEnergyLabel': 'エネルギー',
+    'gameDebugImpairmentLabel': '障害',
+    'gameDebugLocationArrowLine': '位置→{location}',
+    'gameDebugOutfitLine': '服装:{outfit}',
+    'gameDebugHairLine': '髪型:{hair}',
+    'gameDebugAppearanceLabel': '外見',
+    'gameDebugSecretLine': '秘密:{secret}',
+    'gameDebugNoChangeCompact': '変化なし',
+    'gameDebugEventActivatedLine': 'イベント発動: {events}',
+    'gameDebugNoChanges': '変化なし',
+    'gameDebugNoStageChanges': '段階変更なし',
+    'gameDebugStageTransition': '{event}: 第{prev}段階 → 第{curr}段階',
+    'gameDebugReferencedSceneSection': '参照シーン',
+    'gameDebugSceneIdLine': 'シーンID: {id}',
+    'gameDebugScenePositionLine': '位置: {pct}%',
+    'gameDebugPromptCharsSection': 'プロンプトキャラクター',
+    'gameDebugNoActiveEvents': '発動中のイベントなし',
+    'gameDebugSimilarityLine': '類似度:{value}',
+    'gameDebugNoStateChanges': '状態変化なし',
+    'gameDebugLocationLabel': '位置',
+    'gameDebugRelationshipsSection': 'キャラクター関係',
+    'gameDebugNoRelationshipChanges': '関係変化なし',
+    'gameDebugBgmNone': '🎵 BGM: なし',
+    'gameDebugBgmLine': '🎵 BGM: [{trackType}] {url} ({action})',
+    'gameDebugSfxLine': '🔊 SFX: {sfx}',
+    'gameDebugTtsNone': '🗣 TTS: なし',
+    'gameDebugTtsDefault': '🗣 TTS: {charId}（デフォルト）',
+    'gameDebugRawStateChangesSection': '状態変化 (raw)',
+    'gameDebugStageChangesSection': 'ステージ変化',
+    'gameDebugTimeLine': '時間: {value}',
+    'gameDebugPlaceLine': '場所: {value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': '原作をほぼ完璧に再現しました！素晴らしい物語のセンスです。',
+    'gameMatchRateGreat': '原作とかなり近い展開でしたね！物語のセンスが優れています。',
+    'gameMatchRateHalf': '原作と半分ほど一致しました。あなただけの物語が生まれましたね。',
+    'gameMatchRateDifferent': '原作から大きく変わりました。まったく新しい物語を作り上げましたね！',
   };
   static const Map<String, String> _zh = {
     // Common
@@ -5436,6 +6531,74 @@ class AppLocalizations {
     'dashValidationError': '请输入银行代码和账户号码。',
     'dashCashoutSuccess': '✅ 申请已提交。款项将于次月10日支付。',
     'dashCashoutFailed': '申请失败，请稍后重试。',
+    // Multi Session Lobby
+    'sessionMinPlayers': '至少需要2人。',
+    'sessionStartFailed': '游戏启动失败。',
+    'sessionIdCopied': '会话ID已复制。',
+    'sessionContentLabel': '内容',
+    'sessionIdLabel': '会话ID',
+    'sessionCopyButton': '复制',
+    'sessionConflictLabel': '冲突解决',
+    'sessionPlayersCount': '{current} / {max}人',
+    'sessionParticipantsLabel': '参与者',
+    'sessionStarting': '正在开始...',
+    'sessionWaitingForHost': '房主开始游戏后将自动开始。',
+    'sessionHostBadge': '房主',
+    'sessionMeBadge': '我',
+    'sessionWaitingSlot': '等待中...',
+    // Report Screen
+    'reportAppbarTitle': '举报',
+    'reportTargetTypeContent': '内容',
+    'reportTargetTypeComment': '评论',
+    'reportTargetTypeUser': '用户',
+    'reportDetailHint': '请输入详细内容(选填)',
+    'reportSubmitButton': '提交举报',
+    'reportSuccess': '举报已提交。',
+    'reportFailed': '举报失败。',
+    'reportTypeLabel': '举报类型',
+    'reportReasonLabel': '举报原因',
+    'reportDetailLabel': '详细内容',
+    // Pro Subscription Screen
+    'proAppbarTitle': 'PRO订阅',
+    'proCurrentPlan': '当前等级',
+    'proUserPlan': '普通用户',
+    'proCreatorPlan': '创作者',
+    'proProUserPlan': 'PRO用户',
+    'proProCreatorPlan': 'PRO创作者',
+    'proSubscribeButton': '订阅',
+    'proManageButton': '管理订阅',
+    'proLoadError': '无法加载订阅信息。',
+    'proFeaturesTitle': '特权',
+    'proBenefit1': '收益提现(10,000金币以上可申请)',
+    'proBenefit2': '无广告体验(订阅期间)',
+    'proBenefit3': '高级创作者分析仪表盘',
+    'proBenefit4': '个人资料PRO徽章',
+    'proBenefit5': '游戏回合享10%折扣(即将推出)',
+    'proProPlanLabel': 'PRO订阅中',
+    'proFreePlanLabel': '当前免费方案',
+    'proEnjoyingLabel': '您正在享受全部PRO特权',
+    'proUpgradePrompt': '订阅解锁高级特权',
+    'proMonthlyLabel': '月度订阅',
+    'proMonthlyPrice': '₩11,000 / 月',
+    'proSubscribingLabel': '订阅中',
+    'proStartButton': '开始PRO订阅',
+    'proRestoreButton': '恢复购买',
+    'proLegalText':
+        '• 订阅由App Store / Google Play管理。\n• 如未在下次扣款日前24小时取消，将自动续订。\n• 退款遵循各应用商店的政策。',
+    'reportSelectReason': '请选择举报原因。',
+    'reportMinLength': '请输入至少10个字符的举报内容。',
+    'reportDetailTitle': '请输入详细内容。(10字以上)',
+    'reportDetailPlaceholder': '请详细说明举报内容。',
+    'reportFalseWarning': '虚假举报可能会导致服务使用受限。',
+    'reportSubmitLabel': '举报已提交',
+    'reportSuccessWithNote': '举报已提交，审核后将采取相应措施。',
+    // Profile condition labels
+    'conditionAttendanceDays': '出勤天数',
+    'conditionEvalScore80': '人气指数80分以上',
+    'conditionUniqueUsers10': '独立玩家10人以上',
+    'conditionPlayCount100': '游玩次数100次以上',
+    'conditionUniqueUsers30': '独立玩家30人以上',
+    'conditionRating1535': '评价15条+评分3.5以上',
     // Multi Lobby Screen
     'multiLobbyAppbarTitle': '多人游戏大厅',
     'multiLobbyInviteCopied': '邀请码已复制。',
@@ -5670,6 +6833,263 @@ class AppLocalizations {
     'error_WITHDRAW_ALREADY_REQUESTED': '已提交注销申请。',
     'error_WITHDRAW_HOLD_EXPIRED': '注销保留期已过期。',
     'error_WITHDRAW_HOLD_NOT_EXPIRED': '注销保留期尚未结束。',
+    // ── Added: multilingual audit follow-up ──
+    'noticeListTitle': '公告列表',
+    'noticeLoadError': '加载公告时发生错误。',
+    'noticeEmpty': '暂无公告。',
+    'noticeImportantBadge': '重要',
+    'noticeTitle': '公告',
+    'noticeImportantNotice': '重要公告',
+    'privacyPolicyTitle': '隐私政策',
+    'privacyFallbackText': 'CHO-FAM服务重视并妥善管理用户的个人信息。详细政策请查看官方网站(https://cho-fam.web.app/privacy.html)。',
+    'volumeSettingsTitle': '音量设置',
+    'volumeBgmSubtitle': '背景音乐音量',
+    'volumeSfxLabel': '音效',
+    'volumeSfxSubtitle': '音效音量',
+    'multiSubmittedCount': '{submitted}/{total}人已提交',
+    'notifJustNow': '刚刚',
+    'notifMinutesAgo': '{minutes}分钟',
+    'notifHoursAgo': '{hours}小时',
+    'notifDaysAgo': '{days}天',
+    'ratingSubmitSuccess': '评价已提交，谢谢！',
+    'ratingAlreadyRated': '您已评价过此内容。',
+    'ratingSubmitError': '提交评价时发生错误。',
+    'ratingUnknownError': '发生未知错误。',
+    'voteExpelTitle': '驱逐投票',
+    'voteJoinRequestTitle': '加入队伍申请',
+    'voteExpelMessage': '是否将{uid}...驱逐出队伍？',
+    'voteJoinMessage': '是否批准{uid}...加入队伍？',
+    'voteCompletedLabel': '投票完成：{response}',
+    'voteReject': '反对',
+    'voteAgree': '同意',
+    'voteAbstain': '弃权',
+    'votePending': '待定',
+    'mediaAvailability24h': '生成后24小时内可下载和查看',
+    'mediaPartyShare': '与队伍分享',
+    'mediaDownloadButton': '下载',
+    'creatorStatusWithScore': '{status} • 评分{score}分',
+    'charCountMinimum': '至少{minimum}字符',
+    'goBack': '返回',
+    'seeMore': '查看更多',
+    'error_NETWORK_UNAVAILABLE': '无法连接到服务器。',
+    'error_CONNECTION_TIMEOUT': '连接超时。',
+    'error_GENERIC_SERVER_ERROR': '服务器错误',
+    'error_INSUFFICIENT_GEM': '宝石不足。',
+    'error_DAILY_EXTRACT_LIMIT_EXCEEDED': '已超出今日提取次数。',
+    'error_EXTRACT_PERMISSION_DENIED': '没有权限。',
+    'error_EXTRACT_FAILED': '提取失败。',
+    'adErrorDisabled': '广告免除券正在生效中。',
+    'adErrorWebUnsupported': '网页版不支持观看广告，请使用移动应用。',
+    'adErrorNotReady': '广告尚未准备好，请稍后再试。',
+    'adErrorPlayback': '播放广告时发生错误。',
+    'adErrorDailyLimitExceeded': '已超出今日观看广告次数上限（3次）。',
+    'purchaseStreamError': '购买流发生错误。',
+    'purchaseStoreUnavailable': '当前环境无法使用应用商店购买功能。',
+    'purchaseProductNotFound': '找不到商品：{productId}',
+    'purchaseStoreConnectFailed': '无法连接到应用商店。',
+    'purchaseFailed': '购买失败，请重试。',
+    'purchaseProSubscriptionActivated': 'PRO订阅已激活！',
+    'purchaseGemCharged': '💎 宝石已充值！（余额：{balance}颗宝石）',
+    'purchaseVerificationFailed': '购买验证失败，请保留收据。',
+    'storeGemCount': '{count}颗宝石',
+    'storeCashCost': '{cost}现金',
+    'linkedPhoneRewardGranted': '已获得5颗宝石！余额：{balance}',
+    'linkedPhoneVerifyErrorDuplicate': '该号码无法验证，请使用其他号码。',
+    'linkedPhoneVerifyErrorGeneric': '请重新尝试手机号验证。',
+    'authVerificationFailed': '验证失败：{message}',
+    'authVerificationRequestFailed': '验证请求失败。',
+    'authInvalidVerificationCode': '验证码不正确。',
+    'authCredentialAlreadyLinked': '该号码已关联其他账户。',
+    'authErrorWithMessage': '错误：{message}',
+    'authVerifyButton': '验证',
+    'authSendCodeButton': '获取验证码',
+    'authDefaultNickname': '新手',
+    'authSignupServerError': '注册过程中发生服务器错误。',
+    'authDefaultUserName': '用户',
+    'authGoogleError': 'Google错误：{message}',
+    'authSignInFailed': '登录失败：{message}',
+    'authAppleError': 'Apple登录错误：{message}',
+    'authAppleSignInFailed': 'Apple登录失败：{message}',
+    'authTermsAgreementTemplate': '我同意CHO-FAM的{terms}和{privacy}。(必填)',
+    'authTermsLabel': '服务条款',
+    'profileCategoryPrefTitle': '偏好分类',
+    'profileCategoryAll': '不限',
+    'profileCategoryFemale': '女性向',
+    'profileCategoryMale': '男性向',
+    'profilePlayModeTitle': '游玩方式',
+    'profilePlayModeAll': '全部',
+    'profilePlayModeSingle': '单人',
+    'profilePlayModeMulti': '多人',
+    'profileChangePasswordTitle': '修改密码',
+    'profileChangePasswordFillAll': '请填写所有字段。',
+    'profileChangePasswordTooShort': '新密码至少需要6个字符。',
+    'profileChangePasswordConfirmMismatch': '新密码与确认密码不一致。',
+    'profileChangePasswordSuccess': '密码修改成功。',
+    'profileChangePasswordUserNotFound': '找不到用户信息。',
+    'profileChangePasswordWrongCurrent': '当前密码不正确。',
+    'profileChangePasswordTooWeak': '新密码强度太弱。',
+    'profileChangePasswordFailed': '密码修改失败：{message}',
+    'profileChangePasswordRetry': '发生错误，请重试。',
+    'profileChangePasswordCurrentLabel': '当前密码',
+    'profileChangePasswordCurrentHint': '请输入当前密码。',
+    'profileChangePasswordNewLabel': '新密码',
+    'profileChangePasswordNewHint': '请输入新密码。',
+    'profileChangePasswordConfirmLabel': '确认新密码',
+    'profileChangePasswordConfirmHint': '请再次输入新密码。',
+    'profileChangePasswordSubmit': '修改',
+    'profileSavePreferenceFailed': '保存设置失败。',
+    'durationHoursLabel': '{hours}小时',
+    'durationMinutesLabel': '{minutes}分钟',
+    'multiLobbyRoomAppbarTitle': '多人游戏房间',
+    'multiLobbyRoomNameHintOptional': '房间名称（选填）',
+    'multiLobbyAvailableRooms': '可加入的房间',
+    'multiLobbyNoWaitingRooms': '暂无等待中的房间。',
+    'multiLobbyPlayersCount': '{players} / {max}人',
+    'multiLobbyJoinFailed': '加入失败',
+    'multiLobbyFull': '已满',
+    'multiLobbySetRoomName': '设置房间名称',
+    'multiLobbyReadyComplete': '准备完成',
+    'multiLobbyReady': '准备',
+    'multiLobbyRoomNameTitle': '房间名称',
+    'multiLobbyRoomNameInputHint': '输入房间名称',
+    'searchAppbarTitle': '搜索',
+    'searchHint': '按标题、关键词搜索...',
+    'searchTrendingQueries': '热门搜索',
+    'searchTrendingAuthors': '热门作者',
+    'searchRecentSearches': '最近搜索',
+    'searchClearAll': '全部删除',
+    'searchNoData': '暂无数据',
+    'searchError': '搜索时发生错误。',
+    'searchNoResults': '没有搜索结果。',
+    // ── Added: multilingual audit follow-up batch 2 ──
+    'dashCashRateLoadError': '无法加载现金汇率。',
+    'dashCashRateTitle': '现金汇率',
+    'dashCashRateDate': '基准日：{date}',
+    'dashCashRateGemUnit': '宝石',
+    'dashCashRateRevenueRate': '收益率',
+    'dashCashRateExpectedRoyalty': '预计版税',
+    'dashCashRateFootnote': '* 此为每消耗1颗宝石归属于创作者的预计金额。\\n* 每天凌晨更新。',
+    'gameplayDebugSheetError': '调试面板错误：{message}',
+    'gameplayVolumeZero': '音量为0',
+    'multiGameplaySharedToParty': '已分享至队伍。',
+    'multiGameplayShareFailed': '分享至队伍失败。',
+    'multiGameplayTurnCount': '回合{count}',
+    'multiGameplayRealtimeMode': '实时模式',
+    'multiGameplayTurnBasedMode': '回合制模式',
+    'multiGameplaySceneGenerationFailed': '场景生成失败。',
+    'multiGameplayResubmitAction': '请重新提交行动。',
+    'multiGameplayExpelVote': '驱逐投票',
+    'multiGameplayJoinRequest': '加入申请',
+    'multiGameplayApproved': '已批准',
+    'multiGameplayRejected': '已拒绝',
+    'partyChatTabLabel': '队伍聊天',
+    'partyChatLoadOlderMessages': '加载更早的消息',
+    'partyChatNoOtherPlayers': '同一房间内没有其他玩家。',
+    'partyChatPartyLabelWithNick': '（{nick}的队伍）',
+    'partyChatPartyLabel': '（队伍）',
+    'partyChatMyMedia': '我的媒体',
+    'partyChatNoGeneratedMedia': '暂无生成的媒体。',
+    'partyChatNoSharedMedia': '暂无分享的媒体。',
+    'partyChatMessageHint': '输入消息...',
+    // ── Added: multilingual audit follow-up batch 3 ──
+    'eventPriorityUrgent': '紧急',
+    'eventPriorityMain': '主线',
+    'eventPrioritySub': '支线',
+    'eventPriorityDaily': '日常',
+    'eventStageNone': '未发生',
+    'eventStageIntro': '导入',
+    'eventStageDevelop': '发展',
+    'eventStageCrisis': '危机',
+    'eventStageClimax': '高潮',
+    'eventStageConclusion': '结论',
+    'eventStageEnd': '结束',
+    'ugcStatStamina': '体力',
+    'ugcStatReason': '理智',
+    'ugcStatWill': '意志',
+    'ugcStatInjury': '受伤',
+    'ugcStatStress': '压力',
+    'ugcStatFatigue': '疲劳',
+    'ugcTriggerRelationAffection': '好感',
+    'ugcTriggerRelationHostility': '恶意',
+    'ugcTriggerRelationTrust': '信任',
+    'ugcTriggerRelationFear': '恐惧',
+    'ugcCharUnnamed': '（未命名）',
+    'ugcCharCloseupModTitle': '更改特写图片',
+    'ugcCharCloseupModQuestion': '要从素材库加载该角色的特写图片吗？',
+    'ugcCharCloseupModButton': '更改',
+    'ugcDeleteTitleConfirm': '要删除{name}的称呼"{title}"吗？',
+    'ugcCharDefaultName': '角色{index}',
+    'ugcCharProtagonistLabel': '主角',
+    'ugcEvalNsfwLabel': '是否为NSFW',
+    'ugcEvalNsfwNormal': '普通',
+    'ugcEvalNsfwBlockedWarning': '已被判定为NSFW内容，但NSFW设置已关闭，无法注册。\\n请检查内容的NSFW设置。',
+    // ── Added: BGM composer follow-up ──
+    'ugcFreeExtractLimit': '5000字以内免费提取',
+    'ugcBgmAiGenerated': 'AI生成BGM',
+    'ugcBgmPlanGenerationFailed': '音乐方案生成失败：{message}',
+    'ugcBgmInsufficientGem': '宝石不足。（所需费用：2颗宝石）',
+    'ugcBgmCompositionFailed': 'BGM作曲失败：{message}',
+    'ugcBgmMainThemeLabel': '主题曲BGM',
+    'ugcBgmComposerTitle': 'AI BGM作曲家',
+    'ugcBgmPlanningInProgress': 'AI正在分析作品背景\\n并撰写BGM方案...',
+    'ugcBgmComposingInProgress': 'AI正在作曲...\\n（最长需3分钟，已用时：{seconds}秒）',
+    'ugcBgmComposingDetail': '正在实时进行旋律编写、节拍制作和乐器混音。',
+    'ugcBgmGenerationComplete': 'AI BGM生成完成！',
+    'ugcBgmPlanSongTitle': '歌曲标题',
+    'ugcBgmPlanGenre': '流派',
+    'ugcBgmPlanStyle': '风格',
+    'ugcBgmPlanMood': '氛围',
+    'ugcBgmPlanSongStructure': '歌曲结构',
+    'ugcBgmStopButton': '停止',
+    'ugcBgmListenButton': '试听生成的音乐',
+    'ugcBgmReplanButton': '重新策划',
+    'ugcBgmComposeButton': '作曲BGM（2颗宝石）',
+    'ugcBgmPreviewTitle': 'BGM试听',
+    'ugcBgmSaveRequiredError': '作品保存失败，请先保存。',
+    'ugcBgmCharacterIdNotFound': '找不到角色ID，请重试。',
+    // ── Added: game debug panel follow-up ──
+    'gameDebugTempCharSuffix': '{hint}（临时）',
+    'gameDebugOutcomeLine': '结果：{outcome}',
+    'gameDebugTimeArrowLine': '时间→ {time}',
+    'gameDebugPlaceArrowLine': '地点→ {place}',
+    'gameDebugParenLine': '{label}({content})',
+    'gameDebugEmotionLabel': '情绪',
+    'gameDebugEnergyLabel': '能量',
+    'gameDebugImpairmentLabel': '障碍',
+    'gameDebugLocationArrowLine': '位置→{location}',
+    'gameDebugOutfitLine': '服装:{outfit}',
+    'gameDebugHairLine': '发型:{hair}',
+    'gameDebugAppearanceLabel': '外貌',
+    'gameDebugSecretLine': '秘密:{secret}',
+    'gameDebugNoChangeCompact': '无变化',
+    'gameDebugEventActivatedLine': '事件激活：{events}',
+    'gameDebugNoChanges': '无变化',
+    'gameDebugNoStageChanges': '无阶段变化',
+    'gameDebugStageTransition': '{event}：第{prev}阶段 → 第{curr}阶段',
+    'gameDebugReferencedSceneSection': '参考场景',
+    'gameDebugSceneIdLine': '场景ID：{id}',
+    'gameDebugScenePositionLine': '位置：{pct}%',
+    'gameDebugPromptCharsSection': '提示词角色',
+    'gameDebugNoActiveEvents': '无激活事件',
+    'gameDebugSimilarityLine': '相似度:{value}',
+    'gameDebugNoStateChanges': '无状态变化',
+    'gameDebugLocationLabel': '位置',
+    'gameDebugRelationshipsSection': '角色关系',
+    'gameDebugNoRelationshipChanges': '无关系变化',
+    'gameDebugBgmNone': '🎵 BGM：无',
+    'gameDebugBgmLine': '🎵 BGM：[{trackType}] {url}（{action}）',
+    'gameDebugSfxLine': '🔊 SFX：{sfx}',
+    'gameDebugTtsNone': '🗣 TTS：无',
+    'gameDebugTtsDefault': '🗣 TTS：{charId}（默认）',
+    'gameDebugRawStateChangesSection': '状态变化（raw）',
+    'gameDebugStageChangesSection': '阶段变化',
+    'gameDebugTimeLine': '时间：{value}',
+    'gameDebugPlaceLine': '地点：{value}',
+    // ── Added: match-rate description (frontend) ──
+    'gameMatchRateExcellent': '几乎完美重现了原作！你的故事感真是惊人。',
+    'gameMatchRateGreat': '剧情走向与原作相当接近！你的叙事感很出色。',
+    'gameMatchRateHalf': '与原作大约一致了一半，你创造出了属于自己的故事。',
+    'gameMatchRateDifferent': '与原作大不相同，你创造了一个全新的故事！',
   };
 }
 

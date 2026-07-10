@@ -31,6 +31,7 @@ class GameDebugSheet extends ConsumerWidget {
     final playerNickname = ref.read(userProvider).nickname;
     final worldState = debugState['world_state'] as Map? ?? {};
     final charStates = debugState['char_states'] as Map? ?? {};
+    final l10n = AppLocalizations.of(context);
 
     // character_id → 표시 이름
     // 주인공/플레이어: 닉네임, 임시 캐릭터: role_hint (임시)
@@ -42,7 +43,7 @@ class GameDebugSheet extends ConsumerWidget {
       }
       if (charIdToName.containsKey(id)) return charIdToName[id]!;
       final hint = cs?['role_hint']?.toString() ?? '';
-      return hint.isNotEmpty ? '$hint (임시)' : id;
+      return hint.isNotEmpty ? l10n.gameDebugTempCharSuffix(hint) : id;
     }
 
     // event_id → 표시 이름 (없으면 id 그대로)
@@ -84,7 +85,7 @@ class GameDebugSheet extends ConsumerWidget {
     final region = site?['region']?.toString() ?? '';
     final place = site?['place']?.toString() ?? '';
 
-    final stageNames = EventStage.values.map((s) => s.label).toList();
+    final stageNames = EventStage.values.map((s) => s.label(l10n)).toList();
 
     final eventsState = (worldState['events'] as Map?) ?? {};
     final activeIds = List<String>.from(worldState['active_event_ids'] ?? []);
@@ -119,7 +120,7 @@ class GameDebugSheet extends ConsumerWidget {
     final scTime = stateChanges['current_time'] as Map?;
     final scSite = stateChanges['current_site'] as Map?;
 
-    if (scOutcome.isNotEmpty) scLines.add('결과: $scOutcome');
+    if (scOutcome.isNotEmpty) scLines.add(l10n.gameDebugOutcomeLine(scOutcome));
     if (scTime != null) {
       final tv = [
         scTime['year'],
@@ -127,14 +128,14 @@ class GameDebugSheet extends ConsumerWidget {
         scTime['day_of_week'],
         scTime['time_period'],
       ].where((v) => v != null && v.toString().isNotEmpty).join(' ');
-      if (tv.isNotEmpty) scLines.add('시간→ $tv');
+      if (tv.isNotEmpty) scLines.add(l10n.gameDebugTimeArrowLine(tv));
     }
     if (scSite != null) {
       final sv = [
         scSite['region'],
         scSite['place'],
       ].where((v) => v != null && v.toString().isNotEmpty).join(' > ');
-      if (sv.isNotEmpty) scLines.add('장소→ $sv');
+      if (sv.isNotEmpty) scLines.add(l10n.gameDebugPlaceArrowLine(sv));
     }
     for (final entry in scCharStates.entries) {
       final cs = entry.value as Map? ?? {};
@@ -161,21 +162,24 @@ class GameDebugSheet extends ConsumerWidget {
       );
       if (nonZeroEmo.isNotEmpty)
         parts.add(
-          '감정(${nonZeroEmo.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+          l10n.gameDebugParenLine(l10n.gameDebugEmotionLabel,
+              nonZeroEmo.map((e) => '${e.key}:${signed(e.value)}').join('/')),
         );
       final nonZeroEn = enDelta.entries.where(
         (e) => (num.tryParse(e.value.toString()) ?? 0) != 0,
       );
       if (nonZeroEn.isNotEmpty)
         parts.add(
-          '에너지(${nonZeroEn.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+          l10n.gameDebugParenLine(l10n.gameDebugEnergyLabel,
+              nonZeroEn.map((e) => '${e.key}:${signed(e.value)}').join('/')),
         );
       final nonZeroImp = impDelta.entries.where(
         (e) => (num.tryParse(e.value.toString()) ?? 0) != 0,
       );
       if (nonZeroImp.isNotEmpty)
         parts.add(
-          '장애(${nonZeroImp.map((e) => '${e.key}:${signed(e.value)}').join('/')})',
+          l10n.gameDebugParenLine(l10n.gameDebugImpairmentLabel,
+              nonZeroImp.map((e) => '${e.key}:${signed(e.value)}').join('/')),
         );
       for (final rel in relDelta.entries) {
         final relMap = rel.value is Map
@@ -197,19 +201,21 @@ class GameDebugSheet extends ConsumerWidget {
           loc['region'],
           loc['place'],
         ].where((v) => v != null && v.toString().isNotEmpty).join(' > ');
-        if (locStr.isNotEmpty) parts.add('위치→$locStr');
+        if (locStr.isNotEmpty) parts.add(l10n.gameDebugLocationArrowLine(locStr));
       }
       if (app != null) {
         final appParts = <String>[];
         if (app['outfit'] != null && app['outfit'].toString().isNotEmpty)
-          appParts.add('복장:${app['outfit']}');
+          appParts.add(l10n.gameDebugOutfitLine(app['outfit'].toString()));
         if (app['hair'] != null && app['hair'].toString().isNotEmpty)
-          appParts.add('헤어:${app['hair']}');
-        if (appParts.isNotEmpty) parts.add('외형(${appParts.join('/')})');
+          appParts.add(l10n.gameDebugHairLine(app['hair'].toString()));
+        if (appParts.isNotEmpty) {
+          parts.add(l10n.gameDebugParenLine(l10n.gameDebugAppearanceLabel, appParts.join('/')));
+        }
       }
-      if (secret.isNotEmpty) parts.add('비밀:$secret');
+      if (secret.isNotEmpty) parts.add(l10n.gameDebugSecretLine(secret));
       scLines.add(
-        '${resolveChar(entry.key, cs)}: ${parts.isEmpty ? '변화없음' : parts.join(' / ')}',
+        '${resolveChar(entry.key, cs)}: ${parts.isEmpty ? l10n.gameDebugNoChangeCompact : parts.join(' / ')}',
       );
     }
     final activated = scEventUpdates.entries
@@ -218,20 +224,21 @@ class GameDebugSheet extends ConsumerWidget {
         .toList();
     if (activated.isNotEmpty) {
       scLines.add(
-        '사건활성화: ${activated.map((id) => resolveEvent(id.toString())).join(", ")}',
+        l10n.gameDebugEventActivatedLine(
+            activated.map((id) => resolveEvent(id.toString())).join(", ")),
       );
     }
-    if (scLines.isEmpty) scLines.add('변화 없음');
+    if (scLines.isEmpty) scLines.add(l10n.gameDebugNoChanges);
 
     // stage_advances 섹션 라인 구성
     final saLines = stageAdvances.isEmpty
-        ? ['단계 변경 없음']
+        ? [l10n.gameDebugNoStageChanges]
         : stageAdvances.map((item) {
             final m = item as Map? ?? {};
             final evId = m['event_id']?.toString() ?? '?';
             final prev = m['prev_stage'];
             final curr = m['curr_stage'];
-            return '${resolveEvent(evId)}: ${prev}단계 → ${curr}단계';
+            return l10n.gameDebugStageTransition(resolveEvent(evId), '$prev', '$curr');
           }).toList();
 
     return DraggableScrollableSheet(
@@ -258,18 +265,21 @@ class GameDebugSheet extends ConsumerWidget {
             context,
             AppLocalizations.of(context).gameDebugTimePlaceSection,
             [
-              '시간: ${timeStr.isEmpty ? AppLocalizations.of(context).gameDebugUnset : timeStr}',
-              '장소: ${[region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty ? AppLocalizations.of(context).gameDebugUnset : [region, place].where((s) => s.isNotEmpty).join(' > ')}',
+              l10n.gameDebugTimeLine(timeStr.isEmpty ? l10n.gameDebugUnset : timeStr),
+              l10n.gameDebugPlaceLine([region, place].where((s) => s.isNotEmpty).join(' > ').isEmpty
+                  ? l10n.gameDebugUnset
+                  : [region, place].where((s) => s.isNotEmpty).join(' > ')),
             ],
           ),
           const SizedBox(height: 10),
-          _debugSection(context, '참조 씬', [
-            '씬 ID: ${referencedSceneId ?? '없음'}',
+          _debugSection(context, l10n.gameDebugReferencedSceneSection, [
+            l10n.gameDebugSceneIdLine(referencedSceneId ?? l10n.none),
             if (referencedScenePosition != null)
-              '위치: ${(referencedScenePosition * 100).toStringAsFixed(1)}%',
+              l10n.gameDebugScenePositionLine(
+                  (referencedScenePosition * 100).toStringAsFixed(1)),
           ]),
           const SizedBox(height: 10),
-          _debugSection(context, '프롬프트 캐릭터', () {
+          _debugSection(context, l10n.gameDebugPromptCharsSection, () {
             final canonical = List<String>.from(
               debugState['canonical_characters'] ?? [],
             );
@@ -277,8 +287,8 @@ class GameDebugSheet extends ConsumerWidget {
               debugState['chars_to_show'] ?? [],
             );
             return [
-              'canonical: ${canonical.isEmpty ? '없음' : canonical.map((n) => replaceIdsWithNames(n)).join(', ')}',
-              'chars_to_show: ${charsToShow.isEmpty ? '없음' : charsToShow.map((id) => resolveChar(id)).join(', ')}',
+              'canonical: ${canonical.isEmpty ? l10n.none : canonical.map((n) => replaceIdsWithNames(n)).join(', ')}',
+              'chars_to_show: ${charsToShow.isEmpty ? l10n.none : charsToShow.map((id) => resolveChar(id)).join(', ')}',
             ];
           }()),
           const SizedBox(height: 10),
@@ -289,7 +299,7 @@ class GameDebugSheet extends ConsumerWidget {
               final activeEntries = eventsState.entries
                   .where((e) => activeIds.contains(e.key))
                   .toList();
-              if (activeEntries.isEmpty) return ['활성화된 사건 없음'];
+              if (activeEntries.isEmpty) return [l10n.gameDebugNoActiveEvents];
               return [
                 for (final entry in activeEntries)
                   () {
@@ -305,7 +315,7 @@ class GameDebugSheet extends ConsumerWidget {
                     );
                     final similarity = (ev['similarity'] as num?)?.toDouble();
                     final simStr = similarity != null
-                        ? ' 유사도:${similarity.toStringAsFixed(2)}'
+                        ? ' ${l10n.gameDebugSimilarityLine(similarity.toStringAsFixed(2))}'
                         : '';
                     final summaryStr = stageSummary.isNotEmpty
                         ? ' "$stageSummary"'
@@ -323,7 +333,7 @@ class GameDebugSheet extends ConsumerWidget {
               final changedEntries = charStates.entries
                   .where((e) => scCharStates.containsKey(e.key))
                   .toList();
-              if (changedEntries.isEmpty) return ['상태 변화 없음'];
+              if (changedEntries.isEmpty) return [l10n.gameDebugNoStateChanges];
               return [
                 for (final entry in changedEntries)
                   () {
@@ -349,10 +359,10 @@ class GameDebugSheet extends ConsumerWidget {
                               .join(' > ')
                         : '';
                     final parts = [
-                      if (emoStr.isNotEmpty) '감정($emoStr)',
-                      if (enStr.isNotEmpty) '에너지($enStr)',
-                      if (impStr.isNotEmpty) '장애($impStr)',
-                      if (locStr.isNotEmpty) '위치($locStr)',
+                      if (emoStr.isNotEmpty) l10n.gameDebugParenLine(l10n.gameDebugEmotionLabel, emoStr),
+                      if (enStr.isNotEmpty) l10n.gameDebugParenLine(l10n.gameDebugEnergyLabel, enStr),
+                      if (impStr.isNotEmpty) l10n.gameDebugParenLine(l10n.gameDebugImpairmentLabel, impStr),
+                      if (locStr.isNotEmpty) l10n.gameDebugParenLine(l10n.gameDebugLocationLabel, locStr),
                     ];
                     return '${resolveChar(entry.key, cs)}: ${parts.join(' / ')}';
                   }(),
@@ -360,7 +370,7 @@ class GameDebugSheet extends ConsumerWidget {
             }(),
           ),
           const SizedBox(height: 10),
-          _debugSection(context, '캐릭터 관계', () {
+          _debugSection(context, l10n.gameDebugRelationshipsSection, () {
             final lines = <String>[];
             for (final charEntry in charStates.entries) {
               final cs = charEntry.value as Map? ?? {};
@@ -397,17 +407,17 @@ class GameDebugSheet extends ConsumerWidget {
                 final hostility = rv['악의'] ?? rv['hostility'];
                 final trust = rv['신뢰'] ?? rv['trust'];
                 final fear = rv['두려움'] ?? rv['fear'];
-                if (affection != null) parts.add('호의$affection');
-                if (hostility != null) parts.add('악의$hostility');
-                if (trust != null) parts.add('신뢰$trust');
-                if (fear != null) parts.add('두려움$fear');
+                if (affection != null) parts.add('${l10n.ugcTriggerRelationAffection}$affection');
+                if (hostility != null) parts.add('${l10n.ugcTriggerRelationHostility}$hostility');
+                if (trust != null) parts.add('${l10n.ugcTriggerRelationTrust}$trust');
+                if (fear != null) parts.add('${l10n.ugcTriggerRelationFear}$fear');
                 if (parts.isNotEmpty) {
                   final targetName = resolveChar(relEntry.key);
                   lines.add('$charName→$targetName: ${parts.join(' ')}');
                 }
               }
             }
-            return lines.isEmpty ? ['관계 변화 없음'] : lines;
+            return lines.isEmpty ? [l10n.gameDebugNoRelationshipChanges] : lines;
           }()),
           const SizedBox(height: 10),
           _debugSection(
@@ -416,27 +426,27 @@ class GameDebugSheet extends ConsumerWidget {
             [
               () {
                 final bgm = debugState['bgm_hint'] as Map?;
-                if (bgm == null) return '🎵 BGM: 없음';
+                if (bgm == null) return l10n.gameDebugBgmNone;
                 final trackType = bgm['track_type'] ?? 'unknown';
                 final url = bgm['url'] as String? ?? '';
                 final shortUrl = url.length > 30
                     ? '...${url.substring(url.length - 30)}'
                     : url;
                 final action = bgm['action'] ?? 'play';
-                return '🎵 BGM: [$trackType] $shortUrl ($action)';
+                return l10n.gameDebugBgmLine('$trackType', shortUrl, '$action');
               }(),
               () {
                 final sfx = (debugState['sfx_hints'] as List? ?? []);
-                return '🔊 SFX: ${sfx.isEmpty ? "없음" : sfx.join(", ")}';
+                return l10n.gameDebugSfxLine(sfx.isEmpty ? l10n.none : sfx.join(", "));
               }(),
               () {
                 final tts = (debugState['tts_configs'] as List? ?? []);
-                if (tts.isEmpty) return '🗣 TTS: 없음';
+                if (tts.isEmpty) return l10n.gameDebugTtsNone;
                 return tts
                     .map((t) {
                       final charId = t['character_id'] ?? '';
                       final vp = t['voice_profile'] as Map?;
-                      if (vp == null) return '🗣 TTS: $charId (기본)';
+                      if (vp == null) return l10n.gameDebugTtsDefault('$charId');
                       return '🗣 TTS: $charId tone=${vp['tone']} pitch=${vp['pitch']} speed=${vp['speed']}';
                     })
                     .join('\n');
@@ -444,9 +454,9 @@ class GameDebugSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 10),
-          _debugSection(context, '상태 변화 (raw)', scLines),
+          _debugSection(context, l10n.gameDebugRawStateChangesSection, scLines),
           const SizedBox(height: 10),
-          _debugSection(context, '스테이지 변화', saLines),
+          _debugSection(context, l10n.gameDebugStageChangesSection, saLines),
         ],
       ),
     );

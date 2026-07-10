@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 class NoticeDetailScreen extends StatelessWidget {
   final Map<String, dynamic> notice;
@@ -27,7 +28,7 @@ class NoticeDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.colors.scaffoldBg,
       appBar: AppBar(
-        title: const Text('공지사항'),
+        title: Text(AppLocalizations.of(context).noticeTitle),
         backgroundColor: context.colors.appBarBg,
       ),
       body: SingleChildScrollView(
@@ -45,7 +46,7 @@ class NoticeDetailScreen extends StatelessWidget {
                   border: Border.all(color: context.colors.error),
                 ),
                 child: Text(
-                  '중요 공지',
+                  AppLocalizations.of(context).noticeImportantNotice,
                   style: TextStyle(
                     color: context.colors.error,
                     fontSize: 11,

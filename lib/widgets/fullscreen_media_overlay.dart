@@ -8,6 +8,7 @@ import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 /// Fullscreen overlay shown after image or video generation completes.
 ///
@@ -102,13 +103,13 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('갤러리에 저장되었습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaSavedToGallery)),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('다운로드에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mediaDownloadFailed)),
         );
       }
     } finally {
@@ -227,7 +228,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                               size: 13, color: context.colors.warning),
                           const SizedBox(width: 4),
                           Text(
-                            '생성 후 24시간 이내 다운로드 및 조회 가능',
+                            AppLocalizations.of(context).mediaAvailability24h,
                             style: TextStyle(
                               color: context.colors.warning,
                               fontSize: 12,
@@ -255,7 +256,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '파티 공유',
+                                AppLocalizations.of(context).mediaPartyShare,
                                 style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
                               ),
                             ],
@@ -276,7 +277,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                                       color: context.colors.textSecondary),
                                 )
                               : const Icon(Icons.download_outlined, size: 18),
-                          label: const Text('다운로드'),
+                          label: Text(AppLocalizations.of(context).mediaDownloadButton),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: context.colors.textPrimary,
                             side: BorderSide(color: context.colors.textDisabled),
@@ -291,7 +292,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                         Expanded(
                           child: ElevatedButton.icon(
                             icon: const Icon(Icons.check, size: 18),
-                            label: const Text('적용'),
+                            label: Text(AppLocalizations.of(context).mediaApplyButton),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: context.colors.accent,
                               foregroundColor: context.colors.textPrimary,

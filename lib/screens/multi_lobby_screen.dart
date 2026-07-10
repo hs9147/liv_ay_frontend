@@ -285,8 +285,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   }
 
   String _formatTimeLimit(int seconds) {
-    if (seconds >= 3600) return '${seconds ~/ 3600}시간';
-    return '${seconds ~/ 60}분';
+    final l10n = AppLocalizations.of(context);
+    if (seconds >= 3600) return l10n.durationHoursLabel((seconds ~/ 3600).toString());
+    return l10n.durationMinutesLabel((seconds ~/ 60).toString());
   }
 
   void _goToGame(String instanceId, String partyId) {
@@ -408,7 +409,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                room != null ? '멀티플레이 방' : AppLocalizations.of(context).multiLobbyAppbarTitle,
+                room != null
+                    ? AppLocalizations.of(context).multiLobbyRoomAppbarTitle
+                    : AppLocalizations.of(context).multiLobbyAppbarTitle,
                 style: TextStyle(color: context.colors.textPrimary),
               ),
               if (_contentTitle != null && _contentTitle!.isNotEmpty)
@@ -550,7 +553,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             maxLength: 30,
             style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
             decoration: InputDecoration(
-              hintText: '방 제목 (선택)',
+              hintText: AppLocalizations.of(context).multiLobbyRoomNameHintOptional,
               hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 13),
               counterText: '',
               filled: true,
@@ -626,7 +629,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                   size: 18,
                 ),
                 label: Text(
-                  _isPublic ? '공개' : '비공개',
+                  _isPublic
+                      ? AppLocalizations.of(context).public
+                      : AppLocalizations.of(context).private,
                   style: TextStyle(color: context.colors.textSecondary),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -679,7 +684,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           // 공개 방 목록
           Row(
             children: [
-              Text('입장 가능한 방',
+              Text(AppLocalizations.of(context).multiLobbyAvailableRooms,
                   style: TextStyle(color: context.colors.textTertiary, fontSize: 13)),
               const Spacer(),
               if (_loadingPublicRooms)
@@ -699,7 +704,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           if (_publicRooms.isEmpty && !_loadingPublicRooms)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('대기 중인 방이 없습니다.',
+              child: Text(AppLocalizations.of(context).multiLobbyNoWaitingRooms,
                   style: TextStyle(color: context.colors.textHint, fontSize: 12)),
             )
           else
@@ -777,7 +782,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ],
         ),
         subtitle: Text(
-          '$players / $maxPlayers 명',
+          AppLocalizations.of(context).multiLobbyPlayersCount(
+              players.toString(), maxPlayers.toString()),
           style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
         ),
         trailing: ElevatedButton(
@@ -788,8 +794,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                       .read(multiGameProvider.notifier)
                       .joinRoomById(instanceId);
                   if (!ok && mounted) {
-                    final err =
-                        ref.read(multiGameProvider).error?.localizedMessage(context) ?? '입장 실패';
+                    final err = ref.read(multiGameProvider).error?.localizedMessage(context) ??
+                        AppLocalizations.of(context).multiLobbyJoinFailed;
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(err)));
                   }
@@ -802,7 +808,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             disabledBackgroundColor: context.colors.divider,
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
-          child: Text(isFull ? '만원' : '입장'),
+          child: Text(isFull
+              ? AppLocalizations.of(context).multiLobbyFull
+              : AppLocalizations.of(context).multiLobbyEnterButton),
         ),
       ),
     );
@@ -859,7 +867,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                       children: [
                         Flexible(
                           child: Text(
-                            room.roomName.isNotEmpty ? room.roomName : '방 제목 설정',
+                            room.roomName.isNotEmpty
+                                ? room.roomName
+                                : AppLocalizations.of(context).multiLobbySetRoomName,
                             style: TextStyle(
                               color: room.roomName.isNotEmpty
                                   ? context.colors.textPrimary
@@ -969,7 +979,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               ),
               const SizedBox(width: 3),
               Text(
-                room.isPublic ? '공개' : '비공개',
+                room.isPublic
+                    ? AppLocalizations.of(context).public
+                    : AppLocalizations.of(context).private,
                 style: TextStyle(color: context.colors.textTertiary, fontSize: 11),
               ),
             ],
@@ -1090,7 +1102,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       icon: Icon(isReady ? Icons.check_circle : Icons.radio_button_unchecked,
           size: 20),
       label: Text(
-        isReady ? '준비 완료' : '준비',
+        isReady
+            ? AppLocalizations.of(context).multiLobbyReadyComplete
+            : AppLocalizations.of(context).multiLobbyReady,
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
       style: ElevatedButton.styleFrom(
@@ -1424,7 +1438,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.scaffoldBg,
-        title: Text('방 제목',
+        title: Text(l10n.multiLobbyRoomNameTitle,
             style: TextStyle(color: context.colors.textPrimary)),
         content: TextField(
           controller: ctrl,
@@ -1432,7 +1446,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           maxLength: 30,
           style: TextStyle(color: context.colors.textPrimary),
           decoration: InputDecoration(
-            hintText: '방 제목 입력',
+            hintText: l10n.multiLobbyRoomNameInputHint,
             hintStyle: TextStyle(color: context.colors.textDisabled),
             counterText: '',
             filled: true,
@@ -1883,7 +1897,7 @@ class _RoomSettingsSheetState extends State<_RoomSettingsSheet> {
             if (_gameMode == 'sync') ...[
               // 턴 제한 시간
               _sectionLabel(
-                  '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? "${_turnTimeLimit ~/ 60}분" : "${_turnTimeLimit ~/ 3600}시간"}'),
+                  '${l10n.multiLobbyTurnTimeLimit}: ${_turnTimeLimit < 3600 ? l10n.durationMinutesLabel((_turnTimeLimit ~/ 60).toString()) : l10n.durationHoursLabel((_turnTimeLimit ~/ 3600).toString())}'),
               Slider(
                 value: _timeToIndex(_turnTimeLimit).toDouble(),
                 min: 0,

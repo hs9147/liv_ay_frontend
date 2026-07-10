@@ -55,10 +55,10 @@ class ProfileScreen extends ConsumerWidget {
             color: context.colors.cardBg,
             child: ListTile(
               leading: Icon(Icons.favorite_outline, color: context.colors.accent),
-              title: Text('선호 카테고리', style: TextStyle(color: context.colors.textPrimary)),
+              title: Text(l10n.profileCategoryPrefTitle, style: TextStyle(color: context.colors.textPrimary)),
               trailing: _PreferenceChips(
                 options: const ['all', 'female', 'male'],
-                labels: const ['무관', '여성향', '남성향'],
+                labels: [l10n.profileCategoryAll, l10n.profileCategoryFemale, l10n.profileCategoryMale],
                 selected: user.preferredCategory,
                 onChanged: (v) => _savePreference(context, ref, category: v),
               ),
@@ -71,10 +71,10 @@ class ProfileScreen extends ConsumerWidget {
             color: context.colors.cardBg,
             child: ListTile(
               leading: Icon(Icons.sports_esports_outlined, color: context.colors.accent),
-              title: Text('플레이 방식', style: TextStyle(color: context.colors.textPrimary)),
+              title: Text(l10n.profilePlayModeTitle, style: TextStyle(color: context.colors.textPrimary)),
               trailing: _PreferenceChips(
                 options: const ['all', 'single', 'multi'],
-                labels: const ['모두', '싱글', '멀티'],
+                labels: [l10n.profilePlayModeAll, l10n.profilePlayModeSingle, l10n.profilePlayModeMulti],
                 selected: user.preferredPlayMode,
                 onChanged: (v) => _savePreference(context, ref, playMode: v),
               ),
@@ -135,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
               color: context.colors.cardBg,
               child: ListTile(
                 leading: Icon(Icons.lock_outline, color: context.colors.accent),
-                title: Text('비밀번호 변경', style: TextStyle(color: context.colors.textPrimary)),
+                title: Text(l10n.profileChangePasswordTitle, style: TextStyle(color: context.colors.textPrimary)),
                 trailing: Icon(Icons.chevron_right, color: context.colors.textTertiary),
                 onTap: () => _showChangePasswordDialog(context),
               ),
@@ -391,7 +391,7 @@ class ProfileScreen extends ConsumerWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('설정 저장에 실패했습니다.')),
+          SnackBar(content: Text(AppLocalizations.of(context).profileSavePreferenceFailed)),
         );
       }
     }
@@ -438,15 +438,15 @@ class ProfileScreen extends ConsumerWidget {
               final confirmPw = confirmPwCtrl.text;
 
               if (currentPw.isEmpty || newPw.isEmpty || confirmPw.isEmpty) {
-                setState(() => errorMsg = '모든 필드를 입력해 주세요.');
+                setState(() => errorMsg = l10n.profileChangePasswordFillAll);
                 return;
               }
               if (newPw.length < 6) {
-                setState(() => errorMsg = '새 비밀번호는 6자 이상이어야 합니다.');
+                setState(() => errorMsg = l10n.profileChangePasswordTooShort);
                 return;
               }
               if (newPw != confirmPw) {
-                setState(() => errorMsg = '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+                setState(() => errorMsg = l10n.profileChangePasswordConfirmMismatch);
                 return;
               }
 
@@ -468,12 +468,12 @@ class ProfileScreen extends ConsumerWidget {
                   if (dialogCtx.mounted) {
                     Navigator.pop(dialogCtx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('비밀번호가 성공적으로 변경되었습니다.')),
+                      SnackBar(content: Text(l10n.profileChangePasswordSuccess)),
                     );
                   }
                 } else {
                   setState(() {
-                    errorMsg = '사용자 정보를 찾을 수 없습니다.';
+                    errorMsg = l10n.profileChangePasswordUserNotFound;
                     loading = false;
                   });
                 }
@@ -481,24 +481,24 @@ class ProfileScreen extends ConsumerWidget {
                 setState(() {
                   loading = false;
                   if (e.code == 'wrong-password') {
-                    errorMsg = '현재 비밀번호가 올바르지 않습니다.';
+                    errorMsg = l10n.profileChangePasswordWrongCurrent;
                   } else if (e.code == 'weak-password') {
-                    errorMsg = '새 비밀번호가 너무 취약합니다.';
+                    errorMsg = l10n.profileChangePasswordTooWeak;
                   } else {
-                    errorMsg = '비밀번호 변경 실패: ${e.message}';
+                    errorMsg = l10n.profileChangePasswordFailed(e.message ?? '');
                   }
                 });
               } catch (e) {
                 setState(() {
                   loading = false;
-                  errorMsg = '오류가 발생했습니다. 다시 시도해 주세요.';
+                  errorMsg = l10n.profileChangePasswordRetry;
                 });
               }
             }
 
             return AlertDialog(
               backgroundColor: context.colors.dialogBg,
-              title: Text('비밀번호 변경', style: TextStyle(color: context.colors.textPrimary)),
+              title: Text(l10n.profileChangePasswordTitle, style: TextStyle(color: context.colors.textPrimary)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -508,9 +508,9 @@ class ProfileScreen extends ConsumerWidget {
                       obscureText: true,
                       style: TextStyle(color: context.colors.textPrimary),
                       decoration: InputDecoration(
-                        labelText: '현재 비밀번호',
+                        labelText: l10n.profileChangePasswordCurrentLabel,
                         labelStyle: TextStyle(color: context.colors.textSecondary),
-                        hintText: '현재 비밀번호를 입력해 주세요.',
+                        hintText: l10n.profileChangePasswordCurrentHint,
                         hintStyle: TextStyle(color: context.colors.textDisabled),
                       ),
                     ),
@@ -520,9 +520,9 @@ class ProfileScreen extends ConsumerWidget {
                       obscureText: true,
                       style: TextStyle(color: context.colors.textPrimary),
                       decoration: InputDecoration(
-                        labelText: '새 비밀번호',
+                        labelText: l10n.profileChangePasswordNewLabel,
                         labelStyle: TextStyle(color: context.colors.textSecondary),
-                        hintText: '새 비밀번호를 입력해 주세요.',
+                        hintText: l10n.profileChangePasswordNewHint,
                         hintStyle: TextStyle(color: context.colors.textDisabled),
                       ),
                     ),
@@ -532,9 +532,9 @@ class ProfileScreen extends ConsumerWidget {
                       obscureText: true,
                       style: TextStyle(color: context.colors.textPrimary),
                       decoration: InputDecoration(
-                        labelText: '새 비밀번호 확인',
+                        labelText: l10n.profileChangePasswordConfirmLabel,
                         labelStyle: TextStyle(color: context.colors.textSecondary),
-                        hintText: '새 비밀번호를 다시 입력해 주세요.',
+                        hintText: l10n.profileChangePasswordConfirmHint,
                         hintStyle: TextStyle(color: context.colors.textDisabled),
                       ),
                     ),
@@ -561,7 +561,7 @@ class ProfileScreen extends ConsumerWidget {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text('변경', style: TextStyle(color: context.colors.accent)),
+                      : Text(l10n.profileChangePasswordSubmit, style: TextStyle(color: context.colors.accent)),
                 ),
               ],
             );

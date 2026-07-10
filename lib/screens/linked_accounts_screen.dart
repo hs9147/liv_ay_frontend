@@ -458,7 +458,9 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              '5보석이 지급되었습니다! 잔액: ${res['gem_balance']}',
+                              l10n.linkedPhoneRewardGranted(
+                                res['gem_balance'].toString(),
+                              ),
                             ),
                           ),
                         );
@@ -467,8 +469,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                       final code = e.response?.statusCode;
                       if (mounted) {
                         final msg = code == 409
-                            ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
-                            : '전화번호 인증을 다시 시도해 주세요.';
+                            ? l10n.linkedPhoneVerifyErrorDuplicate
+                            : l10n.linkedPhoneVerifyErrorGeneric;
                         ScaffoldMessenger.of(
                           context,
                         ).showSnackBar(SnackBar(content: Text(msg)));
@@ -542,7 +544,11 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 if (mounted && res['reward_granted'] == true) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('5보석이 지급되었습니다! 잔액: ${res['gem_balance']}'),
+                      content: Text(
+                        l10n.linkedPhoneRewardGranted(
+                          res['gem_balance'].toString(),
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -551,8 +557,8 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
                 if (ctx.mounted) {
                   setSheet(() {
                     sheetError = code == 409
-                        ? '인증할 수 없는 번호입니다. 다른 번호를 사용해 주세요.'
-                        : '전화번호 인증을 다시 시도해 주세요.';
+                        ? l10n.linkedPhoneVerifyErrorDuplicate
+                        : l10n.linkedPhoneVerifyErrorGeneric;
                     sheetLoading = false;
                   });
                 }

@@ -98,7 +98,7 @@ Widget _buildCounter(BuildContext context, int current, int minimum) {
   return Align(
     alignment: Alignment.centerRight,
     child: Text(
-      '$minimum${AppLocalizations.of(context).ugcExtractProgressCharUnit} 이상',
+      AppLocalizations.of(context).charCountMinimum(minimum.toString()),
       style: TextStyle(
         color: context.colors.error,
         fontSize: 11,

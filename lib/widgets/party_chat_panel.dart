@@ -592,7 +592,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       unselectedLabelColor: context.colors.textDisabled,
       indicatorColor: context.colors.accent,
       tabs: [
-        const Tab(text: '파티 채팅'),
+        Tab(text: AppLocalizations.of(context).partyChatTabLabel),
         Tab(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -707,7 +707,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             : TextButton(
                 onPressed: _loadOlderParty,
                 child: Text(
-                  '더 이전 메시지 불러오기',
+                  AppLocalizations.of(context).partyChatLoadOlderMessages,
                   style: TextStyle(
                     color: context.colors.textDisabled,
                     fontSize: 12,
@@ -752,7 +752,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (others.isEmpty) {
       return Center(
         child: Text(
-          '같은 룸의 다른 플레이어가 없습니다.',
+          AppLocalizations.of(context).partyChatNoOtherPlayers,
           style: TextStyle(color: context.colors.textDisabled, fontSize: 13),
         ),
       );
@@ -773,7 +773,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         final last = _lastDmByPeer[p.uid];
         final preview = last == null
             ? null
-            : '${last.senderUid == widget.myUid ? '나: ' : ''}${last.content}';
+            : '${last.senderUid == widget.myUid ? "${AppLocalizations.of(context).sessionMeBadge}: " : ''}${last.content}';
         return ListTile(
           leading: CircleAvatar(
             backgroundColor: context.colors.divider,
@@ -869,7 +869,9 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         .map((m) => widget.room.roomPlayers[m.uid]?.nickname ?? '')
         .where((n) => n.isNotEmpty)
         .firstOrNull;
-    return firstNick != null ? '($firstNick 파티)' : '(파티)';
+    return firstNick != null
+        ? AppLocalizations.of(context).partyChatPartyLabelWithNick(firstNick)
+        : AppLocalizations.of(context).partyChatPartyLabel;
   }
 
   String _displayName(ChatMessage msg) {
@@ -1099,7 +1101,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                     ),
                   ),
                   child: Text(
-                    '내 미디어',
+                    AppLocalizations.of(context).partyChatMyMedia,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: _mediaSubTab == 0
@@ -1130,7 +1132,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                     ),
                   ),
                   child: Text(
-                    '파티 공유',
+                    AppLocalizations.of(context).mediaPartyShare,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: _mediaSubTab == 1
@@ -1158,7 +1160,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (items.isEmpty) {
       return Center(
         child: Text(
-          '생성한 미디어가 없습니다.',
+          AppLocalizations.of(context).partyChatNoGeneratedMedia,
           style: TextStyle(color: context.colors.textDisabled, fontSize: 13),
         ),
       );
@@ -1187,7 +1189,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (_partyMedia.isEmpty) {
       return Center(
         child: Text(
-          '공유된 미디어가 없습니다.',
+          AppLocalizations.of(context).partyChatNoSharedMedia,
           style: TextStyle(color: context.colors.textDisabled, fontSize: 13),
         ),
       );
@@ -1297,7 +1299,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
               controller: _msgController,
               style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
               decoration: InputDecoration(
-                hintText: '메시지 입력...',
+                hintText: AppLocalizations.of(context).partyChatMessageHint,
                 hintStyle: TextStyle(
                   color: context.colors.textHint,
                   fontSize: 13,

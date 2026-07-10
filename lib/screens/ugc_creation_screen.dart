@@ -1161,7 +1161,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (!syncOk) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('작품 저장에 실패했습니다. 먼저 저장해주세요.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmSaveRequiredError)),
         );
       }
       return;
@@ -1173,7 +1173,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (bgmType == 'character' && charInput?.characterId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('캐릭터 ID를 찾을 수 없습니다. 다시 시도해주세요.')),
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmCharacterIdNotFound)),
         );
       }
       return;
@@ -1509,7 +1509,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               (c) => SimpleDialogOption(
                 onPressed: () => Navigator.pop(ctx, c),
                 child: Text(
-                  c.name.trim().isEmpty ? '(이름 없음)' : c.name.trim(),
+                  c.name.trim().isEmpty ? l10n.ugcCharUnnamed : c.name.trim(),
                   style: TextStyle(color: context.colors.textSecondary),
                 ),
               ),
@@ -1519,8 +1519,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     );
     if (target == null || !mounted) return;
 
-    final aName = source.name.trim().isEmpty ? '(이름 없음)' : source.name.trim();
-    final bName = target.name.trim().isEmpty ? '(이름 없음)' : target.name.trim();
+    final aName = source.name.trim().isEmpty ? l10n.ugcCharUnnamed : source.name.trim();
+    final bName = target.name.trim().isEmpty ? l10n.ugcCharUnnamed : target.name.trim();
 
     // Step 2: 확인 다이얼로그
     final confirmed = await showDialog<bool>(
@@ -2519,11 +2519,11 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
         title: Text(
-          isCloseup ? '클로즈업 이미지 변경' : AppLocalizations.of(context).ugcCharImageModTitle,
+          isCloseup ? AppLocalizations.of(context).ugcCharCloseupModTitle : AppLocalizations.of(context).ugcCharImageModTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Text(
-          isCloseup ? '보관함에서 이 캐릭터의 클로즈업 이미지를 불러오시겠습니까?' : AppLocalizations.of(context).ugcCharImageModQuestion,
+          isCloseup ? AppLocalizations.of(context).ugcCharCloseupModQuestion : AppLocalizations.of(context).ugcCharImageModQuestion,
           style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
@@ -2540,7 +2540,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              isCloseup ? '변경하기' : AppLocalizations.of(context).ugcCharImageModButton,
+              isCloseup ? AppLocalizations.of(context).ugcCharCloseupModButton : AppLocalizations.of(context).ugcCharImageModButton,
               style: TextStyle(color: context.colors.textPrimary),
             ),
           ),
@@ -4544,7 +4544,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '5000자 이하 무료 추출',
+              AppLocalizations.of(context).ugcFreeExtractLimit,
               style: TextStyle(
                 color: context.colors.textDisabled,
                 fontSize: 11,
@@ -5349,7 +5349,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         if (currentUrl != null && currentUrl.isNotEmpty && !_audioCatalog.any((i) => i['url'] == currentUrl))
           DropdownMenuItem<String?>(
             value: currentUrl,
-            child: Text('AI 생성 BGM', style: TextStyle(color: context.colors.accent)),
+            child: Text(AppLocalizations.of(context).ugcBgmAiGenerated, style: TextStyle(color: context.colors.accent)),
           ),
         for (final item in _audioCatalog)
           DropdownMenuItem<String?>(
@@ -5747,7 +5747,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       .map(
                         (p) => DropdownMenuItem(
                           value: p,
-                          child: Text('${p.index} ${p.label}'),
+                          child: Text('${p.index} ${p.label(AppLocalizations.of(context))}'),
                         ),
                       )
                       .toList(),
@@ -5780,25 +5780,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       ('anger', AppLocalizations.of(context).ugcEmotionAnger),
       ('sadness', AppLocalizations.of(context).ugcEmotionSadness),
       ('pleasure', AppLocalizations.of(context).ugcEmotionPleasure),
-      ('stamina', '체력'),
-      ('reason', '이성'),
-      ('will', '의지'),
-      ('injury', '부상'),
-      ('stress', '스트레스'),
-      ('fatigue', '피로'),
+      ('stamina', AppLocalizations.of(context).ugcStatStamina),
+      ('reason', AppLocalizations.of(context).ugcStatReason),
+      ('will', AppLocalizations.of(context).ugcStatWill),
+      ('injury', AppLocalizations.of(context).ugcStatInjury),
+      ('stress', AppLocalizations.of(context).ugcStatStress),
+      ('fatigue', AppLocalizations.of(context).ugcStatFatigue),
     ];
-    const relationOptions = [
-      ('affection', '호의'),
-      ('hostility', '악의'),
-      ('trust', '신뢰'),
-      ('fear', '두려움'),
+    final relationOptions = [
+      ('affection', AppLocalizations.of(context).ugcTriggerRelationAffection),
+      ('hostility', AppLocalizations.of(context).ugcTriggerRelationHostility),
+      ('trust', AppLocalizations.of(context).ugcTriggerRelationTrust),
+      ('fear', AppLocalizations.of(context).ugcTriggerRelationFear),
     ];
 
     final stageItems = EventStage.values
         .map(
           (s) => DropdownMenuItem<int>(
             value: s.index,
-            child: Text('${s.index} ${s.label}'),
+            child: Text('${s.index} ${s.label(AppLocalizations.of(context))}'),
           ),
         )
         .toList();
@@ -6617,7 +6617,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.cardBg,
         content: Text(
-          '${c.name}의 호칭 \'$title\'을 삭제하시겠습니까?',
+          AppLocalizations.of(context).ugcDeleteTitleConfirm(c.name, title),
           style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
@@ -6690,7 +6690,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             Row(
               children: [
                 Text(
-                  c.name.trim().isEmpty ? '캐릭터 ${i + 1}' : c.name.trim(),
+                  c.name.trim().isEmpty
+                      ? AppLocalizations.of(context).ugcCharDefaultName((i + 1).toString())
+                      : c.name.trim(),
                   style: TextStyle(
                     color: context.colors.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -7052,7 +7054,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '주인공',
+                                AppLocalizations.of(context).ugcCharProtagonistLabel,
                                 style: TextStyle(
                                   color: context.colors.textSecondary,
                                   fontSize: 12,
@@ -7698,7 +7700,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'NSFW 여부',
+                  AppLocalizations.of(context).ugcEvalNsfwLabel,
                   style: TextStyle(color: context.colors.textSecondary),
                 ),
                 Row(
@@ -7714,7 +7716,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      (_evalResult!['is_nsfw'] == true) ? 'NSFW' : '일반',
+                      (_evalResult!['is_nsfw'] == true)
+                          ? 'NSFW'
+                          : AppLocalizations.of(context).ugcEvalNsfwNormal,
                       style: TextStyle(
                         color: (_evalResult!['is_nsfw'] == true)
                             ? context.colors.warning
@@ -7780,7 +7784,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   Padding(
                     padding: EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\n콘텐츠의 NSFW 설정을 확인해 주세요.',
+                      AppLocalizations.of(context).ugcEvalNsfwBlockedWarning,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: context.colors.error,
@@ -8124,7 +8128,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       });
     } catch (e) {
       setState(() {
-        _errorMsg = '음악 기획안 생성에 실패했습니다: $e';
+        _errorMsg = AppLocalizations.of(context).ugcBgmPlanGenerationFailed('$e');
         _isLoadingPrompt = false;
       });
     }
@@ -8173,9 +8177,9 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       setState(() {
         _isGeneratingBgm = false;
         if (e.toString().contains('402') || e.toString().contains('INSUFFICIENT_GEM_BALANCE')) {
-          _errorMsg = '보석이 부족합니다. (필요 비용: 2보석)';
+          _errorMsg = AppLocalizations.of(context).ugcBgmInsufficientGem;
         } else {
-          _errorMsg = 'BGM 작곡에 실패했습니다: $e';
+          _errorMsg = AppLocalizations.of(context).ugcBgmCompositionFailed('$e');
         }
       });
     }
@@ -8195,10 +8199,16 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bool isTheme = widget.bgmType == 'theme';
-    final emotionLabels = {'희': '기쁨', '노': '분노', '애': '슬픔', '락': '즐거움'};
+    final emotionLabels = {
+      '희': l10n.ugcEmotionJoy,
+      '노': l10n.ugcEmotionAnger,
+      '애': l10n.ugcEmotionSadness,
+      '락': l10n.ugcEmotionPleasure,
+    };
     final targetLabel = isTheme
-        ? '메인 테마 BGM'
+        ? l10n.ugcBgmMainThemeLabel
         : '${widget.characterName} - ${emotionLabels[widget.emotion] ?? widget.emotion} BGM';
 
     return Container(
@@ -8225,7 +8235,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
             ),
             const SizedBox(height: 16),
             Text(
-              'AI BGM 작곡가',
+              l10n.ugcBgmComposerTitle,
               style: TextStyle(
                 color: context.colors.textPrimary,
                 fontSize: 18,
@@ -8267,7 +8277,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   const CircularProgressIndicator(),
                   const SizedBox(height: 16),
                   Text(
-                    'AI가 작품 컨텍스트를 분석하여\nBGM 기획안을 작성하고 있습니다...',
+                    l10n.ugcBgmPlanningInProgress,
                     style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
                     textAlign: TextAlign.center,
                   ),
@@ -8281,7 +8291,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   const CircularProgressIndicator(strokeWidth: 4),
                   const SizedBox(height: 16),
                   Text(
-                    'AI가 음악을 작곡하고 있습니다...\n(최대 3분 소요, 경과시간: $_elapsedSeconds초)',
+                    l10n.ugcBgmComposingInProgress(_elapsedSeconds.toString()),
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 14,
@@ -8291,7 +8301,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '멜로디 구성, 비트 메이킹, 악기 믹싱을 실시간 진행 중입니다.',
+                    l10n.ugcBgmComposingDetail,
                     style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
@@ -8306,7 +8316,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   Icon(Icons.check_circle_outline, color: context.colors.success, size: 64),
                   const SizedBox(height: 16),
                   Text(
-                    'AI BGM 생성 완료!',
+                    l10n.ugcBgmGenerationComplete,
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 16,
@@ -8324,11 +8334,11 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildPlanRow('곡 제목', _formatPlanValue(_titleLocal, _title)),
-                        _buildPlanRow('장르', _formatPlanValue(_genreLocal, _genre)),
-                        _buildPlanRow('스타일', _formatPlanValue(_styleLocal, _style)),
-                        _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
-                        _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
+                        _buildPlanRow(l10n.ugcBgmPlanSongTitle, _formatPlanValue(_titleLocal, _title)),
+                        _buildPlanRow(l10n.ugcBgmPlanGenre, _formatPlanValue(_genreLocal, _genre)),
+                        _buildPlanRow(l10n.ugcBgmPlanStyle, _formatPlanValue(_styleLocal, _style)),
+                        _buildPlanRow(l10n.ugcBgmPlanMood, _formatPlanValue(_moodLocal, _mood)),
+                        _buildPlanRow(l10n.ugcBgmPlanSongStructure, _formatPlanValue(_songStructureLocal, _songStructure)),
                       ],
                     ),
                   ),
@@ -8340,7 +8350,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     ),
                     icon: Icon(_isPlaying ? Icons.stop : Icons.play_arrow),
-                    label: Text(_isPlaying ? '정지' : '생성된 음악 듣기'),
+                    label: Text(_isPlaying ? l10n.ugcBgmStopButton : l10n.ugcBgmListenButton),
                     onPressed: _togglePlayback,
                   ),
                   const SizedBox(height: 24),
@@ -8352,7 +8362,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                         foregroundColor: context.colors.textSecondary,
                       ),
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('완료'),
+                      child: Text(l10n.complete),
                     ),
                   ),
                 ],
@@ -8368,11 +8378,11 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildPlanRow('곡 제목', _formatPlanValue(_titleLocal, _title)),
-                    _buildPlanRow('장르', _formatPlanValue(_genreLocal, _genre)),
-                    _buildPlanRow('스타일', _formatPlanValue(_styleLocal, _style)),
-                    _buildPlanRow('분위기', _formatPlanValue(_moodLocal, _mood)),
-                    _buildPlanRow('곡 구조', _formatPlanValue(_songStructureLocal, _songStructure)),
+                    _buildPlanRow(l10n.ugcBgmPlanSongTitle, _formatPlanValue(_titleLocal, _title)),
+                    _buildPlanRow(l10n.ugcBgmPlanGenre, _formatPlanValue(_genreLocal, _genre)),
+                    _buildPlanRow(l10n.ugcBgmPlanStyle, _formatPlanValue(_styleLocal, _style)),
+                    _buildPlanRow(l10n.ugcBgmPlanMood, _formatPlanValue(_moodLocal, _mood)),
+                    _buildPlanRow(l10n.ugcBgmPlanSongStructure, _formatPlanValue(_songStructureLocal, _songStructure)),
                   ],
                 ),
               ),
@@ -8382,7 +8392,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _fetchPromptPlan,
-                      child: const Text('다시 기획'),
+                      child: Text(l10n.ugcBgmReplanButton),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -8394,7 +8404,7 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
                         foregroundColor: context.colors.textPrimary,
                       ),
                       onPressed: _startComposition,
-                      child: const Text('BGM 작곡하기 (보석 2개)'),
+                      child: Text(l10n.ugcBgmComposeButton),
                     ),
                   ),
                 ],
@@ -8522,7 +8532,7 @@ class _BgmPreviewFloatingBarState extends State<BgmPreviewFloatingBar> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'BGM 미리듣기',
+                    AppLocalizations.of(context).ugcBgmPreviewTitle,
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 13,

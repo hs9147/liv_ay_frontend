@@ -233,15 +233,25 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Future<void> _showMatchResultDialog(Map<String, dynamic> result) async {
-    final rate = (result['match_rate'] as num?)?.toStringAsFixed(1) ?? '—';
-    final msg = result['message'] as String? ?? '';
+    final rateNum = (result['match_rate'] as num?)?.toDouble();
+    final rate = rateNum?.toStringAsFixed(1) ?? '—';
+    final l10n = AppLocalizations.of(context);
+    final msg = rateNum == null
+        ? ''
+        : rateNum >= 90
+            ? l10n.gameMatchRateExcellent
+            : rateNum >= 70
+                ? l10n.gameMatchRateGreat
+                : rateNum >= 50
+                    ? l10n.gameMatchRateHalf
+                    : l10n.gameMatchRateDifferent;
     await showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.colors.dialogBg,
         title: Text(
-          AppLocalizations.of(context).gameMatchRateTitle,
+          l10n.gameMatchRateTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
         content: Column(
@@ -266,7 +276,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).confirm),
+            child: Text(l10n.confirm),
           ),
         ],
       ),
@@ -951,7 +961,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       debugPrint('[Debug] _showDebugSheet error: $e\n$st');
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('디버그 시트 오류: $e')));
+      ).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).gameplayDebugSheetError('$e'))));
     }
   }
 
@@ -983,8 +994,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     final audio = ref.read(audioManagerProvider);
     if (audio.sfxVolume == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('볼륨이 0입니다'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).gameplayVolumeZero),
         ),
       );
       return;

@@ -544,7 +544,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ));
               },
               child: Text(
-                '뒤로가기',
+                AppLocalizations.of(context).goBack,
                 style: TextStyle(color: context.colors.textSecondary),
               ),
             ),
@@ -1763,7 +1763,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '더보기',
+                      AppLocalizations.of(context).seeMore,
                       style: TextStyle(
                         fontSize: 11,
                         color: context.colors.textDisabled,
@@ -2557,7 +2557,7 @@ class _PrivateBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        '비공개',
+        AppLocalizations.of(context).private,
         style: TextStyle(
           color: context.colors.textSecondary,
           fontSize: 9,

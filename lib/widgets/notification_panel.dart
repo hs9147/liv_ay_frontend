@@ -114,15 +114,16 @@ class _NotificationPanelState extends State<NotificationPanel> {
     final dt = DateTime.tryParse(iso);
     if (dt == null) return null;
     final diff = DateTime.now().toUtc().difference(dt);
+    final l10n = AppLocalizations.of(context);
     String label;
     if (diff.inMinutes < 1) {
-      label = '방금';
+      label = l10n.notifJustNow;
     } else if (diff.inHours < 1) {
-      label = '${diff.inMinutes}분';
+      label = l10n.notifMinutesAgo(diff.inMinutes.toString());
     } else if (diff.inDays < 1) {
-      label = '${diff.inHours}시간';
+      label = l10n.notifHoursAgo(diff.inHours.toString());
     } else {
-      label = '${diff.inDays}일';
+      label = l10n.notifDaysAgo(diff.inDays.toString());
     }
     return Text(label, style: TextStyle(color: context.colors.textDisabled, fontSize: 10));
   }
