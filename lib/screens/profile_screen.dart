@@ -53,10 +53,10 @@ class ProfileScreen extends ConsumerWidget {
           // 선호 카테고리
           Card(
             color: context.colors.cardBg,
-            child: ListTile(
-              leading: Icon(Icons.favorite_outline, color: context.colors.accent),
-              title: Text(l10n.profileCategoryPrefTitle, style: TextStyle(color: context.colors.textPrimary)),
-              trailing: _PreferenceChips(
+            child: _PreferenceRow(
+              icon: Icons.favorite_outline,
+              title: l10n.profileCategoryPrefTitle,
+              chips: _PreferenceChips(
                 options: const ['all', 'female', 'male'],
                 labels: [l10n.profileCategoryAll, l10n.profileCategoryFemale, l10n.profileCategoryMale],
                 selected: user.preferredCategory,
@@ -69,10 +69,10 @@ class ProfileScreen extends ConsumerWidget {
           // 플레이 방식
           Card(
             color: context.colors.cardBg,
-            child: ListTile(
-              leading: Icon(Icons.sports_esports_outlined, color: context.colors.accent),
-              title: Text(l10n.profilePlayModeTitle, style: TextStyle(color: context.colors.textPrimary)),
-              trailing: _PreferenceChips(
+            child: _PreferenceRow(
+              icon: Icons.sports_esports_outlined,
+              title: l10n.profilePlayModeTitle,
+              chips: _PreferenceChips(
                 options: const ['all', 'single', 'multi'],
                 labels: [l10n.profilePlayModeAll, l10n.profilePlayModeSingle, l10n.profilePlayModeMulti],
                 selected: user.preferredPlayMode,
@@ -591,11 +591,12 @@ class _PreferenceChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 4,
+      runSpacing: 4,
       children: [
-        for (int i = 0; i < options.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
+        for (int i = 0; i < options.length; i++)
           GestureDetector(
             onTap: () => onChanged(options[i]),
             child: Container(
@@ -625,8 +626,45 @@ class _PreferenceChips extends StatelessWidget {
               ),
             ),
           ),
-        ],
       ],
+    );
+  }
+}
+
+class _PreferenceRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Widget chips;
+
+  const _PreferenceRow({
+    required this.icon,
+    required this.title,
+    required this.chips,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: context.colors.accent),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(color: context.colors.textPrimary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(alignment: Alignment.centerRight, child: chips),
+        ],
+      ),
     );
   }
 }
