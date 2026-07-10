@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AudioManager {
@@ -82,14 +85,23 @@ class AudioManager {
     });
   }
 
-  /// TTS WAV 바이트를 data URI로 재생 (웹/모바일/데스크톱 공통). 재생 완료까지 대기.
+  /// TTS WAV 바이트를 재생. 재생 완료까지 대기.
   Future<void> playTtsBytes(List<int> bytes) async {
     final player = AudioPlayer();
+    File? tempFile;
     try {
       await _bgmPlayer.setVolume(_bgmVolume * 0.2);
-      await player.setAudioSource(
-        AudioSource.uri(Uri.dataFromBytes(bytes, mimeType: 'audio/wav')),
-      );
+      if (kIsWeb) {
+        await player.setAudioSource(
+          AudioSource.uri(Uri.dataFromBytes(bytes, mimeType: 'audio/wav')),
+        );
+      } else {
+        final tempDir = await getTemporaryDirectory();
+        final path = '${tempDir.path}/tts_${DateTime.now().millisecondsSinceEpoch}.wav';
+        tempFile = File(path);
+        await tempFile.writeAsBytes(bytes, flush: true);
+        await player.setAudioSource(AudioSource.file(tempFile.path));
+      }
       await player.setVolume(_sfxVolume);
       await player.play();
       await player.playerStateStream
@@ -98,6 +110,11 @@ class AudioManager {
     } finally {
       await _bgmPlayer.setVolume(_bgmVolume);
       await player.dispose();
+      if (tempFile != null) {
+        try {
+          await tempFile.delete();
+        } catch (_) {}
+      }
     }
   }
 

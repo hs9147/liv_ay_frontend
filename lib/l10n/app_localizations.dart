@@ -996,6 +996,10 @@ class AppLocalizations {
   String get ugcPlayableLabel => _t('ugcPlayableLabel');
   String get ugcCharImageGenButtonNew => _t('ugcCharImageGenButtonNew');
   String get ugcCharImageGenButtonRegen => _t('ugcCharImageGenButtonRegen');
+  String get ugcBgmGenButtonNew => _t('ugcBgmGenButtonNew');
+  String get ugcBgmGenButtonRegen => _t('ugcBgmGenButtonRegen');
+  String get ugcCharBgmGenButtonNew => _t('ugcCharBgmGenButtonNew');
+  String get ugcCharBgmGenButtonRegen => _t('ugcCharBgmGenButtonRegen');
   String get ugcCharCloseupGenTitle => _t('ugcCharCloseupGenTitle');
   String get ugcCharCloseupGenButtonNew => _t('ugcCharCloseupGenButtonNew');
   String get ugcCharCloseupGenButtonRegen => _t('ugcCharCloseupGenButtonRegen');
@@ -1726,6 +1730,10 @@ class AppLocalizations {
     'ugcPlayableLabel': '플레이 가능',
     'ugcCharImageGenButtonNew': 'AI로 캐릭터 이미지 생성 (💎1)',
     'ugcCharImageGenButtonRegen': '이미지 다시 생성 (💎1)',
+    'ugcBgmGenButtonNew': 'AI로 테마 BGM 생성 (💎2)',
+    'ugcBgmGenButtonRegen': '테마 BGM 다시 생성 (💎2)',
+    'ugcCharBgmGenButtonNew': 'AI로 캐릭터 BGM 생성 (💎2)',
+    'ugcCharBgmGenButtonRegen': '캐릭터 BGM 다시 생성 (💎2)',
     'ugcCharCloseupGenTitle': '클로즈업 이미지 생성',
     'ugcCharCloseupGenButtonNew': '클로즈업 이미지 생성 (💎1)',
     'ugcCharCloseupGenButtonRegen': '클로즈업 다시 생성 (💎1)',
@@ -2904,6 +2912,10 @@ class AppLocalizations {
     'ugcPlayableLabel': 'Playable',
     'ugcCharImageGenButtonNew': 'Generate Character Image (💎1)',
     'ugcCharImageGenButtonRegen': 'Regenerate Image (💎1)',
+    'ugcBgmGenButtonNew': 'Generate Theme BGM (💎2)',
+    'ugcBgmGenButtonRegen': 'Regenerate Theme BGM (💎2)',
+    'ugcCharBgmGenButtonNew': 'Generate Character BGM (💎2)',
+    'ugcCharBgmGenButtonRegen': 'Regenerate Character BGM (💎2)',
     'ugcCharCloseupGenTitle': 'Generate Closeup Image',
     'ugcCharCloseupGenButtonNew': 'Generate Closeup Image (💎1)',
     'ugcCharCloseupGenButtonRegen': 'Regenerate Closeup (💎1)',
@@ -4081,6 +4093,10 @@ class AppLocalizations {
     'ugcPlayableLabel': 'プレイ可能',
     'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎1）',
     'ugcCharImageGenButtonRegen': '画像再生成（💎1）',
+    'ugcBgmGenButtonNew': 'テーマBGM生成（💎2）',
+    'ugcBgmGenButtonRegen': 'テーマBGM再生成（💎2）',
+    'ugcCharBgmGenButtonNew': 'キャラクターBGM生成（💎2）',
+    'ugcCharBgmGenButtonRegen': 'キャラクターBGM再生成（💎2）',
     'ugcCharCloseupGenTitle': 'クローズアップ画像生成',
     'ugcCharCloseupGenButtonNew': 'クローズアップ画像生成（💎1）',
     'ugcCharCloseupGenButtonRegen': 'クローズアップ再生成（💎1）',
@@ -5173,6 +5189,10 @@ class AppLocalizations {
     'ugcPlayableLabel': '可操控',
     'ugcCharImageGenButtonNew': '生成角色图片（💎1）',
     'ugcCharImageGenButtonRegen': '重新生成图片（💎1）',
+    'ugcBgmGenButtonNew': '生成主题BGM（💎2）',
+    'ugcBgmGenButtonRegen': '重新生成主题BGM（💎2）',
+    'ugcCharBgmGenButtonNew': '生成角色BGM（💎2）',
+    'ugcCharBgmGenButtonRegen': '重新生成角色BGM（💎2）',
     'ugcCharCloseupGenTitle': '生成特写图片',
     'ugcCharCloseupGenButtonNew': '生成特写图片（💎1）',
     'ugcCharCloseupGenButtonRegen': '重新生成特写（💎1）',

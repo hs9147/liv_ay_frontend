@@ -2,31 +2,24 @@
   "files.exclude": {
     "**/build": true
   },
-
   "search.exclude": {
     "**/build/**": true
   },
-
   "files.watcherExclude": {
     "**/build/**": true
   },
-
   "java.import.exclusions": [
     "**/build/**",
     "**/.dart_tool/**",
     "**/SourcePackages/**"
   ],
-
   "gradle.nestedProjects": false,
-
   "dart.analysisExcludedFolders": [
     "build",
     ".dart_tool",
     "ios/build",
     "macos/build"
   ],
-
-  "dart.flutterSdkPath": "/Users/traveler_h/flutter",
-
-  "java.configuration.updateBuildConfiguration": "disabled"
+  "java.configuration.updateBuildConfiguration": "disabled",
+  "dart.flutterSdkPath": "E:\\projects\\flutter"
 }

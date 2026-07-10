@@ -1606,6 +1606,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   Future<void> _registerContent() async {
     if (_contentId == null) return;
+    final proceed = await _confirmUnownedItems();
+    if (!proceed) return;
     setState(() => _isLoading = true);
     try {
       await apiClient.registerContent(_contentId!);
@@ -5338,10 +5340,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   else
-                    IconButton(
-                      icon: Icon(Icons.auto_awesome, color: context.colors.accent, size: 20),
-                      tooltip: '테마 BGM AI 생성',
-                      onPressed: () => _generateBgmFlow(bgmType: 'theme'),
+                    OutlinedButton.icon(
+                      onPressed: _isLoading
+                          ? null
+                          : () => _generateBgmFlow(bgmType: 'theme'),
+                      icon: Icon(
+                        Icons.auto_awesome,
+                        color: context.colors.accent,
+                        size: 16,
+                      ),
+                      label: Text(
+                        (_themeBgmItem?['url'] as String?)?.isNotEmpty == true
+                            ? AppLocalizations.of(context).ugcBgmGenButtonRegen
+                            : AppLocalizations.of(context).ugcBgmGenButtonNew,
+                        style: TextStyle(
+                          color: context.colors.accent,
+                          fontSize: 12,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: context.colors.accent),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        minimumSize: const Size(0, 32),
+                      ),
                     ),
                 ],
               ),
@@ -7560,13 +7584,35 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     else
-                      IconButton(
-                        icon: Icon(Icons.auto_awesome, color: context.colors.accent, size: 18),
-                        tooltip: '캐릭터 BGM AI 생성',
-                        onPressed: () => _generateBgmFlow(
-                          bgmType: 'character',
-                          charInput: c,
-                          emotion: emotion,
+                      OutlinedButton.icon(
+                        onPressed: _isLoading
+                            ? null
+                            : () => _generateBgmFlow(
+                                  bgmType: 'character',
+                                  charInput: c,
+                                  emotion: emotion,
+                                ),
+                        icon: Icon(
+                          Icons.auto_awesome,
+                          color: context.colors.accent,
+                          size: 16,
+                        ),
+                        label: Text(
+                          (c.emotionBgmItems[emotion]?['url'] as String?)?.isNotEmpty == true
+                              ? AppLocalizations.of(context).ugcCharBgmGenButtonRegen
+                              : AppLocalizations.of(context).ugcCharBgmGenButtonNew,
+                          style: TextStyle(
+                            color: context.colors.accent,
+                            fontSize: 12,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: context.colors.accent),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 32),
                         ),
                       ),
                   ],
@@ -7995,6 +8041,9 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
   String _songStructure = '';
   late TextEditingController _promptController;
 
+  String _englishPrompt = '';
+  String _originalPromptLocal = '';
+
   String? _generatedUrl;
   bool _isPlaying = false;
 
@@ -8018,6 +8067,14 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
     super.dispose();
   }
 
+  String _safeString(dynamic val) {
+    if (val == null) return '';
+    if (val is List) {
+      return val.map((e) => e.toString()).join(', ');
+    }
+    return val.toString();
+  }
+
   Future<void> _fetchPromptPlan() async {
     setState(() {
       _isLoadingPrompt = true;
@@ -8036,12 +8093,17 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       }
 
       setState(() {
-        _title = result['title'] as String? ?? '';
-        _genre = result['genre'] as String? ?? '';
-        _style = result['style'] as String? ?? '';
-        _mood = result['mood'] as String? ?? '';
-        _songStructure = result['song_structure'] as String? ?? '';
-        _promptController.text = result['prompt'] as String? ?? '';
+        _title = _safeString(result['title']);
+        _genre = _safeString(result['genre']);
+        _style = _safeString(result['style']);
+        _mood = _safeString(result['mood']);
+        _songStructure = _safeString(result['song_structure']);
+        _englishPrompt = _safeString(result['prompt']);
+        _originalPromptLocal = _safeString(result['prompt_local']);
+        if (_originalPromptLocal.isEmpty) {
+          _originalPromptLocal = _englishPrompt;
+        }
+        _promptController.text = _originalPromptLocal;
         _isLoadingPrompt = false;
       });
     } catch (e) {
@@ -8065,11 +8127,15 @@ class _BgmGenerationSheetState extends State<_BgmGenerationSheet> {
       });
     });
 
+    final String promptToSend = _promptController.text == _originalPromptLocal
+        ? _englishPrompt
+        : _promptController.text;
+
     try {
       final result = await widget.apiClient.generateBgm(
         contentId: widget.contentId,
         bgmType: widget.bgmType,
-        prompt: _promptController.text,
+        prompt: promptToSend,
         characterId: widget.characterId,
         emotion: widget.emotion,
       );
