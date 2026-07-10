@@ -13,28 +13,23 @@ class NoticeListScreen extends StatefulWidget {
 class _NoticeListScreenState extends State<NoticeListScreen> {
   final List<Map<String, dynamic>> _items = [];
   bool _loading = true;
-  bool _hasMore = true;
-  int _offset = 0;
-  final int _limit = 20;
+  final int _limit = 100;
 
   @override
   void initState() {
     super.initState();
-    _loadMore();
+    _loadNotices();
   }
 
-  Future<void> _loadMore() async {
-    if (!_hasMore) return;
+  Future<void> _loadNotices() async {
     setState(() => _loading = true);
 
     try {
-      final res = await apiClient.getNotices(limit: _limit, offset: _offset);
+      final res = await apiClient.getNotices(limit: _limit, offset: 0);
       final List<dynamic> items = res['items'] ?? [];
       
       setState(() {
         _items.addAll(items.cast<Map<String, dynamic>>());
-        _offset += _limit;
-        _hasMore = items.length == _limit;
         _loading = false;
       });
     } catch (_) {
@@ -64,24 +59,8 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
             )
           : ListView.builder(
               padding: const EdgeInsets.all(16.0),
-              itemCount: _items.length + (_hasMore ? 1 : 0),
+              itemCount: _items.length,
               itemBuilder: (context, index) {
-                if (index == _items.length) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: Center(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: context.colors.accent,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: _loadMore,
-                        child: const Text('더 보기'),
-                      ),
-                    ),
-                  );
-                }
-
                 final item = _items[index];
                 final title = item['title'] as String? ?? '';
                 final isPinned = item['is_pinned'] as bool? ?? false;
