@@ -567,7 +567,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ));
               },
               child: Text(
-                AppLocalizations.of(context).goBack,
+                AppLocalizations.of(context).close,
                 style: TextStyle(color: context.colors.textSecondary),
               ),
             ),

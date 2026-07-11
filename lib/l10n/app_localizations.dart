@@ -1159,7 +1159,6 @@ class AppLocalizations {
   String get mediaDownloadButton => _t('mediaDownloadButton');
   String creatorStatusWithScore(String status, String score) => _f('creatorStatusWithScore', {'status': status, 'score': score});
   String charCountMinimum(String minimum) => _f('charCountMinimum', {'minimum': minimum});
-  String get goBack => _t('goBack');
   String get seeMore => _t('seeMore');
   String get adErrorDisabled => _t('adErrorDisabled');
   String get adErrorWebUnsupported => _t('adErrorWebUnsupported');
@@ -2578,7 +2577,6 @@ class AppLocalizations {
     'mediaDownloadButton': '다운로드',
     'creatorStatusWithScore': '{status} • 평가 {score}점',
     'charCountMinimum': '{minimum}자 이상',
-    'goBack': '뒤로가기',
     'seeMore': '더보기',
     'error_NETWORK_UNAVAILABLE': '서버와 연결할 수 없습니다.',
     'error_CONNECTION_TIMEOUT': '연결 시간이 초과되었습니다.',
@@ -4038,7 +4036,6 @@ class AppLocalizations {
     'mediaDownloadButton': 'Download',
     'creatorStatusWithScore': '{status} • Score {score}',
     'charCountMinimum': '{minimum}+ characters',
-    'goBack': 'Go Back',
     'seeMore': 'See More',
     'error_NETWORK_UNAVAILABLE': 'Cannot connect to the server.',
     'error_CONNECTION_TIMEOUT': 'Connection timed out.',
@@ -5462,7 +5459,6 @@ class AppLocalizations {
     'mediaDownloadButton': 'ダウンロード',
     'creatorStatusWithScore': '{status} • 評価{score}点',
     'charCountMinimum': '{minimum}文字以上',
-    'goBack': '戻る',
     'seeMore': 'もっと見る',
     'error_NETWORK_UNAVAILABLE': 'サーバーに接続できません。',
     'error_CONNECTION_TIMEOUT': '接続がタイムアウトしました。',
@@ -6879,7 +6875,6 @@ class AppLocalizations {
     'mediaDownloadButton': '下载',
     'creatorStatusWithScore': '{status} • 评分{score}分',
     'charCountMinimum': '至少{minimum}字符',
-    'goBack': '返回',
     'seeMore': '查看更多',
     'error_NETWORK_UNAVAILABLE': '无法连接到服务器。',
     'error_CONNECTION_TIMEOUT': '连接超时。',
