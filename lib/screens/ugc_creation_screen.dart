@@ -791,6 +791,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           _EpisodeInfo(
             episodeId: ep['episode_id'] as String? ?? '',
             episodeNumber: ep['episode_number'] as int? ?? 0,
+            title: ep['title'] as String? ?? '',
             text: ep['text'] as String? ?? '',
             eventId: ep['event_id'] as String? ?? '',
             charOffset: ep['char_offset'] as int? ?? 0,
@@ -3576,6 +3577,43 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   // ── 에피소드 삭제 ──────────────────────────────────────────────────────
 
+  // 에피소드 선택 시 전문(full text)을 스크롤 가능한 팝업으로 표시.
+  Future<void> _showEpisodeFullText(_EpisodeInfo ep) async {
+    final l10n = AppLocalizations.of(context);
+    final header =
+        '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}';
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.dialogBg,
+        title: Text(
+          ep.title.isNotEmpty ? '$header · ${ep.title}' : header,
+          style: TextStyle(color: context.colors.textPrimary, fontSize: 16),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              ep.text.isNotEmpty ? ep.text : '—',
+              style: TextStyle(
+                color: context.colors.textSecondary,
+                fontSize: 14,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.close,
+                style: TextStyle(color: context.colors.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmDeleteEpisode(_EpisodeInfo ep) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -3723,6 +3761,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               _EpisodeInfo(
                 episodeId: episodeId,
                 episodeNumber: episodeNumber,
+                title: event['episode_title'] as String? ?? '',
                 text: episodeText,
                 eventId: eventData['event_id'] as String? ?? '',
                 charOffset: _contextCtrl.text.length,
@@ -3792,7 +3831,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ),
         const SizedBox(height: 8),
         ..._episodes.map(
-          (ep) => Card(
+          (ep) => GestureDetector(
+            onTap: () => _showEpisodeFullText(ep),
+            child: Card(
             color: context.colors.cardBg,
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
@@ -3803,12 +3844,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
-                          style: TextStyle(
-                            color: context.colors.warning,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                        child: RichText(
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${l10n.ugcEpisodeLabel} ${_episodes.first.charOffset > 0 ? '+' : ''}${ep.episodeNumber}',
+                                style: TextStyle(
+                                  color: context.colors.warning,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              if (ep.title.isNotEmpty)
+                                TextSpan(
+                                  text: '  ${ep.title}',
+                                  style: TextStyle(
+                                    color: context.colors.textPrimary,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
@@ -3854,6 +3912,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
         const SizedBox(height: 8),
