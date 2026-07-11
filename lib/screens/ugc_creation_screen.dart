@@ -2701,15 +2701,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       _episodes.clear();
     });
     try {
-      final user = ref.read(userProvider);
-      final maxChars = user.maxCharacters;
-      final maxEvts = user.maxEvents;
       final res = await apiClient.extractContentStructure({
         'title': _titleCtrl.text.trim(),
         'synopsis': _synopsisCtrl.text.trim(),
         'context': _contextCtrl.text.trim(),
-        'max_characters': maxChars,
-        'max_events': maxEvts,
+        'max_characters': 5,
+        'max_events': 12,
         'era': _eraCtrl.text.trim().isEmpty ? '현대' : _eraCtrl.text.trim(),
         'background_description': _backgroundDescription,
         'is_adult': _isAdult,

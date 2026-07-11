@@ -55,6 +55,7 @@ class AppLocalizations {
   String get confirm => _t('confirm');
   String get delete => _t('delete');
   String get close => _t('close');
+  String get homeWorkIntroPlayButton => _t('homeWorkIntroPlayButton');
   String get save => _t('save');
   String get retry => _t('retry');
   String get none => _t('none');
@@ -1158,7 +1159,6 @@ class AppLocalizations {
   String get mediaDownloadButton => _t('mediaDownloadButton');
   String creatorStatusWithScore(String status, String score) => _f('creatorStatusWithScore', {'status': status, 'score': score});
   String charCountMinimum(String minimum) => _f('charCountMinimum', {'minimum': minimum});
-  String get goBack => _t('goBack');
   String get seeMore => _t('seeMore');
   String get adErrorDisabled => _t('adErrorDisabled');
   String get adErrorWebUnsupported => _t('adErrorWebUnsupported');
@@ -1387,6 +1387,7 @@ class AppLocalizations {
   // placeholder — filled in subsequent steps
   static const Map<String, String> _ko = {
     'cancel': '취소', 'confirm': '확인', 'delete': '삭제', 'close': '닫기',
+    'homeWorkIntroPlayButton': '플레이',
     'reportUserTitle': '사용자 신고',
     'reportUserConfirm': "'{name}'님을 신고하시겠습니까? 신고 대화 내용이 저장됩니다.",
     'supportCenterTitle': '고객센터',
@@ -2576,7 +2577,6 @@ class AppLocalizations {
     'mediaDownloadButton': '다운로드',
     'creatorStatusWithScore': '{status} • 평가 {score}점',
     'charCountMinimum': '{minimum}자 이상',
-    'goBack': '뒤로가기',
     'seeMore': '더보기',
     'error_NETWORK_UNAVAILABLE': '서버와 연결할 수 없습니다.',
     'error_CONNECTION_TIMEOUT': '연결 시간이 초과되었습니다.',
@@ -2801,6 +2801,7 @@ class AppLocalizations {
   static const Map<String, String> _en = {
     // Common
     'cancel': 'Cancel', 'confirm': 'OK', 'delete': 'Delete', 'close': 'Close',
+    'homeWorkIntroPlayButton': 'Play',
     'reportUserTitle': 'Report user',
     'reportUserConfirm': "Report '{name}'? The reported conversation will be saved.",
     'supportCenterTitle': 'Support',
@@ -4035,7 +4036,6 @@ class AppLocalizations {
     'mediaDownloadButton': 'Download',
     'creatorStatusWithScore': '{status} • Score {score}',
     'charCountMinimum': '{minimum}+ characters',
-    'goBack': 'Go Back',
     'seeMore': 'See More',
     'error_NETWORK_UNAVAILABLE': 'Cannot connect to the server.',
     'error_CONNECTION_TIMEOUT': 'Connection timed out.',
@@ -4260,6 +4260,7 @@ class AppLocalizations {
   static const Map<String, String> _ja = {
     // Common
     'cancel': 'キャンセル', 'confirm': 'OK', 'delete': '削除', 'close': '閉じる',
+    'homeWorkIntroPlayButton': 'プレイ',
     'reportUserTitle': 'ユーザー通報',
     'reportUserConfirm': "'{name}'を通報しますか？通報した会話内容が保存されます。",
     'supportCenterTitle': 'カスタマーセンター',
@@ -5458,7 +5459,6 @@ class AppLocalizations {
     'mediaDownloadButton': 'ダウンロード',
     'creatorStatusWithScore': '{status} • 評価{score}点',
     'charCountMinimum': '{minimum}文字以上',
-    'goBack': '戻る',
     'seeMore': 'もっと見る',
     'error_NETWORK_UNAVAILABLE': 'サーバーに接続できません。',
     'error_CONNECTION_TIMEOUT': '接続がタイムアウトしました。',
@@ -5683,6 +5683,7 @@ class AppLocalizations {
   static const Map<String, String> _zh = {
     // Common
     'cancel': '取消', 'confirm': '确定', 'delete': '删除', 'close': '关闭',
+    'homeWorkIntroPlayButton': '开始游玩',
     'reportUserTitle': '举报用户',
     'reportUserConfirm': "举报'{name}'吗？举报的对话内容将被保存。",
     'supportCenterTitle': '客服中心',
@@ -6874,7 +6875,6 @@ class AppLocalizations {
     'mediaDownloadButton': '下载',
     'creatorStatusWithScore': '{status} • 评分{score}分',
     'charCountMinimum': '至少{minimum}字符',
-    'goBack': '返回',
     'seeMore': '查看更多',
     'error_NETWORK_UNAVAILABLE': '无法连接到服务器。',
     'error_CONNECTION_TIMEOUT': '连接超时。',
