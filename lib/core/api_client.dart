@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_localizations.dart';
@@ -72,17 +73,21 @@ class ApiClient {
   }
 
   final Dio _dio;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseAuth _auth;
 
-  ApiClient()
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 60),
-          receiveTimeout: const Duration(seconds: 120),
-          responseType: ResponseType.json,
-        ),
-      ) {
+  // dio/auth는 테스트에서 모킹 주입용. 앱 코드는 인자 없이 생성한다.
+  ApiClient({Dio? dio, FirebaseAuth? auth})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: baseUrl,
+              connectTimeout: const Duration(seconds: 60),
+              receiveTimeout: const Duration(seconds: 120),
+              responseType: ResponseType.json,
+            ),
+          ),
+      _auth = auth ?? FirebaseAuth.instance {
     _dio.interceptors.add(_buildInterceptor());
   }
 
@@ -1123,3 +1128,7 @@ class ApiClient {
 }
 
 final apiClient = ApiClient(); // 전역 싱글턴 인스턴스
+
+/// Riverpod 주입 시임. Provider 코드는 전역 대신 이걸 읽어야
+/// 테스트에서 overrideWithValue로 모킹할 수 있다.
+final apiClientProvider = Provider<ApiClient>((ref) => apiClient);

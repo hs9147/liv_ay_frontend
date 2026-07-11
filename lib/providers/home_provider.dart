@@ -41,7 +41,7 @@ final featuredContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
   final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
   final category = ref.watch(userProvider.select((u) => u.preferredCategory));
   final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
-  final data = await apiClient.getContentList(
+  final data = await ref.read(apiClientProvider).getContentList(
     featured: true, adult: nsfw,
     category: category, playMode: playMode,
   );
@@ -58,7 +58,7 @@ final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
   final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
   final category = ref.watch(userProvider.select((u) => u.preferredCategory));
   final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
-  final data = await apiClient.getContentList(
+  final data = await ref.read(apiClientProvider).getContentList(
     trending: true, adult: nsfw,
     category: category, playMode: playMode,
   );
@@ -72,7 +72,7 @@ final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
 
 // 진행 중인 게임 세션 목록 Provider
 final gameSessionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  final data = await apiClient.getGameSessions();
+  final data = await ref.read(apiClientProvider).getGameSessions();
   final raw = data['sessions'] ?? data['data'] ?? data;
   if (raw is List) return raw.cast<Map<String, dynamic>>();
   return [];
@@ -89,7 +89,7 @@ final multiUnreadCountsProvider = FutureProvider<Map<String, int>>((ref) async {
       .map((s) => s['instance_id'] as String)
       .toList();
   if (instanceIds.isEmpty) return {};
-  final data = await apiClient.getMultiUnreadCounts(instanceIds);
+  final data = await ref.read(apiClientProvider).getMultiUnreadCounts(instanceIds);
   final counts = data['counts'] as Map<String, dynamic>? ?? {};
   return counts.map((k, v) => MapEntry(k, v as int? ?? 0));
 });
@@ -101,7 +101,7 @@ final contentSearchProvider =
   final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
   final category = ref.watch(userProvider.select((u) => u.preferredCategory));
   final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
-  final data = await apiClient.getContentList(
+  final data = await ref.read(apiClientProvider).getContentList(
     q: q.trim(), adult: nsfw,
     category: category, playMode: playMode,
   );
@@ -116,7 +116,7 @@ final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async 
   final nsfw = ref.watch(userProvider.select((u) => u.nsfwEnabled));
   final category = ref.watch(userProvider.select((u) => u.preferredCategory));
   final playMode = ref.watch(userProvider.select((u) => u.preferredPlayMode));
-  final data = await apiClient.getContentList(
+  final data = await ref.read(apiClientProvider).getContentList(
     page: 1, size: 10, adult: nsfw,
     category: category, playMode: playMode,
   );
@@ -132,7 +132,7 @@ final recentContentsProvider = FutureProvider<List<ContentSummary>>((ref) async 
 // 인기 검색어 top 10
 final trendingSearchesProvider = FutureProvider<List<String>>((ref) async {
   try {
-    return await apiClient.getTrendingSearches();
+    return await ref.read(apiClientProvider).getTrendingSearches();
   } catch (_) {
     return [];
   }
@@ -142,7 +142,7 @@ final trendingSearchesProvider = FutureProvider<List<String>>((ref) async {
 final trendingAuthorsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   try {
-    return await apiClient.getTrendingAuthors();
+    return await ref.read(apiClientProvider).getTrendingAuthors();
   } catch (_) {
     return [];
   }

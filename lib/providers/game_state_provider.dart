@@ -159,7 +159,7 @@ class GameStateNotifier extends Notifier<GameState> {
       shouldShowRating: false,
     );
     try {
-      final res = await apiClient.nextTurn(
+      final res = await ref.read(apiClientProvider).nextTurn(
         state.sessionId,
         choiceId: choiceId,
         customText: customText,
@@ -247,7 +247,7 @@ class GameStateNotifier extends Notifier<GameState> {
   Future<Map<String, dynamic>?> endGame() async {
     state = state.copyWith(isEndingGame: true);
     try {
-      final result = await apiClient.endGame(state.sessionId);
+      final result = await ref.read(apiClientProvider).endGame(state.sessionId);
       state = state.copyWith(isEndingGame: false);
       return result;
     } on DioException catch (_) {
@@ -259,7 +259,7 @@ class GameStateNotifier extends Notifier<GameState> {
   /// 콘텐츠의 캐릭터 ID → 이름 맵 로드.
   Future<void> loadCharacterNames(String contentId) async {
     try {
-      final detail = await apiClient.getContentDetail(contentId);
+      final detail = await ref.read(apiClientProvider).getContentDetail(contentId);
       final characters = (detail['characters'] as List?) ?? [];
       final map = <String, String>{};
       String? protagonistId;
