@@ -52,6 +52,7 @@ void main() {
     auth = _MockFirebaseAuth();
     user = _MockUser();
     when(() => auth.currentUser).thenReturn(user);
+    when(() => user.uid).thenReturn('user-1');
     when(() => user.getIdToken()).thenAnswer((_) async => 'tok123');
   });
 
@@ -87,9 +88,10 @@ void main() {
     final gameNext = adapter.requests[0];
     final register = adapter.requests[1];
     expect(gameNext.headers['Idempotency-Key'], isNotNull);
+    // uid로 네임스페이스된 키: "<uid>:<32 hex>"
     expect(
       gameNext.headers['Idempotency-Key'],
-      matches(RegExp(r'^[0-9a-f]{32}$')),
+      matches(RegExp(r'^user-1:[0-9a-f]{32}$')),
     );
     expect(register.headers['Idempotency-Key'], isNull);
   });

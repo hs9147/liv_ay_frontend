@@ -53,13 +53,22 @@ bool _isIdempotentPath(String path) {
       (path.endsWith('/next') || path.endsWith('/solo'));
 }
 
-String _generateIdempotencyKey() {
+// 멱등성 키에 uid를 접두해 유저 단위로 네임스페이스한다.
+// 서버는 이 키를 Firestore 문서 ID로 그대로 쓰는데(main.py 미들웨어), uid가 없으면
+// 두 유저가 우연히 같은 키를 보낼 때 교차 유저 캐시 히트가 이론적으로 가능하다.
+// 서버 미들웨어는 라우트 의존성 전에 실행돼 검증된 uid가 없으므로(토큰 재검증은 비용),
+// 클라이언트에서 접두하는 게 저비용 해법이다(디버깅 시 키 추적성도 확보).
+String _generateIdempotencyKey(String? uid) {
   final rand = Random.secure();
-  return List.generate(32, (_) => rand.nextInt(16).toRadixString(16)).join();
+  final random =
+      List.generate(32, (_) => rand.nextInt(16).toRadixString(16)).join();
+  return '${uid ?? 'anon'}:$random';
 }
 
 class ApiClient {
-  // --dart-define=API_BASE_URL=https://... 로 주입. 미지정 시 디버그 로컈로 폴백.
+  // 백엔드 주소는 --dart-define=API_BASE_URL=https://... 로 주입한다(모든 환경 최우선).
+  // 미지정 시 디버그 폴백: Android 에뮬레이터는 호스트 루프백(10.0.2.2), 그 외(웹/데스크톱/
+  // 실기기)는 localhost. 실기기에서 개발 머신의 LAN 백엔드로 붙으려면 API_BASE_URL을 주입한다.
   static const _envBase = String.fromEnvironment('API_BASE_URL');
   static String get baseUrl {
     if (_envBase.isNotEmpty) return _envBase;
@@ -67,8 +76,10 @@ class ApiClient {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         return 'http://10.0.2.2:8000/api/v1';
       }
-      return 'http://192.168.219.100:8000/api/v1';
+      return 'http://localhost:8000/api/v1';
     }
+    // 릴리스 기본값. 운영에서는 API_BASE_URL로 정식 도메인을 주입하는 것을 권장한다
+    // (raw-IP는 TLS 인증서 검증이 취약).
     return 'https://182.211.50.119:8000/api/v1';
   }
 
@@ -103,7 +114,7 @@ class ApiClient {
         if (options.method == 'POST' && _isIdempotentPath(options.path)) {
           final key =
               options.extra['idempotencyKey'] as String? ??
-              _generateIdempotencyKey();
+              _generateIdempotencyKey(user?.uid);
           options.extra['idempotencyKey'] = key;
           options.headers['Idempotency-Key'] = key;
         }
