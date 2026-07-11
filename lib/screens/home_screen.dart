@@ -75,6 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _showWorkIntroDialog({
     required String title,
     required String synopsis,
+    required Future<void> Function() onPlay,
     String? thumbnailUrl,
     String era = '',
     String genre = '',
@@ -173,17 +174,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       ),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: IconButton(
+                          icon: const Icon(Icons.close, color: Colors.white),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.black.withOpacity(0.4),
+                            shape: const CircleBorder(),
+                          ),
+                          onPressed: () => Navigator.pop(dialogContext),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 8, top: 4),
-                child: TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: Text(
-                    l10n.close,
-                    style: TextStyle(color: context.colors.accent),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: context.colors.accent,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      _runGameStart(onPlay);
+                    },
+                    child: Text(
+                      l10n.homeWorkIntroPlayButton,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                 ),
               ),
@@ -1909,6 +1931,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           _showWorkIntroDialog(
                             title: title,
                             synopsis: synopsis,
+                            onPlay: () => _handleMyWorkPlay(contentId, title),
                             thumbnailUrl: thumbnailUrl,
                             era: era,
                             genre: genre,
@@ -2136,6 +2159,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         _showWorkIntroDialog(
                           title: content.title,
                           synopsis: content.synopsis,
+                          onPlay: () => _handleContentTap(content),
                           thumbnailUrl: content.thumbnailUrl,
                           era: content.era,
                           genre: content.genre,
@@ -2248,6 +2272,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     _showWorkIntroDialog(
                                       title: content.title,
                                       synopsis: content.synopsis,
+                                      onPlay: () => _handleContentTap(content),
                                       thumbnailUrl: content.thumbnailUrl,
                                       era: content.era,
                                       genre: content.genre,
@@ -2453,6 +2478,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           _showWorkIntroDialog(
                                             title: content.title,
                                             synopsis: content.synopsis,
+                                            onPlay: () => _handleContentTap(content),
                                             thumbnailUrl: content.thumbnailUrl,
                                             era: content.era,
                                             genre: content.genre,

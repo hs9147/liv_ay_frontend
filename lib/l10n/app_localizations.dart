@@ -55,6 +55,7 @@ class AppLocalizations {
   String get confirm => _t('confirm');
   String get delete => _t('delete');
   String get close => _t('close');
+  String get homeWorkIntroPlayButton => _t('homeWorkIntroPlayButton');
   String get save => _t('save');
   String get retry => _t('retry');
   String get none => _t('none');
@@ -1387,6 +1388,7 @@ class AppLocalizations {
   // placeholder — filled in subsequent steps
   static const Map<String, String> _ko = {
     'cancel': '취소', 'confirm': '확인', 'delete': '삭제', 'close': '닫기',
+    'homeWorkIntroPlayButton': '플레이',
     'reportUserTitle': '사용자 신고',
     'reportUserConfirm': "'{name}'님을 신고하시겠습니까? 신고 대화 내용이 저장됩니다.",
     'supportCenterTitle': '고객센터',
@@ -2801,6 +2803,7 @@ class AppLocalizations {
   static const Map<String, String> _en = {
     // Common
     'cancel': 'Cancel', 'confirm': 'OK', 'delete': 'Delete', 'close': 'Close',
+    'homeWorkIntroPlayButton': 'Play',
     'reportUserTitle': 'Report user',
     'reportUserConfirm': "Report '{name}'? The reported conversation will be saved.",
     'supportCenterTitle': 'Support',
@@ -4260,6 +4263,7 @@ class AppLocalizations {
   static const Map<String, String> _ja = {
     // Common
     'cancel': 'キャンセル', 'confirm': 'OK', 'delete': '削除', 'close': '閉じる',
+    'homeWorkIntroPlayButton': 'プレイ',
     'reportUserTitle': 'ユーザー通報',
     'reportUserConfirm': "'{name}'を通報しますか？通報した会話内容が保存されます。",
     'supportCenterTitle': 'カスタマーセンター',
@@ -5683,6 +5687,7 @@ class AppLocalizations {
   static const Map<String, String> _zh = {
     // Common
     'cancel': '取消', 'confirm': '确定', 'delete': '删除', 'close': '关闭',
+    'homeWorkIntroPlayButton': '开始游玩',
     'reportUserTitle': '举报用户',
     'reportUserConfirm': "举报'{name}'吗？举报的对话内容将被保存。",
     'supportCenterTitle': '客服中心',
