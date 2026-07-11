@@ -1,17 +1,47 @@
 # liv_ay_frontend
 
-A new Flutter project.
+Liv-ay 비주얼 노벨 게임 플랫폼의 Flutter 클라이언트. FastAPI 백엔드(`liv_ay_backend`)와
+통신하며 iOS / Android / Web을 지원한다.
 
-## Getting Started
+## 기술 스택
 
-This project is a starting point for a Flutter application.
+- Flutter (Dart SDK `^3.11.5`) · Riverpod 3 (상태 관리)
+- Firebase (Auth · Firestore 리스너 · Cloud Messaging)
+- Dio (REST) · `package:http` (SSE 스트리밍) · in_app_purchase · google_mobile_ads
 
-A few resources to get you started if this is your first Flutter project:
+## 로컬 실행
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run --dart-define=API_BASE_URL=https://<백엔드-주소>/api/v1
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### 백엔드 주소(`API_BASE_URL`)
+
+백엔드 base URL은 `--dart-define=API_BASE_URL=...` 로 주입하며 **모든 환경에서 최우선**으로
+적용된다(`lib/core/api_client.dart`의 `baseUrl`). 미지정 시 폴백:
+
+| 환경 | 폴백 |
+|---|---|
+| 디버그 · Android 에뮬레이터 | `http://10.0.2.2:8000/api/v1` (호스트 루프백) |
+| 디버그 · 그 외(웹/데스크톱/실기기) | `http://localhost:8000/api/v1` |
+| 릴리스 | `https://182.211.50.119:8000/api/v1` |
+
+실기기에서 개발 머신의 LAN 백엔드로 붙거나 스테이징/운영을 가리키려면 `API_BASE_URL`을
+주입한다. 운영 릴리스는 raw-IP 폴백 대신 정식 도메인을 `API_BASE_URL`로 주입하는 것을 권장한다
+(raw-IP는 TLS 인증서 검증이 취약).
+
+## 테스트 · 정적 분석
+
+```bash
+flutter analyze
+flutter test
+```
+
+## 프로젝트 구조 (`lib/`)
+
+- `core/` — `api_client.dart`(REST/SSE 클라이언트 + Dio 인터셉터: 인증 토큰, 멱등성 키, 재시도), 색상/전역
+- `providers/` — Riverpod Notifier/FutureProvider (게임 상태, 유저, 홈 목록 등)
+- `screens/` — 화면 위젯 (홈, UGC 생성, 게임플레이, 멀티, 스토어 등)
+- `services/` — 광고·오디오·구매·딥링크 매니저
+- `models/` · `l10n/` — 데이터 모델 · 다국어 리소스

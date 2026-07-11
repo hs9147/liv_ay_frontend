@@ -191,10 +191,10 @@ class UserNotifier extends Notifier<UserState> {
       await messaging.requestPermission();
       final token = await messaging.getToken();
       if (token != null) {
-        await apiClient.registerFcmToken(token);
+        await ref.read(apiClientProvider).registerFcmToken(token);
       }
       final sub = messaging.onTokenRefresh.listen(
-        (t) => apiClient.registerFcmToken(t).ignore(),
+        (t) => ref.read(apiClientProvider).registerFcmToken(t).ignore(),
       );
       ref.onDispose(sub.cancel);
     } catch (_) {}
@@ -235,7 +235,7 @@ class UserNotifier extends Notifier<UserState> {
 
   Future<void> fetchMe() async {
     try {
-      final data = await apiClient.getMe();
+      final data = await ref.read(apiClientProvider).getMe();
       DateTime? parseDt(dynamic v) => v is String ? DateTime.tryParse(v) : null;
       state = UserState(
         coins: data['coin'] as int? ?? 0,

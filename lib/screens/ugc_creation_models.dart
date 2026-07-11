@@ -167,6 +167,7 @@ class _EventInput {
 class _EpisodeInfo {
   String episodeId;
   int episodeNumber;
+  String title;
   String text;
   String eventId;
   int charOffset;
@@ -175,6 +176,7 @@ class _EpisodeInfo {
   _EpisodeInfo({
     this.episodeId = '',
     this.episodeNumber = 1,
+    this.title = '',
     this.text = '',
     this.eventId = '',
     this.charOffset = 0,
