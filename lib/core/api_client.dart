@@ -500,8 +500,6 @@ class ApiClient {
       await _post('/content/$id/publish');
   Future<Map<String, dynamic>> registerContent(String id) async =>
       await _post('/content/$id/register');
-  Future<Map<String, dynamic>> unregisterContent(String id) async =>
-      await _post('/content/$id/unregister');
   Future<Map<String, dynamic>> mergeCharacters(
     String contentId, {
     required String charAId,
@@ -794,26 +792,6 @@ class ApiClient {
   // ==========================================
   // 6-b. Search / Ranking API
   // ==========================================
-  Future<List<String>> getPopularKeywords() async {
-    try {
-      final res = await _get('/content/popular-keywords');
-      return ((res as Map?)?['keywords'] as List?)?.cast<String>() ?? [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  Future<List<Map<String, dynamic>>> getAuthorRankings() async {
-    try {
-      final res = await _get('/user/rankings');
-      return ((res as Map?)?['authors'] as List?)
-              ?.cast<Map<String, dynamic>>() ??
-          [];
-    } catch (_) {
-      return [];
-    }
-  }
-
   // ==========================================
   // 7. Audio API
   // ==========================================
