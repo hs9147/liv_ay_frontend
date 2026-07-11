@@ -84,10 +84,14 @@ void main() {
 
     await client.post('/game/next', data: {});
     await client.post('/auth/register', data: {});
+    await client.post('/audio/bgm/generate', data: {});
 
     final gameNext = adapter.requests[0];
     final register = adapter.requests[1];
+    final bgm = adapter.requests[2];
     expect(gameNext.headers['Idempotency-Key'], isNotNull);
+    // 새로 추가된 과금 경로(bgm)도 키가 주입되어야 한다
+    expect(bgm.headers['Idempotency-Key'], isNotNull);
     // uid로 네임스페이스된 키: "<uid>:<32 hex>"
     expect(
       gameNext.headers['Idempotency-Key'],

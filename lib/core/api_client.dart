@@ -47,6 +47,9 @@ bool _isIdempotentPath(String path) {
     '/game/generate/image',
     '/game/generate/video',
     '/image/generate/character',
+    '/image/generate/character/closeup',
+    '/content/generate/cover',
+    '/audio/bgm/generate',
   };
   if (exact.contains(path)) return true;
   return path.startsWith('/multi/') &&
