@@ -991,6 +991,7 @@ class AppLocalizations {
   String get ugcVoicePreviewButton => _t('ugcVoicePreviewButton');
   String get ugcVoicePreviewTitle => _t('ugcVoicePreviewTitle');
   String get ugcVoicePreviewError => _t('ugcVoicePreviewError');
+  String get ugcVoicePitchUnsupported => _t('ugcVoicePitchUnsupported');
   String get ugcEmotionBgmTitle => _t('ugcEmotionBgmTitle');
   String get ugcEmotionJoy => _t('ugcEmotionJoy');
   String get ugcEmotionAnger => _t('ugcEmotionAnger');
@@ -1985,6 +1986,7 @@ class AppLocalizations {
     'ugcVoicePreviewButton': '음성 미리듣기',
     'ugcVoicePreviewTitle': '음성 미리듣기',
     'ugcVoicePreviewError': '음성 미리듣기에 실패했습니다.',
+    'ugcVoicePitchUnsupported': '이 기기에서는 음높이(피치) 조절 미리듣기가 지원되지 않아 기본 음높이로 재생됩니다.',
     'ugcEmotionBgmTitle': '감정별 BGM',
     'ugcEmotionJoy': '기쁨',
     'ugcEmotionAnger': '분노',
@@ -3428,6 +3430,7 @@ class AppLocalizations {
     'ugcVoicePreviewButton': 'Preview voice',
     'ugcVoicePreviewTitle': 'Voice preview',
     'ugcVoicePreviewError': 'Failed to preview voice.',
+    'ugcVoicePitchUnsupported': 'Pitch adjustment preview is not supported on this device; playing at default pitch.',
     'ugcEmotionBgmTitle': 'Emotion BGM',
     'ugcEmotionJoy': 'Joy',
     'ugcEmotionAnger': 'Anger',
@@ -4870,6 +4873,7 @@ class AppLocalizations {
     'ugcVoicePreviewButton': '音声プレビュー',
     'ugcVoicePreviewTitle': '音声プレビュー',
     'ugcVoicePreviewError': '音声プレビューに失敗しました。',
+    'ugcVoicePitchUnsupported': 'この端末では音程（ピッチ）調整のプレビューに対応していないため、デフォルトの音程で再生します。',
     'ugcEmotionBgmTitle': '感情BGM',
     'ugcEmotionJoy': '喜び',
     'ugcEmotionAnger': '怒り',
@@ -6295,6 +6299,7 @@ class AppLocalizations {
     'ugcVoicePreviewButton': '试听语音',
     'ugcVoicePreviewTitle': '语音试听',
     'ugcVoicePreviewError': '语音试听失败。',
+    'ugcVoicePitchUnsupported': '此设备不支持音高（音调）调节试听，将以默认音高播放。',
     'ugcEmotionBgmTitle': '情感BGM',
     'ugcEmotionJoy': '喜悦',
     'ugcEmotionAnger': '愤怒',

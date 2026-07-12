@@ -1242,6 +1242,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // 이 플랫폼이 로컬 피치 조절을 지원하지 않을 때, 세션당 1회만 스낵바로 안내.
+  bool _pitchUnsupportedNotified = false;
+  void _notifyPitchUnsupported() {
+    if (_pitchUnsupportedNotified || !mounted) return;
+    _pitchUnsupportedNotified = true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).ugcVoicePitchUnsupported)),
+    );
+  }
+
   /// 캐릭터 음성 미리듣기. pool에서 랜덤 문장 1개를 뽑아 합성(캐시)하고,
   /// 피치/속도는 재합성 없이 플레이어에 로컬 적용해 BGM과 같은 플로팅 바로 재생한다.
   Future<void> _previewVoice(int index) async {
@@ -1255,18 +1265,21 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final cacheKey = '$text|$tone|$gender|$ageGroup';
 
     final audio = ref.read(audioManagerProvider);
-    void play(List<int> bytes) => audio.playVoicePreview(
-          bytes,
-          pitch: c.voiceSettings.pitch,
-          speed: c.voiceSettings.speed,
-          label: c.name.trim().isEmpty
-              ? AppLocalizations.of(context).ugcVoicePreviewTitle
-              : '${c.name.trim()} · ${AppLocalizations.of(context).ugcVoicePreviewTitle}',
-        );
+    Future<void> play(List<int> bytes) async {
+      final pitchApplied = await audio.playVoicePreview(
+        bytes,
+        pitch: c.voiceSettings.pitch,
+        speed: c.voiceSettings.speed,
+        label: c.name.trim().isEmpty
+            ? AppLocalizations.of(context).ugcVoicePreviewTitle
+            : '${c.name.trim()} · ${AppLocalizations.of(context).ugcVoicePreviewTitle}',
+      );
+      if (!pitchApplied) _notifyPitchUnsupported();
+    }
 
     final cached = _voicePreviewCache[cacheKey];
     if (cached != null) {
-      play(cached);
+      await play(cached);
       return;
     }
 
@@ -1284,7 +1297,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       );
       _voicePreviewCache[cacheKey] = bytes;
       if (!mounted) return;
-      play(bytes);
+      await play(bytes);
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
@@ -7597,7 +7610,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       final p = double.parse(v.toStringAsFixed(1));
                       setState(() => c.voiceSettings.pitch = p);
                       _scheduleSave();
-                      ref.read(audioManagerProvider).setPreviewPitch(p);
+                      ref
+                          .read(audioManagerProvider)
+                          .setPreviewPitch(p)
+                          .then((applied) {
+                        if (!applied) _notifyPitchUnsupported();
+                      });
                     },
                   ),
                 ),

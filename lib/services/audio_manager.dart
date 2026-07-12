@@ -79,7 +79,8 @@ class AudioManager {
 
   /// TTS WAV 바이트를 BGM 플레이어로 재생(하단 플로팅 바 공유 = UI 통일).
   /// 피치/속도는 재합성 없이 플레이어에 로컬 적용한다.
-  Future<void> playVoicePreview(
+  /// 반환: 요청한 피치가 적용됐는지(false면 이 플랫폼이 피치 조절 미지원 → UI에서 안내).
+  Future<bool> playVoicePreview(
     List<int> wavBytes, {
     required double pitch,
     required double speed,
@@ -88,6 +89,7 @@ class AudioManager {
     _currentBgmUrl = null; // 이후 어떤 BGM을 재선택해도 정상 재생되도록
     _previewLabel = label;
     _previewMode = 'voice';
+    bool pitchApplied = true;
     try {
       if (kIsWeb) {
         await _bgmPlayer.setAudioSource(
@@ -103,11 +105,10 @@ class AudioManager {
       await _bgmPlayer.setVolume(_bgmVolume);
       await _bgmPlayer.setLoopMode(LoopMode.off);
       await _bgmPlayer.setSpeed(speed);
-      try {
-        await _bgmPlayer.setPitch(_semitonesToRatio(pitch));
-      } catch (_) {}
+      pitchApplied = await _applyPitch(pitch);
       _bgmPlayer.play().ignore();
     } catch (_) {}
+    return pitchApplied;
   }
 
   /// 음성 미리듣기가 재생 중일 때 슬라이더 조정을 라이브 반영(API 무호출).
@@ -116,11 +117,21 @@ class AudioManager {
     await _bgmPlayer.setSpeed(speed);
   }
 
-  Future<void> setPreviewPitch(double semitones) async {
-    if (_previewMode != 'voice') return;
+  /// 반환: 피치 적용 성공 여부(미리듣기 중이 아니거나 중립이면 true).
+  Future<bool> setPreviewPitch(double semitones) async {
+    if (_previewMode != 'voice') return true;
+    return _applyPitch(semitones);
+  }
+
+  /// setPitch 적용. 중립(0반음)이면 시도 없이 true, 미지원 플랫폼이면 false.
+  Future<bool> _applyPitch(double semitones) async {
+    if (semitones.abs() < 0.05) return true;
     try {
       await _bgmPlayer.setPitch(_semitonesToRatio(semitones));
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   // 반음(semitone) → just_audio setPitch 배율.
