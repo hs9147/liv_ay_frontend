@@ -45,7 +45,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(AppLocalizations.of(context).transAppbarTitle)),
-      body: _transactions.isEmpty && !_isLoading
+      body: _transactions.isEmpty && _isLoading
+          ? Center(
+              child: CircularProgressIndicator(color: context.colors.accent))
+          : _transactions.isEmpty
           ? Center(
               child: Text(AppLocalizations.of(context).transEmpty,
                   style: const TextStyle(color: Colors.grey)))

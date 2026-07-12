@@ -64,7 +64,11 @@ class _NoticeListScreenState extends ConsumerState<NoticeListScreen> {
         title: Text(AppLocalizations.of(context).noticeListTitle),
         backgroundColor: context.colors.appBarBg,
       ),
-      body: _items.isEmpty && !_initialLoading
+      body: _initialLoading
+          ? Center(
+              child: CircularProgressIndicator(color: context.colors.accent),
+            )
+          : _items.isEmpty
           ? Center(
               child: Text(
                 AppLocalizations.of(context).noticeEmpty,

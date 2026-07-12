@@ -1131,9 +1131,22 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     });
 
     if (activeScene == null) {
+      // 전체화면 로딩은 화면 중앙 원이 아니라 상단 로딩바로 통일한다.
       return Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: context.colors.accent),
+        body: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }

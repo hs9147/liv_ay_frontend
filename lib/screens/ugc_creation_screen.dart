@@ -5245,7 +5245,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         color: context.colors.accent,
                       ),
                     ),
-                  if (_isLoading)
+                  // 로딩/저장 중 로딩 표시 (상단바) — 두 상태가 동시에 켜져도 중첩되지 않게 하나로 합침
+                  if (_isLoading || _isSaving)
                     Positioned(
                       top: 0,
                       left: 0,
@@ -5259,19 +5260,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     ),
                   _buildFloatingIndex(),
                   _buildFloatingBgmControl(),
-                  // 저장 중 로딩 표시 (상단바)
-                  if (_isSaving)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        child: LinearProgressIndicator(
-                          color: context.colors.accent,
-                          backgroundColor: Colors.transparent,
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
