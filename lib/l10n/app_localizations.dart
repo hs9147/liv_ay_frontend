@@ -1412,7 +1412,7 @@ class AppLocalizations {
     'possible': '가능', 'impossible': '불가',
     'public': '공개', 'private': '비공개',
     'mediaLibraryTooltip': '미디어 보관함',
-    'homeAppbarTitle': 'Liv_ay 로비',
+    'homeAppbarTitle': '지금 플레이',
     'homeJoinSessionTooltip': '멀티 세션 참여',
     'homeSearchPlaceholder': '콘텐츠 검색...',
     'homeMultiSessionStartFailed': '멀티 세션 생성에 실패했습니다.',
@@ -2828,7 +2828,7 @@ class AppLocalizations {
     // AppBar
     'mediaLibraryTooltip': 'Media Library',
     // Home
-    'homeAppbarTitle': 'Liv_ay Lobby',
+    'homeAppbarTitle': 'Play Now',
     'homeJoinSessionTooltip': 'Join Multi Session',
     'homeSearchPlaceholder': 'Search content...',
     'homeMultiSessionStartFailed': 'Failed to create multi session.',
@@ -4293,7 +4293,7 @@ class AppLocalizations {
     // AppBar
     'mediaLibraryTooltip': 'メディアライブラリ',
     // Home
-    'homeAppbarTitle': 'Liv_ay ロビー',
+    'homeAppbarTitle': '今すぐプレイ',
     'homeJoinSessionTooltip': 'マルチセッションに参加',
     'homeSearchPlaceholder': 'コンテンツを検索...',
     'homeMultiSessionStartFailed': 'マルチセッションの作成に失敗しました。',
@@ -5716,7 +5716,7 @@ class AppLocalizations {
     // AppBar
     'mediaLibraryTooltip': '媒体库',
     // Home
-    'homeAppbarTitle': 'Liv_ay 大厅',
+    'homeAppbarTitle': '立即畅玩',
     'homeJoinSessionTooltip': '加入多人会话',
     'homeSearchPlaceholder': '搜索内容...',
     'homeMultiSessionStartFailed': '创建多人会话失败。',
