@@ -988,6 +988,9 @@ class AppLocalizations {
   String get ugcVoiceToneMysterious => _t('ugcVoiceToneMysterious');
   String get ugcVoicePitchLabel => _t('ugcVoicePitchLabel');
   String get ugcVoiceSpeedLabel => _t('ugcVoiceSpeedLabel');
+  String get ugcVoicePreviewButton => _t('ugcVoicePreviewButton');
+  String get ugcVoicePreviewTitle => _t('ugcVoicePreviewTitle');
+  String get ugcVoicePreviewError => _t('ugcVoicePreviewError');
   String get ugcEmotionBgmTitle => _t('ugcEmotionBgmTitle');
   String get ugcEmotionJoy => _t('ugcEmotionJoy');
   String get ugcEmotionAnger => _t('ugcEmotionAnger');
@@ -1979,6 +1982,9 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': '신비',
     'ugcVoicePitchLabel': '피치',
     'ugcVoiceSpeedLabel': '속도',
+    'ugcVoicePreviewButton': '음성 미리듣기',
+    'ugcVoicePreviewTitle': '음성 미리듣기',
+    'ugcVoicePreviewError': '음성 미리듣기에 실패했습니다.',
     'ugcEmotionBgmTitle': '감정별 BGM',
     'ugcEmotionJoy': '기쁨',
     'ugcEmotionAnger': '분노',
@@ -3419,6 +3425,9 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': 'Mysterious',
     'ugcVoicePitchLabel': 'Pitch',
     'ugcVoiceSpeedLabel': 'Speed',
+    'ugcVoicePreviewButton': 'Preview voice',
+    'ugcVoicePreviewTitle': 'Voice preview',
+    'ugcVoicePreviewError': 'Failed to preview voice.',
     'ugcEmotionBgmTitle': 'Emotion BGM',
     'ugcEmotionJoy': 'Joy',
     'ugcEmotionAnger': 'Anger',
@@ -4858,6 +4867,9 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': '神秘的',
     'ugcVoicePitchLabel': 'ピッチ',
     'ugcVoiceSpeedLabel': 'スピード',
+    'ugcVoicePreviewButton': '音声プレビュー',
+    'ugcVoicePreviewTitle': '音声プレビュー',
+    'ugcVoicePreviewError': '音声プレビューに失敗しました。',
     'ugcEmotionBgmTitle': '感情BGM',
     'ugcEmotionJoy': '喜び',
     'ugcEmotionAnger': '怒り',
@@ -6280,6 +6292,9 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': '神秘',
     'ugcVoicePitchLabel': '音高',
     'ugcVoiceSpeedLabel': '语速',
+    'ugcVoicePreviewButton': '试听语音',
+    'ugcVoicePreviewTitle': '语音试听',
+    'ugcVoicePreviewError': '语音试听失败。',
     'ugcEmotionBgmTitle': '情感BGM',
     'ugcEmotionJoy': '喜悦',
     'ugcEmotionAnger': '愤怒',

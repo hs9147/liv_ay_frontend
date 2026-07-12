@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -57,6 +58,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _isGeneratingCover = false;
   bool _isGeneratingThemeBgm = false;
   final Set<String> _generatingCharBgmKeys = {};
+  // 음성 미리듣기: 문장·톤·성별·연령 단위 캐시(피치/속도는 로컬 적용이라 키에서 제외).
+  final Map<String, List<int>> _voicePreviewCache = {};
+  final Set<int> _previewingVoiceIndices = {};
+  final Random _voicePreviewRand = Random();
   final Set<int> _generatingCharacterIndices = {};
   final Set<int> _generatingCloseupIndices = {};
   bool _isExtractingStructure = false;
@@ -265,6 +270,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   @override
   void dispose() {
     _saveTimer?.cancel();
+    ref.read(audioManagerProvider).stopBgm(); // 화면 이탈 시 미리듣기 정지
     _titleCtrl.dispose();
     _synopsisCtrl.dispose();
     _contextCtrl.dispose();
@@ -1232,6 +1238,63 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             _generatingCharBgmKeys.remove(bgmKey);
           }
         });
+      }
+    }
+  }
+
+  /// 캐릭터 음성 미리듣기. pool에서 랜덤 문장 1개를 뽑아 합성(캐시)하고,
+  /// 피치/속도는 재합성 없이 플레이어에 로컬 적용해 BGM과 같은 플로팅 바로 재생한다.
+  Future<void> _previewVoice(int index) async {
+    if (_previewingVoiceIndices.contains(index)) return;
+    final c = _characters[index];
+    final text = _kVoicePreviewSentences[
+        _voicePreviewRand.nextInt(_kVoicePreviewSentences.length)];
+    final tone = c.voiceSettings.tone;
+    final gender = c.gender;
+    final ageGroup = c.ageGroup;
+    final cacheKey = '$text|$tone|$gender|$ageGroup';
+
+    final audio = ref.read(audioManagerProvider);
+    void play(List<int> bytes) => audio.playVoicePreview(
+          bytes,
+          pitch: c.voiceSettings.pitch,
+          speed: c.voiceSettings.speed,
+          label: c.name.trim().isEmpty
+              ? AppLocalizations.of(context).ugcVoicePreviewTitle
+              : '${c.name.trim()} · ${AppLocalizations.of(context).ugcVoicePreviewTitle}',
+        );
+
+    final cached = _voicePreviewCache[cacheKey];
+    if (cached != null) {
+      play(cached);
+      return;
+    }
+
+    setState(() => _previewingVoiceIndices.add(index));
+    try {
+      // pitch=0/speed=1.0 중립 합성 — 피치/속도는 재생 시 로컬 적용.
+      final (bytes, _) = await apiClient.synthesizeTts(
+        text: text,
+        tone: tone,
+        pitch: 0.0,
+        speed: 1.0,
+        language: 'ko',
+        gender: gender,
+        ageGroup: ageGroup,
+      );
+      _voicePreviewCache[cacheKey] = bytes;
+      if (!mounted) return;
+      play(bytes);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).localizedMessage(context)
+          : AppLocalizations.of(context).ugcVoicePreviewError;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) {
+        setState(() => _previewingVoiceIndices.remove(index));
       }
     }
   }
@@ -5276,11 +5339,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     if (item == null) {
       setState(() => onConfirm(null));
       _scheduleSave();
+      ref.read(audioManagerProvider).stopBgm(); // 선택 해제 시 미리듣기 정지
       return;
     }
     if (item['owned'] == true) {
       setState(() => onConfirm(item));
       _scheduleSave();
+      // 선택 즉시 미리듣기 자동 재생 → 하단 플로팅 바가 자동 노출.
+      final url = item['url'] as String?;
+      if (url != null && url.isNotEmpty) {
+        ref.read(audioManagerProvider).playBgm(url, label: item['name'] as String?);
+      }
       return;
     }
     // 미구입 항목 — 구매 팝업
@@ -7525,12 +7594,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     activeColor: context.colors.accent,
                     inactiveColor: context.colors.border,
                     onChanged: (v) {
-                      setState(
-                        () => c.voiceSettings.pitch = double.parse(
-                          v.toStringAsFixed(1),
-                        ),
-                      );
+                      final p = double.parse(v.toStringAsFixed(1));
+                      setState(() => c.voiceSettings.pitch = p);
                       _scheduleSave();
+                      ref.read(audioManagerProvider).setPreviewPitch(p);
                     },
                   ),
                 ),
@@ -7572,12 +7639,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                     activeColor: context.colors.info,
                     inactiveColor: context.colors.border,
                     onChanged: (v) {
-                      setState(
-                        () => c.voiceSettings.speed = double.parse(
-                          v.toStringAsFixed(2),
-                        ),
-                      );
+                      final s = double.parse(v.toStringAsFixed(2));
+                      setState(() => c.voiceSettings.speed = s);
                       _scheduleSave();
+                      ref.read(audioManagerProvider).setPreviewSpeed(s);
                     },
                   ),
                 ),
@@ -7593,6 +7658,36 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                 ),
               ],
+            ),
+            // 음성 미리듣기 (BGM과 동일한 하단 플로팅 바로 재생)
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: _previewingVoiceIndices.contains(i)
+                    ? null
+                    : () => _previewVoice(i),
+                icon: _previewingVoiceIndices.contains(i)
+                    ? SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: context.colors.accent,
+                        ),
+                      )
+                    : Icon(Icons.play_arrow, size: 16, color: context.colors.accent),
+                label: Text(
+                  AppLocalizations.of(context).ugcVoicePreviewButton,
+                  style: TextStyle(color: context.colors.accent, fontSize: 12),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: context.colors.border),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
             // 감정별 BGM
             const SizedBox(height: 8),
