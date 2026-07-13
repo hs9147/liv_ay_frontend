@@ -484,7 +484,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 싱글플레이 시작 시 부를 이름 선택 다이얼로그.
-  /// 기본 선택은 닉네임이며, 항상 선택값을 반환한다(취소 불가 — 세션은 이미 생성 중).
+  /// 기본 선택은 닉네임. "닫기"를 누르거나 뒤로가기로 닫으면 choice: 'cancel'을
+  /// 반환하며(barrierDismissible: false라 배경 탭으로는 안 닫힘), 호출부는 이때
+  /// 게임 시작 요청 자체를 보내지 않는다.
   Future<({String choice, String? customName})> _showNameChoiceDialog(
     String nickname,
   ) async {
@@ -606,27 +608,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     bool isMyContent = false,
   }) async {
     try {
-      // 첫 장면 생성을 먼저 백그라운드로 시작해두고, 이름 선택은 그동안 병행 진행한다.
-      final startFuture = apiClient.startGame(
+      // 이름 선택을 먼저 확정한 뒤에만 게임 시작(세션 생성)을 호출한다.
+      // 팝업을 닫으면(취소) 아직 아무 요청도 나가지 않았으므로 되돌릴 것도 없다.
+      final nickname = ref.read(userProvider).nickname;
+      final nameChoice = await _showNameChoiceDialog(nickname);
+      if (nameChoice.choice == 'cancel') return;
+
+      var res = await apiClient.startGame(
         contentId,
         1,
         isMyContent: isMyContent,
       );
-      final nickname = ref.read(userProvider).nickname;
-      final nameChoice = await _showNameChoiceDialog(nickname);
-
-      if (nameChoice.choice == 'cancel') {
-        try {
-          final res = await startFuture;
-          final sessionId = res['session_id'] as String? ?? '';
-          if (sessionId.isNotEmpty) {
-            await apiClient.deleteGameSession(sessionId);
-          }
-        } catch (_) {}
-        return;
-      }
-
-      var res = await startFuture;
       final sessionId = res['session_id'] as String? ?? '';
 
       if (!mounted) return;

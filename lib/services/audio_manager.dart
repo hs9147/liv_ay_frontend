@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,10 +12,14 @@ class AudioManager {
   String? _currentBgmUrl;
   double _bgmVolume = 1.0;
   double _sfxVolume = 1.0;
+  // 미리듣기 상태: 하단 플로팅 바 제목, 현재 미리듣기 종류('bgm'|'voice'|'none').
+  String? _previewLabel;
+  String _previewMode = 'none';
 
   double get bgmVolume => _bgmVolume;
   double get sfxVolume => _sfxVolume;
   AudioPlayer get bgmPlayer => _bgmPlayer;
+  String? get previewLabel => _previewLabel;
 
   AudioManager() {
     _initAudioSession();
@@ -54,19 +59,88 @@ class AudioManager {
     await prefs.setDouble('sfx_volume', v);
   }
 
-  Future<void> playBgm(String url) async {
+  Future<void> playBgm(String url, {String? label}) async {
     if (url == _currentBgmUrl) return;
     _currentBgmUrl = url;
+    _previewLabel = label;
+    _previewMode = 'bgm';
     try {
       await _bgmPlayer.setUrl(url);
       await _bgmPlayer.setVolume(_bgmVolume);
+      // 직전 음성 미리듣기의 피치/속도가 BGM에 남지 않도록 리셋.
+      await _bgmPlayer.setSpeed(1.0);
+      try {
+        await _bgmPlayer.setPitch(1.0);
+      } catch (_) {}
       await _bgmPlayer.setLoopMode(LoopMode.one);
       _bgmPlayer.play().ignore();
     } catch (_) {}
   }
 
+  /// TTS WAV 바이트를 BGM 플레이어로 재생(하단 플로팅 바 공유 = UI 통일).
+  /// 피치/속도는 재합성 없이 플레이어에 로컬 적용한다.
+  /// 반환: 요청한 피치가 적용됐는지(false면 이 플랫폼이 피치 조절 미지원 → UI에서 안내).
+  Future<bool> playVoicePreview(
+    List<int> wavBytes, {
+    required double pitch,
+    required double speed,
+    String? label,
+  }) async {
+    _currentBgmUrl = null; // 이후 어떤 BGM을 재선택해도 정상 재생되도록
+    _previewLabel = label;
+    _previewMode = 'voice';
+    bool pitchApplied = true;
+    try {
+      if (kIsWeb) {
+        await _bgmPlayer.setAudioSource(
+          AudioSource.uri(Uri.dataFromBytes(wavBytes, mimeType: 'audio/wav')),
+        );
+      } else {
+        final tempDir = await getTemporaryDirectory();
+        final path =
+            '${tempDir.path}/voice_preview_${DateTime.now().millisecondsSinceEpoch}.wav';
+        await File(path).writeAsBytes(wavBytes, flush: true);
+        await _bgmPlayer.setAudioSource(AudioSource.file(path));
+      }
+      await _bgmPlayer.setVolume(_bgmVolume);
+      await _bgmPlayer.setLoopMode(LoopMode.off);
+      await _bgmPlayer.setSpeed(speed);
+      pitchApplied = await _applyPitch(pitch);
+      _bgmPlayer.play().ignore();
+    } catch (_) {}
+    return pitchApplied;
+  }
+
+  /// 음성 미리듣기가 재생 중일 때 슬라이더 조정을 라이브 반영(API 무호출).
+  Future<void> setPreviewSpeed(double speed) async {
+    if (_previewMode != 'voice') return;
+    await _bgmPlayer.setSpeed(speed);
+  }
+
+  /// 반환: 피치 적용 성공 여부(미리듣기 중이 아니거나 중립이면 true).
+  Future<bool> setPreviewPitch(double semitones) async {
+    if (_previewMode != 'voice') return true;
+    return _applyPitch(semitones);
+  }
+
+  /// setPitch 적용. 중립(0반음)이면 시도 없이 true, 미지원 플랫폼이면 false.
+  Future<bool> _applyPitch(double semitones) async {
+    if (semitones.abs() < 0.05) return true;
+    try {
+      await _bgmPlayer.setPitch(_semitonesToRatio(semitones));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // 반음(semitone) → just_audio setPitch 배율.
+  double _semitonesToRatio(double semitones) =>
+      math.pow(2.0, semitones / 12.0).toDouble();
+
   Future<void> stopBgm() async {
     _currentBgmUrl = null;
+    _previewMode = 'none';
     await _bgmPlayer.stop();
   }
 

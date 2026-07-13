@@ -523,7 +523,8 @@ class _BgmPreviewFloatingBarState extends State<BgmPreviewFloatingBar> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).ugcBgmPreviewTitle,
+                    widget.audioManager.previewLabel ??
+                        AppLocalizations.of(context).ugcBgmPreviewTitle,
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 13,

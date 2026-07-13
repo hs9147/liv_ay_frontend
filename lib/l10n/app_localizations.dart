@@ -200,14 +200,29 @@ class AppLocalizations {
   String get dashCashoutDialogTitle => _t('dashCashoutDialogTitle');
   String dashCashoutAmount(String amount) =>
       _f('dashCashoutAmount', {'amount': amount});
-  String get dashCashoutPayday => _t('dashCashoutPayday');
+  String dashCashoutAccountInfo(String account) =>
+      _f('dashCashoutAccountInfo', {'account': account});
+  String get dashCashoutImmediate => _t('dashCashoutImmediate');
   String get dashBankCodeLabel => _t('dashBankCodeLabel');
   String get dashBankCodeHint => _t('dashBankCodeHint');
   String get dashAccountLabel => _t('dashAccountLabel');
   String get dashAccountHint => _t('dashAccountHint');
+  String get dashAccountHolderLabel => _t('dashAccountHolderLabel');
+  String get dashAccountHolderHint => _t('dashAccountHolderHint');
+  String get dashResidentLabel => _t('dashResidentLabel');
+  String get dashResidentHint => _t('dashResidentHint');
+  String get dashPayoutAccountTitle => _t('dashPayoutAccountTitle');
+  String get dashPayoutAccountNone => _t('dashPayoutAccountNone');
+  String get dashPayoutAccountRegister => _t('dashPayoutAccountRegister');
+  String get dashPayoutAccountChange => _t('dashPayoutAccountChange');
+  String get dashPayoutAccountSaved => _t('dashPayoutAccountSaved');
+  String get dashPayoutAccountSaveFailed => _t('dashPayoutAccountSaveFailed');
+  String get dashPayoutAccountRequired => _t('dashPayoutAccountRequired');
   String get dashSubmitButton => _t('dashSubmitButton');
   String get dashValidationError => _t('dashValidationError');
   String get dashCashoutSuccess => _t('dashCashoutSuccess');
+  String dashCashoutScheduled(String date) =>
+      _f('dashCashoutScheduled', {'date': date});
   String get dashCashoutFailed => _t('dashCashoutFailed');
   // Profile condition labels
   String get conditionAttendanceDays => _t('conditionAttendanceDays');
@@ -988,6 +1003,10 @@ class AppLocalizations {
   String get ugcVoiceToneMysterious => _t('ugcVoiceToneMysterious');
   String get ugcVoicePitchLabel => _t('ugcVoicePitchLabel');
   String get ugcVoiceSpeedLabel => _t('ugcVoiceSpeedLabel');
+  String get ugcVoicePreviewButton => _t('ugcVoicePreviewButton');
+  String get ugcVoicePreviewTitle => _t('ugcVoicePreviewTitle');
+  String get ugcVoicePreviewError => _t('ugcVoicePreviewError');
+  String get ugcVoicePitchUnsupported => _t('ugcVoicePitchUnsupported');
   String get ugcEmotionBgmTitle => _t('ugcEmotionBgmTitle');
   String get ugcEmotionJoy => _t('ugcEmotionJoy');
   String get ugcEmotionAnger => _t('ugcEmotionAnger');
@@ -1412,7 +1431,7 @@ class AppLocalizations {
     'possible': '가능', 'impossible': '불가',
     'public': '공개', 'private': '비공개',
     'mediaLibraryTooltip': '미디어 보관함',
-    'homeAppbarTitle': 'Liv_ay 로비',
+    'homeAppbarTitle': '지금 플레이',
     'homeJoinSessionTooltip': '멀티 세션 참여',
     'homeSearchPlaceholder': '콘텐츠 검색...',
     'homeMultiSessionStartFailed': '멀티 세션 생성에 실패했습니다.',
@@ -1979,6 +1998,10 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': '신비',
     'ugcVoicePitchLabel': '피치',
     'ugcVoiceSpeedLabel': '속도',
+    'ugcVoicePreviewButton': '음성 미리듣기',
+    'ugcVoicePreviewTitle': '음성 미리듣기',
+    'ugcVoicePreviewError': '음성 미리듣기에 실패했습니다.',
+    'ugcVoicePitchUnsupported': '이 기기에서는 음높이(피치) 조절 미리듣기가 지원되지 않아 기본 음높이로 재생됩니다.',
     'ugcEmotionBgmTitle': '감정별 BGM',
     'ugcEmotionJoy': '기쁨',
     'ugcEmotionAnger': '분노',
@@ -2225,15 +2248,32 @@ class AppLocalizations {
     'dashProBenefit': 'PRO 구독 시 현금화 신청 및 광고 제거 혜택',
     'dashCashoutDialogTitle': '수익 현금화 신청',
     'dashCashoutAmount': '현금화 신청 금액: {amount} 캐시',
-    'dashCashoutPayday': '지급은 익월 10일에 수리됩니다.',
+    'dashCashoutAccountInfo': '입금 계좌: {account}',
+    'dashCashoutImmediate': '신청 즉시 등록 계좌로 입금됩니다.',
     'dashBankCodeLabel': '은행 코드',
     'dashBankCodeHint': '예: 004 (국민), 020 (우리)',
     'dashAccountLabel': '계좌번호',
     'dashAccountHint': '숫자만 입력 (예: 12345678901234)',
+    'dashAccountHolderLabel': '예금주',
+    'dashAccountHolderHint': '예금주명을 입력해 주세요',
+    'dashResidentLabel': '주민등록번호 뒷자리 (7자리)',
+    'dashResidentHint': '원천징수 신고용',
+    'dashPayoutAccountTitle': '지급 계좌 (통장)',
+    'dashPayoutAccountNone': '등록된 계좌가 없습니다. 현금화하려면 통장을 등록해 주세요.',
+    'dashPayoutAccountRegister': '통장 등록',
+    'dashPayoutAccountChange': '변경',
+    'dashPayoutAccountSaved': '지급 계좌가 등록되었습니다.',
+    'dashPayoutAccountSaveFailed': '계좌 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'dashPayoutAccountRequired': '먼저 통장을 등록해 주세요.',
     'dashSubmitButton': '신청하기',
-    'dashValidationError': '은행 코드와 계좌번호를 모두 입력해 주세요.',
-    'dashCashoutSuccess': '✅ 현금화 신청이 완료되었습니다. 익월 10일에 지급됩니다.',
+    'dashValidationError': '입력값을 모두 올바르게 입력해 주세요.',
+    'dashCashoutSuccess': '✅ 정산이 완료되어 등록 계좌로 즉시 입금됩니다.',
+    'dashCashoutScheduled': '✅ 정산이 예약되었습니다. {date}에 등록 계좌로 입금됩니다.',
     'dashCashoutFailed': '신청에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'error_PAYOUT_ACCOUNT_NOT_REGISTERED': '지급 계좌가 등록되어 있지 않습니다. 통장을 먼저 등록해 주세요.',
+    'error_PAYOUT_NOT_CONFIGURED': '지급 서비스가 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.',
+    'error_TOSS_PAYOUT_FAILED': '입금 요청에 실패했습니다. 캐시는 환불되었으니 잠시 후 다시 시도해 주세요.',
+    'error_TOSS_SELLER_REGISTRATION_FAILED': '지급 계좌 인증에 실패했습니다. 계좌 정보를 확인해 주세요.',
     // Multi Session Lobby
     'sessionMinPlayers': '최소 2명이 필요합니다.',
     'sessionStartFailed': '게임 시작에 실패했습니다.',
@@ -2828,7 +2868,7 @@ class AppLocalizations {
     // AppBar
     'mediaLibraryTooltip': 'Media Library',
     // Home
-    'homeAppbarTitle': 'Liv_ay Lobby',
+    'homeAppbarTitle': 'Play Now',
     'homeJoinSessionTooltip': 'Join Multi Session',
     'homeSearchPlaceholder': 'Search content...',
     'homeMultiSessionStartFailed': 'Failed to create multi session.',
@@ -3419,6 +3459,10 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': 'Mysterious',
     'ugcVoicePitchLabel': 'Pitch',
     'ugcVoiceSpeedLabel': 'Speed',
+    'ugcVoicePreviewButton': 'Preview voice',
+    'ugcVoicePreviewTitle': 'Voice preview',
+    'ugcVoicePreviewError': 'Failed to preview voice.',
+    'ugcVoicePitchUnsupported': 'Pitch adjustment preview is not supported on this device; playing at default pitch.',
     'ugcEmotionBgmTitle': 'Emotion BGM',
     'ugcEmotionJoy': 'Joy',
     'ugcEmotionAnger': 'Anger',
@@ -3677,16 +3721,40 @@ class AppLocalizations {
     'dashProBenefit': 'PRO subscription unlocks cashout and ad removal',
     'dashCashoutDialogTitle': 'Request Cashout',
     'dashCashoutAmount': 'Amount: {amount} cash',
-    'dashCashoutPayday': 'Payment processed on the 10th of next month.',
+    'dashCashoutAccountInfo': 'Deposit account: {account}',
+    'dashCashoutImmediate': 'Deposited to your registered account immediately.',
     'dashBankCodeLabel': 'Bank Code',
     'dashBankCodeHint': 'e.g. 004 (Kookmin), 020 (Woori)',
     'dashAccountLabel': 'Account Number',
     'dashAccountHint': 'Numbers only (e.g. 12345678901234)',
+    'dashAccountHolderLabel': 'Account Holder',
+    'dashAccountHolderHint': 'Enter account holder name',
+    'dashResidentLabel': 'Resident No. last 7 digits',
+    'dashResidentHint': 'For withholding tax report',
+    'dashPayoutAccountTitle': 'Payout Account',
+    'dashPayoutAccountNone':
+        'No account registered. Register one to cash out.',
+    'dashPayoutAccountRegister': 'Register',
+    'dashPayoutAccountChange': 'Change',
+    'dashPayoutAccountSaved': 'Payout account registered.',
+    'dashPayoutAccountSaveFailed':
+        'Failed to register the account. Please try again later.',
+    'dashPayoutAccountRequired': 'Please register your bank account first.',
     'dashSubmitButton': 'Submit',
-    'dashValidationError': 'Please fill in both bank code and account number.',
+    'dashValidationError': 'Please fill in all fields correctly.',
     'dashCashoutSuccess':
-        '✅ Cashout requested. Payment on the 10th of next month.',
+        '✅ Settlement complete. Deposited to your registered account immediately.',
+    'dashCashoutScheduled':
+        '✅ Settlement scheduled. Deposited to your registered account on {date}.',
     'dashCashoutFailed': 'Request failed. Please try again later.',
+    'error_PAYOUT_ACCOUNT_NOT_REGISTERED':
+        'No payout account registered. Please register your bank account first.',
+    'error_PAYOUT_NOT_CONFIGURED':
+        'The payout service is not ready yet. Please try again later.',
+    'error_TOSS_PAYOUT_FAILED':
+        'Deposit request failed. Your cash has been refunded — please try again later.',
+    'error_TOSS_SELLER_REGISTRATION_FAILED':
+        'Payout account verification failed. Please check your account details.',
     // Multi Session Lobby
     'sessionMinPlayers': 'At least 2 players required.',
     'sessionStartFailed': 'Failed to start game.',
@@ -4293,7 +4361,7 @@ class AppLocalizations {
     // AppBar
     'mediaLibraryTooltip': 'メディアライブラリ',
     // Home
-    'homeAppbarTitle': 'Liv_ay ロビー',
+    'homeAppbarTitle': '今すぐプレイ',
     'homeJoinSessionTooltip': 'マルチセッションに参加',
     'homeSearchPlaceholder': 'コンテンツを検索...',
     'homeMultiSessionStartFailed': 'マルチセッションの作成に失敗しました。',
@@ -4858,6 +4926,10 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': '神秘的',
     'ugcVoicePitchLabel': 'ピッチ',
     'ugcVoiceSpeedLabel': 'スピード',
+    'ugcVoicePreviewButton': '音声プレビュー',
+    'ugcVoicePreviewTitle': '音声プレビュー',
+    'ugcVoicePreviewError': '音声プレビューに失敗しました。',
+    'ugcVoicePitchUnsupported': 'この端末では音程（ピッチ）調整のプレビューに対応していないため、デフォルトの音程で再生します。',
     'ugcEmotionBgmTitle': '感情BGM',
     'ugcEmotionJoy': '喜び',
     'ugcEmotionAnger': '怒り',
@@ -5109,15 +5181,32 @@ class AppLocalizations {
     'dashProBenefit': 'PRO加入で出金申請・広告非表示特典',
     'dashCashoutDialogTitle': '収益出金申請',
     'dashCashoutAmount': '出金申請金額: {amount} キャッシュ',
-    'dashCashoutPayday': '支払いは翌月10日に処理されます。',
+    'dashCashoutAccountInfo': '入金口座: {account}',
+    'dashCashoutImmediate': '申請後すぐに登録口座へ入金されます。',
     'dashBankCodeLabel': '銀行コード',
     'dashBankCodeHint': '例: 004 (KB), 020 (Woori)',
     'dashAccountLabel': '口座番号',
     'dashAccountHint': '数字のみ (例: 12345678901234)',
+    'dashAccountHolderLabel': '口座名義',
+    'dashAccountHolderHint': '口座名義人を入力してください',
+    'dashResidentLabel': '住民登録番号 下7桁',
+    'dashResidentHint': '源泉徴収申告用',
+    'dashPayoutAccountTitle': '受取口座 (通帳)',
+    'dashPayoutAccountNone': '登録された口座がありません。出金には口座登録が必要です。',
+    'dashPayoutAccountRegister': '口座登録',
+    'dashPayoutAccountChange': '変更',
+    'dashPayoutAccountSaved': '受取口座を登録しました。',
+    'dashPayoutAccountSaveFailed': '口座登録に失敗しました。後でもう一度お試しください。',
+    'dashPayoutAccountRequired': '先に口座を登録してください。',
     'dashSubmitButton': '申請する',
-    'dashValidationError': '銀行コードと口座番号を入力してください。',
-    'dashCashoutSuccess': '✅ 申請が完了しました。翌月10日に支払われます。',
+    'dashValidationError': 'すべての項目を正しく入力してください。',
+    'dashCashoutSuccess': '✅ 精算が完了し、登録口座へすぐに入金されます。',
+    'dashCashoutScheduled': '✅ 精算を予約しました。{date}に登録口座へ入金されます。',
     'dashCashoutFailed': '申請に失敗しました。後でもう一度お試しください。',
+    'error_PAYOUT_ACCOUNT_NOT_REGISTERED': '受取口座が登録されていません。先に口座を登録してください。',
+    'error_PAYOUT_NOT_CONFIGURED': '支払いサービスの準備ができていません。後でもう一度お試しください。',
+    'error_TOSS_PAYOUT_FAILED': '入金リクエストに失敗しました。キャッシュは返金されました。後でもう一度お試しください。',
+    'error_TOSS_SELLER_REGISTRATION_FAILED': '受取口座の確認に失敗しました。口座情報をご確認ください。',
     // Multi Session Lobby
     'sessionMinPlayers': '最低2人必要です。',
     'sessionStartFailed': 'ゲームの開始に失敗しました。',
@@ -5716,7 +5805,7 @@ class AppLocalizations {
     // AppBar
     'mediaLibraryTooltip': '媒体库',
     // Home
-    'homeAppbarTitle': 'Liv_ay 大厅',
+    'homeAppbarTitle': '立即畅玩',
     'homeJoinSessionTooltip': '加入多人会话',
     'homeSearchPlaceholder': '搜索内容...',
     'homeMultiSessionStartFailed': '创建多人会话失败。',
@@ -6280,6 +6369,10 @@ class AppLocalizations {
     'ugcVoiceToneMysterious': '神秘',
     'ugcVoicePitchLabel': '音高',
     'ugcVoiceSpeedLabel': '语速',
+    'ugcVoicePreviewButton': '试听语音',
+    'ugcVoicePreviewTitle': '语音试听',
+    'ugcVoicePreviewError': '语音试听失败。',
+    'ugcVoicePitchUnsupported': '此设备不支持音高（音调）调节试听，将以默认音高播放。',
     'ugcEmotionBgmTitle': '情感BGM',
     'ugcEmotionJoy': '喜悦',
     'ugcEmotionAnger': '愤怒',
@@ -6527,15 +6620,32 @@ class AppLocalizations {
     'dashProBenefit': 'PRO订阅可享提现申请及去广告特权',
     'dashCashoutDialogTitle': '提现申请',
     'dashCashoutAmount': '申请金额: {amount} Cash',
-    'dashCashoutPayday': '款项将于次月10日处理。',
+    'dashCashoutAccountInfo': '入账账户: {account}',
+    'dashCashoutImmediate': '申请后立即入账至已登记账户。',
     'dashBankCodeLabel': '银行代码',
     'dashBankCodeHint': '例: 004 (KB), 020 (Woori)',
     'dashAccountLabel': '账户号码',
     'dashAccountHint': '仅数字（例: 12345678901234）',
+    'dashAccountHolderLabel': '开户人',
+    'dashAccountHolderHint': '请输入开户人姓名',
+    'dashResidentLabel': '居民登记号后7位',
+    'dashResidentHint': '用于代扣税申报',
+    'dashPayoutAccountTitle': '收款账户（银行卡）',
+    'dashPayoutAccountNone': '尚未登记账户。提现前请先登记银行账户。',
+    'dashPayoutAccountRegister': '登记账户',
+    'dashPayoutAccountChange': '更改',
+    'dashPayoutAccountSaved': '收款账户已登记。',
+    'dashPayoutAccountSaveFailed': '账户登记失败，请稍后重试。',
+    'dashPayoutAccountRequired': '请先登记银行账户。',
     'dashSubmitButton': '提交',
-    'dashValidationError': '请输入银行代码和账户号码。',
-    'dashCashoutSuccess': '✅ 申请已提交。款项将于次月10日支付。',
+    'dashValidationError': '请正确填写所有字段。',
+    'dashCashoutSuccess': '✅ 结算完成，款项将立即入账至已登记账户。',
+    'dashCashoutScheduled': '✅ 结算已预约，款项将于{date}入账至已登记账户。',
     'dashCashoutFailed': '申请失败，请稍后重试。',
+    'error_PAYOUT_ACCOUNT_NOT_REGISTERED': '尚未登记收款账户。请先登记银行账户。',
+    'error_PAYOUT_NOT_CONFIGURED': '支付服务尚未就绪，请稍后重试。',
+    'error_TOSS_PAYOUT_FAILED': '入账请求失败。Cash已退还，请稍后重试。',
+    'error_TOSS_SELLER_REGISTRATION_FAILED': '收款账户验证失败，请检查账户信息。',
     // Multi Session Lobby
     'sessionMinPlayers': '至少需要2人。',
     'sessionStartFailed': '游戏启动失败。',

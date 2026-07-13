@@ -735,6 +735,11 @@ class ApiClient {
   Future<Map<String, dynamic>> requestCashout(
     Map<String, dynamic> data,
   ) async => await _post('/credit/cashout', data: data);
+  Future<Map<String, dynamic>> getPayoutAccount() async =>
+      await _get('/credit/payout-account');
+  Future<Map<String, dynamic>> registerPayoutAccount(
+    Map<String, dynamic> data,
+  ) async => await _post('/credit/payout-account', data: data);
   Future<Map<String, dynamic>> cashPurchase(String type, int quantity) async =>
       await _post(
         '/credit/cash-purchase',

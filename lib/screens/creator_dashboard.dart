@@ -19,8 +19,18 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
 
   Future<void> _showCashoutDialog(int cashableAmount) async {
     final l10n = AppLocalizations.of(context);
-    final bankCodeCtrl = TextEditingController();
-    final accountCtrl = TextEditingController();
+
+    // 등록된 지급 계좌가 없으면 통장 등록부터 유도한다.
+    final account = ref.read(payoutAccountProvider).value;
+    if (account == null || account['registered'] != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.dashPayoutAccountRequired)),
+      );
+      await _showPayoutAccountDialog();
+      return;
+    }
+    final maskedAccount =
+        '${account['bank_code']} ${account['account_number']} (${account['account_holder']})';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -29,24 +39,92 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
         backgroundColor: ctx.colors.dialogBg,
         title: Text(l10n.dashCashoutDialogTitle,
             style: TextStyle(color: ctx.colors.textPrimary)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.dashCashoutAmount(cashableAmount.toString()),
+              style: TextStyle(
+                  color: ctx.colors.accent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.dashCashoutAccountInfo(maskedAccount),
+              style: TextStyle(color: ctx.colors.textSecondary, fontSize: 13),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.dashCashoutImmediate,
+              style: TextStyle(color: ctx.colors.textTertiary, fontSize: 12),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: ctx.colors.accent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.dashSubmitButton,
+                style: TextStyle(color: ctx.colors.textPrimary)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final res =
+          await apiClient.requestCashout({'cash_amount': cashableAmount});
+
+      if (!mounted) return;
+      ref.invalidate(revenueProvider);
+      // 토스 EXPRESS 시간창(영업일 08~15시 KST) 밖이면 다음 영업일 예약(SCHEDULED)
+      final scheduled = res['schedule_type'] == 'SCHEDULED';
+      final payoutDate = res['payout_date'] as String? ?? '';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(scheduled
+                ? l10n.dashCashoutScheduled(payoutDate)
+                : l10n.dashCashoutSuccess)),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final msg = (e.error is ApiException)
+          ? (e.error as ApiException).localizedMessage(context)
+          : l10n.dashCashoutFailed;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  /// 지급 계좌(통장) 등록/변경 다이얼로그.
+  Future<void> _showPayoutAccountDialog() async {
+    final l10n = AppLocalizations.of(context);
+    final bankCodeCtrl = TextEditingController();
+    final accountCtrl = TextEditingController();
+    final holderCtrl = TextEditingController();
+    final residentCtrl = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.colors.dialogBg,
+        title: Text(l10n.dashPayoutAccountTitle,
+            style: TextStyle(color: ctx.colors.textPrimary)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.dashCashoutAmount(cashableAmount.toString()),
-                style: TextStyle(
-                    color: ctx.colors.accent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.dashCashoutPayday,
-                style: TextStyle(color: ctx.colors.textTertiary, fontSize: 12),
-              ),
-              const SizedBox(height: 20),
               _buildDialogField(
                 label: l10n.dashBankCodeLabel,
                 hint: l10n.dashBankCodeHint,
@@ -57,6 +135,19 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                 label: l10n.dashAccountLabel,
                 hint: l10n.dashAccountHint,
                 controller: accountCtrl,
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 12),
+              _buildDialogField(
+                label: l10n.dashAccountHolderLabel,
+                hint: l10n.dashAccountHolderHint,
+                controller: holderCtrl,
+              ),
+              const SizedBox(height: 12),
+              _buildDialogField(
+                label: l10n.dashResidentLabel,
+                hint: l10n.dashResidentHint,
+                controller: residentCtrl,
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -80,7 +171,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
 
     if (confirmed != true || !mounted) return;
 
-    if (bankCodeCtrl.text.trim().isEmpty || accountCtrl.text.trim().isEmpty) {
+    if (bankCodeCtrl.text.trim().isEmpty ||
+        accountCtrl.text.trim().isEmpty ||
+        holderCtrl.text.trim().isEmpty ||
+        residentCtrl.text.trim().length != 7) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.dashValidationError)),
       );
@@ -88,22 +182,23 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     }
 
     try {
-      await apiClient.requestCashout({
-        'coin_amount': cashableAmount,
+      await apiClient.registerPayoutAccount({
         'bank_code': bankCodeCtrl.text.trim(),
         'account_number': accountCtrl.text.trim(),
+        'account_holder': holderCtrl.text.trim(),
+        'resident_number_last': residentCtrl.text.trim(),
       });
 
       if (!mounted) return;
-      ref.invalidate(revenueProvider);
+      ref.invalidate(payoutAccountProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.dashCashoutSuccess)),
+        SnackBar(content: Text(l10n.dashPayoutAccountSaved)),
       );
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
           ? (e.error as ApiException).localizedMessage(context)
-          : l10n.dashCashoutFailed;
+          : l10n.dashPayoutAccountSaveFailed;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -147,6 +242,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     final user = ref.watch(userProvider);
     final revenueAsync = ref.watch(revenueProvider);
     final cashRateAsync = user.isProCreator ? ref.watch(cashRateProvider) : null;
+    final payoutAccountAsync =
+        user.isProCreator ? ref.watch(payoutAccountProvider) : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -155,7 +252,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(revenueProvider);
-          if (user.isProCreator) ref.invalidate(cashRateProvider);
+          if (user.isProCreator) {
+            ref.invalidate(cashRateProvider);
+            ref.invalidate(payoutAccountProvider);
+          }
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -169,9 +269,9 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                     style: TextStyle(color: context.colors.error))),
             data: (revenue) {
               final int cashableAmount =
-                  revenue['cashable_coin'] as int? ?? 0;
+                  revenue['cashable_cash'] as int? ?? 0;
               final int pendingAmount =
-                  revenue['pending_coin'] as int? ?? 0;
+                  revenue['pending_cash'] as int? ?? 0;
               final int rank = revenue['rank'] as int? ?? 0;
               final int rate =
                   revenue['revenue_rate'] as int? ?? 0;
@@ -188,6 +288,10 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                       cashableAmount,
                       pendingAmount,
                       user.isProCreator),
+                  if (user.isProCreator && payoutAccountAsync != null) ...[
+                    const SizedBox(height: 16),
+                    _buildPayoutAccountCard(payoutAccountAsync),
+                  ],
                   if (user.isProCreator && cashRateAsync != null) ...[
                     const SizedBox(height: 16),
                     _buildCashRateCard(cashRateAsync),
@@ -316,6 +420,58 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             ),
           )
         ],
+      ),
+    );
+  }
+
+  Widget _buildPayoutAccountCard(
+      AsyncValue<Map<String, dynamic>> payoutAccountAsync) {
+    final l10n = AppLocalizations.of(context);
+    final account = payoutAccountAsync.value;
+    final bool registered = account?['registered'] == true;
+    return Card(
+      color: context.colors.dialogBg,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.account_balance, color: context.colors.info, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.dashPayoutAccountTitle,
+                      style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15)),
+                  const SizedBox(height: 4),
+                  Text(
+                    registered
+                        ? '${account!['bank_code']} ${account['account_number']} (${account['account_holder']})'
+                        : l10n.dashPayoutAccountNone,
+                    style: TextStyle(
+                        color: registered
+                            ? context.colors.textSecondary
+                            : context.colors.textTertiary,
+                        fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: _showPayoutAccountDialog,
+              child: Text(
+                registered
+                    ? l10n.dashPayoutAccountChange
+                    : l10n.dashPayoutAccountRegister,
+                style: TextStyle(color: context.colors.accent, fontSize: 13),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
