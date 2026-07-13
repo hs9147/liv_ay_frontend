@@ -801,14 +801,16 @@ class _LinkedAccountsScreenState extends State<LinkedAccountsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _buildProviderCard(
-            providerId: 'google.com',
-            label: 'Google',
-            icon: Icons.g_mobiledata_rounded,
-            iconColor: context.colors.error,
-            onLink: _linkGoogle,
-          ),
-          const SizedBox(height: 10),
+          if (!kIsWeb) ...[
+            _buildProviderCard(
+              providerId: 'google.com',
+              label: 'Google',
+              icon: Icons.g_mobiledata_rounded,
+              iconColor: context.colors.error,
+              onLink: _linkGoogle,
+            ),
+            const SizedBox(height: 10),
+          ],
           if (showApple) ...[
             _buildProviderCard(
               providerId: 'apple.com',
