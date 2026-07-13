@@ -1,1 +1,45 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"liv-ay","appId":"1:131608923919:android:fb840d8bca592b332ff87a","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"liv-ay","appId":"1:131608923919:ios:61753839ea55e66d2ff87a","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"liv-ay","configurations":{"android":"1:131608923919:android:fb840d8bca592b332ff87a","ios":"1:131608923919:ios:61753839ea55e66d2ff87a","web":"1:131608923919:web:df98ea20258a922a2ff87a"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "liv-ay",
+          "appId": "1:131608923919:android:fb840d8bca592b332ff87a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "liv-ay",
+          "appId": "1:131608923919:ios:61753839ea55e66d2ff87a",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "liv-ay",
+          "configurations": {
+            "android": "1:131608923919:android:fb840d8bca592b332ff87a",
+            "ios": "1:131608923919:ios:61753839ea55e66d2ff87a",
+            "web": "1:131608923919:web:df98ea20258a922a2ff87a"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
