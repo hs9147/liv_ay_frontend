@@ -1839,15 +1839,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 const SizedBox(height: 56),
 
-                _buildBtn(
-                  method: 'google',
-                  label: AppLocalizations.of(context).authGoogleButton,
-                  icon: Icons.g_mobiledata_rounded,
-                  iconColor: context.colors.error,
-                  bg: context.colors.textPrimary,
-                  fg: context.colors.scaffoldBg,
-                  onTap: _signInWithGoogle,
-                ),
+                if (!kIsWeb) ...[
+                  _buildBtn(
+                    method: 'google',
+                    label: AppLocalizations.of(context).authGoogleButton,
+                    icon: Icons.g_mobiledata_rounded,
+                    iconColor: context.colors.error,
+                    bg: context.colors.textPrimary,
+                    fg: context.colors.scaffoldBg,
+                    onTap: _signInWithGoogle,
+                  ),
+                ],
                 if (showApple) ...[
                   const SizedBox(height: 12),
                   _buildBtn(
