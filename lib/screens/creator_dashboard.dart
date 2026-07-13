@@ -81,12 +81,19 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await apiClient.requestCashout({'cash_amount': cashableAmount});
+      final res =
+          await apiClient.requestCashout({'cash_amount': cashableAmount});
 
       if (!mounted) return;
       ref.invalidate(revenueProvider);
+      // 토스 EXPRESS 시간창(영업일 08~15시 KST) 밖이면 다음 영업일 예약(SCHEDULED)
+      final scheduled = res['schedule_type'] == 'SCHEDULED';
+      final payoutDate = res['payout_date'] as String? ?? '';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.dashCashoutSuccess)),
+        SnackBar(
+            content: Text(scheduled
+                ? l10n.dashCashoutScheduled(payoutDate)
+                : l10n.dashCashoutSuccess)),
       );
     } on DioException catch (e) {
       if (!mounted) return;

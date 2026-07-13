@@ -221,6 +221,8 @@ class AppLocalizations {
   String get dashSubmitButton => _t('dashSubmitButton');
   String get dashValidationError => _t('dashValidationError');
   String get dashCashoutSuccess => _t('dashCashoutSuccess');
+  String dashCashoutScheduled(String date) =>
+      _f('dashCashoutScheduled', {'date': date});
   String get dashCashoutFailed => _t('dashCashoutFailed');
   // Profile condition labels
   String get conditionAttendanceDays => _t('conditionAttendanceDays');
@@ -2266,8 +2268,12 @@ class AppLocalizations {
     'dashSubmitButton': '신청하기',
     'dashValidationError': '입력값을 모두 올바르게 입력해 주세요.',
     'dashCashoutSuccess': '✅ 정산이 완료되어 등록 계좌로 즉시 입금됩니다.',
+    'dashCashoutScheduled': '✅ 정산이 예약되었습니다. {date}에 등록 계좌로 입금됩니다.',
     'dashCashoutFailed': '신청에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     'error_PAYOUT_ACCOUNT_NOT_REGISTERED': '지급 계좌가 등록되어 있지 않습니다. 통장을 먼저 등록해 주세요.',
+    'error_PAYOUT_NOT_CONFIGURED': '지급 서비스가 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.',
+    'error_TOSS_PAYOUT_FAILED': '입금 요청에 실패했습니다. 캐시는 환불되었으니 잠시 후 다시 시도해 주세요.',
+    'error_TOSS_SELLER_REGISTRATION_FAILED': '지급 계좌 인증에 실패했습니다. 계좌 정보를 확인해 주세요.',
     // Multi Session Lobby
     'sessionMinPlayers': '최소 2명이 필요합니다.',
     'sessionStartFailed': '게임 시작에 실패했습니다.',
@@ -3738,9 +3744,17 @@ class AppLocalizations {
     'dashValidationError': 'Please fill in all fields correctly.',
     'dashCashoutSuccess':
         '✅ Settlement complete. Deposited to your registered account immediately.',
+    'dashCashoutScheduled':
+        '✅ Settlement scheduled. Deposited to your registered account on {date}.',
     'dashCashoutFailed': 'Request failed. Please try again later.',
     'error_PAYOUT_ACCOUNT_NOT_REGISTERED':
         'No payout account registered. Please register your bank account first.',
+    'error_PAYOUT_NOT_CONFIGURED':
+        'The payout service is not ready yet. Please try again later.',
+    'error_TOSS_PAYOUT_FAILED':
+        'Deposit request failed. Your cash has been refunded — please try again later.',
+    'error_TOSS_SELLER_REGISTRATION_FAILED':
+        'Payout account verification failed. Please check your account details.',
     // Multi Session Lobby
     'sessionMinPlayers': 'At least 2 players required.',
     'sessionStartFailed': 'Failed to start game.',
@@ -5187,8 +5201,12 @@ class AppLocalizations {
     'dashSubmitButton': '申請する',
     'dashValidationError': 'すべての項目を正しく入力してください。',
     'dashCashoutSuccess': '✅ 精算が完了し、登録口座へすぐに入金されます。',
+    'dashCashoutScheduled': '✅ 精算を予約しました。{date}に登録口座へ入金されます。',
     'dashCashoutFailed': '申請に失敗しました。後でもう一度お試しください。',
     'error_PAYOUT_ACCOUNT_NOT_REGISTERED': '受取口座が登録されていません。先に口座を登録してください。',
+    'error_PAYOUT_NOT_CONFIGURED': '支払いサービスの準備ができていません。後でもう一度お試しください。',
+    'error_TOSS_PAYOUT_FAILED': '入金リクエストに失敗しました。キャッシュは返金されました。後でもう一度お試しください。',
+    'error_TOSS_SELLER_REGISTRATION_FAILED': '受取口座の確認に失敗しました。口座情報をご確認ください。',
     // Multi Session Lobby
     'sessionMinPlayers': '最低2人必要です。',
     'sessionStartFailed': 'ゲームの開始に失敗しました。',
@@ -6622,8 +6640,12 @@ class AppLocalizations {
     'dashSubmitButton': '提交',
     'dashValidationError': '请正确填写所有字段。',
     'dashCashoutSuccess': '✅ 结算完成，款项将立即入账至已登记账户。',
+    'dashCashoutScheduled': '✅ 结算已预约，款项将于{date}入账至已登记账户。',
     'dashCashoutFailed': '申请失败，请稍后重试。',
     'error_PAYOUT_ACCOUNT_NOT_REGISTERED': '尚未登记收款账户。请先登记银行账户。',
+    'error_PAYOUT_NOT_CONFIGURED': '支付服务尚未就绪，请稍后重试。',
+    'error_TOSS_PAYOUT_FAILED': '入账请求失败。Cash已退还，请稍后重试。',
+    'error_TOSS_SELLER_REGISTRATION_FAILED': '收款账户验证失败，请检查账户信息。',
     // Multi Session Lobby
     'sessionMinPlayers': '至少需要2人。',
     'sessionStartFailed': '游戏启动失败。',
