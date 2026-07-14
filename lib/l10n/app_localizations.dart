@@ -1324,6 +1324,9 @@ class AppLocalizations {
   String get ugcCharProtagonistLabel => _t('ugcCharProtagonistLabel');
   String get ugcEvalNsfwLabel => _t('ugcEvalNsfwLabel');
   String get ugcEvalNsfwNormal => _t('ugcEvalNsfwNormal');
+  String get ugcEvalCopyrightLabel => _t('ugcEvalCopyrightLabel');
+  String get ugcEvalCopyrightClear => _t('ugcEvalCopyrightClear');
+  String get ugcEvalCopyrightFlagged => _t('ugcEvalCopyrightFlagged');
   String get ugcEvalNsfwBlockedWarning => _t('ugcEvalNsfwBlockedWarning');
 
   // ── Added: BGM composer follow-up ──────────────────────────────
@@ -2767,6 +2770,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': '주인공',
     'ugcEvalNsfwLabel': 'NSFW 여부',
     'ugcEvalNsfwNormal': '일반',
+    'ugcEvalCopyrightLabel': '저작권 위반 검토',
+    'ugcEvalCopyrightClear': '이상 없음',
+    'ugcEvalCopyrightFlagged': '위반 의심',
     'ugcEvalNsfwBlockedWarning': 'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\\n콘텐츠의 NSFW 설정을 확인해 주세요.',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': '5000자 이하 무료 추출',
@@ -4253,6 +4259,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': 'Protagonist',
     'ugcEvalNsfwLabel': 'NSFW Status',
     'ugcEvalNsfwNormal': 'General',
+    'ugcEvalCopyrightLabel': 'Copyright Review',
+    'ugcEvalCopyrightClear': 'No issues',
+    'ugcEvalCopyrightFlagged': 'Possible violation',
     'ugcEvalNsfwBlockedWarning': 'This was classified as NSFW content, but your NSFW setting is off, so it cannot be registered.\\nPlease check the content\'s NSFW setting.',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': 'Free extraction for 5,000 characters or less',
@@ -5696,6 +5705,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': '主人公',
     'ugcEvalNsfwLabel': 'NSFWかどうか',
     'ugcEvalNsfwNormal': '一般',
+    'ugcEvalCopyrightLabel': '著作権侵害レビュー',
+    'ugcEvalCopyrightClear': '問題なし',
+    'ugcEvalCopyrightFlagged': '侵害の疑い',
     'ugcEvalNsfwBlockedWarning': 'NSFWコンテンツと判定されましたが、NSFW設定がオフのため登録できません。\\nコンテンツのNSFW設定をご確認ください。',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': '5000文字以下は無料抽出',
@@ -7132,6 +7144,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': '主角',
     'ugcEvalNsfwLabel': '是否为NSFW',
     'ugcEvalNsfwNormal': '普通',
+    'ugcEvalCopyrightLabel': '版权审查',
+    'ugcEvalCopyrightClear': '无异常',
+    'ugcEvalCopyrightFlagged': '疑似侵权',
     'ugcEvalNsfwBlockedWarning': '已被判定为NSFW内容，但NSFW设置已关闭，无法注册。\\n请检查内容的NSFW设置。',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': '5000字以内免费提取',

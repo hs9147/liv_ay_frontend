@@ -7882,6 +7882,54 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ],
             ),
+          // 저작권 위반 검토 (경고 표시 — 등록 차단 아님)
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                AppLocalizations.of(context).ugcEvalCopyrightLabel,
+                style: TextStyle(color: context.colors.textSecondary),
+              ),
+              Row(
+                children: [
+                  Icon(
+                    (_evalResult!['copyright_flagged'] == true)
+                        ? Icons.warning_amber
+                        : Icons.check_circle,
+                    color: (_evalResult!['copyright_flagged'] == true)
+                        ? context.colors.error
+                        : context.colors.success,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    (_evalResult!['copyright_flagged'] == true)
+                        ? AppLocalizations.of(context).ugcEvalCopyrightFlagged
+                        : AppLocalizations.of(context).ugcEvalCopyrightClear,
+                    style: TextStyle(
+                      color: (_evalResult!['copyright_flagged'] == true)
+                          ? context.colors.error
+                          : context.colors.success,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          if (_evalResult!['copyright_flagged'] == true &&
+              (_evalResult!['copyright_note'] as String?)?.isNotEmpty ==
+                  true) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _evalResult!['copyright_note'] as String,
+                style: TextStyle(color: context.colors.error, fontSize: 12),
+              ),
+            ),
+          ],
           if ((_evalResult!['reason'] as String?)?.isNotEmpty == true) ...[
             const SizedBox(height: 16),
             Align(
