@@ -5055,12 +5055,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                         const SizedBox(height: 6),
                         _FloatingIndexButton(
-                          icon: Icons.music_note,
-                          label: l10n.ugcFloatingMusic,
-                          onTap: () => scrollTo(_keyAudio),
-                        ),
-                        const SizedBox(height: 6),
-                        _FloatingIndexButton(
                           icon: Icons.star,
                           label: l10n.ugcFloatingRegister,
                           onTap: () => scrollTo(_keyEval),
