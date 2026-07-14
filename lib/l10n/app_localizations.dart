@@ -820,8 +820,6 @@ class AppLocalizations {
   String get ugcWhatIfButton => _t('ugcWhatIfButton');
   String get ugcSequelButton => _t('ugcSequelButton');
   String get ugcWhatIfDuplicateRecommend => _t('ugcWhatIfDuplicateRecommend');
-  String get ugcWhatIfDuplicateButton => _t('ugcWhatIfDuplicateButton');
-  String get ugcWhatIfDuplicated => _t('ugcWhatIfDuplicated');
   String get ugcWhatIfChangeHint => _t('ugcWhatIfChangeHint');
   String get ugcWhatIfEventsAction => _t('ugcWhatIfEventsAction');
   String get ugcWhatIfStoryAction => _t('ugcWhatIfStoryAction');
@@ -1839,9 +1837,7 @@ class AppLocalizations {
     'ugcWhatIfSectionHint': '설정을 바꾸거나 이야기를 이어 씁니다. 기존 콘텐츠를 복제한 뒤 진행하는 것을 권장합니다.',
     'ugcWhatIfButton': '만약에..',
     'ugcSequelButton': '속편 작성',
-    'ugcWhatIfDuplicateRecommend': '원본을 보존하려면 복제본에서 진행하세요.',
-    'ugcWhatIfDuplicateButton': '복제해서 진행',
-    'ugcWhatIfDuplicated': '복제본이 생성되었습니다. 창작 목록에서 복제본을 열어 진행하세요.',
+    'ugcWhatIfDuplicateRecommend': '등록된 콘텐츠는 원본 보존을 위해 복제본에서 진행됩니다.',
     'ugcWhatIfChangeHint': '바꾸고 싶은 설정을 입력하세요 (예: 배경을 현대 도시로, 주인공을 형사로)',
     'ugcWhatIfEventsAction': '사건 재구성 💎1',
     'ugcWhatIfStoryAction': '스토리 다시 쓰기 💎2',
@@ -2488,6 +2484,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': 'content_id가 없습니다.',
     'error_CONTENT_NOT_FOUND': '콘텐츠를 찾을 수 없습니다.',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': '콘텐츠 적합성 검사 미통과: 비성인작으로 등록된 작품에 성인 전용 내용이 포함되어 있습니다.',
+    'error_COPYRIGHT_HOLD_ACTIVE': '저작권 침해 우려로 공개가 보류되었습니다. 운영팀 검토 후 해제됩니다.',
     'error_CREATOR_GRADE_REQUIRED': '크리에이터 이상 등급만 공개 게시할 수 있습니다.',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': '일일 사용량 한도({limit}회)를 초과했습니다. 내일 다시 시도해 주세요.',
     'error_EVAL_SCORE_INSUFFICIENT': '평가 점수 부족 (현재 {score}점, 최소 {min_score}점 필요)',
@@ -3313,9 +3310,7 @@ class AppLocalizations {
     'ugcWhatIfSectionHint': 'Change the setting or continue the story. We recommend duplicating the content first.',
     'ugcWhatIfButton': 'What if',
     'ugcSequelButton': 'Write sequel',
-    'ugcWhatIfDuplicateRecommend': 'To keep the original, work on a duplicate.',
-    'ugcWhatIfDuplicateButton': 'Duplicate & continue',
-    'ugcWhatIfDuplicated': 'A copy was created. Open it from your works list to continue.',
+    'ugcWhatIfDuplicateRecommend': 'Registered content is worked on a copy to keep the original intact.',
     'ugcWhatIfChangeHint': 'Describe the setting change (e.g. modern city, protagonist becomes a detective)',
     'ugcWhatIfEventsAction': 'Rebuild events 💎1',
     'ugcWhatIfStoryAction': 'Rewrite story 💎2',
@@ -3996,6 +3991,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': 'content_id is missing.',
     'error_CONTENT_NOT_FOUND': 'Content not found.',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': 'Content suitability check failed: adult-only content was found in a work registered as non-adult.',
+    'error_COPYRIGHT_HOLD_ACTIVE': 'Publishing is on hold over a possible copyright issue. It will be released after review.',
     'error_CREATOR_GRADE_REQUIRED': 'Only Creator grade or above can publish publicly.',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': 'Daily usage limit ({limit} uses) exceeded. Please try again tomorrow.',
     'error_EVAL_SCORE_INSUFFICIENT': 'Evaluation score too low (current {score}, minimum {min_score} required)',
@@ -4814,9 +4810,7 @@ class AppLocalizations {
     'ugcWhatIfSectionHint': '設定を変えたり物語を続けたりします。既存コンテンツを複製してから進めることを推奨します。',
     'ugcWhatIfButton': 'もしも..',
     'ugcSequelButton': '続編を書く',
-    'ugcWhatIfDuplicateRecommend': '原本を残すには複製で進めてください。',
-    'ugcWhatIfDuplicateButton': '複製して進める',
-    'ugcWhatIfDuplicated': '複製が作成されました。作品リストから開いて進めてください。',
+    'ugcWhatIfDuplicateRecommend': '登録済みの作品は原本を残すため複製本で進行します。',
     'ugcWhatIfChangeHint': '変更したい設定を入力（例：舞台を現代都市に、主人公を刑事に）',
     'ugcWhatIfEventsAction': '事件を再構成 💎1',
     'ugcWhatIfStoryAction': 'ストーリーを書き直す 💎2',
@@ -5461,6 +5455,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': 'content_idがありません。',
     'error_CONTENT_NOT_FOUND': 'コンテンツが見つかりません。',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': 'コンテンツ適合性チェック不合格: 非成人向けとして登録された作品に成人向け内容が含まれています。',
+    'error_COPYRIGHT_HOLD_ACTIVE': '著作権侵害の懸念により公開が保留されています。運営の確認後に解除されます。',
     'error_CREATOR_GRADE_REQUIRED': 'クリエイター以上の等級のみ公開投稿できます。',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': '1日の利用上限({limit}回)を超えました。明日また試してください。',
     'error_EVAL_SCORE_INSUFFICIENT': '評価点が不足しています(現在{score}点、最低{min_score}点必要)',
@@ -6278,9 +6273,7 @@ class AppLocalizations {
     'ugcWhatIfSectionHint': '更改设定或续写故事。建议先复制内容再进行。',
     'ugcWhatIfButton': '如果..',
     'ugcSequelButton': '撰写续集',
-    'ugcWhatIfDuplicateRecommend': '如需保留原作，请在复制本上进行。',
-    'ugcWhatIfDuplicateButton': '复制并继续',
-    'ugcWhatIfDuplicated': '已创建副本。请在作品列表中打开副本继续。',
+    'ugcWhatIfDuplicateRecommend': '已登记的作品将在副本上进行以保留原作。',
     'ugcWhatIfChangeHint': '输入想更改的设定（例：背景改为现代都市，主角改为警探）',
     'ugcWhatIfEventsAction': '重构事件 💎1',
     'ugcWhatIfStoryAction': '重写故事 💎2',
@@ -6919,6 +6912,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': '缺少content_id。',
     'error_CONTENT_NOT_FOUND': '未找到内容。',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': '内容适宜性检查未通过：登记为非成人作品中包含成人专属内容。',
+    'error_COPYRIGHT_HOLD_ACTIVE': '因涉嫌侵犯版权，公开已被暂缓。经运营审核后解除。',
     'error_CREATOR_GRADE_REQUIRED': '仅创作者以上等级可公开发布。',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': '已超过每日使用上限({limit}次)，请明天再试。',
     'error_EVAL_SCORE_INSUFFICIENT': '评分不足(当前{score}分，最低需{min_score}分)',

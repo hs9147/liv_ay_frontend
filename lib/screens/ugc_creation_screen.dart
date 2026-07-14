@@ -3906,7 +3906,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         children: [
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: _isRegistrationLocked ? null : _whatIfFlow,
+              onPressed: _contentId == null ? null : _whatIfFlow,
               icon: Icon(Icons.alt_route, size: 18, color: context.colors.accent),
               label: Text(l10n.ugcWhatIfButton,
                   style: TextStyle(color: context.colors.accent)),
@@ -3915,7 +3915,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: _isRegistrationLocked ? null : _sequelFlow,
+              onPressed: _contentId == null ? null : _sequelFlow,
               icon: Icon(Icons.menu_book, size: 18, color: context.colors.accent),
               label: Text(l10n.ugcSequelButton,
                   style: TextStyle(color: context.colors.accent)),
@@ -3926,32 +3926,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     ];
   }
 
-  /// 기존 콘텐츠 복제 후 진행 권고 배너 + 복제 버튼(공용).
-  Widget _duplicateRecommendation(BuildContext ctx) {
+  /// 등록된 콘텐츠는 복제본에서 자동 진행됨을 알리는 안내(잠금 상태에서만 표시).
+  Widget _registeredCopyNote(BuildContext ctx) {
+    if (!_isRegistrationLocked) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(ctx);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.ugcWhatIfDuplicateRecommend,
-            style: TextStyle(color: ctx.colors.textTertiary, fontSize: 12)),
-        const SizedBox(height: 6),
-        OutlinedButton.icon(
-          onPressed: () async {
-            if (_contentId == null) return;
-            try {
-              await apiClient.duplicateContent(_contentId!);
-              if (!ctx.mounted) return;
-              Navigator.pop(ctx);
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.ugcWhatIfDuplicated)),
-              );
-            } on DioException catch (e) {
-              _showApiError(e, l10n.ugcWhatIfError);
-            }
-          },
-          icon: const Icon(Icons.copy, size: 16),
-          label: Text(l10n.ugcWhatIfDuplicateButton),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.copy, size: 14, color: ctx.colors.textTertiary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(l10n.ugcWhatIfDuplicateRecommend,
+                  style:
+                      TextStyle(color: ctx.colors.textTertiary, fontSize: 12)),
+            ),
+          ],
         ),
         const Divider(height: 24),
       ],
@@ -3990,7 +3982,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               {required bool isEvents}) async {
             setD(() => busy = true);
             try {
-              await call();
+              final res = await call();
+              // 등록된 콘텐츠였다면 서버가 복제본을 만들어 새 id를 반환 → 복제본으로 전환.
+              final newId = res['content_id'] as String?;
+              if (newId != null && newId != _contentId) {
+                setState(() => _contentId = newId);
+              }
               if (!mounted) return;
               await _loadExistingContent(contentId: _contentId!);
               if (isEvents) setD(() => eventsApplied = true);
@@ -4016,7 +4013,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _duplicateRecommendation(ctx),
+                  _registeredCopyNote(ctx),
                   TextField(
                     controller: ctrl,
                     maxLines: 3,
@@ -4091,7 +4088,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _duplicateRecommendation(ctx),
+                  _registeredCopyNote(ctx),
                   TextField(
                     controller: ctrl,
                     maxLines: 3,
@@ -4123,8 +4120,13 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       : () async {
                           setD(() => busy = true);
                           try {
-                            await apiClient.writeSequel(
+                            final res = await apiClient.writeSequel(
                                 _contentId!, ctrl.text.trim());
+                            // 등록본이면 복제본 id로 전환 후 로드.
+                            final newId = res['content_id'] as String?;
+                            if (newId != null && newId != _contentId) {
+                              setState(() => _contentId = newId);
+                            }
                             if (!mounted) return;
                             await _loadExistingContent(contentId: _contentId!);
                             if (!mounted) return;
@@ -5443,14 +5445,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         child: SingleChildScrollView(
                           controller: _scrollController,
                           padding: const EdgeInsets.all(16.0),
-                          child: AbsorbPointer(
-                            absorbing:
-                                _isRegistrationLocked ||
-                                _isLoading ||
-                                _entryExtractionLocked,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AbsorbPointer(
+                                absorbing: _isRegistrationLocked ||
+                                    _isLoading ||
+                                    _entryExtractionLocked,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                 ..._buildBasicInfoFields(
                                   synopsisLen: synopsisLen,
                                   contextLen: contextLen,
@@ -5458,8 +5462,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 ),
                                 ..._buildStructureExtractionFields(),
                                 ..._buildEpisodeGenerationFields(),
-                                ..._buildWhatIfSequelFields(),
-
+                                  ],
+                                ),
+                              ),
+                              // What if·속편은 등록 잠금과 무관하게 사용 가능
+                              // (등록된 콘텐츠면 복제본에서 진행).
+                              AbsorbPointer(
+                                absorbing:
+                                    _isLoading || _entryExtractionLocked,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ..._buildWhatIfSequelFields(),
+                                  ],
+                                ),
+                              ),
+                              AbsorbPointer(
+                                absorbing: _isRegistrationLocked ||
+                                    _isLoading ||
+                                    _entryExtractionLocked,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                 ..._buildGameSettingsFields(),
                                 const SizedBox(height: 24),
 
@@ -5566,8 +5590,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   )
                                 else
                                   _buildResultCard(),
-                              ],
-                            ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
