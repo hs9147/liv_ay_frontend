@@ -36,7 +36,8 @@ class _TermsScreenState extends State<TermsScreen> {
         subPath = 'zh/';
       }
       
-      final url = 'https://cho-fam.web.app/$subPath${widget.type}.html';
+      // Liv-ay 전용 약관/방침 (CHO-FAM 본체 문서와 별도 경로)
+      final url = 'https://cho-fam.web.app/liv-ay/$subPath${widget.type}.html';
       final res = await http.get(Uri.parse(url));
       if (res.statusCode == 200) {
         if (mounted) {

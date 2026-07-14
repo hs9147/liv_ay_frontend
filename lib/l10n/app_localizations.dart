@@ -815,6 +815,20 @@ class AppLocalizations {
   String get ugcCoverImageNewButton => _t('ugcCoverImageNewButton');
   String get ugcStructureExtractionSubtitle => _t('ugcStructureExtractionSubtitle');
   String get ugcEpisodeGenerationSubtitle => _t('ugcEpisodeGenerationSubtitle');
+  String get ugcWhatIfSectionTitle => _t('ugcWhatIfSectionTitle');
+  String get ugcWhatIfSectionHint => _t('ugcWhatIfSectionHint');
+  String get ugcWhatIfButton => _t('ugcWhatIfButton');
+  String get ugcSequelButton => _t('ugcSequelButton');
+  String get ugcWhatIfDuplicateRecommend => _t('ugcWhatIfDuplicateRecommend');
+  String get ugcWhatIfChangeHint => _t('ugcWhatIfChangeHint');
+  String get ugcWhatIfEventsAction => _t('ugcWhatIfEventsAction');
+  String get ugcWhatIfStoryAction => _t('ugcWhatIfStoryAction');
+  String get ugcWhatIfEventsDone => _t('ugcWhatIfEventsDone');
+  String get ugcWhatIfStoryDone => _t('ugcWhatIfStoryDone');
+  String get ugcWhatIfError => _t('ugcWhatIfError');
+  String get ugcSequelHint => _t('ugcSequelHint');
+  String get ugcSequelAction => _t('ugcSequelAction');
+  String get ugcSequelDone => _t('ugcSequelDone');
   String get ugcFreeExtractButton => _t('ugcFreeExtractButton');
   String get ugcExtractingButton => _t('ugcExtractingButton');
   String get ugcPaidExtractButton => _t('ugcPaidExtractButton');
@@ -869,7 +883,6 @@ class AppLocalizations {
   String get ugcFloatingCharacters => _t('ugcFloatingCharacters');
   String get ugcFloatingRelations => _t('ugcFloatingRelations');
   String get ugcFloatingEvents => _t('ugcFloatingEvents');
-  String get ugcFloatingMusic => _t('ugcFloatingMusic');
   String get ugcFloatingRegister => _t('ugcFloatingRegister');
   String get ugcValidationTitleEmpty => _t('ugcValidationTitleEmpty');
   String ugcValidationCharName(int i) =>
@@ -1325,6 +1338,9 @@ class AppLocalizations {
   String get ugcCharProtagonistLabel => _t('ugcCharProtagonistLabel');
   String get ugcEvalNsfwLabel => _t('ugcEvalNsfwLabel');
   String get ugcEvalNsfwNormal => _t('ugcEvalNsfwNormal');
+  String get ugcEvalCopyrightLabel => _t('ugcEvalCopyrightLabel');
+  String get ugcEvalCopyrightClear => _t('ugcEvalCopyrightClear');
+  String get ugcEvalCopyrightFlagged => _t('ugcEvalCopyrightFlagged');
   String get ugcEvalNsfwBlockedWarning => _t('ugcEvalNsfwBlockedWarning');
 
   // ── Added: BGM composer follow-up ──────────────────────────────
@@ -1817,6 +1833,23 @@ class AppLocalizations {
     'ugcCoverImageNewButton': '커버 이미지 생성 (💎1~3)',
     'ugcStructureExtractionSubtitle': '원본 스토리에서 인물 및 사건 추출',
     'ugcEpisodeGenerationSubtitle': '새로운 에피소드를 작성하고 인물 및 사건 추출',
+    'ugcWhatIfSectionTitle': '만약에.. (What if) / 속편',
+    'ugcWhatIfSectionHint': '설정을 바꾸거나 이야기를 이어 씁니다. 기존 콘텐츠를 복제한 뒤 진행하는 것을 권장합니다.',
+    'ugcWhatIfButton': '만약에..',
+    'ugcSequelButton': '속편 작성',
+    'ugcWhatIfDuplicateRecommend': '등록된 콘텐츠는 원본 보존을 위해 복제본에서 진행됩니다.',
+    'ugcWhatIfChangeHint': '바꾸고 싶은 설정을 입력하세요 (예: 배경을 현대 도시로, 주인공을 형사로)',
+    'ugcWhatIfEventsAction': '사건 재구성 💎1',
+    'ugcWhatIfStoryAction': '스토리 다시 쓰기 💎2',
+    'ugcWhatIfEventsDone': '변경 설정에 따라 사건이 재구성되었습니다.',
+    'ugcWhatIfStoryDone': '스토리가 새 설정에 맞게 재작성되었습니다.',
+    'ugcWhatIfError': '처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'ugcSequelHint': '이어지거나 바뀌는 설정을 입력하세요 (예: 10년 후, 주인공은 은퇴한 상태)',
+    'ugcSequelAction': '속편 작성 💎2',
+    'ugcSequelDone': '속편 초안이 작성되었습니다. 장면 구조는 구조 추출로 보강할 수 있습니다.',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': '등록된 작품은 편집할 수 없습니다. 복제본에서 진행해 주세요.',
+    'error_WHATIF_DRAFT_REQUIRED': '먼저 사건 재구성을 진행해 주세요.',
+    'error_WHATIF_AI_PARSE_FAILED': 'AI 응답 처리에 실패했습니다. 다시 시도해 주세요.',
     'ugcFreeExtractButton': '무료 추출',
     'ugcExtractingButton': '분석 중...',
     'ugcPaidExtractButton': '정밀 추출 (💎2)',
@@ -1871,7 +1904,6 @@ class AppLocalizations {
     'ugcFloatingCharacters': '인물',
     'ugcFloatingRelations': '관계',
     'ugcFloatingEvents': '사건',
-    'ugcFloatingMusic': '음악',
     'ugcFloatingRegister': '등록',
     'ugcValidationTitleEmpty': '콘텐츠 제목을 입력해 주세요.',
     'ugcValidationCharName': '캐릭터 {index}의 이름을 입력해 주세요.',
@@ -2452,6 +2484,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': 'content_id가 없습니다.',
     'error_CONTENT_NOT_FOUND': '콘텐츠를 찾을 수 없습니다.',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': '콘텐츠 적합성 검사 미통과: 비성인작으로 등록된 작품에 성인 전용 내용이 포함되어 있습니다.',
+    'error_COPYRIGHT_HOLD_ACTIVE': '저작권 침해 우려로 공개가 보류되었습니다. 운영팀 검토 후 해제됩니다.',
     'error_CREATOR_GRADE_REQUIRED': '크리에이터 이상 등급만 공개 게시할 수 있습니다.',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': '일일 사용량 한도({limit}회)를 초과했습니다. 내일 다시 시도해 주세요.',
     'error_EVAL_SCORE_INSUFFICIENT': '평가 점수 부족 (현재 {score}점, 최소 {min_score}점 필요)',
@@ -2589,7 +2622,7 @@ class AppLocalizations {
     'noticeImportantNotice': '중요 공지',
     'noticeNoMorePosts': '게시물이 없습니다',
     'privacyPolicyTitle': '개인정보처리방침',
-    'privacyFallbackText': 'CHO-FAM 서비스는 이용자의 개인정보를 소중하게 관리합니다. 자세한 방침은 공식 웹사이트(https://cho-fam.web.app/privacy.html)에서 확인하실 수 있습니다.',
+    'privacyFallbackText': 'Liv-ay 서비스는 이용자의 개인정보를 소중하게 관리합니다. 자세한 방침은 공식 웹사이트(https://cho-fam.web.app/liv-ay/privacy.html)에서 확인하실 수 있습니다.',
     'volumeSettingsTitle': '음량 설정',
     'volumeBgmSubtitle': '배경 음악 볼륨',
     'volumeSfxLabel': '효과음',
@@ -2657,7 +2690,7 @@ class AppLocalizations {
     'authSignInFailed': '로그인 실패: {message}',
     'authAppleError': 'Apple 로그인 오류: {message}',
     'authAppleSignInFailed': 'Apple 로그인 실패: {message}',
-    'authTermsAgreementTemplate': 'CHO-FAM {terms} 및 {privacy}에 동의합니다. (필수)',
+    'authTermsAgreementTemplate': 'Liv-ay {terms} 및 {privacy}에 동의합니다. (필수)',
     'authTermsLabel': '이용약관',
     'profileCategoryPrefTitle': '선호 카테고리',
     'profileCategoryAll': '무관',
@@ -2769,6 +2802,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': '주인공',
     'ugcEvalNsfwLabel': 'NSFW 여부',
     'ugcEvalNsfwNormal': '일반',
+    'ugcEvalCopyrightLabel': '저작권 위반 검토',
+    'ugcEvalCopyrightClear': '이상 없음',
+    'ugcEvalCopyrightFlagged': '위반 의심',
     'ugcEvalNsfwBlockedWarning': 'NSFW 콘텐츠로 판별되었으나 NSFW 설정이 꺼져 있어 등록할 수 없습니다.\\n콘텐츠의 NSFW 설정을 확인해 주세요.',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': '5000자 이하 무료 추출',
@@ -3270,6 +3306,23 @@ class AppLocalizations {
     'ugcCoverImageNewButton': 'Generate Cover (💎1-3)',
     'ugcStructureExtractionSubtitle': 'Extract characters and events from the original story',
     'ugcEpisodeGenerationSubtitle': 'Write a new episode and extract characters and events',
+    'ugcWhatIfSectionTitle': 'What if / Sequel',
+    'ugcWhatIfSectionHint': 'Change the setting or continue the story. We recommend duplicating the content first.',
+    'ugcWhatIfButton': 'What if',
+    'ugcSequelButton': 'Write sequel',
+    'ugcWhatIfDuplicateRecommend': 'Registered content is worked on a copy to keep the original intact.',
+    'ugcWhatIfChangeHint': 'Describe the setting change (e.g. modern city, protagonist becomes a detective)',
+    'ugcWhatIfEventsAction': 'Rebuild events 💎1',
+    'ugcWhatIfStoryAction': 'Rewrite story 💎2',
+    'ugcWhatIfEventsDone': 'Events were rebuilt according to your changes.',
+    'ugcWhatIfStoryDone': 'The story was rewritten to match the new setting.',
+    'ugcWhatIfError': 'Failed. Please try again later.',
+    'ugcSequelHint': 'Describe what continues or changes (e.g. 10 years later, protagonist retired)',
+    'ugcSequelAction': 'Write sequel 💎2',
+    'ugcSequelDone': 'A sequel draft was created. You can flesh out scenes via structure extraction.',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': 'Registered works cannot be edited. Please work on a duplicate.',
+    'error_WHATIF_DRAFT_REQUIRED': 'Please rebuild events first.',
+    'error_WHATIF_AI_PARSE_FAILED': 'Failed to process the AI response. Please try again.',
     'ugcFreeExtractButton': 'Free Extract',
     'ugcExtractingButton': 'Analyzing...',
     'ugcPaidExtractButton': 'Precision Extract (💎2)',
@@ -3326,7 +3379,6 @@ class AppLocalizations {
     'ugcFloatingCharacters': 'Characters',
     'ugcFloatingRelations': 'Relations',
     'ugcFloatingEvents': 'Events',
-    'ugcFloatingMusic': 'Music',
     'ugcFloatingRegister': 'Register',
     'ugcValidationTitleEmpty': 'Please enter a content title.',
     'ugcValidationCharName': 'Please enter a name for Character {index}.',
@@ -3939,6 +3991,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': 'content_id is missing.',
     'error_CONTENT_NOT_FOUND': 'Content not found.',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': 'Content suitability check failed: adult-only content was found in a work registered as non-adult.',
+    'error_COPYRIGHT_HOLD_ACTIVE': 'Publishing is on hold over a possible copyright issue. It will be released after review.',
     'error_CREATOR_GRADE_REQUIRED': 'Only Creator grade or above can publish publicly.',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': 'Daily usage limit ({limit} uses) exceeded. Please try again tomorrow.',
     'error_EVAL_SCORE_INSUFFICIENT': 'Evaluation score too low (current {score}, minimum {min_score} required)',
@@ -4076,7 +4129,7 @@ class AppLocalizations {
     'noticeImportantNotice': 'Important Notice',
     'noticeNoMorePosts': 'No more posts',
     'privacyPolicyTitle': 'Privacy Policy',
-    'privacyFallbackText': 'CHO-FAM values and protects your personal information. For details, please see our official website (https://cho-fam.web.app/privacy.html).',
+    'privacyFallbackText': 'Liv-ay values and protects your personal information. For details, please see our official website (https://cho-fam.web.app/liv-ay/en/privacy.html).',
     'volumeSettingsTitle': 'Volume Settings',
     'volumeBgmSubtitle': 'Background music volume',
     'volumeSfxLabel': 'SFX',
@@ -4144,7 +4197,7 @@ class AppLocalizations {
     'authSignInFailed': 'Sign-in failed: {message}',
     'authAppleError': 'Apple sign-in error: {message}',
     'authAppleSignInFailed': 'Apple sign-in failed: {message}',
-    'authTermsAgreementTemplate': 'I agree to CHO-FAM\'s {terms} and {privacy}. (Required)',
+    'authTermsAgreementTemplate': 'I agree to Liv-ay\'s {terms} and {privacy}. (Required)',
     'authTermsLabel': 'Terms of Service',
     'profileCategoryPrefTitle': 'Preferred Category',
     'profileCategoryAll': 'No Preference',
@@ -4256,6 +4309,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': 'Protagonist',
     'ugcEvalNsfwLabel': 'NSFW Status',
     'ugcEvalNsfwNormal': 'General',
+    'ugcEvalCopyrightLabel': 'Copyright Review',
+    'ugcEvalCopyrightClear': 'No issues',
+    'ugcEvalCopyrightFlagged': 'Possible violation',
     'ugcEvalNsfwBlockedWarning': 'This was classified as NSFW content, but your NSFW setting is off, so it cannot be registered.\\nPlease check the content\'s NSFW setting.',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': 'Free extraction for 5,000 characters or less',
@@ -4750,6 +4806,23 @@ class AppLocalizations {
     'ugcCoverImageNewButton': 'カバー生成（💎1~3）',
     'ugcStructureExtractionSubtitle': '原作ストーリーから人物と事件を抽出',
     'ugcEpisodeGenerationSubtitle': '新しいエピソードを作成し人物と事件を抽出',
+    'ugcWhatIfSectionTitle': 'もしも.. (What if) / 続編',
+    'ugcWhatIfSectionHint': '設定を変えたり物語を続けたりします。既存コンテンツを複製してから進めることを推奨します。',
+    'ugcWhatIfButton': 'もしも..',
+    'ugcSequelButton': '続編を書く',
+    'ugcWhatIfDuplicateRecommend': '登録済みの作品は原本を残すため複製本で進行します。',
+    'ugcWhatIfChangeHint': '変更したい設定を入力（例：舞台を現代都市に、主人公を刑事に）',
+    'ugcWhatIfEventsAction': '事件を再構成 💎1',
+    'ugcWhatIfStoryAction': 'ストーリーを書き直す 💎2',
+    'ugcWhatIfEventsDone': '変更設定に応じて事件が再構成されました。',
+    'ugcWhatIfStoryDone': 'ストーリーが新しい設定に合わせて書き直されました。',
+    'ugcWhatIfError': '処理に失敗しました。後でもう一度お試しください。',
+    'ugcSequelHint': '続き・変化する設定を入力（例：10年後、主人公は引退）',
+    'ugcSequelAction': '続編を書く 💎2',
+    'ugcSequelDone': '続編の下書きが作成されました。場面構造は構造抽出で補強できます。',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': '登録済みの作品は編集できません。複製で進めてください。',
+    'error_WHATIF_DRAFT_REQUIRED': '先に事件の再構成を行ってください。',
+    'error_WHATIF_AI_PARSE_FAILED': 'AI応答の処理に失敗しました。もう一度お試しください。',
     'ugcFreeExtractButton': '無料抽出',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密抽出 (💎2)',
@@ -4804,7 +4877,6 @@ class AppLocalizations {
     'ugcFloatingCharacters': '人物',
     'ugcFloatingRelations': '関係',
     'ugcFloatingEvents': 'イベント',
-    'ugcFloatingMusic': '音楽',
     'ugcFloatingRegister': '登録',
     'ugcValidationTitleEmpty': 'コンテンツタイトルを入力してください。',
     'ugcValidationCharName': 'キャラクター{index}の名前を入力してください。',
@@ -5383,6 +5455,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': 'content_idがありません。',
     'error_CONTENT_NOT_FOUND': 'コンテンツが見つかりません。',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': 'コンテンツ適合性チェック不合格: 非成人向けとして登録された作品に成人向け内容が含まれています。',
+    'error_COPYRIGHT_HOLD_ACTIVE': '著作権侵害の懸念により公開が保留されています。運営の確認後に解除されます。',
     'error_CREATOR_GRADE_REQUIRED': 'クリエイター以上の等級のみ公開投稿できます。',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': '1日の利用上限({limit}回)を超えました。明日また試してください。',
     'error_EVAL_SCORE_INSUFFICIENT': '評価点が不足しています(現在{score}点、最低{min_score}点必要)',
@@ -5520,7 +5593,7 @@ class AppLocalizations {
     'noticeImportantNotice': '重要なお知らせ',
     'noticeNoMorePosts': 'これ以上投稿はありません',
     'privacyPolicyTitle': 'プライバシーポリシー',
-    'privacyFallbackText': 'CHO-FAMサービスは利用者の個人情報を大切に管理しています。詳しい方針は公式ウェブサイト(https://cho-fam.web.app/privacy.html)でご確認いただけます。',
+    'privacyFallbackText': 'Liv-ayサービスは利用者の個人情報を大切に管理しています。詳しい方針は公式ウェブサイト(https://cho-fam.web.app/liv-ay/ja/privacy.html)でご確認いただけます。',
     'volumeSettingsTitle': '音量設定',
     'volumeBgmSubtitle': '背景音楽の音量',
     'volumeSfxLabel': '効果音',
@@ -5588,7 +5661,7 @@ class AppLocalizations {
     'authSignInFailed': 'ログインに失敗しました: {message}',
     'authAppleError': 'Appleログインエラー: {message}',
     'authAppleSignInFailed': 'Appleログインに失敗しました: {message}',
-    'authTermsAgreementTemplate': 'CHO-FAMの{terms}および{privacy}に同意します。(必須)',
+    'authTermsAgreementTemplate': 'Liv-ayの{terms}および{privacy}に同意します。(必須)',
     'authTermsLabel': '利用規約',
     'profileCategoryPrefTitle': '好みのカテゴリー',
     'profileCategoryAll': '指定なし',
@@ -5700,6 +5773,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': '主人公',
     'ugcEvalNsfwLabel': 'NSFWかどうか',
     'ugcEvalNsfwNormal': '一般',
+    'ugcEvalCopyrightLabel': '著作権侵害レビュー',
+    'ugcEvalCopyrightClear': '問題なし',
+    'ugcEvalCopyrightFlagged': '侵害の疑い',
     'ugcEvalNsfwBlockedWarning': 'NSFWコンテンツと判定されましたが、NSFW設定がオフのため登録できません。\\nコンテンツのNSFW設定をご確認ください。',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': '5000文字以下は無料抽出',
@@ -6193,6 +6269,23 @@ class AppLocalizations {
     'ugcCoverImageNewButton': '生成封面(💎1~3)',
     'ugcStructureExtractionSubtitle': '从原始故事中提取人物和事件',
     'ugcEpisodeGenerationSubtitle': '撰写新剧集并提取人物和事件',
+    'ugcWhatIfSectionTitle': '如果.. (What if) / 续集',
+    'ugcWhatIfSectionHint': '更改设定或续写故事。建议先复制内容再进行。',
+    'ugcWhatIfButton': '如果..',
+    'ugcSequelButton': '撰写续集',
+    'ugcWhatIfDuplicateRecommend': '已登记的作品将在副本上进行以保留原作。',
+    'ugcWhatIfChangeHint': '输入想更改的设定（例：背景改为现代都市，主角改为警探）',
+    'ugcWhatIfEventsAction': '重构事件 💎1',
+    'ugcWhatIfStoryAction': '重写故事 💎2',
+    'ugcWhatIfEventsDone': '已根据更改设定重构事件。',
+    'ugcWhatIfStoryDone': '故事已按新设定重写。',
+    'ugcWhatIfError': '处理失败，请稍后重试。',
+    'ugcSequelHint': '输入延续或改变的设定（例：10年后，主角已退休）',
+    'ugcSequelAction': '撰写续集 💎2',
+    'ugcSequelDone': '续集草稿已生成。可通过结构提取补全场景结构。',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': '已登记的作品无法编辑，请在复制本上进行。',
+    'error_WHATIF_DRAFT_REQUIRED': '请先重构事件。',
+    'error_WHATIF_AI_PARSE_FAILED': 'AI响应处理失败，请重试。',
     'ugcFreeExtractButton': '免费提取',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密提取(💎2)',
@@ -6247,7 +6340,6 @@ class AppLocalizations {
     'ugcFloatingCharacters': '人物',
     'ugcFloatingRelations': '关系',
     'ugcFloatingEvents': '事件',
-    'ugcFloatingMusic': '音乐',
     'ugcFloatingRegister': '注册',
     'ugcValidationTitleEmpty': '请输入内容标题。',
     'ugcValidationCharName': '请输入角色{index}的名字。',
@@ -6820,6 +6912,7 @@ class AppLocalizations {
     'error_CONTENT_ID_MISSING': '缺少content_id。',
     'error_CONTENT_NOT_FOUND': '未找到内容。',
     'error_CONTENT_SUITABILITY_CHECK_FAILED': '内容适宜性检查未通过：登记为非成人作品中包含成人专属内容。',
+    'error_COPYRIGHT_HOLD_ACTIVE': '因涉嫌侵犯版权，公开已被暂缓。经运营审核后解除。',
     'error_CREATOR_GRADE_REQUIRED': '仅创作者以上等级可公开发布。',
     'error_DAILY_USAGE_LIMIT_EXCEEDED': '已超过每日使用上限({limit}次)，请明天再试。',
     'error_EVAL_SCORE_INSUFFICIENT': '评分不足(当前{score}分，最低需{min_score}分)',
@@ -6957,7 +7050,7 @@ class AppLocalizations {
     'noticeImportantNotice': '重要公告',
     'noticeNoMorePosts': '没有更多帖子了',
     'privacyPolicyTitle': '隐私政策',
-    'privacyFallbackText': 'CHO-FAM服务重视并妥善管理用户的个人信息。详细政策请查看官方网站(https://cho-fam.web.app/privacy.html)。',
+    'privacyFallbackText': 'Liv-ay服务重视并妥善管理用户的个人信息。详细政策请查看官方网站(https://cho-fam.web.app/liv-ay/zh/privacy.html)。',
     'volumeSettingsTitle': '音量设置',
     'volumeBgmSubtitle': '背景音乐音量',
     'volumeSfxLabel': '音效',
@@ -7025,7 +7118,7 @@ class AppLocalizations {
     'authSignInFailed': '登录失败：{message}',
     'authAppleError': 'Apple登录错误：{message}',
     'authAppleSignInFailed': 'Apple登录失败：{message}',
-    'authTermsAgreementTemplate': '我同意CHO-FAM的{terms}和{privacy}。(必填)',
+    'authTermsAgreementTemplate': '我同意Liv-ay的{terms}和{privacy}。(必填)',
     'authTermsLabel': '服务条款',
     'profileCategoryPrefTitle': '偏好分类',
     'profileCategoryAll': '不限',
@@ -7137,6 +7230,9 @@ class AppLocalizations {
     'ugcCharProtagonistLabel': '主角',
     'ugcEvalNsfwLabel': '是否为NSFW',
     'ugcEvalNsfwNormal': '普通',
+    'ugcEvalCopyrightLabel': '版权审查',
+    'ugcEvalCopyrightClear': '无异常',
+    'ugcEvalCopyrightFlagged': '疑似侵权',
     'ugcEvalNsfwBlockedWarning': '已被判定为NSFW内容，但NSFW设置已关闭，无法注册。\\n请检查内容的NSFW设置。',
     // ── Added: BGM composer follow-up ──
     'ugcFreeExtractLimit': '5000字以内免费提取',

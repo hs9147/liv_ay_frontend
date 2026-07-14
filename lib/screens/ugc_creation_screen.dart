@@ -3883,6 +3883,271 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // ── What if / 속편 작성 ──────────────────────────────────────────────
+  List<Widget> _buildWhatIfSequelFields() {
+    final l10n = AppLocalizations.of(context);
+    return [
+      const SizedBox(height: 24),
+      Text(
+        l10n.ugcWhatIfSectionTitle,
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        l10n.ugcWhatIfSectionHint,
+        style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _contentId == null ? null : _whatIfFlow,
+              icon: Icon(Icons.alt_route, size: 18, color: context.colors.accent),
+              label: Text(l10n.ugcWhatIfButton,
+                  style: TextStyle(color: context.colors.accent)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _contentId == null ? null : _sequelFlow,
+              icon: Icon(Icons.menu_book, size: 18, color: context.colors.accent),
+              label: Text(l10n.ugcSequelButton,
+                  style: TextStyle(color: context.colors.accent)),
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// 등록된 콘텐츠는 복제본에서 자동 진행됨을 알리는 안내(잠금 상태에서만 표시).
+  Widget _registeredCopyNote(BuildContext ctx) {
+    if (!_isRegistrationLocked) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(ctx);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.copy, size: 14, color: ctx.colors.textTertiary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(l10n.ugcWhatIfDuplicateRecommend,
+                  style:
+                      TextStyle(color: ctx.colors.textTertiary, fontSize: 12)),
+            ),
+          ],
+        ),
+        const Divider(height: 24),
+      ],
+    );
+  }
+
+  void _showApiError(DioException e, String fallback) {
+    if (!mounted) return;
+    final msg = (e.error is ApiException)
+        ? (e.error as ApiException).localizedMessage(context)
+        : fallback;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _whatIfFlow() async {
+    if (!await _syncBeforeImageGen()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmSaveRequiredError)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    final ctrl = TextEditingController();
+    bool eventsApplied = false;
+    bool busy = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final l10n = AppLocalizations.of(ctx);
+          Future<void> run(Future<Map<String, dynamic>> Function() call,
+              {required bool isEvents}) async {
+            setD(() => busy = true);
+            try {
+              final res = await call();
+              // 등록된 콘텐츠였다면 서버가 복제본을 만들어 새 id를 반환 → 복제본으로 전환.
+              final newId = res['content_id'] as String?;
+              if (newId != null && newId != _contentId) {
+                setState(() => _contentId = newId);
+              }
+              if (!mounted) return;
+              await _loadExistingContent(contentId: _contentId!);
+              if (isEvents) setD(() => eventsApplied = true);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(isEvents
+                        ? l10n.ugcWhatIfEventsDone
+                        : l10n.ugcWhatIfStoryDone)));
+              }
+            } on DioException catch (e) {
+              _showApiError(e, l10n.ugcWhatIfError);
+            } finally {
+              if (ctx.mounted) setD(() => busy = false);
+            }
+          }
+
+          return AlertDialog(
+            backgroundColor: ctx.colors.cardBg,
+            title: Text(l10n.ugcWhatIfButton,
+                style: TextStyle(color: ctx.colors.textPrimary)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _registeredCopyNote(ctx),
+                  TextField(
+                    controller: ctrl,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    style: TextStyle(color: ctx.colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: l10n.ugcWhatIfChangeHint,
+                      hintStyle: TextStyle(color: ctx.colors.textDisabled),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              if (busy)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: ctx.colors.accent),
+                  ),
+                )
+              else ...[
+                TextButton(
+                  onPressed: ctrl.text.trim().isEmpty
+                      ? null
+                      : () => run(() => apiClient.whatifEvents(_contentId!, ctrl.text.trim()),
+                          isEvents: true),
+                  child: Text(l10n.ugcWhatIfEventsAction),
+                ),
+                TextButton(
+                  onPressed: eventsApplied
+                      ? () => run(() => apiClient.whatifStory(_contentId!),
+                          isEvents: false)
+                      : null,
+                  child: Text(l10n.ugcWhatIfStoryAction),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _sequelFlow() async {
+    if (!await _syncBeforeImageGen()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmSaveRequiredError)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    final ctrl = TextEditingController();
+    bool busy = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final l10n = AppLocalizations.of(ctx);
+          return AlertDialog(
+            backgroundColor: ctx.colors.cardBg,
+            title: Text(l10n.ugcSequelButton,
+                style: TextStyle(color: ctx.colors.textPrimary)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _registeredCopyNote(ctx),
+                  TextField(
+                    controller: ctrl,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    style: TextStyle(color: ctx.colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: l10n.ugcSequelHint,
+                      hintStyle: TextStyle(color: ctx.colors.textDisabled),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              if (busy)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: ctx.colors.accent),
+                  ),
+                )
+              else
+                TextButton(
+                  onPressed: ctrl.text.trim().isEmpty
+                      ? null
+                      : () async {
+                          setD(() => busy = true);
+                          try {
+                            final res = await apiClient.writeSequel(
+                                _contentId!, ctrl.text.trim());
+                            // 등록본이면 복제본 id로 전환 후 로드.
+                            final newId = res['content_id'] as String?;
+                            if (newId != null && newId != _contentId) {
+                              setState(() => _contentId = newId);
+                            }
+                            if (!mounted) return;
+                            await _loadExistingContent(contentId: _contentId!);
+                            if (!mounted) return;
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l10n.ugcSequelDone)));
+                          } on DioException catch (e) {
+                            _showApiError(e, l10n.ugcWhatIfError);
+                          } finally {
+                            if (ctx.mounted) setD(() => busy = false);
+                          }
+                        },
+                  child: Text(l10n.ugcSequelAction),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   List<Widget> _buildEpisodeGenerationFields() {
     final l10n = AppLocalizations.of(context);
     return [
@@ -5055,12 +5320,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         ),
                         const SizedBox(height: 6),
                         _FloatingIndexButton(
-                          icon: Icons.music_note,
-                          label: l10n.ugcFloatingMusic,
-                          onTap: () => scrollTo(_keyAudio),
-                        ),
-                        const SizedBox(height: 6),
-                        _FloatingIndexButton(
                           icon: Icons.star,
                           label: l10n.ugcFloatingRegister,
                           onTap: () => scrollTo(_keyEval),
@@ -5186,14 +5445,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                         child: SingleChildScrollView(
                           controller: _scrollController,
                           padding: const EdgeInsets.all(16.0),
-                          child: AbsorbPointer(
-                            absorbing:
-                                _isRegistrationLocked ||
-                                _isLoading ||
-                                _entryExtractionLocked,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AbsorbPointer(
+                                absorbing: _isRegistrationLocked ||
+                                    _isLoading ||
+                                    _entryExtractionLocked,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                 ..._buildBasicInfoFields(
                                   synopsisLen: synopsisLen,
                                   contextLen: contextLen,
@@ -5201,7 +5462,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 ),
                                 ..._buildStructureExtractionFields(),
                                 ..._buildEpisodeGenerationFields(),
-
+                                  ],
+                                ),
+                              ),
+                              // What if·속편은 등록 잠금과 무관하게 사용 가능
+                              // (등록된 콘텐츠면 복제본에서 진행).
+                              AbsorbPointer(
+                                absorbing:
+                                    _isLoading || _entryExtractionLocked,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ..._buildWhatIfSequelFields(),
+                                  ],
+                                ),
+                              ),
+                              AbsorbPointer(
+                                absorbing: _isRegistrationLocked ||
+                                    _isLoading ||
+                                    _entryExtractionLocked,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                 ..._buildGameSettingsFields(),
                                 const SizedBox(height: 24),
 
@@ -5308,8 +5590,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   )
                                 else
                                   _buildResultCard(),
-                              ],
-                            ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -7888,6 +8172,54 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                 ),
               ],
             ),
+          // 저작권 위반 검토 (경고 표시 — 등록 차단 아님)
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                AppLocalizations.of(context).ugcEvalCopyrightLabel,
+                style: TextStyle(color: context.colors.textSecondary),
+              ),
+              Row(
+                children: [
+                  Icon(
+                    (_evalResult!['copyright_flagged'] == true)
+                        ? Icons.warning_amber
+                        : Icons.check_circle,
+                    color: (_evalResult!['copyright_flagged'] == true)
+                        ? context.colors.error
+                        : context.colors.success,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    (_evalResult!['copyright_flagged'] == true)
+                        ? AppLocalizations.of(context).ugcEvalCopyrightFlagged
+                        : AppLocalizations.of(context).ugcEvalCopyrightClear,
+                    style: TextStyle(
+                      color: (_evalResult!['copyright_flagged'] == true)
+                          ? context.colors.error
+                          : context.colors.success,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          if (_evalResult!['copyright_flagged'] == true &&
+              (_evalResult!['copyright_note'] as String?)?.isNotEmpty ==
+                  true) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _evalResult!['copyright_note'] as String,
+                style: TextStyle(color: context.colors.error, fontSize: 12),
+              ),
+            ),
+          ],
           if ((_evalResult!['reason'] as String?)?.isNotEmpty == true) ...[
             const SizedBox(height: 16),
             Align(
