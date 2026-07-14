@@ -515,6 +515,12 @@ class ApiClient {
 
   Future<Map<String, dynamic>> evaluateContent(String id) async =>
       await _post('/content/$id/evaluate');
+  Future<Map<String, dynamic>> whatifEvents(String id, String changeRequest) async =>
+      await _post('/content/$id/whatif/events', data: {'change_request': changeRequest});
+  Future<Map<String, dynamic>> whatifStory(String id) async =>
+      await _post('/content/$id/whatif/story');
+  Future<Map<String, dynamic>> writeSequel(String id, String sequelRequest) async =>
+      await _post('/content/$id/sequel', data: {'sequel_request': sequelRequest});
   Future<Map<String, dynamic>> publishContent(String id) async =>
       await _post('/content/$id/publish');
   Future<Map<String, dynamic>> registerContent(String id) async =>

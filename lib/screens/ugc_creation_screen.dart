@@ -3883,6 +3883,269 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // ── What if / 속편 작성 ──────────────────────────────────────────────
+  List<Widget> _buildWhatIfSequelFields() {
+    final l10n = AppLocalizations.of(context);
+    return [
+      const SizedBox(height: 24),
+      Text(
+        l10n.ugcWhatIfSectionTitle,
+        style: TextStyle(
+          color: context.colors.textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        l10n.ugcWhatIfSectionHint,
+        style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _isRegistrationLocked ? null : _whatIfFlow,
+              icon: Icon(Icons.alt_route, size: 18, color: context.colors.accent),
+              label: Text(l10n.ugcWhatIfButton,
+                  style: TextStyle(color: context.colors.accent)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _isRegistrationLocked ? null : _sequelFlow,
+              icon: Icon(Icons.menu_book, size: 18, color: context.colors.accent),
+              label: Text(l10n.ugcSequelButton,
+                  style: TextStyle(color: context.colors.accent)),
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// 기존 콘텐츠 복제 후 진행 권고 배너 + 복제 버튼(공용).
+  Widget _duplicateRecommendation(BuildContext ctx) {
+    final l10n = AppLocalizations.of(ctx);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.ugcWhatIfDuplicateRecommend,
+            style: TextStyle(color: ctx.colors.textTertiary, fontSize: 12)),
+        const SizedBox(height: 6),
+        OutlinedButton.icon(
+          onPressed: () async {
+            if (_contentId == null) return;
+            try {
+              await apiClient.duplicateContent(_contentId!);
+              if (!ctx.mounted) return;
+              Navigator.pop(ctx);
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.ugcWhatIfDuplicated)),
+              );
+            } on DioException catch (e) {
+              _showApiError(e, l10n.ugcWhatIfError);
+            }
+          },
+          icon: const Icon(Icons.copy, size: 16),
+          label: Text(l10n.ugcWhatIfDuplicateButton),
+        ),
+        const Divider(height: 24),
+      ],
+    );
+  }
+
+  void _showApiError(DioException e, String fallback) {
+    if (!mounted) return;
+    final msg = (e.error is ApiException)
+        ? (e.error as ApiException).localizedMessage(context)
+        : fallback;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _whatIfFlow() async {
+    if (!await _syncBeforeImageGen()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmSaveRequiredError)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    final ctrl = TextEditingController();
+    bool eventsApplied = false;
+    bool busy = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final l10n = AppLocalizations.of(ctx);
+          Future<void> run(Future<Map<String, dynamic>> Function() call,
+              {required bool isEvents}) async {
+            setD(() => busy = true);
+            try {
+              await call();
+              if (!mounted) return;
+              await _loadExistingContent(contentId: _contentId!);
+              if (isEvents) setD(() => eventsApplied = true);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(isEvents
+                        ? l10n.ugcWhatIfEventsDone
+                        : l10n.ugcWhatIfStoryDone)));
+              }
+            } on DioException catch (e) {
+              _showApiError(e, l10n.ugcWhatIfError);
+            } finally {
+              if (ctx.mounted) setD(() => busy = false);
+            }
+          }
+
+          return AlertDialog(
+            backgroundColor: ctx.colors.cardBg,
+            title: Text(l10n.ugcWhatIfButton,
+                style: TextStyle(color: ctx.colors.textPrimary)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _duplicateRecommendation(ctx),
+                  TextField(
+                    controller: ctrl,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    style: TextStyle(color: ctx.colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: l10n.ugcWhatIfChangeHint,
+                      hintStyle: TextStyle(color: ctx.colors.textDisabled),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              if (busy)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: ctx.colors.accent),
+                  ),
+                )
+              else ...[
+                TextButton(
+                  onPressed: ctrl.text.trim().isEmpty
+                      ? null
+                      : () => run(() => apiClient.whatifEvents(_contentId!, ctrl.text.trim()),
+                          isEvents: true),
+                  child: Text(l10n.ugcWhatIfEventsAction),
+                ),
+                TextButton(
+                  onPressed: eventsApplied
+                      ? () => run(() => apiClient.whatifStory(_contentId!),
+                          isEvents: false)
+                      : null,
+                  child: Text(l10n.ugcWhatIfStoryAction),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _sequelFlow() async {
+    if (!await _syncBeforeImageGen()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).ugcBgmSaveRequiredError)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    final ctrl = TextEditingController();
+    bool busy = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final l10n = AppLocalizations.of(ctx);
+          return AlertDialog(
+            backgroundColor: ctx.colors.cardBg,
+            title: Text(l10n.ugcSequelButton,
+                style: TextStyle(color: ctx.colors.textPrimary)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _duplicateRecommendation(ctx),
+                  TextField(
+                    controller: ctrl,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    style: TextStyle(color: ctx.colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: l10n.ugcSequelHint,
+                      hintStyle: TextStyle(color: ctx.colors.textDisabled),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              if (busy)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: ctx.colors.accent),
+                  ),
+                )
+              else
+                TextButton(
+                  onPressed: ctrl.text.trim().isEmpty
+                      ? null
+                      : () async {
+                          setD(() => busy = true);
+                          try {
+                            await apiClient.writeSequel(
+                                _contentId!, ctrl.text.trim());
+                            if (!mounted) return;
+                            await _loadExistingContent(contentId: _contentId!);
+                            if (!mounted) return;
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l10n.ugcSequelDone)));
+                          } on DioException catch (e) {
+                            _showApiError(e, l10n.ugcWhatIfError);
+                          } finally {
+                            if (ctx.mounted) setD(() => busy = false);
+                          }
+                        },
+                  child: Text(l10n.ugcSequelAction),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   List<Widget> _buildEpisodeGenerationFields() {
     final l10n = AppLocalizations.of(context);
     return [
@@ -5195,6 +5458,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 ),
                                 ..._buildStructureExtractionFields(),
                                 ..._buildEpisodeGenerationFields(),
+                                ..._buildWhatIfSequelFields(),
 
                                 ..._buildGameSettingsFields(),
                                 const SizedBox(height: 24),

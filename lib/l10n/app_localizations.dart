@@ -815,6 +815,22 @@ class AppLocalizations {
   String get ugcCoverImageNewButton => _t('ugcCoverImageNewButton');
   String get ugcStructureExtractionSubtitle => _t('ugcStructureExtractionSubtitle');
   String get ugcEpisodeGenerationSubtitle => _t('ugcEpisodeGenerationSubtitle');
+  String get ugcWhatIfSectionTitle => _t('ugcWhatIfSectionTitle');
+  String get ugcWhatIfSectionHint => _t('ugcWhatIfSectionHint');
+  String get ugcWhatIfButton => _t('ugcWhatIfButton');
+  String get ugcSequelButton => _t('ugcSequelButton');
+  String get ugcWhatIfDuplicateRecommend => _t('ugcWhatIfDuplicateRecommend');
+  String get ugcWhatIfDuplicateButton => _t('ugcWhatIfDuplicateButton');
+  String get ugcWhatIfDuplicated => _t('ugcWhatIfDuplicated');
+  String get ugcWhatIfChangeHint => _t('ugcWhatIfChangeHint');
+  String get ugcWhatIfEventsAction => _t('ugcWhatIfEventsAction');
+  String get ugcWhatIfStoryAction => _t('ugcWhatIfStoryAction');
+  String get ugcWhatIfEventsDone => _t('ugcWhatIfEventsDone');
+  String get ugcWhatIfStoryDone => _t('ugcWhatIfStoryDone');
+  String get ugcWhatIfError => _t('ugcWhatIfError');
+  String get ugcSequelHint => _t('ugcSequelHint');
+  String get ugcSequelAction => _t('ugcSequelAction');
+  String get ugcSequelDone => _t('ugcSequelDone');
   String get ugcFreeExtractButton => _t('ugcFreeExtractButton');
   String get ugcExtractingButton => _t('ugcExtractingButton');
   String get ugcPaidExtractButton => _t('ugcPaidExtractButton');
@@ -1819,6 +1835,25 @@ class AppLocalizations {
     'ugcCoverImageNewButton': '커버 이미지 생성 (💎1~3)',
     'ugcStructureExtractionSubtitle': '원본 스토리에서 인물 및 사건 추출',
     'ugcEpisodeGenerationSubtitle': '새로운 에피소드를 작성하고 인물 및 사건 추출',
+    'ugcWhatIfSectionTitle': '만약에.. (What if) / 속편',
+    'ugcWhatIfSectionHint': '설정을 바꾸거나 이야기를 이어 씁니다. 기존 콘텐츠를 복제한 뒤 진행하는 것을 권장합니다.',
+    'ugcWhatIfButton': '만약에..',
+    'ugcSequelButton': '속편 작성',
+    'ugcWhatIfDuplicateRecommend': '원본을 보존하려면 복제본에서 진행하세요.',
+    'ugcWhatIfDuplicateButton': '복제해서 진행',
+    'ugcWhatIfDuplicated': '복제본이 생성되었습니다. 창작 목록에서 복제본을 열어 진행하세요.',
+    'ugcWhatIfChangeHint': '바꾸고 싶은 설정을 입력하세요 (예: 배경을 현대 도시로, 주인공을 형사로)',
+    'ugcWhatIfEventsAction': '사건 재구성 💎1',
+    'ugcWhatIfStoryAction': '스토리 다시 쓰기 💎2',
+    'ugcWhatIfEventsDone': '변경 설정에 따라 사건이 재구성되었습니다.',
+    'ugcWhatIfStoryDone': '스토리가 새 설정에 맞게 재작성되었습니다.',
+    'ugcWhatIfError': '처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'ugcSequelHint': '이어지거나 바뀌는 설정을 입력하세요 (예: 10년 후, 주인공은 은퇴한 상태)',
+    'ugcSequelAction': '속편 작성 💎2',
+    'ugcSequelDone': '속편 초안이 작성되었습니다. 장면 구조는 구조 추출로 보강할 수 있습니다.',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': '등록된 작품은 편집할 수 없습니다. 복제본에서 진행해 주세요.',
+    'error_WHATIF_DRAFT_REQUIRED': '먼저 사건 재구성을 진행해 주세요.',
+    'error_WHATIF_AI_PARSE_FAILED': 'AI 응답 처리에 실패했습니다. 다시 시도해 주세요.',
     'ugcFreeExtractButton': '무료 추출',
     'ugcExtractingButton': '분석 중...',
     'ugcPaidExtractButton': '정밀 추출 (💎2)',
@@ -3274,6 +3309,25 @@ class AppLocalizations {
     'ugcCoverImageNewButton': 'Generate Cover (💎1-3)',
     'ugcStructureExtractionSubtitle': 'Extract characters and events from the original story',
     'ugcEpisodeGenerationSubtitle': 'Write a new episode and extract characters and events',
+    'ugcWhatIfSectionTitle': 'What if / Sequel',
+    'ugcWhatIfSectionHint': 'Change the setting or continue the story. We recommend duplicating the content first.',
+    'ugcWhatIfButton': 'What if',
+    'ugcSequelButton': 'Write sequel',
+    'ugcWhatIfDuplicateRecommend': 'To keep the original, work on a duplicate.',
+    'ugcWhatIfDuplicateButton': 'Duplicate & continue',
+    'ugcWhatIfDuplicated': 'A copy was created. Open it from your works list to continue.',
+    'ugcWhatIfChangeHint': 'Describe the setting change (e.g. modern city, protagonist becomes a detective)',
+    'ugcWhatIfEventsAction': 'Rebuild events 💎1',
+    'ugcWhatIfStoryAction': 'Rewrite story 💎2',
+    'ugcWhatIfEventsDone': 'Events were rebuilt according to your changes.',
+    'ugcWhatIfStoryDone': 'The story was rewritten to match the new setting.',
+    'ugcWhatIfError': 'Failed. Please try again later.',
+    'ugcSequelHint': 'Describe what continues or changes (e.g. 10 years later, protagonist retired)',
+    'ugcSequelAction': 'Write sequel 💎2',
+    'ugcSequelDone': 'A sequel draft was created. You can flesh out scenes via structure extraction.',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': 'Registered works cannot be edited. Please work on a duplicate.',
+    'error_WHATIF_DRAFT_REQUIRED': 'Please rebuild events first.',
+    'error_WHATIF_AI_PARSE_FAILED': 'Failed to process the AI response. Please try again.',
     'ugcFreeExtractButton': 'Free Extract',
     'ugcExtractingButton': 'Analyzing...',
     'ugcPaidExtractButton': 'Precision Extract (💎2)',
@@ -4756,6 +4810,25 @@ class AppLocalizations {
     'ugcCoverImageNewButton': 'カバー生成（💎1~3）',
     'ugcStructureExtractionSubtitle': '原作ストーリーから人物と事件を抽出',
     'ugcEpisodeGenerationSubtitle': '新しいエピソードを作成し人物と事件を抽出',
+    'ugcWhatIfSectionTitle': 'もしも.. (What if) / 続編',
+    'ugcWhatIfSectionHint': '設定を変えたり物語を続けたりします。既存コンテンツを複製してから進めることを推奨します。',
+    'ugcWhatIfButton': 'もしも..',
+    'ugcSequelButton': '続編を書く',
+    'ugcWhatIfDuplicateRecommend': '原本を残すには複製で進めてください。',
+    'ugcWhatIfDuplicateButton': '複製して進める',
+    'ugcWhatIfDuplicated': '複製が作成されました。作品リストから開いて進めてください。',
+    'ugcWhatIfChangeHint': '変更したい設定を入力（例：舞台を現代都市に、主人公を刑事に）',
+    'ugcWhatIfEventsAction': '事件を再構成 💎1',
+    'ugcWhatIfStoryAction': 'ストーリーを書き直す 💎2',
+    'ugcWhatIfEventsDone': '変更設定に応じて事件が再構成されました。',
+    'ugcWhatIfStoryDone': 'ストーリーが新しい設定に合わせて書き直されました。',
+    'ugcWhatIfError': '処理に失敗しました。後でもう一度お試しください。',
+    'ugcSequelHint': '続き・変化する設定を入力（例：10年後、主人公は引退）',
+    'ugcSequelAction': '続編を書く 💎2',
+    'ugcSequelDone': '続編の下書きが作成されました。場面構造は構造抽出で補強できます。',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': '登録済みの作品は編集できません。複製で進めてください。',
+    'error_WHATIF_DRAFT_REQUIRED': '先に事件の再構成を行ってください。',
+    'error_WHATIF_AI_PARSE_FAILED': 'AI応答の処理に失敗しました。もう一度お試しください。',
     'ugcFreeExtractButton': '無料抽出',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密抽出 (💎2)',
@@ -6201,6 +6274,25 @@ class AppLocalizations {
     'ugcCoverImageNewButton': '生成封面(💎1~3)',
     'ugcStructureExtractionSubtitle': '从原始故事中提取人物和事件',
     'ugcEpisodeGenerationSubtitle': '撰写新剧集并提取人物和事件',
+    'ugcWhatIfSectionTitle': '如果.. (What if) / 续集',
+    'ugcWhatIfSectionHint': '更改设定或续写故事。建议先复制内容再进行。',
+    'ugcWhatIfButton': '如果..',
+    'ugcSequelButton': '撰写续集',
+    'ugcWhatIfDuplicateRecommend': '如需保留原作，请在复制本上进行。',
+    'ugcWhatIfDuplicateButton': '复制并继续',
+    'ugcWhatIfDuplicated': '已创建副本。请在作品列表中打开副本继续。',
+    'ugcWhatIfChangeHint': '输入想更改的设定（例：背景改为现代都市，主角改为警探）',
+    'ugcWhatIfEventsAction': '重构事件 💎1',
+    'ugcWhatIfStoryAction': '重写故事 💎2',
+    'ugcWhatIfEventsDone': '已根据更改设定重构事件。',
+    'ugcWhatIfStoryDone': '故事已按新设定重写。',
+    'ugcWhatIfError': '处理失败，请稍后重试。',
+    'ugcSequelHint': '输入延续或改变的设定（例：10年后，主角已退休）',
+    'ugcSequelAction': '撰写续集 💎2',
+    'ugcSequelDone': '续集草稿已生成。可通过结构提取补全场景结构。',
+    'error_CONTENT_LOCKED_DUPLICATE_FIRST': '已登记的作品无法编辑，请在复制本上进行。',
+    'error_WHATIF_DRAFT_REQUIRED': '请先重构事件。',
+    'error_WHATIF_AI_PARSE_FAILED': 'AI响应处理失败，请重试。',
     'ugcFreeExtractButton': '免费提取',
     'ugcExtractingButton': '分析中...',
     'ugcPaidExtractButton': '精密提取(💎2)',
