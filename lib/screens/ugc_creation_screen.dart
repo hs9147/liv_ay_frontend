@@ -51,7 +51,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   final List<_RelationshipInput> _relationships = [];
   final List<_EventInput> _events = [];
 
-  bool _menuExpanded = false;
+  bool _menuExpanded = true;
   bool _isLoading = false;
   bool _isMerging = false;
   bool _isSaving = false;
