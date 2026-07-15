@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AudioManager {
   final AudioPlayer _bgmPlayer = AudioPlayer();
+  AudioPlayer? _ttsPlayer;
   String? _currentBgmUrl;
   double _bgmVolume = 1.0;
   double _sfxVolume = 1.0;
@@ -164,6 +165,7 @@ class AudioManager {
   /// TTS WAV 바이트를 재생. 재생 완료까지 대기.
   Future<void> playTtsBytes(List<int> bytes) async {
     final player = AudioPlayer();
+    _ttsPlayer = player;
     File? tempFile;
     try {
       await _bgmPlayer.setVolume(_bgmVolume * 0.2);
@@ -182,12 +184,23 @@ class AudioManager {
       await player.play();
     } finally {
       await _bgmPlayer.setVolume(_bgmVolume);
+      if (identical(_ttsPlayer, player)) _ttsPlayer = null;
       await player.dispose();
       if (tempFile != null) {
         try {
           await tempFile.delete();
         } catch (_) {}
       }
+    }
+  }
+
+  /// 재생 중인 음성(TTS/미리듣기)을 중지한다. 게임 종료·화면 이탈 시 호출.
+  Future<void> stopVoice() async {
+    final player = _ttsPlayer;
+    if (player != null) {
+      try {
+        await player.stop();
+      } catch (_) {}
     }
   }
 

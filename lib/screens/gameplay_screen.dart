@@ -105,6 +105,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    final audio = ref.read(audioManagerProvider);
+    audio.stopBgm();
+    audio.stopVoice();
     _inputController.dispose();
     _firestoreSub?.cancel();
     super.dispose();
@@ -176,6 +179,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
       ),
     );
     if (confirmed != true || !mounted) return;
+
+    final audio = ref.read(audioManagerProvider);
+    audio.stopBgm();
+    audio.stopVoice();
 
     try {
       final result = await ref.read(gameStateProvider.notifier).endGame();
@@ -1011,6 +1018,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     setState(() => _isTtsLoading = true);
     try {
       for (final cfg in ttsConfigs) {
+        if (!mounted) return; // 화면 이탈/게임 종료 시 다음 대사 재생 중단
         final text = cfg['text']?.toString() ?? '';
         if (text.isEmpty) continue;
         final key = _ttsKey(cfg);
@@ -1029,6 +1037,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           ageGroup: cfg['age_group']?.toString() ?? '성인',
         );
         _ttsCache[key] = bytes;
+        if (!mounted) return;
         await audio.playTtsBytes(bytes);
       }
     } on DioException catch (e) {
