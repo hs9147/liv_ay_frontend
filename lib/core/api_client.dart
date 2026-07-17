@@ -434,11 +434,21 @@ class ApiClient {
 
   Stream<Map<String, dynamic>> generateEpisodeStream(
     Map<String, dynamic> data,
+  ) => _postEventStream('/content/generate-episode-stream', data);
+
+  /// 가장 최근 에피소드를 현재 작성 내용 + 요청사항을 반영해 다시 생성.
+  Stream<Map<String, dynamic>> regenerateEpisodeStream(
+    Map<String, dynamic> data,
+  ) => _postEventStream('/content/regenerate-episode-stream', data);
+
+  Stream<Map<String, dynamic>> _postEventStream(
+    String path,
+    Map<String, dynamic> data,
   ) async* {
     final user = _auth.currentUser;
     final token = user != null ? await user.getIdToken() : null;
 
-    final url = Uri.parse('$baseUrl/content/generate-episode-stream');
+    final url = Uri.parse('$baseUrl$path');
     final request = http.Request('POST', url);
     request.headers['Content-Type'] = 'application/json';
     if (token != null) request.headers['Authorization'] = 'Bearer $token';

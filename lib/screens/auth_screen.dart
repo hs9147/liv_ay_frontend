@@ -11,6 +11,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
@@ -28,10 +29,13 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
+  static const _kAutoLoginPrefKey = 'auto_login_enabled';
+
   String? _loadingMethod;
   String? _verificationId;
   AuthCredential? _pendingCredential;
   StreamSubscription<User?>? _authSub;
+  bool _autoLogin = true;
 
   final _nicknameCtrl = TextEditingController();
 
@@ -40,9 +44,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   void initState() {
     super.initState();
+    _initAutoLogin();
+  }
+
+  // 자동 로그인이 꺼져 있으면 이전에 로그인된 세션이 있어도 로그인 화면에 머문다.
+  Future<void> _initAutoLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    final autoLogin = prefs.getBool(_kAutoLoginPrefKey) ?? true;
+    if (!autoLogin && FirebaseAuth.instance.currentUser != null) {
+      await FirebaseAuth.instance.signOut();
+    }
+    if (!mounted) return;
+    setState(() => _autoLogin = autoLogin);
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user != null && mounted && _loadingMethod == null) _goToMain();
     });
+  }
+
+  Future<void> _setAutoLogin(bool value) async {
+    setState(() => _autoLogin = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kAutoLoginPrefKey, value);
   }
 
   @override
@@ -1900,6 +1922,36 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   fg: context.colors.textPrimary,
                   border: Border.all(color: context.colors.divider),
                   onTap: _showPhoneAuthSheet,
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: InkWell(
+                    onTap: () => _setAutoLogin(!_autoLogin),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: Checkbox(
+                            value: _autoLogin,
+                            onChanged: (v) => _setAutoLogin(v ?? true),
+                            activeColor: context.colors.accent,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          AppLocalizations.of(context).authAutoLoginLabel,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
 
                 if (kDebugMode) ...[

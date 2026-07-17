@@ -86,7 +86,6 @@ class _TurnTimerWidgetState extends State<TurnTimerWidget>
       return AnimatedBuilder(
         animation: _fadeCtrl,
         builder: (_, __) {
-          if (_fadeCtrl.value >= 1.0) return const SizedBox.shrink();
           return Opacity(
             opacity: 1 - _fadeCtrl.value,
             child: SizedBox(
