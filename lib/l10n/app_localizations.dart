@@ -453,6 +453,7 @@ class AppLocalizations {
   String get authDividerText => _t('authDividerText');
   String get authEmailButton => _t('authEmailButton');
   String get authPhoneButton => _t('authPhoneButton');
+  String get authAutoLoginLabel => _t('authAutoLoginLabel');
   String get authAnonymousButton => _t('authAnonymousButton');
   String get authTermsText => _t('authTermsText');
   String get authDuplicateAccountTitle => _t('authDuplicateAccountTitle');
@@ -984,6 +985,11 @@ class AppLocalizations {
   String get ugcEpisodeDeleteConfirm => _t('ugcEpisodeDeleteConfirm');
   String get ugcEpisodeDeleteSuccess => _t('ugcEpisodeDeleteSuccess');
   String get ugcEpisodeDeleteError => _t('ugcEpisodeDeleteError');
+  String get ugcEpisodeRegenerateTooltip => _t('ugcEpisodeRegenerateTooltip');
+  String get ugcEpisodeRegenerateTitle => _t('ugcEpisodeRegenerateTitle');
+  String get ugcEpisodeRegenerateHint => _t('ugcEpisodeRegenerateHint');
+  String get ugcEpisodeRegenerateSuccess =>
+      _t('ugcEpisodeRegenerateSuccess');
   String get ugcSavePublishedTitle => _t('ugcSavePublishedTitle');
   String get ugcSavePublishedDesc => _t('ugcSavePublishedDesc');
   String get ugcSavePublishedButton => _t('ugcSavePublishedButton');
@@ -1511,6 +1517,7 @@ class AppLocalizations {
     'authDividerText': '또는',
     'authEmailButton': '이메일로 로그인',
     'authPhoneButton': '전화번호로 로그인',
+    'authAutoLoginLabel': '자동 로그인',
     'authAnonymousButton': '🛠 로컬 테스트 (익명 로그인)',
     'authTermsText': '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
     'authDuplicateAccountTitle': '이미 가입된 계정',
@@ -1760,7 +1767,7 @@ class AppLocalizations {
     'gameMultiStatusMulti': '멀티 플레이 ({count}명)',
     'gameMultiPartySubmit': '파티 제출 {count}/{total}',
     'gameMultiProcessingStart': '처리 시작 중...',
-    'gameMultiActionSubmitted': '행동을 제출했습니다.',
+    'gameMultiActionSubmitted': '다음 장면을 준비하고 있어요...',
     'gameMultiWaitingFor': '대기 중: {members}',
     'gameMultiCustomInputHint': '직접 입력 (🪙10)',
     'gameMultiReturnToParty': '파티로 복귀',
@@ -1998,6 +2005,10 @@ class AppLocalizations {
     'ugcEpisodeDeleteConfirm': '에피소드를 삭제하면 해당 내용이 컨텍스트에서도 제거됩니다.\n삭제하시겠습니까?',
     'ugcEpisodeDeleteSuccess': '에피소드가 삭제되었습니다.',
     'ugcEpisodeDeleteError': '에피소드 삭제에 실패했습니다.',
+    'ugcEpisodeRegenerateTooltip': '에피소드 다시 생성',
+    'ugcEpisodeRegenerateTitle': '다시 생성',
+    'ugcEpisodeRegenerateHint': '수정하고 싶은 방향을 입력하세요 (선택)',
+    'ugcEpisodeRegenerateSuccess': '에피소드를 다시 생성했습니다.',
     'ugcSavePublishedTitle': '수정본 저장',
     'ugcSavePublishedDesc': '공개중인 작품을 수정하면 저장됨 상태로 변경되고 공개가 취소됩니다. 저장하시겠습니까?',
     'ugcSavePublishedButton': '저장',
@@ -2969,6 +2980,7 @@ class AppLocalizations {
     'authDividerText': 'or',
     'authEmailButton': 'Sign in with Email',
     'authPhoneButton': 'Sign in with Phone',
+    'authAutoLoginLabel': 'Auto login',
     'authAnonymousButton': '🛠 Local Test (Anonymous)',
     'authTermsText':
         'By signing up, you agree to the Terms of Service and Privacy Policy.',
@@ -3230,7 +3242,7 @@ class AppLocalizations {
     'gameMultiStatusMulti': 'Multiplayer ({count} players)',
     'gameMultiPartySubmit': 'Party Submit {count}/{total}',
     'gameMultiProcessingStart': 'Processing...',
-    'gameMultiActionSubmitted': 'Action submitted.',
+    'gameMultiActionSubmitted': 'Preparing the next scene...',
     'gameMultiWaitingFor': 'Waiting: {members}',
     'gameMultiCustomInputHint': 'Custom input (🪙10)',
     'gameMultiReturnToParty': 'Return to Party',
@@ -3477,6 +3489,10 @@ class AppLocalizations {
     'ugcEpisodeDeleteConfirm': 'Deleting this episode will also remove its content from the context.\nProceed?',
     'ugcEpisodeDeleteSuccess': 'Episode deleted.',
     'ugcEpisodeDeleteError': 'Failed to delete episode.',
+    'ugcEpisodeRegenerateTooltip': 'Regenerate episode',
+    'ugcEpisodeRegenerateTitle': 'Regenerate',
+    'ugcEpisodeRegenerateHint': 'Enter what you\'d like changed (optional)',
+    'ugcEpisodeRegenerateSuccess': 'Episode regenerated.',
     'ugcSavePublishedTitle': 'Save Changes',
     'ugcSavePublishedDesc':
         'Editing a published work sets it to saved and unpublishes it. Continue?',
@@ -4482,6 +4498,7 @@ class AppLocalizations {
     'authDividerText': 'または',
     'authEmailButton': 'メールでサインイン',
     'authPhoneButton': '電話番号でサインイン',
+    'authAutoLoginLabel': '自動ログイン',
     'authAnonymousButton': '🛠 ローカルテスト（匿名）',
     'authTermsText': '登録することで、利用規約とプライバシーポリシーに同意したことになります。',
     'authDuplicateAccountTitle': 'アカウントが既に存在します',
@@ -4731,7 +4748,7 @@ class AppLocalizations {
     'gameMultiStatusMulti': 'マルチプレイ（{count}人）',
     'gameMultiPartySubmit': 'パーティ提出 {count}/{total}',
     'gameMultiProcessingStart': '処理開始中...',
-    'gameMultiActionSubmitted': '行動を提出しました。',
+    'gameMultiActionSubmitted': '次のシーンを準備しています...',
     'gameMultiWaitingFor': '待機中: {members}',
     'gameMultiCustomInputHint': 'カスタム入力（🪙10）',
     'gameMultiReturnToParty': 'パーティに戻る',
@@ -4966,6 +4983,10 @@ class AppLocalizations {
     'ugcEpisodeDeleteConfirm': 'エピソードを削除すると、コンテキストからも内容が削除されます。\n削除しますか？',
     'ugcEpisodeDeleteSuccess': 'エピソードが削除されました。',
     'ugcEpisodeDeleteError': 'エピソードの削除に失敗しました。',
+    'ugcEpisodeRegenerateTooltip': 'エピソードを再生成',
+    'ugcEpisodeRegenerateTitle': '再生成',
+    'ugcEpisodeRegenerateHint': '変更したい方向を入力してください（任意）',
+    'ugcEpisodeRegenerateSuccess': 'エピソードを再生成しました。',
     'ugcSavePublishedTitle': '変更を保存',
     'ugcSavePublishedDesc': '公開中の作品を編集すると保存済みになり非公開になります。続行しますか？',
     'ugcSavePublishedButton': '保存',
@@ -5946,6 +5967,7 @@ class AppLocalizations {
     'authDividerText': '或',
     'authEmailButton': '邮箱登录',
     'authPhoneButton': '手机号登录',
+    'authAutoLoginLabel': '自动登录',
     'authAnonymousButton': '🛠 本地测试（匿名）',
     'authTermsText': '注册即表示您同意服务条款和隐私政策。',
     'authDuplicateAccountTitle': '账户已存在',
@@ -6194,7 +6216,7 @@ class AppLocalizations {
     'gameMultiStatusMulti': '多人模式（{count}人）',
     'gameMultiPartySubmit': '队伍提交 {count}/{total}',
     'gameMultiProcessingStart': '处理开始中...',
-    'gameMultiActionSubmitted': '已提交行动。',
+    'gameMultiActionSubmitted': '正在准备下一个场景...',
     'gameMultiWaitingFor': '等待中: {members}',
     'gameMultiCustomInputHint': '自定义输入（🪙10）',
     'gameMultiReturnToParty': '返回队伍',
@@ -6429,6 +6451,10 @@ class AppLocalizations {
     'ugcEpisodeDeleteConfirm': '删除剧集将同时从上下文中移除相关内容。\n确定删除吗？',
     'ugcEpisodeDeleteSuccess': '剧集已删除。',
     'ugcEpisodeDeleteError': '删除剧集失败。',
+    'ugcEpisodeRegenerateTooltip': '重新生成剧集',
+    'ugcEpisodeRegenerateTitle': '重新生成',
+    'ugcEpisodeRegenerateHint': '请输入希望调整的方向（可选）',
+    'ugcEpisodeRegenerateSuccess': '剧集已重新生成。',
     'ugcSavePublishedTitle': '保存更改',
     'ugcSavePublishedDesc': '编辑已发布的作品将使其变为已保存并取消发布。继续吗？',
     'ugcSavePublishedButton': '保存',

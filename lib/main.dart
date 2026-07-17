@@ -82,6 +82,11 @@ class LivAyApp extends ConsumerWidget {
         ),
         extensions: const [AppColors.light],
       ),
+      builder: (context, child) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: child,
+      ),
       darkTheme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: AppColors.dark.scaffoldBg,
         primaryColor: AppColors.dark.accent,

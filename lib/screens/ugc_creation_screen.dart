@@ -109,6 +109,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // 에피소드 생성
   final List<_EpisodeInfo> _episodes = [];
   bool _isGeneratingEpisode = false;
+  bool _isRegeneratingEpisode = false;
   String _episodeGenStage = '';
   final _episodeDirectionCtrl = TextEditingController();
 
@@ -3883,6 +3884,87 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  // ── 에피소드 다시 생성 (가장 최근 에피소드만) ──────────────────────────
+  Future<void> _regenerateEpisode(_EpisodeInfo ep) async {
+    final ctrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          backgroundColor: ctx.colors.cardBg,
+          title: Text(l10n.ugcEpisodeRegenerateTitle,
+              style: TextStyle(color: ctx.colors.textPrimary)),
+          content: TextField(
+            controller: ctrl,
+            maxLines: 3,
+            maxLength: 500,
+            style: TextStyle(color: ctx.colors.textPrimary),
+            decoration: InputDecoration(
+              hintText: l10n.ugcEpisodeRegenerateHint,
+              hintStyle: TextStyle(color: ctx.colors.textDisabled),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel,
+                  style: TextStyle(color: ctx.colors.textTertiary)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.confirm,
+                  style: TextStyle(color: ctx.colors.warning)),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
+    final saved = await _saveBeforeAiAction();
+    if (!saved || !mounted) return;
+
+    setState(() => _isRegeneratingEpisode = true);
+    try {
+      final data = {
+        'content_id': _contentId,
+        'episode_id': ep.episodeId,
+        'user_direction': ctrl.text.trim(),
+        'source_language': ref.read(userProvider).uiLanguage,
+      };
+
+      await for (final event in apiClient.regenerateEpisodeStream(data)) {
+        if (!mounted) return;
+        final type = event['type'] as String? ?? '';
+        if (type == 'result') {
+          await _refreshContent();
+          ref.read(userProvider.notifier).fetchMe();
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content:
+                    Text(AppLocalizations.of(context).ugcEpisodeRegenerateSuccess)));
+          }
+        } else if (type == 'error') {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(event['detail'] as String? ?? 'Error')),
+            );
+          }
+          ref.read(userProvider.notifier).fetchMe();
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('$e')));
+      }
+    } finally {
+      if (mounted) setState(() => _isRegeneratingEpisode = false);
+    }
+  }
+
   // ── What if / 속편 작성 ──────────────────────────────────────────────
   List<Widget> _buildWhatIfSequelFields() {
     final l10n = AppLocalizations.of(context);
@@ -3970,7 +4052,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
     if (!mounted) return;
     final ctrl = TextEditingController();
-    bool eventsApplied = false;
     bool busy = false;
 
     await showDialog<void>(
@@ -3990,7 +4071,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               }
               if (!mounted) return;
               await _loadExistingContent(contentId: _contentId!);
-              if (isEvents) setD(() => eventsApplied = true);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text(isEvents
@@ -4047,10 +4127,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   child: Text(l10n.ugcWhatIfEventsAction),
                 ),
                 TextButton(
-                  onPressed: eventsApplied
-                      ? () => run(() => apiClient.whatifStory(_contentId!),
-                          isEvents: false)
-                      : null,
+                  onPressed: () => run(() => apiClient.whatifStory(_contentId!),
+                      isEvents: false),
                   child: Text(l10n.ugcWhatIfStoryAction),
                 ),
               ],
@@ -4211,6 +4289,32 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           ),
                         ),
                       ),
+                      if (ep.episodeId == _episodes.last.episodeId)
+                        SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            iconSize: 16,
+                            icon: _isRegeneratingEpisode
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      color: context.colors.warning,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.refresh,
+                                    color: context.colors.warning,
+                                  ),
+                            tooltip: l10n.ugcEpisodeRegenerateTooltip,
+                            onPressed: (_isLoading || _isRegeneratingEpisode)
+                                ? null
+                                : () => _regenerateEpisode(ep),
+                          ),
+                        ),
                       SizedBox(
                         width: 28,
                         height: 28,
@@ -4231,7 +4335,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                   color: context.colors.error,
                                 ),
                           tooltip: l10n.ugcEpisodeDeleteTooltip,
-                          onPressed: _isLoading
+                          onPressed: (_isLoading || _isRegeneratingEpisode)
                               ? null
                               : () => _confirmDeleteEpisode(ep),
                         ),
@@ -4300,6 +4404,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             onPressed:
                 (_isLoading ||
                     _isGeneratingEpisode ||
+                    _isRegeneratingEpisode ||
                     _isPaidExtracting ||
                     _isExtractingStructure)
                 ? null
@@ -5467,16 +5572,20 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                               ),
                               // What if·속편은 등록 잠금과 무관하게 사용 가능
                               // (등록된 콘텐츠면 복제본에서 진행).
-                              AbsorbPointer(
-                                absorbing:
-                                    _isLoading || _entryExtractionLocked,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    ..._buildWhatIfSequelFields(),
-                                  ],
+                              // 초안/저장 상태에서는 아직 등록 전이므로 섹션 자체를 숨긴다.
+                              if (_contentStatus != 'draft' &&
+                                  _contentStatus != 'saved')
+                                AbsorbPointer(
+                                  absorbing:
+                                      _isLoading || _entryExtractionLocked,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      ..._buildWhatIfSequelFields(),
+                                    ],
+                                  ),
                                 ),
-                              ),
                               AbsorbPointer(
                                 absorbing: _isRegistrationLocked ||
                                     _isLoading ||

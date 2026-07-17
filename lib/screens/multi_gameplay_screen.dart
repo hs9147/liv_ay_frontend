@@ -597,16 +597,20 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
 
   // ── 행동 제출 ─────────────────────────────────────────────────
 
-  Future<void> _submitChoice(int choiceId) async {
+  Future<void> _submitChoice(int choiceId, String text) async {
     if (_submitting) return;
     _maybeShowInterstitialAd();
+    _inputController.text = text;
     setState(() => _submitting = true);
     try {
       await ref
           .read(multiGameProvider.notifier)
           .submitAction(choiceId: choiceId);
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) {
+        _inputController.clear();
+        setState(() => _submitting = false);
+      }
     }
   }
 
@@ -1591,7 +1595,9 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: _submitting ? null : () => _submitChoice(c.id),
+                    onPressed: _submitting
+                        ? null
+                        : () => _submitChoice(c.id, c.text),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(
                         color: _submitting
@@ -1814,10 +1820,24 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              AppLocalizations.of(context).gameMultiActionSubmitted,
-              style: TextStyle(color: context.colors.textTertiary),
-              textAlign: TextAlign.center,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.5,
+                    color: context.colors.textTertiary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  AppLocalizations.of(context).gameMultiActionSubmitted,
+                  style: TextStyle(color: context.colors.textTertiary),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
             if (waitingMembers.isNotEmpty) ...[
               const SizedBox(height: 4),
@@ -1849,18 +1869,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_submitting)
-            Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: context.colors.textTertiary,
-                ),
-              ),
-            ),
           Row(
             children: [
               IconButton(
@@ -1905,12 +1913,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: Icon(
-                  Icons.send,
-                  color: _submitting
-                      ? context.colors.border
-                      : context.colors.textSecondary,
-                ),
+                icon: _submitting
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: context.colors.border,
+                        ),
+                      )
+                    : Icon(Icons.send, color: context.colors.textSecondary),
                 onPressed: _submitting ? null : _submitCustomText,
               ),
             ],
