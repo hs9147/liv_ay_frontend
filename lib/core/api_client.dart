@@ -549,6 +549,13 @@ class ApiClient {
     '/content/$contentId/characters/merge',
     data: {'char_a_id': charAId, 'char_b_id': charBId},
   );
+  Future<List<Map<String, dynamic>>> getCharacterMergeCandidates(
+    String contentId,
+  ) async {
+    final res = await _get('/content/$contentId/characters/merge-candidates');
+    final list = (res as Map<String, dynamic>)['candidates'] as List? ?? [];
+    return list.cast<Map<String, dynamic>>();
+  }
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;

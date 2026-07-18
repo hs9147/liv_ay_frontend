@@ -1074,6 +1074,12 @@ class AppLocalizations {
   String get ugcCharMergeError400 => _t('ugcCharMergeError400');
   String get ugcCharMergeError403 => _t('ugcCharMergeError403');
   String get ugcCharMergeErrorNetwork => _t('ugcCharMergeErrorNetwork');
+  String get ugcCharMergeCandidatesTitle =>
+      _t('ugcCharMergeCandidatesTitle');
+  String get ugcCharMergeCandidatesDesc => _t('ugcCharMergeCandidatesDesc');
+  String get ugcCharMergeCandidatesSkip => _t('ugcCharMergeCandidatesSkip');
+  String get ugcCharMergeCandidatesApply =>
+      _t('ugcCharMergeCandidatesApply');
   String get ugcCharProtagonistMarker => _t('ugcCharProtagonistMarker');
   String get ugcBehavioralInfo => _t('ugcBehavioralInfo');
   String get ugcAddFieldButton => _t('ugcAddFieldButton');
@@ -2110,6 +2116,11 @@ class AppLocalizations {
     'ugcCharMergeError400': '캐릭터 정보를 찾을 수 없습니다.',
     'ugcCharMergeError403': '내 작품만 수정할 수 있습니다.',
     'ugcCharMergeErrorNetwork': '오류가 발생했습니다. 다시 시도해주세요.',
+    'ugcCharMergeCandidatesTitle': '캐릭터 병합 후보',
+    'ugcCharMergeCandidatesDesc':
+        '짧은 이름이 아래 실명의 일부로 판단되었습니다. 체크된 항목만 실명으로 병합됩니다.',
+    'ugcCharMergeCandidatesSkip': '건너뛰기',
+    'ugcCharMergeCandidatesApply': '병합 적용',
     'ugcCharProtagonistMarker': '(주인공)',
     'ugcBehavioralInfo': '행동정보',
     'ugcAddFieldButton': '항목 추가',
@@ -3612,6 +3623,11 @@ class AppLocalizations {
     'ugcCharMergeError400': 'Character not found.',
     'ugcCharMergeError403': 'Only your own works can be edited.',
     'ugcCharMergeErrorNetwork': 'An error occurred. Please try again.',
+    'ugcCharMergeCandidatesTitle': 'Character merge candidates',
+    'ugcCharMergeCandidatesDesc':
+        'These shorter names appear to be part of the full name below. Only checked items will be merged into the full name.',
+    'ugcCharMergeCandidatesSkip': 'Skip',
+    'ugcCharMergeCandidatesApply': 'Apply merge',
     'ugcCharProtagonistMarker': '(Protagonist)',
     'ugcBehavioralInfo': 'Behavioral Info',
     'ugcAddFieldButton': 'Add Field',
@@ -5119,6 +5135,11 @@ class AppLocalizations {
     'ugcCharMergeError400': 'キャラクターが見つかりません。',
     'ugcCharMergeError403': '自分の作品のみ編集できます。',
     'ugcCharMergeErrorNetwork': 'エラーが発生しました。再試行してください。',
+    'ugcCharMergeCandidatesTitle': 'キャラクター統合候補',
+    'ugcCharMergeCandidatesDesc':
+        '短い名前は下の本名の一部と判断されました。チェックした項目のみ本名に統合されます。',
+    'ugcCharMergeCandidatesSkip': 'スキップ',
+    'ugcCharMergeCandidatesApply': '統合を適用',
     'ugcCharProtagonistMarker': '（主人公）',
     'ugcBehavioralInfo': '行動情報',
     'ugcAddFieldButton': 'フィールドを追加',
@@ -6602,6 +6623,10 @@ class AppLocalizations {
     'ugcCharMergeError400': '找不到角色信息。',
     'ugcCharMergeError403': '只能修改自己的作品。',
     'ugcCharMergeErrorNetwork': '发生错误，请重试。',
+    'ugcCharMergeCandidatesTitle': '角色合并候选',
+    'ugcCharMergeCandidatesDesc': '以下较短的名字被判断为下方全名的一部分。仅勾选的项目会合并为全名。',
+    'ugcCharMergeCandidatesSkip': '跳过',
+    'ugcCharMergeCandidatesApply': '应用合并',
     'ugcCharProtagonistMarker': '（主角）',
     'ugcBehavioralInfo': '行为信息',
     'ugcAddFieldButton': '添加字段',

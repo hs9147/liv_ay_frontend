@@ -1664,6 +1664,104 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
+  /// 상세추출 완료 직후, 짧은 이름이 정확히 하나의 긴 실명에만 포함되는 병합 후보를
+  /// 조회해 팝업으로 제시한다. 기본값은 모두 체크되어 있으며, 사용자가 항목별로
+  /// 해제한 뒤 확인하면 체크된 항목만 일괄 병합한다. 후보가 없으면 아무것도 하지 않는다.
+  Future<void> _showMergeCandidatesPopupIfAny(String contentId) async {
+    List<Map<String, dynamic>> candidates;
+    try {
+      candidates = await apiClient.getCharacterMergeCandidates(contentId);
+    } catch (_) {
+      return;
+    }
+    if (candidates.isEmpty || !mounted) return;
+
+    final selected = List<bool>.filled(candidates.length, true);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setSheet) {
+          final l10n = AppLocalizations.of(dialogCtx);
+          return AlertDialog(
+            backgroundColor: dialogCtx.colors.cardBg,
+            title: Text(
+              l10n.ugcCharMergeCandidatesTitle,
+              style: TextStyle(color: dialogCtx.colors.textPrimary),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.ugcCharMergeCandidatesDesc,
+                    style: TextStyle(
+                      color: dialogCtx.colors.textTertiary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...List.generate(candidates.length, (i) {
+                    final c = candidates[i];
+                    return CheckboxListTile(
+                      value: selected[i],
+                      onChanged: (v) => setSheet(() => selected[i] = v ?? true),
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(
+                        '${c['short_name']} → ${c['long_name']}',
+                        style: TextStyle(
+                          color: dialogCtx.colors.textPrimary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  l10n.ugcCharMergeCandidatesSkip,
+                  style: TextStyle(color: dialogCtx.colors.textTertiary),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: dialogCtx.colors.accent,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  l10n.ugcCharMergeCandidatesApply,
+                  style: TextStyle(color: dialogCtx.colors.textPrimary),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    for (var i = 0; i < candidates.length; i++) {
+      if (!selected[i]) continue;
+      try {
+        await apiClient.mergeCharacters(
+          contentId,
+          charAId: candidates[i]['short_character_id'] as String,
+          charBId: candidates[i]['long_character_id'] as String,
+        );
+      } catch (_) {
+        // 개별 병합 실패는 건너뛰고 계속 진행 (다른 병합으로 이미 제거된 캐릭터일 수 있음)
+      }
+    }
+    if (!mounted) return;
+    await _refreshContent();
+  }
+
   Future<void> _deleteCharacter(int index) async {
     setState(() => _characters.removeAt(index));
     if (_contentId != null) {
@@ -2881,6 +2979,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         });
         await _refreshContent();
         await _updateEntrySnapshot();
+        await _showMergeCandidatesPopupIfAny(contentId);
         return;
       } else if (type == 'error') {
         final code = event['detail']?.toString();
