@@ -14,6 +14,7 @@ import '../models/event_enums.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import '../widgets/moderation_dialog.dart';
 import '../services/audio_manager.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -1301,11 +1302,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       await play(bytes);
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcVoicePreviewError;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcVoicePreviewError);
     } finally {
       if (mounted) {
         setState(() => _previewingVoiceIndices.remove(index));
@@ -1353,12 +1350,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return true;
     } on DioException catch (e) {
       if (mounted) {
-        final msg = (e.error is ApiException)
-            ? (e.error as ApiException).localizedMessage(context)
-            : AppLocalizations.of(context).ugcAutoSaveError;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
+        _showApiError(e, AppLocalizations.of(context).ugcAutoSaveError);
       }
       return false;
     }
@@ -1395,10 +1387,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return true;
     } on DioException catch (e) {
       if (!mounted) return false;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcSaveError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcSaveError);
       return false;
     }
   }
@@ -1476,6 +1465,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         title:
             '${c.name} ${AppLocalizations.of(context).ugcCharCloseupGenTitle}',
         syncReady: syncReady,
+        showStylePicker: false,
         onGenerate: (style) {
           final charId = c.characterId;
           if (charId == null || charId.isEmpty) {
@@ -1493,7 +1483,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
             'content_id': _contentId!,
             'character_id': charId,
             'target': 'character',
-            'style': style,
           });
         },
       );
@@ -1706,10 +1695,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcRegisterError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcRegisterError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -1775,10 +1761,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).authGenericError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).authGenericError);
     }
   }
 
@@ -2324,12 +2307,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        final msg = (e.error is ApiException)
-            ? (e.error as ApiException).localizedMessage(context)
-            : AppLocalizations.of(context).ugcImageGenError;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
+        _showApiError(e, AppLocalizations.of(context).ugcImageGenError);
       }
       if (mounted) setState(() => _isGeneratingCover = false);
       return;
@@ -2360,6 +2338,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     required String title,
     required Future<Map<String, dynamic>> Function(String style) onGenerate,
     required ValueNotifier<bool?> syncReady,
+    bool showStylePicker = true,
   }) async {
     final l10nStyles = AppLocalizations.of(context);
     // 폴백은 id만 필요하며 라벨은 styleLabel()로 해석한다.
@@ -2415,37 +2394,46 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  AppLocalizations.of(context).ugcCharImageGenStyleSelect,
-                  style: TextStyle(
-                    color: context.colors.textTertiary,
-                    fontSize: 13,
+                if (showStylePicker) ...[
+                  Text(
+                    AppLocalizations.of(context).ugcCharImageGenStyleSelect,
+                    style: TextStyle(
+                      color: context.colors.textTertiary,
+                      fontSize: 13,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: styles.map((s) {
-                    final id = s['id'] as String? ?? '';
-                    final label = styleLabel(l10nStyles, id);
-                    final isSelected = selectedStyle == id;
-                    return ChoiceChip(
-                      label: Text(
-                        label,
-                        style: TextStyle(
-                          color: isSelected
-                              ? context.colors.textPrimary
-                              : context.colors.textSecondary,
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: styles.map((s) {
+                      final id = s['id'] as String? ?? '';
+                      final label = styleLabel(l10nStyles, id);
+                      final isSelected = selectedStyle == id;
+                      return ChoiceChip(
+                        label: Text(
+                          label,
+                          style: TextStyle(
+                            color: isSelected
+                                ? context.colors.textPrimary
+                                : context.colors.textSecondary,
+                          ),
                         ),
-                      ),
-                      selected: isSelected,
-                      selectedColor: context.colors.accent,
-                      backgroundColor: context.colors.cardBgElevated,
-                      onSelected: (_) => setSheet(() => selectedStyle = id),
-                    );
-                  }).toList(),
-                ),
+                        selected: isSelected,
+                        selectedColor: context.colors.accent,
+                        backgroundColor: context.colors.cardBgElevated,
+                        onSelected: (_) => setSheet(() => selectedStyle = id),
+                      );
+                    }).toList(),
+                  ),
+                ] else
+                  Text(
+                    AppLocalizations.of(context).ugcCharCloseupKeepStyleHint,
+                    style: TextStyle(
+                      color: context.colors.textTertiary,
+                      fontSize: 13,
+                    ),
+                  ),
                 const SizedBox(height: 24),
                 ValueListenableBuilder<bool?>(
                   valueListenable: syncReady,
@@ -2567,12 +2555,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     } on DioException catch (e) {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        final msg = (e.error is ApiException)
-            ? (e.error as ApiException).localizedMessage(context)
-            : AppLocalizations.of(context).ugcImageGenError;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
+        _showApiError(e, AppLocalizations.of(context).ugcImageGenError);
       }
       return null;
     }
@@ -2827,10 +2810,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcExtractError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcExtractError);
     } finally {
       if (mounted) setState(() => _isExtractingStructure = false);
     }
@@ -2844,16 +2824,24 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   /// 멈추고, error는 예외로 던진다. 호출이 타임아웃되거나 네트워크 오류가 나면
   /// 잠시 후 다시 호출한다(멱등).
   Future<void> _consumeExtractionProgress(String contentId) async {
+    // 직전에 실제로 받은 이벤트의 _seq. 폴링 시점 스냅샷이 아니라 이 값을 서버에
+    // 전달해 비교하게 해, 두 폴링 사이에 순간적으로 지나간 단계(예: 사건 관계정리)가
+    // "변화 없음"으로 오인되어 유실되지 않도록 한다.
+    var sinceSeq = -1;
     while (true) {
       if (!mounted) return;
       Map<String, dynamic> event;
       try {
-        event = await apiClient.pollExtractionProgress(contentId);
+        event = await apiClient.pollExtractionProgress(
+          contentId,
+          sinceSeq: sinceSeq,
+        );
       } catch (_) {
         await Future.delayed(_kExtractPollRetryDelay);
         continue;
       }
       if (!mounted) return;
+      sinceSeq = (event['_seq'] as num?)?.toInt() ?? sinceSeq;
       final type = event['type'] as String?;
 
       if (type == 'progress') {
@@ -2895,10 +2883,12 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         await _updateEntrySnapshot();
         return;
       } else if (type == 'error') {
+        final code = event['detail']?.toString();
         throw ApiException(
           500,
-          event['detail']?.toString() ??
-              AppLocalizations.of(context).ugcExtractError,
+          code ?? AppLocalizations.of(context).ugcExtractError,
+          code: code,
+          params: {'categories': event['categories'] ?? const []},
         );
       }
     }
@@ -2918,7 +2908,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       await _consumeExtractionProgress(contentId);
     } on ApiException catch (e) {
       if (!mounted) return;
-      await _showExtractErrorAndLeave(e.message);
+      await _showExtractErrorAndLeave(
+        e.localizedMessage(context),
+        categories: e.params['categories'] as List?,
+      );
     } catch (e) {
       if (!mounted) return;
       await _showExtractErrorAndLeave(e.toString());
@@ -3075,7 +3068,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       await _consumeExtractionProgress(startedContentId);
     } on ApiException catch (e) {
       if (!mounted) return;
-      await _showExtractErrorAndLeave(e.message);
+      await _showExtractErrorAndLeave(
+        e.localizedMessage(context),
+        categories: e.params['categories'] as List?,
+      );
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.error is ApiException)
@@ -3099,7 +3095,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   /// 상세 추출 중 오류 발생 시: 오류 안내 후 창작 허브(이전 화면)로 돌아간다.
   /// 무료 추출은 1회 호출이라 재시도할 진행 상태가 없어 자연스럽게 취소된다.
-  Future<void> _showExtractErrorAndLeave(String message) async {
+  Future<void> _showExtractErrorAndLeave(
+    String message, {
+    List<dynamic>? categories,
+  }) async {
+    final labels = (categories ?? const [])
+        .map((c) => moderationCategoryLabel(AppLocalizations.of(context), c.toString()))
+        .where((s) => s.isNotEmpty)
+        .toSet()
+        .toList();
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -3108,9 +3112,25 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           AppLocalizations.of(ctx).ugcExtractErrorDialogTitle,
           style: TextStyle(color: context.colors.textPrimary),
         ),
-        content: Text(
-          message,
-          style: TextStyle(color: context.colors.textSecondary),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              message,
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+            if (labels.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                labels.join(', '),
+                style: TextStyle(
+                  color: context.colors.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
         ),
         actions: [
           TextButton(
@@ -3497,10 +3517,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return true;
     } on DioException catch (e) {
       if (!mounted) return false;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcSaveError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcSaveError);
       return false;
     } finally {
       if (mounted)
@@ -3577,10 +3594,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       return true;
     } on DioException catch (e) {
       if (!mounted) return false;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcSaveError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcSaveError);
       return false;
     } finally {
       if (mounted)
@@ -3643,10 +3657,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : AppLocalizations.of(context).ugcRegisterError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, AppLocalizations.of(context).ugcRegisterError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -3739,10 +3750,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
       }
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : l10n.ugcEpisodeDeleteError;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      _showApiError(e, l10n.ugcEpisodeDeleteError);
     } finally {
       if (mounted) {
         setState(() {
@@ -3895,15 +3903,29 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           backgroundColor: ctx.colors.cardBg,
           title: Text(l10n.ugcEpisodeRegenerateTitle,
               style: TextStyle(color: ctx.colors.textPrimary)),
-          content: TextField(
-            controller: ctrl,
-            maxLines: 3,
-            maxLength: 500,
-            style: TextStyle(color: ctx.colors.textPrimary),
-            decoration: InputDecoration(
-              hintText: l10n.ugcEpisodeRegenerateHint,
-              hintStyle: TextStyle(color: ctx.colors.textDisabled),
-            ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.ugcEpisodeRegenerateConfirm,
+                style: TextStyle(
+                  color: ctx.colors.textTertiary,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: ctrl,
+                maxLines: 3,
+                maxLength: 500,
+                style: TextStyle(color: ctx.colors.textPrimary),
+                decoration: InputDecoration(
+                  hintText: l10n.ugcEpisodeRegenerateHint,
+                  hintStyle: TextStyle(color: ctx.colors.textDisabled),
+                ),
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -4034,8 +4056,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   void _showApiError(DioException e, String fallback) {
     if (!mounted) return;
-    final msg = (e.error is ApiException)
-        ? (e.error as ApiException).localizedMessage(context)
+    final apiError = e.error;
+    if (apiError is ApiException && apiError.code == 'CONTENT_MODERATION_BLOCKED') {
+      showModerationBlockedDialog(
+        context,
+        (apiError.params['categories'] as List?) ?? const [],
+      );
+      return;
+    }
+    final msg = (apiError is ApiException)
+        ? apiError.localizedMessage(context)
         : fallback;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(msg)));
@@ -5836,12 +5866,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         );
       } on DioException catch (e) {
         if (!mounted) return;
-        final msg = (e.error is ApiException)
-            ? (e.error as ApiException).localizedMessage(context)
-            : AppLocalizations.of(context).ugcUnownedItemPurchaseError;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
+        _showApiError(e, AppLocalizations.of(context).ugcUnownedItemPurchaseError);
       }
     }
   }

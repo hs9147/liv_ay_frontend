@@ -548,7 +548,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 final scene = party?.displayScene;
                 if (scene == null) return;
                 if (await _confirmMediaGen(
-                  '12💎',
+                  '10💎',
                   title: AppLocalizations.of(context).gameVideoGenTitle,
                 )) {
                   _generateSceneVideo(scene.sceneId);
@@ -580,7 +580,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               Text(
                 _isGeneratingVideo
                     ? AppLocalizations.of(context).gameVideoMaxTime
-                    : '12💎',
+                    : '10💎',
                 style: TextStyle(
                   color: disabled
                       ? context.colors.textHint

@@ -68,6 +68,22 @@ class AppLocalizations {
   String get public => _t('public');
   String get private => _t('private');
 
+  // ── Moderation ──────────────────────────────────────────────────────────────
+  String get moderationBlockedTitle => _t('moderationBlockedTitle');
+  String get moderationBlockedDesc => _t('moderationBlockedDesc');
+  String get moderationCategoryProfanity => _t('moderationCategoryProfanity');
+  String get moderationCategoryPersonalInfo =>
+      _t('moderationCategoryPersonalInfo');
+  String get moderationCategoryCopyright =>
+      _t('moderationCategoryCopyright');
+  String get moderationCategorySexual => _t('moderationCategorySexual');
+  String get moderationCategoryViolence => _t('moderationCategoryViolence');
+  String get moderationCategoryPolitics => _t('moderationCategoryPolitics');
+  String get moderationCategoryHate => _t('moderationCategoryHate');
+  String get moderationCategorySelfHarm =>
+      _t('moderationCategorySelfHarm');
+  String get moderationCategoryCrime => _t('moderationCategoryCrime');
+
   // ── Navigation Bar ──────────────────────────────────────────────────────────
   String get navHome => _t('navHome');
   String get navCreator => _t('navCreator');
@@ -919,6 +935,8 @@ class AppLocalizations {
   String get ugcCoverGenStyleLabel => _t('ugcCoverGenStyleLabel');
   String get ugcCoverGenGenerate => _t('ugcCoverGenGenerate');
   String get ugcCharImageGenStyleSelect => _t('ugcCharImageGenStyleSelect');
+  String get ugcCharCloseupKeepStyleHint =>
+      _t('ugcCharCloseupKeepStyleHint');
   String get ugcCharImageGenLoading => _t('ugcCharImageGenLoading');
   String get ugcCharImageModTitle => _t('ugcCharImageModTitle');
   String get ugcCharImageModQuestion => _t('ugcCharImageModQuestion');
@@ -987,6 +1005,8 @@ class AppLocalizations {
   String get ugcEpisodeDeleteError => _t('ugcEpisodeDeleteError');
   String get ugcEpisodeRegenerateTooltip => _t('ugcEpisodeRegenerateTooltip');
   String get ugcEpisodeRegenerateTitle => _t('ugcEpisodeRegenerateTitle');
+  String get ugcEpisodeRegenerateConfirm =>
+      _t('ugcEpisodeRegenerateConfirm');
   String get ugcEpisodeRegenerateHint => _t('ugcEpisodeRegenerateHint');
   String get ugcEpisodeRegenerateSuccess =>
       _t('ugcEpisodeRegenerateSuccess');
@@ -1452,6 +1472,17 @@ class AppLocalizations {
     'complete': '완료', 'allowed': '허용', 'denied': '불허',
     'possible': '가능', 'impossible': '불가',
     'public': '공개', 'private': '비공개',
+    'moderationBlockedTitle': '검수에 의해 차단됨',
+    'moderationBlockedDesc': '아래 사유로 인해 내용이 차단되었습니다. 내용을 수정한 후 다시 시도해 주세요.',
+    'moderationCategoryProfanity': '욕설',
+    'moderationCategoryPersonalInfo': '개인정보',
+    'moderationCategoryCopyright': '저작권',
+    'moderationCategorySexual': '성인물',
+    'moderationCategoryViolence': '폭력성',
+    'moderationCategoryPolitics': '정치',
+    'moderationCategoryHate': '혐오 표현',
+    'moderationCategorySelfHarm': '자해·자살',
+    'moderationCategoryCrime': '범죄 조장',
     'mediaLibraryTooltip': '미디어 보관함',
     'homeAppbarTitle': '지금 플레이',
     'homeJoinSessionTooltip': '멀티 세션 참여',
@@ -1945,6 +1976,7 @@ class AppLocalizations {
     'ugcCoverGenStyleLabel': '스타일',
     'ugcCoverGenGenerate': '생성',
     'ugcCharImageGenStyleSelect': '스타일을 선택하세요',
+    'ugcCharCloseupKeepStyleHint': '원본 캐릭터와 스타일을 그대로 유지합니다.',
     'ugcCharImageGenLoading': '이미지 생성 중...',
     'ugcCharImageModTitle': '캐릭터 이미지 수정',
     'ugcCharImageModQuestion': '캐릭터 이미지를 수정하시겠습니까?',
@@ -2007,6 +2039,7 @@ class AppLocalizations {
     'ugcEpisodeDeleteError': '에피소드 삭제에 실패했습니다.',
     'ugcEpisodeRegenerateTooltip': '에피소드 다시 생성',
     'ugcEpisodeRegenerateTitle': '다시 생성',
+    'ugcEpisodeRegenerateConfirm': '1보석을 사용하여 에피소드를 다시 생성합니다.',
     'ugcEpisodeRegenerateHint': '수정하고 싶은 방향을 입력하세요 (선택)',
     'ugcEpisodeRegenerateSuccess': '에피소드를 다시 생성했습니다.',
     'ugcSavePublishedTitle': '수정본 저장',
@@ -2052,15 +2085,15 @@ class AppLocalizations {
     'ugcEmotionPleasure': '즐거움',
     'ugcRequiredAppearanceLabel': '등장 필수',
     'ugcPlayableLabel': '플레이 가능',
-    'ugcCharImageGenButtonNew': '캐릭터 이미지 생성 (💎1)',
-    'ugcCharImageGenButtonRegen': '다시 생성 (💎1)',
+    'ugcCharImageGenButtonNew': '캐릭터 이미지 생성 (💎2)',
+    'ugcCharImageGenButtonRegen': '이미지 다시 생성 (💎2)',
     'ugcBgmGenButtonNew': '메인 테마 작곡 (💎2)',
     'ugcBgmGenButtonRegen': '다시 생성 (💎2)',
     'ugcCharBgmGenButtonNew': '캐릭터 테마 작곡 (💎2)',
     'ugcCharBgmGenButtonRegen': '다시 생성 (💎2)',
     'ugcCharCloseupGenTitle': '클로즈업 이미지 생성',
-    'ugcCharCloseupGenButtonNew': '클로즈업 이미지 생성 (💎1)',
-    'ugcCharCloseupGenButtonRegen': '다시 생성 (💎1)',
+    'ugcCharCloseupGenButtonNew': '클로즈업 이미지 생성 (💎2)',
+    'ugcCharCloseupGenButtonRegen': '클로즈업 다시 생성 (💎2)',
     'ugcCharDeleteTooltip': '캐릭터 삭제',
     'ugcCharMergeAction': '다른 캐릭터로 병합',
     'ugcCharDeleteAction': '삭제',
@@ -2505,6 +2538,8 @@ class AppLocalizations {
     'error_GAME_NOT_STARTED_HOST_MUST_READY': '게임이 아직 시작되지 않았습니다. 호스트가 게임을 시작해야 합니다.',
     'error_GEM_REFILL_NOT_YET_AVAILABLE': '아직 보석 충전 시간이 되지 않았습니다.',
     'error_HOST_ONLY_CAN_START': '호스트만 게임을 시작할 수 있습니다.',
+    'error_CONTENT_MODERATION_BLOCKED': '부적절한 내용이 감지되어 차단되었습니다.',
+    'error_MODERATION_UNAVAILABLE': '콘텐츠 검수 서비스를 일시적으로 이용할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     'error_INSUFFICIENT_CASH': '캐시가 부족합니다. 보유: {balance}캐시, 필요: {required}캐시',
     'error_INSUFFICIENT_COINS': '코인이 부족합니다.',
     'error_INSUFFICIENT_GEMS': '보석이 부족합니다. ({required}보석 필요)',
@@ -2912,6 +2947,18 @@ class AppLocalizations {
     'complete': 'Done', 'allowed': 'Allowed', 'denied': 'Denied',
     'possible': 'Allowed', 'impossible': 'Not Allowed',
     'public': 'Public', 'private': 'Private',
+    'moderationBlockedTitle': 'Blocked by review',
+    'moderationBlockedDesc':
+        'This content was blocked for the reasons below. Please edit it and try again.',
+    'moderationCategoryProfanity': 'Profanity',
+    'moderationCategoryPersonalInfo': 'Personal information',
+    'moderationCategoryCopyright': 'Copyright',
+    'moderationCategorySexual': 'Adult content',
+    'moderationCategoryViolence': 'Violence',
+    'moderationCategoryPolitics': 'Politics',
+    'moderationCategoryHate': 'Hate speech',
+    'moderationCategorySelfHarm': 'Self-harm/suicide',
+    'moderationCategoryCrime': 'Promotion of crime',
     // AppBar
     'mediaLibraryTooltip': 'Media Library',
     // Home
@@ -3425,6 +3472,7 @@ class AppLocalizations {
     'ugcCoverGenStyleLabel': 'Style',
     'ugcCoverGenGenerate': 'Generate',
     'ugcCharImageGenStyleSelect': 'Select a style',
+    'ugcCharCloseupKeepStyleHint': 'Keeps the original character and art style.',
     'ugcCharImageGenLoading': 'Generating image...',
     'ugcCharImageModTitle': 'Modify Character Image',
     'ugcCharImageModQuestion': 'Modify the character image?',
@@ -3491,6 +3539,7 @@ class AppLocalizations {
     'ugcEpisodeDeleteError': 'Failed to delete episode.',
     'ugcEpisodeRegenerateTooltip': 'Regenerate episode',
     'ugcEpisodeRegenerateTitle': 'Regenerate',
+    'ugcEpisodeRegenerateConfirm': 'Regenerate this episode using 1 gem.',
     'ugcEpisodeRegenerateHint': 'Enter what you\'d like changed (optional)',
     'ugcEpisodeRegenerateSuccess': 'Episode regenerated.',
     'ugcSavePublishedTitle': 'Save Changes',
@@ -3538,15 +3587,15 @@ class AppLocalizations {
     'ugcEmotionPleasure': 'Pleasure',
     'ugcRequiredAppearanceLabel': 'Required',
     'ugcPlayableLabel': 'Playable',
-    'ugcCharImageGenButtonNew': 'Generate Character Image (💎1)',
-    'ugcCharImageGenButtonRegen': 'Regenerate (💎1)',
+    'ugcCharImageGenButtonNew': 'Generate Character Image (💎2)',
+    'ugcCharImageGenButtonRegen': 'Regenerate Image (💎2)',
     'ugcBgmGenButtonNew': 'Generate Theme BGM (💎2)',
     'ugcBgmGenButtonRegen': 'Regenerate (💎2)',
     'ugcCharBgmGenButtonNew': 'Generate Character BGM (💎2)',
     'ugcCharBgmGenButtonRegen': 'Regenerate (💎2)',
     'ugcCharCloseupGenTitle': 'Generate Closeup Image',
-    'ugcCharCloseupGenButtonNew': 'Generate Closeup Image (💎1)',
-    'ugcCharCloseupGenButtonRegen': 'Regenerate (💎1)',
+    'ugcCharCloseupGenButtonNew': 'Generate Closeup Image (💎2)',
+    'ugcCharCloseupGenButtonRegen': 'Regenerate Closeup (💎2)',
     'ugcCharDeleteTooltip': 'Delete Character',
     'ugcCharMergeAction': 'Merge into Another',
     'ugcCharDeleteAction': 'Delete',
@@ -4017,6 +4066,8 @@ class AppLocalizations {
     'error_GAME_NOT_STARTED_HOST_MUST_READY': 'The game has not started yet. The host must start the game.',
     'error_GEM_REFILL_NOT_YET_AVAILABLE': "It's not yet time for gem replenishment.",
     'error_HOST_ONLY_CAN_START': 'Only the host can start the game.',
+    'error_CONTENT_MODERATION_BLOCKED': 'Blocked because inappropriate content was detected.',
+    'error_MODERATION_UNAVAILABLE': 'Content review is temporarily unavailable. Please try again later.',
     'error_INSUFFICIENT_CASH': 'Not enough cash. Balance: {balance} cash, required: {required} cash',
     'error_INSUFFICIENT_COINS': 'Not enough coins.',
     'error_INSUFFICIENT_GEMS': 'Not enough gems. ({required} gems required)',
@@ -4430,6 +4481,17 @@ class AppLocalizations {
     'complete': '完了', 'allowed': '許可', 'denied': '拒否',
     'possible': '可能', 'impossible': '不可',
     'public': '公開', 'private': '非公開',
+    'moderationBlockedTitle': '審査によりブロックされました',
+    'moderationBlockedDesc': '以下の理由で内容がブロックされました。内容を修正して再度お試しください。',
+    'moderationCategoryProfanity': '暴言',
+    'moderationCategoryPersonalInfo': '個人情報',
+    'moderationCategoryCopyright': '著作権',
+    'moderationCategorySexual': '成人向けコンテンツ',
+    'moderationCategoryViolence': '暴力性',
+    'moderationCategoryPolitics': '政治',
+    'moderationCategoryHate': 'ヘイト表現',
+    'moderationCategorySelfHarm': '自傷・自殺',
+    'moderationCategoryCrime': '犯罪助長',
     // AppBar
     'mediaLibraryTooltip': 'メディアライブラリ',
     // Home
@@ -4924,6 +4986,7 @@ class AppLocalizations {
     'ugcCoverGenStyleLabel': 'スタイル',
     'ugcCoverGenGenerate': '生成',
     'ugcCharImageGenStyleSelect': 'スタイルを選択',
+    'ugcCharCloseupKeepStyleHint': '元のキャラクターとアートスタイルをそのまま維持します。',
     'ugcCharImageGenLoading': '画像を生成中...',
     'ugcCharImageModTitle': 'キャラクター画像を修正',
     'ugcCharImageModQuestion': 'キャラクター画像を修正しますか？',
@@ -4985,6 +5048,7 @@ class AppLocalizations {
     'ugcEpisodeDeleteError': 'エピソードの削除に失敗しました。',
     'ugcEpisodeRegenerateTooltip': 'エピソードを再生成',
     'ugcEpisodeRegenerateTitle': '再生成',
+    'ugcEpisodeRegenerateConfirm': '1ジェムを使用してこのエピソードを再生成します。',
     'ugcEpisodeRegenerateHint': '変更したい方向を入力してください（任意）',
     'ugcEpisodeRegenerateSuccess': 'エピソードを再生成しました。',
     'ugcSavePublishedTitle': '変更を保存',
@@ -5030,15 +5094,15 @@ class AppLocalizations {
     'ugcEmotionPleasure': '楽しみ',
     'ugcRequiredAppearanceLabel': '必須',
     'ugcPlayableLabel': 'プレイ可能',
-    'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎1）',
-    'ugcCharImageGenButtonRegen': '再生成（💎1）',
+    'ugcCharImageGenButtonNew': 'キャラクター画像生成（💎2）',
+    'ugcCharImageGenButtonRegen': '画像を再生成（💎2）',
     'ugcBgmGenButtonNew': 'テーマBGM生成（💎2）',
     'ugcBgmGenButtonRegen': '再生成（💎2）',
     'ugcCharBgmGenButtonNew': 'キャラクターBGM生成（💎2）',
     'ugcCharBgmGenButtonRegen': '再生成（💎2）',
     'ugcCharCloseupGenTitle': 'クローズアップ画像生成',
-    'ugcCharCloseupGenButtonNew': 'クローズアップ画像生成（💎1）',
-    'ugcCharCloseupGenButtonRegen': '再生成（💎1）',
+    'ugcCharCloseupGenButtonNew': 'クローズアップ画像生成（💎2）',
+    'ugcCharCloseupGenButtonRegen': 'クローズアップを再生成（💎2）',
     'ugcCharDeleteTooltip': 'キャラクターを削除',
     'ugcCharMergeAction': '別のキャラクターに統合',
     'ugcCharDeleteAction': '削除',
@@ -5486,6 +5550,8 @@ class AppLocalizations {
     'error_GAME_NOT_STARTED_HOST_MUST_READY': 'ゲームがまだ開始されていません。ホストがゲームを開始する必要があります。',
     'error_GEM_REFILL_NOT_YET_AVAILABLE': 'まだジェムの補充時間になっていません。',
     'error_HOST_ONLY_CAN_START': 'ホストのみがゲームを開始できます。',
+    'error_CONTENT_MODERATION_BLOCKED': '不適切な内容が検出されたため、ブロックされました。',
+    'error_MODERATION_UNAVAILABLE': 'コンテンツ審査サービスを一時的にご利用いただけません。しばらくしてから再度お試しください。',
     'error_INSUFFICIENT_CASH': 'キャッシュが不足しています。残高: {balance}キャッシュ、必要: {required}キャッシュ',
     'error_INSUFFICIENT_COINS': 'コインが不足しています。',
     'error_INSUFFICIENT_GEMS': 'ジェムが不足しています。({required}ジェム必要)',
@@ -5899,6 +5965,17 @@ class AppLocalizations {
     'complete': '完成', 'allowed': '允许', 'denied': '拒绝',
     'possible': '可以', 'impossible': '不可以',
     'public': '公开', 'private': '私密',
+    'moderationBlockedTitle': '已被审核屏蔽',
+    'moderationBlockedDesc': '由于以下原因，内容已被屏蔽。请修改内容后重试。',
+    'moderationCategoryProfanity': '辱骂',
+    'moderationCategoryPersonalInfo': '个人信息',
+    'moderationCategoryCopyright': '版权',
+    'moderationCategorySexual': '成人内容',
+    'moderationCategoryViolence': '暴力',
+    'moderationCategoryPolitics': '政治',
+    'moderationCategoryHate': '仇恨言论',
+    'moderationCategorySelfHarm': '自残/自杀',
+    'moderationCategoryCrime': '教唆犯罪',
     // AppBar
     'mediaLibraryTooltip': '媒体库',
     // Home
@@ -6392,6 +6469,7 @@ class AppLocalizations {
     'ugcCoverGenStyleLabel': '风格',
     'ugcCoverGenGenerate': '生成',
     'ugcCharImageGenStyleSelect': '选择风格',
+    'ugcCharCloseupKeepStyleHint': '将保持原角色和原画风不变。',
     'ugcCharImageGenLoading': '正在生成图片...',
     'ugcCharImageModTitle': '修改角色图片',
     'ugcCharImageModQuestion': '修改角色图片吗？',
@@ -6453,6 +6531,7 @@ class AppLocalizations {
     'ugcEpisodeDeleteError': '删除剧集失败。',
     'ugcEpisodeRegenerateTooltip': '重新生成剧集',
     'ugcEpisodeRegenerateTitle': '重新生成',
+    'ugcEpisodeRegenerateConfirm': '使用1颗宝石重新生成此剧集。',
     'ugcEpisodeRegenerateHint': '请输入希望调整的方向（可选）',
     'ugcEpisodeRegenerateSuccess': '剧集已重新生成。',
     'ugcSavePublishedTitle': '保存更改',
@@ -6498,15 +6577,15 @@ class AppLocalizations {
     'ugcEmotionPleasure': '愉悦',
     'ugcRequiredAppearanceLabel': '必须',
     'ugcPlayableLabel': '可操控',
-    'ugcCharImageGenButtonNew': '生成角色图片（💎1）',
-    'ugcCharImageGenButtonRegen': '重新生成（💎1）',
+    'ugcCharImageGenButtonNew': '生成角色图片（💎2）',
+    'ugcCharImageGenButtonRegen': '重新生成图片（💎2）',
     'ugcBgmGenButtonNew': '生成主题BGM（💎2）',
     'ugcBgmGenButtonRegen': '重新生成（💎2）',
     'ugcCharBgmGenButtonNew': '生成角色BGM（💎2）',
     'ugcCharBgmGenButtonRegen': '重新生成（💎2）',
     'ugcCharCloseupGenTitle': '生成特写图片',
-    'ugcCharCloseupGenButtonNew': '生成特写图片（💎1）',
-    'ugcCharCloseupGenButtonRegen': '重新生成（💎1）',
+    'ugcCharCloseupGenButtonNew': '生成特写图片（💎2）',
+    'ugcCharCloseupGenButtonRegen': '重新生成特写（💎2）',
     'ugcCharDeleteTooltip': '删除角色',
     'ugcCharMergeAction': '合并到其他角色',
     'ugcCharDeleteAction': '删除',
@@ -6948,6 +7027,8 @@ class AppLocalizations {
     'error_GAME_NOT_STARTED_HOST_MUST_READY': '游戏尚未开始，需要房主开始游戏。',
     'error_GEM_REFILL_NOT_YET_AVAILABLE': '宝石补充时间还未到。',
     'error_HOST_ONLY_CAN_START': '只有房主可以开始游戏。',
+    'error_CONTENT_MODERATION_BLOCKED': '检测到不当内容，已被屏蔽。',
+    'error_MODERATION_UNAVAILABLE': '内容审核服务暂时不可用，请稍后再试。',
     'error_INSUFFICIENT_CASH': '现金不足。余额：{balance}现金，需要：{required}现金',
     'error_INSUFFICIENT_COINS': '金币不足。',
     'error_INSUFFICIENT_GEMS': '宝石不足。(需要{required}颗宝石)',
