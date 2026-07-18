@@ -37,6 +37,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String? _claimedKstDate;
+  bool _claimingDailyCoin = false;
   Timer? _midnightTimer;
   Map<String, dynamic>? _latestNotice;
   bool _loadingNotice = true;
@@ -1567,49 +1568,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: context.colors.accent,
             ),
-            onPressed: () async {
-              try {
-                final res = await apiClient.getDailyCoin();
-                if (res['coin_balance'] != null) {
-                  ref
-                      .read(userProvider.notifier)
-                      .syncBalance(res['coin_balance'] as int);
-                }
-                if (context.mounted) {
-                  setState(_markClaimedAndScheduleReset);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        res['message'] ??
-                            AppLocalizations.of(
-                              context,
-                            ).homeDailyRewardSuccess,
-                      ),
+            onPressed: _claimingDailyCoin
+                ? null
+                : () async {
+                    setState(() => _claimingDailyCoin = true);
+                    try {
+                      final res = await apiClient.getDailyCoin();
+                      if (res['coin_balance'] != null) {
+                        ref
+                            .read(userProvider.notifier)
+                            .syncBalance(res['coin_balance'] as int);
+                      }
+                      if (context.mounted) {
+                        setState(_markClaimedAndScheduleReset);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              res['message'] ??
+                                  AppLocalizations.of(
+                                    context,
+                                  ).homeDailyRewardSuccess,
+                            ),
+                          ),
+                        );
+                      }
+                    } on DioException catch (e) {
+                      if (e.error is ApiException &&
+                          (e.error as ApiException).statusCode == 429) {
+                        if (context.mounted) {
+                          setState(_markClaimedAndScheduleReset);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).homeDailyRewardAlreadyClaimed,
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    } finally {
+                      if (mounted) {
+                        setState(() => _claimingDailyCoin = false);
+                      }
+                    }
+                  },
+            child: _claimingDailyCoin
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
                     ),
-                  );
-                }
-              } on DioException catch (e) {
-                if (e.error is ApiException &&
-                    (e.error as ApiException).statusCode == 429) {
-                  if (context.mounted) {
-                    setState(_markClaimedAndScheduleReset);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).homeDailyRewardAlreadyClaimed,
-                        ),
-                      ),
-                    );
-                  }
-                }
-              }
-            },
-            child: Text(
-              AppLocalizations.of(context).homeDailyRewardButton,
-              style: const TextStyle(color: Colors.white),
-            ),
+                  )
+                : Text(
+                    AppLocalizations.of(context).homeDailyRewardButton,
+                    style: const TextStyle(color: Colors.white),
+                  ),
           ),
         ],
       ),

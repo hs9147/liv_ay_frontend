@@ -789,7 +789,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             ? null
             : () async {
                 if (await _confirmMediaGen(
-                  '12💎',
+                  '10💎',
                   title: AppLocalizations.of(context).gameVideoGenTitle,
                 )) {
                   _generateSceneVideo();
@@ -821,7 +821,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               Text(
                 _isGeneratingVideo
                     ? AppLocalizations.of(context).gameVideoMaxTime
-                    : '12💎',
+                    : '10💎',
                 style: TextStyle(
                   color: disabled
                       ? context.colors.textHint
