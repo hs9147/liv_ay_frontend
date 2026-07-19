@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
@@ -321,6 +322,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _joinByDeepLink(String roomCode) async {
     if (!mounted) return;
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     ref.read(multiGameProvider.notifier).reset();
     // 참여 여부를 미리 확인하지 않고 로비 화면으로 바로 전환해, 참여 처리는
     // MultiLobbyScreen 안에서(화면 전환 후) 로딩 표시와 함께 진행한다.
@@ -407,6 +410,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
   Future<void> _startMultiGame(String contentId, String contentTitle) async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     ref.read(multiGameProvider.notifier).reset();
     await Navigator.push(
       context,
@@ -608,6 +613,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     String contentId, {
     bool isMyContent = false,
   }) async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     try {
       // 이름 선택을 먼저 확정한 뒤에만 게임 시작(세션 생성)을 호출한다.
       // 팝업을 닫으면(취소) 아직 아무 요청도 나가지 않았으므로 되돌릴 것도 없다.
