@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
+import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
@@ -107,6 +108,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Future<void> _purchaseShopItem(Map<String, dynamic> item) async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     if (!ref.read(userProvider).isPhoneVerified) {
       _showPhoneRequiredDialog();
       return;
@@ -181,6 +184,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Future<void> _watchAd() async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     setState(() => _isAdProcessing = true);
     adManager.showAd(
       onRewardGranted: () {
@@ -212,6 +217,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Future<void> _exchangeGems() async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     final amount = int.tryParse(_gemExchangeCtrl.text.trim());
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -246,6 +253,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   }
 
   Future<void> _buyCashProduct(String type, int amount, int cashCost) async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
     if (!ref.read(userProvider).isPhoneVerified) {
       _showPhoneRequiredDialog();
       return;
@@ -786,7 +795,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
   Widget _buildProSubscriptionCard(UserState user) {
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
+        if (!await ensureLoggedIn()) return;
+        if (!mounted) return;
         if (!user.isPhoneVerified) {
           _showPhoneRequiredDialog();
           return;

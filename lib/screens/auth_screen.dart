@@ -22,7 +22,10 @@ import 'main_navigation.dart';
 import 'terms_screen.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+  // true면 게스트 브라우징 중 로그인이 필요한 시점에 띄운 화면으로 취급해,
+  // 닫기 버튼을 보여주고 로그인 성공 시 이전 화면으로 pop한다(홈으로 이동하지 않음).
+  final bool canDismiss;
+  const AuthScreen({super.key, this.canDismiss = false});
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -78,6 +81,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (!mounted) return;
     if (_pendingCredential != null) {
       _linkPendingAndGoMain();
+    } else if (widget.canDismiss) {
+      Navigator.of(context).pop(true);
     } else {
       Navigator.pushReplacement(
         context,
@@ -100,10 +105,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       } on FirebaseAuthException catch (_) {}
     }
     if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const MainNavigation()),
-    );
+    if (widget.canDismiss) {
+      Navigator.of(context).pop(true);
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainNavigation()),
+      );
+    }
   }
 
   // 소셜 계정이 기존 이메일/전화번호와 중복인 경우 기존 방식 로그인 후 연결
@@ -1838,6 +1847,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             defaultTargetPlatform == TargetPlatform.macOS);
 
     return Scaffold(
+      appBar: widget.canDismiss
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              leading: IconButton(
+                icon: Icon(Icons.close, color: context.colors.textPrimary),
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

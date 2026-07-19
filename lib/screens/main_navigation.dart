@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
+import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../widgets/banner_ad_widget.dart';
@@ -42,7 +43,11 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
           const BannerAdWidget(),
           BottomNavigationBar(
             currentIndex: _currentIndex,
-            onTap: (i) => setState(() => _currentIndex = i),
+            onTap: (i) async {
+              // 마이페이지는 계정 정보 전체가 로그인을 전제로 하므로 진입 전에 로그인부터 요구한다.
+              if (i == 3 && !isLoggedIn() && !await ensureLoggedIn()) return;
+              if (mounted) setState(() => _currentIndex = i);
+            },
             type: BottomNavigationBarType.fixed,
             backgroundColor: context.colors.appBarBg,
             selectedItemColor: context.colors.accent,

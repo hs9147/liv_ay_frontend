@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/deep_link_service.dart';
@@ -30,6 +31,9 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
   }
 
   Future<void> _loadMyWorks() async {
+    // 게스트는 아직 작품이 있을 수 없으므로 조용히 빈 목록으로 둔다.
+    // 새 작품 만들기를 누르는 시점에만 로그인을 요구한다.
+    if (!isLoggedIn()) return;
     setState(() => _isLoading = true);
     try {
       final res = await apiClient.getMyContents();
@@ -66,6 +70,12 @@ class _ContentCreationHubScreenState extends ConsumerState<ContentCreationHubScr
   }
 
 Future<void> _onNewContent() async {
+    final wasLoggedIn = isLoggedIn();
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
+    // 방금 로그인했다면 게스트일 때 건너뛴 슬롯 정보를 새로 받아온다.
+    if (!wasLoggedIn) await _loadMyWorks();
+    if (!mounted) return;
     // 1. 작성 가능한 슬롯이 가득 찼는지 검사
     if (_slotUsed >= _slotMax) {
       await showDialog<void>(
