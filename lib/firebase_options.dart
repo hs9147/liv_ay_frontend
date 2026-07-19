@@ -70,7 +70,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '131608923919',
     projectId: 'liv-ay',
     storageBucket: 'liv-ay.firebasestorage.app',
-    iosBundleId: 'com.example.livAyFrontend',
+    iosBundleId: 'com.chofam.livay',
   );
 
 }

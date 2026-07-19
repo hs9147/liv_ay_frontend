@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v.apps.googleusercontent.com</string>
+	<string>131608923919-l12b8q1o87t0bofr40rr8io4h7ik2sp8.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v</string>
+	<string>com.googleusercontent.apps.131608923919-l12b8q1o87t0bofr40rr8io4h7ik2sp8</string>
 	<key>API_KEY</key>
 	<string>AIzaSyAHwq20pFWcbUdt9PapVnzT9SeprpGRPC8</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +13,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.livAyFrontend</string>
+	<string>com.chofam.livay</string>
 	<key>PROJECT_ID</key>
 	<string>liv-ay</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:131608923919:ios:61753839ea55e66d2ff87a</string>
+	<string>1:131608923919:ios:309c27142c4bd5a62ff87a</string>
 </dict>
 </plist>

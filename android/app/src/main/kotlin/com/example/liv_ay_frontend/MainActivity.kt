@@ -1,4 +1,4 @@
-package com.example.liv_ay_frontend
+package com.chofam.livay
 
 import io.flutter.embedding.android.FlutterActivity
 
