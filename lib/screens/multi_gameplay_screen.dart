@@ -1019,13 +1019,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         const SizedBox(width: 6),
                         _buildMediaGenButton(
                           icon: Icons.image_outlined,
-                          label: '3💎',
+                          label: '2💎',
                           isLoading: _isGeneratingMedia,
                           onTap: (_isGeneratingMedia || _isGeneratingVideo)
                               ? null
                               : () async {
                                   if (await _confirmMediaGen(
-                                    '3💎',
+                                    '2💎',
                                     title: AppLocalizations.of(
                                       context,
                                     ).gameImageGenTitle,
@@ -1542,12 +1542,25 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         children: [
           // 상황 설명
           if (scene.situation.isNotEmpty) ...[
-            Text(
-              scene.situation,
-              style: TextStyle(
-                color: context.colors.textSecondary,
-                fontSize: 13,
-                height: 1.5,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: context.colors.scaffoldBg.withValues(
+                  alpha:
+                      Theme.of(context).brightness == Brightness.light
+                      ? 0.55
+                      : 0.85,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                scene.situation,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -1990,7 +2003,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
+              leading: Icon(Icons.exit_to_app, color: context.colors.error),
               title: Text(
                 isHost ? l10n.gameMultiExitEnd : l10n.gameMultiExitLeave,
                 style: TextStyle(color: context.colors.textPrimary),
@@ -2171,7 +2184,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
+              backgroundColor: context.colors.error,
               foregroundColor: Colors.white,
             ),
             onPressed: () async {

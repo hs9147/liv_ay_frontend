@@ -187,9 +187,13 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;
     setState(() => _isAdProcessing = true);
+    // 시청 시작 시 남은 횟수를 UI에 먼저 반영(선차감)한다. 실제 DB 반영은 시청
+    // 완료 시 백엔드 호출로 처리되며, 실패 시 아래 onError에서 되돌린다.
+    ref.read(userProvider.notifier).adjustAdWatchCount(1);
     adManager.showAd(
-      onRewardGranted: () {
+      onRewardGranted: (coinBalance) {
         if (!mounted) return;
+        ref.read(userProvider.notifier).syncBalance(coinBalance);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).storeAdRewardGranted),
@@ -198,6 +202,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         setState(() => _isAdProcessing = false);
       },
       onError: (code) {
+        ref.read(userProvider.notifier).adjustAdWatchCount(-1);
         if (!mounted) return;
         final l10n = AppLocalizations.of(context);
         final msg = switch (code) {
@@ -639,11 +644,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   controller: _gemExchangeCtrl,
                   keyboardType: TextInputType.number,
                   enabled: user.gems > 0,
-                  style: TextStyle(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.light.textPrimary
-                        : context.colors.textPrimary,
-                  ),
+                  style: TextStyle(color: context.colors.textPrimary),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(
                       context,
@@ -679,8 +680,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 ),
                 child: Text(
                   AppLocalizations.of(context).storeExchangeButton,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.black
+                        : Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

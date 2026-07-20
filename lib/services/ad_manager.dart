@@ -52,10 +52,11 @@ class AdManager {
     );
   }
 
+  /// [onRewardGranted]는 지급 후 코인 잔액을 전달한다(호출부에서 잔액 동기화용).
   /// [onError]는 로컬라이즈용 에러 코드를 전달한다 (AdErrorCode 참고).
   /// 호출부에서 AppLocalizations로 변환해 표시해야 한다.
   void showAd({
-    required void Function() onRewardGranted,
+    required void Function(int coinBalance) onRewardGranted,
     required void Function(AdErrorCode) onError,
   }) {
     if (_isAdDisabledForUser()) {
@@ -95,8 +96,8 @@ class AdManager {
         final res = await apiClient.post('/auth/ad-watch');
         if (kDebugMode) {
           debugPrint('${res.data['message']}');
-        } // "20코인이 지급되었습니다."
-        onRewardGranted(); // UI 업데이트 (Riverpod 재화 증가 등)
+        } // "10코인이 지급되었습니다."
+        onRewardGranted(res.data['coin_balance'] as int); // UI 업데이트 (재화 동기화)
       } catch (e) {
         // 하루 3회 초과 시 백엔드에서 에러(429) 반환
         onError(AdErrorCode.dailyLimitExceeded);

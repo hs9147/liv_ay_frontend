@@ -20,7 +20,7 @@ class _AdultBadge extends StatelessWidget {
       child: Text(
         'R',
         style: TextStyle(
-          color: AppColors.dark.textPrimary,
+          color: Colors.white,
           fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
