@@ -3024,7 +3024,7 @@ class AppLocalizations {
     'blockUserAction': 'Block this user',
     'blockConfirmTitle': 'Block',
     'blockContentConfirmDesc': 'Blocked content will be hidden from your lists. Continue?',
-    'blockUserConfirmDesc': 'A blocked user's content will be hidden from your lists and their chat messages will be hidden. Continue?',
+    'blockUserConfirmDesc': "A blocked user's content will be hidden from your lists and their chat messages will be hidden. Continue?",
     'blockSuccessMessage': 'Blocked.',
     'blockFailed': 'Failed to block.',
     'homeFeaturedTitle': '🏆 Today\'s Featured',
