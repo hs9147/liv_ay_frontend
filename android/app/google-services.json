@@ -7,12 +7,28 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:131608923919:android:fb840d8bca592b332ff87a",
+        "mobilesdk_app_id": "1:131608923919:android:c221d06abae9d2c82ff87a",
         "android_client_info": {
           "package_name": "com.chofam.livay"
         }
       },
       "oauth_client": [
+        {
+          "client_id": "131608923919-5cde1u1j2gsa6tkp7e20hncb0m6e7qji.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.chofam.livay",
+            "certificate_hash": "d6799c1e30517d3802f908b4f0a5bd9c3c2baa6f"
+          }
+        },
+        {
+          "client_id": "131608923919-8p0le3jljl49nuhkeh17j19i7uudfjd3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.chofam.livay",
+            "certificate_hash": "18c00c8b956de1cfecc2d7130c5fe5f81691e097"
+          }
+        },
         {
           "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
           "client_type": 3
@@ -31,10 +47,10 @@
               "client_type": 3
             },
             {
-              "client_id": "131608923919-v8hv9abbb6t41gjm3vnand09ibjglq0v.apps.googleusercontent.com",
+              "client_id": "131608923919-l12b8q1o87t0bofr40rr8io4h7ik2sp8.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.livAyFrontend"
+                "bundle_id": "com.chofam.livay"
               }
             }
           ]
