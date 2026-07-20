@@ -171,7 +171,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: context.colors.error,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppLocalizations.of(context).gameEndButton),
           ),
@@ -1075,6 +1078,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // 멀티 대기 중이면 선택지 비활성
     final isMultiWaiting = widget.isMulti && gameState.isWaiting;
     final isWaitingAI = gameState.isProcessing || isMultiWaiting;
+    // 라이트 모드는 배경 아트가 더 잘 보이도록 글박스 투명도를 높인다(다크 모드는 기존 유지)
+    final textBoxAlpha =
+        Theme.of(context).brightness == Brightness.light ? 0.55 : 0.85;
 
     // 에러/레이팅 리스너 — build에서 호출해야 ref.listen이 정상 작동함
     ref.listen<GameState>(gameStateProvider, (prev, next) {
@@ -1212,7 +1218,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: context.colors.scaffoldBg.withValues(
-                                      alpha: 0.85,
+                                      alpha: textBoxAlpha,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
@@ -1236,7 +1242,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   ),
                                   decoration: BoxDecoration(
                                     color: context.colors.scaffoldBg.withValues(
-                                      alpha: 0.85,
+                                      alpha: textBoxAlpha,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
@@ -1263,7 +1269,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
                                     color: context.colors.scaffoldBg.withValues(
-                                      alpha: 0.85,
+                                      alpha: textBoxAlpha,
                                     ),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
@@ -1380,7 +1386,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 ),
                                 filled: true,
                                 fillColor: context.colors.scaffoldBg.withValues(
-                                  alpha: 0.85,
+                                  alpha: textBoxAlpha,
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -1586,7 +1592,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                 style: TextStyle(
                                   color: (gameState.isEndingGame || isWaitingAI)
                                       ? context.colors.border
-                                      : AppColors.dark.textPrimary,
+                                      : context.colors.error,
                                   fontSize: 11,
                                 ),
                               ),

@@ -644,11 +644,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   controller: _gemExchangeCtrl,
                   keyboardType: TextInputType.number,
                   enabled: user.gems > 0,
-                  style: TextStyle(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.light.textPrimary
-                        : context.colors.textPrimary,
-                  ),
+                  style: TextStyle(color: context.colors.textPrimary),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(
                       context,
@@ -684,8 +680,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 ),
                 child: Text(
                   AppLocalizations.of(context).storeExchangeButton,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.black
+                        : Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
