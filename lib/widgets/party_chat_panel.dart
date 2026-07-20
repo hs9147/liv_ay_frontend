@@ -11,6 +11,7 @@ import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../models/chat_message.dart';
+import '../providers/user_provider.dart';
 import 'fullscreen_media_overlay.dart';
 
 class PartyChatPanel extends ConsumerStatefulWidget {
@@ -887,6 +888,11 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
 
   Widget _buildBubble(ChatMessage msg) {
     final isMe = msg.senderUid == widget.myUid;
+    // 차단한 사용자의 메시지는 표시하지 않는다
+    if (!isMe &&
+        ref.watch(userProvider).blockedUids.contains(msg.senderUid)) {
+      return const SizedBox.shrink();
+    }
     final isPending = _pendingIds.contains(msg.messageId);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -981,12 +987,70 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
                     ),
                   ),
                 ),
+                InkWell(
+                  onTap: () => _blockUser(msg),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 2, bottom: 2),
+                    child: Icon(
+                      Icons.block,
+                      size: 14,
+                      color: context.colors.textDisabled,
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _blockUser(ChatMessage msg) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          l10n.blockConfirmTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          l10n.blockUserConfirmDesc,
+          style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.blockConfirmTitle,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await apiClient.blockUser(msg.senderUid);
+      ref.read(userProvider.notifier).setUserBlocked(msg.senderUid, true);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.blockSuccessMessage)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.blockFailed)));
+      }
+    }
   }
 
   Future<void> _reportUser(ChatMessage msg) async {

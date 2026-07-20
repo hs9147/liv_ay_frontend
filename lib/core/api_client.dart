@@ -572,6 +572,21 @@ class ApiClient {
     data: {'reason': reason, 'description': description},
   );
 
+  // ── 콘텐츠/사용자 차단 ─────────────────────────────────
+  Future<Map<String, dynamic>> blockContent(String id) async =>
+      await _post('/content/$id/block');
+  Future<Map<String, dynamic>> unblockContent(String id) async {
+    final res = await _delete('/content/$id/block');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
+  Future<Map<String, dynamic>> blockUser(String uid) async =>
+      await _post('/auth/block-user/$uid');
+  Future<Map<String, dynamic>> unblockUser(String uid) async {
+    final res = await _delete('/auth/block-user/$uid');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
   Future<Map<String, dynamic>> getMyContents() async {
     final res = await _get('/content/me/list');
     return res as Map<String, dynamic>? ?? {};

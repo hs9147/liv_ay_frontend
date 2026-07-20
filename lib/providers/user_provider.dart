@@ -32,6 +32,7 @@ class UserState {
   final String preferredPlayMode;
   final DateTime? lastAttendanceAt;
   final bool hasAchieved90Score;
+  final List<String> blockedUids;
 
   const UserState({
     required this.coins,
@@ -58,6 +59,7 @@ class UserState {
     this.preferredPlayMode = 'all',
     this.lastAttendanceAt,
     this.hasAchieved90Score = false,
+    this.blockedUids = const [],
   });
 
   UserState.empty()
@@ -84,7 +86,8 @@ class UserState {
       preferredCategory = 'all',
       preferredPlayMode = 'all',
       lastAttendanceAt = null,
-      hasAchieved90Score = false;
+      hasAchieved90Score = false,
+      blockedUids = const [];
 
   // PRO 구독 중이거나 ad_no_expiry가 미래이면 광고 비활성
   bool get isAdDisabled {
@@ -135,6 +138,7 @@ class UserState {
     String? preferredPlayMode,
     DateTime? lastAttendanceAt,
     bool? hasAchieved90Score,
+    List<String>? blockedUids,
   }) => UserState(
     coins: coins ?? this.coins,
     gems: gems ?? this.gems,
@@ -160,6 +164,7 @@ class UserState {
     preferredPlayMode: preferredPlayMode ?? this.preferredPlayMode,
     lastAttendanceAt: lastAttendanceAt ?? this.lastAttendanceAt,
     hasAchieved90Score: hasAchieved90Score ?? this.hasAchieved90Score,
+    blockedUids: blockedUids ?? this.blockedUids,
   );
 }
 
@@ -229,6 +234,14 @@ class UserNotifier extends Notifier<UserState> {
     );
   }
 
+  /// 차단/해제 성공 직후 로컬 상태 즉시 반영 (재조회 없이 채팅 필터 등에 적용)
+  void setUserBlocked(String uid, bool blocked) {
+    final list = [...state.blockedUids];
+    if (blocked && !list.contains(uid)) list.add(uid);
+    if (!blocked) list.remove(uid);
+    state = state.copyWith(blockedUids: list);
+  }
+
   static bool _parseIsProCreator(dynamic grade) {
     if (grade is Map) return grade['grade'] == 'pro_creator';
     return grade?.toString() == 'pro_creator';
@@ -268,6 +281,7 @@ class UserNotifier extends Notifier<UserState> {
         preferredPlayMode: data['preferred_play_mode'] as String? ?? 'all',
         lastAttendanceAt: parseDt(data['last_attendance_at']),
         hasAchieved90Score: data['has_achieved_90_score'] as bool? ?? false,
+        blockedUids: (data['blocked_uids'] as List?)?.cast<String>() ?? const [],
       );
     } catch (_) {}
   }
