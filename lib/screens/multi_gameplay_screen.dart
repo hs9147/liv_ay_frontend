@@ -1019,13 +1019,13 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         const SizedBox(width: 6),
                         _buildMediaGenButton(
                           icon: Icons.image_outlined,
-                          label: '3💎',
+                          label: '2💎',
                           isLoading: _isGeneratingMedia,
                           onTap: (_isGeneratingMedia || _isGeneratingVideo)
                               ? null
                               : () async {
                                   if (await _confirmMediaGen(
-                                    '3💎',
+                                    '2💎',
                                     title: AppLocalizations.of(
                                       context,
                                     ).gameImageGenTitle,

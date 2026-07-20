@@ -1467,7 +1467,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                     const SizedBox(width: 6),
                     _buildMediaGenButton(
                       icon: Icons.image_outlined,
-                      cost: '3💎',
+                      cost: '2💎',
                       isLoading: _isGeneratingMedia,
                       onTap:
                           (_isGeneratingMedia ||
@@ -1476,7 +1476,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           ? null
                           : () async {
                               if (await _confirmMediaGen(
-                                '3💎',
+                                '2💎',
                                 title: AppLocalizations.of(
                                   context,
                                 ).gameImageGenTitle,

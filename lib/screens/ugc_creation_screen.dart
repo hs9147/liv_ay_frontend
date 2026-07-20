@@ -2532,6 +2532,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                       fontSize: 13,
                     ),
                   ),
+                if (_isAdult) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    AppLocalizations.of(context).ugcAdultGenNoRefundNotice,
+                    style: TextStyle(
+                      color: context.colors.warning,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 ValueListenableBuilder<bool?>(
                   valueListenable: syncReady,

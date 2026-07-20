@@ -216,6 +216,12 @@ class UserNotifier extends Notifier<UserState> {
     state = state.copyWith(coins: coinBalance);
   }
 
+  /// 광고 시청 시작 시 UI에 남은 횟수를 즉시 반영(선차감)하고, 시청 실패 시
+  /// delta: -1로 되돌린다. 실제 DB 반영은 시청 완료 시 백엔드 호출로 처리된다.
+  void adjustAdWatchCount(int delta) {
+    state = state.copyWith(adWatchCount: state.adWatchCount + delta);
+  }
+
   void updateBalance({int? coin, int? gem}) {
     state = state.copyWith(
       coins: coin ?? state.coins,
