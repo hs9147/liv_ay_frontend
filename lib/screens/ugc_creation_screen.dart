@@ -3975,6 +3975,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           });
 
           await _refreshContent();
+          if (_contentId != null) {
+            await _showMergeCandidatesPopupIfAny(_contentId!);
+          }
           ref.read(userProvider.notifier).fetchMe();
         } else if (type == 'error') {
           if (mounted) {
@@ -4070,6 +4073,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         final type = event['type'] as String? ?? '';
         if (type == 'result') {
           await _refreshContent();
+          if (_contentId != null) {
+            await _showMergeCandidatesPopupIfAny(_contentId!);
+          }
           ref.read(userProvider.notifier).fetchMe();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
