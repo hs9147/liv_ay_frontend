@@ -942,6 +942,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Future<void> _blockContentOrAuthor(
+    ContentSummary content, {
+    required bool blockAuthor,
+  }) async {
+    if (!await ensureLoggedIn()) return;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(
+          l10n.blockConfirmTitle,
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: Text(
+          blockAuthor ? l10n.blockUserConfirmDesc : l10n.blockContentConfirmDesc,
+          style: TextStyle(color: context.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.blockConfirmTitle,
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      if (blockAuthor) {
+        await apiClient.blockUser(content.authorUid);
+        ref.read(userProvider.notifier).setUserBlocked(content.authorUid, true);
+      } else {
+        await apiClient.blockContent(content.contentId);
+      }
+      ref.invalidate(featuredContentsProvider);
+      ref.invalidate(trendingContentsProvider);
+      ref.invalidate(recentContentsProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.blockSuccessMessage)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.blockFailed)),
+        );
+      }
+    }
+  }
+
   void _showContentOptions(BuildContext context, ContentSummary content) {
     showModalBottomSheet(
       context: context,
@@ -1022,6 +1081,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                 );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.block, color: context.colors.error),
+              title: Text(
+                AppLocalizations.of(context).blockContentAction,
+                style: TextStyle(color: context.colors.error),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _blockContentOrAuthor(content, blockAuthor: false);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.person_off_outlined, color: context.colors.error),
+              title: Text(
+                AppLocalizations.of(context).blockAuthorAction,
+                style: TextStyle(color: context.colors.error),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _blockContentOrAuthor(content, blockAuthor: true);
               },
             ),
             const SizedBox(height: 8),

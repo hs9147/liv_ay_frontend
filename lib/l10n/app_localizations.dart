@@ -429,6 +429,14 @@ class AppLocalizations {
   String get homeContentPlayMulti => _t('homeContentPlayMulti');
   String get homeContentPlayMultiSubtitle => _t('homeContentPlayMultiSubtitle');
   String get homeContentReport => _t('homeContentReport');
+  String get blockContentAction => _t('blockContentAction');
+  String get blockAuthorAction => _t('blockAuthorAction');
+  String get blockUserAction => _t('blockUserAction');
+  String get blockConfirmTitle => _t('blockConfirmTitle');
+  String get blockContentConfirmDesc => _t('blockContentConfirmDesc');
+  String get blockUserConfirmDesc => _t('blockUserConfirmDesc');
+  String get blockSuccessMessage => _t('blockSuccessMessage');
+  String get blockFailed => _t('blockFailed');
   String get homeFeaturedTitle => _t('homeFeaturedTitle');
   String get homeTrendingTitle => _t('homeTrendingTitle');
   String get homeTrendingPlays => _t('homeTrendingPlays');
@@ -1518,6 +1526,14 @@ class AppLocalizations {
     'homeContentPlayMulti': '함께 플레이 (멀티)',
     'homeContentPlayMultiSubtitle': '최대 10인 실시간 동반 플레이',
     'homeContentReport': '신고하기',
+    'blockContentAction': '이 콘텐츠 차단',
+    'blockAuthorAction': '이 작성자 차단',
+    'blockUserAction': '이 사용자 차단',
+    'blockConfirmTitle': '차단하기',
+    'blockContentConfirmDesc': '차단한 콘텐츠는 목록에서 숨겨집니다. 계속할까요?',
+    'blockUserConfirmDesc': '차단한 사용자의 콘텐츠는 목록에서 숨겨지고 채팅 메시지가 가려집니다. 계속할까요?',
+    'blockSuccessMessage': '차단했습니다.',
+    'blockFailed': '차단에 실패했습니다.',
     'homeFeaturedTitle': '🏆 오늘의 기대작',
     'homeTrendingTitle': '🔥 최신 인기작',
     'homeTrendingPlays': '회',
@@ -3003,6 +3019,14 @@ class AppLocalizations {
     'homeContentPlayMulti': 'Play Together (Multi)',
     'homeContentPlayMultiSubtitle': 'Up to 10 players in real-time',
     'homeContentReport': 'Report',
+    'blockContentAction': 'Block this content',
+    'blockAuthorAction': 'Block this author',
+    'blockUserAction': 'Block this user',
+    'blockConfirmTitle': 'Block',
+    'blockContentConfirmDesc': 'Blocked content will be hidden from your lists. Continue?',
+    'blockUserConfirmDesc': 'A blocked user's content will be hidden from your lists and their chat messages will be hidden. Continue?',
+    'blockSuccessMessage': 'Blocked.',
+    'blockFailed': 'Failed to block.',
     'homeFeaturedTitle': '🏆 Today\'s Featured',
     'homeTrendingTitle': '🔥 Trending Now',
     'homeTrendingPlays': ' plays',
@@ -4543,6 +4567,14 @@ class AppLocalizations {
     'homeContentPlayMulti': 'マルチプレイ',
     'homeContentPlayMultiSubtitle': 'リアルタイムで最大10人',
     'homeContentReport': '報告',
+    'blockContentAction': 'このコンテンツをブロック',
+    'blockAuthorAction': 'この作者をブロック',
+    'blockUserAction': 'このユーザーをブロック',
+    'blockConfirmTitle': 'ブロック',
+    'blockContentConfirmDesc': 'ブロックしたコンテンツは一覧に表示されなくなります。続行しますか？',
+    'blockUserConfirmDesc': 'ブロックしたユーザーのコンテンツは一覧から隠され、チャットメッセージも非表示になります。続行しますか？',
+    'blockSuccessMessage': 'ブロックしました。',
+    'blockFailed': 'ブロックに失敗しました。',
     'homeFeaturedTitle': '🏆 今日のおすすめ',
     'homeTrendingTitle': '🔥 トレンド',
     'homeTrendingPlays': ' プレイ',
@@ -6034,6 +6066,14 @@ class AppLocalizations {
     'homeContentPlayMulti': '多人游戏',
     'homeContentPlayMultiSubtitle': '实时最多10人',
     'homeContentReport': '举报',
+    'blockContentAction': '屏蔽此内容',
+    'blockAuthorAction': '屏蔽此作者',
+    'blockUserAction': '屏蔽此用户',
+    'blockConfirmTitle': '屏蔽',
+    'blockContentConfirmDesc': '被屏蔽的内容将从列表中隐藏。要继续吗？',
+    'blockUserConfirmDesc': '被屏蔽用户的内容将从列表中隐藏，其聊天消息也会被隐藏。要继续吗？',
+    'blockSuccessMessage': '已屏蔽。',
+    'blockFailed': '屏蔽失败。',
     'homeFeaturedTitle': '🏆 今日精选',
     'homeTrendingTitle': '🔥 热门内容',
     'homeTrendingPlays': ' 次游玩',
