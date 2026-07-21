@@ -992,14 +992,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => const SizedBox.shrink(),
                 ),
+              )
+            else
+              Positioned.fill(
+                child: Container(color: context.colors.scaffoldBg),
               ),
-            Positioned.fill(
-              child: Container(
-                color: context.colors.scaffoldBg.withOpacity(
-                  bgUrl.isEmpty ? 1.0 : 0.75,
-                ),
-              ),
-            ),
 
             // 메인 레이아웃
             Column(
