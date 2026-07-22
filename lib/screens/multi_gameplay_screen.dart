@@ -17,6 +17,7 @@ import '../providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../services/ad_manager.dart';
 import '../widgets/vote_dialog.dart';
+import '../widgets/game_starting_overlay.dart';
 import '../widgets/party_status_bar.dart';
 import '../widgets/turn_timer_widget.dart';
 import '../widgets/party_chat_panel.dart';
@@ -104,6 +105,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // character_id → closeup_image_url(없으면 base_image_url) (파티 상태 아바타에 사용)
   Map<String, String> _characterImages = {};
   bool _charImagesRequested = false;
+  String _contentThumbnailUrl = '';
   String _lastBgUrl = '';
   int _lastValidNamesSourceCount = -1;
   // 다음 턴 제출 횟수 — N턴마다 전면 광고 표시에 사용 (화면 진입 시마다 0부터 재계산)
@@ -191,8 +193,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             : baseUrl;
         if (id != null && url != null && url.isNotEmpty) map[id] = url;
       }
-      if (mounted && map.isNotEmpty) {
-        setState(() => _characterImages = map);
+      final thumbnailUrl = detail['thumbnail_url'] as String? ?? '';
+      if (mounted && (map.isNotEmpty || thumbnailUrl.isNotEmpty)) {
+        setState(() {
+          if (map.isNotEmpty) _characterImages = map;
+          if (thumbnailUrl.isNotEmpty) _contentThumbnailUrl = thumbnailUrl;
+        });
       }
     } catch (_) {}
   }
@@ -1493,11 +1499,17 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               ),
             ),
 
-            // 첫 화면 로딩 중 — 화면 비활성화
+            // 첫 화면 로딩 중 — 커버 이미지 위 준비 메시지 + 화면 비활성화
             if (displayScene == null &&
                 !isProcessing &&
                 party.displaySceneStatus != 'error')
-              const Positioned.fill(child: AbsorbPointer()),
+              Positioned.fill(
+                child: AbsorbPointer(
+                  child: GameStartingOverlay(
+                    coverImageUrl: _contentThumbnailUrl,
+                  ),
+                ),
+              ),
 
             // 파티 나가기 처리 중 — 로딩 표시 (상단바)
             if (_leavingParty)
