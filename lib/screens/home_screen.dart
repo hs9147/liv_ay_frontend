@@ -16,6 +16,7 @@ import '../models/content_summary.dart';
 import '../services/deep_link_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/common_app_bar_actions.dart';
+import '../widgets/game_starting_overlay.dart';
 import 'gameplay_screen.dart';
 import 'media_library_screen.dart';
 import 'multi_lobby_screen.dart';
@@ -390,22 +391,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (content.isMultiplayer) {
       await _startMultiGame(content.contentId, content.title);
     } else {
-      await _startNewGame(content.contentId);
+      await _startNewGame(content.contentId, coverImageUrl: content.thumbnailUrl ?? '');
     }
   }
 
   /// 내 작품 플레이(테스트 플레이) — 콘텐츠 상세에서 max_players를 확인해
   /// 2명 이상이면 멀티 로비로, 그 외에는 단일 플레이로 진입.
   Future<void> _handleMyWorkPlay(String contentId, String title) async {
+    String coverImageUrl = '';
     try {
       final detail = await apiClient.getMyContentDetail(contentId);
       final maxPlayers = (detail['max_players'] as int?) ?? 1;
+      coverImageUrl = detail['thumbnail_url'] as String? ?? '';
       if (maxPlayers > 1) {
         await _startMultiGame(contentId, title);
         return;
       }
     } catch (_) {}
-    await _startNewGame(contentId, isMyContent: true);
+    await _startNewGame(contentId, isMyContent: true, coverImageUrl: coverImageUrl);
   }
 
   /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
@@ -612,15 +615,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _startNewGame(
     String contentId, {
     bool isMyContent = false,
+    String coverImageUrl = '',
   }) async {
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;
+    bool startingScreenPushed = false;
     try {
       // 이름 선택을 먼저 확정한 뒤에만 게임 시작(세션 생성)을 호출한다.
       // 팝업을 닫으면(취소) 아직 아무 요청도 나가지 않았으므로 되돌릴 것도 없다.
       final nickname = ref.read(userProvider).nickname;
       final nameChoice = await _showNameChoiceDialog(nickname);
       if (nameChoice.choice == 'cancel') return;
+
+      // 이름 선택 직후 곧바로 화면 전환 — 커버 이미지 위에 첫 장면 준비 메시지를
+      // 보여주고, 실제 세션 생성/장면 생성은 그 뒤에서 진행한다.
+      if (!mounted) return;
+      startingScreenPushed = true;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => GameStartingScreen(coverImageUrl: coverImageUrl),
+        ),
+      ).ignore();
 
       var res = await apiClient.startGame(
         contentId,
@@ -659,6 +675,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
 
       if (!mounted) return;
+      Navigator.pop(context); // 첫 장면 준비 화면 제거
       await Navigator.push(
         context,
         MaterialPageRoute(
@@ -679,6 +696,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await _fullRefresh();
     } on DioException catch (e) {
       if (!mounted) return;
+      if (startingScreenPushed) Navigator.pop(context);
       if (e.error is ApiException) {
         final code = (e.error as ApiException).statusCode;
         if (code == 402) {
@@ -1045,7 +1063,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  _runGameStart(() => _startNewGame(content.contentId));
+                  _runGameStart(() => _startNewGame(
+                        content.contentId,
+                        coverImageUrl: content.thumbnailUrl ?? '',
+                      ));
                 },
               ),
             ListTile(

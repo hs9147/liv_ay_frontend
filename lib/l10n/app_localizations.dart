@@ -410,6 +410,7 @@ class AppLocalizations {
   String get homeJoinButton => _t('homeJoinButton');
   String get homeMultiSessionJoinFailed => _t('homeMultiSessionJoinFailed');
   String get homeGameStartFailed => _t('homeGameStartFailed');
+  String get gameFirstSceneLoading => _t('gameFirstSceneLoading');
   String get homeNameChoiceTitle => _t('homeNameChoiceTitle');
   String get homeNameChoiceNickname => _t('homeNameChoiceNickname');
   String get homeNameChoiceCharacter => _t('homeNameChoiceCharacter');
@@ -1508,6 +1509,7 @@ class AppLocalizations {
     'homeJoinButton': '참여',
     'homeMultiSessionJoinFailed': '세션 참여에 실패했습니다.',
     'homeGameStartFailed': '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'gameFirstSceneLoading': 'AI가 첫 장면을 준비하고 있습니다...',
     'homeNameChoiceTitle': '이름 선택',
     'homeNameChoiceNickname': '닉네임',
     'homeNameChoiceCharacter': '캐릭터 이름',
@@ -3001,6 +3003,7 @@ class AppLocalizations {
     'homeJoinButton': 'Join',
     'homeMultiSessionJoinFailed': 'Failed to join session.',
     'homeGameStartFailed': 'Failed to start game. Please try again.',
+    'gameFirstSceneLoading': 'AI is preparing the first scene...',
     'homeNameChoiceTitle': 'Choose Your Name',
     'homeNameChoiceNickname': 'Nickname',
     'homeNameChoiceCharacter': "Character's Name",
@@ -4549,6 +4552,7 @@ class AppLocalizations {
     'homeJoinButton': '参加',
     'homeMultiSessionJoinFailed': 'セッションへの参加に失敗しました。',
     'homeGameStartFailed': 'ゲームの開始に失敗しました。再試行してください。',
+    'gameFirstSceneLoading': 'AIが最初のシーンを準備しています...',
     'homeNameChoiceTitle': '名前を選択',
     'homeNameChoiceNickname': 'ニックネーム',
     'homeNameChoiceCharacter': 'キャラクターの名前',
@@ -6048,6 +6052,7 @@ class AppLocalizations {
     'homeJoinButton': '加入',
     'homeMultiSessionJoinFailed': '加入会话失败。',
     'homeGameStartFailed': '游戏启动失败，请重试。',
+    'gameFirstSceneLoading': 'AI正在准备第一个场景...',
     'homeNameChoiceTitle': '选择称呼',
     'homeNameChoiceNickname': '昵称',
     'homeNameChoiceCharacter': '角色姓名',
