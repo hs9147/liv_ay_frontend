@@ -150,7 +150,7 @@ class GameStateNotifier extends Notifier<GameState> {
     if (initialScene != null) _handleAudio(initialScene);
   }
 
-  /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달 (v4.0 SSE 스트리밍 & 점진적 렌더링).
+  /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달 (기존 REST API '/game/next' 호출).
   Future<void> applyAction({int? choiceId, String? customText}) async {
     if (state.isProcessing) return;
     state = state.copyWith(
@@ -160,139 +160,43 @@ class GameStateNotifier extends Notifier<GameState> {
     );
 
     try {
-      final stream = ref.read(apiClientProvider).nextTurnStream(
+      final res = await ref.read(apiClientProvider).nextTurn(
         state.sessionId,
         choiceId: choiceId,
         customText: customText,
       );
 
-      Map<String, dynamic> accumulatedSceneMap = {
-        'scene_id': state.currentScene?.sceneId ?? '',
-        'situation': '',
-        'outcome_description': state.currentScene?.outcomeDescription,
-        'background_image_url': state.currentScene?.backgroundImageUrl ?? '',
-        'characters_on_scene': [],
-        'dialogue': '',
-        'choices': [],
-      };
-
-      await for (final packet in stream) {
-        if (packet['type'] == 'early_return') {
-          final res = Map<String, dynamic>.from(packet['data'] as Map? ?? {});
-          if (res['status'] == 'waiting') {
-            state = state.copyWith(isProcessing: false, isWaiting: true);
-            return;
-          }
-          _handleAudio(res);
-          GameScene? scene = state.currentScene;
-          if (res['scene_id'] != null || res['situation'] != null) {
-            scene = GameScene.fromJson(Map<String, dynamic>.from(res));
-          }
-          state = state.copyWith(
-            isProcessing: false,
-            isWaiting: false,
-            currentScene: () => scene,
-            knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
-          );
-          return;
-        }
-
-        final mode = packet['outputMode'] as String?;
-        final status = packet['status'] as String?;
-
-        if (mode == 'SITUATION') {
-          if (status == 'streaming' && packet['delta'] != null) {
-            final delta = packet['delta'] as String;
-            accumulatedSceneMap['situation'] =
-                (accumulatedSceneMap['situation'] as String? ?? '') + delta;
-          } else if (packet['content'] != null) {
-            accumulatedSceneMap['situation'] = packet['content'] as String;
-          }
-        } else if (mode == 'OUTCOME' && packet['content'] != null) {
-          accumulatedSceneMap['outcome_description'] = packet['content'] as String;
-        } else if (mode == 'DIALOG' && packet['content'] != null) {
-          final rawDialogue = packet['content'];
-          if (rawDialogue is List) {
-            final dialogueLines = rawDialogue.map((d) {
-              if (d is Map) {
-                final cid = (d['character_id'] ?? '')?.toString().trim() ?? '';
-                final speech = (d['speech'] ?? '')?.toString().trim() ?? '';
-                final isRawId = cid.startsWith('char_') || cid.startsWith('temp_');
-                if (cid.isNotEmpty && !isRawId) {
-                  return '$cid: $speech';
-                }
-                return speech;
-              }
-              return d.toString();
-            }).where((s) => s.isNotEmpty).join('\n');
-            accumulatedSceneMap['dialogue'] = dialogueLines;
-          } else {
-            accumulatedSceneMap['dialogue'] = rawDialogue.toString();
-          }
-        } else if (mode == 'CHOICE' && packet['content'] != null) {
-          accumulatedSceneMap['choices'] = packet['content'];
-        } else if (mode == 'STATUS' && packet['content'] != null) {
-          // Status update received
-        }
-
-        final scene = GameScene.fromJson(Map<String, dynamic>.from(accumulatedSceneMap));
-        state = state.copyWith(
-          currentScene: () => scene,
-          knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
-        );
-
-        if (packet['type'] == 'complete') {
-          _handleAudio(accumulatedSceneMap);
-          state = state.copyWith(isProcessing: false, isWaiting: false);
-          return;
-        }
+      if (res['status'] == 'waiting') {
+        state = state.copyWith(isProcessing: false, isWaiting: true);
+        return;
       }
 
-      _handleAudio(accumulatedSceneMap);
-      state = state.copyWith(isProcessing: false, isWaiting: false);
+      _handleAudio(res);
 
+      GameScene? scene = state.currentScene;
+      if (res['scene_id'] != null || res['situation'] != null) {
+        scene = GameScene.fromJson(Map<String, dynamic>.from(res));
+      }
 
+      state = state.copyWith(
+        isProcessing: false,
+        isWaiting: false,
+        currentScene: () => scene,
+        knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
+        shouldShowRating: res['should_show_rating'] as bool? ?? false,
+        warningMessage: () => res['warning_message'] as String?,
+        isFreePlay: res['free_play'] as bool? ?? state.isFreePlay,
+        isGameClear: res['game_clear'] as bool? ?? state.isGameClear,
+        endingStory: () => res['ending_story'] as String?,
+        debugState: res['debug'] as Map<String, dynamic>? ?? state.debugState,
+      );
     } catch (e) {
-      // SSE 스트리밍 연결 실패 시 기존 REST API('/game/next')로 자동 폴백
-      try {
-        final res = await ref.read(apiClientProvider).nextTurn(
-          state.sessionId,
-          choiceId: choiceId,
-          customText: customText,
-        );
-
-        if (res['status'] == 'waiting') {
-          state = state.copyWith(isProcessing: false, isWaiting: true);
-          return;
-        }
-
-        _handleAudio(res);
-
-        GameScene? scene = state.currentScene;
-        if (res['scene_id'] != null || res['situation'] != null) {
-          scene = GameScene.fromJson(Map<String, dynamic>.from(res));
-        }
-
-        final newIsFreePlay = res['free_play'] == true;
-        state = state.copyWith(
-          isProcessing: false,
-          isWaiting: false,
-          currentScene: () => scene,
-          knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
-          shouldShowRating: res['should_show_rating'] == true,
-          warningMessage: () => res['warning_message'] as String?,
-          isFreePlay: newIsFreePlay,
-          isGameClear: res['game_clear'] == true,
-          endingStory: () => res['ending_story'] as String?,
-        );
-      } catch (fallbackErr) {
-        state = state.copyWith(
-          isProcessing: false,
-          fatalError: () => fallbackErr is DioException
-              ? _classifyError(fallbackErr)
-              : GameErrorType.network,
-        );
-      }
+      state = state.copyWith(
+        isProcessing: false,
+        fatalError: () => e is DioException
+            ? _classifyError(e)
+            : GameErrorType.network,
+      );
     }
   }
 

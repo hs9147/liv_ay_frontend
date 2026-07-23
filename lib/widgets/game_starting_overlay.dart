@@ -6,18 +6,18 @@ import '../l10n/app_localizations.dart';
 /// 게임 시작(첫 장면 생성 대기) 중 표시하는 커버 이미지 + 메시지 + 중앙 로딩.
 /// 싱글: 전체 화면(GameStartingScreen)으로, 멀티: 기존 화면 Stack 위에 겹쳐 사용.
 class GameStartingOverlay extends StatelessWidget {
-  final String coverImageUrl;
+  final String? coverImageUrl;
 
-  const GameStartingOverlay({super.key, required this.coverImageUrl});
+  const GameStartingOverlay({super.key, this.coverImageUrl});
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (coverImageUrl.isNotEmpty)
+        if (coverImageUrl != null && coverImageUrl!.isNotEmpty)
           CachedNetworkImage(
-            imageUrl: coverImageUrl,
+            imageUrl: coverImageUrl!,
             fit: BoxFit.cover,
             errorWidget: (_, __, ___) => ColoredBox(color: context.colors.scaffoldBg),
           )
@@ -45,9 +45,9 @@ class GameStartingOverlay extends StatelessWidget {
 
 /// 싱글플레이 게임 시작 시 첫 장면 생성 완료 전까지 표시하는 전체 화면.
 class GameStartingScreen extends StatelessWidget {
-  final String coverImageUrl;
+  final String? coverImageUrl;
 
-  const GameStartingScreen({super.key, required this.coverImageUrl});
+  const GameStartingScreen({super.key, this.coverImageUrl});
 
   @override
   Widget build(BuildContext context) {

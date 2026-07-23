@@ -384,13 +384,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   isLoadingHint
-                      ? SizedBox(
+                      ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: context.colors.warning,
-                          ),
                         )
                       : Icon(
                           Icons.lightbulb,

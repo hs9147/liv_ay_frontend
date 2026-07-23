@@ -68,6 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
   List<Map<String, dynamic>> _myRegisteredWorks = [];
+  String? _deletingSessionId;
 
   // 각 홈 섹션에서 "자세히" 배지로 선택된 항목의 content_id. 섹션별로 최대
   // 1개만 선택 상태를 유지하며(직전 선택 항목만 제목 자동 스크롤이 동작),
@@ -730,6 +731,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     String contentId, {
     bool isMyContent = false,
     String? instanceId,
+    String? coverImageUrl,
   }) async {
     if (instanceId != null && instanceId.isNotEmpty) {
       ref.read(multiGameProvider.notifier).reset();
@@ -744,6 +746,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
 
+    // 첫장면 시작 시와 동일한 GameStartingScreen 로딩 연출 화면을 표시한다.
+    bool startingScreenPushed = false;
+    if (mounted) {
+      startingScreenPushed = true;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => GameStartingScreen(coverImageUrl: coverImageUrl),
+        ),
+      ).ignore();
+    }
+
+    if (startingScreenPushed && mounted) {
+      Navigator.pop(context); // 첫 장면 준비 연출 화면 닫기
+    }
+
+    if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -898,7 +917,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    setState(() => _deleting = true);
+    setState(() {
+      _deleting = true;
+      _deletingSessionId = sessionId;
+    });
     try {
       await apiClient.deleteGameSession(sessionId);
       if (mounted) ref.invalidate(gameSessionsProvider);
@@ -910,7 +932,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _deleting = false);
+      if (mounted) {
+        setState(() {
+          _deleting = false;
+          _deletingSessionId = null;
+        });
+      }
     }
   }
 
@@ -948,7 +975,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    setState(() => _deleting = true);
+    setState(() {
+      _deleting = true;
+      _deletingSessionId = instanceId;
+    });
     try {
       await apiClient.endMultiGame(instanceId);
       if (mounted) ref.invalidate(gameSessionsProvider);
@@ -956,7 +986,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // 인스턴스가 이미 없는 경우에도 목록 새로고침
       if (mounted) ref.invalidate(gameSessionsProvider);
     } finally {
-      if (mounted) setState(() => _deleting = false);
+      if (mounted) {
+        setState(() {
+          _deleting = false;
+          _deletingSessionId = null;
+        });
+      }
     }
   }
 
@@ -1463,6 +1498,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final unread = instanceId != null ? (unreadCounts[instanceId] ?? 0) : 0;
     final hasRated = session['has_rated'] as bool? ?? true;
     final showReviewIcon = !hasRated && turns >= 10;
+    final coverImageUrl = (session['cover_image_url'] ?? session['thumbnail_url']) as String?;
 
     return Container(
         width: 200,
@@ -1480,6 +1516,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 contentId,
                 isMyContent: isMyContent,
                 instanceId: instanceId,
+                coverImageUrl: coverImageUrl,
               )),
               child: Stack(
               clipBehavior: Clip.none,
@@ -1548,7 +1585,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : _confirmDeleteSession(sessionId, title),
               child: Padding(
                 padding: const EdgeInsets.all(4.0),
-                child: Icon(Icons.close, color: context.colors.textDisabled, size: 18),
+                child: (_deletingSessionId == sessionId || (instanceId != null && _deletingSessionId == instanceId))
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: context.colors.error,
+                        ),
+                      )
+                    : Icon(Icons.close, color: context.colors.textDisabled, size: 18),
               ),
             ),
           ],
