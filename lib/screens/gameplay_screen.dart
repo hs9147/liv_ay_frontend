@@ -327,6 +327,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   backgroundColor: context.colors.scaffoldBg.withValues(
                     alpha: 0.50,
                   ),
+                  disabledBackgroundColor: context.colors.scaffoldBg.withValues(
+                    alpha: 0.50,
+                  ),
+                  disabledForegroundColor: context.colors.textPrimary,
                   side: BorderSide(color: context.colors.border),
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
@@ -1339,8 +1343,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   ),
                                 ),
 
-                              if ((activeScene.choices?.isNotEmpty ?? false) &&
-                                  !isWaitingAI)
+                              if (activeScene.choices?.isNotEmpty ?? false)
                                 ...activeScene.choices!.map(
                                   (choice) =>
                                       _buildChoiceCard(choice, isWaitingAI),
@@ -1351,6 +1354,42 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   widget.conflictResolution != null &&
                                   !isMultiWaiting)
                                 _buildConflictHint(widget.conflictResolution!),
+                              
+                              // 선택지 아래, 직접 입력 위에 표시되는 AI 장면 생성 로딩 표시
+                              if (isWaitingAI)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8.0),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: context.colors.cardBg.withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: context.colors.accent.withValues(alpha: 0.4)),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: context.colors.accent,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          AppLocalizations.of(context).gameLoadingText,
+                                          style: TextStyle(
+                                            color: context.colors.textPrimary,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
