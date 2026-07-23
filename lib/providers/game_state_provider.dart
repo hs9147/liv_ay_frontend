@@ -150,7 +150,7 @@ class GameStateNotifier extends Notifier<GameState> {
     if (initialScene != null) _handleAudio(initialScene);
   }
 
-  /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달.
+  /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달 (v4.0 SSE 스트리밍 & 점진적 렌더링).
   Future<void> applyAction({int? choiceId, String? customText}) async {
     if (state.isProcessing) return;
     state = state.copyWith(
@@ -158,57 +158,136 @@ class GameStateNotifier extends Notifier<GameState> {
       fatalError: () => null,
       shouldShowRating: false,
     );
+
     try {
-      final res = await ref.read(apiClientProvider).nextTurn(
+      final stream = ref.read(apiClientProvider).nextTurnStream(
         state.sessionId,
         choiceId: choiceId,
         customText: customText,
       );
 
-      // 멀티: 다른 플레이어 대기 응답
-      if (res['status'] == 'waiting') {
-        state = state.copyWith(isProcessing: false, isWaiting: true);
-        return;
-      }
+      Map<String, dynamic> accumulatedSceneMap = {
+        'scene_id': state.currentScene?.sceneId ?? '',
+        'situation': '',
+        'outcome_description': state.currentScene?.outcomeDescription,
+        'background_image_url': state.currentScene?.backgroundImageUrl ?? '',
+        'characters_on_scene': [],
+        'dialogue': '',
+        'choices': [],
+      };
 
-      _handleAudio(res);
-
-      GameScene? scene = state.currentScene;
-      if (res['scene_id'] != null || res['situation'] != null) {
-        scene = GameScene.fromJson(Map<String, dynamic>.from(res));
-      }
-
-      final newIsFreePlay = res['free_play'] == true;
-      state = state.copyWith(
-        isProcessing: false,
-        isWaiting: false,
-        currentScene: () => scene,
-        knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
-        debugState: () {
-          final base = res['debug'] != null
-              ? Map<String, dynamic>.from(res['debug'] as Map)
-              : Map<String, dynamic>.from(state.debugState);
-          if (res['char_states'] != null) {
-            base['char_states'] = res['char_states'];
+      await for (final packet in stream) {
+        if (packet['type'] == 'early_return') {
+          final res = Map<String, dynamic>.from(packet['data'] as Map? ?? {});
+          if (res['status'] == 'waiting') {
+            state = state.copyWith(isProcessing: false, isWaiting: true);
+            return;
           }
-          if (res['bgm_hint'] != null) base['bgm_hint'] = res['bgm_hint'];
-          if (res['sfx_hints'] != null) base['sfx_hints'] = res['sfx_hints'];
-          if (res['tts_configs'] != null) base['tts_configs'] = res['tts_configs'];
-          return base;
-        }(),
-        shouldShowRating: res['should_show_rating'] == true,
-        warningMessage: () => res['warning_message'] as String?,
-        isFreePlay: newIsFreePlay,
-        isGameClear: res['game_clear'] == true,
-        endingStory: () => res['ending_story'] as String?,
-      );
-    } on DioException catch (e) {
-      state = state.copyWith(
-        isProcessing: false,
-        fatalError: () => _classifyError(e),
-      );
+          _handleAudio(res);
+          GameScene? scene = state.currentScene;
+          if (res['scene_id'] != null || res['situation'] != null) {
+            scene = GameScene.fromJson(Map<String, dynamic>.from(res));
+          }
+          state = state.copyWith(
+            isProcessing: false,
+            isWaiting: false,
+            currentScene: () => scene,
+            knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
+          );
+          return;
+        }
+
+        final mode = packet['outputMode'] as String?;
+        final status = packet['status'] as String?;
+
+        if (mode == 'SITUATION') {
+          if (status == 'streaming' && packet['delta'] != null) {
+            final delta = packet['delta'] as String;
+            accumulatedSceneMap['situation'] =
+                (accumulatedSceneMap['situation'] as String? ?? '') + delta;
+          } else if (packet['content'] != null) {
+            accumulatedSceneMap['situation'] = packet['content'] as String;
+          }
+        } else if (mode == 'OUTCOME' && packet['content'] != null) {
+          accumulatedSceneMap['outcome_description'] = packet['content'] as String;
+        } else if (mode == 'DIALOG' && packet['content'] != null) {
+          final rawDialogue = packet['content'];
+          if (rawDialogue is List) {
+            final dialogueLines = rawDialogue.map((d) {
+              if (d is Map) {
+                return '${d['character_id'] ?? ''}: ${d['speech'] ?? ''}';
+              }
+              return d.toString();
+            }).join('\n');
+            accumulatedSceneMap['dialogue'] = dialogueLines;
+          } else {
+            accumulatedSceneMap['dialogue'] = rawDialogue.toString();
+          }
+        } else if (mode == 'CHOICE' && packet['content'] != null) {
+          accumulatedSceneMap['choices'] = packet['content'];
+        } else if (mode == 'STATUS' && packet['content'] != null) {
+          // Status update received
+        }
+
+        final scene = GameScene.fromJson(Map<String, dynamic>.from(accumulatedSceneMap));
+        state = state.copyWith(
+          currentScene: () => scene,
+          knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
+        );
+
+        if (packet['type'] == 'complete') {
+          state = state.copyWith(isProcessing: false, isWaiting: false);
+          return;
+        }
+      }
+
+      state = state.copyWith(isProcessing: false, isWaiting: false);
+
+    } catch (e) {
+      // SSE 스트리밍 연결 실패 시 기존 REST API('/game/next')로 자동 폴백
+      try {
+        final res = await ref.read(apiClientProvider).nextTurn(
+          state.sessionId,
+          choiceId: choiceId,
+          customText: customText,
+        );
+
+        if (res['status'] == 'waiting') {
+          state = state.copyWith(isProcessing: false, isWaiting: true);
+          return;
+        }
+
+        _handleAudio(res);
+
+        GameScene? scene = state.currentScene;
+        if (res['scene_id'] != null || res['situation'] != null) {
+          scene = GameScene.fromJson(Map<String, dynamic>.from(res));
+        }
+
+        final newIsFreePlay = res['free_play'] == true;
+        state = state.copyWith(
+          isProcessing: false,
+          isWaiting: false,
+          currentScene: () => scene,
+          knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
+          shouldShowRating: res['should_show_rating'] == true,
+          warningMessage: () => res['warning_message'] as String?,
+          isFreePlay: newIsFreePlay,
+          isGameClear: res['game_clear'] == true,
+          endingStory: () => res['ending_story'] as String?,
+        );
+      } catch (fallbackErr) {
+        state = state.copyWith(
+          isProcessing: false,
+          fatalError: () => fallbackErr is DioException
+              ? _classifyError(fallbackErr)
+              : GameErrorType.network,
+        );
+      }
     }
   }
+
+
 
   /// Firestore `current_scene` 데이터로 장면을 적용 (멀티플레이어 전용).
   void applySceneFromFirestore(Map<String, dynamic> sceneData) {

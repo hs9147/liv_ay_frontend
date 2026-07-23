@@ -652,11 +652,21 @@ class ApiClient {
       '/game/next',
       data: {
         'session_id': sessionId,
-        'choice_id': ?choiceId,
-        'custom_text': ?customText,
+        'choice_id': choiceId,
+        'custom_text': customText,
       },
     );
   }
+
+  Stream<Map<String, dynamic>> nextTurnStream(
+    String sessionId, {
+    int? choiceId,
+    String? customText,
+  }) => _postEventStream('/game/next-stream', {
+    'session_id': sessionId,
+    'choice_id': choiceId,
+    'custom_text': customText,
+  });
 
   Future<Map<String, dynamic>> getGameSessions() async =>
       await _get('/game/sessions');
