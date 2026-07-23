@@ -28,6 +28,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final audio = ref.read(audioManagerProvider);
     _bgmVolume = audio.bgmVolume;
     _sfxVolume = audio.sfxVolume;
+    audio.ensureLoaded().then((_) {
+      if (mounted) {
+        setState(() {
+          _bgmVolume = audio.bgmVolume;
+          _sfxVolume = audio.sfxVolume;
+        });
+      }
+    });
   }
 
   Future<void> _setLanguage({String? uiLanguage, String? gameLanguage}) async {

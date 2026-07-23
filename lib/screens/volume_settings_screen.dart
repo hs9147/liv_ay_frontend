@@ -22,6 +22,14 @@ class _VolumeSettingsScreenState extends ConsumerState<VolumeSettingsScreen> {
     final audio = ref.read(audioManagerProvider);
     _bgmVolume = audio.bgmVolume;
     _sfxVolume = audio.sfxVolume;
+    audio.ensureLoaded().then((_) {
+      if (mounted) {
+        setState(() {
+          _bgmVolume = audio.bgmVolume;
+          _sfxVolume = audio.sfxVolume;
+        });
+      }
+    });
   }
 
   @override

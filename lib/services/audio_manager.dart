@@ -22,9 +22,15 @@ class AudioManager {
   AudioPlayer get bgmPlayer => _bgmPlayer;
   String? get previewLabel => _previewLabel;
 
+  Future<void>? _loadFuture;
+
   AudioManager() {
     _initAudioSession();
-    _loadVolumes();
+    _loadFuture = _loadVolumes();
+  }
+
+  Future<void> ensureLoaded() async {
+    await (_loadFuture ??= _loadVolumes());
   }
 
   Future<void> _initAudioSession() async {

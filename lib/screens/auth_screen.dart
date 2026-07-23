@@ -1499,47 +1499,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
-  // 이용약관/개인정보처리방침 동의 문구를 언어별 어순에 맞게 조립한다.
-  // {terms}/{privacy} 자리에 각각 탭 가능한 링크 스팬을 끼워 넣는다.
-  List<InlineSpan> _buildTermsAgreementSpans(
-    BuildContext ctx,
-    AppLocalizations l10n,
-    TextStyle linkStyle,
-  ) {
-    final template = l10n.authTermsAgreementTemplate;
-    final pattern = RegExp(r'\{terms\}|\{privacy\}');
-    final spans = <InlineSpan>[];
-    int last = 0;
-    for (final m in pattern.allMatches(template)) {
-      if (m.start > last) {
-        spans.add(TextSpan(text: template.substring(last, m.start)));
-      }
-      final isTerms = m.group(0) == '{terms}';
-      spans.add(WidgetSpan(
-        alignment: PlaceholderAlignment.middle,
-        child: GestureDetector(
-          onTap: () {
-            Navigator.push(
-              ctx,
-              MaterialPageRoute(
-                builder: (_) =>
-                    TermsScreen(type: isTerms ? 'terms' : 'privacy'),
-              ),
-            );
-          },
-          child: Text(
-            isTerms ? l10n.authTermsLabel : l10n.privacyPolicyTitle,
-            style: linkStyle,
-          ),
-        ),
-      ));
-      last = m.end;
-    }
-    if (last < template.length) {
-      spans.add(TextSpan(text: template.substring(last)));
-    }
-    return spans;
-  }
+
 
   // ───────────────────────────────────────────────────────────────────────────
   // 가입 정보 다이얼로그 (닉네임 + 생년월일 + 이용약관 동의)
@@ -1548,6 +1508,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     _nicknameCtrl.text = suggested ?? '';
     DateTime? birthDate;
     bool termsAgreed = false;
+    bool privacyAgreed = false;
     bool notificationAgreed = false;
     String? errorText;
 
@@ -1581,6 +1542,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             if (!termsAgreed) {
               setDialog(() => errorText =
                   AppLocalizations.of(context).authTermsRequiredError);
+              return;
+            }
+            if (!privacyAgreed) {
+              setDialog(() => errorText = '개인정보 처리방침에 동의하셔야 합니다.');
               return;
             }
             Navigator.pop(
@@ -1655,44 +1620,120 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
+                  // 이용약관 팝업 후 동의
                   InkWell(
-                    onTap: () =>
-                        setDialog(() => termsAgreed = !termsAgreed),
+                    onTap: () async {
+                      final agreed = await showTermsPopupDialog(ctx, type: 'terms');
+                      if (agreed != null) {
+                        setDialog(() => termsAgreed = agreed);
+                      }
+                    },
                     borderRadius: BorderRadius.circular(8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Checkbox(
-                          value: termsAgreed,
-                          activeColor: ctx.colors.accent,
-                          onChanged: (v) =>
-                              setDialog(() => termsAgreed = v ?? false),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: ctx.colors.inputBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: termsAgreed ? ctx.colors.accent : ctx.colors.divider,
                         ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12, bottom: 8),
-                            child: RichText(
-                              text: TextSpan(
-                                style: TextStyle(
-                                  color: ctx.colors.textSecondary,
-                                  fontSize: 12,
-                                  height: 1.5,
-                                ),
-                                children: _buildTermsAgreementSpans(
-                                  ctx,
-                                  AppLocalizations.of(context),
-                                  TextStyle(
-                                    color: ctx.colors.accent,
-                                    fontWeight: FontWeight.bold,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            termsAgreed ? Icons.check_circle : Icons.article_outlined,
+                            color: termsAgreed ? ctx.colors.accent : ctx.colors.textDisabled,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              AppLocalizations.of(context).authTermsLabel,
+                              style: TextStyle(
+                                color: ctx.colors.textPrimary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: termsAgreed
+                                  ? ctx.colors.accent.withValues(alpha: 0.15)
+                                  : ctx.colors.cardBgElevated,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              termsAgreed ? '동의 완료' : '팝업 후 동의',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: termsAgreed ? ctx.colors.accent : ctx.colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // 개인정보 처리방침 팝업 후 동의
+                  InkWell(
+                    onTap: () async {
+                      final agreed = await showTermsPopupDialog(ctx, type: 'privacy');
+                      if (agreed != null) {
+                        setDialog(() => privacyAgreed = agreed);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: ctx.colors.inputBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: privacyAgreed ? ctx.colors.accent : ctx.colors.divider,
                         ),
-                      ],
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            privacyAgreed ? Icons.check_circle : Icons.privacy_tip_outlined,
+                            color: privacyAgreed ? ctx.colors.accent : ctx.colors.textDisabled,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              AppLocalizations.of(context).privacyPolicyTitle,
+                              style: TextStyle(
+                                color: ctx.colors.textPrimary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: privacyAgreed
+                                  ? ctx.colors.accent.withValues(alpha: 0.15)
+                                  : ctx.colors.cardBgElevated,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              privacyAgreed ? '동의 완료' : '팝업 후 동의',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: privacyAgreed ? ctx.colors.accent : ctx.colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   InkWell(

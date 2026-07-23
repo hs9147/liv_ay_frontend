@@ -2201,7 +2201,7 @@ class AppLocalizations {
     'ugcEvalScoreSuffix': '점',
     'ugcEvalRegisterButton': '작품 등록하기',
     'ugcEvalReevalTimeLabel': '재평가 가능 시각',
-    'ugcEvalReevalLater': '재평가는 1시간 이후에 가능합니다.',
+    'ugcEvalReevalLater': '재평가는 잠시 후 가능합니다.',
     'ugcEvalReasonLabel': '평가 코멘트',
     'cf_intro': '소개',
     'cf_race': '종족',
@@ -3719,7 +3719,7 @@ class AppLocalizations {
     'ugcEvalScoreSuffix': 'pts',
     'ugcEvalRegisterButton': 'Register Work',
     'ugcEvalReevalTimeLabel': 'Re-evaluation available at',
-    'ugcEvalReevalLater': 'Re-evaluation available after 1 hour.',
+    'ugcEvalReevalLater': 'Re-evaluation available after a short wait.',
     'ugcEvalReasonLabel': 'Evaluation Comment',
     // Character field labels
     'cf_intro': 'Introduction',
@@ -5242,7 +5242,7 @@ class AppLocalizations {
     'ugcEvalScoreSuffix': '点',
     'ugcEvalRegisterButton': '作品を登録',
     'ugcEvalReevalTimeLabel': '再評価可能時刻',
-    'ugcEvalReevalLater': '1時間後に再評価できます。',
+    'ugcEvalReevalLater': '再評価はしばらく経過後に可能です。',
     'ugcEvalReasonLabel': '評価コメント',
     // Character field labels
     'cf_intro': '紹介',
@@ -6740,7 +6740,7 @@ class AppLocalizations {
     'ugcEvalScoreSuffix': '分',
     'ugcEvalRegisterButton': '注册作品',
     'ugcEvalReevalTimeLabel': '可重新评估时间',
-    'ugcEvalReevalLater': '1小时后可重新评估。',
+    'ugcEvalReevalLater': '稍后可重新评估。',
     'ugcEvalReasonLabel': '评估意见',
     // Character field labels
     'cf_intro': '简介',

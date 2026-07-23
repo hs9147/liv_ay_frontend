@@ -1353,6 +1353,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildResumeSection(
     AsyncValue<List<Map<String, dynamic>>> sessionsAsync,
   ) {
+    if (!isLoggedIn()) return const SizedBox.shrink();
     final maxSlots = ref.read(userProvider).gameSlotLimit;
     final unreadAsync = ref.watch(multiUnreadCountsProvider);
     final unreadCounts = unreadAsync.value ?? <String, int>{};
@@ -1372,6 +1373,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildResumeLoading() {
+    final maxSlots = ref.read(userProvider).gameSlotLimit;
+    final slotCount = maxSlots > 0 ? maxSlots : 3;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1382,15 +1385,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: context.colors.warning,
+              color: context.colors.warning.withValues(alpha: 0.5),
             ),
           ),
         ),
         const SizedBox(height: 10),
         SizedBox(
           height: 90,
-          child: Center(
-            child: CircularProgressIndicator(color: context.colors.warning),
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            scrollDirection: Axis.horizontal,
+            itemCount: slotCount,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, i) => Container(
+              width: 200,
+              decoration: BoxDecoration(
+                color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -1659,27 +1673,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildDailyRewardBanner(BuildContext context, WidgetRef ref, UserState user) {
+    final isClaimed = _isDailyClaimed(user);
+    final canClaim = !isClaimed && !_claimingDailyCoin;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: context.colors.accent.withValues(alpha: 0.2),
+        color: context.colors.accent.withValues(alpha: isClaimed ? 0.08 : 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.colors.accent),
+        border: Border.all(color: isClaimed ? context.colors.divider : context.colors.accent),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             AppLocalizations.of(context).homeDailyRewardTitle,
-            style: TextStyle(fontSize: 16, color: context.colors.textPrimary),
+            style: TextStyle(
+              fontSize: 16,
+              color: isClaimed ? context.colors.textSecondary : context.colors.textPrimary,
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: context.colors.accent,
+              backgroundColor: isClaimed ? context.colors.cardBgElevated : context.colors.accent,
+              disabledBackgroundColor: context.colors.cardBgElevated,
             ),
-            onPressed: _claimingDailyCoin
-                ? null
-                : () async {
+            onPressed: canClaim
+                ? () async {
                     setState(() => _claimingDailyCoin = true);
                     try {
                       final res = await apiClient.getDailyCoin();
@@ -1722,7 +1742,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         setState(() => _claimingDailyCoin = false);
                       }
                     }
-                  },
+                  }
+                : null,
             child: _claimingDailyCoin
                 ? SizedBox(
                     width: 18,
@@ -1733,8 +1754,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   )
                 : Text(
-                    AppLocalizations.of(context).homeDailyRewardButton,
-                    style: const TextStyle(color: Colors.white),
+                    isClaimed ? '체크 완료' : AppLocalizations.of(context).homeDailyRewardButton,
+                    style: TextStyle(
+                      color: isClaimed ? context.colors.textDisabled : Colors.white,
+                    ),
                   ),
           ),
         ],
@@ -1824,9 +1847,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final activeBanners = <Widget>[];
 
-    if (!_isDailyClaimed(user)) {
-      activeBanners.add(_buildDailyRewardBanner(context, ref, user));
-    }
+    // 출석 체크 배너는 수령 여부와 관계없이 항상 노출한다.
+    activeBanners.add(_buildDailyRewardBanner(context, ref, user));
+
     if (!user.firstContentPosted) {
       activeBanners.add(_buildFirstContentBanner(context));
     }
@@ -1929,6 +1952,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildMyWorksSection() {
+    if (!isLoggedIn()) return const SizedBox.shrink();
     if (_myRegisteredWorks.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2145,10 +2169,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     AsyncValue<List<ContentSummary>> asyncValue,
   ) {
     return asyncValue.when(
-      loading: () => SizedBox(
-        height: 220,
-        child: Center(
-          child: CircularProgressIndicator(color: context.colors.info),
+      loading: () => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Container(
+          height: 220,
+          decoration: BoxDecoration(
+            color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+          ),
         ),
       ),
       error: (err, _) => SizedBox(
@@ -2304,8 +2333,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return asyncValue.when(
       loading: () => SizedBox(
         height: 160,
-        child: Center(
-          child: CircularProgressIndicator(color: context.colors.accent),
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          scrollDirection: Axis.horizontal,
+          itemCount: 4,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (context, i) => Container(
+            width: 130,
+            decoration: BoxDecoration(
+              color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+            ),
+          ),
         ),
       ),
       error: (_, _) => SizedBox(

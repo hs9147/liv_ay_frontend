@@ -78,6 +78,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   bool _paidExtractionComplete = false;
   int _paidExtractEventCount = 0;
   int _paidExtractCharCount = 0;
+  bool _isContextExpanded = false; // 원본 텍스트 창 접어놓기 기본값 (펼쳐서 편집)
   bool _isAdult = false;
   bool? _isAppropriate;
   bool _isPublished = false;
@@ -4481,8 +4482,8 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 ),
                           tooltip: l10n.ugcEpisodeDeleteTooltip,
                           onPressed: (_isLoading || _isRegeneratingEpisode)
-                              ? null
-                              : () => _confirmDeleteEpisode(ep),
+                                ? null
+                                : () => _confirmDeleteEpisode(ep),
                         ),
                       ),
                     ],
@@ -4584,10 +4585,9 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
   // ───────────────────────────────────────────────────────────────────────
 
   // 기본 정보: 제목/시놉시스/컨텍스트/성인물 토글/시대/커버 이미지
+  // 기본 정보: 제목/시놉시스/시대/성인물 토글
   List<Widget> _buildBasicInfoFields({
     required int synopsisLen,
-    required int contextLen,
-    required int contextMaxLength,
   }) {
     return [
       _buildTextField(
@@ -4647,23 +4647,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ),
         ],
       ),
-      const SizedBox(height: 16),
-      _buildTextField(
-        context,
-        label: AppLocalizations.of(context).ugcContextLabel,
-        hint: AppLocalizations.of(context).ugcContextHint(_kContextMinLength),
-        controller: _contextCtrl,
-        maxLines: 6,
-        maxLength: contextMaxLength,
-        counter: _buildCounter(context, contextLen, _kContextMinLength),
-        onChanged: _onContextDirectEdit,
-      ),
-      const SizedBox(height: 12),
+    ];
+  }
+
+  // 커버 이미지 및 메인 BGM 섹션
+  List<Widget> _buildCoverImageAndBgmFields() {
+    return [
       Row(
         children: [
-          // 이제 if 문 없이 항상 GestureDetector와 SizedBox를 렌더링합니다.
           GestureDetector(
-            onTap: _openCoverImagePicker, // 기본 이미지를 눌러도 이미지 피커가 열리도록 유지
+            onTap: _openCoverImagePicker,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: _coverImageUrl != null
@@ -4681,7 +4674,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                   : SizedBox(
                       width: 80,
                       height: 120,
-                      // [방법 1] 별도 이미지 파일 없이 깔끔한 다크톤 아이콘 상자 표시
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: context.colors.divider,
@@ -4692,18 +4684,10 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                           size: 24,
                         ),
                       ),
-
-                      // [방법 2] 만약 준비된 기본 이미지 파일이 있다면 아래 코드를 사용하세요.
-                      // Image.asset(
-                      //   'assets/images/default_cover.png', // 실제 에셋 경로
-                      //   width: 80,
-                      //   height: 120,
-                      //   fit: BoxFit.cover,
-                      // ),
                     ),
             ),
           ),
-          const SizedBox(width: 10), // 이미지와 버튼 사이 여백 상시 유지
+          const SizedBox(width: 10),
           Expanded(
             child: OutlinedButton.icon(
               onPressed:
@@ -4807,6 +4791,96 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         ),
       ),
     ];
+  }
+
+  // 원본 텍스트 접이식(Collapsible) 섹션 (기본 접힘: 펼쳐서 편집)
+  Widget _buildContextSection({
+    required int contextLen,
+    required int contextMaxLength,
+  }) {
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      margin: const EdgeInsets.only(top: 16, bottom: 8),
+      decoration: BoxDecoration(
+        color: context.colors.cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () {
+              setState(() {
+                _isContextExpanded = !_isContextExpanded;
+              });
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.all(14.0),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.text_snippet_outlined,
+                    color: context.colors.accent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.ugcContextLabel,
+                          style: TextStyle(
+                            color: context.colors.textPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          contextLen > 0
+                              ? '$contextLen자 입력됨 · ${_isContextExpanded ? "접기" : "펼쳐서 편집"}'
+                              : '펼쳐서 편집',
+                          style: TextStyle(
+                            color: context.colors.textTertiary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    _isContextExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: context.colors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_isContextExpanded) ...[
+            Divider(height: 1, color: context.colors.divider),
+            Padding(
+              padding: const EdgeInsets.all(14.0),
+              child: _buildTextField(
+                context,
+                label: l10n.ugcContextLabel,
+                hint: l10n.ugcContextHint(_kContextMinLength),
+                controller: _contextCtrl,
+                maxLines: 6,
+                maxLength: contextMaxLength,
+                counter: _buildCounter(context, contextLen, _kContextMinLength),
+                onChanged: _onContextDirectEdit,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   // 구조 자동 추출 버튼(무료/유료) 및 안내 문구
@@ -5705,13 +5779,23 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                // 2. 기본 정보
                                 ..._buildBasicInfoFields(
                                   synopsisLen: synopsisLen,
+                                ),
+                                const SizedBox(height: 16),
+                                // 3. 커버 이미지 및 메인 BGM
+                                ..._buildCoverImageAndBgmFields(),
+                                const SizedBox(height: 16),
+                                // 4. 에피소드 / 씬 구성
+                                ..._buildEpisodeGenerationFields(),
+                                const SizedBox(height: 16),
+                                // 5. 원본 텍스트 및 AI 구조 추출
+                                _buildContextSection(
                                   contextLen: contextLen,
                                   contextMaxLength: user.contextMaxLength,
                                 ),
                                 ..._buildStructureExtractionFields(),
-                                ..._buildEpisodeGenerationFields(),
                                   ],
                                 ),
                               ),

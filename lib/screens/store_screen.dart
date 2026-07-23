@@ -601,7 +601,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                   )
                 : Text(
                     AppLocalizations.of(context).storeAdWatchButton,
-                    style: TextStyle(color: context.colors.textPrimary),
+                    style: const TextStyle(color: Colors.white),
                   ),
           ),
         ],
@@ -851,7 +851,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                         : AppLocalizations.of(
                             context,
                           ).storeProSubscriptionPrice,
-                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),

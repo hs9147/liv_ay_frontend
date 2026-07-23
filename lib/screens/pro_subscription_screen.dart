@@ -49,7 +49,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(b.$2,
                             style: TextStyle(
-                                color: context.colors.textSecondary, fontSize: 15, height: 1.4)),
+                                color: context.colors.textPrimary, fontSize: 15, height: 1.4, fontWeight: FontWeight.w500)),
                       ),
                     ],
                   ),
@@ -143,12 +143,12 @@ class ProSubscriptionScreen extends ConsumerWidget {
       child: Column(
         children: [
           Text(l10n.proMonthlyLabel,
-              style: TextStyle(color: context.colors.textTertiary, fontSize: 13)),
+              style: const TextStyle(color: Colors.white70, fontSize: 13)),
           const SizedBox(height: 6),
           Text(
             l10n.proMonthlyPrice,
-            style: TextStyle(
-                color: context.colors.textPrimary,
+            style: const TextStyle(
+                color: Colors.white,
                 fontSize: 30,
                 fontWeight: FontWeight.bold),
           ),
@@ -169,7 +169,7 @@ class ProSubscriptionScreen extends ConsumerWidget {
               child: Text(
                 user.isPro ? l10n.proSubscribingLabel : l10n.proStartButton,
                 style: TextStyle(
-                    color: user.isPro ? Colors.grey : context.colors.textPrimary,
+                    color: user.isPro ? Colors.grey : Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 16),
               ),
