@@ -1435,30 +1435,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               ),
             ),
 
-            // 4층: AI 로딩 오버레이
-            if (isWaitingAI)
-              Positioned.fill(
-                child: Container(
-                  color: context.colors.scaffoldBg.withValues(alpha: 0.6),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircularProgressIndicator(color: context.colors.accent),
-                        SizedBox(height: 20),
-                        Text(
-                          AppLocalizations.of(context).gameLoadingText,
-                          style: TextStyle(
-                            color: context.colors.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
 
             // 5층: 화풍 선택 + 이미지/영상 생성 버튼 (좌상단)
             Positioned(

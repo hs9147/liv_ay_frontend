@@ -215,10 +215,16 @@ class GameStateNotifier extends Notifier<GameState> {
           if (rawDialogue is List) {
             final dialogueLines = rawDialogue.map((d) {
               if (d is Map) {
-                return '${d['character_id'] ?? ''}: ${d['speech'] ?? ''}';
+                final cid = (d['character_id'] ?? '')?.toString().trim() ?? '';
+                final speech = (d['speech'] ?? '')?.toString().trim() ?? '';
+                final isRawId = cid.startsWith('char_') || cid.startsWith('temp_');
+                if (cid.isNotEmpty && !isRawId) {
+                  return '$cid: $speech';
+                }
+                return speech;
               }
               return d.toString();
-            }).join('\n');
+            }).where((s) => s.isNotEmpty).join('\n');
             accumulatedSceneMap['dialogue'] = dialogueLines;
           } else {
             accumulatedSceneMap['dialogue'] = rawDialogue.toString();
@@ -236,12 +242,15 @@ class GameStateNotifier extends Notifier<GameState> {
         );
 
         if (packet['type'] == 'complete') {
+          _handleAudio(accumulatedSceneMap);
           state = state.copyWith(isProcessing: false, isWaiting: false);
           return;
         }
       }
 
+      _handleAudio(accumulatedSceneMap);
       state = state.copyWith(isProcessing: false, isWaiting: false);
+
 
     } catch (e) {
       // SSE 스트리밍 연결 실패 시 기존 REST API('/game/next')로 자동 폴백
