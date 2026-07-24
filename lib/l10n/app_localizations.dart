@@ -603,6 +603,7 @@ class AppLocalizations {
   String get storeGemPackagesTitle => _t('storeGemPackagesTitle');
   String get storeRefundPolicyNotice => _t('storeRefundPolicyNotice');
   String get storeRefundPolicyTitle => _t('storeRefundPolicyTitle');
+  String get storeTestModeNotice => _t('storeTestModeNotice');
   String get storeProSubscriptionTitle => _t('storeProSubscriptionTitle');
   String get storeProCashStoreTitle => _t('storeProCashStoreTitle');
   String get storeProCashStoreSubtitle => _t('storeProCashStoreSubtitle');
@@ -1686,6 +1687,7 @@ class AppLocalizations {
     'storeGemPackagesTitle': '💎 보석 패키지 구매',
     'storeRefundPolicyNotice': '구매 후 7일 이내, 미사용 시 환불 가능 (자세히 보기)',
     'storeRefundPolicyTitle': '청약철회 및 환불 정책',
+    'storeTestModeNotice': '테스트 결제 모드입니다. 실제 결제되지 않으며 테스트 카드로만 진행됩니다.',
     'storeProSubscriptionTitle': '👑 PRO 구독',
     'storeProCashStoreTitle': '💰 PRO 크리에이터 전용 캐시 상점',
     'storeProCashStoreSubtitle': '콘텐츠 수익으로 받은 캐시로 보석/코인을 구매할 수 있습니다.',
@@ -3189,6 +3191,7 @@ class AppLocalizations {
     'storeGemPackagesTitle': '💎 Gem Packages',
     'storeRefundPolicyNotice': 'Refundable within 7 days if unused (View Details)',
     'storeRefundPolicyTitle': 'Refund Policy',
+    'storeTestModeNotice': 'Test payment mode. No real charges. Use test cards only.',
     'storeProSubscriptionTitle': '👑 PRO Subscription',
     'storeProCashStoreTitle': '💰 PRO Creator Cash Store',
     'storeProCashStoreSubtitle': 'Use content revenue cash to buy gems/coins.',
@@ -4736,6 +4739,7 @@ class AppLocalizations {
     'storeGemPackagesTitle': '💎 ジェムパッケージ',
     'storeRefundPolicyNotice': '購入後7日以内、未使用時は返金可能（詳細を見る）',
     'storeRefundPolicyTitle': '返金ポリシー',
+    'storeTestModeNotice': 'テスト決済モードです。実際の請求はなく、テストカードのみ使用可能です。',
     'storeProSubscriptionTitle': '👑 PROサブスクリプション',
     'storeProCashStoreTitle': '💰 PROクリエイターキャッシュストア',
     'storeProCashStoreSubtitle': 'コンテンツ収益キャッシュでジェム・コインを購入。',
@@ -6237,6 +6241,7 @@ class AppLocalizations {
     'storeGemPackagesTitle': '💎 宝石套餐',
     'storeRefundPolicyNotice': '购买后7天内未使用可退款（查看详情）',
     'storeRefundPolicyTitle': '退款政策',
+    'storeTestModeNotice': '测试支付模式。不会实际扣款，仅支持测试卡。',
     'storeProSubscriptionTitle': '👑 PRO订阅',
     'storeProCashStoreTitle': '💰 PRO创作者现金商店',
     'storeProCashStoreSubtitle': '使用内容收益现金购买宝石/金币。',

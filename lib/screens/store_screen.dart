@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/ad_manager.dart';
 import '../services/purchase_manager.dart';
+import '../services/toss_payment_service.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'pro_subscription_screen.dart';
 import '../core/app_colors.dart';
@@ -321,10 +323,35 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
+    final isTestMode = kIsWeb &&
+        TossPaymentService.clientKey.startsWith('test_');
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).storeAppbarTitle),
+        title: Row(
+          children: [
+            Text(AppLocalizations.of(context).storeAppbarTitle),
+            if (isTestMode) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: context.colors.warning.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: context.colors.warning, width: 1),
+                ),
+                child: Text(
+                  'TEST',
+                  style: TextStyle(
+                    color: context.colors.warning,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
         actions: const [CommonAppBarActions()],
         bottom: _showCategoryTabs
             ? TabBar(
@@ -389,6 +416,39 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               AppLocalizations.of(context).storeGemPackagesTitle,
             ),
             const SizedBox(height: 12),
+            if (kIsWeb && TossPaymentService.clientKey.startsWith('test_'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: context.colors.warning.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: context.colors.warning.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        color: context.colors.warning,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          AppLocalizations.of(context).storeTestModeNotice,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             _buildProductsSection(),
             const SizedBox(height: 12),
             _buildRefundPolicyNotice(),
