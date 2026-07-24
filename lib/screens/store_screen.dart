@@ -863,8 +863,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
     return GestureDetector(
       onTap: () async {
-        // 웹: 토스 결제 (비회원 접근 가능, confirm 시 로그인 필요)
-        // 모바일: IAP (로그인 필요)
+        // 웹: 토스 결제, 모바일: IAP (모두 로그인 필요)
         purchaseManager.buyProduct(productId);
       },
       child: Container(
