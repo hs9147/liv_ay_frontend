@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../core/api_client.dart';
 import '../core/app_globals.dart';
+import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
+import 'toss_payment_service.dart';
 
 class PurchaseManager {
   final InAppPurchase _iap = InAppPurchase.instance;
@@ -23,6 +25,36 @@ class PurchaseManager {
   }
 
   Future<void> buyProduct(String productId) async {
+    // 웹: 토스 결제 (로그인 필수)
+    if (kIsWeb) {
+      final context = navigatorKey.currentContext;
+      if (context == null) return;
+
+      // 로그인 확인
+      if (!await ensureLoggedIn()) {
+        return;
+      }
+
+      try {
+        final tossService = TossPaymentService(apiClient);
+        await tossService.loadTossPaymentScript();
+
+        final paymentData = await tossService.startPayment(
+          productId: productId,
+          successUrl: '${Uri.base.origin}/payment/success',
+          failUrl: '${Uri.base.origin}/payment/fail',
+        );
+
+        // TODO: 토스 결제 위젯 표시 (JS interop 필요)
+        // 현재는 준비만 완료된 상태
+        _showSnackBar((l10n) => '토스 결제 준비 완료 (위젯 구현 필요)');
+      } catch (e) {
+        _showSnackBar((l10n) => l10n.purchaseFailed);
+      }
+      return;
+    }
+
+    // 모바일: 인앱 결제
     final bool available = await _iap.isAvailable();
     if (!available) {
       _showSnackBar((l10n) => l10n.purchaseStoreUnavailable);
