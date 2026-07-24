@@ -956,7 +956,6 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     });
 
     final scene = party.displayScene;
-    final isProcessing = party.displaySceneStatus == 'processing';
     final myMember = party.members[uid];
     final hasSoloScene = state.soloScene != null;
     final displayScene = hasSoloScene ? state.soloScene : scene;
@@ -1214,13 +1213,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                   TurnTimerWidget(
                     timerState: party.timerState,
                     timeLimitSec: timeLimitSec,
-                    isProcessing: isProcessing,
                     // 솔로: 개인 제출 / 그 외(동기·개별활동): 모든 파티원 제출 완료 시
-                    submitted:
-                        (isSoloMode
-                            ? (myMember?.actionSubmitted ?? false)
-                            : party.allSubmitted) ||
-                        isProcessing,
+                    submitted: isSoloMode
+                        ? (myMember?.actionSubmitted ?? false)
+                        : party.allSubmitted,
                   ),
 
                 // 장면 영역 (파티 상태 바 + 씬, 우측 플로팅 버튼은 턴 타이머 바로 아래부터)
@@ -1270,44 +1266,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                       children: [
                                         _buildSceneView(
                                           displayScene,
-                                          state.isWaiting || isProcessing,
+                                          state.isWaiting,
                                           showChoices:
-                                              !isProcessing &&
                                               !((myMember?.actionSubmitted ??
                                                       false) ||
                                                   state.isWaiting),
                                         ),
-                                        if (isProcessing)
-                                          Positioned.fill(
-                                            child: Container(
-                                              color: context.colors.scaffoldBg
-                                                  .withOpacity(0.4),
-                                              child: Center(
-                                                child: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    CircularProgressIndicator(
-                                                      color: context
-                                                          .colors
-                                                          .textTertiary,
-                                                    ),
-                                                    SizedBox(height: 12),
-                                                    Text(
-                                                      AppLocalizations.of(
-                                                        context,
-                                                      ).gameMultiSceneProcessing,
-                                                      style: TextStyle(
-                                                        color: context
-                                                            .colors
-                                                            .textTertiary,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
                                       ],
                                     )
                                   : Center(
@@ -1790,43 +1754,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     MultiInstance room,
     bool isWaiting,
   ) {
-    final isAsync = room.gameMode == 'async';
     final alreadySubmitted = myMember?.actionSubmitted == true;
-    final isProcessing = party.displaySceneStatus == 'processing';
-
-    // 실시간 모드: 씬 처리 중 (큐 응답 대기)
-    if (isAsync && isProcessing) {
-      return Container(
-        color: context.colors.scaffoldBg,
-        padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          16 + MediaQuery.of(context).padding.bottom,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: context.colors.textDisabled,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              AppLocalizations.of(context).gameMultiSceneGenerating,
-              style: TextStyle(
-                color: context.colors.textTertiary,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
 
     // 제출 완료 → 대기 상태
     if (alreadySubmitted || isWaiting) {

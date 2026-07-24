@@ -643,7 +643,8 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       if (widget.room.characterSelectionPublic &&
           m.characterName != null &&
           m.characterName!.isNotEmpty) {
-        return '$nick(${m.characterName})';
+        // 공개 모드: 캐릭터 이름(닉네임)
+        return '${m.characterName}($nick)';
       }
       return nick;
     }).toList();
@@ -770,6 +771,22 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: others.map((p) {
         final nick = p.nickname.isNotEmpty ? p.nickname : p.uid.substring(0, 8);
+
+        // 캐릭터 이름 조회 (공개 모드일 때)
+        String displayName = nick;
+        if (widget.room.characterSelectionPublic) {
+          final partyId = p.partyId;
+          if (partyId != null) {
+            final party = widget.room.parties[partyId];
+            final member = party?.members[p.uid];
+            final charName = member?.characterName;
+            if (charName != null && charName.isNotEmpty) {
+              // 공개 모드: 캐릭터 이름(닉네임)
+              displayName = '$charName($nick)';
+            }
+          }
+        }
+
         final partyLabel = _partyLabelFor(p.uid);
         final last = _lastDmByPeer[p.uid];
         final preview = last == null
@@ -784,7 +801,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
             ),
           ),
           title: Text(
-            nick,
+            displayName,
             style: TextStyle(color: context.colors.textPrimary),
           ),
           subtitle: preview != null
@@ -831,6 +848,19 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         ? player!.nickname
         : uid.substring(0, 8);
 
+    // 캐릭터 이름 조회
+    String displayName = nick;
+    final partyId = player?.partyId;
+    if (partyId != null && widget.room.characterSelectionPublic) {
+      final party = widget.room.parties[partyId];
+      final member = party?.members[uid];
+      final charName = member?.characterName;
+      if (charName != null && charName.isNotEmpty) {
+        // 공개 모드: 캐릭터 이름(닉네임)
+        displayName = '$charName($nick)';
+      }
+    }
+
     return ListTile(
       dense: true,
       leading: IconButton(
@@ -850,7 +880,7 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         },
       ),
       title: Text(
-        nick,
+        displayName,
         style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
       ),
       subtitle: Text(
@@ -881,7 +911,8 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     if (widget.room.characterSelectionPublic &&
         charName != null &&
         charName.isNotEmpty) {
-      return '$nick($charName)';
+      // 공개 모드: 캐릭터 이름(닉네임)
+      return '$charName($nick)';
     }
     return nick;
   }

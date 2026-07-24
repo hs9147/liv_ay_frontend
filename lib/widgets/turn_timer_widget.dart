@@ -6,7 +6,6 @@ import '../models/multi_instance.dart';
 class TurnTimerWidget extends StatefulWidget {
   final TimerState timerState;
   final int timeLimitSec;
-  final bool isProcessing;
   // 행동 제출 완료 → 대기시간 바를 배경색 기준 반전 후 사라지게 한다.
   final bool submitted;
 
@@ -14,7 +13,6 @@ class TurnTimerWidget extends StatefulWidget {
     super.key,
     required this.timerState,
     required this.timeLimitSec,
-    this.isProcessing = false,
     this.submitted = false,
   });
 
@@ -37,7 +35,7 @@ class _TurnTimerWidgetState extends State<TurnTimerWidget>
       duration: const Duration(milliseconds: 700),
       value: widget.submitted ? 1.0 : 0.0,
     );
-    if (!widget.timerState.isPaused && !widget.isProcessing && !widget.submitted) {
+    if (!widget.timerState.isPaused && !widget.submitted) {
       _startTicker();
     }
   }
@@ -53,7 +51,7 @@ class _TurnTimerWidgetState extends State<TurnTimerWidget>
     }
     if (widget.submitted) return;
     _elapsed = widget.timerState.elapsed();
-    if (widget.timerState.isPaused || widget.isProcessing) {
+    if (widget.timerState.isPaused) {
       _ticker?.cancel();
     } else {
       _startTicker();
@@ -107,16 +105,11 @@ class _TurnTimerWidgetState extends State<TurnTimerWidget>
 
     return SizedBox(
       height: 4,
-      child: widget.isProcessing
-          ? LinearProgressIndicator(
-              backgroundColor: context.colors.divider,
-              color: context.colors.textDisabled,
-            )
-          : LinearProgressIndicator(
-              value: progress,
-              backgroundColor: context.colors.divider,
-              valueColor: AlwaysStoppedAnimation(color),
-            ),
+      child: LinearProgressIndicator(
+        value: progress,
+        backgroundColor: context.colors.divider,
+        valueColor: AlwaysStoppedAnimation(color),
+      ),
     );
   }
 }

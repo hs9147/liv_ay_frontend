@@ -1439,6 +1439,27 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         room.isHost(_myUid ?? '');
 
     final showReady = !isLeader && member.isReady && room.status == InstanceStatus.waiting;
+    final charName = charId != null ? _charName(charId) : null;
+    final showCharName = charName != null && (isMyParty || room.characterSelectionPublic);
+
+    // 캐릭터 선택 공개일 때: 캐릭터 이름(닉네임)
+    // 캐릭터 선택 비공개일 때: 닉네임(캐릭터 이름)
+    final String primaryText;
+    final String? secondaryText;
+
+    if (room.characterSelection == 'random') {
+      primaryText = '$name(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
+      secondaryText = null;
+    } else if (showCharName && room.characterSelectionPublic) {
+      // 공개: 캐릭터 이름이 메인, 닉네임이 서브
+      primaryText = charName!;
+      secondaryText = name;
+    } else {
+      // 비공개 또는 캐릭터 미선택: 닉네임이 메인
+      primaryText = name;
+      secondaryText = showCharName ? charName : null;
+    }
+
     return Chip(
         avatar: isLeader
             ? Icon(Icons.star, color: context.colors.warning, size: 16)
@@ -1449,15 +1470,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-                room.characterSelection == 'random'
-                    ? '$name(${AppLocalizations.of(context).multiLobbyRandomCharLabel})'
-                    : name,
+                primaryText,
                 style: TextStyle(
                     color: context.colors.textPrimary, fontSize: 11)),
-            if (charId != null && (isMyParty || room.characterSelectionPublic))
-              Text(_charName(charId),
+            if (secondaryText != null)
+              Text(
+                  secondaryText,
                   style: TextStyle(
-                      color: context.colors.success, fontSize: 10)),
+                      color: context.colors.textTertiary, fontSize: 10)),
           ],
         ),
         backgroundColor: color,
