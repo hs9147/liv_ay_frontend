@@ -2014,7 +2014,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                 ),
 
-                if (kDebugMode) ...[
+                if (kDebugMode || kIsWeb) ...[
                   const SizedBox(height: 24),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
