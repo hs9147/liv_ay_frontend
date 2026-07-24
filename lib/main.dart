@@ -13,7 +13,6 @@ import 'providers/image_styles_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/auth_screen.dart';
-import 'screens/main_navigation.dart';
 import 'services/deep_link_service.dart';
 import 'services/purchase_manager.dart';
 
@@ -114,9 +113,7 @@ class LivAyApp extends ConsumerWidget {
         ),
         extensions: const [AppColors.dark],
       ),
-      // 웹은 로그인 없이 바로 진입시키고, 로그인이 필요한 액션 시점에만
-      // AuthScreen(canDismiss: true)을 띄운다. 그 외 플랫폼은 기존처럼 로그인 우선.
-      home: kIsWeb ? const MainNavigation() : const AuthScreen(),
+      home: const AuthScreen(),
     );
   }
 }
