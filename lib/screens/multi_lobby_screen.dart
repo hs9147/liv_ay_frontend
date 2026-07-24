@@ -13,6 +13,7 @@ import '../models/multi_instance.dart';
 import '../providers/multi_game_provider.dart';
 import '../services/deep_link_service.dart';
 import '../widgets/notification_panel.dart';
+import '../widgets/game_starting_overlay.dart';
 import 'multi_gameplay_screen.dart';
 
 const _gameLanguageFlags = {'ko': '🇰🇷', 'en': '🇺🇸', 'ja': '🇯🇵', 'zh': '🇨🇳'};

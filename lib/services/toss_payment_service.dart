@@ -1,8 +1,11 @@
 import 'dart:async';
-import 'dart:js' as js if (dart.library.html) 'dart:js';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+
+// 웹 전용: dart:js 조건부 임포트
+import 'toss_payment_js_stub.dart'
+    if (dart.library.html) 'toss_payment_js_web.dart';
 
 /// 토스페이먼츠 결제위젯 연동 서비스 (웹 전용)
 /// https://docs.tosspayments.com/reference/widget-sdk
@@ -30,7 +33,7 @@ class TossPaymentService {
     final completer = Completer<void>();
 
     // 스크립트 태그 생성
-    js.context.callMethod('eval', [
+    context.callMethod('eval', [
       '''
       (function() {
         var script = document.createElement('script');
@@ -65,7 +68,7 @@ class TossPaymentService {
 
   bool _isScriptLoaded() {
     try {
-      return js.context['tossPaymentWidgetLoaded'] == true;
+      return context['tossPaymentWidgetLoaded'] == true;
     } catch (e) {
       return false;
     }
