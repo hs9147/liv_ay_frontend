@@ -2215,14 +2215,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     AsyncValue<List<ContentSummary>> asyncValue,
   ) {
     return asyncValue.when(
-      loading: () => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Container(
-          height: 220,
-          decoration: BoxDecoration(
-            color: context.colors.cardBgElevated.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+      loading: () => SizedBox(
+        height: 220,
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          scrollDirection: Axis.horizontal,
+          itemCount: 3,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (context, i) => Container(
+            width: 160,
+            decoration: BoxDecoration(
+              color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+            ),
           ),
         ),
       ),
@@ -2582,9 +2588,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: 12),
           recentAsync.when(
             loading: () => SizedBox(
-              height: 160,
-              child: Center(
-                child: CircularProgressIndicator(color: context.colors.info),
+              height: 170,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                scrollDirection: Axis.horizontal,
+                itemCount: 4,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, i) => Container(
+                  width: 140,
+                  decoration: BoxDecoration(
+                    color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+                  ),
+                ),
               ),
             ),
             error: (_, _) => SizedBox(
