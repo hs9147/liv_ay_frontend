@@ -48,10 +48,12 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   bool _loadingCharacters = true;
   bool _charLoadInProgress = false; // _loadCharacters 재진입 방지용 (버튼 표시와 별개)
   bool _charLoadFailed = false;
+  bool _contentLoaded = false; // 콘텐츠 기본값 로딩 성공 여부
   List<Map<String, dynamic>> _publicRooms = [];
   bool _loadingPublicRooms = false;
   final Map<String, String> _partyNames = {};
   String? _contentTitle;
+  String _contentThumbnailUrl = '';
   late String _contentId = widget.contentId;
   bool _joiningByCode = false;
   String? _joinError;
@@ -186,7 +188,30 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   }
 
   Future<void> _startGame(String instanceId) async {
-    await ref.read(multiGameProvider.notifier).startGame();
+    final uid = _myUid;
+    if (uid == null) return;
+    final room = ref.read(multiGameProvider).room;
+    if (room == null) return;
+    final partyId = room.myPartyId(uid);
+    if (partyId == null) return;
+
+    try {
+      // 게임 시작 API 호출 (에러 발생 시 화면 전환하지 않음)
+      await ref.read(multiGameProvider.notifier).startGame();
+
+      // API 호출 성공 시에만 게임플레이 화면으로 전환
+      if (!mounted) return;
+      _goToGame(instanceId, partyId);
+    } catch (e) {
+      // 에러 발생 시 스낵바 표시
+      if (!mounted) return;
+      final error = ref.read(multiGameProvider).error;
+      final message = error?.localizedMessage(context) ??
+          AppLocalizations.of(context).multiLobbyRoomCreateError;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
   }
 
   Future<void> _loadCharacters() async {
@@ -195,6 +220,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     setState(() {
       _loadingCharacters = true;
       _charLoadFailed = false;
+      _contentLoaded = false; // 재시도 시 로딩 상태로 리셋
     });
     try {
       // 방에 이미 참가한 상태면 참가자 권한으로 조회 (비공개 콘텐츠 우회)
@@ -207,12 +233,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               .toList() ??
           [];
       final contentTitle = detail['title'] as String?;
+      final thumbnailUrl = detail['thumbnail_url'] as String? ?? '';
       final contentMaxPlayers = (detail['max_players'] as int?) ?? _maxPlayers;
       final contentGameMode = detail['game_mode'] as String? ?? _gameMode;
       if (mounted) {
         setState(() {
           _contentCharacters = chars;
           _contentTitle = contentTitle;
+          if (thumbnailUrl.isNotEmpty) _contentThumbnailUrl = thumbnailUrl;
           // 방 설정 기본값을 콘텐츠 설정으로 초기화
           _maxPlayers = contentMaxPlayers;
           _gameMode = contentGameMode;
@@ -230,6 +258,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
               (detail['party_size_limit'] as int?) ?? _partySizeLimit;
           final cap = contentMaxPlayers < 5 ? contentMaxPlayers : 5;
           _partySizeLimit = contentPartySize > cap ? cap : contentPartySize;
+          _contentLoaded = true; // 콘텐츠 기본값 로딩 완료
         });
       }
     } catch (e) {
@@ -297,12 +326,22 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
         builder: (_) => MultiGameplayScreen(
           instanceId: instanceId,
           partyId: partyId,
+          thumbnailUrl: _contentThumbnailUrl,
         ),
       ),
     );
   }
 
-  void _showRoomSettings() {
+  Future<void> _showRoomSettings() async {
+    // 콘텐츠 로딩이 완료될 때까지 대기
+    if (_loadingCharacters) {
+      await Future.doWhile(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+        return _loadingCharacters;
+      });
+    }
+    if (!mounted) return;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -368,22 +407,14 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final state = ref.watch(multiGameProvider);
     final room = state.room;
 
-    // 게임 시작 감지 → 화면 전환
+    // 파티 이름 동기화 (SSE로 서버에서 설정한 이름 수신 시 반영)
     ref.listen<MultiGameState>(multiGameProvider, (prev, next) {
-      final uid = _myUid;
-      if (uid == null) return;
       final r = next.room;
       if (r == null) return;
       for (final entry in r.parties.entries) {
         final serverName = entry.value.name;
         if (serverName != null && serverName.isNotEmpty) {
           _partyNames[entry.key] = serverName;
-        }
-      }
-      if (r.status == InstanceStatus.active) {
-        final partyId = r.myPartyId(uid);
-        if (partyId != null) {
-          _goToGame(r.instanceId, partyId);
         }
       }
     });
@@ -460,6 +491,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       showTopBar = true;
     } else if (room == null) {
       content = _buildJoinOrCreate();
+      // 콘텐츠 로딩 중에는 상단 로딩바 표시
+      showTopBar = _loadingCharacters;
     } else if (_contentCharacters.isEmpty) {
       if (_charLoadFailed) {
         content = _buildCharLoadError();
@@ -567,23 +600,16 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           ),
           const SizedBox(height: 8),
           ElevatedButton.icon(
-            icon: _loadingCharacters
-                ? SizedBox(
-                    width: 16, height: 16,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
-                : const Icon(Icons.add),
+            icon: const Icon(Icons.add),
             label: Text(AppLocalizations.of(context).multiLobbyNewRoom),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               backgroundColor: context.colors.accentButton,
               foregroundColor: Colors.white,
             ),
-            // 콘텐츠 기본 설정(_loadCharacters)이 반영되기 전에 방을 만들면
-            // 방 설정 화면을 열어본 적 없는 방이 라이브러리 기본값(_gameMode 등
-            // 필드 초기값)으로 생성돼 콘텐츠에 설정된 기본값이 무시된다.
-            onPressed: _loadingCharacters ? null : _createRoom,
+            // 콘텐츠 기본값이 성공적으로 로딩되기 전에는 방을 만들 수 없다.
+            // 로딩 실패 시에는 재시도 버튼을 통해 다시 로딩해야 한다.
+            onPressed: _contentLoaded ? _createRoom : null,
           ),
           const SizedBox(height: 8),
           // 방 설정 버튼 + 공개/비공개 토글
@@ -600,7 +626,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
                     minimumSize: const Size.fromHeight(40),
                     side: BorderSide(color: context.colors.border),
                   ),
-                  onPressed: _showRoomSettings,
+                  onPressed: _contentLoaded ? _showRoomSettings : null,
                 ),
               ),
               const SizedBox(width: 8),

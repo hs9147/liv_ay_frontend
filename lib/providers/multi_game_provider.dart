@@ -191,10 +191,13 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     state = state.copyWith(isLoading: true, error: () => null);
     try {
       await _api.startMultiGame(instanceId);
+      // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
+      state = state.copyWith(isLoading: false);
     } catch (e) {
+      debugPrint('MultiGame startGame error: $e');
       state = state.copyWith(isLoading: false, error: () => _classifyError(e));
+      rethrow; // 호출자가 에러를 처리할 수 있도록 다시 던짐
     }
-    // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
   }
 
   // ── Party 관리 ────────────────────────────────────────────────

@@ -322,16 +322,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               child: ElevatedButton(
                 onPressed: disabled
                     ? null
-                    : () => _submitAction(choiceId: choice.id),
+                    : () => _submitAction(choiceId: choice.id, choiceText: choice.text),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.scaffoldBg.withValues(
                     alpha: 0.50,
                   ),
                   disabledBackgroundColor: context.colors.scaffoldBg.withValues(
-                    alpha: 0.50,
+                    alpha: 0.30,
                   ),
-                  disabledForegroundColor: context.colors.textPrimary,
-                  side: BorderSide(color: context.colors.border),
+                  disabledForegroundColor: context.colors.textDisabled,
+                  side: BorderSide(
+                    color: disabled
+                        ? context.colors.divider
+                        : context.colors.border,
+                  ),
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
                     horizontal: 16,
@@ -345,14 +349,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: badgeColor.withValues(alpha: 0.8),
+                        color: badgeColor.withValues(alpha: disabled ? 0.3 : 0.8),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         badgeLabel,
                         style: TextStyle(
                           fontSize: 11,
-                          color: context.colors.textPrimary,
+                          color: disabled
+                              ? context.colors.textDisabled
+                              : context.colors.textPrimary,
                         ),
                       ),
                     ),
@@ -361,7 +367,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       child: Text(
                         choice.text,
                         style: TextStyle(
-                          color: context.colors.textPrimary,
+                          color: disabled
+                              ? context.colors.textDisabled
+                              : context.colors.textPrimary,
                           fontSize: 15,
                         ),
                       ),
@@ -371,7 +379,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           ? '🪙5'
                           : AppLocalizations.of(context).gameChoiceCost,
                       style: TextStyle(
-                        color: context.colors.textPrimary,
+                        color: disabled
+                            ? context.colors.textDisabled
+                            : context.colors.textPrimary,
                         fontSize: 11,
                       ),
                     ),
@@ -541,7 +551,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   /// 선택지/직접 입력 제출 공통 처리. PRO 미구독자는 N턴마다 전면 광고를 표시한다.
-  void _submitAction({int? choiceId, String? customText}) {
+  void _submitAction({int? choiceId, String? customText, String? choiceText}) {
+    if (choiceText != null) {
+      _inputController.text = choiceText;
+    }
     _turnCount++;
     if (_turnCount % _interstitialAdTurnInterval == 0 &&
         !ref.read(userProvider).isAdDisabled) {
@@ -1085,6 +1098,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // 에러/레이팅 리스너 — build에서 호출해야 ref.listen이 정상 작동함
     ref.listen<GameState>(gameStateProvider, (prev, next) {
       if (prev?.currentScene?.sceneId != next.currentScene?.sceneId) {
+        _inputController.clear();
         _ttsCache.clear();
         final balance = next.currentScene?.coinBalance;
         if (balance != null && balance > 0) {
@@ -1355,41 +1369,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   !isMultiWaiting)
                                 _buildConflictHint(widget.conflictResolution!),
                               
-                              // 선택지 아래, 직접 입력 위에 표시되는 AI 장면 생성 로딩 표시
-                              if (isWaitingAI)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8.0),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: context.colors.cardBg.withValues(alpha: 0.85),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: context.colors.accent.withValues(alpha: 0.4)),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        SizedBox(
-                                          width: 14,
-                                          height: 14,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: context.colors.accent,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Text(
-                                          AppLocalizations.of(context).gameLoadingText,
-                                          style: TextStyle(
-                                            color: context.colors.textPrimary,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
                         ),
@@ -1445,12 +1424,19 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: IconButton(
-                              icon: Icon(
-                                Icons.send,
-                                color: isWaitingAI
-                                    ? context.colors.textDisabled
-                                    : context.colors.accent,
-                              ),
+                              icon: isWaitingAI
+                                  ? SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: context.colors.textDisabled,
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.send,
+                                      color: context.colors.accent,
+                                    ),
                               onPressed: isWaitingAI
                                   ? null
                                   : () {

@@ -144,10 +144,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: ctx.colors.accent),
+                backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).authDuplicateLinkButton,
-                style: TextStyle(color: ctx.colors.textPrimary)),
+            child: Text(AppLocalizations.of(context).authDuplicateLinkButton),
           ),
         ],
       ),
@@ -499,20 +498,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           height: 44,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                                backgroundColor: ctx.colors.accent),
+                                backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
                             onPressed: _obLoading
                                 ? null
                                 : (otpSent ? confirmOtp : sendOtp),
                             child: _obLoading
-                                ? SizedBox(
+                                ? const SizedBox(
                                     width: 18,
                                     height: 18,
                                     child: CircularProgressIndicator(
-                                        color: ctx.colors.textPrimary, strokeWidth: 2))
+                                        color: Colors.white, strokeWidth: 2))
                                 : Text(
                                     otpSent ? l10n.authVerifyButton : l10n.authSendCodeButton,
-                                    style: TextStyle(
-                                        color: ctx.colors.textPrimary,
+                                    style: const TextStyle(
                                         fontWeight: FontWeight.bold),
                                   ),
                           ),
@@ -588,11 +586,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: ctx.colors.accent),
+                        backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
                     onPressed: () => Navigator.pop(ctx),
                     child: Text(AppLocalizations.of(context).complete,
-                        style: TextStyle(
-                            color: ctx.colors.textPrimary,
+                        style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16)),
                   ),
@@ -900,18 +897,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: ctx.colors.accent),
+                        backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
                     onPressed: loading ? null : submit,
                     child: loading
-                        ? SizedBox(
+                        ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: ctx.colors.textPrimary, strokeWidth: 2))
+                                color: Colors.white, strokeWidth: 2))
                         : Text(
                             AppLocalizations.of(context).authLinkEmailSetButton,
-                            style: TextStyle(
-                                color: ctx.colors.textPrimary,
+                            style: const TextStyle(
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -1168,7 +1164,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: ctx.colors.accent),
+                        backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
                     onPressed: sheetLoading
                         ? null
                         : isRegister
@@ -1179,7 +1175,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: ctx.colors.textPrimary, strokeWidth: 2))
+                                color: Colors.white, strokeWidth: 2))
                         : Text(
                             isRegister
                                 ? (codeSent
@@ -1188,8 +1184,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     : AppLocalizations.of(context)
                                         .authSignupButton)
                                 : AppLocalizations.of(context).authSigninButton,
-                            style: TextStyle(
-                                color: ctx.colors.textPrimary,
+                            style: const TextStyle(
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -1437,7 +1432,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: ctx.colors.accent),
+                        backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
                     onPressed:
                         sheetLoading ? null : (otpSent ? confirmOtp : sendOtp),
                     child: sheetLoading
@@ -1445,10 +1440,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                color: ctx.colors.textPrimary, strokeWidth: 2))
+                                color: Colors.white, strokeWidth: 2))
                         : Text(otpSent ? AppLocalizations.of(context).authOtpConfirmButton : AppLocalizations.of(context).authOtpSendButton,
-                            style: TextStyle(
-                                color: ctx.colors.textPrimary,
+                            style: const TextStyle(
                                 fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -1779,10 +1773,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     style: const TextStyle(color: Colors.grey))),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: ctx.colors.accent),
+                    backgroundColor: ctx.colors.accent, foregroundColor: Colors.white),
                 onPressed: submit,
-                child: Text(AppLocalizations.of(context).authNicknameStartButton,
-                    style: TextStyle(color: ctx.colors.textPrimary))),
+                child: Text(AppLocalizations.of(context).authNicknameStartButton)),
             ],
           );
         },

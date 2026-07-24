@@ -68,6 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
   List<Map<String, dynamic>> _myRegisteredWorks = [];
+  bool _myWorksLoading = false;
   String? _deletingSessionId;
 
   // 각 홈 섹션에서 "자세히" 배지로 선택된 항목의 content_id. 섹션별로 최대
@@ -224,7 +225,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
   bool _starting = false;
-  // 이어하기 삭제 진행 중 — 화면 비활성화 + 로딩 표시
+  // 이어하기 삭제 진행 중 — 개별 슬롯에 로딩 스피너 표시
   bool _deleting = false;
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
@@ -339,6 +340,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _loadRegisteredWorks() async {
+    if (!isLoggedIn()) return;
+    setState(() => _myWorksLoading = true);
     try {
       final res = await apiClient.getMyContents();
       final items = List<Map<String, dynamic>>.from(res['items'] ?? []);
@@ -352,7 +355,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             isRegistered;
       }).toList();
       if (mounted) setState(() => _myRegisteredWorks = registered);
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _myWorksLoading = false);
+    }
   }
 
   @override
@@ -1259,8 +1265,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          // 게임 시작/삭제 진행 중 — 로딩 표시 (상단바)
-          if (_starting || _deleting)
+          // 게임 시작 진행 중 — 로딩 표시 (상단바)
+          if (_starting)
             Positioned(
               top: 0,
               left: 0,
@@ -1746,7 +1752,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             onPressed: canClaim
                 ? () async {
-                    setState(() => _claimingDailyCoin = true);
+                    setState(() {
+                      _claimingDailyCoin = true;
+                      _markClaimedAndScheduleReset();
+                    });
                     try {
                       final res = await apiClient.getDailyCoin();
                       if (res['coin_balance'] != null) {
@@ -1754,34 +1763,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             .read(userProvider.notifier)
                             .syncBalance(res['coin_balance'] as int);
                       }
-                      if (context.mounted) {
-                        setState(_markClaimedAndScheduleReset);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              res['message'] ??
-                                  AppLocalizations.of(
-                                    context,
-                                  ).homeDailyRewardSuccess,
-                            ),
-                          ),
-                        );
-                      }
                     } on DioException catch (e) {
                       if (e.error is ApiException &&
                           (e.error as ApiException).statusCode == 429) {
-                        if (context.mounted) {
-                          setState(_markClaimedAndScheduleReset);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).homeDailyRewardAlreadyClaimed,
-                              ),
-                            ),
-                          );
-                        }
+                        // 이미 수령 완료 — UI는 이미 반영됨
                       }
                     } finally {
                       if (mounted) {
@@ -1999,7 +1984,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildMyWorksSection() {
     if (!isLoggedIn()) return const SizedBox.shrink();
+
+    // 로딩 중
+    if (_myWorksLoading) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Text(
+              AppLocalizations.of(context).homeMyWorksSectionTitle,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: context.colors.info.withValues(alpha: 0.5),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 170,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              scrollDirection: Axis.horizontal,
+              itemCount: 3,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => Container(
+                width: 140,
+                decoration: BoxDecoration(
+                  color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      );
+    }
+
+    // 작품이 없으면 숨김
     if (_myRegisteredWorks.isEmpty) return const SizedBox.shrink();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

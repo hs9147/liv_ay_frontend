@@ -69,11 +69,13 @@ class _TokenHighlightController extends TextEditingController {
 class MultiGameplayScreen extends ConsumerStatefulWidget {
   final String instanceId;
   final String partyId;
+  final String thumbnailUrl;
 
   const MultiGameplayScreen({
     super.key,
     required this.instanceId,
     required this.partyId,
+    this.thumbnailUrl = '',
   });
 
   @override
@@ -105,7 +107,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   // character_id → closeup_image_url(없으면 base_image_url) (파티 상태 아바타에 사용)
   Map<String, String> _characterImages = {};
   bool _charImagesRequested = false;
-  String _contentThumbnailUrl = '';
+  late String _contentThumbnailUrl = widget.thumbnailUrl;
   String _lastBgUrl = '';
   int _lastValidNamesSourceCount = -1;
   // 다음 턴 제출 횟수 — N턴마다 전면 광고 표시에 사용 (화면 진입 시마다 0부터 재계산)
@@ -799,25 +801,11 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final party = state.room?.parties[widget.partyId];
     final room = state.room;
 
+    // 방이 없거나 파티가 없으면 로딩 오버레이
     if (room == null || party == null) {
-      // 전체화면 로딩은 화면 중앙 원이 아니라 상단 로딩바로 통일한다.
       return Scaffold(
         backgroundColor: context.colors.cardBg,
-        body: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: LinearProgressIndicator(
-                  color: context.colors.accent,
-                  backgroundColor: Colors.transparent,
-                ),
-              ),
-            ),
-          ],
-        ),
+        body: GameStartingOverlay(coverImageUrl: _contentThumbnailUrl),
       );
     }
 
@@ -1500,8 +1488,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             ),
 
             // 첫 화면 로딩 중 — 커버 이미지 위 준비 메시지 + 화면 비활성화
-            if (displayScene == null &&
-                !isProcessing &&
+            // room.status가 waiting이거나 displayScene이 없으면 로딩 표시
+            if ((room.status == InstanceStatus.waiting || displayScene == null) &&
                 party.displaySceneStatus != 'error')
               Positioned.fill(
                 child: AbsorbPointer(
@@ -1577,13 +1565,28 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           // 행동 결과
           if (scene.outcomeDescription != null &&
               scene.outcomeDescription!.isNotEmpty) ...[
-            Text(
-              scene.outcomeDescription!,
-              style: TextStyle(
-                color: context.colors.textTertiary,
-                fontSize: 12,
-                height: 1.5,
-                fontStyle: FontStyle.italic,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: context.colors.scaffoldBg.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.light
+                      ? 0.55
+                      : 0.85,
+                ),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: context.colors.warning.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                scene.outcomeDescription!,
+                style: TextStyle(
+                  color: context.colors.warning,
+                  fontSize: 13,
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 12),
