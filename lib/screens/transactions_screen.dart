@@ -45,14 +45,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(AppLocalizations.of(context).transAppbarTitle)),
-      body: _transactions.isEmpty && _isLoading
-          ? Center(
-              child: CircularProgressIndicator(color: context.colors.accent))
-          : _transactions.isEmpty
-          ? Center(
-              child: Text(AppLocalizations.of(context).transEmpty,
-                  style: const TextStyle(color: Colors.grey)))
-          : NotificationListener<ScrollNotification>(
+      body: Stack(
+        children: [
+          _transactions.isEmpty && _isLoading
+              ? const SizedBox.shrink()
+              : _transactions.isEmpty
+              ? Center(
+                  child: Text(AppLocalizations.of(context).transEmpty,
+                      style: const TextStyle(color: Colors.grey)))
+              : NotificationListener<ScrollNotification>(
               onNotification: (n) {
                 if (n is ScrollEndNotification &&
                     n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
@@ -78,6 +79,21 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 },
               ),
             ),
+          // 초기 로딩 시 상단 로딩 바 표시
+          if (_transactions.isEmpty && _isLoading)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: LinearProgressIndicator(
+                  color: context.colors.accent,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

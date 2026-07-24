@@ -470,7 +470,7 @@ class MultiInstance {
       hostUid: json['host_uid'] as String? ?? '',
       status: status,
       gameMode: json['game_mode'] as String? ?? 'sync',
-      turnTimeLimit: json['turn_time_limit'] as int? ?? 0,
+      turnTimeLimit: ((json['turn_time_limit'] as int? ?? 0) * 60), // 백엔드는 분 단위, 프론트는 초 단위
       timeoutChange: json['timeout_change'] as String? ?? 'none',
       maxPlayers: json['max_players'] as int? ?? 4,
       partySizeLimit: json['party_size_limit'] as int? ?? 4,

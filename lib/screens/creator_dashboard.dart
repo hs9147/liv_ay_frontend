@@ -249,25 +249,25 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).dashAppbarTitle),
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(revenueProvider);
-          if (user.isProCreator) {
-            ref.invalidate(cashRateProvider);
-            ref.invalidate(payoutAccountProvider);
-          }
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16.0),
-          child: revenueAsync.when(
-            loading: () => Center(
-                child: CircularProgressIndicator(
-                    color: context.colors.accent)),
-            error: (err, _) => Center(
-                child: Text(AppLocalizations.of(context).dashLoadError,
-                    style: TextStyle(color: context.colors.error))),
-            data: (revenue) {
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(revenueProvider);
+              if (user.isProCreator) {
+                ref.invalidate(cashRateProvider);
+                ref.invalidate(payoutAccountProvider);
+              }
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16.0),
+              child: revenueAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (err, _) => Center(
+                    child: Text(AppLocalizations.of(context).dashLoadError,
+                        style: TextStyle(color: context.colors.error))),
+                data: (revenue) {
               final int cashableAmount =
                   revenue['cashable_cash'] as int? ?? 0;
               final int pendingAmount =
@@ -315,6 +315,21 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             },
           ),
         ),
+      ),
+      // 로딩 중 상단 로딩 바 표시
+      if (revenueAsync.isLoading)
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: LinearProgressIndicator(
+              color: context.colors.accent,
+              backgroundColor: Colors.transparent,
+            ),
+          ),
+        ),
+    ],
       ),
     );
   }
@@ -484,8 +499,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: cashRateAsync.when(
-          loading: () => Center(
-              child: CircularProgressIndicator(color: context.colors.accent)),
+          loading: () => const SizedBox(height: 100),
           error: (_, __) => Text(
             l10n.dashCashRateLoadError,
             style: TextStyle(color: context.colors.error, fontSize: 13),

@@ -314,6 +314,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   }
 
   String _formatTimeLimit(int seconds) {
+    // turnTimeLimit은 초 단위 (백엔드는 분 단위로 저장하지만 모델에서 변환됨)
     final l10n = AppLocalizations.of(context);
     if (seconds >= 3600) return l10n.durationHoursLabel((seconds ~/ 3600).toString());
     return l10n.durationMinutesLabel((seconds ~/ 60).toString());
@@ -383,7 +384,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       'is_public': _isPublic,
       'game_mode': _gameMode,
       'image_style': _imageStyle,
-      'turn_time_limit': _turnTimeLimit,
+      'turn_time_limit': _turnTimeLimit ~/ 60, // 초 → 분 변환 (백엔드는 분 단위)
       'timeout_change': _timeoutChange,
       'max_players': _maxPlayers,
       'party_size_limit': _partySizeLimit,
