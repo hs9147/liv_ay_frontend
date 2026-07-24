@@ -2925,18 +2925,19 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     }
   }
 
-  static const _kExtractPollRetryDelay = Duration(seconds: 1);
+  static const _kExtractPollRetryDelay = Duration(seconds: 2);
 
   /// contentId의 상세 추출 진행 상황을 롱폴링하며 [_paidExtractStage] 등 진행률
   /// 상태를 갱신한다. 서버가 값이 바뀌거나 완료될 때까지 연결을 최대한 유지하다
   /// 응답하므로 성공 시엔 대기 없이 바로 이어서 호출한다. result를 받으면 폴링을
-  /// 멈추고, error는 예외로 던진다. 호출이 타임아웃되거나 네트워크 오류가 나면
-  /// 잠시 후 다시 호출한다(멱등).
+  /// 멈추고, error는 예외로 던진다.
+  ///
+  /// 진행 상황(progress)은 일방 전달 — 놓쳐도 다음 폴링에서 최신 상태를 받으므로
+  /// 실패 시 재시도 없이 즉시 다음 폴링으로 이어간다. 최종 완료(result/error)만
+  /// 재시도로 동기화하여 Cloud Run timeout 재시작 시에도 누락되지 않도록 한다.
   Future<void> _consumeExtractionProgress(String contentId) async {
-    // 직전에 실제로 받은 이벤트의 _seq. 폴링 시점 스냅샷이 아니라 이 값을 서버에
-    // 전달해 비교하게 해, 두 폴링 사이에 순간적으로 지나간 단계(예: 사건 관계정리)가
-    // "변화 없음"으로 오인되어 유실되지 않도록 한다.
     var sinceSeq = -1;
+    var consecutiveErrors = 0;
     while (true) {
       if (!mounted) return;
       Map<String, dynamic> event;
@@ -2945,7 +2946,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           contentId,
           sinceSeq: sinceSeq,
         );
+        consecutiveErrors = 0;
       } catch (_) {
+        consecutiveErrors++;
+        // 연속 실패가 쌓이면 서버가 추출을 소실한 것으로 간주
+        if (consecutiveErrors >= 30) {
+          throw ApiException(
+            500,
+            AppLocalizations.of(context).ugcExtractError,
+            code: 'EXTRACTION_LOST',
+          );
+        }
         await Future.delayed(_kExtractPollRetryDelay);
         continue;
       }
@@ -3209,11 +3220,16 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     String message, {
     List<dynamic>? categories,
   }) async {
-    final labels = (categories ?? const [])
-        .map((c) => moderationCategoryLabel(AppLocalizations.of(context), c.toString()))
-        .where((s) => s.isNotEmpty)
-        .toSet()
-        .toList();
+    final l10n = AppLocalizations.of(context);
+    final labels = (categories ?? const []).map((c) {
+      if (c is Map) {
+        final key = (c['key'] ?? '').toString();
+        final confidence = (c['confidence'] as num?)?.toInt() ?? 100;
+        final label = moderationCategoryLabel(l10n, key);
+        return label.isNotEmpty ? '$label $confidence%' : '';
+      }
+      return moderationCategoryLabel(l10n, c.toString());
+    }).where((s) => s.isNotEmpty).toSet().toList();
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(

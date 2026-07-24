@@ -22,6 +22,7 @@ class GameState {
   final String contentId;
   final GameScene? currentScene;
   final bool isProcessing;
+  final bool isPostProcessing; // AI 생성 완료 후 후처리(저장) 진행 중
   final bool isEndingGame;
   final Map<String, String> charIdToName;
   final Map<String, String> eventIdToName;
@@ -30,6 +31,8 @@ class GameState {
   final Map<String, dynamic> debugState;
   final bool shouldShowRating;
   final GameErrorType? fatalError;
+  // 스트리밍 중간 상태 (situation 텍스트 점진 표시용)
+  final String? streamingSituation;
   // 멀티플레이어 전용
   final bool isWaiting; // 다른 플레이어의 제출 대기 중
   final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
@@ -43,11 +46,13 @@ class GameState {
     this.contentId = '',
     this.currentScene,
     this.isProcessing = false,
+    this.isPostProcessing = false,
     this.isEndingGame = false,
     this.charIdToName = const {},
     this.eventIdToName = const {},
     this.protagonistCharId,
     this.knownCharIds = const {},
+    this.streamingSituation,
     this.debugState = const {},
     this.shouldShowRating = false,
     this.fatalError,
@@ -64,6 +69,7 @@ class GameState {
     String? contentId,
     GameScene? Function()? currentScene,
     bool? isProcessing,
+    bool? isPostProcessing,
     bool? isEndingGame,
     Map<String, String>? charIdToName,
     Map<String, String>? eventIdToName,
@@ -72,6 +78,7 @@ class GameState {
     Map<String, dynamic>? debugState,
     bool? shouldShowRating,
     GameErrorType? Function()? fatalError,
+    String? Function()? streamingSituation,
     bool? isWaiting,
     List<String>? actionQueue,
     String? Function()? warningMessage,
@@ -84,6 +91,7 @@ class GameState {
       contentId: contentId ?? this.contentId,
       currentScene: currentScene != null ? currentScene() : this.currentScene,
       isProcessing: isProcessing ?? this.isProcessing,
+      isPostProcessing: isPostProcessing ?? this.isPostProcessing,
       isEndingGame: isEndingGame ?? this.isEndingGame,
       charIdToName: charIdToName ?? this.charIdToName,
       eventIdToName: eventIdToName ?? this.eventIdToName,
@@ -92,6 +100,7 @@ class GameState {
       debugState: debugState ?? this.debugState,
       shouldShowRating: shouldShowRating ?? this.shouldShowRating,
       fatalError: fatalError != null ? fatalError() : this.fatalError,
+      streamingSituation: streamingSituation != null ? streamingSituation() : this.streamingSituation,
       isWaiting: isWaiting ?? this.isWaiting,
       actionQueue: actionQueue ?? this.actionQueue,
       warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
@@ -150,49 +159,120 @@ class GameStateNotifier extends Notifier<GameState> {
     if (initialScene != null) _handleAudio(initialScene);
   }
 
-  /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달 (기존 REST API '/game/next' 호출).
+  /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달 (SSE 스트리밍).
   Future<void> applyAction({int? choiceId, String? customText}) async {
     if (state.isProcessing) return;
     state = state.copyWith(
       isProcessing: true,
+      isPostProcessing: false,
       fatalError: () => null,
       shouldShowRating: false,
+      streamingSituation: () => null,
     );
 
     try {
-      final res = await ref.read(apiClientProvider).nextTurn(
+      final stream = ref.read(apiClientProvider).nextTurnStream(
         state.sessionId,
         choiceId: choiceId,
         customText: customText,
       );
 
-      if (res['status'] == 'waiting') {
-        state = state.copyWith(isProcessing: false, isWaiting: true);
-        return;
+      Map<String, dynamic>? lastSceneData;
+
+      await for (final packet in stream) {
+        final type = packet['type'] as String?;
+
+        if (type == 'early_return') {
+          final data = packet['data'] as Map<String, dynamic>? ?? {};
+          if (data['status'] == 'waiting') {
+            state = state.copyWith(isProcessing: false, isWaiting: true);
+            return;
+          }
+          _handleAudio(data);
+          final scene = GameScene.fromJson(Map<String, dynamic>.from(data));
+          state = state.copyWith(
+            isProcessing: false,
+            currentScene: () => scene,
+            warningMessage: () => data['warning_message'] as String?,
+          );
+          return;
+        }
+
+        if (type == 'error') {
+          throw ApiException(500, packet['message']?.toString() ?? 'Unknown error');
+        }
+
+        // SplitStreamPacket 처리
+        final outputMode = packet['outputMode'] as String?;
+        final status = packet['status'] as String?;
+
+        if (outputMode == 'SITUATION') {
+          final content = packet['content'] as String? ?? '';
+          state = state.copyWith(streamingSituation: () => content);
+          if (status == 'success') {
+            lastSceneData = {...?lastSceneData, 'situation': content};
+          }
+        } else if (outputMode == 'OUTCOME' && status == 'success') {
+          lastSceneData = {...?lastSceneData, 'outcome_description': packet['content'] ?? ''};
+        } else if (outputMode == 'DIALOG' && status == 'success') {
+          lastSceneData = {...?lastSceneData, 'dialogue': packet['content'] ?? []};
+        } else if (outputMode == 'CHOICE' && status == 'success') {
+          lastSceneData = {...?lastSceneData, 'choices': packet['content'] ?? []};
+        } else if (outputMode == 'STATUS' && status == 'success') {
+          // status data는 디버그용으로만 보관
+        }
+
+        if (type == 'post_processing') {
+          state = state.copyWith(isPostProcessing: true);
+        }
+
+        if (type == 'complete') {
+          final data = packet['data'] as Map<String, dynamic>?;
+          if (data != null) {
+            _handleAudio(data);
+            final scene = GameScene.fromJson(Map<String, dynamic>.from(data));
+            state = state.copyWith(
+              isProcessing: false,
+              isPostProcessing: false,
+              streamingSituation: () => null,
+              currentScene: () => scene,
+              knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
+              shouldShowRating: data['should_show_rating'] as bool? ?? false,
+              warningMessage: () => data['warning_message'] as String?,
+              isFreePlay: data['free_play'] as bool? ?? state.isFreePlay,
+              isGameClear: data['game_clear'] as bool? ?? state.isGameClear,
+              endingStory: () => data['ending_story'] as String?,
+              debugState: data['debug'] as Map<String, dynamic>? ?? state.debugState,
+            );
+          } else {
+            state = state.copyWith(
+              isProcessing: false,
+              isPostProcessing: false,
+              streamingSituation: () => null,
+            );
+          }
+          return;
+        }
       }
 
-      _handleAudio(res);
-
-      GameScene? scene = state.currentScene;
-      if (res['scene_id'] != null || res['situation'] != null) {
-        scene = GameScene.fromJson(Map<String, dynamic>.from(res));
-      }
-
+      // 스트림이 complete 없이 종료된 경우
       state = state.copyWith(
         isProcessing: false,
-        isWaiting: false,
-        currentScene: () => scene,
-        knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
-        shouldShowRating: res['should_show_rating'] as bool? ?? false,
-        warningMessage: () => res['warning_message'] as String?,
-        isFreePlay: res['free_play'] as bool? ?? state.isFreePlay,
-        isGameClear: res['game_clear'] as bool? ?? state.isGameClear,
-        endingStory: () => res['ending_story'] as String?,
-        debugState: res['debug'] as Map<String, dynamic>? ?? state.debugState,
+        isPostProcessing: false,
+        streamingSituation: () => null,
+      );
+    } on ApiException catch (e) {
+      state = state.copyWith(
+        isProcessing: false,
+        isPostProcessing: false,
+        streamingSituation: () => null,
+        fatalError: () => _classifyApiError(e),
       );
     } catch (e) {
       state = state.copyWith(
         isProcessing: false,
+        isPostProcessing: false,
+        streamingSituation: () => null,
         fatalError: () => e is DioException
             ? _classifyError(e)
             : GameErrorType.network,
@@ -303,12 +383,16 @@ class GameStateNotifier extends Notifier<GameState> {
     }
   }
 
+  GameErrorType _classifyApiError(ApiException e) {
+    if (e.statusCode == 402) return GameErrorType.insufficientCoin;
+    if (e.statusCode == 403) return GameErrorType.firstPolicyRejected;
+    if (e.statusCode == 429) return GameErrorType.rateLimit;
+    return GameErrorType.network;
+  }
+
   GameErrorType _classifyError(DioException e) {
     if (e.error is ApiException) {
-      final code = (e.error as ApiException).statusCode;
-      if (code == 402) return GameErrorType.insufficientCoin;
-      if (code == 403) return GameErrorType.firstPolicyRejected;
-      if (code == 429) return GameErrorType.rateLimit;
+      return _classifyApiError(e.error as ApiException);
     }
     return GameErrorType.network;
   }
