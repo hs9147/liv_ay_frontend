@@ -71,6 +71,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   // 다음 턴 요청 횟수 — N턴마다 전면 광고 표시에 사용 (세션 진입 시마다 0부터 재계산)
   int _turnCount = 0;
   static const int _interstitialAdTurnInterval = 5;
+  // 이미 표시한 경고 메시지 추적 (중복 표시 방지)
+  final Set<String> _shownWarnings = {};
 
   @override
   void initState() {
@@ -1150,7 +1152,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         _showRatingDialogSafe();
       }
       final warning = next.warningMessage;
-      if (warning != null && warning != prev?.warningMessage) {
+      if (warning != null && !_shownWarnings.contains(warning)) {
+        _shownWarnings.add(warning);
         _showWarningBanner(warning);
         ref.read(gameStateProvider.notifier).clearWarning();
       }

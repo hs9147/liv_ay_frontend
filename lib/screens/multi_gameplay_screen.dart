@@ -99,6 +99,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
   final Set<String> _resolvedVoteIds = {};
+  final Set<String> _shownWarnings = {}; // 이미 표시한 경고 메시지 추적
   bool _isGeneratingMedia = false;
   bool _isGeneratingVideo = false;
   String _selectedStyle = 'anime';
@@ -902,7 +903,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         ref.read(multiGameProvider.notifier).clearError();
       }
       final warning = next.warningMessage;
-      if (warning != null && warning != prev?.warningMessage && mounted) {
+      if (warning != null && !_shownWarnings.contains(warning) && mounted) {
+        _shownWarnings.add(warning);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(

@@ -1985,6 +1985,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildMyWorksSection() {
     if (!isLoggedIn()) return const SizedBox.shrink();
 
+    final maxSlots = ref.read(userProvider).writingSlotLimit;
+
     // 로딩 중
     if (_myWorksLoading) {
       return Column(
@@ -2007,7 +2009,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               scrollDirection: Axis.horizontal,
-              itemCount: 3,
+              itemCount: maxSlots > 0 ? maxSlots : 3,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, i) => Container(
                 width: 140,
@@ -2024,9 +2026,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    // 작품이 없으면 숨김
-    if (_myRegisteredWorks.isEmpty) return const SizedBox.shrink();
-
+    // 데이터 로드 완료 - 빈 슬롯 포함해서 표시
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2047,10 +2047,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             scrollDirection: Axis.horizontal,
-            itemCount: _myRegisteredWorks.length,
+            itemCount: maxSlots,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, i) =>
-                _buildMyWorkCard(_myRegisteredWorks[i]),
+            itemBuilder: (context, i) {
+              if (i < _myRegisteredWorks.length) {
+                return _buildMyWorkCard(_myRegisteredWorks[i]);
+              } else {
+                return _buildEmptyWorkSlotCard(i + 1);
+              }
+            },
           ),
         ),
         const SizedBox(height: 24),
@@ -2231,6 +2236,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyWorkSlotCard(int slotNumber) {
+    return Container(
+      width: 140,
+      decoration: BoxDecoration(
+        color: context.colors.cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.divider),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.add_circle_outline, color: context.colors.textHint, size: 32),
+          const SizedBox(height: 8),
+          Text(
+            '${AppLocalizations.of(context).homeEmptySlotLabel} $slotNumber',
+            style: TextStyle(color: context.colors.textHint, fontSize: 11),
           ),
         ],
       ),
