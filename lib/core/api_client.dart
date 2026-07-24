@@ -68,6 +68,61 @@ String _generateIdempotencyKey(String? uid) {
   return '${uid ?? 'anon'}:$random';
 }
 
+// 응답 검증: 게임 API 응답이 필수 필드를 포함하는지 확인
+bool _validateGameResponse(Map<String, dynamic>? response, String apiName) {
+  if (response == null) {
+    debugPrint('❌ [$apiName] Response is null');
+    return false;
+  }
+
+  // 공통 검증: 에러 응답이 아닌지 확인
+  if (response.containsKey('error') || response.containsKey('blocked')) {
+    // 정상적인 에러 응답 (차단, 경고 등)
+    return true;
+  }
+
+  // API별 필수 필드 검증
+  switch (apiName) {
+    case 'startGame':
+    case 'startMultiGame':
+      // 게임 시작: session_id 또는 status 필수
+      if (!response.containsKey('session_id') && !response.containsKey('status')) {
+        debugPrint('❌ [$apiName] Missing session_id or status');
+        return false;
+      }
+      break;
+
+    case 'nextScene':
+    case 'submitMultiAction':
+      // 다음 장면: waiting 또는 queued 또는 display_scene 있어야 함
+      if (!response.containsKey('waiting') &&
+          !response.containsKey('queued') &&
+          !response.containsKey('display_scene') &&
+          !response.containsKey('scene')) {
+        debugPrint('❌ [$apiName] Missing required fields (waiting/queued/scene)');
+        return false;
+      }
+      break;
+
+    case 'generateImage':
+    case 'generateVideo':
+      // 미디어 생성: image_url 또는 video_url 필수
+      if (!response.containsKey('image_url') &&
+          !response.containsKey('video_url') &&
+          !response.containsKey('generation_id')) {
+        debugPrint('❌ [$apiName] Missing media url or generation_id');
+        return false;
+      }
+      break;
+
+    default:
+      // 기타 API는 응답이 있으면 통과
+      break;
+  }
+
+  return true;
+}
+
 class ApiClient {
   // 백엔드 주소는 --dart-define=API_BASE_URL=https://... 로 주입한다(모든 환경 최우선).
   // 미지정 시 디버그 폴백: Android 에뮬레이터는 호스트 루프백(10.0.2.2), 그 외(웹/데스크톱/
@@ -97,7 +152,8 @@ class ApiClient {
             BaseOptions(
               baseUrl: baseUrl,
               connectTimeout: const Duration(seconds: 60),
-              receiveTimeout: const Duration(seconds: 120),
+              // 비동기 패턴: API는 즉시 응답, 장면 생성은 백그라운드 + SSE
+              receiveTimeout: const Duration(seconds: 60),
               responseType: ResponseType.json,
             ),
           ),
@@ -122,6 +178,49 @@ class ApiClient {
           options.headers['Idempotency-Key'] = key;
         }
         return handler.next(options);
+      },
+      onResponse: (response, handler) async {
+        // 응답 검증: Idempotent 경로인 경우 필수 필드 확인
+        final requestOptions = response.requestOptions;
+        if (requestOptions.method == 'POST' &&
+            _isIdempotentPath(requestOptions.path) &&
+            response.statusCode == 200) {
+
+          // API 이름 추출 (디버깅용)
+          final apiName = requestOptions.path.split('/').last;
+          final responseData = response.data is Map<String, dynamic>
+              ? response.data as Map<String, dynamic>
+              : null;
+
+          // 응답 검증 실패 시 재시도 (1회만)
+          final alreadyValidated = requestOptions.extra['validated'] == true;
+          if (!_validateGameResponse(responseData, apiName) && !alreadyValidated) {
+            debugPrint('⚠️ [$apiName] Response validation failed, retrying with same Idempotency-Key...');
+            requestOptions.extra['validated'] = true;
+
+            try {
+              // 동일한 Idempotency-Key로 재요청 (백엔드 캐시에서 가져옴)
+              await Future.delayed(const Duration(milliseconds: 500));
+              final retryResponse = await _dio.fetch(requestOptions);
+
+              // 재시도 응답 검증
+              final retryData = retryResponse.data is Map<String, dynamic>
+                  ? retryResponse.data as Map<String, dynamic>
+                  : null;
+
+              if (_validateGameResponse(retryData, apiName)) {
+                debugPrint('✅ [$apiName] Retry successful, response validated');
+                return handler.resolve(retryResponse);
+              } else {
+                debugPrint('❌ [$apiName] Retry validation failed, using original response');
+              }
+            } catch (e) {
+              debugPrint('❌ [$apiName] Retry failed: $e');
+            }
+          }
+        }
+
+        return handler.next(response);
       },
       onError: (DioException e, handler) async {
         final statusCode = e.response?.statusCode;
@@ -1076,7 +1175,10 @@ class ApiClient {
     if (choiceId != null) body['choice_id'] = choiceId;
     if (customText != null && customText.isNotEmpty)
       body['custom_text'] = customText;
-    return await _post('/multi/$instanceId/party/$partyId/next', data: body);
+    return await _post(
+      '/multi/$instanceId/party/$partyId/next',
+      data: body,
+    );
   }
 
   Future<Map<String, dynamic>> processMultiTimeout(

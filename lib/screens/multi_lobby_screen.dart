@@ -57,6 +57,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
   late String _contentId = widget.contentId;
   bool _joiningByCode = false;
   String? _joinError;
+  bool _startingGame = false; // 게임 시작 중 (첫 장면 생성 대기)
 
   // 방 설정 기본값
   String _gameMode = 'sync';
@@ -195,6 +196,8 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     final partyId = room.myPartyId(uid);
     if (partyId == null) return;
 
+    setState(() => _startingGame = true);
+
     try {
       // 게임 시작 API 호출 (에러 발생 시 화면 전환하지 않음)
       await ref.read(multiGameProvider.notifier).startGame();
@@ -205,6 +208,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     } catch (e) {
       // 에러 발생 시 스낵바 표시
       if (!mounted) return;
+      setState(() => _startingGame = false);
       final error = ref.read(multiGameProvider).error;
       final message = error?.localizedMessage(context) ??
           AppLocalizations.of(context).multiLobbyRoomCreateError;
@@ -421,9 +425,9 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     });
 
     return PopScope(
-      canPop: room == null,
+      canPop: room == null && !_startingGame,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && room != null) {
+        if (!didPop && room != null && !_startingGame) {
           ref.read(multiGameProvider.notifier).leaveRoom();
         }
       },
@@ -434,7 +438,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           leading: room != null
               ? IconButton(
                   icon: Icon(Icons.arrow_back, color: context.colors.iconPrimary),
-                  onPressed: () => ref.read(multiGameProvider.notifier).leaveRoom(),
+                  onPressed: _startingGame ? null : () => ref.read(multiGameProvider.notifier).leaveRoom(),
                 )
               : null,
           title: Column(
@@ -458,22 +462,30 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
             if (room != null) ...[
               IconButton(
                 icon: Icon(Icons.notifications_outlined, color: context.colors.iconSecondary),
-                onPressed: () => _showNotificationSheet(room.instanceId),
+                onPressed: _startingGame ? null : () => _showNotificationSheet(room.instanceId),
               ),
               IconButton(
                 icon: Icon(Icons.copy, color: context.colors.iconSecondary),
                 tooltip: AppLocalizations.of(context).multiLobbyInviteTooltip,
-                onPressed: () => _copyCode(room.roomCode),
+                onPressed: _startingGame ? null : () => _copyCode(room.roomCode),
               ),
               IconButton(
                 icon: Icon(Icons.share_outlined, color: context.colors.iconSecondary),
                 tooltip: AppLocalizations.of(context).multiLobbyInviteShareTooltip,
-                onPressed: () => _shareInvite(room.roomCode),
+                onPressed: _startingGame ? null : () => _shareInvite(room.roomCode),
               ),
             ],
           ],
         ),
-        body: _buildBody(state, room),
+        body: Stack(
+          children: [
+            _buildBody(state, room),
+            if (_startingGame)
+              GameStartingOverlay(
+                coverImageUrl: _contentThumbnailUrl.isNotEmpty ? _contentThumbnailUrl : null,
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:js' as js;
+import 'dart:js' as js if (dart.library.html) 'dart:js';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
