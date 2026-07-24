@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../core/api_client.dart';
 import '../core/app_globals.dart';
-import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'toss_payment_service.dart';
@@ -25,15 +24,10 @@ class PurchaseManager {
   }
 
   Future<void> buyProduct(String productId) async {
-    // 웹: 토스 결제 (로그인 필수)
+    // 웹: 토스 결제
     if (kIsWeb) {
       final context = navigatorKey.currentContext;
       if (context == null) return;
-
-      // 로그인 확인
-      if (!await ensureLoggedIn()) {
-        return;
-      }
 
       try {
         final tossService = TossPaymentService(apiClient);
