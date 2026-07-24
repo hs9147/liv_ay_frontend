@@ -780,6 +780,44 @@ class ApiClient {
     );
   }
 
+  // Toss Payments (웹 결제)
+  Future<Map<String, dynamic>> tossPreparePayment(String productId) async {
+    return await _post(
+      '/credit/toss-prepare',
+      data: {'product_id': productId},
+    );
+  }
+
+  Future<Map<String, dynamic>> tossConfirmPayment(
+    String orderId,
+    String paymentKey,
+    int amount,
+  ) async {
+    return await _post(
+      '/credit/toss-confirm',
+      data: {
+        'order_id': orderId,
+        'payment_key': paymentKey,
+        'amount': amount,
+      },
+    );
+  }
+
+  // 환불
+  Future<Map<String, dynamic>> refundGem(String orderId, {String? reason}) async {
+    return await _post(
+      '/credit/refund-gem',
+      data: {'order_id': orderId, if (reason != null) 'reason': reason},
+    );
+  }
+
+  Future<Map<String, dynamic>> cancelSubscription({String? subscriptionId}) async {
+    return await _post(
+      '/credit/subscription/cancel',
+      data: {if (subscriptionId != null) 'subscription_id': subscriptionId},
+    );
+  }
+
   Future<Map<String, dynamic>> getTransactions(int page) async =>
       await _get('/credit/transactions', query: {'page': page, 'size': 20});
   Future<Map<String, dynamic>> getRevenue() async =>

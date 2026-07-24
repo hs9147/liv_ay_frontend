@@ -601,6 +601,8 @@ class AppLocalizations {
   String get storeAdSectionTitle => _t('storeAdSectionTitle');
   String get storeGemExchangeTitle => _t('storeGemExchangeTitle');
   String get storeGemPackagesTitle => _t('storeGemPackagesTitle');
+  String get storeRefundPolicyNotice => _t('storeRefundPolicyNotice');
+  String get storeRefundPolicyTitle => _t('storeRefundPolicyTitle');
   String get storeProSubscriptionTitle => _t('storeProSubscriptionTitle');
   String get storeProCashStoreTitle => _t('storeProCashStoreTitle');
   String get storeProCashStoreSubtitle => _t('storeProCashStoreSubtitle');
@@ -1682,6 +1684,8 @@ class AppLocalizations {
     'storeAdSectionTitle': '🎥 광고 보고 무료 코인',
     'storeGemExchangeTitle': '🔄 보석 → 코인 교환 (1보석 = 50코인)',
     'storeGemPackagesTitle': '💎 보석 패키지 구매',
+    'storeRefundPolicyNotice': '구매 후 7일 이내, 미사용 시 환불 가능 (자세히 보기)',
+    'storeRefundPolicyTitle': '청약철회 및 환불 정책',
     'storeProSubscriptionTitle': '👑 PRO 구독',
     'storeProCashStoreTitle': '💰 PRO 크리에이터 전용 캐시 상점',
     'storeProCashStoreSubtitle': '콘텐츠 수익으로 받은 캐시로 보석/코인을 구매할 수 있습니다.',
@@ -3183,6 +3187,8 @@ class AppLocalizations {
     'storeAdSectionTitle': '🎥 Free Coins from Ads',
     'storeGemExchangeTitle': '🔄 Gems → Coins (1 Gem = 50 Coins)',
     'storeGemPackagesTitle': '💎 Gem Packages',
+    'storeRefundPolicyNotice': 'Refundable within 7 days if unused (View Details)',
+    'storeRefundPolicyTitle': 'Refund Policy',
     'storeProSubscriptionTitle': '👑 PRO Subscription',
     'storeProCashStoreTitle': '💰 PRO Creator Cash Store',
     'storeProCashStoreSubtitle': 'Use content revenue cash to buy gems/coins.',
@@ -4728,6 +4734,8 @@ class AppLocalizations {
     'storeAdSectionTitle': '🎥 広告でコイン獲得',
     'storeGemExchangeTitle': '🔄 ジェム → コイン（1ジェム = 50コイン）',
     'storeGemPackagesTitle': '💎 ジェムパッケージ',
+    'storeRefundPolicyNotice': '購入後7日以内、未使用時は返金可能（詳細を見る）',
+    'storeRefundPolicyTitle': '返金ポリシー',
     'storeProSubscriptionTitle': '👑 PROサブスクリプション',
     'storeProCashStoreTitle': '💰 PROクリエイターキャッシュストア',
     'storeProCashStoreSubtitle': 'コンテンツ収益キャッシュでジェム・コインを購入。',
@@ -6227,6 +6235,8 @@ class AppLocalizations {
     'storeAdSectionTitle': '🎥 看广告获得金币',
     'storeGemExchangeTitle': '🔄 宝石 → 金币（1宝石 = 50金币）',
     'storeGemPackagesTitle': '💎 宝石套餐',
+    'storeRefundPolicyNotice': '购买后7天内未使用可退款（查看详情）',
+    'storeRefundPolicyTitle': '退款政策',
     'storeProSubscriptionTitle': '👑 PRO订阅',
     'storeProCashStoreTitle': '💰 PRO创作者现金商店',
     'storeProCashStoreSubtitle': '使用内容收益现金购买宝石/金币。',

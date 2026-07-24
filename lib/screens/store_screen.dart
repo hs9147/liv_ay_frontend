@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api_client.dart';
 import '../core/auth_guard.dart';
@@ -110,10 +111,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   Future<void> _purchaseShopItem(Map<String, dynamic> item) async {
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;
-    if (!ref.read(userProvider).isPhoneVerified) {
-      _showPhoneRequiredDialog();
-      return;
-    }
     final itemId = item['item_id'] as String? ?? '';
     final name = item['name'] as String? ?? '';
     final gemCost = item['gem_cost'] as int? ?? 0;
@@ -260,10 +257,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
   Future<void> _buyCashProduct(String type, int amount, int cashCost) async {
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;
-    if (!ref.read(userProvider).isPhoneVerified) {
-      _showPhoneRequiredDialog();
-      return;
-    }
     final label = type.startsWith('gem')
         ? AppLocalizations.of(context).storePurchaseGemLabel('$amount')
         : AppLocalizations.of(context).storePurchaseCoinLabel('$amount');
@@ -397,6 +390,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
             ),
             const SizedBox(height: 12),
             _buildProductsSection(),
+            const SizedBox(height: 12),
+            _buildRefundPolicyNotice(),
             const SizedBox(height: 28),
             _buildSectionTitle(
               AppLocalizations.of(context).storeProSubscriptionTitle,
@@ -416,7 +411,83 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               const SizedBox(height: 12),
               _buildProCashStore(),
             ],
+            const SizedBox(height: 28),
+            _buildRefundPolicyLink(),
             const SizedBox(height: 40),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRefundPolicyNotice() {
+    return GestureDetector(
+      onTap: () async {
+        final url = Uri.parse('https://cho-fam.web.app/liv-ay/refund-policy.html');
+        if (await canLaunchUrl(url)) {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: context.colors.cardBg.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, color: context.colors.textTertiary, size: 16),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).storeRefundPolicyNotice,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            Icon(Icons.chevron_right, color: context.colors.textDisabled, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRefundPolicyLink() {
+    return GestureDetector(
+      onTap: () async {
+        final url = Uri.parse('https://cho-fam.web.app/liv-ay/refund-policy.html');
+        if (await canLaunchUrl(url)) {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.colors.cardBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.colors.divider),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.policy, color: context.colors.textSecondary, size: 20),
+                const SizedBox(width: 12),
+                Text(
+                  AppLocalizations.of(context).storeRefundPolicyTitle,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+            Icon(Icons.open_in_new, color: context.colors.textTertiary, size: 18),
           ],
         ),
       ),
@@ -731,11 +802,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     final isPopular = product['is_popular'] == true;
 
     return GestureDetector(
-      onTap: () {
-        if (!ref.read(userProvider).isPhoneVerified) {
-          _showPhoneRequiredDialog();
-          return;
-        }
+      onTap: () async {
+        // 웹: 토스 결제 (비회원 접근 가능, confirm 시 로그인 필요)
+        // 모바일: IAP (로그인 필요)
         purchaseManager.buyProduct(productId);
       },
       child: Container(
@@ -801,10 +870,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       onTap: () async {
         if (!await ensureLoggedIn()) return;
         if (!mounted) return;
-        if (!user.isPhoneVerified) {
-          _showPhoneRequiredDialog();
-          return;
-        }
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const ProSubscriptionScreen()),
