@@ -645,30 +645,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ).ignore();
 
-      // 스트리밍으로 게임 시작
-      String? sessionId;
-      Map<String, dynamic>? firstScene;
-
-      final stream = apiClient.startGameStream(
+      // REST API로 게임 시작
+      final result = await apiClient.startGame(
         contentId,
         1,
         isMyContent: isMyContent,
       );
 
-      await for (final packet in stream) {
-        final type = packet['type'] as String?;
-
-        if (type == 'error') {
-          throw Exception(packet['message']?.toString() ?? 'Unknown error');
-        }
-
-        if (type == 'complete') {
-          final data = packet['data'] as Map<String, dynamic>?;
-          sessionId = data?['session_id'] as String?;
-          firstScene = data?['first_scene'] as Map<String, dynamic>?;
-          break;
-        }
-      }
+      final sessionId = result['session_id'] as String?;
+      var firstScene = result['first_scene'] as Map<String, dynamic>?;
 
       if (sessionId == null || sessionId.isEmpty) {
         throw Exception('Session ID not received');
