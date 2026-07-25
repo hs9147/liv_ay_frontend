@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -293,76 +292,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           ),
         ],
       ),
-    );
-  }
-
-  // ── 스트리밍 박스 (애니메이션) ────────────────────────────────
-
-  Widget _buildStreamingBox({
-    required String content,
-    String? streamingContent,
-    required double textBoxAlpha,
-    required TextStyle style,
-    EdgeInsets? padding,
-    BoxDecoration? decoration,
-    required bool isProcessing,
-  }) {
-    final isLoading = isProcessing && (streamingContent == null || streamingContent.isEmpty);
-    final displayContent = isLoading ? '· · ·' : (streamingContent ?? content);
-
-    // 응답 도착 시 탱탱 튀는 애니메이션
-    final hasContent = displayContent.isNotEmpty && displayContent != '· · ·';
-
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(displayContent),  // 내용 변경 시 애니메이션 재시작
-      duration: const Duration(milliseconds: 600),
-      tween: Tween(begin: 0.0, end: 1.0),
-      curve: Curves.elasticOut,  // 탱탱 튀는 효과
-      builder: (context, animationValue, child) {
-        // 응답 도착 시에만 애니메이션 (scale 1.0 → 1.1 → 1.0)
-        final scale = hasContent && !isLoading
-            ? 1.0 + (math.sin(animationValue * math.pi) * 0.05)
-            : 1.0;
-
-        return Transform.scale(
-          scale: scale,
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: decoration ??
-                BoxDecoration(
-                  color: context.colors.scaffoldBg.withValues(
-                    alpha: isLoading ? 0.3 : textBoxAlpha,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                  border: isLoading
-                      ? Border.all(
-                          color: context.colors.divider.withValues(alpha: 0.5),
-                          style: BorderStyle.solid,
-                          width: 1,
-                        )
-                      : null,
-                ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Container(
-                key: ValueKey(isLoading ? 'loading' : displayContent),
-                padding: padding ?? const EdgeInsets.all(12),
-                child: Text(
-                  displayContent,
-                  style: isLoading
-                      ? style.copyWith(
-                          color: context.colors.textDisabled,
-                          fontSize: (style.fontSize ?? 14) + 2,
-                          letterSpacing: 4,
-                        )
-                      : style,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -1307,45 +1236,54 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Situation (스트리밍 또는 완료)
-                              _buildStreamingBox(
-                                content: activeScene.situation,
-                                streamingContent: gameState.streamingSituation,
-                                textBoxAlpha: textBoxAlpha,
-                                style: TextStyle(
-                                  color: context.colors.textSecondary,
-                                  fontStyle: FontStyle.italic,
+                              // Situation
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: context.colors.scaffoldBg.withValues(alpha: textBoxAlpha),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                isProcessing: gameState.isProcessing,
+                                child: Text(
+                                  activeScene.situation,
+                                  style: TextStyle(
+                                    color: context.colors.textSecondary,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
 
-                              // Outcome (스트리밍 또는 완료)
-                              _buildStreamingBox(
-                                content: activeScene.outcomeDescription ?? '',
-                                streamingContent: gameState.streamingOutcome,
-                                textBoxAlpha: textBoxAlpha,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: context.colors.scaffoldBg.withValues(
-                                    alpha: textBoxAlpha,
+                              // Outcome (null이면 숨김)
+                              if (activeScene.outcomeDescription != null &&
+                                  activeScene.outcomeDescription!.isNotEmpty)
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: context.colors.warning.withValues(
-                                      alpha: 0.3,
+                                  decoration: BoxDecoration(
+                                    color: context.colors.scaffoldBg.withValues(
+                                      alpha: textBoxAlpha,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: context.colors.warning.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
+                                  child: Text(
+                                    activeScene.outcomeDescription!,
+                                    style: TextStyle(
+                                      color: context.colors.warning,
+                                      fontSize: 13,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                                style: TextStyle(
-                                  color: context.colors.warning,
-                                  fontSize: 13,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                                isProcessing: gameState.isProcessing,
-                              ),
 
                               if (activeScene.dialogue.isNotEmpty)
                                 Container(
