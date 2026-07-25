@@ -7,8 +7,13 @@ import '../l10n/app_localizations.dart';
 /// 싱글: 전체 화면(GameStartingScreen)으로, 멀티: 기존 화면 Stack 위에 겹쳐 사용.
 class GameStartingOverlay extends StatelessWidget {
   final String? coverImageUrl;
+  final bool isResume;  // 이어하기 여부
 
-  const GameStartingOverlay({super.key, this.coverImageUrl});
+  const GameStartingOverlay({
+    super.key,
+    this.coverImageUrl,
+    this.isResume = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,9 @@ class GameStartingOverlay extends StatelessWidget {
               CircularProgressIndicator(color: context.colors.accent),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).gameFirstSceneLoading,
+                isResume
+                    ? AppLocalizations.of(context).gameResumeLoading
+                    : AppLocalizations.of(context).gameFirstSceneLoading,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontSize: 15),
               ),
@@ -46,13 +53,21 @@ class GameStartingOverlay extends StatelessWidget {
 /// 싱글플레이 게임 시작 시 첫 장면 생성 완료 전까지 표시하는 전체 화면.
 class GameStartingScreen extends StatelessWidget {
   final String? coverImageUrl;
+  final bool isResume;
 
-  const GameStartingScreen({super.key, this.coverImageUrl});
+  const GameStartingScreen({
+    super.key,
+    this.coverImageUrl,
+    this.isResume = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GameStartingOverlay(coverImageUrl: coverImageUrl),
+      body: GameStartingOverlay(
+        coverImageUrl: coverImageUrl,
+        isResume: isResume,
+      ),
     );
   }
 }

@@ -753,20 +753,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
 
-    // 첫장면 시작 시와 동일한 GameStartingScreen 로딩 연출 화면을 표시한다.
+    // 이어하기 로딩 화면 표시
     bool startingScreenPushed = false;
     if (mounted) {
       startingScreenPushed = true;
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => GameStartingScreen(coverImageUrl: coverImageUrl),
+          builder: (_) => GameStartingScreen(
+            coverImageUrl: coverImageUrl,
+            isResume: true,  // 이어하기 모드
+          ),
         ),
       ).ignore();
     }
 
+    // 최소 1초 로딩 연출
+    await Future.delayed(const Duration(milliseconds: 1000));
+
     if (startingScreenPushed && mounted) {
-      Navigator.pop(context); // 첫 장면 준비 연출 화면 닫기
+      Navigator.pop(context); // 로딩 화면 닫기
     }
 
     if (!mounted) return;

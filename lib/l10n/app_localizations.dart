@@ -411,6 +411,7 @@ class AppLocalizations {
   String get homeMultiSessionJoinFailed => _t('homeMultiSessionJoinFailed');
   String get homeGameStartFailed => _t('homeGameStartFailed');
   String get gameFirstSceneLoading => _t('gameFirstSceneLoading');
+  String get gameResumeLoading => _t('gameResumeLoading');
   String get homeNameChoiceTitle => _t('homeNameChoiceTitle');
   String get homeNameChoiceNickname => _t('homeNameChoiceNickname');
   String get homeNameChoiceCharacter => _t('homeNameChoiceCharacter');
@@ -1513,6 +1514,7 @@ class AppLocalizations {
     'homeMultiSessionJoinFailed': '세션 참여에 실패했습니다.',
     'homeGameStartFailed': '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     'gameFirstSceneLoading': 'LIV-AY가 첫 장면을 준비하고 있습니다...',
+    'gameResumeLoading': 'LIV-AY가 기억을 되찾고 있습니다...',
     'homeNameChoiceTitle': '이름 선택',
     'homeNameChoiceNickname': '닉네임',
     'homeNameChoiceCharacter': '캐릭터 이름',
@@ -3010,6 +3012,7 @@ class AppLocalizations {
     'homeMultiSessionJoinFailed': 'Failed to join session.',
     'homeGameStartFailed': 'Failed to start game. Please try again.',
     'gameFirstSceneLoading': 'LIV-AY is preparing the first scene...',
+    'gameResumeLoading': 'LIV-AY is recalling memories...',
     'homeNameChoiceTitle': 'Choose Your Name',
     'homeNameChoiceNickname': 'Nickname',
     'homeNameChoiceCharacter': "Character's Name",
@@ -4562,6 +4565,7 @@ class AppLocalizations {
     'homeMultiSessionJoinFailed': 'セッションへの参加に失敗しました。',
     'homeGameStartFailed': 'ゲームの開始に失敗しました。再試行してください。',
     'gameFirstSceneLoading': 'LIV-AYが最初のシーンを準備しています...',
+    'gameResumeLoading': 'LIV-AYが記憶を取り戻しています...',
     'homeNameChoiceTitle': '名前を選択',
     'homeNameChoiceNickname': 'ニックネーム',
     'homeNameChoiceCharacter': 'キャラクターの名前',
@@ -6065,6 +6069,7 @@ class AppLocalizations {
     'homeMultiSessionJoinFailed': '加入会话失败。',
     'homeGameStartFailed': '游戏启动失败，请重试。',
     'gameFirstSceneLoading': 'LIV-AY正在准备第一个场景...',
+    'gameResumeLoading': 'LIV-AY正在恢复记忆...',
     'homeNameChoiceTitle': '选择称呼',
     'homeNameChoiceNickname': '昵称',
     'homeNameChoiceCharacter': '角色姓名',
