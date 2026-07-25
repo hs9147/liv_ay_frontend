@@ -439,17 +439,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                         ),
                       ),
                     ),
-                    Text(
-                      ref.read(gameStateProvider).isFreePlay
-                          ? '🪙5'
-                          : AppLocalizations.of(context).gameChoiceCost,
-                      style: TextStyle(
-                        color: disabled
-                            ? context.colors.textDisabled
-                            : context.colors.textPrimary,
-                        fontSize: 11,
+                    if (isWaitingAI)
+                      Icon(
+                        Icons.check,
+                        size: 16,
+                        color: context.colors.success,
+                      )
+                    else
+                      Text(
+                        ref.read(gameStateProvider).isFreePlay
+                            ? '🪙5'
+                            : AppLocalizations.of(context).gameChoiceCost,
+                        style: TextStyle(
+                          color: disabled
+                              ? context.colors.textDisabled
+                              : context.colors.textPrimary,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -1504,19 +1511,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: IconButton(
-                              icon: isWaitingAI
-                                  ? SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: context.colors.textDisabled,
-                                      ),
-                                    )
-                                  : Icon(
-                                      Icons.send,
-                                      color: context.colors.accent,
-                                    ),
+                              icon: Icon(
+                                isWaitingAI ? Icons.check : Icons.send,
+                                color: isWaitingAI
+                                    ? context.colors.success
+                                    : context.colors.accent,
+                              ),
                               onPressed: isWaitingAI
                                   ? null
                                   : () {

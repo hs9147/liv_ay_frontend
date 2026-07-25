@@ -1267,10 +1267,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                                         _buildSceneView(
                                           displayScene,
                                           state.isWaiting,
-                                          showChoices:
-                                              !((myMember?.actionSubmitted ??
-                                                      false) ||
-                                                  state.isWaiting),
+                                          showChoices: true,  // 항상 선택지 표시
+                                          isSubmitted: myMember?.actionSubmitted ?? false,
                                         ),
                                       ],
                                     )
@@ -1497,6 +1495,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     GameScene scene,
     bool isWaiting, {
     bool showChoices = false,
+    bool isSubmitted = false,
   }) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -1581,55 +1580,65 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
               scene.choices!.isNotEmpty) ...[
             const SizedBox(height: 12),
             ...scene.choices!.map(
-              (c) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _submitting
-                        ? null
-                        : () => _submitChoice(c.id, c.text),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: context.colors.scaffoldBg.withValues(
-                        alpha: 0.50,
-                      ),
-                      disabledBackgroundColor: context.colors.scaffoldBg.withValues(
-                        alpha: 0.30,
-                      ),
-                      side: BorderSide(
-                        color: _submitting
-                            ? context.colors.divider
-                            : context.colors.border,
-                      ),
-                      foregroundColor: _submitting
-                          ? context.colors.border
-                          : context.colors.textPrimary,
-                      disabledForegroundColor: context.colors.textDisabled,
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(c.text)),
-                        const SizedBox(width: 8),
-                        Text(
-                          (ref.read(multiGameProvider).room?.isFreePlay ??
-                                  false)
-                              ? '🪙5'
-                              : AppLocalizations.of(context).gameChoiceCost,
-                          style: TextStyle(
-                            color: context.colors.textTertiary,
-                            fontSize: 12,
-                          ),
+              (c) {
+                final isDisabled = _submitting || isSubmitted || isWaiting;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: isDisabled
+                          ? null
+                          : () => _submitChoice(c.id, c.text),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: context.colors.scaffoldBg.withValues(
+                          alpha: 0.50,
                         ),
-                      ],
+                        disabledBackgroundColor: context.colors.scaffoldBg.withValues(
+                          alpha: 0.30,
+                        ),
+                        side: BorderSide(
+                          color: isDisabled
+                              ? context.colors.divider
+                              : context.colors.border,
+                        ),
+                        foregroundColor: isDisabled
+                            ? context.colors.border
+                            : context.colors.textPrimary,
+                        disabledForegroundColor: context.colors.textDisabled,
+                        alignment: Alignment.centerLeft,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(c.text)),
+                          const SizedBox(width: 8),
+                          if (isSubmitted || isWaiting)
+                            Icon(
+                              Icons.check,
+                              size: 16,
+                              color: context.colors.success,
+                            )
+                          else
+                            Text(
+                              (ref.read(multiGameProvider).room?.isFreePlay ??
+                                      false)
+                                  ? '🪙5'
+                                  : AppLocalizations.of(context).gameChoiceCost,
+                              style: TextStyle(
+                                color: context.colors.textTertiary,
+                                fontSize: 12,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
         ],
@@ -1762,65 +1771,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     bool isWaiting,
   ) {
     final alreadySubmitted = myMember?.actionSubmitted == true;
+    final isWaitingOrSubmitted = alreadySubmitted || isWaiting;
 
-    // 제출 완료 → 대기 상태
-    if (alreadySubmitted || isWaiting) {
-      final waitingMembers = party.activeMembers
-          .where((m) => !m.actionSubmitted)
-          .map(
-            (m) => room.roomPlayers[m.uid]?.nickname ?? m.uid.substring(0, 6),
-          )
-          .toList();
-      return Container(
-        color: context.colors.scaffoldBg,
-        padding: EdgeInsets.fromLTRB(
-          16,
-          12,
-          16,
-          12 + MediaQuery.of(context).padding.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 12,
-                  height: 12,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.5,
-                    color: context.colors.textTertiary,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  AppLocalizations.of(context).gameMultiActionSubmitted,
-                  style: TextStyle(color: context.colors.textTertiary),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-            if (waitingMembers.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                AppLocalizations.of(
-                  context,
-                ).gameMultiWaitingFor(waitingMembers.join(', ')),
-                style: TextStyle(
-                  color: context.colors.textDisabled,
-                  fontSize: 12,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-
-    // 입력 UI
-    return Container(
+    // 입력 UI (항상 표시)
+    return Stack(
+      children: [
+        Container(
       color: context.colors.scaffoldBg,
       padding: EdgeInsets.fromLTRB(
         16,
@@ -1884,13 +1840,79 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                           color: context.colors.border,
                         ),
                       )
-                    : Icon(Icons.send, color: context.colors.textSecondary),
-                onPressed: _submitting ? null : _submitCustomText,
+                    : Icon(
+                        isWaitingOrSubmitted ? Icons.check : Icons.send,
+                        color: isWaitingOrSubmitted
+                            ? context.colors.success
+                            : context.colors.textSecondary,
+                      ),
+                onPressed: _submitting || isWaitingOrSubmitted
+                    ? null
+                    : _submitCustomText,
               ),
             ],
           ),
         ],
       ),
+    ),
+        // 대기 중 오버레이
+        if (isWaitingOrSubmitted)
+          Positioned.fill(
+            child: Container(
+              color: context.colors.scaffoldBg.withValues(alpha: 0.95),
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 12,
+                        height: 12,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.5,
+                          color: context.colors.textTertiary,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        AppLocalizations.of(context).gameMultiActionSubmitted,
+                        style: TextStyle(color: context.colors.textTertiary),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                  if (alreadySubmitted) ...[
+                    const SizedBox(height: 4),
+                    Builder(
+                      builder: (context) {
+                        final waitingMembers = party.activeMembers
+                            .where((m) => !m.actionSubmitted)
+                            .map(
+                              (m) => room.roomPlayers[m.uid]?.nickname ??
+                                  m.uid.substring(0, 6),
+                            )
+                            .toList();
+                        if (waitingMembers.isEmpty) return const SizedBox.shrink();
+                        return Text(
+                          AppLocalizations.of(context)
+                              .gameMultiWaitingFor(waitingMembers.join(', ')),
+                          style: TextStyle(
+                            color: context.colors.textDisabled,
+                            fontSize: 12,
+                          ),
+                          textAlign: TextAlign.center,
+                        );
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 
