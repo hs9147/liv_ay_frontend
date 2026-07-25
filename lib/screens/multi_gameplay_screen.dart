@@ -1769,9 +1769,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
     final isWaitingOrSubmitted = alreadySubmitted || isWaiting;
 
     // 입력 UI (항상 표시)
-    return Stack(
-      children: [
-        Container(
+    return Container(
       color: context.colors.scaffoldBg,
       padding: EdgeInsets.fromLTRB(
         16,
@@ -1782,83 +1780,21 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              IconButton(
-                icon: Icon(
-                  Icons.contacts_outlined,
-                  color: _submitting
-                      ? context.colors.border
-                      : context.colors.textSecondary,
-                ),
-                tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
-                onPressed: _submitting
-                    ? null
-                    : () => _showContactsPicker(party, room),
-              ),
-              Expanded(
-                child: TextField(
-                  controller: _inputController,
-                  enabled: !_submitting,
-                  style: TextStyle(color: context.colors.textPrimary),
-                  // 입력 내용만큼 입력창이 늘어나도록(최대 5줄) 멀티라인 처리
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
-                  minLines: 1,
-                  maxLines: 5,
-                  decoration: InputDecoration(
-                    hintText: AppLocalizations.of(
-                      context,
-                    ).gameMultiCustomInputHint,
-                    hintStyle: TextStyle(color: context.colors.textDisabled),
-                    filled: true,
-                    fillColor: context.colors.divider,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                  ),
+          // 대기 중 메시지 (입력창 위)
+          if (isWaitingOrSubmitted)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              decoration: BoxDecoration(
+                color: context.colors.scaffoldBg.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: context.colors.divider,
+                  width: 1,
                 ),
               ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: _submitting
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: context.colors.border,
-                        ),
-                      )
-                    : Icon(
-                        isWaitingOrSubmitted ? Icons.check : Icons.send,
-                        color: isWaitingOrSubmitted
-                            ? context.colors.success
-                            : context.colors.textSecondary,
-                      ),
-                onPressed: _submitting || isWaitingOrSubmitted
-                    ? null
-                    : _submitCustomText,
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
-        // 대기 중 오버레이
-        if (isWaitingOrSubmitted)
-          Positioned.fill(
-            child: Container(
-              color: context.colors.scaffoldBg.withValues(alpha: 0.95),
-              padding: const EdgeInsets.all(12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1906,8 +1842,72 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                 ],
               ),
             ),
+
+          // 입력창 (항상 표시)
+          Row(
+            children: [
+              IconButton(
+                icon: Icon(
+                  Icons.contacts_outlined,
+                  color: _submitting
+                      ? context.colors.border
+                      : context.colors.textSecondary,
+                ),
+                tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
+                onPressed: _submitting || isWaitingOrSubmitted
+                    ? null
+                    : () => _showContactsPicker(party, room),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _inputController,
+                  enabled: !_submitting && !isWaitingOrSubmitted,
+                  style: TextStyle(color: context.colors.textPrimary),
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  minLines: 1,
+                  maxLines: 5,
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context).gameMultiCustomInputHint,
+                    hintStyle: TextStyle(color: context.colors.textDisabled),
+                    filled: true,
+                    fillColor: context.colors.divider,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: _submitting
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: context.colors.border,
+                        ),
+                      )
+                    : Icon(
+                        isWaitingOrSubmitted ? Icons.check : Icons.send,
+                        color: isWaitingOrSubmitted
+                            ? context.colors.success
+                            : context.colors.textSecondary,
+                      ),
+                onPressed: _submitting || isWaitingOrSubmitted
+                    ? null
+                    : _submitCustomText,
+              ),
+            ],
           ),
-      ],
+        ],
+      ),
     );
   }
 
