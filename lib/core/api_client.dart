@@ -84,7 +84,9 @@ bool _validateGameResponse(Map<String, dynamic>? response, String apiName) {
   // API별 필수 필드 검증
   switch (apiName) {
     case 'startGame':
+    case 'startGameStream':
     case 'startMultiGame':
+    case 'startMultiGameStream':
       // 게임 시작: session_id 또는 status 필수
       if (!response.containsKey('session_id') && !response.containsKey('status')) {
         debugPrint('❌ [$apiName] Missing session_id or status');
@@ -93,7 +95,9 @@ bool _validateGameResponse(Map<String, dynamic>? response, String apiName) {
       break;
 
     case 'nextScene':
+    case 'nextSceneStream':
     case 'submitMultiAction':
+    case 'submitMultiActionStream':
       // 다음 장면: waiting 또는 queued 또는 display_scene 있어야 함
       if (!response.containsKey('waiting') &&
           !response.containsKey('queued') &&
@@ -727,6 +731,16 @@ class ApiClient {
     );
   }
 
+  Stream<Map<String, dynamic>> startGameStream(
+    String contentId,
+    int slot, {
+    bool isMyContent = false,
+  }) => _postEventStream('/game/start-stream', {
+    'content_id': contentId,
+    'slot': slot,
+    if (isMyContent) 'is_my_content': true,
+  });
+
   /// 싱글플레이 시작 직후 이름 선택 반영 (nickname|character|custom, custom은 1보석).
   Future<Map<String, dynamic>> setPlayerName(
     String sessionId,
@@ -1077,6 +1091,9 @@ class ApiClient {
   Future<Map<String, dynamic>> startMultiGame(String instanceId) async =>
       await _post('/multi/room/$instanceId/start');
 
+  Stream<Map<String, dynamic>> startMultiGameStream(String instanceId) =>
+      _postEventStream('/multi/room/$instanceId/start-stream', {});
+
   // ── Party ──────────────────────────────────────────
   Future<Map<String, dynamic>> createParty(String instanceId) async =>
       await _post('/multi/$instanceId/party/create');
@@ -1178,6 +1195,22 @@ class ApiClient {
     return await _post(
       '/multi/$instanceId/party/$partyId/next',
       data: body,
+    );
+  }
+
+  Stream<Map<String, dynamic>> submitMultiActionStream(
+    String instanceId,
+    String partyId, {
+    int? choiceId,
+    String? customText,
+  }) {
+    final body = <String, dynamic>{};
+    if (choiceId != null) body['choice_id'] = choiceId;
+    if (customText != null && customText.isNotEmpty)
+      body['custom_text'] = customText;
+    return _postEventStream(
+      '/multi/$instanceId/party/$partyId/next-stream',
+      body,
     );
   }
 

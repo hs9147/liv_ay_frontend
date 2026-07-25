@@ -190,13 +190,25 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     if (instanceId == null) return;
     state = state.copyWith(isLoading: true, error: () => null);
     try {
-      await _api.startMultiGame(instanceId);
-      // 게임 시작 후 상태는 SSE 스트림으로 자동 업데이트
+      // 스트리밍으로 게임 시작
+      final stream = _api.startMultiGameStream(instanceId);
+      await for (final packet in stream) {
+        final type = packet['type'] as String?;
+
+        if (type == 'error') {
+          throw Exception(packet['message']?.toString() ?? 'Unknown error');
+        }
+
+        if (type == 'complete') {
+          // complete 패킷 수신 - SSE 스트림이 자동으로 상태 업데이트
+          break;
+        }
+      }
       state = state.copyWith(isLoading: false);
     } catch (e) {
       debugPrint('MultiGame startGame error: $e');
       state = state.copyWith(isLoading: false, error: () => _classifyError(e));
-      rethrow; // 호출자가 에러를 처리할 수 있도록 다시 던짐
+      rethrow;
     }
   }
 
@@ -362,30 +374,46 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
 
     state = state.copyWith(isLoading: true, error: () => null);
     try {
-      final res = await _api.submitMultiAction(
+      // 스트리밍으로 행동 제출
+      Map<String, dynamic>? completeData;
+
+      final stream = _api.submitMultiActionStream(
         instanceId,
         partyId,
         choiceId: choiceId,
         customText: customText,
       );
-      // waiting=true: 동기 모드에서 다른 파티/파티원 대기
-      // waiting=false: 비동기 모드 즉시 처리 시작 (SSE로 processing 상태 수신)
-      final waiting = res['waiting'] as bool? ?? false;
-      // 솔로 행동 응답에는 display_scene이 직접 포함되어 내려오며,
-      // solo_scenes/{uid}는 Room SSE에 포함되지 않으므로 응답을 그대로 반영한다.
+
+      await for (final packet in stream) {
+        final type = packet['type'] as String?;
+
+        if (type == 'error') {
+          throw Exception(packet['message']?.toString() ?? 'Unknown error');
+        }
+
+        if (type == 'complete') {
+          completeData = packet['data'] as Map<String, dynamic>?;
+          break;
+        }
+      }
+
+      if (completeData == null) {
+        throw Exception('No complete data received');
+      }
+
+      final waiting = completeData['waiting'] as bool? ?? false;
       GameScene? newSoloScene;
-      if (res['is_solo'] == true) {
-        final rawDisplayScene =
-            res['display_scene'] as Map<String, dynamic>?;
+      if (completeData['is_solo'] == true) {
+        final rawDisplayScene = completeData['display_scene'] as Map<String, dynamic>?;
         if (rawDisplayScene != null) {
           try {
             newSoloScene = GameScene.fromJson(rawDisplayScene);
           } catch (_) {}
         }
       }
-      final warning = res['warning_message'] as String?
+      final warning = completeData['warning_message'] as String?
           ?? newSoloScene?.warningMessage;
-      // 솔로 응답이면 새 솔로 씬으로 교체, 파티(비솔로) 행동이면 기존 솔로 씬 제거.
+
       state = state.copyWith(
         isLoading: false,
         isWaiting: waiting,

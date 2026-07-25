@@ -295,6 +295,69 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     );
   }
 
+  // ── 스트리밍 박스 (애니메이션) ────────────────────────────────
+
+  Widget _buildStreamingBox({
+    required String content,
+    String? streamingContent,
+    required double textBoxAlpha,
+    required TextStyle style,
+    EdgeInsets? padding,
+    BoxDecoration? decoration,
+    required bool isProcessing,
+  }) {
+    // 로딩 중: 기존 글상자가 줄어들면서 "..." 표시
+    // 스트리밍 중: 새 내용으로 채워짐
+    // 완료: 최종 내용 표시
+
+    final isLoading = isProcessing && (streamingContent == null || streamingContent.isEmpty);
+    final displayContent = isLoading
+        ? '· · ·'  // 로딩 표시
+        : (streamingContent ?? content);
+    final shouldShrink = isLoading && content.isNotEmpty;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      margin: const EdgeInsets.only(bottom: 8),
+      constraints: shouldShrink
+          ? const BoxConstraints(minHeight: 48, maxHeight: 48)  // 줄어든 상태
+          : null,  // 원래 크기
+      decoration: decoration ??
+          BoxDecoration(
+            color: context.colors.scaffoldBg.withValues(
+              alpha: isLoading ? 0.3 : textBoxAlpha,
+            ),
+            borderRadius: BorderRadius.circular(8),
+            border: isLoading
+                ? Border.all(
+                    color: context.colors.divider.withValues(alpha: 0.5),
+                    style: BorderStyle.solid,
+                    width: 1,
+                  )
+                : null,
+          ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: Container(
+          key: ValueKey(isLoading ? 'loading' : displayContent),
+          padding: padding ?? const EdgeInsets.all(12),
+          child: Text(
+            displayContent,
+            style: isLoading
+                ? style.copyWith(
+                    color: context.colors.textDisabled,
+                    fontSize: (style.fontSize ?? 14) + 2,
+                    letterSpacing: 4,
+                  )
+                : style,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+
   // ── 선택지 카드 ────────────────────────────────────────────
 
   Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
@@ -1229,55 +1292,45 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (activeScene.situation.isNotEmpty)
-                                Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.scaffoldBg.withValues(
-                                      alpha: textBoxAlpha,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    activeScene.situation,
-                                    style: TextStyle(
-                                      color: context.colors.textSecondary,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
+                              // Situation (스트리밍 또는 완료)
+                              _buildStreamingBox(
+                                content: activeScene.situation,
+                                streamingContent: gameState.streamingSituation,
+                                textBoxAlpha: textBoxAlpha,
+                                style: TextStyle(
+                                  color: context.colors.textSecondary,
+                                  fontStyle: FontStyle.italic,
                                 ),
+                                isProcessing: gameState.isProcessing,
+                              ),
 
-                              if (activeScene.outcomeDescription != null &&
-                                  activeScene.outcomeDescription!.isNotEmpty)
-                                Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
+                              // Outcome (스트리밍 또는 완료)
+                              _buildStreamingBox(
+                                content: activeScene.outcomeDescription ?? '',
+                                streamingContent: gameState.streamingOutcome,
+                                textBoxAlpha: textBoxAlpha,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.colors.scaffoldBg.withValues(
+                                    alpha: textBoxAlpha,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.scaffoldBg.withValues(
-                                      alpha: textBoxAlpha,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: context.colors.warning.withValues(
+                                      alpha: 0.3,
                                     ),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: context.colors.warning.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    activeScene.outcomeDescription!,
-                                    style: TextStyle(
-                                      color: context.colors.warning,
-                                      fontSize: 13,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                    textAlign: TextAlign.center,
                                   ),
                                 ),
+                                style: TextStyle(
+                                  color: context.colors.warning,
+                                  fontSize: 13,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                                isProcessing: gameState.isProcessing,
+                              ),
 
                               if (activeScene.dialogue.isNotEmpty)
                                 Container(
@@ -1360,10 +1413,34 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   ),
                                 ),
 
+                              // Choices (나타나기 애니메이션)
                               if (activeScene.choices?.isNotEmpty ?? false)
-                                ...activeScene.choices!.map(
-                                  (choice) =>
-                                      _buildChoiceCard(choice, isWaitingAI),
+                                ...activeScene.choices!.asMap().entries.map(
+                                  (entry) {
+                                    final index = entry.key;
+                                    final choice = entry.value;
+
+                                    // 로딩 중: 기존 선택지 페이드 아웃
+                                    // 스트리밍 중: 새 선택지 순차 페이드 인
+                                    final isLoading = gameState.isProcessing &&
+                                        (gameState.streamingChoices == null ||
+                                         gameState.streamingChoices!.isEmpty);
+                                    final hasNewChoices = gameState.streamingChoices != null &&
+                                        gameState.streamingChoices!.isNotEmpty;
+
+                                    return AnimatedOpacity(
+                                      duration: const Duration(milliseconds: 200),
+                                      opacity: isLoading ? 0.0 : 1.0,
+                                      child: AnimatedSlide(
+                                        duration: Duration(milliseconds: 200 + (index * 80)),
+                                        curve: Curves.easeOut,
+                                        offset: (hasNewChoices && !isLoading)
+                                            ? Offset.zero
+                                            : const Offset(0, 0.3),
+                                        child: _buildChoiceCard(choice, isWaitingAI),
+                                      ),
+                                    );
+                                  },
                                 ),
 
                               // 멀티: 충돌 해결 정책 힌트

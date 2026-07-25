@@ -1590,6 +1590,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         ? null
                         : () => _submitChoice(c.id, c.text),
                     style: OutlinedButton.styleFrom(
+                      backgroundColor: context.colors.scaffoldBg.withValues(
+                        alpha: 0.50,
+                      ),
+                      disabledBackgroundColor: context.colors.scaffoldBg.withValues(
+                        alpha: 0.30,
+                      ),
                       side: BorderSide(
                         color: _submitting
                             ? context.colors.divider
@@ -1598,6 +1604,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       foregroundColor: _submitting
                           ? context.colors.border
                           : context.colors.textPrimary,
+                      disabledForegroundColor: context.colors.textDisabled,
                       alignment: Alignment.centerLeft,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,

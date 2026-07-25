@@ -31,8 +31,11 @@ class GameState {
   final Map<String, dynamic> debugState;
   final bool shouldShowRating;
   final GameErrorType? fatalError;
-  // 스트리밍 중간 상태 (situation 텍스트 점진 표시용)
+  // 스트리밍 중간 상태 (분할 호출 구성요소별 점진 표시용)
   final String? streamingSituation;
+  final String? streamingOutcome;
+  final List<dynamic>? streamingDialogue;
+  final List<dynamic>? streamingChoices;
   // 멀티플레이어 전용
   final bool isWaiting; // 다른 플레이어의 제출 대기 중
   final List<String> actionQueue; // 제출 완료된 플레이어 uid 목록
@@ -53,6 +56,9 @@ class GameState {
     this.protagonistCharId,
     this.knownCharIds = const {},
     this.streamingSituation,
+    this.streamingOutcome,
+    this.streamingDialogue,
+    this.streamingChoices,
     this.debugState = const {},
     this.shouldShowRating = false,
     this.fatalError,
@@ -79,6 +85,9 @@ class GameState {
     bool? shouldShowRating,
     GameErrorType? Function()? fatalError,
     String? Function()? streamingSituation,
+    String? Function()? streamingOutcome,
+    List<dynamic>? Function()? streamingDialogue,
+    List<dynamic>? Function()? streamingChoices,
     bool? isWaiting,
     List<String>? actionQueue,
     String? Function()? warningMessage,
@@ -101,6 +110,9 @@ class GameState {
       shouldShowRating: shouldShowRating ?? this.shouldShowRating,
       fatalError: fatalError != null ? fatalError() : this.fatalError,
       streamingSituation: streamingSituation != null ? streamingSituation() : this.streamingSituation,
+      streamingOutcome: streamingOutcome != null ? streamingOutcome() : this.streamingOutcome,
+      streamingDialogue: streamingDialogue != null ? streamingDialogue() : this.streamingDialogue,
+      streamingChoices: streamingChoices != null ? streamingChoices() : this.streamingChoices,
       isWaiting: isWaiting ?? this.isWaiting,
       actionQueue: actionQueue ?? this.actionQueue,
       warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
@@ -168,6 +180,9 @@ class GameStateNotifier extends Notifier<GameState> {
       fatalError: () => null,
       shouldShowRating: false,
       streamingSituation: () => null,
+      streamingOutcome: () => null,
+      streamingDialogue: () => null,
+      streamingChoices: () => null,
     );
 
     try {
@@ -177,7 +192,7 @@ class GameStateNotifier extends Notifier<GameState> {
         customText: customText,
       );
 
-      Map<String, dynamic>? lastSceneData;
+      Map<String, dynamic>? completeData;
 
       await for (final packet in stream) {
         final type = packet['type'] as String?;
@@ -202,24 +217,22 @@ class GameStateNotifier extends Notifier<GameState> {
           throw ApiException(500, packet['message']?.toString() ?? 'Unknown error');
         }
 
-        // SplitStreamPacket 처리
+        // SplitStreamPacket 처리 - 각 구성요소 스트리밍 상태 업데이트
         final outputMode = packet['outputMode'] as String?;
         final status = packet['status'] as String?;
 
-        if (outputMode == 'SITUATION') {
+        if (outputMode == 'OUTCOME' && status == 'success') {
+          final content = packet['content'] as String? ?? '';
+          state = state.copyWith(streamingOutcome: () => content);
+        } else if (outputMode == 'SITUATION' && status == 'success') {
           final content = packet['content'] as String? ?? '';
           state = state.copyWith(streamingSituation: () => content);
-          if (status == 'success') {
-            lastSceneData = {...?lastSceneData, 'situation': content};
-          }
-        } else if (outputMode == 'OUTCOME' && status == 'success') {
-          lastSceneData = {...?lastSceneData, 'outcome_description': packet['content'] ?? ''};
         } else if (outputMode == 'DIALOG' && status == 'success') {
-          lastSceneData = {...?lastSceneData, 'dialogue': packet['content'] ?? []};
+          final content = packet['content'] as List<dynamic>? ?? [];
+          state = state.copyWith(streamingDialogue: () => content);
         } else if (outputMode == 'CHOICE' && status == 'success') {
-          lastSceneData = {...?lastSceneData, 'choices': packet['content'] ?? []};
-        } else if (outputMode == 'STATUS' && status == 'success') {
-          // status data는 디버그용으로만 보관
+          final content = packet['content'] as List<dynamic>? ?? [];
+          state = state.copyWith(streamingChoices: () => content);
         }
 
         if (type == 'post_processing') {
@@ -227,40 +240,40 @@ class GameStateNotifier extends Notifier<GameState> {
         }
 
         if (type == 'complete') {
-          final data = packet['data'] as Map<String, dynamic>?;
-          if (data != null) {
-            _handleAudio(data);
-            final scene = GameScene.fromJson(Map<String, dynamic>.from(data));
-            state = state.copyWith(
-              isProcessing: false,
-              isPostProcessing: false,
-              streamingSituation: () => null,
-              currentScene: () => scene,
-              knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
-              shouldShowRating: data['should_show_rating'] as bool? ?? false,
-              warningMessage: () => data['warning_message'] as String?,
-              isFreePlay: data['free_play'] as bool? ?? state.isFreePlay,
-              isGameClear: data['game_clear'] as bool? ?? state.isGameClear,
-              endingStory: () => data['ending_story'] as String?,
-              debugState: data['debug'] as Map<String, dynamic>? ?? state.debugState,
-            );
-          } else {
-            state = state.copyWith(
-              isProcessing: false,
-              isPostProcessing: false,
-              streamingSituation: () => null,
-            );
-          }
-          return;
+          completeData = packet['data'] as Map<String, dynamic>?;
+          break;
         }
       }
 
-      // 스트림이 complete 없이 종료된 경우
-      state = state.copyWith(
-        isProcessing: false,
-        isPostProcessing: false,
-        streamingSituation: () => null,
-      );
+      if (completeData != null) {
+        _handleAudio(completeData);
+        final scene = GameScene.fromJson(Map<String, dynamic>.from(completeData));
+        state = state.copyWith(
+          isProcessing: false,
+          isPostProcessing: false,
+          streamingSituation: () => null,
+          streamingOutcome: () => null,
+          streamingDialogue: () => null,
+          streamingChoices: () => null,
+          currentScene: () => scene,
+          knownCharIds: _mergeKnownChars(scene, state.knownCharIds),
+          shouldShowRating: (completeData?['should_show_rating'] as bool?) ?? false,
+          warningMessage: () => completeData?['warning_message'] as String?,
+          isFreePlay: (completeData?['free_play'] as bool?) ?? state.isFreePlay,
+          isGameClear: (completeData?['game_clear'] as bool?) ?? state.isGameClear,
+          endingStory: () => completeData?['ending_story'] as String?,
+          debugState: (completeData?['debug'] as Map<String, dynamic>?) ?? state.debugState,
+        );
+      } else {
+        state = state.copyWith(
+          isProcessing: false,
+          isPostProcessing: false,
+          streamingSituation: () => null,
+          streamingOutcome: () => null,
+          streamingDialogue: () => null,
+          streamingChoices: () => null,
+        );
+      }
     } on ApiException catch (e) {
       state = state.copyWith(
         isProcessing: false,

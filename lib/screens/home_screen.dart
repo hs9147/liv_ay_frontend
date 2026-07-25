@@ -645,17 +645,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ).ignore();
 
-      var res = await apiClient.startGame(
+      // 스트리밍으로 게임 시작
+      String? sessionId;
+      Map<String, dynamic>? firstScene;
+
+      final stream = apiClient.startGameStream(
         contentId,
         1,
         isMyContent: isMyContent,
       );
-      final sessionId = res['session_id'] as String? ?? '';
+
+      await for (final packet in stream) {
+        final type = packet['type'] as String?;
+
+        if (type == 'error') {
+          throw Exception(packet['message']?.toString() ?? 'Unknown error');
+        }
+
+        if (type == 'complete') {
+          final data = packet['data'] as Map<String, dynamic>?;
+          sessionId = data?['session_id'] as String?;
+          firstScene = data?['first_scene'] as Map<String, dynamic>?;
+          break;
+        }
+      }
+
+      if (sessionId == null || sessionId.isEmpty) {
+        throw Exception('Session ID not received');
+      }
 
       if (!mounted) return;
 
       // 기본값(닉네임)과 다른 이름을 선택한 경우에만 표시용 장면을 다시 반영한다.
-      if (nameChoice.choice != 'nickname' && sessionId.isNotEmpty) {
+      if (nameChoice.choice != 'nickname') {
         try {
           final nameRes = await apiClient.setPlayerName(
             sessionId,
@@ -663,7 +685,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             customName: nameChoice.customName,
           );
           if (nameRes['first_scene'] is Map) {
-            res = {...res, 'first_scene': nameRes['first_scene']};
+            firstScene = Map<String, dynamic>.from(nameRes['first_scene'] as Map);
           }
         } on DioException catch (e) {
           if (!mounted) return;
@@ -688,14 +710,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         MaterialPageRoute(
           builder: (_) => GameplayScreen(
             contentId: contentId,
-            sessionId: sessionId,
-            initialScene: res['first_scene'] is Map
-                ? {
-                    ...Map<String, dynamic>.from(res['first_scene'] as Map),
-                    if (res['debug'] != null) 'debug': res['debug'],
-                    if (res['char_states'] != null) 'char_states': res['char_states'],
-                  }
-                : null,
+            sessionId: sessionId!, // null이 아님을 보장
+            initialScene: firstScene,
             isMyContent: isMyContent,
           ),
         ),
