@@ -1409,6 +1409,41 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
                       const SizedBox(height: 8),
 
+                      // 로딩 메시지 (입력창 위)
+                      if (isWaitingAI)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: context.colors.scaffoldBg.withValues(alpha: 0.95),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: context.colors.divider,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 12,
+                                height: 12,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.5,
+                                  color: context.colors.textTertiary,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                AppLocalizations.of(context).gameMultiActionSubmitted,
+                                style: TextStyle(color: context.colors.textTertiary),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+
                       // 직접 입력 (스크롤에서 제외, 하단 고정)
                       Row(
                         children: [
