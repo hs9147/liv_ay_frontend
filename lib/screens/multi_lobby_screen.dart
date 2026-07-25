@@ -493,27 +493,27 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
   /// 전체화면 로딩은 화면 중앙 원이 아니라 상단 로딩바로 통일한다.
   Widget _buildBody(MultiGameState state, MultiInstance? room) {
-    // 방 진입 중 또는 초기 로딩 중 → 전체화면 로딩 표시
-    final isJoining = _joiningByCode ||
-                      (state.isLoading && room == null) ||
-                      (room != null && _contentCharacters.isEmpty && !_charLoadFailed);
-
-    if (isJoining) {
-      return GameStartingOverlay(
-        coverImageUrl: _contentThumbnailUrl.isNotEmpty ? _contentThumbnailUrl : null,
-      );
-    }
-
     Widget content;
-    if (_joinError != null) {
+    bool showTopBar = false;
+
+    if (_joiningByCode) {
+      content = const SizedBox.shrink();
+      showTopBar = true;
+    } else if (_joinError != null) {
       content = _buildJoinCodeError();
+    } else if (state.isLoading) {
+      content = const SizedBox.shrink();
+      showTopBar = true;
     } else if (room == null) {
       content = _buildJoinOrCreate();
+      // 콘텐츠 로딩 중에는 상단 로딩바 표시
+      showTopBar = _loadingCharacters;
     } else if (_contentCharacters.isEmpty) {
       if (_charLoadFailed) {
         content = _buildCharLoadError();
       } else {
         content = const SizedBox.shrink();
+        showTopBar = true;
       }
     } else {
       content = _buildLobby(room);
@@ -522,8 +522,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
     return Stack(
       children: [
         content,
-        // 콘텐츠 로딩 중에는 상단 로딩바만 표시
-        if (_loadingCharacters && !isJoining)
+        if (showTopBar)
           Positioned(
             top: 0, left: 0, right: 0,
             child: IgnorePointer(
