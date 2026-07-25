@@ -222,7 +222,7 @@ interface WaitingResponse {
 
 | 상태코드 | 의미 | 처리 |
 |---|---|---|
-| 400 | 보석/코인 부족 (`"Insufficient coin balance"`) | 충전 유도 |
+| 400 | 젬/코인 부족 (`"Insufficient coin balance"`) | 충전 유도 |
 | 400 | 게임 미활성 | 화면 새로고침 |
 | 403 | 권한 없음 | 무시 |
 

@@ -510,7 +510,7 @@ class ApiClient {
     Map<String, dynamic> data,
   ) async => await _post('/content/extract-structure', data: data);
 
-  /// 유료 추출 시작 (백그라운드) — 보석 2개 소모.
+  /// 유료 추출 시작 (백그라운드) — 젬 2개 소모.
   /// 서버가 즉시 content_id만 반환하고 연결을 닫으므로 Cloud Run 요청
   /// timeout의 영향을 받지 않는다. 실제 진행 상황은 [pollExtractionProgress]로
   /// 롱폴링 조회한다.
@@ -624,7 +624,7 @@ class ApiClient {
         return (data['detail'].toString(), null);
       }
     } catch (_) {}
-    if (statusCode == 400) return ('보석이 부족합니다.', 'INSUFFICIENT_GEM');
+    if (statusCode == 400) return ('젬이 부족합니다.', 'INSUFFICIENT_GEM');
     if (statusCode == 429) {
       return ('오늘 추출 횟수를 초과했습니다.', 'DAILY_EXTRACT_LIMIT_EXCEEDED');
     }
@@ -741,7 +741,7 @@ class ApiClient {
     if (isMyContent) 'is_my_content': true,
   });
 
-  /// 싱글플레이 시작 직후 이름 선택 반영 (nickname|character|custom, custom은 1보석).
+  /// 싱글플레이 시작 직후 이름 선택 반영 (nickname|character|custom, custom은 1젬).
   Future<Map<String, dynamic>> setPlayerName(
     String sessionId,
     String nameChoice, {

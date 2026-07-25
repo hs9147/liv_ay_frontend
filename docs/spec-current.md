@@ -74,7 +74,7 @@ static String get baseUrl {
 | POST | `/auth/email-verify/confirm` | 이메일 인증코드 확인 |
 | POST | `/auth/daily-coin` | 일일 코인 수령 |
 | POST | `/auth/ad-watch` | 광고 시청 코인 |
-| POST | `/auth/gem-to-coin?gem_amount=N` | 보석→코인 전환 |
+| POST | `/auth/gem-to-coin?gem_amount=N` | 젬→코인 전환 |
 | POST | `/auth/adult-verify` | 성인 인증 |
 | POST | `/auth/adult-verify/start` | 성인 인증 외부 URL 발급 |
 | POST | `/auth/nsfw-filter` | NSFW 필터 토글 |
@@ -86,7 +86,7 @@ static String get baseUrl {
 | POST | `/auth/withdraw` | 탈퇴 요청 |
 | DELETE | `/auth/withdraw` | 탈퇴 취소 |
 | GET | `/auth/creator-status` | 크리에이터 상태 |
-| POST | `/auth/claim-monthly-gem` | 월 보석 수령(PRO) |
+| POST | `/auth/claim-monthly-gem` | 월 젬 수령(PRO) |
 | GET | `/auth/usage` | 사용량 조회 |
 
 #### Content
@@ -483,7 +483,7 @@ enum EventStage { none(0), intro(1), develop(2), crisis(3), climax(4), conclusio
 | `multi_gameplay_screen.dart` | 멀티 게임플레이 (씬, 타이머, 투표, 채팅) |
 | `my_page_screen.dart` | 마이페이지 (닉네임, 성인 인증, 탈퇴) |
 | `profile_menu_screen.dart` | 프로필 메뉴 (구독, PRO 크리에이터 스튜디오) |
-| `store_screen.dart` | 상점 (보석 구매) |
+| `store_screen.dart` | 상점 (젬 구매) |
 | `pro_subscription_screen.dart` | PRO 구독 |
 | `character_chat_screen.dart` | 캐릭터 채팅 |
 | `image_generation_screen.dart` | 이미지 생성 |
@@ -686,7 +686,7 @@ void _listenSse(String instanceId) async {
 ### PurchaseManager (`lib/services/purchase_manager.dart`)
 
 - `navigatorKey` + `ProviderContainer` 주입으로 GlobalContext 접근
-- 결제 성공 → SnackBar "N보석이 충전되었습니다!" + `userProvider.fetchMe()`
+- 결제 성공 → SnackBar "N젬이 충전되었습니다!" + `userProvider.fetchMe()`
 - 결제 실패 → SnackBar "결제 검증에 실패했습니다..." (6초)
 - 스토어 ID: `gem_1_1100`, `gem_6_5500`, `gem_30_22000`
 

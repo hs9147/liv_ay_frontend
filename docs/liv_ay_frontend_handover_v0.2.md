@@ -4,7 +4,7 @@
 
 1. 프로젝트 개요 및 기술 스택
 Liv-ay는 유저의 입력에 따라 AI가 대화와 이미지를 생성하는 비주얼 노벨 플랫폼입니다.
-AI API 호출 비용과 재화(코인/보석) 관리가 핵심이므로, **"보안과 비용 통제"**에 극도로 최적화된 아키텍처를 가지고 있습니다.
+AI API 호출 비용과 재화(코인/젬) 관리가 핵심이므로, **"보안과 비용 통제"**에 극도로 최적화된 아키텍처를 가지고 있습니다.
 
 Framework: Flutter 3.22+
 State Management: Riverpod (StreamProvider, FutureProvider 활용)

@@ -376,7 +376,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           ? TabBarView(
               controller: _tabController,
               children: [
-                // Tab 0: 보석상 (기존 내용)
+                // Tab 0: 젬상 (기존 내용)
                 _buildGemShopTab(user),
                 // Tabs 1-5: 커스텀 아이템 탭
                 for (final (category, _) in _shopTabs)

@@ -150,7 +150,7 @@ Future<void> fetchMe() async {
 ```
 
 ### 검증
-- 로그인 후 홈 화면 → 코인/보석 잔액이 0이 아닌 실제 값 표시
+- 로그인 후 홈 화면 → 코인/젬 잔액이 0이 아닌 실제 값 표시
 - pro 구독자 → `userState.isPro == true`, `adsDisabled == true`
 - 탈퇴 요청한 계정 로그인 → `hasPendingWithdraw == true`
 
@@ -243,7 +243,7 @@ class PurchaseManager {
     if (ctx == null || !ctx.mounted) return;
     final gems = _gemAmountOf(productId);
     final msg = gems > 0
-        ? '$gems보석이 충전되었습니다!'
+        ? '$gems젬이 충전되었습니다!'
         : '결제가 완료되었습니다.';
     ScaffoldMessenger.of(ctx).showSnackBar(
       SnackBar(content: Text(msg), backgroundColor: Colors.green),
@@ -278,7 +278,7 @@ class PurchaseManager {
 기존 `print('Purchase verified: ...')` / `print('Purchase verification failed: ...')` 호출을 모두 위 메서드로 교체.
 
 ### 검증
-- sandbox 계정으로 `gem_6_5500` 구매 → "6보석이 충전되었습니다!" SnackBar + 잔액 갱신
+- sandbox 계정으로 `gem_6_5500` 구매 → "6젬이 충전되었습니다!" SnackBar + 잔액 갱신
 - 백엔드 모킹 검증 실패 → "결제 검증에 실패했습니다..." SnackBar
 
 ---
@@ -391,7 +391,7 @@ class MyPageScreen extends ConsumerWidget {
               leading: const CircleAvatar(child: Icon(Icons.person)),
               title: Text(user.nickname),
               subtitle: Text(
-                '${user.coins}코인 · ${user.gems}보석'
+                '${user.coins}코인 · ${user.gems}젬'
                 '${user.isPro ? " · PRO" : ""}',
               ),
               trailing: IconButton(
@@ -515,7 +515,7 @@ class MyPageScreen extends ConsumerWidget {
         title: const Text('탈퇴 요청'),
         content: const Text(
           '탈퇴 요청 시 24시간 후 계정이 영구 삭제되며,\n'
-          '보유 코인/보석/콘텐츠가 모두 사라집니다.\n\n'
+          '보유 코인/젬/콘텐츠가 모두 사라집니다.\n\n'
           '24시간 이내에는 취소할 수 있습니다.',
         ),
         actions: [

@@ -200,7 +200,7 @@ void _handleAudio(Map<String, dynamic> res) {
 `_StoreScreenState extends ConsumerState<StoreScreen> with SingleTickerProviderStateMixin`
 
 탭 구성:
-- Tab 0: 보석상 (기존 내용 그대로)
+- Tab 0: 젬상 (기존 내용 그대로)
 - Tab 1: UI 세트 (`ui_set`)
 - Tab 2: 효과음 세트 (`sfx_set`)
 - Tab 3: BGM 세트 (`bgm_set`)
@@ -360,7 +360,7 @@ assets/audio/sfx/
 - [ ] 게임플레이 선택지 → `🪙2` 배지, 힌트 → `🪙1` 배지
 - [ ] 프로 상점 → 캐시 상품 3종 표시 (500/5000/500캐시)
 - [ ] 상점 BGM 탭 → 아이템 카드 로드
-- [ ] 아이템 구매 → 보석 차감 + "보유 중" 상태 변경
+- [ ] 아이템 구매 → 젬 차감 + "보유 중" 상태 변경
 - [ ] 게임플레이 → 디버그 패널 → 오디오 섹션 `🎵 BGM / 🔊 SFX / 🗣 TTS` 표시
 - [ ] TTS 🔊 버튼 → SnackBar "음성 지원 준비 중입니다."
 - [ ] 캐릭터 카드 → 음성 설정 → 8종 톤 드롭다운, 4종 연령대, 피치/속도 슬라이더

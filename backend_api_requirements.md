@@ -79,7 +79,7 @@
 ### `POST /auth/phone-verify` — 전화번호 인증 ⚠️ 변경됨
 
 > **중요**: 요청 바디에 전화번호 **없음**. Firebase 토큰에서 `phone_number` claim 추출.  
-> 최초 인증 시 보석 **5개** 지급.
+> 최초 인증 시 젬 **5개** 지급.
 
 **Request Body**: 없음 (빈 POST)
 
@@ -140,7 +140,7 @@
 
 ---
 
-### `POST /auth/gem-to-coin?gem_amount={n}` — 보석→코인 전환
+### `POST /auth/gem-to-coin?gem_amount={n}` — 젬→코인 전환
 
 **Query Param**: `gem_amount` (int)
 
@@ -254,7 +254,7 @@
 
 ---
 
-### `POST /auth/claim-monthly-gem` — 월간 보석 수령
+### `POST /auth/claim-monthly-gem` — 월간 젬 수령
 
 **Response `200`**
 ```json
@@ -405,20 +405,20 @@
 
 ---
 
-### `POST /content/extract-structure` — 구조 추출 (보석 1개 소모)
+### `POST /content/extract-structure` — 구조 추출 (젬 1개 소모)
 
 **Request Body**: `{ "prompt": "string", ... }`
 
 **Response `200`**: 추출된 구조 JSON
 
-**Response `400`**: 보석 부족
+**Response `400`**: 젬 부족
 **Response `429`**: 일일 횟수 초과
 
 ---
 
 ### `POST /content/extract-structure-stream` — 구조 추출 SSE 스트리밍
 
-> SSE(`text/event-stream`) 응답. 보석 1개 소모.
+> SSE(`text/event-stream`) 응답. 젬 1개 소모.
 
 **이벤트 형식**
 ```
@@ -810,7 +810,7 @@ data: {"type": "error", "message": "오류 메시지"}
 
 ---
 
-### `POST /credit/cash-purchase` — 코인/보석 직접 구매
+### `POST /credit/cash-purchase` — 코인/젬 직접 구매
 
 **Request Body**
 ```json
@@ -1144,7 +1144,7 @@ data: {"type": "error", "message": "오류 메시지"}
 
 | 날짜 | 엔드포인트 | 변경 내용 |
 |------|-----------|---------|
-| 2026-06-02 | `POST /auth/phone-verify` | 요청 바디에서 `phone_number` 제거. Firebase 토큰 claim에서 추출. 보상을 코인에서 **보석 5개**로 변경. 응답에 `reward_granted`, `gem_balance` 추가. |
+| 2026-06-02 | `POST /auth/phone-verify` | 요청 바디에서 `phone_number` 제거. Firebase 토큰 claim에서 추출. 보상을 코인에서 **젬 5개**로 변경. 응답에 `reward_granted`, `gem_balance` 추가. |
 | 2026-06-02 | `GET /content/search/trending` | `size` 쿼리 파라미터 추가 (기본값 100, 최대 100). |
 | 2026-06-02 | `GET /content/authors/trending` | `size` 쿼리 파라미터 추가 (기본값 100, 최대 100). |
 | 2026-06-02 | `POST /auth/register` | Google/Apple 재로그인 시 멱등 호출로 사용. 중복 등록 시 기존 계정 반환 필요 (에러 아님). |

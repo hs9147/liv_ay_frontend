@@ -15,10 +15,10 @@
 | `POST /auth/fcm-token` | `app/routes/auth.py` | FCM 토큰 저장/갱신 |
 | `GET /content/list?q=` | `app/routes/content.py` | 키워드 검색 (제목/시놉시스 인메모리 필터) |
 | `GET /media/library` | `app/routes/media.py` | 생성된 미디어 목록 (최대 100건, created_at 내림차순) |
-| `DELETE /media/{id}` | `app/routes/media.py` | 미디어 삭제 + 부분 보석 환불 (이미지 1💎, 영상 2💎) |
+| `DELETE /media/{id}` | `app/routes/media.py` | 미디어 삭제 + 부분 젬 환불 (이미지 1💎, 영상 2💎) |
 | `POST /game/scene/generate-image` | `app/routes/game.py` | 현재 장면 이미지 생성 (2💎, Replicate API) |
 | `POST /game/scene/generate-video` | `app/routes/game.py` | 현재 장면 5초 영상 생성 (7💎, SVD/ZeroScope) |
-| `POST /credit/cash-purchase` | `app/routes/credit.py` | PRO 전용: 캐시→보석(50캐시=1💎) / 캐시→코인(10캐시=10🪙) |
+| `POST /credit/cash-purchase` | `app/routes/credit.py` | PRO 전용: 캐시→젬(50캐시=1💎) / 캐시→코인(10캐시=10🪙) |
 
 **모델/서비스 변경:**
 
@@ -57,11 +57,11 @@
 
 ## 2. 리뷰 중 발견 및 수정된 버그
 
-### BUG-01 (Critical, 수정 완료) — Firestore 보석 필드 경로 오류
+### BUG-01 (Critical, 수정 완료) — Firestore 젬 필드 경로 오류
 
 **커밋:** `83fead32` (백엔드)
 
-**증상:** `POST /game/scene/generate-image`, `generate-video`, `DELETE /media/{id}` 에서 보석 잔액을 항상 0으로 읽어 이미지/영상 생성이 무조건 402 에러 반환.
+**증상:** `POST /game/scene/generate-image`, `generate-video`, `DELETE /media/{id}` 에서 젬 잔액을 항상 0으로 읽어 이미지/영상 생성이 무조건 402 에러 반환.
 
 **원인:** `game.py`의 `_deduct_gems`/`_refund_gems`와 `media.py`의 환불 로직이 `users.gems` 필드를 읽고 쓰고 있었음. 실제 Firestore 경로는 `users.{uid}.credits.gem` (CreditEngine 및 UserProvider 기준).
 
@@ -99,7 +99,7 @@ final adViewsLeft = 5 - user.adWatchCount;
 
 ## 3. 알려진 미결 이슈
 
-### ISSUE-01 (Medium) — 보석 차감이 CreditEngine 트랜잭션을 우회
+### ISSUE-01 (Medium) — 젬 차감이 CreditEngine 트랜잭션을 우회
 
 **파일:** `app/routes/game.py` (`_deduct_gems`, `_refund_gems`), `app/routes/media.py` (환불 로직)
 
@@ -159,7 +159,7 @@ final adViewsLeft = 5 - user.adWatchCount;
 | `VERTEX_AI_MODEL` | AI 장면 생성 | 기본값 있음 |
 | `FIREBASE_CREDENTIAL_PATH` | 서비스 계정 키 | 로컬 개발 시 필요 |
 
-`REPLICATE_API_TOKEN`이 비어 있으면 `generate-image`/`generate-video`는 Replicate 인증 오류로 실패하고 차감한 보석을 환불합니다.
+`REPLICATE_API_TOKEN`이 비어 있으면 `generate-image`/`generate-video`는 Replicate 인증 오류로 실패하고 차감한 젬을 환불합니다.
 
 ---
 

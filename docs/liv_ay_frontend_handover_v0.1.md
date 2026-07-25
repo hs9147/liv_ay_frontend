@@ -61,13 +61,13 @@ lib/
 4.1. 네트워크 통신 (ApiClient - Dio)
 토큰 자동 주입: InterceptorsWrapper를 통해 매 요청마다 FirebaseAuth.instance.currentUser?.getIdToken()을 헤더(Authorization: Bearer)에 자동 주입.
 글로벌 에러 핸들링:
-402 (Payment Required): 코인/보석 부족 시 전역에서 캐치하여 상점 유도 팝업 트리거.
+402 (Payment Required): 코인/젬 부족 시 전역에서 캐치하여 상점 유도 팝업 트리거.
 429 (Too Many Requests): UGC 재평가 1시간 쿨타임 및 광고 5회 한도 초과 시 처리.
 4.2. 재화 상태 관리 (userProvider - Riverpod 2.0)
-Notifier<UserState>를 사용하여 코인, 보석, 광고 시청 횟수, 보상 자격을 단일 진실 공급원(Single Source of Truth)으로 관리.
+Notifier<UserState>를 사용하여 코인, 젬, 광고 시청 횟수, 보상 자격을 단일 진실 공급원(Single Source of Truth)으로 관리.
 선차감 검증 로직: spendCoin(10) 호출 시, 프론트엔드 단에서 잔액을 먼저 검사. 부족하면 false를 반환하여 백엔드 API 요청 자체를 1차 차단함.
 4.3. 2D 렌더링 엔진 (StageDirector - GameplayScreen)
-AI 이미지 생성 비용(1보석)을 극적으로 절감하기 위해 고안된 프론트엔드의 핵심 기술.
+AI 이미지 생성 비용(1젬)을 극적으로 절감하기 위해 고안된 프론트엔드의 핵심 기술.
 
 원리: 배경 이미지 위에 배경이 투명한 캐릭터 PNG를 Stack으로 겹쳐 렌더링.
 AI 지시어(Directives) 수용: 백엔드에서 {"mood": "angry", "position": "center"} JSON을 반환.

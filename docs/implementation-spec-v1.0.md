@@ -148,7 +148,7 @@ String store = defaultTargetPlatform == TargetPlatform.iOS ? 'app_store' : 'goog
 **파일:** `lib/services/purchase_manager.dart`
 
 - 현재 결제 성공/실패가 `print`로만 출력. 다음으로 교체:
-  - 성공 시: 전역 `ScaffoldMessenger`로 SnackBar("OO보석이 충전되었습니다") + `userProvider.fetchMe()` 호출하여 잔액 갱신.
+  - 성공 시: 전역 `ScaffoldMessenger`로 SnackBar("OO젬이 충전되었습니다") + `userProvider.fetchMe()` 호출하여 잔액 갱신.
   - 검증 실패 시: SnackBar("결제 검증에 실패했습니다. 영수증을 보관해 주세요.").
 - `PurchaseManager`가 위젯 트리와 분리되어 있어 `GlobalKey<NavigatorState>` 또는 Riverpod `ProviderContainer`를 통해 메시지 디스패치하는 패턴 채택.
 
@@ -204,7 +204,7 @@ Cloud Run에 백엔드 배포 + Flutter dev 빌드로 다음 흐름이 모두 �
 2. `/auth/daily-coin` POST → `coin_balance` 50, 재호출 시 429.
 3. 홈 화면 `featured` 콘텐츠 → 게임 시작 → `/game/start` 200, `gameSessions` Stream 수신.
 4. 직접 입력 1회 → `/game/next` 200, `coin_spent: 10`, `coin_balance` 갱신, optimistic scene 표시 후 firestore scene으로 전환.
-5. 코인 0 상태에서 직접 입력 → 402 → 상점 다이얼로그 → IAP `gem_6_5500` 구매(sandbox) → `app_store` payload로 `/credit/purchase` 200 → 보석 6 충전 SnackBar.
+5. 코인 0 상태에서 직접 입력 → 402 → 상점 다이얼로그 → IAP `gem_6_5500` 구매(sandbox) → `app_store` payload로 `/credit/purchase` 200 → 젬 6 충전 SnackBar.
 6. iOS와 Android 빌드 모두 동일 통과.
 7. 어드민 계정으로 `/api/v1/admin/budget` 200.
 

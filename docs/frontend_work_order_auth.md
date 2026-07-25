@@ -122,7 +122,7 @@ Authorization: Bearer {갱신된 Firebase ID Token}
 ```ts
 interface PhoneVerifyResponse {
   message: string;
-  reward_granted: boolean; // true: 5보석 지급됨
+  reward_granted: boolean; // true: 5젬 지급됨
   gem_balance?: number;    // reward_granted=true 일 때만 존재
 }
 ```
@@ -159,7 +159,7 @@ const res = await api.post('/auth/phone-verify', null, {
 });
 
 if (res.data.reward_granted) {
-  showToast(`5보석이 지급되었습니다! 잔액: ${res.data.gem_balance}`);
+  showToast(`5젬이 지급되었습니다! 잔액: ${res.data.gem_balance}`);
 }
 ```
 
