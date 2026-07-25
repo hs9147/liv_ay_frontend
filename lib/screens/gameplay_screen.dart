@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -306,55 +307,62 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     BoxDecoration? decoration,
     required bool isProcessing,
   }) {
-    // 로딩 중: 기존 글상자가 줄어들면서 "..." 표시
-    // 스트리밍 중: 새 내용으로 채워짐
-    // 완료: 최종 내용 표시
-
     final isLoading = isProcessing && (streamingContent == null || streamingContent.isEmpty);
-    final displayContent = isLoading
-        ? '· · ·'  // 로딩 표시
-        : (streamingContent ?? content);
-    final shouldShrink = isLoading && content.isNotEmpty;
+    final displayContent = isLoading ? '· · ·' : (streamingContent ?? content);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-      margin: const EdgeInsets.only(bottom: 8),
-      constraints: shouldShrink
-          ? const BoxConstraints(minHeight: 48, maxHeight: 48)  // 줄어든 상태
-          : null,  // 원래 크기
-      decoration: decoration ??
-          BoxDecoration(
-            color: context.colors.scaffoldBg.withValues(
-              alpha: isLoading ? 0.3 : textBoxAlpha,
+    // 응답 도착 시 탱탱 튀는 애니메이션
+    final hasContent = displayContent.isNotEmpty && displayContent != '· · ·';
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(displayContent),  // 내용 변경 시 애니메이션 재시작
+      duration: const Duration(milliseconds: 600),
+      tween: Tween(begin: 0.0, end: 1.0),
+      curve: Curves.elasticOut,  // 탱탱 튀는 효과
+      builder: (context, animationValue, child) {
+        // 응답 도착 시에만 애니메이션 (scale 1.0 → 1.1 → 1.0)
+        final scale = hasContent && !isLoading
+            ? 1.0 + (math.sin(animationValue * math.pi) * 0.05)
+            : 1.0;
+
+        return Transform.scale(
+          scale: scale,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: decoration ??
+                BoxDecoration(
+                  color: context.colors.scaffoldBg.withValues(
+                    alpha: isLoading ? 0.3 : textBoxAlpha,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  border: isLoading
+                      ? Border.all(
+                          color: context.colors.divider.withValues(alpha: 0.5),
+                          style: BorderStyle.solid,
+                          width: 1,
+                        )
+                      : null,
+                ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Container(
+                key: ValueKey(isLoading ? 'loading' : displayContent),
+                padding: padding ?? const EdgeInsets.all(12),
+                child: Text(
+                  displayContent,
+                  style: isLoading
+                      ? style.copyWith(
+                          color: context.colors.textDisabled,
+                          fontSize: (style.fontSize ?? 14) + 2,
+                          letterSpacing: 4,
+                        )
+                      : style,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
-            borderRadius: BorderRadius.circular(8),
-            border: isLoading
-                ? Border.all(
-                    color: context.colors.divider.withValues(alpha: 0.5),
-                    style: BorderStyle.solid,
-                    width: 1,
-                  )
-                : null,
           ),
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        child: Container(
-          key: ValueKey(isLoading ? 'loading' : displayContent),
-          padding: padding ?? const EdgeInsets.all(12),
-          child: Text(
-            displayContent,
-            style: isLoading
-                ? style.copyWith(
-                    color: context.colors.textDisabled,
-                    fontSize: (style.fontSize ?? 14) + 2,
-                    letterSpacing: 4,
-                  )
-                : style,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 
