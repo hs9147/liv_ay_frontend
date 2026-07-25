@@ -1522,7 +1522,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                   : () {
                                       final text = _inputController.text.trim();
                                       if (text.isNotEmpty) {
-                                        _inputController.clear();
+                                        // 제출 후에도 텍스트 유지 (clear 제거)
                                         _submitAction(customText: text);
                                       }
                                     },

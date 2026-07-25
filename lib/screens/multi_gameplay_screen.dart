@@ -617,7 +617,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           .submitAction(choiceId: choiceId);
     } finally {
       if (mounted) {
-        _inputController.clear();
+        // 제출된 텍스트를 입력창에 유지 (clear 제거)
         setState(() => _submitting = false);
       }
     }
@@ -635,7 +635,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       text = _wrapBareNames(text, party, room);
     }
 
-    _inputController.clear();
+    // 제출 후에도 텍스트 유지 (clear 제거)
     _maybeShowInterstitialAd();
     setState(() => _submitting = true);
     try {
@@ -869,6 +869,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
           p.turnCount != _lastTurnCount) {
         _lastTurnCount = p.turnCount;
         _startTimeoutTimer(p, timeLimitSec);
+        // 새 턴 시작 시 입력창 비우기
+        _inputController.clear();
       }
 
       // 에러 처리
@@ -1616,23 +1618,16 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                         children: [
                           Expanded(child: Text(c.text)),
                           const SizedBox(width: 8),
-                          if (isSubmitted || isWaiting)
-                            Icon(
-                              Icons.check,
-                              size: 16,
-                              color: context.colors.success,
-                            )
-                          else
-                            Text(
-                              (ref.read(multiGameProvider).room?.isFreePlay ??
-                                      false)
-                                  ? '🪙5'
-                                  : AppLocalizations.of(context).gameChoiceCost,
-                              style: TextStyle(
-                                color: context.colors.textTertiary,
-                                fontSize: 12,
-                              ),
+                          Text(
+                            (ref.read(multiGameProvider).room?.isFreePlay ??
+                                    false)
+                                ? '🪙5'
+                                : AppLocalizations.of(context).gameChoiceCost,
+                            style: TextStyle(
+                              color: context.colors.textTertiary,
+                              fontSize: 12,
                             ),
+                          ),
                         ],
                       ),
                     ),
