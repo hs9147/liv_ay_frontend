@@ -2027,14 +2027,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             style: TextStyle(
                                 color: Colors.orange, fontSize: 14)),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '서버: ${ApiClient.baseUrl}',
-                    style: const TextStyle(
-                        color: Colors.orange,
-                        fontSize: 10,
-                        fontFamily: 'monospace'),
-                  ),
+                  // const SizedBox(height: 6),
+                  // Text(
+                  //   '서버: ${ApiClient.baseUrl}',
+                  //   style: const TextStyle(
+                  //       color: Colors.orange,
+                  //       fontSize: 10,
+                  //       fontFamily: 'monospace'),
+                  // ),
                 ],
 
                 const SizedBox(height: 28),

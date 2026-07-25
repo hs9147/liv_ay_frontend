@@ -1579,7 +1579,7 @@ class AppLocalizations {
     'authEmailButton': '이메일로 로그인',
     'authPhoneButton': '전화번호로 로그인',
     'authAutoLoginLabel': '자동 로그인',
-    'authAnonymousButton': '🛠 로컬 테스트 (익명 로그인)',
+    'authAnonymousButton': '토스 심사 (익명 로그인)',
     'authTermsText': '가입 시 서비스 이용약관 및 개인정보 처리방침에 동의하게 됩니다.',
     'authDuplicateAccountTitle': '이미 가입된 계정',
     'authDuplicateAccountContent':
