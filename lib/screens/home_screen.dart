@@ -753,15 +753,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
 
-    // 이어하기 로딩 화면 표시
+    // 이어하기 로딩 화면 표시 (커버 이미지 없이)
     bool startingScreenPushed = false;
     if (mounted) {
       startingScreenPushed = true;
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => GameStartingScreen(
-            coverImageUrl: coverImageUrl,
+          builder: (_) => const GameStartingScreen(
             isResume: true,  // 이어하기 모드
           ),
         ),
