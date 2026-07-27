@@ -1337,6 +1337,11 @@ class ApiClient {
     return Map<String, dynamic>.from(res as Map);
   }
 
+  Future<Map<String, dynamic>> getAndroidVersionConfig() async {
+    final res = await _get('/support/android-version');
+    return Map<String, dynamic>.from(res as Map);
+  }
+
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>
       '$baseUrl/multi/room/$instanceId/stream';

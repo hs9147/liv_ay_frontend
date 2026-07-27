@@ -16,6 +16,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   dio: ^5.9.2
   device_info_plus: ^13.1.0
+  package_info_plus: ^10.2.1
 
   firebase_core: ^4.10.0 
   firebase_auth: ^6.5.2

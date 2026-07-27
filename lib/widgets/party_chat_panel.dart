@@ -641,12 +641,13 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
         return '$nick(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
       }
       final hasCharName = m.characterName != null && m.characterName!.isNotEmpty;
-      if (widget.room.characterSelectionPublic && hasCharName) {
-        // 닉네임 공개: 캐릭터 이름(닉네임)
+      final isMe = m.uid == widget.myUid;
+      if ((widget.room.characterSelectionPublic || isMe) && hasCharName) {
+        // 닉네임 공개거나 본인 자신: 캐릭터 이름(닉네임)
         return '${m.characterName}($nick)';
       }
       if (hasCharName) {
-        // 닉네임 비공개: 캐릭터 이름만 표시
+        // 닉네임 비공개(타인): 캐릭터 이름만 표시
         return m.characterName!;
       }
       return nick;
