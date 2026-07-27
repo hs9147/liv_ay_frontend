@@ -640,11 +640,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       if (isRandom) {
         return '$nick(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
       }
-      if (widget.room.characterSelectionPublic &&
-          m.characterName != null &&
-          m.characterName!.isNotEmpty) {
-        // 공개 모드: 캐릭터 이름(닉네임)
+      final hasCharName = m.characterName != null && m.characterName!.isNotEmpty;
+      if (widget.room.characterSelectionPublic && hasCharName) {
+        // 닉네임 공개: 캐릭터 이름(닉네임)
         return '${m.characterName}($nick)';
+      }
+      if (hasCharName) {
+        // 닉네임 비공개: 캐릭터 이름만 표시
+        return m.characterName!;
       }
       return nick;
     }).toList();
@@ -772,17 +775,20 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
       children: others.map((p) {
         final nick = p.nickname.isNotEmpty ? p.nickname : p.uid.substring(0, 8);
 
-        // 캐릭터 이름 조회 (공개 모드일 때)
+        // 캐릭터 이름 조회
         String displayName = nick;
-        if (widget.room.characterSelectionPublic) {
-          final partyId = p.partyId;
-          if (partyId != null) {
-            final party = widget.room.parties[partyId];
-            final member = party?.members[p.uid];
-            final charName = member?.characterName;
-            if (charName != null && charName.isNotEmpty) {
-              // 공개 모드: 캐릭터 이름(닉네임)
+        final partyId = p.partyId;
+        if (partyId != null) {
+          final party = widget.room.parties[partyId];
+          final member = party?.members[p.uid];
+          final charName = member?.characterName;
+          if (charName != null && charName.isNotEmpty) {
+            if (widget.room.characterSelectionPublic) {
+              // 닉네임 공개: 캐릭터 이름(닉네임)
               displayName = '$charName($nick)';
+            } else {
+              // 닉네임 비공개: 캐릭터 이름만 표시
+              displayName = charName;
             }
           }
         }
@@ -851,13 +857,18 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
     // 캐릭터 이름 조회
     String displayName = nick;
     final partyId = player?.partyId;
-    if (partyId != null && widget.room.characterSelectionPublic) {
+    if (partyId != null) {
       final party = widget.room.parties[partyId];
       final member = party?.members[uid];
       final charName = member?.characterName;
       if (charName != null && charName.isNotEmpty) {
-        // 공개 모드: 캐릭터 이름(닉네임)
-        displayName = '$charName($nick)';
+        if (widget.room.characterSelectionPublic) {
+          // 닉네임 공개: 캐릭터 이름(닉네임)
+          displayName = '$charName($nick)';
+        } else {
+          // 닉네임 비공개: 캐릭터 이름만 표시
+          displayName = charName;
+        }
       }
     }
 
@@ -908,11 +919,14 @@ class _PartyChatPanelState extends ConsumerState<PartyChatPanel>
   String _displayName(ChatMessage msg) {
     final nick = msg.senderNickname;
     final charName = msg.senderCharacterName;
-    if (widget.room.characterSelectionPublic &&
-        charName != null &&
-        charName.isNotEmpty) {
-      // 공개 모드: 캐릭터 이름(닉네임)
+    final hasCharName = charName != null && charName.isNotEmpty;
+    if (widget.room.characterSelectionPublic && hasCharName) {
+      // 닉네임 공개: 캐릭터 이름(닉네임)
       return '$charName($nick)';
+    }
+    if (hasCharName) {
+      // 닉네임 비공개: 캐릭터 이름만 표시
+      return charName;
     }
     return nick;
   }

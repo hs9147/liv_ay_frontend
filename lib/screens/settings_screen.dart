@@ -128,20 +128,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 10),
           _SettingsCard(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context).settingsThemeLabel,
-                    style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
-                  ),
+                Text(
+                  AppLocalizations.of(context).settingsThemeLabel,
+                  style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
                 ),
+                const SizedBox(height: 10),
                 _ThemeToggle(
-                  isDark: ref.watch(themeModeProvider) == ThemeMode.dark,
-                  onChanged: (dark) {
-                    ref.read(themeModeProvider.notifier).setThemeMode(
-                      dark ? ThemeMode.dark : ThemeMode.light,
-                    );
+                  mode: ref.watch(themeModeProvider),
+                  onChanged: (mode) {
+                    ref.read(themeModeProvider.notifier).setThemeMode(mode);
                   },
                 ),
               ],
@@ -466,36 +464,57 @@ class _LangSection extends StatelessWidget {
 // ── 테마 토글 ─────────────────────────────────────────────────────
 
 class _ThemeToggle extends StatelessWidget {
-  final bool isDark;
-  final ValueChanged<bool> onChanged;
-  const _ThemeToggle({required this.isDark, required this.onChanged});
+  final ThemeMode mode;
+  final ValueChanged<ThemeMode> onChanged;
+  const _ThemeToggle({required this.mode, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.light_mode, size: 16,
-            color: isDark ? context.colors.textDisabled : context.colors.warning),
-        const SizedBox(width: 4),
-        Text(l10n.settingsThemeLight,
-            style: TextStyle(
-                color: isDark ? context.colors.textDisabled : context.colors.warning, fontSize: 12)),
-        const SizedBox(width: 4),
-        Switch(
-          value: isDark,
-          activeColor: context.colors.accent,
-          onChanged: onChanged,
-        ),
-        Text(l10n.settingsThemeDark,
-            style: TextStyle(
-                color: isDark ? context.colors.accent : context.colors.textDisabled,
-                fontSize: 12)),
-        const SizedBox(width: 4),
-        Icon(Icons.dark_mode, size: 16,
-            color: isDark ? context.colors.accent : context.colors.textDisabled),
-      ],
+    final options = [
+      (ThemeMode.light, Icons.light_mode, l10n.settingsThemeLight),
+      (ThemeMode.system, Icons.brightness_auto, l10n.settingsThemeSystem),
+      (ThemeMode.dark, Icons.dark_mode, l10n.settingsThemeDark),
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: options.map((option) {
+        final (value, icon, label) = option;
+        final selected = mode == value;
+        return GestureDetector(
+          onTap: () => onChanged(value),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected
+                  ? context.colors.accent.withOpacity(0.15)
+                  : context.colors.cardBgElevated,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? context.colors.accent : context.colors.divider,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 15,
+                    color: selected ? context.colors.accent : context.colors.textTertiary),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: selected ? context.colors.accent : context.colors.textTertiary,
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

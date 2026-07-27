@@ -288,9 +288,28 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
   void _scheduleSave() {
     _hasChanges = true;
-    if (widget.contentId != null) return;
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
+    if (_contentId != null) {
+      // 이미 서버에 저장된 콘텐츠(등록 전) — 주기적으로 서버에 자동 저장한다.
+      _saveTimer = Timer(const Duration(seconds: 5), _autoSavePersisted);
+    } else {
+      _saveTimer = Timer(const Duration(seconds: 2), _saveDraft);
+    }
+  }
+
+  /// 등록 전 콘텐츠를 서버에 주기적으로 자동 저장한다 (best-effort).
+  Future<void> _autoSavePersisted() async {
+    if (!_hasChanges || _isRegistrationLocked || _contentId == null) return;
+    try {
+      if (_isPublished) {
+        await apiClient.updateContent(_contentId!, _buildUpdatePayload());
+      } else {
+        await apiClient.saveContentDraft(_buildContentPayload(draft: true));
+      }
+      _hasChanges = false;
+    } catch (_) {
+      // best-effort periodic autosave; retried on next change
+    }
   }
 
   void _onContentChanged() {
@@ -5546,7 +5565,7 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        // 캐릭터 선택 공개여부
+        // 닉네임 공개 여부
         Row(
           children: [
             Text(
