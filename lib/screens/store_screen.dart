@@ -471,8 +471,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
               const SizedBox(height: 12),
               _buildProCashStore(),
             ],
-            const SizedBox(height: 28),
-            _buildRefundPolicyLink(),
             const SizedBox(height: 40),
           ],
         ),
@@ -514,46 +512,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       ),
     );
   }
-
-  Widget _buildRefundPolicyLink() {
-    return GestureDetector(
-      onTap: () async {
-        final url = Uri.parse('https://cho-fam.web.app/liv-ay/refund-policy.html');
-        if (await canLaunchUrl(url)) {
-          await launchUrl(url, mode: LaunchMode.externalApplication);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: context.colors.cardBg,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.colors.divider),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.policy, color: context.colors.textSecondary, size: 20),
-                const SizedBox(width: 12),
-                Text(
-                  AppLocalizations.of(context).storeRefundPolicyTitle,
-                  style: TextStyle(
-                    color: context.colors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-            Icon(Icons.open_in_new, color: context.colors.textTertiary, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
 
   Widget _buildShopItemTab(String category, int userGems) {
     final isLoading = _shopLoading[category] == true;
