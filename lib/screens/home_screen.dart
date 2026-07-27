@@ -23,6 +23,7 @@ import '../widgets/common_app_bar_actions.dart';
 import '../widgets/game_starting_overlay.dart';
 import 'gameplay_screen.dart';
 import 'media_library_screen.dart';
+import 'multi_gameplay_screen.dart';
 import 'multi_lobby_screen.dart';
 import '../providers/multi_game_provider.dart';
 import 'report_screen.dart';
@@ -823,16 +824,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 이어하기 — /start 재호출 없이 session_id로 직접 이동.
-  /// instanceId가 있으면 멀티플레이 세션이므로 잠시 나가기한 룸으로 복귀.
+  /// instanceId가 있으면 멀티플레이 세션. 이미 게임이 시작된 방(파티 확정)이면
+  /// 로비를 거치지 않고 바로 이전 플레이 장면으로 복귀하고, 아직 대기 중인
+  /// 방이면 로비로 이동한다.
   Future<void> _resumeWithSession(
     String sessionId,
     String contentId, {
     bool isMyContent = false,
     String? instanceId,
+    String? partyId,
+    String? roomStatus,
     String? coverImageUrl,
   }) async {
     if (instanceId != null && instanceId.isNotEmpty) {
       ref.read(multiGameProvider.notifier).reset();
+      if (partyId != null && partyId.isNotEmpty && roomStatus != 'waiting') {
+        final joined = await ref
+            .read(multiGameProvider.notifier)
+            .joinRoomById(instanceId);
+        if (joined && mounted) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => MultiGameplayScreen(
+                instanceId: instanceId,
+                partyId: partyId,
+                thumbnailUrl: coverImageUrl ?? '',
+              ),
+            ),
+          );
+          await _fullRefresh();
+          return;
+        }
+        // joinRoomById 실패 시 로비에서 오류를 보여주도록 폴백한다.
+      }
+      if (!mounted) return;
       await Navigator.push(
         context,
         MaterialPageRoute(
@@ -1592,6 +1618,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final contentId = session['content_id'] as String? ?? '';
     final isMyContent = session['is_my_content'] as bool? ?? false;
     final instanceId = session['instance_id'] as String?;
+    final partyId = session['party_id'] as String?;
+    final roomStatus = session['status'] as String?;
     final title =
         session['content_title'] as String? ??
         session['title'] as String? ??
@@ -1619,6 +1647,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 contentId,
                 isMyContent: isMyContent,
                 instanceId: instanceId,
+                partyId: partyId,
+                roomStatus: roomStatus,
                 coverImageUrl: coverImageUrl,
               )),
               child: Stack(
