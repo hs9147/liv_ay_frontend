@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
@@ -253,6 +257,92 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  bool _updateDialogShown = false;
+
+  /// 안드로이드 앱 업데이트 확인: 백엔드에 설정된 최신/최소 버전과 비교해
+  /// 업데이트가 필요하면 안내 다이얼로그를 띄운다. 세션당 1회만 표시한다.
+  Future<void> _checkAndroidUpdate() async {
+    if (_updateDialogShown || kIsWeb || !Platform.isAndroid) return;
+    try {
+      final config = await apiClient.getAndroidVersionConfig();
+      final minVersion = config['min_version'] as String?;
+      final latestVersion = config['latest_version'] as String?;
+      if (minVersion == null && latestVersion == null) return;
+
+      final info = await PackageInfo.fromPlatform();
+      final current = info.version;
+      final forced = minVersion != null && _isVersionLower(current, minVersion);
+      final available = latestVersion != null && _isVersionLower(current, latestVersion);
+      if (!forced && !available) return;
+      if (!mounted) return;
+
+      _updateDialogShown = true;
+      final storeUrl = (config['store_url'] as String?) ??
+          'https://play.google.com/store/apps/details?id=${info.packageName}';
+      await _showUpdateDialog(forced: forced, storeUrl: storeUrl);
+    } catch (_) {
+      // best-effort; skip silently on failure
+    }
+  }
+
+  /// 점으로 구분된 버전 문자열(예: "1.2.3")을 비교한다. current < target이면 true.
+  bool _isVersionLower(String current, String target) {
+    final c = current.split('.').map((s) => int.tryParse(s) ?? 0).toList();
+    final t = target.split('.').map((s) => int.tryParse(s) ?? 0).toList();
+    for (var i = 0; i < c.length || i < t.length; i++) {
+      final cv = i < c.length ? c[i] : 0;
+      final tv = i < t.length ? t[i] : 0;
+      if (cv != tv) return cv < tv;
+    }
+    return false;
+  }
+
+  Future<void> _showUpdateDialog({required bool forced, required String storeUrl}) {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: !forced,
+      builder: (ctx) => PopScope(
+        canPop: !forced,
+        child: AlertDialog(
+          backgroundColor: ctx.colors.dialogBg,
+          title: Text(
+            l10n.homeUpdateAvailableTitle,
+            style: TextStyle(color: ctx.colors.textPrimary),
+          ),
+          content: Text(
+            forced ? l10n.homeUpdateRequiredBody : l10n.homeUpdateAvailableBody,
+            style: TextStyle(color: ctx.colors.textSecondary),
+          ),
+          actions: [
+            if (!forced)
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  l10n.homeUpdateLaterButton,
+                  style: TextStyle(color: ctx.colors.textTertiary),
+                ),
+              ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.accent),
+              onPressed: () async {
+                final uri = Uri.parse(storeUrl);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+                if (!forced && ctx.mounted) Navigator.pop(ctx);
+              },
+              child: Text(
+                l10n.homeUpdateNowButton,
+                style: TextStyle(color: ctx.colors.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// 홈 데이터 전체 새로고침: 기대작/인기작/최신작/세션 + 유저 + 등록 작품.
   /// 모든 로딩이 끝날 때까지 대기한다. (당겨서 새로고침에서도 재사용)
   Future<void> _fullRefresh() async {
@@ -288,6 +378,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _fullRefresh());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkAndroidUpdate());
     _searchController = TextEditingController();
     _searchFocus = FocusNode()
       ..addListener(() {
@@ -2275,20 +2366,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     AsyncValue<List<ContentSummary>> asyncValue,
   ) {
     return asyncValue.when(
-      loading: () => SizedBox(
-        height: 220,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          scrollDirection: Axis.horizontal,
-          itemCount: 3,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
-          itemBuilder: (context, i) => Container(
-            width: 160,
-            decoration: BoxDecoration(
-              color: context.colors.cardBgElevated.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
-            ),
+      loading: () => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Container(
+          height: 220,
+          decoration: BoxDecoration(
+            color: context.colors.cardBgElevated.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: context.colors.divider.withValues(alpha: 0.3)),
           ),
         ),
       ),
@@ -2444,14 +2529,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) {
     return asyncValue.when(
       loading: () => SizedBox(
-        height: 160,
+        height: 170,
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           scrollDirection: Axis.horizontal,
           itemCount: 4,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          separatorBuilder: (_, _) => const SizedBox(width: 16),
           itemBuilder: (context, i) => Container(
-            width: 130,
+            width: 140,
             decoration: BoxDecoration(
               color: context.colors.cardBgElevated.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(12),
@@ -2461,7 +2546,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
       error: (_, _) => SizedBox(
-        height: 160,
+        height: 170,
         child: ErrorState(
           message: AppLocalizations.of(context).homeTrendingLoadFailed,
         ),
@@ -2653,7 +2738,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 scrollDirection: Axis.horizontal,
                 itemCount: 4,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                separatorBuilder: (_, _) => const SizedBox(width: 16),
                 itemBuilder: (context, i) => Container(
                   width: 140,
                   decoration: BoxDecoration(
@@ -2665,7 +2750,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             error: (_, _) => SizedBox(
-              height: 160,
+              height: 170,
               child: ErrorState(
                 message: AppLocalizations.of(context).homeRecentLoadFailed,
               ),
@@ -2723,7 +2808,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                               child: Icon(
                                                 Icons.auto_stories,
                                                 color: context.colors.textHint,
-                                                size: 42,
+                                                size: 40,
                                               ),
                                             ),
                                           )
@@ -2735,7 +2820,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             child: Icon(
                                               Icons.auto_stories,
                                               color: context.colors.textHint,
-                                              size: 42,
+                                              size: 40,
                                             ),
                                           ),
                                   ),

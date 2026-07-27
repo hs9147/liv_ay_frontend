@@ -471,6 +471,11 @@ class AppLocalizations {
   String get homeFeaturedLoadFailed => _t('homeFeaturedLoadFailed');
   String get homeTrendingLoadFailed => _t('homeTrendingLoadFailed');
   String get homeDetailsBadge => _t('homeDetailsBadge');
+  String get homeUpdateAvailableTitle => _t('homeUpdateAvailableTitle');
+  String get homeUpdateAvailableBody => _t('homeUpdateAvailableBody');
+  String get homeUpdateRequiredBody => _t('homeUpdateRequiredBody');
+  String get homeUpdateLaterButton => _t('homeUpdateLaterButton');
+  String get homeUpdateNowButton => _t('homeUpdateNowButton');
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   String get authTagline => _t('authTagline');
@@ -1151,8 +1156,6 @@ class AppLocalizations {
   String get ugcEvalScoreInteractivity => _t('ugcEvalScoreInteractivity');
   String get ugcEvalScoreSuffix => _t('ugcEvalScoreSuffix');
   String get ugcEvalRegisterButton => _t('ugcEvalRegisterButton');
-  String get ugcEvalReevalTimeLabel => _t('ugcEvalReevalTimeLabel');
-  String get ugcEvalReevalLater => _t('ugcEvalReevalLater');
   String get ugcEvalReasonLabel => _t('ugcEvalReasonLabel');
 
   // Dynamic field labels (used by _kCharStaticFields / _kCharBehavioralFields / _kEventOptionalFields)
@@ -1572,6 +1575,11 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': '데이터를 불러오지 못했습니다.',
     'homeTrendingLoadFailed': '인기작을 불러오지 못했습니다.',
     'homeDetailsBadge': '자세히',
+    'homeUpdateAvailableTitle': '업데이트 안내',
+    'homeUpdateAvailableBody': '새로운 버전이 출시되었습니다. 업데이트하시겠어요?',
+    'homeUpdateRequiredBody': '현재 버전은 더 이상 지원되지 않습니다. 계속 이용하려면 업데이트가 필요합니다.',
+    'homeUpdateLaterButton': '나중에',
+    'homeUpdateNowButton': '업데이트',
     'authTagline': 'AI와 함께 만들어가는 비주얼 노벨',
     'authGoogleButton': 'Google로 계속하기',
     'authAppleButton': 'Apple로 계속하기',
@@ -2207,8 +2215,6 @@ class AppLocalizations {
     'ugcEvalScoreInteractivity': '상호작용성',
     'ugcEvalScoreSuffix': '점',
     'ugcEvalRegisterButton': '작품 등록하기',
-    'ugcEvalReevalTimeLabel': '재평가 가능 시각',
-    'ugcEvalReevalLater': '재평가는 잠시 후 가능합니다.',
     'ugcEvalReasonLabel': '평가 코멘트',
     'cf_intro': '소개',
     'cf_race': '종족',
@@ -3070,6 +3076,11 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': 'Failed to load data.',
     'homeTrendingLoadFailed': 'Failed to load trending content.',
     'homeDetailsBadge': 'Details',
+    'homeUpdateAvailableTitle': 'Update Available',
+    'homeUpdateAvailableBody': 'A new version is available. Would you like to update?',
+    'homeUpdateRequiredBody': 'This version is no longer supported. Please update to continue.',
+    'homeUpdateLaterButton': 'Later',
+    'homeUpdateNowButton': 'Update',
     // Auth
     'authTagline': 'Visual Novel Created with AI',
     'authGoogleButton': 'Continue with Google',
@@ -3729,8 +3740,6 @@ class AppLocalizations {
     'ugcEvalScoreInteractivity': 'Interactivity',
     'ugcEvalScoreSuffix': 'pts',
     'ugcEvalRegisterButton': 'Register Work',
-    'ugcEvalReevalTimeLabel': 'Re-evaluation available at',
-    'ugcEvalReevalLater': 'Re-evaluation available after a short wait.',
     'ugcEvalReasonLabel': 'Evaluation Comment',
     // Character field labels
     'cf_intro': 'Introduction',
@@ -4623,6 +4632,11 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': 'データの読み込みに失敗しました。',
     'homeTrendingLoadFailed': 'トレンドコンテンツの読み込みに失敗しました。',
     'homeDetailsBadge': '詳細',
+    'homeUpdateAvailableTitle': 'アップデートのお知らせ',
+    'homeUpdateAvailableBody': '新しいバージョンが利用可能です。アップデートしますか?',
+    'homeUpdateRequiredBody': 'このバージョンはサポートされていません。続けるにはアップデートが必要です。',
+    'homeUpdateLaterButton': '後で',
+    'homeUpdateNowButton': 'アップデート',
     // Auth
     'authTagline': 'AIで作るビジュアルノベル',
     'authGoogleButton': 'Googleで続ける',
@@ -5256,8 +5270,6 @@ class AppLocalizations {
     'ugcEvalScoreInteractivity': 'インタラクティブ性',
     'ugcEvalScoreSuffix': '点',
     'ugcEvalRegisterButton': '作品を登録',
-    'ugcEvalReevalTimeLabel': '再評価可能時刻',
-    'ugcEvalReevalLater': '再評価はしばらく経過後に可能です。',
     'ugcEvalReasonLabel': '評価コメント',
     // Character field labels
     'cf_intro': '紹介',
@@ -6127,6 +6139,11 @@ class AppLocalizations {
     'homeFeaturedLoadFailed': '加载数据失败。',
     'homeTrendingLoadFailed': '加载热门内容失败。',
     'homeDetailsBadge': '详情',
+    'homeUpdateAvailableTitle': '更新提示',
+    'homeUpdateAvailableBody': '有新版本可用，是否更新？',
+    'homeUpdateRequiredBody': '当前版本已不再受支持，请更新后继续使用。',
+    'homeUpdateLaterButton': '稍后',
+    'homeUpdateNowButton': '更新',
     // Auth
     'authTagline': 'AI创作的视觉小说',
     'authGoogleButton': '使用Google继续',
@@ -6758,8 +6775,6 @@ class AppLocalizations {
     'ugcEvalScoreInteractivity': '互动性',
     'ugcEvalScoreSuffix': '分',
     'ugcEvalRegisterButton': '注册作品',
-    'ugcEvalReevalTimeLabel': '可重新评估时间',
-    'ugcEvalReevalLater': '稍后可重新评估。',
     'ugcEvalReasonLabel': '评估意见',
     // Character field labels
     'cf_intro': '简介',

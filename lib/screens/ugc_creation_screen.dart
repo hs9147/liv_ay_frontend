@@ -5612,9 +5612,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
         _evalResult != null &&
         (_evalResult!['total'] as int? ?? 0) >= 60 &&
         _isAppropriate != false;
-    final showEvalButton =
-        _contentStatus != 'registered' &&
-        (_evalResult == null || (!evalPassed && !evalInCooldown));
 
     void scrollTo(GlobalKey key) {
       final ctx = key.currentContext;
@@ -5937,32 +5934,90 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
 
                                 const SizedBox(height: 32),
                                 SizedBox(key: _keyEval),
-                                if (showEvalButton)
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: 50,
-                                    child: ElevatedButton(
-                                      onPressed: _isLoading
-                                          ? null
-                                          : _requestEvaluation,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: context.colors.accent
-                                            .withOpacity(0.6),
-                                      ),
-                                      child: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).ugcEvalButton,
-                                        style: TextStyle(
-                                          color: context.colors.textPrimary,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
+                                if (_contentStatus != 'registered') ...[
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: SizedBox(
+                                          height: 50,
+                                          child: ElevatedButton(
+                                            onPressed:
+                                                (_isLoading || evalInCooldown)
+                                                ? null
+                                                : _requestEvaluation,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: context
+                                                  .colors
+                                                  .accent
+                                                  .withOpacity(0.6),
+                                            ),
+                                            child: Text(
+                                              evalInCooldown
+                                                  ? _formatNextEvalTime(
+                                                      _nextEvaluationAt!,
+                                                    )
+                                                  : AppLocalizations.of(
+                                                      context,
+                                                    ).ugcEvalButton,
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color:
+                                                    context.colors.textPrimary,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: evalInCooldown
+                                                    ? 13
+                                                    : 16,
+                                              ),
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  )
-                                else
-                                  _buildResultCard(),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: SizedBox(
+                                          height: 50,
+                                          child: ElevatedButton(
+                                            onPressed: (evalPassed && !_isLoading)
+                                                ? _registerContent
+                                                : null,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  context.colors.accent,
+                                            ),
+                                            child: _isLoading
+                                                ? SizedBox(
+                                                    width: 20,
+                                                    height: 20,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                          color: context
+                                                              .colors
+                                                              .textPrimary,
+                                                          strokeWidth: 2,
+                                                        ),
+                                                  )
+                                                : Text(
+                                                    AppLocalizations.of(
+                                                      context,
+                                                    ).ugcEvalRegisterButton,
+                                                    style: TextStyle(
+                                                      color: context
+                                                          .colors
+                                                          .textPrimary,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (_evalResult != null) ...[
+                                    const SizedBox(height: 24),
+                                    _buildResultCard(),
+                                  ],
+                                ],
                                   ],
                                 ),
                               ),
@@ -8448,7 +8503,6 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
     final bool isPass = total >= 60;
     final bool isMasterpiece = total >= 90;
     final bool isAppropriate = _isAppropriate != false;
-    final bool canRegister = isPass && isAppropriate;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -8606,74 +8660,17 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
             ),
           ],
-          const SizedBox(height: 24),
-          if (canRegister) ...[
-            SizedBox(
-              width: double.infinity,
-              height: 45,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _registerContent,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.colors.accent,
-                ),
-                child: _isLoading
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: context.colors.textPrimary,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        AppLocalizations.of(context).ugcEvalRegisterButton,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+          if (!isAppropriate) ...[
+            const SizedBox(height: 24),
+            Text(
+              AppLocalizations.of(context).ugcEvalNsfwBlockedWarning,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: context.colors.error,
+                fontSize: 12,
               ),
             ),
-          ] else
-            Column(
-              children: [
-                const SizedBox(height: 8),
-                if (!isAppropriate)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      AppLocalizations.of(context).ugcEvalNsfwBlockedWarning,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: context.colors.error,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                if (_nextEvaluationAt != null) ...[
-                  Text(
-                    AppLocalizations.of(context).ugcEvalReevalTimeLabel,
-                    style: TextStyle(
-                      color: context.colors.textTertiary,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _formatNextEvalTime(_nextEvaluationAt!),
-                    style: TextStyle(
-                      color: context.colors.warning,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ] else
-                  Text(
-                    AppLocalizations.of(context).ugcEvalReevalLater,
-                    style: TextStyle(color: context.colors.error),
-                  ),
-              ],
-            ),
+          ],
         ],
       ),
     );
