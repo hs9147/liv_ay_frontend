@@ -20,12 +20,19 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
       state = ThemeMode.light;
     } else if (value == 'dark') {
       state = ThemeMode.dark;
+    } else if (value == 'system') {
+      state = ThemeMode.system;
     }
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     state = mode;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kThemeKey, mode == ThemeMode.light ? 'light' : 'dark');
+    final value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await prefs.setString(_kThemeKey, value);
   }
 }

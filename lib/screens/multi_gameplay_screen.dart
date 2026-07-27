@@ -767,12 +767,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       final nick =
                           room.roomPlayers[m.uid]?.nickname ??
                           m.uid.substring(0, 6);
-                      final showName =
-                          room.characterSelectionPublic &&
-                          (m.characterName?.isNotEmpty ?? false);
-                      final label = showName
+                      final hasCharName = m.characterName?.isNotEmpty ?? false;
+                      final label = room.characterSelectionPublic && hasCharName
                           ? '$nick(${m.characterName})'
-                          : nick;
+                          : (hasCharName ? m.characterName! : nick);
                       final token = collisions.contains(nick)
                           ? '{nick:$nick}'
                           : '{$nick}';

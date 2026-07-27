@@ -1197,6 +1197,7 @@ class AppLocalizations {
   String get settingsThemeLabel => _t('settingsThemeLabel');
   String get settingsThemeLight => _t('settingsThemeLight');
   String get settingsThemeDark => _t('settingsThemeDark');
+  String get settingsThemeSystem => _t('settingsThemeSystem');
 
   // ── String data ───────────────────────────────────────────────────────────
 
@@ -1964,7 +1965,7 @@ class AppLocalizations {
     'ugcCharacterSelectionLabel': '캐릭터 선택',
     'ugcCharacterSelectionPlayer': '플레이어',
     'ugcCharacterSelectionRandom': '랜덤',
-    'ugcCharacterPublicLabel': '캐릭터 선택 공개',
+    'ugcCharacterPublicLabel': '닉네임 공개',
     'ugcCharactersSection': '캐릭터',
     'ugcCountSuffix': '개',
     'ugcRelationshipsSection': '인물관계',
@@ -2509,7 +2510,7 @@ class AppLocalizations {
     'multiLobbyCharSelRandom': '자동 배정',
     'multiLobbyRandomCharacter': '랜덤 캐릭터',
     'multiLobbyRandomCharLabel': '랜덤',
-    'multiLobbyCharPublic': '캐릭터 공개',
+    'multiLobbyCharPublic': '닉네임 공개',
     'multiLobbyAllowLateJoin': '게임 중 입장 허용',
     'multiLobbyAllowPartyChange': '게임 중 파티 이동 허용',
     'multiLobbySelectCharacter': '캐릭터 선택',
@@ -2550,6 +2551,7 @@ class AppLocalizations {
     'settingsThemeLabel': '화면 모드',
     'settingsThemeLight': '라이트',
     'settingsThemeDark': '다크',
+    'settingsThemeSystem': '시스템',
     // Structured API error codes
     'error_ACCESS_DENIED': '접근 권한이 없습니다.',
     'error_ACCOUNT_SUSPENDED': '계정이 영구 정지되었습니다.',
@@ -3480,7 +3482,7 @@ class AppLocalizations {
     'ugcCharacterSelectionLabel': 'Character Selection',
     'ugcCharacterSelectionPlayer': 'Player Choice',
     'ugcCharacterSelectionRandom': 'Random',
-    'ugcCharacterPublicLabel': 'Character Selection Public',
+    'ugcCharacterPublicLabel': 'Nickname Visible',
     'ugcCharactersSection': 'Characters',
     'ugcCountSuffix': '',
     'ugcRelationshipsSection': 'Relationships',
@@ -4055,7 +4057,7 @@ class AppLocalizations {
     'multiLobbyCharSelRandom': 'Random Assign',
     'multiLobbyRandomCharacter': 'Random Character',
     'multiLobbyRandomCharLabel': 'Random',
-    'multiLobbyCharPublic': 'Public Characters',
+    'multiLobbyCharPublic': 'Nickname Visible',
     'multiLobbyAllowLateJoin': 'Allow Late Join',
     'multiLobbyAllowPartyChange': 'Allow Party Change',
     'multiLobbySelectCharacter': 'Select Character',
@@ -4098,6 +4100,7 @@ class AppLocalizations {
     'settingsThemeLabel': 'Display mode',
     'settingsThemeLight': 'Light',
     'settingsThemeDark': 'Dark',
+    'settingsThemeSystem': 'System',
     // Structured API error codes
     'error_ACCESS_DENIED': 'You do not have access permission.',
     'error_ACCOUNT_SUSPENDED': 'This account has been permanently suspended.',
@@ -5018,7 +5021,7 @@ class AppLocalizations {
     'ugcCharacterSelectionLabel': 'キャラクター選択',
     'ugcCharacterSelectionPlayer': 'プレイヤー選択',
     'ugcCharacterSelectionRandom': 'ランダム',
-    'ugcCharacterPublicLabel': 'キャラクター選択を公開',
+    'ugcCharacterPublicLabel': 'ニックネーム公開',
     'ugcCharactersSection': 'キャラクター',
     'ugcCountSuffix': '',
     'ugcRelationshipsSection': '関係性',
@@ -5559,7 +5562,7 @@ class AppLocalizations {
     'multiLobbyCharSelRandom': 'ランダム配定',
     'multiLobbyRandomCharacter': 'ランダムキャラ',
     'multiLobbyRandomCharLabel': 'ランダム',
-    'multiLobbyCharPublic': 'キャラクター公開',
+    'multiLobbyCharPublic': 'ニックネーム公開',
     'multiLobbyAllowLateJoin': '途中参加許可',
     'multiLobbyAllowPartyChange': 'パーティ移動許可',
     'multiLobbySelectCharacter': 'キャラクター選択',
@@ -5602,6 +5605,7 @@ class AppLocalizations {
     'settingsThemeLabel': '表示モード',
     'settingsThemeLight': 'ライト',
     'settingsThemeDark': 'ダーク',
+    'settingsThemeSystem': 'システム',
     // Structured API error codes
     'error_ACCESS_DENIED': 'アクセス権限がありません。',
     'error_ACCOUNT_SUSPENDED': 'アカウントが永久停止されています。',
@@ -6521,7 +6525,7 @@ class AppLocalizations {
     'ugcCharacterSelectionLabel': '角色选择',
     'ugcCharacterSelectionPlayer': '玩家选择',
     'ugcCharacterSelectionRandom': '随机',
-    'ugcCharacterPublicLabel': '角色选择公开',
+    'ugcCharacterPublicLabel': '昵称公开',
     'ugcCharactersSection': '角色',
     'ugcCountSuffix': '',
     'ugcRelationshipsSection': '关系',
@@ -7055,7 +7059,7 @@ class AppLocalizations {
     'multiLobbyCharSelRandom': '随机分配',
     'multiLobbyRandomCharacter': '随机角色',
     'multiLobbyRandomCharLabel': '随机',
-    'multiLobbyCharPublic': '角色公开',
+    'multiLobbyCharPublic': '昵称公开',
     'multiLobbyAllowLateJoin': '允许途中加入',
     'multiLobbyAllowPartyChange': '允许换队伍',
     'multiLobbySelectCharacter': '选择角色',
@@ -7098,6 +7102,7 @@ class AppLocalizations {
     'settingsThemeLabel': '显示模式',
     'settingsThemeLight': '浅色',
     'settingsThemeDark': '深色',
+    'settingsThemeSystem': '跟随系统',
     // Structured API error codes
     'error_ACCESS_DENIED': '没有访问权限。',
     'error_ACCOUNT_SUSPENDED': '账号已被永久封禁。',

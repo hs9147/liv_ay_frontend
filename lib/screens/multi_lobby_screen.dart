@@ -249,7 +249,10 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
           // 방 설정 기본값을 콘텐츠 설정으로 초기화
           _maxPlayers = contentMaxPlayers;
           _gameMode = contentGameMode;
-          _turnTimeLimit = (detail['turn_time_limit'] as int?) ?? _turnTimeLimit;
+          // turnTimeLimit은 초 단위로 관리하지만 콘텐츠 설정은 분 단위로 저장되어 있다.
+          _turnTimeLimit = detail['turn_time_limit'] != null
+              ? (detail['turn_time_limit'] as int) * 60
+              : _turnTimeLimit;
           _timeoutChange = detail['timeout_change'] as String? ?? _timeoutChange;
           _allowLateJoin = (detail['allow_late_join'] as bool?) ?? _allowLateJoin;
           _allowPartyChange =
@@ -1441,24 +1444,30 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
 
     final showReady = !isLeader && member.isReady && room.status == InstanceStatus.waiting;
     final charName = charId != null ? _charName(charId) : null;
-    final showCharName = charName != null && (isMyParty || room.characterSelectionPublic);
+    final showBoth = charName != null && (isMyParty || room.characterSelectionPublic);
 
-    // 캐릭터 선택 공개일 때: 캐릭터 이름(닉네임)
-    // 캐릭터 선택 비공개일 때: 닉네임(캐릭터 이름)
+    // 닉네임 공개일 때: 캐릭터 이름(닉네임)
+    // 내 파티일 때: 닉네임(캐릭터 이름) (기존 동작 유지)
+    // 닉네임 비공개(다른 파티)일 때: 캐릭터 이름만 표시
     final String primaryText;
     final String? secondaryText;
 
     if (room.characterSelection == 'random') {
       primaryText = '$name(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
       secondaryText = null;
-    } else if (showCharName && room.characterSelectionPublic) {
-      // 공개: 캐릭터 이름이 메인, 닉네임이 서브
+    } else if (showBoth && room.characterSelectionPublic) {
       primaryText = charName!;
       secondaryText = name;
-    } else {
-      // 비공개 또는 캐릭터 미선택: 닉네임이 메인
+    } else if (showBoth) {
       primaryText = name;
-      secondaryText = showCharName ? charName : null;
+      secondaryText = charName;
+    } else if (charName != null) {
+      primaryText = charName;
+      secondaryText = null;
+    } else {
+      // 캐릭터 미선택
+      primaryText = name;
+      secondaryText = null;
     }
 
     return Chip(
