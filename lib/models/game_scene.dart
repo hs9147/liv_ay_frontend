@@ -10,6 +10,12 @@ class GameScene {
   final List<String> sfxHints;
   final List<Map<String, dynamic>> ttsConfigs;
   final int coinBalance;
+  // 다음 행동 1회의 코인 단가 (백엔드가 현재 free_play 상태까지 반영해 확정한 값).
+  // 로컬 잔액으로 지불 가능 여부를 먼저 판단하는 데 쓴다. 0이면 단가 미상으로 보고
+  // 사전 판단을 건너뛴다(서버 판정에 맡김).
+  final int choiceCoinCost;
+  final int customTextCoinCost;
+  final int hintCoinCost;
   final int turnCount;
   final String? warningMessage;
   final bool gameClear;
@@ -22,7 +28,9 @@ class GameScene {
     required this.backgroundImageUrl, required this.charactersOnScene,
     required this.dialogue, this.choices,
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
-    this.coinBalance = 0, this.turnCount = 0,
+    this.coinBalance = 0,
+    this.choiceCoinCost = 0, this.customTextCoinCost = 0, this.hintCoinCost = 0,
+    this.turnCount = 0,
     this.warningMessage,
     this.gameClear = false,
     this.freePlay = false,
@@ -53,6 +61,10 @@ class GameScene {
           ?.map((e) => Map<String, dynamic>.from(e as Map))
           .toList() ?? [],
       coinBalance: (json['coin_balance'] as num?)?.toInt() ?? 0,
+      choiceCoinCost: ((json['coin_costs'] as Map?)?['choice'] as num?)?.toInt() ?? 0,
+      customTextCoinCost:
+          ((json['coin_costs'] as Map?)?['custom_text'] as num?)?.toInt() ?? 0,
+      hintCoinCost: ((json['coin_costs'] as Map?)?['hint'] as num?)?.toInt() ?? 0,
       turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
       warningMessage: json['warning_message'] as String?,
       gameClear: json['game_clear'] == true,

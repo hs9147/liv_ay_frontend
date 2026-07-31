@@ -491,6 +491,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
   Future<void> _showHint(Choice choice) async {
     if (_loadingHintChoiceId != null) return;
+    // 행동 제출과 동일하게 로컬 잔액으로 먼저 판단한다(서버 값과 어긋나면 402).
+    final hintCost = ref.read(gameStateProvider).currentScene?.hintCoinCost ?? 0;
+    if (hintCost > 0 && ref.read(userProvider).coins < hintCost) {
+      _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
+      return;
+    }
     setState(() => _loadingHintChoiceId = choice.id);
     try {
       final res = await apiClient.getChoiceHint(widget.sessionId, choice.id);
