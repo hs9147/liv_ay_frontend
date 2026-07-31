@@ -1879,25 +1879,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             onPressed: canClaim
                 ? () async {
-                    setState(() {
-                      _claimingDailyCoin = true;
-                      _markClaimedAndScheduleReset();
-                    });
+                    setState(() => _claimingDailyCoin = true);
+                    String? errorMessage;
                     try {
                       final res = await apiClient.getDailyCoin();
+                      final notifier = ref.read(userProvider.notifier);
                       if (res['coin_balance'] != null) {
-                        ref
-                            .read(userProvider.notifier)
-                            .syncBalance(res['coin_balance'] as int);
+                        notifier.syncBalance(res['coin_balance'] as int);
                       }
+                      notifier.markAttendanceClaimed();
+                      _markClaimedAndScheduleReset();
                     } on DioException catch (e) {
-                      if (e.error is ApiException &&
-                          (e.error as ApiException).statusCode == 429) {
-                        // 이미 수령 완료 — UI는 이미 반영됨
+                      final api = e.error is ApiException
+                          ? e.error as ApiException
+                          : null;
+                      if (api != null && api.statusCode == 429) {
+                        // 서버 기준 이미 수령 완료 — 배너를 완료 상태로 맞춘다.
+                        ref.read(userProvider.notifier).markAttendanceClaimed();
+                        _markClaimedAndScheduleReset();
+                      } else if (mounted) {
+                        // 수령 실패 — 배너는 미수령 상태로 남겨 재시도할 수 있게 한다.
+                        errorMessage = api?.localizedMessage(context);
                       }
                     } finally {
                       if (mounted) {
                         setState(() => _claimingDailyCoin = false);
+                        if (errorMessage != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(errorMessage)),
+                          );
+                        }
                       }
                     }
                   }
@@ -1912,7 +1923,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   )
                 : Text(
-                    isClaimed ? '체크 완료' : AppLocalizations.of(context).homeDailyRewardButton,
+                    isClaimed
+                        ? AppLocalizations.of(context).homeDailyRewardClaimed
+                        : AppLocalizations.of(context).homeDailyRewardButton,
                     style: TextStyle(
                       color: isClaimed ? context.colors.textDisabled : Colors.white,
                     ),

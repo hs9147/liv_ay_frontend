@@ -413,6 +413,15 @@ class MultiInstance {
   // display_scene은 성공한 최종 씬만 담기 때문에 실패는 이 필드로 분리해서 받는다.
   final String? errorNotificationId;
   final String? errorNotificationBody;
+  // 차감 실패/환불 후의 서버 잔액. 씬 생성 실패 시에는 display_scene이 갱신되지
+  // 않으므로 이 값으로 로컬 잔액을 서버 값에 맞춘다.
+  final int? errorNotificationCoinBalance;
+  // 다음 행동 1회의 코인 단가 (백엔드가 현재 free_play 상태까지 반영해 확정한 값).
+  // 멀티는 코인 차감이 백그라운드라 행동 제출 응답에 잔액이 없다. 이 단가로 로컬
+  // 잔액에서 지불 가능 여부를 판단하고 낙관적으로 차감한다. 0이면 단가 미상으로
+  // 보고 사전 판단을 건너뛴다(서버 판정에 맡김).
+  final int choiceCoinCost;
+  final int customTextCoinCost;
 
   const MultiInstance({
     required this.instanceId,
@@ -441,6 +450,9 @@ class MultiInstance {
     this.gameLanguage = 'ko',
     this.errorNotificationId,
     this.errorNotificationBody,
+    this.errorNotificationCoinBalance,
+    this.choiceCoinCost = 0,
+    this.customTextCoinCost = 0,
   });
 
   factory MultiInstance.fromJson(Map<String, dynamic> json) {
@@ -490,6 +502,11 @@ class MultiInstance {
       gameLanguage: json['game_language'] as String? ?? 'ko',
       errorNotificationId: (json['error_notification'] as Map?)?['id'] as String?,
       errorNotificationBody: (json['error_notification'] as Map?)?['body'] as String?,
+      errorNotificationCoinBalance:
+          ((json['error_notification'] as Map?)?['coin_balance'] as num?)?.toInt(),
+      choiceCoinCost: ((json['coin_costs'] as Map?)?['choice'] as num?)?.toInt() ?? 0,
+      customTextCoinCost:
+          ((json['coin_costs'] as Map?)?['custom_text'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -517,6 +534,9 @@ class MultiInstance {
     bool? isPublic,
     String? roomName,
   }) =>
+      // errorNotification*/coinCost*는 인자로 받지 않고 항상 원본 값을 이어받는다.
+      // _mergeScenesDuringProcessing이 copyWith로 파티만 교체하므로, 여기서
+      // 넘겨주지 않으면 실패 알림과 코인 단가가 스냅샷마다 유실된다.
       MultiInstance(
         instanceId: instanceId ?? this.instanceId,
         roomCode: roomCode ?? this.roomCode,
@@ -542,6 +562,11 @@ class MultiInstance {
         gameRules: gameRules ?? this.gameRules,
         isPublic: isPublic ?? this.isPublic,
         roomName: roomName ?? this.roomName,
+        errorNotificationId: errorNotificationId,
+        errorNotificationBody: errorNotificationBody,
+        errorNotificationCoinBalance: errorNotificationCoinBalance,
+        choiceCoinCost: choiceCoinCost,
+        customTextCoinCost: customTextCoinCost,
       );
 
   bool isHost(String uid) => hostUid == uid;

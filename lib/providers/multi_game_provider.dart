@@ -12,6 +12,7 @@ import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/multi_instance.dart';
 import '../models/game_scene.dart';
+import 'user_provider.dart';
 
 // ── Errors ────────────────────────────────────────────────────
 
@@ -92,6 +93,8 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
   StreamSubscription<String>? _sseSub;
   http.Client? _sseClient;
   bool _disposed = false;
+  // 잔액을 이미 반영한 씬 실패 알림 id (같은 알림 반복 적용 방지)
+  String? _lastCoinSyncedErrorId;
 
   @override
   MultiGameState build() {
@@ -368,9 +371,30 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
   // ── 행동 제출 ─────────────────────────────────────────────────
 
   Future<bool> submitAction({int? choiceId, String? customText}) async {
-    final instanceId = state.room?.instanceId;
+    final room = state.room;
+    final instanceId = room?.instanceId;
     final partyId = state.myPartyId(_currentUid);
     if (instanceId == null || partyId == null) return false;
+
+    // 멀티는 코인 차감이 백그라운드라 제출 응답으로는 잔액 부족을 알 수 없다.
+    // 로컬 잔액과 방이 내려준 단가로 먼저 판단하고, 서버 실제 값과 어긋나면
+    // scene_error 알림에 실려 오는 잔액으로 다시 맞춘다.
+    final cost = (customText != null && customText.isNotEmpty)
+        ? room!.customTextCoinCost
+        : room!.choiceCoinCost;
+    final alreadySubmitted =
+        room.parties[partyId]?.members[_currentUid]?.actionSubmitted ?? false;
+    if (!alreadySubmitted && cost > 0 && ref.read(userProvider).coins < cost) {
+      state = state.copyWith(
+        isLoading: false,
+        error: () => const MultiGameError(
+          MultiGameErrorType.insufficientCoin,
+          'INSUFFICIENT_COIN_BALANCE',
+          code: 'INSUFFICIENT_COIN_BALANCE',
+        ),
+      );
+      return false;
+    }
 
     state = state.copyWith(isLoading: true, error: () => null);
     try {
@@ -413,6 +437,18 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       }
       final warning = completeData['warning_message'] as String?
           ?? newSoloScene?.warningMessage;
+
+      // 솔로 턴은 요청 안에서 차감까지 끝나므로 응답 잔액을 그대로 반영한다.
+      // 그 외에는 차감이 백그라운드로 진행되므로 표시 잔액을 먼저 줄여두고,
+      // 실제 값은 Room SSE(display_scene / scene_error)가 도착하면 덮어쓴다.
+      // 동기 모드는 파티 전원 제출 전까지 행동을 바꿔 다시 낼 수 있는데 서버는
+      // 파티 턴당 한 번만 차감하므로, 이미 제출한 턴에는 다시 차감하지 않는다.
+      final soloBalance = (completeData['coin_balance'] as num?)?.toInt();
+      if (soloBalance != null) {
+        ref.read(userProvider.notifier).syncBalance(soloBalance);
+      } else if (cost > 0 && completeData['blocked'] != true && !alreadySubmitted) {
+        ref.read(userProvider.notifier).adjustCoins(-cost);
+      }
 
       state = state.copyWith(
         isLoading: false,
@@ -531,6 +567,7 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
                   final myPartyId = room.myPartyId(_currentUid);
                   final party = myPartyId != null ? room.parties[myPartyId] : null;
                   final partyScene = party?.displayScene;
+                  _syncCoinBalance(room, party);
                   state = state.copyWith(
                     room: () => room,
                     isLoading: false,
@@ -565,6 +602,28 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       Future.delayed(const Duration(seconds: 5), () {
         if (!_disposed) _listenSse(instanceId);
       });
+    }
+  }
+
+  /// 멀티는 코인 차감/환불이 백그라운드라 이 스트림이 유일한 잔액 동기화 경로다.
+  /// - 씬 생성 실패: display_scene이 갱신되지 않으므로 실패 알림에 실려 온 잔액을 쓴다.
+  ///   같은 알림이 이후 스냅샷마다 반복해서 실려 오므로 새 알림일 때만 반영한다.
+  /// - 처리 중(processing): _mergeScenesDuringProcessing이 직전 씬을 유지하므로
+  ///   그 씬의 잔액은 차감 전 값이다. 낙관적 차감을 되돌리지 않도록 건너뛴다.
+  void _syncCoinBalance(MultiInstance room, Party? party) {
+    final errorId = room.errorNotificationId;
+    final errorBalance = room.errorNotificationCoinBalance;
+    if (errorId != null && errorId != _lastCoinSyncedErrorId) {
+      _lastCoinSyncedErrorId = errorId;
+      if (errorBalance != null) {
+        ref.read(userProvider.notifier).syncBalance(errorBalance);
+        return;
+      }
+    }
+    if (party?.displaySceneStatus == 'processing') return;
+    final sceneBalance = party?.displayScene?.coinBalance ?? 0;
+    if (sceneBalance > 0) {
+      ref.read(userProvider.notifier).syncBalance(sceneBalance);
     }
   }
 

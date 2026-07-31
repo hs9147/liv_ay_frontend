@@ -459,6 +459,7 @@ class AppLocalizations {
   String get homeDailyRewardSuccess => _t('homeDailyRewardSuccess');
   String get homeDailyRewardAlreadyClaimed =>
       _t('homeDailyRewardAlreadyClaimed');
+  String get homeDailyRewardClaimed => _t('homeDailyRewardClaimed');
   String get homeFirstContentBanner => _t('homeFirstContentBanner');
   String get home90ScoreBanner => _t('home90ScoreBanner');
   String get homeMyWorksSectionTitle => _t('homeMyWorksSectionTitle');
@@ -1563,6 +1564,7 @@ class AppLocalizations {
     'homeDailyRewardButton': '20 코인 받기',
     'homeDailyRewardSuccess': '20 코인을 받았습니다!',
     'homeDailyRewardAlreadyClaimed': '이미 오늘 출석 보상을 수령하셨습니다.',
+    'homeDailyRewardClaimed': '체크 완료',
     'homeFirstContentBanner': '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
     'home90ScoreBanner': '흥행 기대작(90점 이상)을 달성하고 200 코인을 받아보세요!',
     'homeMyWorksSectionTitle': '✏️ 나의 작품',
@@ -3064,6 +3066,7 @@ class AppLocalizations {
     'homeDailyRewardButton': 'Claim 20 Coins',
     'homeDailyRewardSuccess': 'You received 20 coins!',
     'homeDailyRewardAlreadyClaimed': 'Already claimed today\'s reward.',
+    'homeDailyRewardClaimed': 'Checked in',
     'homeFirstContentBanner': 'Publish your first content and earn 100 coins!',
     'home90ScoreBanner': 'Achieve a viral content (90+ score) and earn 200 coins!',
     'homeMyWorksSectionTitle': '✏️ My Works',
@@ -4620,6 +4623,7 @@ class AppLocalizations {
     'homeDailyRewardButton': '20コインを受け取る',
     'homeDailyRewardSuccess': '20コインを受け取りました！',
     'homeDailyRewardAlreadyClaimed': '本日の報酬は受け取り済みです。',
+    'homeDailyRewardClaimed': 'チェック済み',
     'homeFirstContentBanner': '最初のコンテンツを公開して100コインを獲得！',
     'home90ScoreBanner': 'ヒット期待作（90点以上）を達成して200コインを獲得！',
     'homeMyWorksSectionTitle': '✏️ 自分の作品',
@@ -6127,6 +6131,7 @@ class AppLocalizations {
     'homeDailyRewardButton': '领取20金币',
     'homeDailyRewardSuccess': '获得20金币！',
     'homeDailyRewardAlreadyClaimed': '今日奖励已领取。',
+    'homeDailyRewardClaimed': '已签到',
     'homeFirstContentBanner': '发布您的第一个内容获得100金币！',
     'home90ScoreBanner': '达成爆款期待作（90分以上）获得200金币！',
     'homeMyWorksSectionTitle': '✏️ 我的作品',

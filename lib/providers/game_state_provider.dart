@@ -175,11 +175,39 @@ class GameStateNotifier extends Notifier<GameState> {
   /// 선택지 탭 또는 커스텀 텍스트 제출을 서버에 전달 (REST API).
   Future<void> applyAction({int? choiceId, String? customText}) async {
     if (state.isProcessing) return;
+
+    // 멀티와 동일하게 로컬 잔액으로 먼저 판단한다. 서버 실제 값과 어긋나면
+    // 402가 돌아와 insufficientCoin으로 처리된다.
+    // 인자 없는 호출(이어하기)은 서버도 현재 씬만 재반환하므로 과금이 없다.
+    final isCustom = customText != null && customText.isNotEmpty;
+    final currentScene = state.currentScene;
+    final int cost;
+    if (!isCustom && choiceId == null) {
+      cost = 0;
+    } else {
+      cost = isCustom
+          ? (currentScene?.customTextCoinCost ?? 0)
+          : (currentScene?.choiceCoinCost ?? 0);
+    }
     state = state.copyWith(
       isProcessing: true,
       fatalError: () => null,
       shouldShowRating: false,
     );
+
+    // 잔액 부족 판정은 fatalError를 비운 뒤에 세운다. 화면 리스너가 직전 값과
+    // 다를 때만 반응하므로, 먼저 비우지 않으면 연속 시도에서 무시된다.
+    if (cost > 0 && ref.read(userProvider).coins < cost) {
+      state = state.copyWith(
+        isProcessing: false,
+        fatalError: () => GameErrorType.insufficientCoin,
+      );
+      return;
+    }
+
+    // 표시 잔액을 먼저 줄이고, 응답의 coin_balance로 실제 값을 덮어쓴다.
+    // 실패 시에는 서버가 차감을 롤백하므로 로컬 값도 되돌린다.
+    if (cost > 0) ref.read(userProvider.notifier).adjustCoins(-cost);
 
     try {
       final result = await ref.read(apiClientProvider).nextTurn(
@@ -202,11 +230,13 @@ class GameStateNotifier extends Notifier<GameState> {
         debugState: (result['debug'] as Map<String, dynamic>?) ?? state.debugState,
       );
     } on ApiException catch (e) {
+      if (cost > 0) ref.read(userProvider.notifier).adjustCoins(cost);
       state = state.copyWith(
         isProcessing: false,
         fatalError: () => _classifyApiError(e),
       );
     } catch (e) {
+      if (cost > 0) ref.read(userProvider.notifier).adjustCoins(cost);
       state = state.copyWith(
         isProcessing: false,
         fatalError: () => e is DioException
