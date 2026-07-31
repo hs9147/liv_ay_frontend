@@ -227,6 +227,13 @@ class UserNotifier extends Notifier<UserState> {
     state = state.copyWith(lastAttendanceAt: DateTime.now());
   }
 
+  /// 서버 차감이 백그라운드로 진행되는 경우(멀티 행동 제출) 표시 잔액을 먼저 반영한다.
+  /// 실제 값은 서버가 알려주는 즉시 syncBalance로 덮어쓴다.
+  void adjustCoins(int delta) {
+    final next = state.coins + delta;
+    state = state.copyWith(coins: next < 0 ? 0 : next);
+  }
+
   /// 광고 시청 시작 시 UI에 남은 횟수를 즉시 반영(선차감)하고, 시청 실패 시
   /// delta: -1로 되돌린다. 실제 DB 반영은 시청 완료 시 백엔드 호출로 처리된다.
   void adjustAdWatchCount(int delta) {
