@@ -221,6 +221,12 @@ class UserNotifier extends Notifier<UserState> {
     state = state.copyWith(coins: coinBalance);
   }
 
+  /// 출석 수령 확정 직후 마지막 출석 시각을 반영한다.
+  /// 홈 화면이 재생성돼도(fetchMe 재호출 전까지) 배너가 '완료' 상태를 유지한다.
+  void markAttendanceClaimed() {
+    state = state.copyWith(lastAttendanceAt: DateTime.now());
+  }
+
   /// 광고 시청 시작 시 UI에 남은 횟수를 즉시 반영(선차감)하고, 시청 실패 시
   /// delta: -1로 되돌린다. 실제 DB 반영은 시청 완료 시 백엔드 호출로 처리된다.
   void adjustAdWatchCount(int delta) {
