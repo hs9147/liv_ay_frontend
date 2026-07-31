@@ -19,6 +19,8 @@ dependencies:
 
   firebase_core: ^4.10.0 
   firebase_auth: ^6.5.2
+  # 크래시 수집 — 앱에서 죽은 것은 서버 로그에 흔적이 남지 않는다.
+  firebase_crashlytics: ^5.0.0
   cloud_firestore: ^6.5.0
   firebase_messaging: ^16.0.0
 
