@@ -20,6 +20,10 @@ dependencies:
 
   firebase_core: ^4.10.0 
   firebase_auth: ^6.5.2
+  # 크래시 수집 — 앱에서 죽은 것은 서버 로그에 흔적이 남지 않는다.
+  # 5.2.3에 고정: 이 버전의 firebase_core 제약이 ^4.10.0으로 지금 잠긴 버전과 정확히 맞는다.
+  # (5.2.4는 core ^4.11, 5.2.6은 ^4.12.1을 요구 — core를 함께 올릴 때 같이 올릴 것.)
+  firebase_crashlytics: 5.2.3
   cloud_firestore: ^6.5.0
   firebase_messaging: ^16.0.0
 
