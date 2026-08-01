@@ -1979,8 +1979,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final activeBanners = <Widget>[];
 
-    // 출석 체크 배너는 수령 여부와 관계없이 항상 노출한다.
-    activeBanners.add(_buildDailyRewardBanner(context, ref, user));
+    // 출석 체크 배너는 보상 수령 전까지만 노출하고, 수령 후에는 숨긴다.
+    if (!_isDailyClaimed(user)) {
+      activeBanners.add(_buildDailyRewardBanner(context, ref, user));
+    }
 
     // 나머지 미션(플레이·광고·첫 콘텐츠·90점·전화 인증)은 미션 시트로 통합.
     activeBanners.add(_buildMissionBanner(context));
