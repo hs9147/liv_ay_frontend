@@ -19,6 +19,7 @@ import '../providers/locale_provider.dart';
 import '../models/content_summary.dart';
 import '../services/deep_link_service.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/mission_sheet.dart';
 import '../widgets/common_app_bar_actions.dart';
 import '../widgets/game_starting_overlay.dart';
 import 'gameplay_screen.dart';
@@ -1936,12 +1937,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildFirstContentBanner(BuildContext context) {
+  Widget _buildMissionBanner(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
-      ).then((_) => _loadRegisteredWorks()),
+      onTap: () => showMissionSheet(context),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -1951,11 +1949,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.edit_note, color: context.colors.info),
+            Icon(Icons.flag, color: context.colors.info),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                AppLocalizations.of(context).homeFirstContentBanner,
+                AppLocalizations.of(context).homeMissionBanner,
                 style: TextStyle(
                   fontSize: 14,
                   color: context.colors.textPrimary,
@@ -1966,43 +1964,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Icons.arrow_forward_ios,
               size: 14,
               color: context.colors.info,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _build90ScoreBanner(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
-      ).then((_) => _loadRegisteredWorks()),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: context.colors.accent.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.colors.accent),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.military_tech, color: context.colors.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context).home90ScoreBanner,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.colors.textPrimary,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 14,
-              color: context.colors.accent,
             ),
           ],
         ),
@@ -2021,12 +1982,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // 출석 체크 배너는 수령 여부와 관계없이 항상 노출한다.
     activeBanners.add(_buildDailyRewardBanner(context, ref, user));
 
-    if (!user.firstContentPosted) {
-      activeBanners.add(_buildFirstContentBanner(context));
-    }
-    if (!user.hasAchieved90Score) {
-      activeBanners.add(_build90ScoreBanner(context));
-    }
+    // 나머지 미션(플레이·광고·첫 콘텐츠·90점·전화 인증)은 미션 시트로 통합.
+    activeBanners.add(_buildMissionBanner(context));
 
     if (activeBanners.isEmpty) return const SizedBox.shrink();
 
