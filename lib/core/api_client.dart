@@ -386,6 +386,8 @@ class ApiClient {
       await _get('/auth/missions');
   Future<Map<String, dynamic>> claimPlayMission() async =>
       await _post('/auth/play-mission');
+  Future<Map<String, dynamic>> claimTutorialMission(String missionId) async =>
+      await _post('/auth/missions/$missionId/claim');
   Future<Map<String, dynamic>> watchAdCoin() async =>
       await _post('/auth/ad-watch');
   Future<Map<String, dynamic>> convertGemToCoin(int amount) async =>

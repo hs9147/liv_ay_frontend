@@ -66,6 +66,11 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
       if (res['coin_balance'] != null) {
         ref.read(userProvider.notifier).syncBalance(res['coin_balance'] as int);
       }
+      if (res['gem_balance'] != null) {
+        ref
+            .read(userProvider.notifier)
+            .updateBalance(gem: res['gem_balance'] as int);
+      }
       confirmed = true;
     } on DioException catch (e) {
       confirmed = e.error is ApiException &&
@@ -95,12 +100,16 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
         top: 20,
         bottom: MediaQuery.of(context).viewPadding.bottom + 20,
       ),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
+      ),
       child: _missions == null
           ? const SizedBox(
               height: 200,
               child: Center(child: CircularProgressIndicator()),
             )
-          : Column(
+          : SingleChildScrollView(
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -118,6 +127,17 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
                 _playRow(l10n),
                 _adRow(l10n),
                 const SizedBox(height: 16),
+                _sectionLabel(l10n.missionTutorialSection),
+                _tutorialRow(l10n.missionFirstSinglePlay, 'first_single_play'),
+                _tutorialRow(l10n.missionFirstMultiPlay, 'first_multi_play'),
+                _tutorialRow(
+                  l10n.missionFirstContentCreate,
+                  'first_content_create',
+                  onGo: () => _navigate(const UGCCreationScreen()),
+                ),
+                _tutorialRow(l10n.missionFirstImageGen, 'first_image_gen'),
+                _tutorialRow(l10n.missionFirstBgmGen, 'first_bgm_gen'),
+                const SizedBox(height: 16),
                 _sectionLabel(l10n.missionAchievementSection),
                 _achievementRow(
                   l10n.missionFirstContent,
@@ -131,7 +151,7 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
                 ),
                 _achievementRow(l10n.missionPhoneVerify, 'phone_verify'),
               ],
-            ),
+            )),
     );
   }
 
@@ -199,6 +219,27 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
       trailing: m?['claimed'] == true
           ? _doneChip(l10n)
           : _goButton(l10n, () => _navigate(const StoreScreen())),
+    );
+  }
+
+  Widget _tutorialRow(String title, String id, {VoidCallback? onGo}) {
+    final l10n = AppLocalizations.of(context);
+    final m = _mission('tutorial', id);
+    final achieved = m?['achieved'] == true;
+    final claimed = m?['claimed'] == true;
+    final gem = m?['reward_gem'];
+    return _row(
+      title: title,
+      reward: gem != null ? '+$gem💎' : '+${m?['reward_coin'] ?? 0}',
+      trailing: claimed
+          ? _doneChip(l10n)
+          : achieved
+              ? _claimButton(l10n, () async {
+                  await _claim(() => apiClient.claimTutorialMission(id));
+                })
+              : onGo != null
+                  ? _goButton(l10n, onGo)
+                  : null,
     );
   }
 

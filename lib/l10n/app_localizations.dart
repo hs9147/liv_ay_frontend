@@ -114,6 +114,7 @@ class AppLocalizations {
   String get transEmpty => _t('transEmpty');
   String get transDailyBonus => _t('transDailyBonus');
   String get transPlayMission => _t('transPlayMission');
+  String get transTutorialMission => _t('transTutorialMission');
   String get transAdWatch => _t('transAdWatch');
   String get transGameTurn => _t('transGameTurn');
   String get transGemToCoin => _t('transGemToCoin');
@@ -471,6 +472,12 @@ class AppLocalizations {
   String get missionFirstContent => _t('missionFirstContent');
   String get missionViral90 => _t('missionViral90');
   String get missionPhoneVerify => _t('missionPhoneVerify');
+  String get missionTutorialSection => _t('missionTutorialSection');
+  String get missionFirstSinglePlay => _t('missionFirstSinglePlay');
+  String get missionFirstMultiPlay => _t('missionFirstMultiPlay');
+  String get missionFirstContentCreate => _t('missionFirstContentCreate');
+  String get missionFirstImageGen => _t('missionFirstImageGen');
+  String get missionFirstBgmGen => _t('missionFirstBgmGen');
   String get missionClaim => _t('missionClaim');
   String get missionDone => _t('missionDone');
   String get missionGo => _t('missionGo');
@@ -1588,6 +1595,12 @@ class AppLocalizations {
     'missionFirstContent': '첫 콘텐츠 게시하기',
     'missionViral90': '흥행 기대작(90점 이상) 달성하기',
     'missionPhoneVerify': '전화번호 인증',
+    'missionTutorialSection': '튜토리얼',
+    'missionFirstSinglePlay': '첫 싱글 플레이',
+    'missionFirstMultiPlay': '첫 멀티 플레이',
+    'missionFirstContentCreate': '첫 작품 작성',
+    'missionFirstImageGen': '첫 이미지 생성',
+    'missionFirstBgmGen': '첫 음악 생성',
     'missionClaim': '받기',
     'missionDone': '완료',
     'missionGo': '이동',
@@ -2308,6 +2321,7 @@ class AppLocalizations {
     'transEmpty': '거래 내역이 없습니다.',
     'transDailyBonus': '출석 보너스',
     'transPlayMission': '플레이 미션 보상',
+    'transTutorialMission': '튜토리얼 보상',
     'transAdWatch': '광고 시청',
     'transGameTurn': '게임 턴 소비',
     'transGemToCoin': '젬 → 코인 교환',
@@ -3103,6 +3117,12 @@ class AppLocalizations {
     'missionFirstContent': 'Publish your first content',
     'missionViral90': 'Achieve a viral hit (90+ score)',
     'missionPhoneVerify': 'Phone Verification',
+    'missionTutorialSection': 'Tutorial',
+    'missionFirstSinglePlay': 'Play your first solo game',
+    'missionFirstMultiPlay': 'Play your first multiplayer game',
+    'missionFirstContentCreate': 'Create your first work',
+    'missionFirstImageGen': 'Generate your first image',
+    'missionFirstBgmGen': 'Generate your first music',
     'missionClaim': 'Claim',
     'missionDone': 'Done',
     'missionGo': 'Go',
@@ -3854,6 +3874,7 @@ class AppLocalizations {
     'transEmpty': 'No transactions found.',
     'transDailyBonus': 'Daily Bonus',
     'transPlayMission': 'Play Mission Reward',
+    'transTutorialMission': 'Tutorial Reward',
     'transAdWatch': 'Ad Watched',
     'transGameTurn': 'Game Turn',
     'transGemToCoin': 'Gems → Coins',
@@ -4673,6 +4694,12 @@ class AppLocalizations {
     'missionFirstContent': '初コンテンツを公開する',
     'missionViral90': 'ヒット期待作(90点以上)を達成する',
     'missionPhoneVerify': '電話番号認証',
+    'missionTutorialSection': 'チュートリアル',
+    'missionFirstSinglePlay': '初めてのシングルプレイ',
+    'missionFirstMultiPlay': '初めてのマルチプレイ',
+    'missionFirstContentCreate': '初めての作品作成',
+    'missionFirstImageGen': '初めての画像生成',
+    'missionFirstBgmGen': '初めての音楽生成',
     'missionClaim': '受け取る',
     'missionDone': '完了',
     'missionGo': '移動',
@@ -5397,6 +5424,7 @@ class AppLocalizations {
     'transEmpty': '取引履歴がありません。',
     'transDailyBonus': '出席ボーナス',
     'transPlayMission': 'プレイミッション報酬',
+    'transTutorialMission': 'チュートリアル報酬',
     'transAdWatch': '広告視聴',
     'transGameTurn': 'ゲームターン消費',
     'transGemToCoin': 'ジェム→コイン交換',
@@ -6194,6 +6222,12 @@ class AppLocalizations {
     'missionFirstContent': '发布首个内容',
     'missionViral90': '达成爆款期待作(90分以上)',
     'missionPhoneVerify': '手机号认证',
+    'missionTutorialSection': '新手教程',
+    'missionFirstSinglePlay': '首次单人游戏',
+    'missionFirstMultiPlay': '首次多人游戏',
+    'missionFirstContentCreate': '首次创作作品',
+    'missionFirstImageGen': '首次生成图片',
+    'missionFirstBgmGen': '首次生成音乐',
     'missionClaim': '领取',
     'missionDone': '完成',
     'missionGo': '前往',
@@ -6913,6 +6947,7 @@ class AppLocalizations {
     'transEmpty': '暂无交易记录。',
     'transDailyBonus': '每日签到奖励',
     'transPlayMission': '游戏任务奖励',
+    'transTutorialMission': '教程奖励',
     'transAdWatch': '观看广告',
     'transGameTurn': '游戏回合消耗',
     'transGemToCoin': '宝石→金币兑换',
