@@ -1889,7 +1889,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         notifier.syncBalance(res['coin_balance'] as int);
                       }
                       notifier.markAttendanceClaimed();
-                      _markClaimedAndScheduleReset();
+                      // _claimedKstDate는 build()가 읽는 필드이므로 setState 안에서
+                      // 갱신해야 배너가 즉시 다시 그려진다(수동 새로고침 없이 반영).
+                      if (mounted) setState(_markClaimedAndScheduleReset);
                     } on DioException catch (e) {
                       final api = e.error is ApiException
                           ? e.error as ApiException
@@ -1897,7 +1899,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       if (api != null && api.statusCode == 429) {
                         // 서버 기준 이미 수령 완료 — 배너를 완료 상태로 맞춘다.
                         ref.read(userProvider.notifier).markAttendanceClaimed();
-                        _markClaimedAndScheduleReset();
+                        if (mounted) setState(_markClaimedAndScheduleReset);
                       } else if (mounted) {
                         // 수령 실패 — 배너는 미수령 상태로 남겨 재시도할 수 있게 한다.
                         errorMessage = api?.localizedMessage(context);
