@@ -113,6 +113,7 @@ class AppLocalizations {
   String get transAppbarTitle => _t('transAppbarTitle');
   String get transEmpty => _t('transEmpty');
   String get transDailyBonus => _t('transDailyBonus');
+  String get transPlayMission => _t('transPlayMission');
   String get transAdWatch => _t('transAdWatch');
   String get transGameTurn => _t('transGameTurn');
   String get transGemToCoin => _t('transGemToCoin');
@@ -460,6 +461,19 @@ class AppLocalizations {
   String get homeDailyRewardAlreadyClaimed =>
       _t('homeDailyRewardAlreadyClaimed');
   String get homeDailyRewardClaimed => _t('homeDailyRewardClaimed');
+  String get homeMissionBanner => _t('homeMissionBanner');
+  String get missionDailySection => _t('missionDailySection');
+  String get missionAchievementSection => _t('missionAchievementSection');
+  String get missionAttendance => _t('missionAttendance');
+  String missionPlayTurns(int target) =>
+      _f('missionPlayTurns', {'target': '$target'});
+  String get missionAdWatch => _t('missionAdWatch');
+  String get missionFirstContent => _t('missionFirstContent');
+  String get missionViral90 => _t('missionViral90');
+  String get missionPhoneVerify => _t('missionPhoneVerify');
+  String get missionClaim => _t('missionClaim');
+  String get missionDone => _t('missionDone');
+  String get missionGo => _t('missionGo');
   String get homeFirstContentBanner => _t('homeFirstContentBanner');
   String get home90ScoreBanner => _t('home90ScoreBanner');
   String get homeMyWorksSectionTitle => _t('homeMyWorksSectionTitle');
@@ -1565,6 +1579,18 @@ class AppLocalizations {
     'homeDailyRewardSuccess': '20 코인을 받았습니다!',
     'homeDailyRewardAlreadyClaimed': '이미 오늘 출석 보상을 수령하셨습니다.',
     'homeDailyRewardClaimed': '체크 완료',
+    'homeMissionBanner': '오늘의 미션',
+    'missionDailySection': '일일 미션',
+    'missionAchievementSection': '달성 미션',
+    'missionAttendance': '출석 체크',
+    'missionPlayTurns': '{target}턴 플레이하기',
+    'missionAdWatch': '광고 시청',
+    'missionFirstContent': '첫 콘텐츠 게시하기',
+    'missionViral90': '흥행 기대작(90점 이상) 달성하기',
+    'missionPhoneVerify': '전화번호 인증',
+    'missionClaim': '받기',
+    'missionDone': '완료',
+    'missionGo': '이동',
     'homeFirstContentBanner': '첫 콘텐츠를 게시하고 100 코인을 받아보세요!',
     'home90ScoreBanner': '흥행 기대작(90점 이상)을 달성하고 200 코인을 받아보세요!',
     'homeMyWorksSectionTitle': '✏️ 나의 작품',
@@ -2281,6 +2307,7 @@ class AppLocalizations {
     'transAppbarTitle': '거래 내역',
     'transEmpty': '거래 내역이 없습니다.',
     'transDailyBonus': '출석 보너스',
+    'transPlayMission': '플레이 미션 보상',
     'transAdWatch': '광고 시청',
     'transGameTurn': '게임 턴 소비',
     'transGemToCoin': '젬 → 코인 교환',
@@ -3067,6 +3094,18 @@ class AppLocalizations {
     'homeDailyRewardSuccess': 'You received 20 coins!',
     'homeDailyRewardAlreadyClaimed': 'Already claimed today\'s reward.',
     'homeDailyRewardClaimed': 'Checked in',
+    'homeMissionBanner': 'Today\'s Missions',
+    'missionDailySection': 'Daily Missions',
+    'missionAchievementSection': 'Achievements',
+    'missionAttendance': 'Daily Check-in',
+    'missionPlayTurns': 'Play {target} turns',
+    'missionAdWatch': 'Watch Ads',
+    'missionFirstContent': 'Publish your first content',
+    'missionViral90': 'Achieve a viral hit (90+ score)',
+    'missionPhoneVerify': 'Phone Verification',
+    'missionClaim': 'Claim',
+    'missionDone': 'Done',
+    'missionGo': 'Go',
     'homeFirstContentBanner': 'Publish your first content and earn 100 coins!',
     'home90ScoreBanner': 'Achieve a viral content (90+ score) and earn 200 coins!',
     'homeMyWorksSectionTitle': '✏️ My Works',
@@ -3814,6 +3853,7 @@ class AppLocalizations {
     'transAppbarTitle': 'Transactions',
     'transEmpty': 'No transactions found.',
     'transDailyBonus': 'Daily Bonus',
+    'transPlayMission': 'Play Mission Reward',
     'transAdWatch': 'Ad Watched',
     'transGameTurn': 'Game Turn',
     'transGemToCoin': 'Gems → Coins',
@@ -4624,6 +4664,18 @@ class AppLocalizations {
     'homeDailyRewardSuccess': '20コインを受け取りました！',
     'homeDailyRewardAlreadyClaimed': '本日の報酬は受け取り済みです。',
     'homeDailyRewardClaimed': 'チェック済み',
+    'homeMissionBanner': '本日のミッション',
+    'missionDailySection': 'デイリーミッション',
+    'missionAchievementSection': '達成ミッション',
+    'missionAttendance': '出席チェック',
+    'missionPlayTurns': '{target}ターンプレイする',
+    'missionAdWatch': '広告視聴',
+    'missionFirstContent': '初コンテンツを公開する',
+    'missionViral90': 'ヒット期待作(90点以上)を達成する',
+    'missionPhoneVerify': '電話番号認証',
+    'missionClaim': '受け取る',
+    'missionDone': '完了',
+    'missionGo': '移動',
     'homeFirstContentBanner': '最初のコンテンツを公開して100コインを獲得！',
     'home90ScoreBanner': 'ヒット期待作（90点以上）を達成して200コインを獲得！',
     'homeMyWorksSectionTitle': '✏️ 自分の作品',
@@ -5344,6 +5396,7 @@ class AppLocalizations {
     'transAppbarTitle': '取引履歴',
     'transEmpty': '取引履歴がありません。',
     'transDailyBonus': '出席ボーナス',
+    'transPlayMission': 'プレイミッション報酬',
     'transAdWatch': '広告視聴',
     'transGameTurn': 'ゲームターン消費',
     'transGemToCoin': 'ジェム→コイン交換',
@@ -6132,6 +6185,18 @@ class AppLocalizations {
     'homeDailyRewardSuccess': '获得20金币！',
     'homeDailyRewardAlreadyClaimed': '今日奖励已领取。',
     'homeDailyRewardClaimed': '已签到',
+    'homeMissionBanner': '今日任务',
+    'missionDailySection': '每日任务',
+    'missionAchievementSection': '成就任务',
+    'missionAttendance': '每日签到',
+    'missionPlayTurns': '游玩{target}回合',
+    'missionAdWatch': '观看广告',
+    'missionFirstContent': '发布首个内容',
+    'missionViral90': '达成爆款期待作(90分以上)',
+    'missionPhoneVerify': '手机号认证',
+    'missionClaim': '领取',
+    'missionDone': '完成',
+    'missionGo': '前往',
     'homeFirstContentBanner': '发布您的第一个内容获得100金币！',
     'home90ScoreBanner': '达成爆款期待作（90分以上）获得200金币！',
     'homeMyWorksSectionTitle': '✏️ 我的作品',
@@ -6847,6 +6912,7 @@ class AppLocalizations {
     'transAppbarTitle': '交易记录',
     'transEmpty': '暂无交易记录。',
     'transDailyBonus': '每日签到奖励',
+    'transPlayMission': '游戏任务奖励',
     'transAdWatch': '观看广告',
     'transGameTurn': '游戏回合消耗',
     'transGemToCoin': '宝石→金币兑换',

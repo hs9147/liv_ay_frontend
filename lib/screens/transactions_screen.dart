@@ -132,6 +132,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final l10n = AppLocalizations.of(context);
     final labels = {
       'daily_coin': l10n.transDailyBonus,
+      'play_mission': l10n.transPlayMission,
       'ad_watch': l10n.transAdWatch,
       'game_turn': l10n.transGameTurn,
       'gem_to_coin': l10n.transGemToCoin,
