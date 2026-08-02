@@ -84,32 +84,6 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
     }
   }
 
-  void _showPhoneRequiredDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ctx.colors.cardBg,
-        title: Text(
-          AppLocalizations.of(context).storePhoneRequiredTitle,
-          style: TextStyle(color: ctx.colors.textPrimary),
-        ),
-        content: Text(
-          AppLocalizations.of(context).storePhoneRequiredContent,
-          style: TextStyle(color: ctx.colors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              AppLocalizations.of(context).confirm,
-              style: TextStyle(color: ctx.colors.accent),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _purchaseShopItem(Map<String, dynamic> item) async {
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;

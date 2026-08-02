@@ -1456,7 +1456,7 @@ class _MultiLobbyScreenState extends ConsumerState<MultiLobbyScreen> {
       primaryText = '$name(${AppLocalizations.of(context).multiLobbyRandomCharLabel})';
       secondaryText = null;
     } else if (showBoth && room.characterSelectionPublic) {
-      primaryText = charName!;
+      primaryText = charName;
       secondaryText = name;
     } else if (showBoth) {
       primaryText = name;
