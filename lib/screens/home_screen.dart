@@ -232,7 +232,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // 게임 시작 진행 중 — 화면 비활성화 + 로딩 표시
   bool _starting = false;
   // 이어하기 삭제 진행 중 — 개별 슬롯에 로딩 스피너 표시
-  bool _deleting = false;
   /// 게임 시작/이어하기 등 진입 동작을 감싸 화면을 즉시 비활성화하고
   /// 로딩을 표시한다. 진행 중 중복 탭은 무시한다.
   Future<void> _runGameStart(Future<void> Function() action) async {
@@ -788,7 +787,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         MaterialPageRoute(
           builder: (_) => GameplayScreen(
             contentId: contentId,
-            sessionId: sessionId!, // null이 아님을 보장
+            sessionId: sessionId,
             initialScene: firstScene,
             isMyContent: isMyContent,
           ),
@@ -1048,7 +1047,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (confirmed != true || !mounted) return;
 
     setState(() {
-      _deleting = true;
       _deletingSessionId = sessionId;
     });
     try {
@@ -1064,7 +1062,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } finally {
       if (mounted) {
         setState(() {
-          _deleting = false;
           _deletingSessionId = null;
         });
       }
@@ -1106,7 +1103,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (confirmed != true || !mounted) return;
 
     setState(() {
-      _deleting = true;
       _deletingSessionId = instanceId;
     });
     try {
@@ -1118,7 +1114,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } finally {
       if (mounted) {
         setState(() {
-          _deleting = false;
           _deletingSessionId = null;
         });
       }
@@ -1900,18 +1895,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // 서버 기준 이미 수령 완료 — 배너를 완료 상태로 맞춘다.
                         ref.read(userProvider.notifier).markAttendanceClaimed();
                         if (mounted) setState(_markClaimedAndScheduleReset);
-                      } else if (mounted) {
+                      } else if (context.mounted) {
                         // 수령 실패 — 배너는 미수령 상태로 남겨 재시도할 수 있게 한다.
                         errorMessage = api?.localizedMessage(context);
                       }
                     } finally {
+                      // setState는 State.mounted, context 사용은 해당 BuildContext의
+                      // mounted로 각각 확인한다(여기 context는 State.context가 아닌
+                      // 빌더 파라미터라 State.mounted가 올바른 가드가 아니다).
                       if (mounted) {
                         setState(() => _claimingDailyCoin = false);
-                        if (errorMessage != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(errorMessage)),
-                          );
-                        }
+                      }
+                      if (errorMessage != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(errorMessage)),
+                        );
                       }
                     }
                   }

@@ -33,7 +33,7 @@ class PurchaseManager {
         final tossService = TossPaymentService(apiClient);
         await tossService.loadTossPaymentScript();
 
-        final paymentData = await tossService.startPayment(
+        await tossService.startPayment(
           productId: productId,
           successUrl: '${Uri.base.origin}/payment/success',
           failUrl: '${Uri.base.origin}/payment/fail',
