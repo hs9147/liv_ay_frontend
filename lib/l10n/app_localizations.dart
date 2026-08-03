@@ -412,6 +412,7 @@ class AppLocalizations {
   String get homeJoinButton => _t('homeJoinButton');
   String get homeMultiSessionJoinFailed => _t('homeMultiSessionJoinFailed');
   String get homeGameStartFailed => _t('homeGameStartFailed');
+  String get homeInitialLoading => _t('homeInitialLoading');
   String get gameFirstSceneLoading => _t('gameFirstSceneLoading');
   String get gameResumeLoading => _t('gameResumeLoading');
   String get homeNameChoiceTitle => _t('homeNameChoiceTitle');
@@ -1539,6 +1540,7 @@ class AppLocalizations {
     'homeJoinButton': '참여',
     'homeMultiSessionJoinFailed': '세션 참여에 실패했습니다.',
     'homeGameStartFailed': '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'homeInitialLoading': '홈 화면을 불러오는 중입니다...',
     'gameFirstSceneLoading': 'LIV-AY가 첫 장면을 준비하고 있습니다...',
     'gameResumeLoading': 'LIV-AY가 기억을 되찾고 있습니다...',
     'homeNameChoiceTitle': '이름 선택',
@@ -3062,6 +3064,7 @@ class AppLocalizations {
     'homeJoinButton': 'Join',
     'homeMultiSessionJoinFailed': 'Failed to join session.',
     'homeGameStartFailed': 'Failed to start game. Please try again.',
+    'homeInitialLoading': 'Loading your home...',
     'gameFirstSceneLoading': 'LIV-AY is preparing the first scene...',
     'gameResumeLoading': 'LIV-AY is recalling memories...',
     'homeNameChoiceTitle': 'Choose Your Name',
@@ -4640,6 +4643,7 @@ class AppLocalizations {
     'homeJoinButton': '参加',
     'homeMultiSessionJoinFailed': 'セッションへの参加に失敗しました。',
     'homeGameStartFailed': 'ゲームの開始に失敗しました。再試行してください。',
+    'homeInitialLoading': 'ホーム画面を読み込んでいます...',
     'gameFirstSceneLoading': 'LIV-AYが最初のシーンを準備しています...',
     'gameResumeLoading': 'LIV-AYが記憶を取り戻しています...',
     'homeNameChoiceTitle': '名前を選択',
@@ -6169,6 +6173,7 @@ class AppLocalizations {
     'homeJoinButton': '加入',
     'homeMultiSessionJoinFailed': '加入会话失败。',
     'homeGameStartFailed': '游戏启动失败，请重试。',
+    'homeInitialLoading': '正在加载主页...',
     'gameFirstSceneLoading': 'LIV-AY正在准备第一个场景...',
     'gameResumeLoading': 'LIV-AY正在恢复记忆...',
     'homeNameChoiceTitle': '选择称呼',
