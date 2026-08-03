@@ -193,6 +193,7 @@ class AppLocalizations {
 
   // ── Creator Dashboard ─────────────────────────────────────────────────────────
   String get dashAppbarTitle => _t('dashAppbarTitle');
+  String get dashInitialLoading => _t('dashInitialLoading');
   String get dashLoadError => _t('dashLoadError');
   String get dashRevenueInfoTitle => _t('dashRevenueInfoTitle');
   String dashRevenueRate(String rate) => _f('dashRevenueRate', {'rate': rate});
@@ -231,6 +232,8 @@ class AppLocalizations {
   String get dashResidentHint => _t('dashResidentHint');
   String get dashPayoutAccountTitle => _t('dashPayoutAccountTitle');
   String get dashPayoutAccountNone => _t('dashPayoutAccountNone');
+  String get dashPayoutAccountLoading => _t('dashPayoutAccountLoading');
+  String get dashPayoutAccountLoadError => _t('dashPayoutAccountLoadError');
   String get dashPayoutAccountRegister => _t('dashPayoutAccountRegister');
   String get dashPayoutAccountChange => _t('dashPayoutAccountChange');
   String get dashPayoutAccountSaved => _t('dashPayoutAccountSaved');
@@ -2394,6 +2397,7 @@ class AppLocalizations {
     'linkedPhoneProviderLabel': '전화번호',
     // Creator Dashboard
     'dashAppbarTitle': '크리에이터 스튜디오',
+    'dashInitialLoading': '크리에이터 정보를 불러오는 중입니다...',
     'dashLoadError': '데이터를 불러올 수 없습니다.',
     'dashRevenueInfoTitle': '📝 수익 정산 안내',
     'dashRevenueRate': '내 콘텐츠에서 발생한 코인 소비량의 {rate}%가 캐시로 정산됩니다.',
@@ -2427,6 +2431,8 @@ class AppLocalizations {
     'dashResidentHint': '원천징수 신고용',
     'dashPayoutAccountTitle': '지급 계좌 (통장)',
     'dashPayoutAccountNone': '등록된 계좌가 없습니다. 현금화하려면 통장을 등록해 주세요.',
+    'dashPayoutAccountLoading': '계좌 정보를 불러오는 중입니다...',
+    'dashPayoutAccountLoadError': '계좌 정보를 불러오지 못했습니다. 당겨서 새로고침해 주세요.',
     'dashPayoutAccountRegister': '통장 등록',
     'dashPayoutAccountChange': '변경',
     'dashPayoutAccountSaved': '지급 계좌가 등록되었습니다.',
@@ -3952,6 +3958,7 @@ class AppLocalizations {
     'linkedCredentialTaken': 'Credentials already used by another account.',
     // Creator Dashboard
     'dashAppbarTitle': 'Creator Studio',
+    'dashInitialLoading': 'Loading your creator data...',
     'dashLoadError': 'Failed to load data.',
     'dashRevenueInfoTitle': '📝 Revenue Policy',
     'dashRevenueRate':
@@ -3988,6 +3995,9 @@ class AppLocalizations {
     'dashPayoutAccountTitle': 'Payout Account',
     'dashPayoutAccountNone':
         'No account registered. Register one to cash out.',
+    'dashPayoutAccountLoading': 'Loading account details...',
+    'dashPayoutAccountLoadError':
+        'Failed to load account details. Pull down to refresh.',
     'dashPayoutAccountRegister': 'Register',
     'dashPayoutAccountChange': 'Change',
     'dashPayoutAccountSaved': 'Payout account registered.',
@@ -5502,6 +5512,7 @@ class AppLocalizations {
     'linkedPhoneProviderLabel': '電話番号',
     // Creator Dashboard
     'dashAppbarTitle': 'クリエイタースタジオ',
+    'dashInitialLoading': 'クリエイター情報を読み込んでいます...',
     'dashLoadError': 'データの読み込みに失敗しました。\n',
     'dashRevenueInfoTitle': '📝 収益精算について',
     'dashRevenueRate': 'コンテンツでのコイン消費量の{rate}%がキャッシュとして精算されます。',
@@ -5533,6 +5544,8 @@ class AppLocalizations {
     'dashResidentHint': '源泉徴収申告用',
     'dashPayoutAccountTitle': '受取口座 (通帳)',
     'dashPayoutAccountNone': '登録された口座がありません。出金には口座登録が必要です。',
+    'dashPayoutAccountLoading': '口座情報を読み込んでいます...',
+    'dashPayoutAccountLoadError': '口座情報を読み込めませんでした。引っ張って更新してください。',
     'dashPayoutAccountRegister': '口座登録',
     'dashPayoutAccountChange': '変更',
     'dashPayoutAccountSaved': '受取口座を登録しました。',
@@ -7026,6 +7039,7 @@ class AppLocalizations {
     'linkedPhoneProviderLabel': '手机号码',
     // Creator Dashboard
     'dashAppbarTitle': '创作者工作室',
+    'dashInitialLoading': '正在加载创作者信息...',
     'dashLoadError': '数据加载失败。\n',
     'dashRevenueInfoTitle': '📝 收益结算说明',
     'dashRevenueRate': '您内容产生的金币消耗量的{rate}%将以现金结算。',
@@ -7057,6 +7071,8 @@ class AppLocalizations {
     'dashResidentHint': '用于代扣税申报',
     'dashPayoutAccountTitle': '收款账户（银行卡）',
     'dashPayoutAccountNone': '尚未登记账户。提现前请先登记银行账户。',
+    'dashPayoutAccountLoading': '正在加载账户信息...',
+    'dashPayoutAccountLoadError': '账户信息加载失败，请下拉刷新。',
     'dashPayoutAccountRegister': '登记账户',
     'dashPayoutAccountChange': '更改',
     'dashPayoutAccountSaved': '收款账户已登记。',
