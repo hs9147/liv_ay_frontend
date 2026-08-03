@@ -1352,6 +1352,7 @@ class AppLocalizations {
   String get dashCashRateTitle => _t('dashCashRateTitle');
   String dashCashRateDate(String date) => _f('dashCashRateDate', {'date': date});
   String get dashCashRateGemUnit => _t('dashCashRateGemUnit');
+  String get dashCashUnit => _t('dashCashUnit');
   String get dashCashRateRevenueRate => _t('dashCashRateRevenueRate');
   String get dashCashRateExpectedRoyalty => _t('dashCashRateExpectedRoyalty');
   String get dashCashRateFootnote => _t('dashCashRateFootnote');
@@ -2881,6 +2882,7 @@ class AppLocalizations {
     'dashCashRateTitle': '캐시 시세',
     'dashCashRateDate': '기준일: {date}',
     'dashCashRateGemUnit': '젬',
+    'dashCashUnit': '캐시',
     'dashCashRateRevenueRate': '수익률',
     'dashCashRateExpectedRoyalty': '예상 로열티',
     'dashCashRateFootnote': '* 젬 1개 소비 시 크리에이터에게 귀속되는 예상 금액입니다.\\n* 매일 자정 업데이트됩니다.',
@@ -4453,6 +4455,7 @@ class AppLocalizations {
     'dashCashRateTitle': 'Cash Exchange Rate',
     'dashCashRateDate': 'As of: {date}',
     'dashCashRateGemUnit': 'Gem',
+    'dashCashUnit': 'Cash',
     'dashCashRateRevenueRate': 'Revenue Rate',
     'dashCashRateExpectedRoyalty': 'Expected Royalty',
     'dashCashRateFootnote': '* This is the estimated amount attributed to the creator per gem consumed.\\n* Updated daily at midnight.',
@@ -5981,6 +5984,7 @@ class AppLocalizations {
     'dashCashRateTitle': 'キャッシュレート',
     'dashCashRateDate': '基準日: {date}',
     'dashCashRateGemUnit': 'ジェム',
+    'dashCashUnit': 'キャッシュ',
     'dashCashRateRevenueRate': '収益率',
     'dashCashRateExpectedRoyalty': '予想ロイヤリティ',
     'dashCashRateFootnote': '* 1ジェム消費時にクリエイターに帰属する推定金額です。\\n* 毎日午前0時に更新されます。',
@@ -7501,6 +7505,7 @@ class AppLocalizations {
     'dashCashRateTitle': '现金汇率',
     'dashCashRateDate': '基准日：{date}',
     'dashCashRateGemUnit': '宝石',
+    'dashCashUnit': '现金',
     'dashCashRateRevenueRate': '收益率',
     'dashCashRateExpectedRoyalty': '预计版税',
     'dashCashRateFootnote': '* 此为每消耗1颗宝石归属于创作者的预计金额。\\n* 每天凌晨更新。',
