@@ -297,9 +297,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
 
   // ── 선택지 카드 ────────────────────────────────────────────
 
-  Widget _buildChoiceCard(Choice choice, bool isWaitingAI) {
+  /// [isWaitingAI]는 "제출 완료" 체크 표시까지 바꾸므로 로딩 상태에만 쓴다.
+  /// [blocked]는 누를 수만 없게 한다 — 일일 한도 소진처럼 제출한 적이 없는데
+  /// 비활성인 경우에 체크 표시가 뜨면 안 된다.
+  Widget _buildChoiceCard(Choice choice, bool isWaitingAI, {bool blocked = false}) {
     final isLoadingHint = _loadingHintChoiceId == choice.id;
-    final disabled = isWaitingAI || _loadingHintChoiceId != null;
+    final disabled = isWaitingAI || blocked || _loadingHintChoiceId != null;
     Color badgeColor;
     String badgeLabel;
     final l10n = AppLocalizations.of(context);
@@ -1106,6 +1109,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     // 멀티 대기 중이면 선택지 비활성
     final isMultiWaiting = widget.isMulti && gameState.isWaiting;
     final isWaitingAI = gameState.isProcessing || isMultiWaiting;
+    // 일일 한도를 다 쓰면 다음 행동을 아예 못 고르게 한다. isWaitingAI와 묶지
+    // 않는 이유는 로딩 표시(스피너·전송 아이콘)까지 함께 바뀌기 때문이다.
+    final dailyExhausted = (activeScene?.dailyRemaining ?? 1) <= 0;
+    final actionsBlocked = isWaitingAI || dailyExhausted;
     // 라이트 모드는 배경 아트가 더 잘 보이도록 글박스 투명도를 높인다(다크 모드는 기존 유지)
     final textBoxAlpha =
         Theme.of(context).brightness == Brightness.light ? 0.55 : 0.85;
@@ -1131,6 +1138,13 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(AppLocalizations.of(context).gameRateLimitError),
+              ),
+            );
+          case GameErrorType.dailyLimitReached:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).gameDailyLimitReached),
+                duration: const Duration(seconds: 4),
               ),
             );
           case GameErrorType.firstPolicyRejected:
@@ -1396,7 +1410,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                                         offset: (hasNewChoices && !isLoading)
                                             ? Offset.zero
                                             : const Offset(0, 0.3),
-                                        child: _buildChoiceCard(choice, isWaitingAI),
+                                        child: _buildChoiceCard(choice,
+                                            isWaitingAI, blocked: dailyExhausted),
                                       ),
                                     );
                                   },
@@ -1414,6 +1429,41 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                       ),
 
                       const SizedBox(height: 8),
+
+                      // 일일 한도 소진 — 선택지가 왜 비활성인지 알려준다.
+                      // 로딩 중에는 로딩 메시지가 우선이라 겹치지 않게 뺀다.
+                      if (dailyExhausted && !isWaitingAI)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: context.colors.scaffoldBg
+                                .withValues(alpha: 0.95),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: context.colors.warning),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.hourglass_disabled,
+                                  size: 14, color: context.colors.warning),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  AppLocalizations.of(context)
+                                      .gameDailyLimitReached,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: context.colors.warning,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
 
                       // 로딩 메시지 (입력창 위)
                       if (isWaitingAI)
@@ -1456,7 +1506,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                           Expanded(
                             child: TextField(
                               controller: _inputController,
-                              enabled: !isWaitingAI,
+                              enabled: !actionsBlocked,
                               style: TextStyle(
                                 color: context.colors.textPrimary,
                               ),
@@ -1499,12 +1549,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                             ),
                             child: IconButton(
                               icon: Icon(
+                                // 체크 표시는 제출을 마친 상태에만. 한도 소진은
+                                // 제출한 적이 없으므로 전송 아이콘을 흐리게 둔다.
                                 isWaitingAI ? Icons.check : Icons.send,
                                 color: isWaitingAI
                                     ? context.colors.success
-                                    : context.colors.accent,
+                                    : dailyExhausted
+                                        ? context.colors.textDisabled
+                                        : context.colors.accent,
                               ),
-                              onPressed: isWaitingAI
+                              onPressed: actionsBlocked
                                   ? null
                                   : () {
                                       final text = _inputController.text.trim();

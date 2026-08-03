@@ -20,8 +20,22 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
   Future<void> _showCashoutDialog(int cashableAmount) async {
     final l10n = AppLocalizations.of(context);
 
+    // 조회 전이거나 실패한 상태에서는 등록 여부를 알 수 없다. 미등록으로
+    // 단정하면 이미 계좌가 있는 유저에게 재등록을 강요하게 된다.
+    final accountAsync = ref.read(payoutAccountProvider);
+    if (!accountAsync.hasValue) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(accountAsync.hasError
+              ? l10n.dashPayoutAccountLoadError
+              : l10n.dashPayoutAccountLoading),
+        ),
+      );
+      return;
+    }
+
     // 등록된 지급 계좌가 없으면 통장 등록부터 유도한다.
-    final account = ref.read(payoutAccountProvider).value;
+    final account = accountAsync.value;
     if (account == null || account['registered'] != true) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.dashPayoutAccountRequired)),
@@ -245,6 +259,15 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     final payoutAccountAsync =
         user.isProCreator ? ref.watch(payoutAccountProvider) : null;
 
+    // 첫 진입 로딩 — 본문 전체가 revenue에 걸려 있어 값이 없으면 빈 화면이 된다.
+    // 새로고침은 hasValue가 남아 있어 오버레이를 다시 띄우지 않는다.
+    // 계좌·시세는 각 카드가 자체 로딩을 표시하므로 조건에 넣지 않는다
+    // (PRO 전환 직후 두 프로바이더가 새로 뜨면서 채워진 화면을 덮는 걸 막는다).
+    final initialLoading = revenueAsync.isLoading && !revenueAsync.hasValue;
+    final anyLoading = revenueAsync.isLoading ||
+        (cashRateAsync?.isLoading ?? false) ||
+        (payoutAccountAsync?.isLoading ?? false);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).dashAppbarTitle),
@@ -252,6 +275,8 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       body: Stack(
         children: [
           RefreshIndicator(
+            color: context.colors.accent,
+            backgroundColor: context.colors.dialogBg,
             onRefresh: () async {
               ref.invalidate(revenueProvider);
               if (user.isProCreator) {
@@ -264,9 +289,11 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
               padding: const EdgeInsets.all(16.0),
               child: revenueAsync.when(
                 loading: () => const SizedBox.shrink(),
-                error: (err, _) => Center(
-                    child: Text(AppLocalizations.of(context).dashLoadError,
-                        style: TextStyle(color: context.colors.error))),
+                error: (err, _) => Padding(
+                    padding: const EdgeInsets.only(top: 80),
+                    child: Center(
+                        child: Text(AppLocalizations.of(context).dashLoadError,
+                            style: TextStyle(color: context.colors.error)))),
                 data: (revenue) {
               final int cashableAmount =
                   revenue['cashable_cash'] as int? ?? 0;
@@ -316,8 +343,32 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           ),
         ),
       ),
-      // 로딩 중 상단 로딩 바 표시
-      if (revenueAsync.isLoading)
+      // 첫 진입 로딩 — 빈 본문 대신 전체 화면으로 덮는다.
+      if (initialLoading)
+        Positioned.fill(
+          child: ColoredBox(
+            color: context.colors.scaffoldBg,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: context.colors.accent),
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(context).dashInitialLoading,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      // 백그라운드 갱신 중 상단 로딩 바 — 계좌·시세 조회까지 함께 추적한다.
+      if (anyLoading && !initialLoading)
         Positioned(
           top: 0,
           left: 0,
@@ -443,6 +494,9 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       AsyncValue<Map<String, dynamic>> payoutAccountAsync) {
     final l10n = AppLocalizations.of(context);
     final account = payoutAccountAsync.value;
+    // 값이 없으면 등록 여부를 알 수 없다 — 미등록으로 표시하면 계좌가 있는
+    // 유저에게 "등록된 계좌 없음"이 뜬다. 로딩·오류를 따로 구분한다.
+    final bool unknown = !payoutAccountAsync.hasValue;
     final bool registered = account?['registered'] == true;
     return Card(
       color: context.colors.dialogBg,
@@ -464,27 +518,38 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                           fontSize: 15)),
                   const SizedBox(height: 4),
                   Text(
-                    registered
-                        ? '${account!['bank_code']} ${account['account_number']} (${account['account_holder']})'
-                        : l10n.dashPayoutAccountNone,
+                    unknown
+                        ? (payoutAccountAsync.hasError
+                            ? l10n.dashPayoutAccountLoadError
+                            : l10n.dashPayoutAccountLoading)
+                        : registered
+                            ? '${account!['bank_code']} ${account['account_number']} (${account['account_holder']})'
+                            : l10n.dashPayoutAccountNone,
                     style: TextStyle(
-                        color: registered
-                            ? context.colors.textSecondary
-                            : context.colors.textTertiary,
+                        color: unknown
+                            ? (payoutAccountAsync.hasError
+                                ? context.colors.error
+                                : context.colors.textTertiary)
+                            : registered
+                                ? context.colors.textSecondary
+                                : context.colors.textTertiary,
                         fontSize: 12),
                   ),
                 ],
               ),
             ),
-            TextButton(
-              onPressed: _showPayoutAccountDialog,
-              child: Text(
-                registered
-                    ? l10n.dashPayoutAccountChange
-                    : l10n.dashPayoutAccountRegister,
-                style: TextStyle(color: context.colors.accent, fontSize: 13),
+            // 등록/변경 중 무엇인지 알 수 없는 동안은 버튼을 감춘다.
+            // 조회 실패는 당겨서 새로고침으로 재시도한다.
+            if (!unknown)
+              TextButton(
+                onPressed: _showPayoutAccountDialog,
+                child: Text(
+                  registered
+                      ? l10n.dashPayoutAccountChange
+                      : l10n.dashPayoutAccountRegister,
+                  style: TextStyle(color: context.colors.accent, fontSize: 13),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -499,7 +564,12 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: cashRateAsync.when(
-          loading: () => const SizedBox(height: 100),
+          loading: () => SizedBox(
+            height: 100,
+            child: Center(
+              child: CircularProgressIndicator(color: context.colors.accent),
+            ),
+          ),
           error: (_, __) => Text(
             l10n.dashCashRateLoadError,
             style: TextStyle(color: context.colors.error, fontSize: 13),

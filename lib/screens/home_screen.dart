@@ -1293,12 +1293,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  /// 첫 진입 로딩인지. 아직 한 번도 값을 받지 못한 상태만 해당한다.
+  ///
+  /// - 당겨서 새로고침·재조회는 hasValue가 남아 있어 오버레이를 다시 띄우지 않는다
+  ///   (기존 화면 위에 전체 로딩이 덮이면 새로고침 표시와 겹쳐 어색하다).
+  /// - 오류로 끝난 프로바이더는 로딩이 아니므로 오버레이가 걷힌다. 유저 정보는
+  ///   조건에 넣지 않는다 — 비로그인이거나 fetchMe가 실패하면 값이 영영 안 채워져
+  ///   오버레이가 새로고침을 덮은 채 갇힌다.
+  bool _isInitialLoading(
+    AsyncValue featured,
+    AsyncValue trending,
+    AsyncValue sessions,
+  ) {
+    if (_searchQuery.isNotEmpty || _searchFocused) return false;
+    bool pending(AsyncValue v) => v.isLoading && !v.hasValue;
+    return pending(featured) || pending(trending) || pending(sessions);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final featuredAsync = ref.watch(featuredContentsProvider);
     final trendingAsync = ref.watch(trendingContentsProvider);
     final sessionsAsync = ref.watch(gameSessionsProvider);
+    final initialLoading =
+        _isInitialLoading(featuredAsync, trendingAsync, sessionsAsync);
 
     return Scaffold(
       appBar: AppBar(
@@ -1384,6 +1403,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
+          // 첫 진입 로딩 — 섹션별 스켈레톤이 조각조각 뜨는 대신 전체 화면으로 덮는다.
+          if (initialLoading)
+            Positioned.fill(
+              child: ColoredBox(
+                color: context.colors.scaffoldBg,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: context.colors.accent),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppLocalizations.of(context).homeInitialLoading,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           // 게임 시작 진행 중 — 로딩 표시 (상단바)
           if (_starting)
             Positioned(

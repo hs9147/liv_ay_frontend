@@ -193,6 +193,7 @@ class AppLocalizations {
 
   // ── Creator Dashboard ─────────────────────────────────────────────────────────
   String get dashAppbarTitle => _t('dashAppbarTitle');
+  String get dashInitialLoading => _t('dashInitialLoading');
   String get dashLoadError => _t('dashLoadError');
   String get dashRevenueInfoTitle => _t('dashRevenueInfoTitle');
   String dashRevenueRate(String rate) => _f('dashRevenueRate', {'rate': rate});
@@ -231,6 +232,8 @@ class AppLocalizations {
   String get dashResidentHint => _t('dashResidentHint');
   String get dashPayoutAccountTitle => _t('dashPayoutAccountTitle');
   String get dashPayoutAccountNone => _t('dashPayoutAccountNone');
+  String get dashPayoutAccountLoading => _t('dashPayoutAccountLoading');
+  String get dashPayoutAccountLoadError => _t('dashPayoutAccountLoadError');
   String get dashPayoutAccountRegister => _t('dashPayoutAccountRegister');
   String get dashPayoutAccountChange => _t('dashPayoutAccountChange');
   String get dashPayoutAccountSaved => _t('dashPayoutAccountSaved');
@@ -412,6 +415,7 @@ class AppLocalizations {
   String get homeJoinButton => _t('homeJoinButton');
   String get homeMultiSessionJoinFailed => _t('homeMultiSessionJoinFailed');
   String get homeGameStartFailed => _t('homeGameStartFailed');
+  String get homeInitialLoading => _t('homeInitialLoading');
   String get gameFirstSceneLoading => _t('gameFirstSceneLoading');
   String get gameResumeLoading => _t('gameResumeLoading');
   String get homeNameChoiceTitle => _t('homeNameChoiceTitle');
@@ -746,6 +750,7 @@ class AppLocalizations {
   String get gameStorePopupTitle => _t('gameStorePopupTitle');
   String get gameStorePopupCharge => _t('gameStorePopupCharge');
   String get gameRateLimitError => _t('gameRateLimitError');
+  String get gameDailyLimitReached => _t('gameDailyLimitReached');
   String get gameFirstPolicyRejected => _t('gameFirstPolicyRejected');
   String get gamePermissionDenied => _t('gamePermissionDenied');
   String get gameNetworkError => _t('gameNetworkError');
@@ -1539,6 +1544,7 @@ class AppLocalizations {
     'homeJoinButton': '참여',
     'homeMultiSessionJoinFailed': '세션 참여에 실패했습니다.',
     'homeGameStartFailed': '게임 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    'homeInitialLoading': '홈 화면을 불러오는 중입니다...',
     'gameFirstSceneLoading': 'LIV-AY가 첫 장면을 준비하고 있습니다...',
     'gameResumeLoading': 'LIV-AY가 기억을 되찾고 있습니다...',
     'homeNameChoiceTitle': '이름 선택',
@@ -1845,6 +1851,7 @@ class AppLocalizations {
     'gameStorePopupTitle': '알림',
     'gameStorePopupCharge': '충전하기',
     'gameRateLimitError': '요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.',
+    'gameDailyLimitReached': '오늘의 플레이 횟수를 모두 사용했습니다. 내일 다시 이어가 주세요.',
     'gameFirstPolicyRejected': '다른 플레이어가 먼저 선택했습니다.',
     'gamePermissionDenied': '권한이 없습니다.',
     'gameNetworkError': '네트워크 오류가 발생했습니다.',
@@ -2019,7 +2026,7 @@ class AppLocalizations {
     'ugcRelationshipsSection': '인물관계',
     'ugcEventsSection': '사건',
     'ugcAudioSection': '🎵 오디오 설정',
-    'ugcEvalButton': '흥행 기대치 평가하기',
+    'ugcEvalButton': '작품 평가하기',
     'ugcFloatingTop': '맨위',
     'ugcFloatingCharacters': '인물',
     'ugcFloatingRelations': '관계',
@@ -2392,6 +2399,7 @@ class AppLocalizations {
     'linkedPhoneProviderLabel': '전화번호',
     // Creator Dashboard
     'dashAppbarTitle': '크리에이터 스튜디오',
+    'dashInitialLoading': '크리에이터 정보를 불러오는 중입니다...',
     'dashLoadError': '데이터를 불러올 수 없습니다.',
     'dashRevenueInfoTitle': '📝 수익 정산 안내',
     'dashRevenueRate': '내 콘텐츠에서 발생한 코인 소비량의 {rate}%가 캐시로 정산됩니다.',
@@ -2425,6 +2433,8 @@ class AppLocalizations {
     'dashResidentHint': '원천징수 신고용',
     'dashPayoutAccountTitle': '지급 계좌 (통장)',
     'dashPayoutAccountNone': '등록된 계좌가 없습니다. 현금화하려면 통장을 등록해 주세요.',
+    'dashPayoutAccountLoading': '계좌 정보를 불러오는 중입니다...',
+    'dashPayoutAccountLoadError': '계좌 정보를 불러오지 못했습니다. 당겨서 새로고침해 주세요.',
     'dashPayoutAccountRegister': '통장 등록',
     'dashPayoutAccountChange': '변경',
     'dashPayoutAccountSaved': '지급 계좌가 등록되었습니다.',
@@ -3062,6 +3072,7 @@ class AppLocalizations {
     'homeJoinButton': 'Join',
     'homeMultiSessionJoinFailed': 'Failed to join session.',
     'homeGameStartFailed': 'Failed to start game. Please try again.',
+    'homeInitialLoading': 'Loading your home...',
     'gameFirstSceneLoading': 'LIV-AY is preparing the first scene...',
     'gameResumeLoading': 'LIV-AY is recalling memories...',
     'homeNameChoiceTitle': 'Choose Your Name',
@@ -3380,6 +3391,7 @@ class AppLocalizations {
     'gameStorePopupTitle': 'Notice',
     'gameStorePopupCharge': 'Charge',
     'gameRateLimitError': 'Request limit exceeded. Please try again later.',
+    'gameDailyLimitReached': "You've used all of today's plays. Continue tomorrow.",
     'gameFirstPolicyRejected': 'Another player submitted first.',
     'gamePermissionDenied': 'Permission denied.',
     'gameNetworkError': 'A network error occurred.',
@@ -3560,7 +3572,7 @@ class AppLocalizations {
     'ugcRelationshipsSection': 'Relationships',
     'ugcEventsSection': 'Events',
     'ugcAudioSection': '🎵 Audio Settings',
-    'ugcEvalButton': 'Hit Potential Evaluation',
+    'ugcEvalButton': 'Evaluate Work',
     'ugcFloatingTop': 'Top',
     'ugcFloatingCharacters': 'Characters',
     'ugcFloatingRelations': 'Relations',
@@ -3949,6 +3961,7 @@ class AppLocalizations {
     'linkedCredentialTaken': 'Credentials already used by another account.',
     // Creator Dashboard
     'dashAppbarTitle': 'Creator Studio',
+    'dashInitialLoading': 'Loading your creator data...',
     'dashLoadError': 'Failed to load data.',
     'dashRevenueInfoTitle': '📝 Revenue Policy',
     'dashRevenueRate':
@@ -3985,6 +3998,9 @@ class AppLocalizations {
     'dashPayoutAccountTitle': 'Payout Account',
     'dashPayoutAccountNone':
         'No account registered. Register one to cash out.',
+    'dashPayoutAccountLoading': 'Loading account details...',
+    'dashPayoutAccountLoadError':
+        'Failed to load account details. Pull down to refresh.',
     'dashPayoutAccountRegister': 'Register',
     'dashPayoutAccountChange': 'Change',
     'dashPayoutAccountSaved': 'Payout account registered.',
@@ -4640,6 +4656,7 @@ class AppLocalizations {
     'homeJoinButton': '参加',
     'homeMultiSessionJoinFailed': 'セッションへの参加に失敗しました。',
     'homeGameStartFailed': 'ゲームの開始に失敗しました。再試行してください。',
+    'homeInitialLoading': 'ホーム画面を読み込んでいます...',
     'gameFirstSceneLoading': 'LIV-AYが最初のシーンを準備しています...',
     'gameResumeLoading': 'LIV-AYが記憶を取り戻しています...',
     'homeNameChoiceTitle': '名前を選択',
@@ -4947,6 +4964,7 @@ class AppLocalizations {
     'gameStorePopupTitle': 'お知らせ',
     'gameStorePopupCharge': 'チャージ',
     'gameRateLimitError': 'リクエスト制限を超えました。後でお試しください。',
+    'gameDailyLimitReached': '本日のプレイ回数をすべて使いました。明日また続けてください。',
     'gameFirstPolicyRejected': '他のプレイヤーが先に送信しました。',
     'gamePermissionDenied': 'アクセス権限がありません。',
     'gameNetworkError': 'ネットワークエラーが発生しました。',
@@ -5123,7 +5141,7 @@ class AppLocalizations {
     'ugcRelationshipsSection': '関係性',
     'ugcEventsSection': 'イベント',
     'ugcAudioSection': '🎵 オーディオ設定',
-    'ugcEvalButton': 'ヒット可能性評価',
+    'ugcEvalButton': '作品を評価する',
     'ugcFloatingTop': 'トップ',
     'ugcFloatingCharacters': '人物',
     'ugcFloatingRelations': '関係',
@@ -5498,6 +5516,7 @@ class AppLocalizations {
     'linkedPhoneProviderLabel': '電話番号',
     // Creator Dashboard
     'dashAppbarTitle': 'クリエイタースタジオ',
+    'dashInitialLoading': 'クリエイター情報を読み込んでいます...',
     'dashLoadError': 'データの読み込みに失敗しました。\n',
     'dashRevenueInfoTitle': '📝 収益精算について',
     'dashRevenueRate': 'コンテンツでのコイン消費量の{rate}%がキャッシュとして精算されます。',
@@ -5529,6 +5548,8 @@ class AppLocalizations {
     'dashResidentHint': '源泉徴収申告用',
     'dashPayoutAccountTitle': '受取口座 (通帳)',
     'dashPayoutAccountNone': '登録された口座がありません。出金には口座登録が必要です。',
+    'dashPayoutAccountLoading': '口座情報を読み込んでいます...',
+    'dashPayoutAccountLoadError': '口座情報を読み込めませんでした。引っ張って更新してください。',
     'dashPayoutAccountRegister': '口座登録',
     'dashPayoutAccountChange': '変更',
     'dashPayoutAccountSaved': '受取口座を登録しました。',
@@ -6169,6 +6190,7 @@ class AppLocalizations {
     'homeJoinButton': '加入',
     'homeMultiSessionJoinFailed': '加入会话失败。',
     'homeGameStartFailed': '游戏启动失败，请重试。',
+    'homeInitialLoading': '正在加载主页...',
     'gameFirstSceneLoading': 'LIV-AY正在准备第一个场景...',
     'gameResumeLoading': 'LIV-AY正在恢复记忆...',
     'homeNameChoiceTitle': '选择称呼',
@@ -6475,6 +6497,7 @@ class AppLocalizations {
     'gameStorePopupTitle': '提示',
     'gameStorePopupCharge': '充值',
     'gameRateLimitError': '请求超出限制，请稍后再试。',
+    'gameDailyLimitReached': '今日的游玩次数已用完，请明天继续。',
     'gameFirstPolicyRejected': '其他玩家先行提交。',
     'gamePermissionDenied': '权限被拒绝。',
     'gameNetworkError': '发生网络错误。',
@@ -6651,7 +6674,7 @@ class AppLocalizations {
     'ugcRelationshipsSection': '关系',
     'ugcEventsSection': '事件',
     'ugcAudioSection': '🎵 音频设置',
-    'ugcEvalButton': '评估爆款潜力',
+    'ugcEvalButton': '评估作品',
     'ugcFloatingTop': '顶部',
     'ugcFloatingCharacters': '人物',
     'ugcFloatingRelations': '关系',
@@ -7021,6 +7044,7 @@ class AppLocalizations {
     'linkedPhoneProviderLabel': '手机号码',
     // Creator Dashboard
     'dashAppbarTitle': '创作者工作室',
+    'dashInitialLoading': '正在加载创作者信息...',
     'dashLoadError': '数据加载失败。\n',
     'dashRevenueInfoTitle': '📝 收益结算说明',
     'dashRevenueRate': '您内容产生的金币消耗量的{rate}%将以现金结算。',
@@ -7052,6 +7076,8 @@ class AppLocalizations {
     'dashResidentHint': '用于代扣税申报',
     'dashPayoutAccountTitle': '收款账户（银行卡）',
     'dashPayoutAccountNone': '尚未登记账户。提现前请先登记银行账户。',
+    'dashPayoutAccountLoading': '正在加载账户信息...',
+    'dashPayoutAccountLoadError': '账户信息加载失败，请下拉刷新。',
     'dashPayoutAccountRegister': '登记账户',
     'dashPayoutAccountChange': '更改',
     'dashPayoutAccountSaved': '收款账户已登记。',

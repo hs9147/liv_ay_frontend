@@ -16,6 +16,10 @@ class GameScene {
   final int choiceCoinCost;
   final int customTextCoinCost;
   final int hintCoinCost;
+  // 이 턴을 쓰고 남은 일일 플레이 횟수. 코인 잔액과 같은 방식으로 들고 있다가
+  // 다음 행동을 서버에 보내기 전에 막는 데 쓴다. null은 서버가 알려주지 않은
+  // 경우(이어하기·멀티 등)라 사전 판단을 건너뛰고 서버 판정에 맡긴다.
+  final int? dailyRemaining;
   final int turnCount;
   final String? warningMessage;
   final bool gameClear;
@@ -30,6 +34,7 @@ class GameScene {
     this.bgmHint, this.sfxHints = const [], this.ttsConfigs = const [],
     this.coinBalance = 0,
     this.choiceCoinCost = 0, this.customTextCoinCost = 0, this.hintCoinCost = 0,
+    this.dailyRemaining,
     this.turnCount = 0,
     this.warningMessage,
     this.gameClear = false,
@@ -65,6 +70,7 @@ class GameScene {
       customTextCoinCost:
           ((json['coin_costs'] as Map?)?['custom_text'] as num?)?.toInt() ?? 0,
       hintCoinCost: ((json['coin_costs'] as Map?)?['hint'] as num?)?.toInt() ?? 0,
+      dailyRemaining: (json['daily_remaining'] as num?)?.toInt(),
       turnCount: (json['turn_count'] as num?)?.toInt() ?? 0,
       warningMessage: json['warning_message'] as String?,
       gameClear: json['game_clear'] == true,
