@@ -169,6 +169,12 @@ class GameStateNotifier extends Notifier<GameState> {
       isFreePlay: initialScene?['free_play'] == true,
       isGameClear: initialScene?['game_clear'] == true,
     );
+    // 게임 시작 시점의 기준 잔액. 화면의 ref.listen은 첫 build 이후에야 붙는데
+    // 이 호출은 initState에서 먼저 일어나므로, 여기서 직접 반영해야 놓치지 않는다.
+    final balance = (initialScene?['coin_balance'] as num?)?.toInt();
+    if (balance != null) {
+      ref.read(userProvider.notifier).syncBalance(balance);
+    }
     if (initialScene != null) _handleAudio(initialScene);
   }
 
@@ -217,6 +223,12 @@ class GameStateNotifier extends Notifier<GameState> {
       );
 
       _handleAudio(result);
+      // 서버가 확정한 잔액으로 맞춘다 — 이어하기(과금 없음)의 기준 잔액이자,
+      // 과금 턴에서는 낙관적 차감을 실제 값으로 정정하는 지점이다.
+      final balance = (result['coin_balance'] as num?)?.toInt();
+      if (balance != null) {
+        ref.read(userProvider.notifier).syncBalance(balance);
+      }
       final scene = GameScene.fromJson(Map<String, dynamic>.from(result));
       state = state.copyWith(
         isProcessing: false,
