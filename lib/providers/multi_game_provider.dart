@@ -681,6 +681,12 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
   Future<void> _loadRoom(String instanceId) async {
     final data = await _api.getRoom(instanceId);
     final room = MultiInstance.fromJson(data);
+    // 게임 시작·이어하기(방 진입) 시점의 기준 잔액. 이후 턴은 로컬에서 차감하고
+    // display_scene으로 오는 서버 값으로 맞춘다.
+    final balance = (data['coin_balance'] as num?)?.toInt();
+    if (balance != null) {
+      ref.read(userProvider.notifier).syncBalance(balance);
+    }
     state = state.copyWith(room: () => room, isLoading: false);
     await _refreshSoloSceneIfNeeded(instanceId, room);
   }
