@@ -13,6 +13,7 @@ enum GameErrorType {
   rateLimit,
   network,
   firstPolicyRejected, // 선착순 정책 — 다른 플레이어가 먼저 제출
+  dailyLimitReached, // 일일 플레이 한도 소진
 }
 
 // ── Immutable state ───────────────────────────────────────────────────────────
@@ -187,8 +188,9 @@ class GameStateNotifier extends Notifier<GameState> {
     // 인자 없는 호출(이어하기)은 서버도 현재 씬만 재반환하므로 과금이 없다.
     final isCustom = customText != null && customText.isNotEmpty;
     final currentScene = state.currentScene;
+    final isAction = isCustom || choiceId != null;
     final int cost;
-    if (!isCustom && choiceId == null) {
+    if (!isAction) {
       cost = 0;
     } else {
       cost = isCustom
@@ -207,6 +209,20 @@ class GameStateNotifier extends Notifier<GameState> {
       state = state.copyWith(
         isProcessing: false,
         fatalError: () => GameErrorType.insufficientCoin,
+      );
+      return;
+    }
+
+    // 일일 한도도 같은 방식으로 미리 막는다. 직전 응답이 알려준 잔여 횟수가
+    // 0이면 이 행동은 서버에서 반드시 거절된다 — 코인이 차감됐다 롤백되는
+    // 왕복을 만들지 않는다. 코인 단가와 달리 한도는 가격과 무관하므로
+    // cost가 아니라 실제 행동 여부로 판단한다(자유 플레이도 한도를 쓴다).
+    // 인자 없는 이어하기는 서버가 현재 씬만 재반환하므로 제외한다.
+    final remaining = currentScene?.dailyRemaining;
+    if (isAction && remaining != null && remaining <= 0) {
+      state = state.copyWith(
+        isProcessing: false,
+        fatalError: () => GameErrorType.dailyLimitReached,
       );
       return;
     }
@@ -365,6 +381,12 @@ class GameStateNotifier extends Notifier<GameState> {
     if (e.statusCode == 402) return GameErrorType.insufficientCoin;
     if (e.statusCode == 403) return GameErrorType.firstPolicyRejected;
     if (e.statusCode == 429) return GameErrorType.rateLimit;
+    // 한도·예산 초과는 서버가 400으로 내보낸다. 상태 코드만 보면 네트워크
+    // 오류로 분류돼 "통신에 실패했다"고 잘못 안내된다 — 코드로 구분한다.
+    if (e.code == 'DAILY_USAGE_LIMIT_EXCEEDED') {
+      return GameErrorType.dailyLimitReached;
+    }
+    if (e.code == 'SERVER_DAILY_BUDGET_EXCEEDED') return GameErrorType.rateLimit;
     return GameErrorType.network;
   }
 

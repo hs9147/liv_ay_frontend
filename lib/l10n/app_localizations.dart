@@ -750,6 +750,7 @@ class AppLocalizations {
   String get gameStorePopupTitle => _t('gameStorePopupTitle');
   String get gameStorePopupCharge => _t('gameStorePopupCharge');
   String get gameRateLimitError => _t('gameRateLimitError');
+  String get gameDailyLimitReached => _t('gameDailyLimitReached');
   String get gameFirstPolicyRejected => _t('gameFirstPolicyRejected');
   String get gamePermissionDenied => _t('gamePermissionDenied');
   String get gameNetworkError => _t('gameNetworkError');
@@ -1850,6 +1851,7 @@ class AppLocalizations {
     'gameStorePopupTitle': '알림',
     'gameStorePopupCharge': '충전하기',
     'gameRateLimitError': '요청 한도 초과입니다. 잠시 후 다시 시도해 주세요.',
+    'gameDailyLimitReached': '오늘의 플레이 횟수를 모두 사용했습니다. 내일 다시 이어가 주세요.',
     'gameFirstPolicyRejected': '다른 플레이어가 먼저 선택했습니다.',
     'gamePermissionDenied': '권한이 없습니다.',
     'gameNetworkError': '네트워크 오류가 발생했습니다.',
@@ -3389,6 +3391,7 @@ class AppLocalizations {
     'gameStorePopupTitle': 'Notice',
     'gameStorePopupCharge': 'Charge',
     'gameRateLimitError': 'Request limit exceeded. Please try again later.',
+    'gameDailyLimitReached': "You've used all of today's plays. Continue tomorrow.",
     'gameFirstPolicyRejected': 'Another player submitted first.',
     'gamePermissionDenied': 'Permission denied.',
     'gameNetworkError': 'A network error occurred.',
@@ -4961,6 +4964,7 @@ class AppLocalizations {
     'gameStorePopupTitle': 'お知らせ',
     'gameStorePopupCharge': 'チャージ',
     'gameRateLimitError': 'リクエスト制限を超えました。後でお試しください。',
+    'gameDailyLimitReached': '本日のプレイ回数をすべて使いました。明日また続けてください。',
     'gameFirstPolicyRejected': '他のプレイヤーが先に送信しました。',
     'gamePermissionDenied': 'アクセス権限がありません。',
     'gameNetworkError': 'ネットワークエラーが発生しました。',
@@ -6493,6 +6497,7 @@ class AppLocalizations {
     'gameStorePopupTitle': '提示',
     'gameStorePopupCharge': '充值',
     'gameRateLimitError': '请求超出限制，请稍后再试。',
+    'gameDailyLimitReached': '今日的游玩次数已用完，请明天继续。',
     'gameFirstPolicyRejected': '其他玩家先行提交。',
     'gamePermissionDenied': '权限被拒绝。',
     'gameNetworkError': '发生网络错误。',
