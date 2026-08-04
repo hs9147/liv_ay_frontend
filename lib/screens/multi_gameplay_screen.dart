@@ -96,6 +96,12 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   bool _leavingParty = false;
   bool _submitting = false;
   String? _myUid;
+
+  /// 일일 플레이 한도를 다 썼는지. 서버가 알려준 잔여 횟수가 없으면(멀티 진입
+  /// 전이거나 구버전 응답) 판단하지 않고 서버 판정에 맡긴다.
+  bool get _dailyExhausted =>
+      (ref.read(multiGameProvider).dailyRemaining ?? 1) <= 0;
+
   Timer? _timeoutTimer;
   int _lastTurnCount = -1;
   final Set<String> _resolvedVoteIds = {};
@@ -877,6 +883,15 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         switch (error.type) {
           case MultiGameErrorType.insufficientCoin:
             _showStorePopup(AppLocalizations.of(context).gameInsufficientCoin);
+          case MultiGameErrorType.dailyLimitReached:
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  AppLocalizations.of(context).gameDailyLimitReached,
+                ),
+                duration: const Duration(seconds: 4),
+              ),
+            );
           case MultiGameErrorType.gameInactive:
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -1581,7 +1596,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
             const SizedBox(height: 12),
             ...scene.choices!.map(
               (c) {
-                final isDisabled = _submitting || isSubmitted || isWaiting;
+                // 일일 한도를 다 쓰면 다음 행동을 고를 수 없다. 이미 제출한
+                // 턴을 고쳐 내는 것은 한도를 다시 쓰지 않으므로 제외한다.
+                final isDisabled = _submitting || isSubmitted || isWaiting ||
+                    (!isSubmitted && _dailyExhausted);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: SizedBox(
@@ -1765,6 +1783,10 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
   ) {
     final alreadySubmitted = myMember?.actionSubmitted == true;
     final isWaitingOrSubmitted = alreadySubmitted || isWaiting;
+    // isWaitingOrSubmitted는 "제출 완료" 체크 표시와 대기 배너까지 바꾼다.
+    // 한도 소진은 제출한 적이 없으므로 입력만 막는 플래그를 따로 둔다.
+    final inputBlocked =
+        isWaitingOrSubmitted || (!alreadySubmitted && _dailyExhausted);
 
     // 입력 UI (항상 표시)
     return Container(
@@ -1778,6 +1800,35 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // 일일 한도 소진 — 입력이 왜 막혔는지 알려준다. 제출·대기 배너가
+          // 있을 때는 그쪽이 우선이라 겹치지 않게 뺀다.
+          if (inputBlocked && !isWaitingOrSubmitted)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              decoration: BoxDecoration(
+                color: context.colors.scaffoldBg.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: context.colors.warning),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.hourglass_disabled,
+                      size: 14, color: context.colors.warning),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      AppLocalizations.of(context).gameDailyLimitReached,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          color: context.colors.warning, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           // 대기 중 메시지 (입력창 위)
           if (isWaitingOrSubmitted)
             Container(
@@ -1852,14 +1903,14 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                       : context.colors.textSecondary,
                 ),
                 tooltip: AppLocalizations.of(context).gameMultiContactsTitle,
-                onPressed: _submitting || isWaitingOrSubmitted
+                onPressed: _submitting || inputBlocked
                     ? null
                     : () => _showContactsPicker(party, room),
               ),
               Expanded(
                 child: TextField(
                   controller: _inputController,
-                  enabled: !_submitting && !isWaitingOrSubmitted,
+                  enabled: !_submitting && !inputBlocked,
                   style: TextStyle(color: context.colors.textPrimary),
                   keyboardType: TextInputType.multiline,
                   textInputAction: TextInputAction.newline,
@@ -1898,7 +1949,7 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
                             ? context.colors.success
                             : context.colors.textSecondary,
                       ),
-                onPressed: _submitting || isWaitingOrSubmitted
+                onPressed: _submitting || inputBlocked
                     ? null
                     : _submitCustomText,
               ),

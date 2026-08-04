@@ -18,6 +18,7 @@ import 'user_provider.dart';
 
 enum MultiGameErrorType {
   insufficientCoin, // 402 또는 코인 부족
+  dailyLimitReached, // 일일 플레이 한도 소진
   gameInactive,     // 400 + code == GAME_NOT_ACTIVE: 방/게임이 실제로 종료된 경우
   permissionDenied, // 403: 권한 없음 (조용히 무시)
   conflict,         // 409 또는 그 외 400: 메시지만 표시, 방 목록으로 이동하지 않음
@@ -50,6 +51,10 @@ class MultiGameState {
   final String? warningMessage; // 안전 필터 경고 메시지
   final bool isSelectingCharacter;
   final bool isTogglingSolo;
+  // 이번 행동을 쓰고 남은 일일 플레이 횟수. 코인 잔액과 같은 방식으로 들고
+  // 있다가 다음 행동을 서버에 보내기 전에 막는다. null이면 아직 모르는
+  // 상태라 사전 판단을 건너뛰고 서버 판정에 맡긴다.
+  final int? dailyRemaining;
 
   const MultiGameState({
     this.room,
@@ -60,6 +65,7 @@ class MultiGameState {
     this.warningMessage,
     this.isSelectingCharacter = false,
     this.isTogglingSolo = false,
+    this.dailyRemaining,
   });
 
   MultiGameState copyWith({
@@ -71,6 +77,7 @@ class MultiGameState {
     String? Function()? warningMessage,
     bool? isSelectingCharacter,
     bool? isTogglingSolo,
+    int? Function()? dailyRemaining,
   }) => MultiGameState(
     room: room != null ? room() : this.room,
     isLoading: isLoading ?? this.isLoading,
@@ -80,6 +87,8 @@ class MultiGameState {
     warningMessage: warningMessage != null ? warningMessage() : this.warningMessage,
     isSelectingCharacter: isSelectingCharacter ?? this.isSelectingCharacter,
     isTogglingSolo: isTogglingSolo ?? this.isTogglingSolo,
+    dailyRemaining:
+        dailyRemaining != null ? dailyRemaining() : this.dailyRemaining,
   );
 
   Party? myParty(String uid) => room?.myParty(uid);
@@ -130,6 +139,12 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
           if (api.code == 'GAME_NOT_ACTIVE') {
             return MultiGameError(MultiGameErrorType.gameInactive, api.message,
                 code: api.code, params: api.params);
+          }
+          // 한도·예산 초과도 400이다. 아래 'coin' 문자열 추정에 걸리지 않도록
+          // 코드로 먼저 가른다.
+          if (api.code == 'DAILY_USAGE_LIMIT_EXCEEDED') {
+            return MultiGameError(MultiGameErrorType.dailyLimitReached,
+                api.message, code: api.code, params: api.params);
           }
           final isCoinError = api.message.toLowerCase().contains('coin');
           return MultiGameError(
@@ -396,6 +411,21 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
       return false;
     }
 
+    // 일일 한도도 로컬 값으로 먼저 막는다. 이미 제출한 턴을 고쳐 내는 것은
+    // 서버가 파티 턴당 한 번만 소비하므로 한도를 다시 쓰지 않는다.
+    final remaining = state.dailyRemaining;
+    if (!alreadySubmitted && remaining != null && remaining <= 0) {
+      state = state.copyWith(
+        isLoading: false,
+        error: () => const MultiGameError(
+          MultiGameErrorType.dailyLimitReached,
+          'DAILY_USAGE_LIMIT_EXCEEDED',
+          code: 'DAILY_USAGE_LIMIT_EXCEEDED',
+        ),
+      );
+      return false;
+    }
+
     state = state.copyWith(isLoading: true, error: () => null);
     try {
       // 스트리밍으로 행동 제출
@@ -450,11 +480,13 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
         ref.read(userProvider.notifier).adjustCoins(-cost);
       }
 
+      final newRemaining = (completeData['daily_remaining'] as num?)?.toInt();
       state = state.copyWith(
         isLoading: false,
         isWaiting: waiting,
         soloScene: () => newSoloScene,
         warningMessage: () => warning,
+        dailyRemaining: newRemaining != null ? () => newRemaining : null,
       );
       return true;
     } catch (e) {
@@ -687,7 +719,13 @@ class MultiGameNotifier extends Notifier<MultiGameState> {
     if (balance != null) {
       ref.read(userProvider.notifier).syncBalance(balance);
     }
-    state = state.copyWith(room: () => room, isLoading: false);
+    // 방 진입 시점의 기준 잔여 횟수. 이후 갱신은 행동 제출 응답이 실어 온다.
+    final remaining = (data['daily_remaining'] as num?)?.toInt();
+    state = state.copyWith(
+      room: () => room,
+      isLoading: false,
+      dailyRemaining: remaining != null ? () => remaining : null,
+    );
     await _refreshSoloSceneIfNeeded(instanceId, room);
   }
 
