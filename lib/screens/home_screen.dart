@@ -1343,7 +1343,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         actions: const [CommonAppBarActions(showLibraryIcon: false)],
       ),
+      // 크리에이터 스튜디오와 같은 구조다. 로딩 중 자식 폭이 0에 가까우면
+      // Stack이 그만큼 줄어 오버레이가 좁게 나온다 — 여기서도 expand로 고정한다.
       body: Stack(
+        fit: StackFit.expand,
         children: [
           RefreshIndicator(
             color: context.colors.accent,
