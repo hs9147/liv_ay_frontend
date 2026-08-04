@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
@@ -6,6 +7,18 @@ import '../core/api_client.dart';
 // 웹 전용: dart:js 조건부 임포트
 import 'toss_payment_js_stub.dart'
     if (dart.library.html) 'toss_payment_js_web.dart';
+
+/// 토스 결제창에서 successUrl/failUrl로 리다이렉트되어 돌아온 결과.
+class TossPaymentReturn {
+  /// 결제 성공 시 토스가 쿼리로 넘겨주는 값들. 실패 시에는 모두 null이다.
+  final String? paymentKey;
+  final String? orderId;
+  final int? amount;
+
+  const TossPaymentReturn({this.paymentKey, this.orderId, this.amount});
+
+  bool get isSuccess => paymentKey != null && orderId != null && amount != null;
+}
 
 /// 토스페이먼츠 결제위젯 연동 서비스 (웹 전용)
 /// https://docs.tosspayments.com/reference/widget-sdk
@@ -15,9 +28,54 @@ class TossPaymentService {
     defaultValue: 'test_ck_D5GePWvyJnrK0W0k6q8gLzN97Eoq', // 테스트 키
   );
 
+  static TossPaymentReturn? _redirectResult;
+
   final ApiClient _apiClient;
 
   TossPaymentService(this._apiClient);
+
+  /// 앱 시작 시 1회 호출한다. 현재 주소가 토스 리다이렉트(successUrl/failUrl)면
+  /// 결과를 보관한 뒤 주소창을 '/'로 되돌린다. 주소를 정리하지 않으면 새로고침
+  /// 때마다 같은 결제를 다시 승인 시도하게 된다.
+  static void captureRedirectResult() {
+    if (!kIsWeb) return;
+
+    final result = parseRedirectUri(Uri.base);
+    if (result == null) return;
+
+    _redirectResult = result;
+    context.callMethod('eval', ["window.history.replaceState(null, '', '/')"]);
+  }
+
+  /// 주소를 결제 복귀 결과로 파싱한다. 결제 복귀 주소가 아니면 null.
+  @visibleForTesting
+  static TossPaymentReturn? parseRedirectUri(Uri uri) {
+    final segments = uri.pathSegments;
+    if (segments.length < 2 || segments[segments.length - 2] != 'payment') {
+      return null;
+    }
+
+    switch (segments.last) {
+      case 'success':
+        final query = uri.queryParameters;
+        return TossPaymentReturn(
+          paymentKey: query['paymentKey'],
+          orderId: query['orderId'],
+          amount: int.tryParse(query['amount'] ?? ''),
+        );
+      case 'fail':
+        return const TossPaymentReturn();
+      default:
+        return null;
+    }
+  }
+
+  /// 보관된 리다이렉트 결과를 꺼낸다(1회성 — 중복 승인 방지).
+  static TossPaymentReturn? takeRedirectResult() {
+    final result = _redirectResult;
+    _redirectResult = null;
+    return result;
+  }
 
   /// 토스 결제위젯 SDK 로드 (웹 전용)
   Future<void> loadTossPaymentScript() async {
@@ -74,51 +132,43 @@ class TossPaymentService {
     }
   }
 
-  /// 결제 프로세스 시작 (비회원도 접근 가능)
+  /// 결제 프로세스 시작 (로그인 필요 — 백엔드 prepare가 인증을 요구한다)
   ///
-  /// 1. 백엔드에서 주문 ID 생성 (비회원도 가능)
-  /// 2. 토스 결제위젯 초기화
-  /// 3. 결제 승인 후 백엔드 confirm (로그인 필요)
-  Future<Map<String, dynamic>> startPayment({
+  /// 1. 백엔드에서 주문 ID 생성
+  /// 2. 토스 결제위젯을 오버레이로 띄움
+  /// 3. 사용자가 결제하면 successUrl로 리다이렉트 → 복귀 후 [confirmPayment]로 승인
+  Future<void> startPayment({
     required String productId,
     required String successUrl,
     required String failUrl,
+    required String payLabel,
+    required String cancelLabel,
   }) async {
     if (!kIsWeb) {
       throw UnsupportedError('Toss payment is web-only');
     }
 
-    // 1. 백엔드 prepare 호출 (비회원도 가능)
-    // ApiClient의 인터셉터가 Authorization 헤더를 추가하지만,
-    // 백엔드에서는 인증 없이도 prepare 가능
     final prepareResponse = await _apiClient.tossPreparePayment(productId);
 
-    final orderId = prepareResponse['order_id'] as String;
-    final amount = prepareResponse['amount'] as int;
-    final orderName = prepareResponse['order_name'] as String;
-    final customerEmail = prepareResponse['customer_email'] as String?;
-    final customerName = prepareResponse['customer_name'] as String?;
+    final config = jsonEncode({
+      'clientKey': clientKey,
+      'orderId': prepareResponse['order_id'],
+      'orderName': prepareResponse['order_name'],
+      'amount': prepareResponse['amount'],
+      'customerEmail': prepareResponse['customer_email'],
+      'customerName': prepareResponse['customer_name'],
+      'successUrl': successUrl,
+      'failUrl': failUrl,
+      'payLabel': payLabel,
+      'cancelLabel': cancelLabel,
+    });
 
-    // 2. 토스 결제위젯 초기화 및 결제 요청
-    // (실제 구현은 위젯에서 JS interop으로 처리)
-    return {
-      'order_id': orderId,
-      'amount': amount,
-      'order_name': orderName,
-      'customer_email': customerEmail,
-      'customer_name': customerName,
-      'client_key': clientKey,
-      'success_url': successUrl,
-      'fail_url': failUrl,
-    };
+    context.callMethod('eval', ['($_widgetScript)($config)']);
   }
 
-  /// 결제 승인 처리 (성공 URL로 리다이렉트된 후 호출)
+  /// 결제 승인 처리 (successUrl로 리다이렉트되어 돌아온 후 호출)
   ///
-  /// IMPORTANT: confirm은 로그인 필요
-  /// - 비회원이 prepare로 주문 생성 후 결제 완료
-  /// - 토스 승인 완료 후 이 함수 호출 전 로그인 필요
-  /// - 로그인한 사용자에게 젬 지급
+  /// 승인이 끝나야 실제 청구가 확정되고 젬이 지급된다.
   Future<Map<String, dynamic>> confirmPayment({
     required String orderId,
     required String paymentKey,
@@ -127,6 +177,59 @@ class TossPaymentService {
     return await _apiClient.tossConfirmPayment(orderId, paymentKey, amount);
   }
 }
+
+// Flutter 웹은 화면을 캔버스로 그리므로 결제위젯이 붙을 DOM이 없다.
+// 캔버스 위에 오버레이 <div>를 직접 만들어 그 안에 위젯을 렌더링한다.
+const String _widgetScript = r'''
+function (cfg) {
+  var doc = document;
+  if (doc.getElementById('toss-overlay')) return;
+
+  var overlay = doc.createElement('div');
+  overlay.id = 'toss-overlay';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;' +
+    'z-index:2147483647;background:rgba(0,0,0,.6);overflow-y:auto';
+
+  var panel = doc.createElement('div');
+  panel.style.cssText = 'background:#fff;max-width:480px;margin:24px auto;' +
+    'border-radius:12px;padding:16px';
+  panel.innerHTML =
+    '<div id="toss-methods"></div><div id="toss-agreement"></div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+    '<button id="toss-cancel" style="flex:1;padding:14px;border:1px solid #ddd;' +
+    'background:#fff;border-radius:8px;font-size:15px;cursor:pointer"></button>' +
+    '<button id="toss-pay" style="flex:2;padding:14px;border:0;background:#3182f6;' +
+    'color:#fff;border-radius:8px;font-size:15px;cursor:pointer"></button>' +
+    '</div>';
+  overlay.appendChild(panel);
+  doc.body.appendChild(overlay);
+
+  var payBtn = doc.getElementById('toss-pay');
+  var cancelBtn = doc.getElementById('toss-cancel');
+  payBtn.textContent = cfg.payLabel;
+  cancelBtn.textContent = cfg.cancelLabel;
+  cancelBtn.onclick = function () { overlay.remove(); };
+
+  var widget = PaymentWidget(cfg.clientKey, PaymentWidget.ANONYMOUS);
+  widget.renderPaymentMethods('#toss-methods', { value: cfg.amount });
+  widget.renderAgreement('#toss-agreement');
+
+  payBtn.onclick = function () {
+    payBtn.disabled = true;
+    widget.requestPayment({
+      orderId: cfg.orderId,
+      orderName: cfg.orderName,
+      successUrl: cfg.successUrl,
+      failUrl: cfg.failUrl,
+      customerEmail: cfg.customerEmail,
+      customerName: cfg.customerName
+    })['catch'](function () {
+      payBtn.disabled = false;
+      overlay.remove();
+    });
+  };
+}
+''';
 
 final tossPaymentServiceProvider = Provider<TossPaymentService>((ref) {
   return TossPaymentService(ref.read(apiClientProvider));

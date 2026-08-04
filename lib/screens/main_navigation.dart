@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
@@ -6,6 +7,7 @@ import '../core/app_colors.dart';
 import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
+import '../services/purchase_manager.dart';
 import '../widgets/banner_ad_widget.dart';
 import 'auth_screen.dart';
 import 'home_screen.dart';
@@ -28,6 +30,17 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
     const StoreScreen(),
     const MypageMenu(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // 토스 결제창에서 돌아온 직후면 승인을 이어서 처리한다(웹 결제 전용).
+    if (kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => purchaseManager.completePendingWebPayment(),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
