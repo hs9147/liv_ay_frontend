@@ -401,10 +401,16 @@ class ApiClient {
     return res.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> adultVerify({String? method}) async {
+  /// 성인 인증 확정. 서버가 verification_id로 세션 소유자를 대조하고, 생년월일은
+  /// 본인확인 제공사에 직접 되물어 나이를 판정한다 — 클라이언트가 보내는 값은
+  /// 어느 것도 인증 성공의 근거가 되지 않는다.
+  Future<Map<String, dynamic>> adultVerify({
+    required String verificationId,
+    required String method,
+  }) async {
     final res = await _dio.post(
       '/auth/adult-verify',
-      data: {if (method != null) 'method': method},
+      data: {'verification_id': verificationId, 'method': method},
     );
     return res.data as Map<String, dynamic>;
   }
