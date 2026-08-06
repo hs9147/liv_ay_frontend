@@ -47,6 +47,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   void initState() {
     super.initState();
+    // 1. GoogleSignIn 초기화 (서버/웹 클라이언트 ID 등록)
+    GoogleSignIn.instance.initialize(
+      serverClientId: '131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com', // Firebase / GCP 웹 클라이언트 ID
+    );
     _initAutoLogin();
   }
 
