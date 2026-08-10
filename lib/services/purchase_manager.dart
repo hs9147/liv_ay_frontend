@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../core/api_client.dart';
 import '../core/app_globals.dart';
+import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import 'toss_payment_service.dart';
@@ -24,10 +25,11 @@ class PurchaseManager {
   }
 
   Future<void> buyProduct(String productId) async {
-    // 웹: 토스 결제
+    // 웹: 토스 결제 (주문 준비/승인 모두 로그인을 요구한다)
     if (kIsWeb) {
-      final context = navigatorKey.currentContext;
-      if (context == null) return;
+      if (!await ensureLoggedIn()) return;
+      final labels = _payButtonLabels();
+      if (labels == null) return;
 
       try {
         final tossService = TossPaymentService(apiClient);
@@ -37,11 +39,9 @@ class PurchaseManager {
           productId: productId,
           successUrl: '${Uri.base.origin}/payment/success',
           failUrl: '${Uri.base.origin}/payment/fail',
+          payLabel: labels.$1,
+          cancelLabel: labels.$2,
         );
-
-        // TODO: 토스 결제 위젯 표시 (JS interop 필요)
-        // 현재는 준비만 완료된 상태
-        _showSnackBar((l10n) => '토스 결제 준비 완료 (위젯 구현 필요)');
       } catch (e) {
         _showSnackBar((l10n) => l10n.purchaseFailed);
       }
@@ -69,6 +69,32 @@ class PurchaseManager {
       await _iap.buyNonConsumable(purchaseParam: purchaseParam);
     } else {
       await _iap.buyConsumable(purchaseParam: purchaseParam);
+    }
+  }
+
+  /// 웹 결제 복귀 처리 — 토스가 successUrl로 돌려보낸 결제를 승인하고 젬을 받는다.
+  /// 승인 전까지는 청구가 확정되지 않으므로 복귀 직후 반드시 호출해야 한다.
+  Future<void> completePendingWebPayment() async {
+    final result = TossPaymentService.takeRedirectResult();
+    if (result == null) return;
+
+    if (!result.isSuccess) {
+      _showSnackBar((l10n) => l10n.purchaseFailed);
+      return;
+    }
+    if (!await ensureLoggedIn()) return;
+
+    try {
+      final res = await TossPaymentService(apiClient).confirmPayment(
+        orderId: result.orderId!,
+        paymentKey: result.paymentKey!,
+        amount: result.amount!,
+      );
+      final gemBalance = res['gem_balance'];
+      _showSnackBar((l10n) => l10n.purchaseGemCharged(gemBalance.toString()));
+      _refreshUserBalance();
+    } catch (_) {
+      _showSnackBar((l10n) => l10n.purchaseVerificationFailed);
     }
   }
 
@@ -130,6 +156,14 @@ class PurchaseManager {
     } catch (_) {
       _showSnackBar((l10n) => l10n.purchaseVerificationFailed);
     }
+  }
+
+  /// 결제창의 (결제, 취소) 버튼 문구. context를 async 경계 밖에서 읽는다.
+  (String, String)? _payButtonLabels() {
+    final context = navigatorKey.currentContext;
+    if (context == null) return null;
+    final l10n = AppLocalizations.of(context);
+    return (l10n.storePurchaseButton, l10n.cancel);
   }
 
   void _showSnackBar(String Function(AppLocalizations) getMessage) {

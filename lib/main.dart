@@ -18,6 +18,7 @@ import 'providers/theme_provider.dart';
 import 'screens/auth_screen.dart';
 import 'services/deep_link_service.dart';
 import 'services/purchase_manager.dart';
+import 'services/toss_payment_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +50,10 @@ void main() async {
     await MobileAds.instance.initialize();
     purchaseManager.initialize();
   }
+
+  // 토스 결제창에서 돌아온 주소라면 결과를 챙기고 주소창을 정리한다.
+  // (승인은 로그인 이후 MainNavigation에서 이어서 처리)
+  TossPaymentService.captureRedirectResult();
 
   runApp(const ProviderScope(child: LivAyApp()));
 }
