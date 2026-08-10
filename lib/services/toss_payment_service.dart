@@ -20,12 +20,14 @@ class TossPaymentReturn {
   bool get isSuccess => paymentKey != null && orderId != null && amount != null;
 }
 
-/// 토스페이먼츠 결제위젯 연동 서비스 (웹 전용)
-/// https://docs.tosspayments.com/reference/widget-sdk
+/// 토스페이먼츠 결제위젯(V2) 연동 서비스 (웹 전용)
+/// https://docs.tosspayments.com/sdk/v2/js
 class TossPaymentService {
+  // 결제위젯은 '결제위젯 연동 키'(gck)를 쓴다. API 개별 연동 키(ck)로는 뜨지 않는다.
+  // 실결제는 빌드 시 --dart-define=TOSS_CLIENT_KEY=live_gck_... 로 주입한다.
   static const String clientKey = String.fromEnvironment(
     'TOSS_CLIENT_KEY',
-    defaultValue: 'test_ck_D5GePWvyJnrK0W0k6q8gLzN97Eoq', // 테스트 키
+    defaultValue: 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm', // 문서용 테스트 키
   );
 
   static TossPaymentReturn? _redirectResult;
@@ -95,7 +97,7 @@ class TossPaymentService {
       '''
       (function() {
         var script = document.createElement('script');
-        script.src = 'https://js.tosspayments.com/v1/payment-widget';
+        script.src = 'https://js.tosspayments.com/v2/standard';
         script.onload = function() {
           window.tossPaymentWidgetLoaded = true;
         };
@@ -210,20 +212,35 @@ function (cfg) {
   cancelBtn.textContent = cfg.cancelLabel;
   cancelBtn.onclick = function () { overlay.remove(); };
 
-  var widget = PaymentWidget(cfg.clientKey, PaymentWidget.ANONYMOUS);
-  widget.renderPaymentMethods('#toss-methods', { value: cfg.amount });
-  widget.renderAgreement('#toss-agreement');
+  var widgets = TossPayments(cfg.clientKey).widgets({
+    customerKey: TossPayments.ANONYMOUS
+  });
+
+  // 금액이 정해지기 전에는 결제 UI를 그릴 수 없다(setAmount → render 순서 고정).
+  // 다 그려질 때까지 결제 버튼을 잠가 둔다.
+  payBtn.disabled = true;
+  widgets.setAmount({ currency: 'KRW', value: cfg.amount })
+    .then(function () {
+      return Promise.all([
+        widgets.renderPaymentMethods({ selector: '#toss-methods' }),
+        widgets.renderAgreement({ selector: '#toss-agreement' })
+      ]);
+    })
+    .then(function () { payBtn.disabled = false; })
+    .catch(function () { overlay.remove(); });
 
   payBtn.onclick = function () {
     payBtn.disabled = true;
-    widget.requestPayment({
+    var request = {
       orderId: cfg.orderId,
       orderName: cfg.orderName,
       successUrl: cfg.successUrl,
-      failUrl: cfg.failUrl,
-      customerEmail: cfg.customerEmail,
-      customerName: cfg.customerName
-    })['catch'](function () {
+      failUrl: cfg.failUrl
+    };
+    if (cfg.customerEmail) request.customerEmail = cfg.customerEmail;
+    if (cfg.customerName) request.customerName = cfg.customerName;
+
+    widgets.requestPayment(request).catch(function () {
       payBtn.disabled = false;
       overlay.remove();
     });
