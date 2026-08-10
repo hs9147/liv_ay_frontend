@@ -272,7 +272,12 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).dashAppbarTitle),
       ),
+      // Stack 기본 fit은 loose라 비-positioned 자식 크기로 줄어든다. 로딩·오류
+      // 상태에서는 스크롤뷰 자식이 폭 0이라 Stack이 padding 폭까지 collapse했고,
+      // Positioned.fill 오버레이가 화면 왼쪽에 좁게 붙어 나왔다. body는 화면을
+      // 채워야 하므로 expand로 고정한다(오류 문구의 Center 정렬도 함께 해결).
       body: Stack(
+        fit: StackFit.expand,
         children: [
           RefreshIndicator(
             color: context.colors.accent,

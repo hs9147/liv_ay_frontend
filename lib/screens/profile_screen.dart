@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_colors.dart';
 import '../core/api_client.dart';
@@ -291,34 +292,65 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 
+  /// 성인 인증 — 본인확인 제공사 인증을 마친 뒤 서버가 생년월일로 나이를 판정한다.
+  ///
+  /// 예전에는 "만 19세 이상입니까" 동의 다이얼로그만 띄우고 서버 플래그를 세웠다.
+  /// 자가 신고라 확인이 아니었다. 인증 세션을 열어 제공사 화면으로 보내고,
+  /// 돌아온 뒤 세션 id로 확정한다.
   Future<void> _doAdultVerify(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
+    final method = await showDialog<String>(
       context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: context.colors.dialogBg,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: dialogCtx.colors.dialogBg,
         title: Text(l10n.myPageAdultDialogTitle,
-            style: TextStyle(color: context.colors.textPrimary)),
+            style: TextStyle(color: dialogCtx.colors.textPrimary)),
         content: Text(
           l10n.myPageAdultDialogContent,
-          style: TextStyle(color: context.colors.textSecondary),
+          style: TextStyle(color: dialogCtx.colors.textSecondary),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.myPageDisagreeButton, style: const TextStyle(color: Colors.grey)),
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.myPageDisagreeButton,
+                style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.myPageAgreeButton,
-                style: TextStyle(color: context.colors.accent)),
+            onPressed: () => Navigator.pop(dialogCtx, 'pass'),
+            child: Text(l10n.authAdultVerifyPassButton,
+                style: TextStyle(color: dialogCtx.colors.accent)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, 'card'),
+            child: Text(l10n.authAdultVerifyCardButton,
+                style: TextStyle(color: dialogCtx.colors.accent)),
           ),
         ],
       ),
     );
-    if (ok != true || !context.mounted) return;
+    if (method == null || !context.mounted) return;
+
+    String? verificationId;
     try {
-      await apiClient.adultVerify();
+      final res = await apiClient.startAdultVerify(method);
+      verificationId = res['verification_id'] as String?;
+      final url = res['verification_url'] as String?;
+      final uri = url != null ? Uri.tryParse(url) : null;
+      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } on DioException catch (e) {
+      if (!context.mounted) return;
+      _showAdultVerifyError(context, e, l10n);
+      return;
+    }
+    if (verificationId == null || !context.mounted) return;
+
+    // 제공사 화면에서 돌아온 뒤 확정. 아직 인증이 끝나지 않았으면 서버가
+    // VERIFICATION_NOT_COMPLETE로 거절하므로 다시 시도하면 된다.
+    try {
+      await apiClient.adultVerify(
+          verificationId: verificationId, method: method);
       await ref.read(userProvider.notifier).fetchMe();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -327,13 +359,18 @@ class ProfileScreen extends ConsumerWidget {
       }
     } on DioException catch (e) {
       if (!context.mounted) return;
-      final msg = e.error is ApiException
-          ? (e.error as ApiException).localizedMessage(context)
-          : l10n.myPageAdultVerifTitle;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), backgroundColor: Colors.red),
-      );
+      _showAdultVerifyError(context, e, l10n);
     }
+  }
+
+  void _showAdultVerifyError(
+      BuildContext context, DioException e, AppLocalizations l10n) {
+    final msg = e.error is ApiException
+        ? (e.error as ApiException).localizedMessage(context)
+        : l10n.myPageAdultVerifTitle;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: Colors.red),
+    );
   }
 
   Future<void> _confirmWithdraw(BuildContext context, WidgetRef ref) async {

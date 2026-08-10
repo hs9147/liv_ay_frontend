@@ -47,6 +47,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   void initState() {
     super.initState();
+    // 1. GoogleSignIn 초기화 (서버/웹 클라이언트 ID 등록)
+    GoogleSignIn.instance.initialize(
+      serverClientId: '131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com', // Firebase / GCP 웹 클라이언트 ID
+    );
     _initAutoLogin();
   }
 
@@ -171,6 +175,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     bool _obPhoneDone = hasPhone;
     bool _obAdultDone = false;
     String? _obAdultMethod;
+    // 인증 세션 id. 확정 호출에 그대로 넘겨 서버가 세션 소유자를 대조한다.
+    String? _obAdultVerifyId;
     bool _obLoading = false;
     final locale = PlatformDispatcher.instance.locale;
     String _obDialCode = defaultDialCode(locale.languageCode);
@@ -354,6 +360,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             setSheet(() => _obLoading = true);
             try {
               final res = await apiClient.startAdultVerify(method);
+              final verifyId = res['verification_id'] as String?;
               final url = res['verification_url'] as String?;
               if (url != null) {
                 final uri = Uri.tryParse(url);
@@ -365,6 +372,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               if (ctx.mounted)
                 setSheet(() {
                   _obAdultMethod = method;
+                  _obAdultVerifyId = verifyId;
                   _obLoading = false;
                 });
             } catch (_) {
@@ -378,9 +386,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           }
 
           Future<void> confirmAdultVerify() async {
+            final verifyId = _obAdultVerifyId;
+            final method = _obAdultMethod;
+            if (verifyId == null || method == null) {
+              // 인증 세션이 없으면 확정할 것도 없다. 예전에는 세션 없이도
+              // 호출만 하면 통과됐다.
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(
+                      AppLocalizations.of(context).authAdultVerifyFailed)));
+              return;
+            }
             setSheet(() => _obLoading = true);
             try {
-              await apiClient.adultVerify(method: _obAdultMethod);
+              await apiClient.adultVerify(
+                  verificationId: verifyId, method: method);
               if (ctx.mounted)
                 setSheet(() {
                   _obAdultDone = true;
