@@ -18,15 +18,15 @@ class AdManager {
   bool _isAdLoaded = false;
   InterstitialAd? _interstitialAd;
 
-  // 교체 필요 — 앱 ID는 운영값(ca-app-pub-4573554770588783~...)인데 아래 광고 단위는
-  // 아직 Google 공식 테스트 계정(3940256099942544) 것이다. 이대로 배포하면 운영에서
-  // 테스트 광고가 나가 수익이 발생하지 않는다.
-  // 아래는 Google 공식 테스트 '리워드 광고 단위' ID (App ID '~'가 아닌 광고 단위 ID '/')
+  // 리워드(보상) 광고 단위. Android는 운영값이고, iOS는 아직 Google 공식 테스트 계정
+  // (3940256099942544) 것이다. iOS 출시 전 AdMob에 iOS 앱을 등록해 발급받은
+  // 광고 단위 ID로 바꿔야 한다.
   final String _adUnitId = defaultTargetPlatform == TargetPlatform.android
-      ? 'ca-app-pub-3940256099942544/5224354917'
+      ? 'ca-app-pub-4573554770588783/5530134590'
       : 'ca-app-pub-3940256099942544/1712485313';
 
-  // 출시 전 교체 필요 (F-P0-4) — Google 공식 테스트 '전면 광고 단위' ID
+  // 교체 필요 — 전면 광고 단위는 Android·iOS 모두 아직 테스트 계정 것이다.
+  // 앱 ID는 운영값이므로 이대로 배포하면 전면 광고에서 수익이 발생하지 않는다.
   final String _interstitialAdUnitId = defaultTargetPlatform == TargetPlatform.android
       ? 'ca-app-pub-3940256099942544/1033173712'
       : 'ca-app-pub-3940256099942544/4411468910';

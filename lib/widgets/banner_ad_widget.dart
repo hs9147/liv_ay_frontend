@@ -16,12 +16,11 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   BannerAd? _bannerAd;
   bool _adLoadedOrLoading = false;
 
-  // 교체 필요 — 앱 ID는 운영값(ca-app-pub-4573554770588783~...)인데 아래 광고 단위는
-  // 아직 Google 공식 테스트 계정(3940256099942544) 것이다. 이대로 배포하면 운영에서
-  // 테스트 광고가 나가 수익이 발생하지 않는다.
-  // 아래는 Google 공식 테스트 '배너 광고 단위' ID
+  // 배너 광고 단위. Android는 운영값이고, iOS는 아직 Google 공식 테스트 계정
+  // (3940256099942544) 것이다. iOS 출시 전 AdMob에 iOS 앱을 등록해 발급받은
+  // 광고 단위 ID로 바꿔야 한다.
   static final String _adUnitId = defaultTargetPlatform == TargetPlatform.android
-      ? 'ca-app-pub-3940256099942544/6300978111'
+      ? 'ca-app-pub-4573554770588783/9222751419'
       : 'ca-app-pub-3940256099942544/2934735716';
 
   @override
