@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api_client.dart';
+import '../core/fam_format.dart';
 import '../core/auth_guard.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
@@ -247,7 +248,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
         content: Text(
           AppLocalizations.of(
             context,
-          ).storePurchaseConfirmContent('$cashCost', label),
+          ).storePurchaseConfirmContent(
+            formatFam(AppLocalizations.of(context), cashCost),
+            label,
+          ),
           style: TextStyle(color: ctx.colors.textSecondary),
         ),
         actions: [
@@ -927,7 +931,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           child: _buildCashProductCard(
             icon: '💎',
             title: l10n.storeGemCount('10'),
-            cost: l10n.storeCashCost('1000'),
+            cost: formatFam(l10n, 1000),
             onTap: () => _buyCashProduct('gem_small', 10, 1000),
           ),
         ),
@@ -936,7 +940,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           child: _buildCashProductCard(
             icon: '💎',
             title: l10n.storeGemCount('60'),
-            cost: l10n.storeCashCost('5000'),
+            cost: formatFam(l10n, 5000),
             onTap: () => _buyCashProduct('gem_large', 60, 5000),
           ),
         ),
@@ -945,7 +949,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
           child: _buildCashProductCard(
             icon: '💎',
             title: l10n.storeGemCount('300'),
-            cost: l10n.storeCashCost('20,000'),
+            cost: formatFam(l10n, 20000),
             onTap: () => _buyCashProduct('gem_mega', 300, 20000),
           ),
         ),

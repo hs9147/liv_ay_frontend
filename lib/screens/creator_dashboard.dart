@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:dio/dio.dart';
-import '../core/api_client.dart';
+import '../core/fam_format.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../providers/creator_provider.dart';
@@ -17,256 +16,19 @@ class CreatorDashboard extends ConsumerStatefulWidget {
 
 class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
 
-  Future<void> _showCashoutDialog(int cashableAmount) async {
-    final l10n = AppLocalizations.of(context);
-
-    // 조회 전이거나 실패한 상태에서는 등록 여부를 알 수 없다. 미등록으로
-    // 단정하면 이미 계좌가 있는 유저에게 재등록을 강요하게 된다.
-    final accountAsync = ref.read(payoutAccountProvider);
-    if (!accountAsync.hasValue) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(accountAsync.hasError
-              ? l10n.dashPayoutAccountLoadError
-              : l10n.dashPayoutAccountLoading),
-        ),
-      );
-      return;
-    }
-
-    // 등록된 지급 계좌가 없으면 통장 등록부터 유도한다.
-    final account = accountAsync.value;
-    if (account == null || account['registered'] != true) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.dashPayoutAccountRequired)),
-      );
-      await _showPayoutAccountDialog();
-      return;
-    }
-    final maskedAccount =
-        '${account['bank_code']} ${account['account_number']} (${account['account_holder']})';
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ctx.colors.dialogBg,
-        title: Text(l10n.dashCashoutDialogTitle,
-            style: TextStyle(color: ctx.colors.textPrimary)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.dashCashoutAmount(cashableAmount.toString()),
-              style: TextStyle(
-                  color: ctx.colors.accent,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.dashCashoutAccountInfo(maskedAccount),
-              style: TextStyle(color: ctx.colors.textSecondary, fontSize: 13),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.dashCashoutImmediate,
-              style: TextStyle(color: ctx.colors.textTertiary, fontSize: 12),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: ctx.colors.accent),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.dashSubmitButton,
-                style: TextStyle(color: ctx.colors.textPrimary)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    try {
-      final res =
-          await apiClient.requestCashout({'cash_amount': cashableAmount});
-
-      if (!mounted) return;
-      ref.invalidate(revenueProvider);
-      // 토스 EXPRESS 시간창(영업일 08~15시 KST) 밖이면 다음 영업일 예약(SCHEDULED)
-      final scheduled = res['schedule_type'] == 'SCHEDULED';
-      final payoutDate = res['payout_date'] as String? ?? '';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(scheduled
-                ? l10n.dashCashoutScheduled(payoutDate)
-                : l10n.dashCashoutSuccess)),
-      );
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : l10n.dashCashoutFailed;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-    }
-  }
-
-  /// 지급 계좌(통장) 등록/변경 다이얼로그.
-  Future<void> _showPayoutAccountDialog() async {
-    final l10n = AppLocalizations.of(context);
-    final bankCodeCtrl = TextEditingController();
-    final accountCtrl = TextEditingController();
-    final holderCtrl = TextEditingController();
-    final residentCtrl = TextEditingController();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ctx.colors.dialogBg,
-        title: Text(l10n.dashPayoutAccountTitle,
-            style: TextStyle(color: ctx.colors.textPrimary)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildDialogField(
-                label: l10n.dashBankCodeLabel,
-                hint: l10n.dashBankCodeHint,
-                controller: bankCodeCtrl,
-              ),
-              const SizedBox(height: 12),
-              _buildDialogField(
-                label: l10n.dashAccountLabel,
-                hint: l10n.dashAccountHint,
-                controller: accountCtrl,
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 12),
-              _buildDialogField(
-                label: l10n.dashAccountHolderLabel,
-                hint: l10n.dashAccountHolderHint,
-                controller: holderCtrl,
-              ),
-              const SizedBox(height: 12),
-              _buildDialogField(
-                label: l10n.dashResidentLabel,
-                hint: l10n.dashResidentHint,
-                controller: residentCtrl,
-                keyboardType: TextInputType.number,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: ctx.colors.accent),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.dashSubmitButton,
-                style: TextStyle(color: ctx.colors.textPrimary)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    if (bankCodeCtrl.text.trim().isEmpty ||
-        accountCtrl.text.trim().isEmpty ||
-        holderCtrl.text.trim().isEmpty ||
-        residentCtrl.text.trim().length != 7) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.dashValidationError)),
-      );
-      return;
-    }
-
-    try {
-      await apiClient.registerPayoutAccount({
-        'bank_code': bankCodeCtrl.text.trim(),
-        'account_number': accountCtrl.text.trim(),
-        'account_holder': holderCtrl.text.trim(),
-        'resident_number_last': residentCtrl.text.trim(),
-      });
-
-      if (!mounted) return;
-      ref.invalidate(payoutAccountProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.dashPayoutAccountSaved)),
-      );
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final msg = (e.error is ApiException)
-          ? (e.error as ApiException).localizedMessage(context)
-          : l10n.dashPayoutAccountSaveFailed;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-    }
-  }
-
-  Widget _buildDialogField({
-    required String label,
-    required String hint,
-    required TextEditingController controller,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: TextStyle(color: context.colors.textSecondary, fontSize: 13)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          keyboardType: keyboardType,
-          style: TextStyle(color: context.colors.textPrimary),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle:
-                TextStyle(color: context.colors.textDisabled, fontSize: 12),
-            filled: true,
-            fillColor: context.colors.cardBgElevated,
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide.none),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final revenueAsync = ref.watch(revenueProvider);
     final cashRateAsync = user.isProCreator ? ref.watch(cashRateProvider) : null;
-    final payoutAccountAsync =
-        user.isProCreator ? ref.watch(payoutAccountProvider) : null;
 
     // 첫 진입 로딩 — 본문 전체가 revenue에 걸려 있어 값이 없으면 빈 화면이 된다.
     // 새로고침은 hasValue가 남아 있어 오버레이를 다시 띄우지 않는다.
-    // 계좌·시세는 각 카드가 자체 로딩을 표시하므로 조건에 넣지 않는다
-    // (PRO 전환 직후 두 프로바이더가 새로 뜨면서 채워진 화면을 덮는 걸 막는다).
+    // 시세는 카드가 자체 로딩을 표시하므로 조건에 넣지 않는다
+    // (PRO 전환 직후 프로바이더가 새로 뜨면서 채워진 화면을 덮는 걸 막는다).
     final initialLoading = revenueAsync.isLoading && !revenueAsync.hasValue;
     final anyLoading = revenueAsync.isLoading ||
-        (cashRateAsync?.isLoading ?? false) ||
-        (payoutAccountAsync?.isLoading ?? false);
+        (cashRateAsync?.isLoading ?? false);
 
     return Scaffold(
       appBar: AppBar(
@@ -286,7 +48,6 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
               ref.invalidate(revenueProvider);
               if (user.isProCreator) {
                 ref.invalidate(cashRateProvider);
-                ref.invalidate(payoutAccountProvider);
               }
             },
             child: SingleChildScrollView(
@@ -316,14 +77,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
                 children: [
                   _buildRankCard(rank, rate, nextRankThreshold),
                   const SizedBox(height: 16),
-                  _buildRevenueCard(
-                      cashableAmount,
-                      pendingAmount,
-                      user.isProCreator),
-                  if (user.isProCreator && payoutAccountAsync != null) ...[
-                    const SizedBox(height: 16),
-                    _buildPayoutAccountCard(payoutAccountAsync),
-                  ],
+                  _buildRevenueCard(cashableAmount, pendingAmount),
                   if (user.isProCreator && cashRateAsync != null) ...[
                     const SizedBox(height: 16),
                     _buildCashRateCard(cashRateAsync),
@@ -435,8 +189,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
     );
   }
 
-  Widget _buildRevenueCard(
-      int cashable, int pending, bool isProCreator) {
+  Widget _buildRevenueCard(int cashable, int pending) {
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
@@ -449,7 +202,7 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
           Text(l10n.dashCashableLabel,
               style: TextStyle(color: context.colors.textTertiary)),
           const SizedBox(height: 8),
-          Text(l10n.dashCashableAmount(cashable.toString()),
+          Text(formatFam(l10n, cashable),
               style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
@@ -460,103 +213,15 @@ class _CreatorDashboardState extends ConsumerState<CreatorDashboard> {
             children: [
               Text(l10n.dashPendingLabel,
                   style: TextStyle(color: context.colors.textSecondary)),
-              Text(l10n.dashPendingAmount(pending.toString()),
+              Text('+${formatFam(l10n, pending)}',
                   style: TextStyle(color: context.colors.textPrimary)),
             ],
           ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              onPressed: isProCreator && cashable >= 10000
-                  ? () => _showCashoutDialog(cashable)
-                  : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.accent,
-                disabledBackgroundColor: Colors.grey.shade800,
-              ),
-              child: Text(
-                !isProCreator
-                    ? l10n.dashCashoutNeedsPro
-                    : cashable < 10000
-                        ? l10n.dashCashoutMinAmount(cashable.toString())
-                        : l10n.dashCashoutButton,
-                style: TextStyle(
-                    color: isProCreator && cashable >= 10000
-                        ? context.colors.textPrimary
-                        : Colors.grey.shade500,
-                    fontWeight: FontWeight.bold),
-              ),
-            ),
-          )
+          const SizedBox(height: 16),
+          // 팸은 현금으로 정산하지 않고 상점에서 보석·코인으로 교환한다.
+          Text(l10n.dashFamUsageHint,
+              style: TextStyle(color: context.colors.textTertiary, fontSize: 13)),
         ],
-      ),
-    );
-  }
-
-  Widget _buildPayoutAccountCard(
-      AsyncValue<Map<String, dynamic>> payoutAccountAsync) {
-    final l10n = AppLocalizations.of(context);
-    final account = payoutAccountAsync.value;
-    // 값이 없으면 등록 여부를 알 수 없다 — 미등록으로 표시하면 계좌가 있는
-    // 유저에게 "등록된 계좌 없음"이 뜬다. 로딩·오류를 따로 구분한다.
-    final bool unknown = !payoutAccountAsync.hasValue;
-    final bool registered = account?['registered'] == true;
-    return Card(
-      color: context.colors.dialogBg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(Icons.account_balance, color: context.colors.info, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.dashPayoutAccountTitle,
-                      style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15)),
-                  const SizedBox(height: 4),
-                  Text(
-                    unknown
-                        ? (payoutAccountAsync.hasError
-                            ? l10n.dashPayoutAccountLoadError
-                            : l10n.dashPayoutAccountLoading)
-                        : registered
-                            ? '${account!['bank_code']} ${account['account_number']} (${account['account_holder']})'
-                            : l10n.dashPayoutAccountNone,
-                    style: TextStyle(
-                        color: unknown
-                            ? (payoutAccountAsync.hasError
-                                ? context.colors.error
-                                : context.colors.textTertiary)
-                            : registered
-                                ? context.colors.textSecondary
-                                : context.colors.textTertiary,
-                        fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            // 등록/변경 중 무엇인지 알 수 없는 동안은 버튼을 감춘다.
-            // 조회 실패는 당겨서 새로고침으로 재시도한다.
-            if (!unknown)
-              TextButton(
-                onPressed: _showPayoutAccountDialog,
-                child: Text(
-                  registered
-                      ? l10n.dashPayoutAccountChange
-                      : l10n.dashPayoutAccountRegister,
-                  style: TextStyle(color: context.colors.accent, fontSize: 13),
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }
