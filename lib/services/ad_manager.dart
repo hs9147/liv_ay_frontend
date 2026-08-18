@@ -16,18 +16,13 @@ enum AdErrorCode {
 class AdManager {
   RewardedAd? _rewardedAd;
   bool _isAdLoaded = false;
-  InterstitialAd? _interstitialAd;
 
-  // 출시 전 AdMob 콘솔에서 발급받은 운영 광고 단위 ID로 교체 필요 (F-P0-4)
-  // 아래는 Google 공식 테스트 '리워드 광고 단위' ID (App ID '~'가 아닌 광고 단위 ID '/')
+  // 리워드(보상) 광고 단위. Android는 운영값이고, iOS는 아직 Google 공식 테스트 계정
+  // (3940256099942544) 것이다. iOS 출시 전 AdMob에 iOS 앱을 등록해 발급받은
+  // 광고 단위 ID로 바꿔야 한다.
   final String _adUnitId = defaultTargetPlatform == TargetPlatform.android
-      ? 'ca-app-pub-3940256099942544/5224354917'
+      ? 'ca-app-pub-4573554770588783/5530134590'
       : 'ca-app-pub-3940256099942544/1712485313';
-
-  // 출시 전 교체 필요 (F-P0-4) — Google 공식 테스트 '전면 광고 단위' ID
-  final String _interstitialAdUnitId = defaultTargetPlatform == TargetPlatform.android
-      ? 'ca-app-pub-3940256099942544/1033173712'
-      : 'ca-app-pub-3940256099942544/4411468910';
 
   bool _isAdDisabledForUser() {
     final context = navigatorKey.currentContext;
@@ -103,38 +98,6 @@ class AdManager {
         onError(AdErrorCode.dailyLimitExceeded);
       }
     });
-  }
-
-  void loadInterstitialAd() {
-    if (kIsWeb || _isAdDisabledForUser()) return;
-    InterstitialAd.load(
-      adUnitId: _interstitialAdUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitialAd = ad,
-        onAdFailedToLoad: (_) => _interstitialAd = null,
-      ),
-    );
-  }
-
-  /// 전면 광고 표시 (다음 턴 대기 등 자연스러운 로딩 지점에서 호출).
-  /// 준비되지 않았거나 광고 비활성 사용자면 조용히 무시한다.
-  void showInterstitialAd() {
-    if (kIsWeb || _isAdDisabledForUser()) return;
-    final ad = _interstitialAd;
-    if (ad == null) return;
-    _interstitialAd = null; // 중복 show() 방지
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        loadInterstitialAd();
-      },
-      onAdFailedToShowFullScreenContent: (ad, _) {
-        ad.dispose();
-        loadInterstitialAd();
-      },
-    );
-    ad.show();
   }
 }
 
