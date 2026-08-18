@@ -12,7 +12,6 @@ import '../models/game_scene.dart';
 import '../providers/game_state_provider.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
-import '../services/ad_manager.dart';
 import '../services/audio_manager.dart';
 import '../widgets/fullscreen_media_overlay.dart';
 import '../widgets/game_debug_sheet.dart';
@@ -68,9 +67,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   String _selectedStyle = 'anime';
   // 멀티플레이어 Firestore 구독
   StreamSubscription<DocumentSnapshot>? _firestoreSub;
-  // 다음 턴 요청 횟수 — N턴마다 전면 광고 표시에 사용 (세션 진입 시마다 0부터 재계산)
-  int _turnCount = 0;
-  static const int _interstitialAdTurnInterval = 5;
   // 이미 표시한 경고 메시지 추적 (중복 표시 방지)
   final Set<String> _shownWarnings = {};
 
@@ -80,7 +76,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     WidgetsBinding.instance.addObserver(this);
 
     _loadSavedStyle();
-    if (!ref.read(userProvider).isAdDisabled) adManager.loadInterstitialAd();
     if (widget.isMulti) _subscribeFirestore();
     Future.microtask(() async {
       final notifier = ref.read(gameStateProvider.notifier);
@@ -572,11 +567,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   void _submitAction({int? choiceId, String? customText, String? choiceText}) {
     if (choiceText != null) {
       _inputController.text = choiceText;
-    }
-    _turnCount++;
-    if (_turnCount % _interstitialAdTurnInterval == 0 &&
-        !ref.read(userProvider).isAdDisabled) {
-      adManager.showInterstitialAd();
     }
     ref
         .read(gameStateProvider.notifier)
