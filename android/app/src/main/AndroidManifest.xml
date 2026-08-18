@@ -4,9 +4,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
+        <!-- AdMob 앱 ID (운영). 광고 단위 ID('/')가 아니라 앱 ID('~')다. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-4573554770588783~6855992503"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

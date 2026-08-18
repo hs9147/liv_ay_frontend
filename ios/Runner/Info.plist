@@ -43,6 +43,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- 출시 전 교체 필요: 아직 Google 공식 테스트 앱 ID다.
+	     AdMob에 iOS 앱을 등록하고 발급받은 앱 ID('~' 구분)로 바꿔야 광고가 나온다.
+	     Android 운영 앱 ID는 AndroidManifest.xml에 있으며, 플랫폼마다 값이 다르므로
+	     그 값을 그대로 쓰면 안 된다. -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>GIDClientID</key>
