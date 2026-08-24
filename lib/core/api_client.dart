@@ -145,6 +145,16 @@ class ApiClient {
     return 'https://182.211.50.119:8000/api/v1';
   }
 
+  /// ③ media-api 주소. 비어 있으면 [baseUrl]로 부른다.
+  ///
+  /// 미디어 라우트는 **양쪽에 다 마운트되어 있다**(라우터를 복사하지 않고 같은 것을
+  /// 마운트한다 — 결정 32). 그래서 이 값을 안 넣어도 앱은 그대로 돈다: media-api를
+  /// 띄우기 전에도, 배포가 밀려도 깨지지 않는다. 넣으면 표식 굽기 같은 무거운 것이
+  /// 결제가 도는 인스턴스를 떠난다.
+  static const _envMediaBase = String.fromEnvironment('MEDIA_API_BASE_URL');
+  static String get mediaBaseUrl =>
+      _envMediaBase.isNotEmpty ? _envMediaBase : baseUrl;
+
   final Dio _dio;
   final FirebaseAuth _auth;
 
@@ -966,12 +976,14 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
-  /// 나가는 영상의 표식본을 요청한다 — 접수만 하고 굽는 것은 워커가 한다.
+  /// 나가는 영상의 표식본 URL을 받아 온다.
   ///
-  /// 준비돼 있으면 곧바로 `url`이 온다. 아니면 `status: pending`이고, 화면은
-  /// `stamped_media/{id}` 문서를 구독해 기다린다.
+  /// 서버가 요청 안에서 굽고 URL을 준다(5초 영상에 약 1.7초). 한 번 구운 것은
+  /// 캐시에서 바로 온다.
   Future<Map<String, dynamic>> requestStampedMedia(String mediaId) async {
-    final res = await _post('/media/$mediaId/stamped');
+    // 인코딩이 도는 곳으로 부른다 — 절대 URL이면 Dio가 baseUrl 대신 이것을 쓴다.
+    // 굽기는 서버가 요청 안에서 끝낸다.
+    final res = await _post('$mediaBaseUrl/media/$mediaId/stamped');
     return res as Map<String, dynamic>? ?? {};
   }
 
