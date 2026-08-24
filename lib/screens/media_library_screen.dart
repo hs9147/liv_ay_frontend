@@ -10,6 +10,8 @@ import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../services/media_export.dart';
+import '../services/stamped_video.dart';
+import '../widgets/inline_video_player.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
   const MediaLibraryScreen({super.key});
@@ -142,20 +144,27 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     if (url.isEmpty) return;
     final isVideo = item['type'] == 'video';
 
-    if (kIsWeb) {
-      final uri = Uri.tryParse(url);
-      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-      return;
-    }
-
     try {
+      // 영상은 서버 워커가 구운 사본을 받는다. 준비될 때까지 기다린다 — 원본을
+      // 대신 저장하면 표식 없는 파일이 나가고 사람은 성공했다고 믿는다.
+      final source = isVideo
+          ? await stampedVideoUrl(item['id'] as String)
+          : url;
+
+      if (kIsWeb) {
+        // 웹도 같다 — 브라우저가 여는 것도 표식본이다.
+        final uri = Uri.tryParse(source);
+        if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+        return;
+      }
+
       final dir = await getTemporaryDirectory();
       final ext = isVideo ? 'mp4' : 'webp';
       final filePath = '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext';
 
-      await Dio().download(url, filePath);
+      await Dio().download(source, filePath);
 
       await saveToGallery(filePath, isVideo: isVideo);
 
@@ -319,6 +328,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                       ],
                     )
                   : imageBox(url, item['id'] as String?)
+            else if (isVideo && url.isNotEmpty)
+              SizedBox(height: 220, child: InlineVideoPlayer(url: url))
             else
               Container(
                 height: 200,
@@ -345,20 +356,6 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                     onPressed: () {
                       Navigator.pop(ctx);
                       _applyMedia(item);
-                    },
-                  ),
-                if (isVideo)
-                  TextButton.icon(
-                    icon: const Icon(Icons.play_arrow, size: 16),
-                    label: Text(AppLocalizations.of(context).mediaDetailOpenVideo),
-                    style: TextButton.styleFrom(
-                        foregroundColor: context.colors.info),
-                    onPressed: () async {
-                      final uri = Uri.tryParse(url);
-                      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-                        await launchUrl(uri,
-                            mode: LaunchMode.externalApplication);
-                      }
                     },
                   ),
                 TextButton.icon(

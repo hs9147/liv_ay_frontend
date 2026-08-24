@@ -36,6 +36,9 @@ dependencies:
   crypto: ^3.0.7
   path_provider: ^2.1.5
   gal: ^2.3.0
+  # 영상 미리보기 — 앱·웹 안에서 본다(총괄 확정 2026-08).
+  # 밖으로 넘기면 거기서 저장할 수 있어 표식 경로를 안 거친다.
+  video_player: ^2.11.1
   url_launcher: ^6.3.1
   just_audio: ^0.10.5
   audio_session: ^0.2.3

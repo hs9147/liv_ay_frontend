@@ -631,12 +631,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
     required String url,
     String thumbnailUrl = '',
     required bool isVideo,
+    String? mediaId,
   }) {
     FullscreenMediaOverlay.show(
       context: context,
       url: url,
       thumbnailUrl: thumbnailUrl,
       isVideo: isVideo,
+      // 영상 표식본을 요청할 때 쓴다 — 생성 응답이 이미 들고 있다.
+      mediaId: mediaId,
     );
   }
 
@@ -740,6 +743,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         url: videoUrl,
         thumbnailUrl: thumbnailUrl,
         isVideo: true,
+        mediaId: res['media_id'] as String?,
       );
     } on DioException catch (e) {
       if (!mounted) return;

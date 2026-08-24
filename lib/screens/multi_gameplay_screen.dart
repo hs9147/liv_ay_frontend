@@ -382,6 +382,8 @@ class _MultiGameplayScreenState extends ConsumerState<MultiGameplayScreen> {
         thumbnailUrl: thumbnailUrl,
         isVideo: true,
         showPartyShare: true,
+        // 영상 표식본을 요청할 때 쓴다 — 생성 응답이 이미 들고 있다.
+        mediaId: res['media_id'] as String?,
       );
       if (result?.sharedToParty == true && mounted) {
         _shareMediaToParty(

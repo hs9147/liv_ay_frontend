@@ -9,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../services/media_export.dart';
+import '../services/stamped_video.dart';
+import 'inline_video_player.dart';
 
 /// Fullscreen overlay shown after image or video generation completes.
 ///
@@ -26,6 +28,10 @@ class FullscreenMediaOverlay extends StatefulWidget {
   final bool showApply;
   final bool showPartyShare;
 
+  /// 영상 표식본을 요청할 때 쓴다. 없으면 표식을 못 받으므로 **다운로드를 막는다** —
+  /// 표식 없는 파일을 조용히 저장하는 쪽이 더 나쁘다.
+  final String? mediaId;
+
   const FullscreenMediaOverlay({
     super.key,
     required this.url,
@@ -33,6 +39,7 @@ class FullscreenMediaOverlay extends StatefulWidget {
     required this.isVideo,
     this.showApply = false,
     this.showPartyShare = false,
+    this.mediaId,
   });
 
   /// Displays the overlay and returns the user's choice.
@@ -43,6 +50,7 @@ class FullscreenMediaOverlay extends StatefulWidget {
     required bool isVideo,
     bool showApply = false,
     bool showPartyShare = false,
+    String? mediaId,
   }) {
     return showGeneralDialog<FullscreenMediaOverlayResult>(
       context: context,
@@ -57,6 +65,7 @@ class FullscreenMediaOverlay extends StatefulWidget {
         isVideo: isVideo,
         showApply: showApply,
         showPartyShare: showPartyShare,
+        mediaId: mediaId,
       ),
     );
   }
@@ -74,10 +83,23 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
 
   Future<void> _download() async {
     if (_isDownloading) return;
+    // 영상은 표식본이 있어야 나간다. id가 없으면 요청할 수가 없으니 저장하지 않는다 —
+    // 원본을 대신 저장하면 표식 없는 파일이 나가고 사람은 성공했다고 믿는다.
+    if (widget.isVideo && (widget.mediaId ?? '').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).mediaDownloadFailed)),
+      );
+      return;
+    }
     setState(() => _isDownloading = true);
     try {
+      // 영상은 서버 워커가 구운 사본을 받는다. 준비될 때까지 기다린다.
+      final source = widget.isVideo
+          ? await stampedVideoUrl(widget.mediaId!)
+          : widget.url;
+
       if (kIsWeb) {
-        final uri = Uri.tryParse(widget.url);
+        final uri = Uri.tryParse(source);
         if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
@@ -89,7 +111,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
       final filePath =
           '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext';
 
-      await Dio().download(widget.url, filePath);
+      await Dio().download(source, filePath);
 
       await saveToGallery(filePath, isVideo: widget.isVideo);
 
@@ -113,13 +135,6 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
     }
   }
 
-  Future<void> _openVideo() async {
-    final uri = Uri.tryParse(widget.url);
-    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -137,7 +152,9 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: _previewUrl.isNotEmpty
+                child: widget.isVideo
+                    ? InlineVideoPlayer(url: widget.url)
+                    : _previewUrl.isNotEmpty
                     ? InteractiveViewer(
                         child: Center(
                           child: CachedNetworkImage(
@@ -154,33 +171,14 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                           ),
                         ),
                       )
-                    : Center(
-                        child: Icon(
-                          widget.isVideo ? Icons.videocam : Icons.image,
-                          size: 80,
-                          color: context.colors.textDisabled,
-                        ),
-                      ),
+                        : Center(
+                            child: Icon(
+                              Icons.image,
+                              size: 80,
+                              color: context.colors.textDisabled,
+                            ),
+                          ),
               ),
-
-              if (widget.isVideo)
-                Center(
-                  child: GestureDetector(
-                    onTap: _openVideo,
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: context.colors.scaffoldBg.withValues(alpha: 0.55),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                            color: context.colors.textTertiary, width: 2),
-                      ),
-                      child: Icon(Icons.play_arrow,
-                          color: context.colors.textPrimary, size: 48),
-                    ),
-                  ),
-                ),
 
               Positioned(
                 top: 8,

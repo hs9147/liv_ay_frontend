@@ -966,6 +966,15 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
+  /// 나가는 영상의 표식본을 요청한다 — 접수만 하고 굽는 것은 워커가 한다.
+  ///
+  /// 준비돼 있으면 곧바로 `url`이 온다. 아니면 `status: pending`이고, 화면은
+  /// `stamped_media/{id}` 문서를 구독해 기다린다.
+  Future<Map<String, dynamic>> requestStampedMedia(String mediaId) async {
+    final res = await _post('/media/$mediaId/stamped');
+    return res as Map<String, dynamic>? ?? {};
+  }
+
   Future<Map<String, dynamic>> deleteMedia(String id) async {
     final res = await _delete('/media/$id');
     return res as Map<String, dynamic>? ?? {};
