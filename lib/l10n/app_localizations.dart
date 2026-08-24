@@ -834,6 +834,9 @@ class AppLocalizations {
   String get mediaExpiryMinutesLeft => _t('mediaExpiryMinutesLeft');
   String get mediaSavedToGallery => _t('mediaSavedToGallery');
   String get mediaDownloadFailed => _t('mediaDownloadFailed');
+  /// 갤러리로 내보내는 이미지에 새기는 고지 (§11 — 허구 및 AI 생성 표기).
+  /// ja·zh 문구는 아직 없어 한국어로 떨어진다.
+  String get aiNoticeStamp => _t('aiNoticeStamp');
   String get mediaDeleteConfirmTitle => _t('mediaDeleteConfirmTitle');
   String get mediaDeleteConfirmImage => _t('mediaDeleteConfirmImage');
   String get mediaDeleteConfirmVideo => _t('mediaDeleteConfirmVideo');
@@ -1925,6 +1928,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': 'm 남음',
     'mediaSavedToGallery': '갤러리에 저장되었습니다.',
     'mediaDownloadFailed': '다운로드에 실패했습니다.',
+    'aiNoticeStamp': '허구 · AI 생성',
     'mediaDeleteConfirmTitle': '미디어 삭제',
     'mediaDeleteConfirmImage': '이 이미지를 삭제하시겠습니까?',
     'mediaDeleteConfirmVideo': '이 영상를 삭제하시겠습니까?',
@@ -3473,6 +3477,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': 'm left',
     'mediaSavedToGallery': 'Saved to gallery.',
     'mediaDownloadFailed': 'Download failed.',
+    'aiNoticeStamp': 'Fiction · AI-generated',
     'mediaDeleteConfirmTitle': 'Delete Media',
     'mediaDeleteConfirmImage': 'Delete this image?',
     'mediaDeleteConfirmVideo': 'Delete this video?',

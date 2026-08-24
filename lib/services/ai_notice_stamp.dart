@@ -1,8 +1,3 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
-import 'package:flutter/painting.dart';
-
 /// 밖으로 나가는 이미지에 고지를 새긴다 (총괄 확정 2026-08 — 허구 및 AI 생성 표기).
 ///
 /// **왜 기기에서 하는가.** 서버가 새기면 원본이 훼손된다 — 같은 그림이 굿즈
@@ -17,13 +12,22 @@ import 'package:flutter/painting.dart';
 /// 메타데이터는 편집·재인코딩·스크린샷으로 날아가고, 눈에 보이는 글자는 파일을
 /// 갈아 끼워도 화면에 남는다. 다만 여기서 PNG로 다시 인코딩하면 원본의 XMP는
 /// 실려 오지 않는다 — 나가는 사본은 보이는 표시 쪽으로 간다.
-const aiNoticeText = '허구 · AI 생성';
+///
+/// 새길 문구는 부르는 쪽이 넘긴다(`AppLocalizations.aiNoticeStamp`) — 한국어와
+/// 영어가 같은 것을 말한다. 여기서 문구를 들고 있으면 지역화 계층 밖에 문자열이
+/// 하나 더 생기고, 두 벌은 반드시 갈린다.
+library;
 
-/// 이미지 바이트에 고지를 새겨 **PNG 바이트**로 돌려준다.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
+
+/// 이미지 바이트에 [notice]를 새겨 **PNG 바이트**로 돌려준다.
 ///
 /// 넣은 것과 형식이 달라진다(webp → png). 부르는 쪽은 저장 파일 확장자를 그에
 /// 맞춰야 한다 — 갤러리가 확장자로 형식을 판단한다.
-Future<Uint8List> stampAiNotice(Uint8List source) async {
+Future<Uint8List> stampAiNotice(Uint8List source, String notice) async {
   final codec = await ui.instantiateImageCodec(source);
   final frame = await codec.getNextFrame();
   final image = frame.image;
@@ -42,7 +46,7 @@ Future<Uint8List> stampAiNotice(Uint8List source) async {
 
   final painter = TextPainter(
     text: TextSpan(
-      text: aiNoticeText,
+      text: notice,
       style: TextStyle(
         color: const Color(0xFFFFFFFF),
         fontSize: fontSize,
