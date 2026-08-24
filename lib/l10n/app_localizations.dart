@@ -834,6 +834,9 @@ class AppLocalizations {
   String get mediaExpiryMinutesLeft => _t('mediaExpiryMinutesLeft');
   String get mediaSavedToGallery => _t('mediaSavedToGallery');
   String get mediaDownloadFailed => _t('mediaDownloadFailed');
+  /// 영상 다운로드는 서버 워커가 표식을 구울 때까지 기다린다(수십 초). 그동안
+  /// 아무 말도 없으면 멈춘 것처럼 보인다.
+  String get mediaStampPreparing => _t('mediaStampPreparing');
   String get mediaDeleteConfirmTitle => _t('mediaDeleteConfirmTitle');
   String get mediaDeleteConfirmImage => _t('mediaDeleteConfirmImage');
   String get mediaDeleteConfirmVideo => _t('mediaDeleteConfirmVideo');
@@ -1925,6 +1928,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': 'm 남음',
     'mediaSavedToGallery': '갤러리에 저장되었습니다.',
     'mediaDownloadFailed': '다운로드에 실패했습니다.',
+    'mediaStampPreparing': 'AI 표식을 넣는 중입니다. 잠시 기다려 주세요.',
     'mediaDeleteConfirmTitle': '미디어 삭제',
     'mediaDeleteConfirmImage': '이 이미지를 삭제하시겠습니까?',
     'mediaDeleteConfirmVideo': '이 영상를 삭제하시겠습니까?',
@@ -3473,6 +3477,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': 'm left',
     'mediaSavedToGallery': 'Saved to gallery.',
     'mediaDownloadFailed': 'Download failed.',
+    'mediaStampPreparing': 'Adding the AI mark. This takes a moment.',
     'mediaDeleteConfirmTitle': 'Delete Media',
     'mediaDeleteConfirmImage': 'Delete this image?',
     'mediaDeleteConfirmVideo': 'Delete this video?',
@@ -5051,6 +5056,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': '分残り',
     'mediaSavedToGallery': 'ギャラリーに保存しました。',
     'mediaDownloadFailed': 'ダウンロードに失敗しました。',
+    'mediaStampPreparing': 'AI表示を付けています。少々お待ちください。',
     'mediaDeleteConfirmTitle': 'メディアを削除',
     'mediaDeleteConfirmImage': 'この画像を削除しますか？',
     'mediaDeleteConfirmVideo': 'この動画を削除しますか？',
@@ -6590,6 +6596,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': '分钟后',
     'mediaSavedToGallery': '已保存到相册。',
     'mediaDownloadFailed': '下载失败。',
+    'mediaStampPreparing': '正在添加 AI 标识，请稍候。',
     'mediaDeleteConfirmTitle': '删除媒体',
     'mediaDeleteConfirmImage': '删除此图片吗？',
     'mediaDeleteConfirmVideo': '删除此视频吗？',

@@ -85,6 +85,10 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
     if (_isDownloading) return;
     // 영상은 표식본이 있어야 나간다. id가 없으면 요청할 수가 없으니 저장하지 않는다 —
     // 원본을 대신 저장하면 표식 없는 파일이 나가고 사람은 성공했다고 믿는다.
+    //
+    // 지금 영상 호출부 둘은 생성 응답의 `media_id`를 넘기므로 여기 걸릴 일은 없다.
+    // 안 걸리는 대신 **`!`로 터지는 것보다 뜻이 분명하다** — 다음에 id 없이 부르는
+    // 자리가 생겨도 원본이 조용히 나가지는 않는다.
     if (widget.isVideo && (widget.mediaId ?? '').isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).mediaDownloadFailed)),
@@ -271,7 +275,11 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
                                       color: context.colors.textSecondary),
                                 )
                               : const Icon(Icons.download_outlined, size: 18),
-                          label: Text(AppLocalizations.of(context).mediaDownloadButton),
+                          label: Text(downloadLabel(
+                            AppLocalizations.of(context),
+                            downloading: _isDownloading,
+                            isVideo: widget.isVideo,
+                          )),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: context.colors.textPrimary,
                             side: BorderSide(color: context.colors.textDisabled),
@@ -315,3 +323,15 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
     );
   }
 }
+
+/// 다운로드 버튼 글자.
+///
+/// 영상은 워커가 구울 때까지 기다린다(수십 초). 도는 동그라미만 두면 멈춘 줄 알고
+/// 다시 누르거나 나가 버리므로, **왜 기다리는지 글자로 말한다.** 이미지는 기기에서
+/// 바로 새기니 기다릴 것이 없다.
+String downloadLabel(
+  AppLocalizations l10n, {
+  required bool downloading,
+  required bool isVideo,
+}) =>
+    downloading && isVideo ? l10n.mediaStampPreparing : l10n.mediaDownloadButton;

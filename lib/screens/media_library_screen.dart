@@ -26,6 +26,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
   // 캐릭터 전신 이미지(id) → 짝지어진 클로즈업 미디어 항목.
   Map<String, Map<String, dynamic>> _closeupPairs = {};
   bool _isLoading = true;
+  // 표식을 기다리는 동안 어느 카드가 도는 중인지. 영상은 수십 초 걸린다.
+  final Set<String> _downloading = {};
   late final TabController _tabController;
 
   static const _tabTypes = ['', 'image', 'video', 'character', 'cover'];
@@ -143,6 +145,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     final url = item['url'] as String? ?? '';
     if (url.isEmpty) return;
     final isVideo = item['type'] == 'video';
+    final id = item['id'] as String;
+    if (_downloading.contains(id)) return;
+
+    setState(() => _downloading.add(id));
+    final messenger = ScaffoldMessenger.of(context);
+    if (isVideo) {
+      // 왜 기다리는지 말해 준다. 끝나면 아래에서 걷는다.
+      messenger.showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).mediaStampPreparing),
+        duration: const Duration(minutes: 3),
+      ));
+    }
 
     try {
       // 영상은 서버 워커가 구운 사본을 받는다. 준비될 때까지 기다린다 — 원본을
@@ -169,7 +183,8 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       await saveToGallery(filePath, isVideo: isVideo);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).mediaSavedToGallery)),
         );
       }
@@ -178,9 +193,17 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
       } catch (_) {}
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).mediaDownloadFailed)),
         );
+      }
+    } finally {
+      // 기다림 안내를 남겨 두면 끝난 뒤에도 도는 것처럼 보인다.
+      if (mounted) {
+        setState(() => _downloading.remove(id));
+      } else {
+        _downloading.remove(id);
       }
     }
   }
@@ -587,8 +610,15 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
                         color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Icon(Icons.download,
-                          color: context.colors.success, size: 16),
+                      child: _downloading.contains(item['id'])
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: context.colors.success),
+                            )
+                          : Icon(Icons.download,
+                              color: context.colors.success, size: 16),
                     ),
                   ),
                   const SizedBox(width: 4),
