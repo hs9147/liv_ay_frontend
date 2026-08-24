@@ -13,9 +13,10 @@
 /// 갈아 끼워도 화면에 남는다. 다만 여기서 PNG로 다시 인코딩하면 원본의 XMP는
 /// 실려 오지 않는다 — 나가는 사본은 보이는 표시 쪽으로 간다.
 ///
-/// **문구는 번역하지 않는다**(총괄 확정 2026-08). 이건 화면에 읽히는 문장이 아니라
-/// 파일에 남는 고정 표식이라, 언어마다 달라지면 같은 그림이 기기마다 다른 도장을
-/// 달고 나간다. 그래서 지역화 계층이 아니라 여기 상수로 둔다.
+/// **문구는 UI 언어를 따른다**(총괄 확정 2026-08). 기기 언어가 아니라 사용자가 앱에서
+/// 고른 언어다 — 한국어 기기에서 앱을 영어로 쓰는 사람은 영어 표식을 받는다. 그래서
+/// 문구는 부르는 쪽이 지역화 계층에서 꺼내 넘긴다(`AppLocalizations.aiNoticeStamp`).
+/// 여기서 들고 있으면 그 계층 밖에 문자열이 하나 더 생기고, 두 벌은 반드시 갈린다.
 library;
 
 import 'dart:typed_data';
@@ -23,14 +24,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
-/// 이미지에 새기는 표식 — 무엇이고 어디서 나왔는지 한 줄로.
-const aiNoticeText = 'AI generated image by LIV-AY';
-
-/// 이미지 바이트에 [aiNoticeText]를 새겨 **PNG 바이트**로 돌려준다.
+/// 이미지 바이트에 [notice]를 새겨 **PNG 바이트**로 돌려준다.
 ///
 /// 넣은 것과 형식이 달라진다(webp → png). 부르는 쪽은 저장 파일 확장자를 그에
 /// 맞춰야 한다 — 갤러리가 확장자로 형식을 판단한다.
-Future<Uint8List> stampAiNotice(Uint8List source) async {
+Future<Uint8List> stampAiNotice(Uint8List source, String notice) async {
   final codec = await ui.instantiateImageCodec(source);
   final frame = await codec.getNextFrame();
   final image = frame.image;
@@ -49,7 +47,7 @@ Future<Uint8List> stampAiNotice(Uint8List source) async {
 
   final painter = TextPainter(
     text: TextSpan(
-      text: aiNoticeText,
+      text: notice,
       style: TextStyle(
         color: const Color(0xFFFFFFFF),
         fontSize: fontSize,

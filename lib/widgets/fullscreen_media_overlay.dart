@@ -74,6 +74,9 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
 
   Future<void> _download() async {
     if (_isDownloading) return;
+    // UI 언어를 따르는 문구를 await 전에 꺼낸다 — 비동기 뒤에 context를
+    // 다시 만지지 않기 위해.
+    final notice = AppLocalizations.of(context).aiNoticeStamp;
     setState(() => _isDownloading = true);
     try {
       if (kIsWeb) {
@@ -91,7 +94,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
 
       await Dio().download(widget.url, filePath);
 
-      await saveToGallery(filePath, isVideo: widget.isVideo);
+      await saveToGallery(filePath, isVideo: widget.isVideo, notice: notice);
 
       try {
         File(filePath).deleteSync();

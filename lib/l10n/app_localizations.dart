@@ -834,6 +834,9 @@ class AppLocalizations {
   String get mediaExpiryMinutesLeft => _t('mediaExpiryMinutesLeft');
   String get mediaSavedToGallery => _t('mediaSavedToGallery');
   String get mediaDownloadFailed => _t('mediaDownloadFailed');
+  /// 갤러리로 내보내는 이미지에 새기는 표식 (§11).
+  /// **UI 언어를 따른다** — 기기 언어가 아니라 사용자가 앱에서 고른 언어다.
+  String get aiNoticeStamp => _t('aiNoticeStamp');
   String get mediaDeleteConfirmTitle => _t('mediaDeleteConfirmTitle');
   String get mediaDeleteConfirmImage => _t('mediaDeleteConfirmImage');
   String get mediaDeleteConfirmVideo => _t('mediaDeleteConfirmVideo');
@@ -1925,6 +1928,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': 'm 남음',
     'mediaSavedToGallery': '갤러리에 저장되었습니다.',
     'mediaDownloadFailed': '다운로드에 실패했습니다.',
+    'aiNoticeStamp': 'AI 생성 이미지 · LIV-AY',
     'mediaDeleteConfirmTitle': '미디어 삭제',
     'mediaDeleteConfirmImage': '이 이미지를 삭제하시겠습니까?',
     'mediaDeleteConfirmVideo': '이 영상를 삭제하시겠습니까?',
@@ -3473,6 +3477,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': 'm left',
     'mediaSavedToGallery': 'Saved to gallery.',
     'mediaDownloadFailed': 'Download failed.',
+    'aiNoticeStamp': 'AI generated image by LIV-AY',
     'mediaDeleteConfirmTitle': 'Delete Media',
     'mediaDeleteConfirmImage': 'Delete this image?',
     'mediaDeleteConfirmVideo': 'Delete this video?',
@@ -5051,6 +5056,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': '分残り',
     'mediaSavedToGallery': 'ギャラリーに保存しました。',
     'mediaDownloadFailed': 'ダウンロードに失敗しました。',
+    'aiNoticeStamp': 'AI生成画像 · LIV-AY',
     'mediaDeleteConfirmTitle': 'メディアを削除',
     'mediaDeleteConfirmImage': 'この画像を削除しますか？',
     'mediaDeleteConfirmVideo': 'この動画を削除しますか？',
@@ -6590,6 +6596,7 @@ class AppLocalizations {
     'mediaExpiryMinutesLeft': '分钟后',
     'mediaSavedToGallery': '已保存到相册。',
     'mediaDownloadFailed': '下载失败。',
+    'aiNoticeStamp': 'AI生成图像 · LIV-AY',
     'mediaDeleteConfirmTitle': '删除媒体',
     'mediaDeleteConfirmImage': '删除此图片吗？',
     'mediaDeleteConfirmVideo': '删除此视频吗？',
