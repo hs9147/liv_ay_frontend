@@ -3,13 +3,15 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liv_ay_frontend/l10n/app_localizations.dart';
 import 'package:liv_ay_frontend/services/ai_notice_stamp.dart';
 
-/// 밖으로 나가는 이미지의 고지 — 실제 바이트를 만들어 확인한다.
+/// 밖으로 나가는 이미지의 표식 — 실제 바이트를 만들어 확인한다.
 ///
-/// "그렸다"는 말만으로는 모자란다. 표시가 안 보이면 표시가 아니므로 **찍힌 자리의
-/// 픽셀이 실제로 바뀌었는지** 보고, 동시에 **그림 전체를 덮지 않았는지**도 본다.
+/// "그렸다"는 말만으로는 모자란다. 표시가 안 보이면 표시가 아니므로 **찍힌 자리가
+/// 실제로 달라졌는지** 보고, 동시에 **그림 전체를 덮지 않았는지**도 본다.
+///
+/// 픽셀 하나를 집어 보지는 않는다. 문구 길이가 바뀌면 같은 자리가 글자일 수도 판일
+/// 수도 있어서, 검사가 표식이 아니라 글자 수에 걸린다. 아래쪽 띠 전체를 본다.
 
 /// 단색 이미지를 PNG 바이트로 만든다 — 검사 입력.
 Future<Uint8List> _solid(int w, int h, Color color) async {
@@ -23,17 +25,42 @@ Future<Uint8List> _solid(int w, int h, Color color) async {
   return data!.buffer.asUint8List();
 }
 
-/// 픽셀 하나의 ARGB 값.
-Future<int> _pixelAt(Uint8List png, int x, int y) async {
-  final codec = await ui.instantiateImageCodec(png);
-  final image = (await codec.getNextFrame()).image;
-  final data = await image.toByteData();
-  final offset = (y * image.width + x) * 4;
-  return data!.getUint32(offset);
-}
-
 Future<ui.Image> _decode(Uint8List png) async =>
     (await (await ui.instantiateImageCodec(png)).getNextFrame()).image;
+
+Future<ByteData> _pixels(Uint8List png) async =>
+    (await (await _decode(png)).toByteData())!;
+
+/// [fromY]~[toY] 줄에서 두 이미지가 다른 픽셀 수.
+Future<int> _differingRows(Uint8List a, Uint8List b, int fromY, int toY) async {
+  final pa = await _pixels(a);
+  final pb = await _pixels(b);
+  final width = (await _decode(a)).width;
+  var n = 0;
+  for (var y = fromY; y < toY; y++) {
+    for (var x = 0; x < width; x++) {
+      final o = (y * width + x) * 4;
+      if (pa.getUint32(o) != pb.getUint32(o)) n++;
+    }
+  }
+  return n;
+}
+
+/// [fromY]~[toY] 줄에 **확실히 어두운** 픽셀이 있는가.
+///
+/// 흰 그림에 흰 글자만 얹으면 글자 픽셀이 배경과 같은 값이라 아무것도 안 보인다.
+/// 어두운 판이 깔렸는지는 이렇게만 확인된다.
+Future<bool> _hasDark(Uint8List png, int fromY, int toY) async {
+  final p = await _pixels(png);
+  final width = (await _decode(png)).width;
+  for (var y = fromY; y < toY; y++) {
+    for (var x = 0; x < width; x++) {
+      // rawRgba의 첫 바이트가 R이다.
+      if (((p.getUint32((y * width + x) * 4) >> 24) & 0xFF) < 0x80) return true;
+    }
+  }
+  return false;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,40 +68,37 @@ void main() {
   test('크기를 바꾸지 않는다 — 잘리거나 늘어나면 그림이 상한다', () async {
     final source = await _solid(320, 200, const Color(0xFF3366CC));
 
-    final stamped = await stampAiNotice(source, '허구 · AI 생성');
+    final stamped = await stampAiNotice(source);
 
     final image = await _decode(stamped);
     expect(image.width, 320);
     expect(image.height, 200);
   });
 
-  test('찍힌 자리의 픽셀이 실제로 바뀐다', () async {
+  test('아래쪽에 실제로 무언가 찍힌다', () async {
     final source = await _solid(320, 200, const Color(0xFF3366CC));
 
-    final stamped = await stampAiNotice(source, '허구 · AI 생성');
+    final stamped = await stampAiNotice(source);
 
-    // 오른쪽 아래 구석 — 고지를 놓는 자리.
-    final before = await _pixelAt(source, 300, 185);
-    final after = await _pixelAt(stamped, 300, 185);
-    expect(after, isNot(before));
+    expect(await _differingRows(source, stamped, 170, 200), greaterThan(0));
   });
 
   test('그림 전체를 덮지는 않는다', () async {
     final source = await _solid(320, 200, const Color(0xFF3366CC));
 
-    final stamped = await stampAiNotice(source, '허구 · AI 생성');
+    final stamped = await stampAiNotice(source);
 
-    // 왼쪽 위 — 원본이 그대로 남아 있어야 한다.
-    expect(await _pixelAt(stamped, 10, 10), await _pixelAt(source, 10, 10));
+    // 위쪽 절반은 원본 그대로.
+    expect(await _differingRows(source, stamped, 0, 100), 0);
   });
 
   test('밝은 그림에서도 판을 깔아 글자가 묻히지 않는다', () async {
-    // 흰 글자만 얹으면 흰 배경에서 표시가 사라진다.
+    // 흰 글자만 얹으면 흰 배경에서 표시가 사라진다 — 안 보이는 표시는 표시가 아니다.
     final white = await _solid(320, 200, const Color(0xFFFFFFFF));
 
-    final stamped = await stampAiNotice(white, '허구 · AI 생성');
+    final stamped = await stampAiNotice(white);
 
-    expect(await _pixelAt(stamped, 300, 185), isNot(await _pixelAt(white, 300, 185)));
+    expect(await _hasDark(stamped, 170, 200), isTrue);
   });
 
   test('납작한 그림에서 글자가 그림을 덮지 않는다 — 짧은 축 기준', () async {
@@ -82,42 +106,20 @@ void main() {
     // 기준으로 잡아야 어느 비율에서도 구석에 머문다.
     final wide = await _solid(960, 120, const Color(0xFF3366CC));
 
-    final stamped = await stampAiNotice(wide, '허구 · AI 생성');
+    final stamped = await stampAiNotice(wide);
 
     // 세로 한가운데는 손대지 않는다.
-    expect(await _pixelAt(stamped, 900, 60), await _pixelAt(wide, 900, 60));
+    expect(await _differingRows(wide, stamped, 40, 80), 0);
   });
 
-  test('영어 문구도 같은 자리에 같은 방식으로 새긴다', () async {
-    // 문구는 화면이 지역화 계층에서 꺼내 넘긴다. 언어가 달라도 새기는 동작은 같다.
-    final source = await _solid(320, 200, const Color(0xFF3366CC));
-
-    final stamped = await stampAiNotice(source, 'Fiction · AI-generated');
-
-    final image = await _decode(stamped);
-    expect(image.width, 320);
-    expect(await _pixelAt(stamped, 300, 185), isNot(await _pixelAt(source, 300, 185)));
-    expect(await _pixelAt(stamped, 10, 10), await _pixelAt(source, 10, 10));
-  });
-
-  test('한국어·영어 문구가 둘 다 사전에 있다', () {
-    // 키가 빠지면 `_t`가 조용히 한국어로 떨어진다 — 영어 기기에 한국어 도장이
-    // 찍히고 아무 데서도 실패하지 않는다.
-    final ko = AppLocalizations(const Locale('ko')).aiNoticeStamp;
-    final en = AppLocalizations(const Locale('en')).aiNoticeStamp;
-
-    expect(ko, '허구 · AI 생성');
-    expect(en, 'Fiction · AI-generated');
-    // 같은 것을 말한다: 허구 + AI 생성.
-    expect(en, contains('Fiction'));
-    expect(en, contains('AI-generated'));
+  test('표식은 한 벌뿐이다 — 언어에 따라 달라지지 않는다', () {
+    // 화면에 읽히는 문장이 아니라 파일에 남는 고정 표식이다. 언어마다 달라지면
+    // 같은 그림이 기기마다 다른 도장을 달고 나간다.
+    expect(aiNoticeText, 'AI generated image by LIV-AY');
   });
 
   test('읽을 수 없는 바이트는 조용히 통과시키지 않는다', () async {
     // 원본으로 되돌아가면 표시 없는 파일이 저장되고, 부르는 쪽은 성공했다고 믿는다.
-    expect(
-      () => stampAiNotice(Uint8List.fromList([1, 2, 3, 4]), '허구 · AI 생성'),
-      throwsA(anything),
-    );
+    expect(() => stampAiNotice(Uint8List.fromList([1, 2, 3, 4])), throwsA(anything));
   });
 }

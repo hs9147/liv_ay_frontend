@@ -141,8 +141,6 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
     final url = item['url'] as String? ?? '';
     if (url.isEmpty) return;
     final isVideo = item['type'] == 'video';
-    // await 전에 꺼낸다 — 비동기 뒤에 context를 다시 만지지 않기 위해.
-    final notice = AppLocalizations.of(context).aiNoticeStamp;
 
     if (kIsWeb) {
       final uri = Uri.tryParse(url);
@@ -159,7 +157,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
 
       await Dio().download(url, filePath);
 
-      await saveToGallery(filePath, isVideo: isVideo, notice: notice);
+      await saveToGallery(filePath, isVideo: isVideo);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
