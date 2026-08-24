@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_frontend/l10n/app_localizations.dart';
 import 'package:liv_ay_frontend/widgets/fullscreen_media_overlay.dart';
 
-/// 영상 다운로드는 서버 워커가 표식을 구울 때까지 기다린다(수십 초).
+/// 영상 다운로드는 서버가 표식을 구울 때까지 기다린다(5초 영상에 약 1.7초, 인스턴스가
+/// 식어 있었으면 콜드 스타트가 더 붙는다).
 ///
 /// 그동안 아무 말이 없으면 멈춘 것처럼 보이고, 사람은 다시 누르거나 나가 버린다.
 
