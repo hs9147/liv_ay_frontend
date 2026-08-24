@@ -100,6 +100,28 @@ void main() {
     expect(register.headers['Idempotency-Key'], isNull);
   });
 
+  test('media-api로 가는 절대 URL에도 Idempotency-Key가 붙는다', () async {
+    // 미디어 생성은 app-api를 떠났고, 그쪽은 `https://…/api/v1/...` 절대 URL로
+    // 부른다. 경로 대조가 절대 URL을 못 읽으면 **헤더가 조용히 안 붙는다** —
+    // 재시도 한 번에 보석이 두 번 빠지고 요청은 둘 다 200이다.
+    final adapter = _FakeAdapter((_) async => _json({}, 200));
+    final client = buildClient(adapter);
+
+    await client.post(
+        'https://liv-ay-media-api.run.app/api/v1/game/generate/image',
+        data: {});
+    await client.post(
+        'https://liv-ay-media-api.run.app/api/v1/image/generate/character',
+        data: {});
+    // 과금이 없는 미디어 경로에는 붙지 않는다 — 캐시할 이유가 없다.
+    await client.post(
+        'https://liv-ay-media-api.run.app/api/v1/media/abc/apply', data: {});
+
+    expect(adapter.requests[0].headers['Idempotency-Key'], isNotNull);
+    expect(adapter.requests[1].headers['Idempotency-Key'], isNotNull);
+    expect(adapter.requests[2].headers['Idempotency-Key'], isNull);
+  });
+
   test('네트워크 오류 시 같은 Idempotency-Key로 1회 자동 재시도한다', () async {
     var calls = 0;
     final adapter = _FakeAdapter((options) async {

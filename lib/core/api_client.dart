@@ -40,7 +40,20 @@ extension ApiExceptionL10n on ApiException {
 // AI 호출 등 처리 시간이 길어 백그라운드 전환 중 타임아웃/네트워크 오류가 나기 쉬운
 // 엔드포인트 목록. 서버가 Idempotency-Key로 응답을 캐싱하므로, 네트워크 오류 시
 // 같은 키로 즉시 1회 재시도해도 AI 재호출이나 과금 중복이 발생하지 않는다.
-bool _isIdempotentPath(String path) {
+/// 요청 경로에서 `/api/v1` 앞부분을 떼어 낸다.
+///
+/// media 호출은 **절대 URL**이다(`https://…/api/v1/image/generate/character`) —
+/// Dio가 baseUrl 대신 그것을 쓰게 하려면 그래야 한다. 그러면 아래 경로 대조가
+/// 전부 빗나가고 **Idempotency-Key가 조용히 안 붙는다.** 그 순간 재시도 한 번에
+/// 보석이 두 번 빠지고, 요청은 둘 다 200이라 아무 데서도 실패가 안 난다.
+String _relativePath(String path) {
+  const marker = '/api/v1';
+  final i = path.indexOf(marker);
+  return i >= 0 ? path.substring(i + marker.length) : path;
+}
+
+bool _isIdempotentPath(String rawPath) {
+  final path = _relativePath(rawPath);
   const exact = {
     '/game/next',
     '/game/hint',
@@ -145,12 +158,16 @@ class ApiClient {
     return 'https://182.211.50.119:8000/api/v1';
   }
 
-  /// ③ media-api 주소. 비어 있으면 [baseUrl]로 부른다.
+  /// ③ media-api 주소. **이 값이 있어야 미디어가 돈다.**
   ///
-  /// 미디어 라우트는 **양쪽에 다 마운트되어 있다**(라우터를 복사하지 않고 같은 것을
-  /// 마운트한다 — 결정 32). 그래서 이 값을 안 넣어도 앱은 그대로 돈다: media-api를
-  /// 띄우기 전에도, 배포가 밀려도 깨지지 않는다. 넣으면 표식 굽기 같은 무거운 것이
-  /// 결제가 도는 인스턴스를 떠난다.
+  /// 미디어 표면(생성·보관함·BGM·표식)은 app-api에서 내려갔다 — 그래야 app-api
+  /// 이미지가 replicate·Pillow·ffmpeg를 지지 않고, 콜드 스타트가 짧아진다.
+  /// 그래서 이건 더 이상 "넣으면 좋은 값"이 아니라 **빌드에 반드시 들어가야 하는
+  /// 값**이다: 비면 baseUrl로 떨어지고 app-api는 404로 답한다.
+  ///
+  /// 비워 두는 경우는 하나뿐이다 — 로컬에서 한 프로세스로 다 띄울 때
+  /// (`app.main:app`은 여전히 합본이 아니므로, 로컬도 media-api를 따로 띄우거나
+  /// 이 값을 그쪽으로 준다).
   static const _envMediaBase = String.fromEnvironment('MEDIA_API_BASE_URL');
   static String get mediaBaseUrl =>
       _envMediaBase.isNotEmpty ? _envMediaBase : baseUrl;
@@ -358,6 +375,27 @@ class ApiClient {
 
   Future<dynamic> _delete(String path) async {
     final res = await _dio.delete(path);
+    return res.data;
+  }
+
+  // ── media-api 호출 ──────────────────────────────────────────
+  //
+  // 미디어 생성·보관함·BGM은 **app-api에 없다.** 절대 URL로 보내야 Dio가 baseUrl
+  // 대신 이쪽을 쓴다. MEDIA_API_BASE_URL이 비어 있으면 mediaBaseUrl이 baseUrl로
+  // 떨어지는데, 그건 로컬에서 한 프로세스로 띄울 때의 이야기다.
+
+  Future<dynamic> _mediaPost(String path, {dynamic data}) async {
+    final res = await _dio.post('$mediaBaseUrl$path', data: data);
+    return res.data;
+  }
+
+  Future<dynamic> _mediaGet(String path, {Map<String, dynamic>? query}) async {
+    final res = await _dio.get('$mediaBaseUrl$path', queryParameters: query);
+    return res.data;
+  }
+
+  Future<dynamic> _mediaDelete(String path) async {
+    final res = await _dio.delete('$mediaBaseUrl$path');
     return res.data;
   }
 
@@ -814,7 +852,7 @@ class ApiClient {
     String partyId = '',
     required String sceneId,
     String style = 'anime',
-  }) async => await _post(
+  }) async => await _mediaPost(
     '/game/generate/image',
     data: {
       'session_id': sessionId,
@@ -831,7 +869,7 @@ class ApiClient {
     String partyId = '',
     required String sceneId,
     String style = 'anime',
-  }) async => await _post(
+  }) async => await _mediaPost(
     '/game/generate/video',
     data: {
       'session_id': sessionId,
@@ -857,26 +895,26 @@ class ApiClient {
   // 4. Image API
   // ==========================================
   Future<Map<String, dynamic>> getImageStyles() async =>
-      await _get('/image/styles');
+      await _mediaGet('/image/styles');
   Future<Map<String, dynamic>> generateImage(
     Map<String, dynamic> request,
-  ) async => await _post('/image/generate/character', data: request);
+  ) async => await _mediaPost('/image/generate/character', data: request);
   Future<Map<String, dynamic>> generateCharacterCloseup(
     Map<String, dynamic> request,
-  ) async => await _post('/image/generate/character/closeup', data: request);
+  ) async => await _mediaPost('/image/generate/character/closeup', data: request);
 
   // ==========================================
   // 4.5 BGM API
   // ==========================================
   Future<Map<String, dynamic>> getThemeBgmPrompt(
     String contentId,
-  ) async => await _post('/audio/bgm/prompt/theme', data: {'content_id': contentId});
+  ) async => await _mediaPost('/audio/bgm/prompt/theme', data: {'content_id': contentId});
 
   Future<Map<String, dynamic>> getCharacterBgmPrompt({
     required String contentId,
     required String characterId,
     required String emotion,
-  }) async => await _post('/audio/bgm/prompt/character', data: {
+  }) async => await _mediaPost('/audio/bgm/prompt/character', data: {
         'content_id': contentId,
         'character_id': characterId,
         'emotion': emotion,
@@ -889,7 +927,7 @@ class ApiClient {
     String? characterId,
     String? emotion,
     String? title,
-  }) async => await _post('/audio/bgm/generate', data: {
+  }) async => await _mediaPost('/audio/bgm/generate', data: {
         'content_id': contentId,
         'bgm_type': bgmType,
         'prompt': prompt,
@@ -969,7 +1007,7 @@ class ApiClient {
   // 6. Media API
   // ==========================================
   Future<Map<String, dynamic>> getMediaLibrary({String? type}) async {
-    final res = await _get(
+    final res = await _mediaGet(
       '/media/library',
       query: {if (type != null && type.isNotEmpty) 'type': type},
     );
@@ -983,12 +1021,12 @@ class ApiClient {
   Future<Map<String, dynamic>> requestStampedMedia(String mediaId) async {
     // 인코딩이 도는 곳으로 부른다 — 절대 URL이면 Dio가 baseUrl 대신 이것을 쓴다.
     // 굽기는 서버가 요청 안에서 끝낸다.
-    final res = await _post('$mediaBaseUrl/media/$mediaId/stamped');
+    final res = await _mediaPost('/media/$mediaId/stamped');
     return res as Map<String, dynamic>? ?? {};
   }
 
   Future<Map<String, dynamic>> deleteMedia(String id) async {
-    final res = await _delete('/media/$id');
+    final res = await _mediaDelete('/media/$id');
     return res as Map<String, dynamic>? ?? {};
   }
 
@@ -998,7 +1036,7 @@ class ApiClient {
     String? target,
     String? characterId,
   }) async {
-    final res = await _post(
+    final res = await _mediaPost(
       '/media/$mediaId/apply',
       data: {
         if (contentId != null) 'content_id': contentId,
@@ -1015,7 +1053,7 @@ class ApiClient {
     String target, {
     String? characterId,
   }) async {
-    final res = await _post(
+    final res = await _mediaPost(
       '/media/clear',
       data: {
         'content_id': contentId,
@@ -1032,7 +1070,7 @@ class ApiClient {
     String style = 'anime',
   }) async {
     final res = await _dio.post(
-      '/content/generate/cover',
+      '$mediaBaseUrl/content/generate/cover',
       data: {
         'content_id': contentId,
         'character_ids': characterIds,
@@ -1050,7 +1088,7 @@ class ApiClient {
   // 7. Audio API
   // ==========================================
   Future<List<Map<String, dynamic>>> getAudioCatalog({String? category}) async {
-    final res = await _get(
+    final res = await _mediaGet(
       '/audio/catalog',
       query: {if (category != null) 'category': category},
     );
@@ -1385,7 +1423,7 @@ class ApiClient {
   }) async {
     // Authorization 헤더는 _buildInterceptor()가 자동으로 주입한다.
     final res = await _dio.post(
-      '/audio/tts',
+      '$mediaBaseUrl/audio/tts',
       data: {
         'text': text,
         'tone': tone,
