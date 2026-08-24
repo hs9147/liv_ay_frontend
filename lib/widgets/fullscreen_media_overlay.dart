@@ -4,11 +4,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
+import '../services/media_export.dart';
 
 /// Fullscreen overlay shown after image or video generation completes.
 ///
@@ -91,11 +91,7 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
 
       await Dio().download(widget.url, filePath);
 
-      if (widget.isVideo) {
-        await Gal.putVideo(filePath, album: 'Liv_ay');
-      } else {
-        await Gal.putImage(filePath, album: 'Liv_ay');
-      }
+      await saveToGallery(filePath, isVideo: widget.isVideo);
 
       try {
         File(filePath).deleteSync();

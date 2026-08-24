@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
+import '../services/media_export.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
   const MediaLibraryScreen({super.key});
@@ -157,11 +157,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
 
       await Dio().download(url, filePath);
 
-      if (isVideo) {
-        await Gal.putVideo(filePath, album: 'Liv_ay');
-      } else {
-        await Gal.putImage(filePath, album: 'Liv_ay');
-      }
+      await saveToGallery(filePath, isVideo: isVideo);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
