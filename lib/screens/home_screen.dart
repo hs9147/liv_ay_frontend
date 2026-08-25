@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../services/app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api_client.dart';
@@ -271,11 +273,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (minVersion == null && latestVersion == null) return;
 
       final info = await PackageInfo.fromPlatform();
-      final current = info.version;
-      final forced = minVersion != null && _isVersionLower(current, minVersion);
-      final available = latestVersion != null && _isVersionLower(current, latestVersion);
-      if (!forced && !available) return;
+      final requirement = updateRequirement(
+        current: info.version,
+        minVersion: minVersion,
+        latestVersion: latestVersion,
+      );
+      if (requirement == UpdateRequirement.none) return;
       if (!mounted) return;
+      final forced = requirement == UpdateRequirement.forced;
 
       _updateDialogShown = true;
       final storeUrl = (config['store_url'] as String?) ??
@@ -284,18 +289,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (_) {
       // best-effort; skip silently on failure
     }
-  }
-
-  /// 점으로 구분된 버전 문자열(예: "1.2.3")을 비교한다. current < target이면 true.
-  bool _isVersionLower(String current, String target) {
-    final c = current.split('.').map((s) => int.tryParse(s) ?? 0).toList();
-    final t = target.split('.').map((s) => int.tryParse(s) ?? 0).toList();
-    for (var i = 0; i < c.length || i < t.length; i++) {
-      final cv = i < c.length ? c[i] : 0;
-      final tv = i < t.length ? t[i] : 0;
-      if (cv != tv) return cv < tv;
-    }
-    return false;
   }
 
   Future<void> _showUpdateDialog({required bool forced, required String storeUrl}) {
