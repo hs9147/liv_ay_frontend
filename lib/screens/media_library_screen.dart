@@ -11,6 +11,7 @@ import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../services/media_export.dart';
 import '../services/stamped_video.dart';
+import '../services/web_media_export.dart';
 import '../widgets/inline_video_player.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
@@ -166,10 +167,18 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen>
           : url;
 
       if (kIsWeb) {
-        // 웹도 같다 — 브라우저가 여는 것도 표식본이다.
-        final uri = Uri.tryParse(source);
-        if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        // 영상은 서버가 이미 새긴 사본이라 주소를 그대로 열면 된다.
+        // **이미지는 여기서 새긴다** — 주소를 열면 표식 없는 원본이 나간다.
+        if (isVideo) {
+          final uri = Uri.tryParse(source);
+          if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+        } else {
+          await downloadStampedImage(source);
+        }
+        if (mounted) {
+          messenger.hideCurrentSnackBar();
         }
         return;
       }

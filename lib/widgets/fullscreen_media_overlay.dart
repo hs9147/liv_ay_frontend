@@ -10,6 +10,7 @@ import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../services/media_export.dart';
 import '../services/stamped_video.dart';
+import '../services/web_media_export.dart';
 import 'inline_video_player.dart';
 
 /// Fullscreen overlay shown after image or video generation completes.
@@ -103,9 +104,15 @@ class _FullscreenMediaOverlayState extends State<FullscreenMediaOverlay> {
           : widget.url;
 
       if (kIsWeb) {
-        final uri = Uri.tryParse(source);
-        if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        // 영상은 서버가 이미 새긴 사본이라 주소를 그대로 열면 된다.
+        // **이미지는 여기서 새긴다** — 주소를 열면 표식 없는 원본이 나간다.
+        if (widget.isVideo) {
+          final uri = Uri.tryParse(source);
+          if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+        } else {
+          await downloadStampedImage(source);
         }
         return;
       }
