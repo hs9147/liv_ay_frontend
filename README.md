@@ -13,13 +13,30 @@ Liv-ay 비주얼 노벨 게임 플랫폼의 Flutter 클라이언트. FastAPI 백
 
 ```bash
 flutter pub get
-flutter run --dart-define=API_BASE_URL=https://<백엔드-주소>/api/v1
+flutter run --dart-define-from-file=.env
 ```
 
-### 백엔드 주소(`API_BASE_URL`)
+### 서버 주소는 `.env`가 준다
 
-백엔드 base URL은 `--dart-define=API_BASE_URL=...` 로 주입하며 **모든 환경에서 최우선**으로
-적용된다(`lib/core/api_client.dart`의 `baseUrl`). 미지정 시 폴백:
+주소는 **둘**이고, 저장소의 [`.env`](./.env)가 둘 다 들고 있다. 공개 Cloud Run 주소뿐이라
+커밋한다(`liv_ay_universe`와 같은 관례). `run`·`build`·`test` 어디서든
+`--dart-define-from-file=.env`를 붙인다 — 값은 **컴파일 시점에** 박히므로 실행 중에
+고칠 방법이 없다.
+
+| 변수 | 가리키는 곳 | 빠지면 |
+|---|---|---|
+| `API_BASE_URL` | ① app-api (`liv-ay-backend`) | 아래 폴백으로 떨어진다 |
+| `MEDIA_API_BASE_URL` | ③ media-api (`liv-ay-media-api`) | `baseUrl`로 떨어지고 **app-api가 404로 답한다** |
+
+**`MEDIA_API_BASE_URL`은 선택 항목이 아니다.** 미디어 표면(생성·보관함·BGM·표식)은
+app-api에서 media-api로 내려갔다. 비운 채 빌드하면 앱은 뜨지만 미디어가 전부 404다
+(`lib/core/api_client.dart`의 `mediaBaseUrl`). 비워도 되는 경우는 로컬에서 media-api를
+따로 띄우지 않을 때뿐이다.
+
+두 값 모두 접미사 `/api/v1`까지 포함한다 — `liv_ay_universe`의 `.env`가 **루트만** 담는
+것과 다르니 옮겨 붙이지 말 것.
+
+### `API_BASE_URL` 미지정 시 폴백
 
 | 환경 | 폴백 |
 |---|---|
