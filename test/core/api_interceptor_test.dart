@@ -122,6 +122,23 @@ void main() {
     expect(adapter.requests[2].headers['Idempotency-Key'], isNull);
   });
 
+  test('비디오 생성은 Cloud Run 제한보다 긴 전용 receive timeout을 쓴다', () async {
+    final adapter = _FakeAdapter(
+      (_) async => _json({
+        'video_url': 'https://media.test/video.mp4',
+        'thumbnail_url': 'https://media.test/thumb.webp',
+      }, 200),
+    );
+    final client = buildClient(adapter);
+
+    await client.generateSceneVideo(sceneId: 'scene-1');
+
+    expect(
+      adapter.requests.single.receiveTimeout,
+      const Duration(seconds: 330),
+    );
+  });
+
   test('네트워크 오류 시 같은 Idempotency-Key로 1회 자동 재시도한다', () async {
     var calls = 0;
     final adapter = _FakeAdapter((options) async {

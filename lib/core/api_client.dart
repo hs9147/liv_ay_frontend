@@ -384,8 +384,18 @@ class ApiClient {
   // 대신 이쪽을 쓴다. MEDIA_API_BASE_URL이 비어 있으면 mediaBaseUrl이 baseUrl로
   // 떨어지는데, 그건 로컬에서 한 프로세스로 띄울 때의 이야기다.
 
-  Future<dynamic> _mediaPost(String path, {dynamic data}) async {
-    final res = await _dio.post('$mediaBaseUrl$path', data: data);
+  Future<dynamic> _mediaPost(
+    String path, {
+    dynamic data,
+    Duration? receiveTimeout,
+  }) async {
+    final res = await _dio.post(
+      '$mediaBaseUrl$path',
+      data: data,
+      options: receiveTimeout == null
+          ? null
+          : Options(receiveTimeout: receiveTimeout),
+    );
     return res.data;
   }
 
@@ -871,6 +881,9 @@ class ApiClient {
     String style = 'anime',
   }) async => await _mediaPost(
     '/game/generate/video',
+    // 키프레임과 Kling 생성이 순차 실행되어 운영 실측 69~75초가 걸린다.
+    // 전역 60초를 쓰면 서버 성공 전에 앱이 재시도해 중복 생성·과금이 발생한다.
+    receiveTimeout: const Duration(seconds: 330),
     data: {
       'session_id': sessionId,
       'instance_id': instanceId,
