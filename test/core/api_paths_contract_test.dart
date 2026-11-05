@@ -42,8 +42,8 @@ void main() {
     // **줄이 아니라 호출 단위로 읽는다.** 여러 줄에 걸친 호출이 많아서
     // (`_mediaGet(\n  '/media/library',`) 줄만 보면 어느 헬퍼로 보내는지 놓친다.
     final calls = RegExp(
-      r"(_media(?:Post|Get|Delete)|_post|_get|_delete|_dio\.(?:post|get|delete))"
-      r"\(\s*'(?:\$(?:media)?[bB]aseUrl)?(/[^']*)'",
+      r"(_media(?:Post|Get|Delete)|_post|_get|_delete|_dio\.(?:post|get|put|delete))"
+      r"(?:<[A-Za-z0-9_<>,?\s]+>)?\(\s*'(?:\$(?:media)?[bB]aseUrl)?(/[^']*)'",
       dotAll: true,
     );
 

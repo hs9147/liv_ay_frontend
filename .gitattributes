@@ -1,0 +1,4 @@
+# Generated from Studio sources; preserve upstream shader strings verbatim.
+assets/model3d/renderer.js -diff -whitespace linguist-generated=true
+assets/model3d/renderer-manifest.json linguist-generated=true
+assets/model3d/THIRD_PARTY_NOTICES.txt linguist-generated=true

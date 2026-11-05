@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_localizations.dart';
+import '../models/character_model3d.dart';
 
 // 커스텀 예외 클래스 (UI에서 캐치하기 위함)
 // code/params가 있으면 백엔드가 구조화된 에러(코드화된 detail)를 보낸 것으로,
@@ -200,7 +202,8 @@ class ApiClient {
           final token = await user.getIdToken();
           options.headers['Authorization'] = 'Bearer $token';
         }
-        options.headers['Content-Type'] = 'application/json';
+        // ZIP/GLB 같은 바이너리 계약은 호출자가 지정한 MIME을 유지한다.
+        options.headers.putIfAbsent(Headers.contentTypeHeader, () => 'application/json');
         if (options.method == 'POST' && _isIdempotentPath(options.path)) {
           final key =
               options.extra['idempotencyKey'] as String? ??
@@ -300,7 +303,11 @@ class ApiClient {
           }
         }
 
-        final data = e.response?.data;
+        var data = e.response?.data;
+        // 바이너리 GET의 오류 응답도 서버의 구조화된 JSON 오류를 보존한다.
+        if (data is List<int>) {
+          try { data = jsonDecode(utf8.decode(data)); } catch (_) {}
+        }
         final rawDetail = data is Map ? data['detail'] : null;
 
         // 구조화된 에러: {"code": "ITEM_NOT_FOUND", "params": {...}} — errorMessages.resolve()가 로컬라이즈한다.
@@ -1019,6 +1026,65 @@ class ApiClient {
   // ==========================================
   // 6. Media API
   // ==========================================
+  String _model3dJobId(String id) {
+    if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(id)) {
+      throw const FormatException('MODEL3D_NOT_FOUND');
+    }
+    return id;
+  }
+
+  Future<CharacterModel3DJob> getCharacterModel3D(String jobId, {CancelToken? cancelToken}) async {
+    final id = _model3dJobId(jobId);
+    final res = await _dio.get('$mediaBaseUrl/model3d/jobs/$id', cancelToken: cancelToken);
+    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
+  }
+
+  Future<CharacterModel3DJob> createCharacterModel3D({required String contentId,
+    required String characterId, int seed = 0, CancelToken? cancelToken}) async {
+    final res = await _dio.post('$mediaBaseUrl/model3d/characters',
+      data: {'content_id': contentId, 'character_id': characterId, 'resolution': 1024, 'seed': seed},
+      options: Options(receiveTimeout: const Duration(seconds: 270)), cancelToken: cancelToken);
+    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
+  }
+
+  Future<CharacterModel3DJob> advanceCharacterModel3D(String jobId, {CancelToken? cancelToken}) async {
+    final id = _model3dJobId(jobId);
+    final res = await _dio.post('$mediaBaseUrl/model3d/jobs/$id/advance',
+      options: Options(receiveTimeout: const Duration(seconds: 270)), cancelToken: cancelToken);
+    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
+  }
+
+  Future<Uint8List> downloadCharacterModel3D(String jobId, {CancelToken? cancelToken}) async {
+    final id = _model3dJobId(jobId);
+    final res = await _dio.get<List<int>>('$mediaBaseUrl/model3d/jobs/$id/model',
+      options: Options(responseType: ResponseType.bytes, receiveTimeout: const Duration(seconds: 90)),
+      cancelToken: cancelToken);
+    final bytes = Uint8List.fromList(res.data ?? []);
+    if (bytes.length < 20 || bytes.length > model3dMaxGlbBytes) {
+      throw const FormatException('MODEL3D_INVALID_GLB');
+    }
+    return bytes;
+  }
+
+  Future<CharacterModel3DJob> uploadCharacterModel3DRenders(CharacterModel3DJob job,
+      Uint8List zip, {CancelToken? cancelToken}) async {
+    final id = _model3dJobId(job.id);
+    if (!job.canRender || zip.isEmpty || zip.length > model3dMaxZipBytes) {
+      throw const FormatException('MODEL3D_INVALID_RENDER_BUNDLE');
+    }
+    final res = await _dio.put('$mediaBaseUrl/model3d/jobs/$id/renders', data: zip,
+      queryParameters: {'model_sha256': job.modelSha256, 'profile': job.profile},
+      options: Options(contentType: 'application/zip', receiveTimeout: const Duration(seconds: 270)),
+      cancelToken: cancelToken);
+    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
+  }
+
+  Future<void> applyCharacterModel3D(String jobId, String frontView, {CancelToken? cancelToken}) async {
+    final id = _model3dJobId(jobId);
+    if (!model3dViews.contains(frontView)) throw const FormatException('MODEL3D_INVALID_VIEW');
+    await _dio.post('$mediaBaseUrl/model3d/jobs/$id/apply', data: {'front_view': frontView}, cancelToken: cancelToken);
+  }
+
   Future<Map<String, dynamic>> getMediaLibrary({String? type}) async {
     final res = await _mediaGet(
       '/media/library',

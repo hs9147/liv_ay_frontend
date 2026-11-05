@@ -16,6 +16,7 @@ import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
 import '../widgets/moderation_dialog.dart';
 import '../services/audio_manager.dart';
+import 'character_model3d_screen.dart';
 import 'package:just_audio/just_audio.dart';
 
 part 'ugc_creation_models.dart';
@@ -7622,6 +7623,15 @@ class _UGCCreationScreenState extends ConsumerState<UGCCreationScreen> {
               ],
             ),
             const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.view_in_ar),
+              label: Text(AppLocalizations.of(context).model3d('title')),
+              onPressed: _isLoading || _contentId == null || c.characterId == null ? null : () {
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => CharacterModel3DScreen(
+                  contentId: _contentId!, characterId: c.characterId!, characterName: c.name,
+                )));
+              },
+            ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
