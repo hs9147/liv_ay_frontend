@@ -605,6 +605,16 @@ class AppLocalizations {
   String get profileProCreatorGrade => _t('profileProCreatorGrade');
   String get profileCreatorQualified => _t('profileCreatorQualified');
   String get profileUsageTitle => _t('profileUsageTitle');
+  String get adminSelfModelTitle => _t('adminSelfModelTitle');
+  String get adminSelfModelNotConfigured => _t('adminSelfModelNotConfigured');
+  String get adminSelfModelUnreachable => _t('adminSelfModelUnreachable');
+  String get adminSelfModelModelMissing => _t('adminSelfModelModelMissing');
+  String adminSelfModelReady(String model) => _t('adminSelfModelReady').replaceAll('{model}', model);
+  String adminSelfModelExtras(String image, String voice) =>
+      _t('adminSelfModelExtras').replaceAll('{image}', image).replaceAll('{voice}', voice);
+  String get adminSelfModelStateReady => _t('adminSelfModelStateReady');
+  String get adminSelfModelStateOff => _t('adminSelfModelStateOff');
+  String get adminSelfModelStateNotSet => _t('adminSelfModelStateNotSet');
   String get profileUsageSubtitle => _t('profileUsageSubtitle');
   String get profileTransactionsTitle => _t('profileTransactionsTitle');
   String get profileTransactionsSubtitle => _t('profileTransactionsSubtitle');
@@ -1774,6 +1784,15 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PRO 크리에이터',
     'profileCreatorQualified': '크리에이터 자격 달성! 자동 승급됩니다.',
     'profileUsageTitle': '사용량',
+    'adminSelfModelTitle': '자체 모델 사용 (어드민)',
+    'adminSelfModelNotConfigured': '서버에 자체 모델이 설정돼 있지 않아요',
+    'adminSelfModelUnreachable': '자체 모델 PC가 꺼져 있어요. 그동안은 평소 모델로 돌아요',
+    'adminSelfModelModelMissing': 'PC는 켜져 있지만 모델이 아직 받아지지 않았어요',
+    'adminSelfModelReady': '{model} 준비됨. 켜면 내 게임 AI가 이 모델로 돌아요',
+    'adminSelfModelExtras': '이미지 {image} · 음성 {voice}',
+    'adminSelfModelStateReady': '준비됨',
+    'adminSelfModelStateOff': '꺼짐',
+    'adminSelfModelStateNotSet': '미설정',
     'profileUsageSubtitle': 'AI 기능 일일 한도 현황',
     'profileTransactionsTitle': '거래 내역',
     'profileTransactionsSubtitle': '코인, 젬, 구매 내역',
@@ -3363,6 +3382,15 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PRO Creator',
     'profileCreatorQualified': 'Creator status achieved! Auto-promoted.',
     'profileUsageTitle': 'Usage',
+    'adminSelfModelTitle': 'Use self-hosted model (admin)',
+    'adminSelfModelNotConfigured': 'No self-hosted model is configured on the server',
+    'adminSelfModelUnreachable': 'The self-hosted model PC is off. The default model is used meanwhile',
+    'adminSelfModelModelMissing': 'The PC is on but the model has not been downloaded yet',
+    'adminSelfModelReady': '{model} is ready. When on, your game AI runs on this model',
+    'adminSelfModelExtras': 'Image {image} · Voice {voice}',
+    'adminSelfModelStateReady': 'ready',
+    'adminSelfModelStateOff': 'off',
+    'adminSelfModelStateNotSet': 'not set',
     'profileUsageSubtitle': 'Daily AI feature limit status',
     'profileTransactionsTitle': 'Transactions',
     'profileTransactionsSubtitle': 'Coins, gems, purchase history',
@@ -4998,6 +5026,15 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PROクリエイター',
     'profileCreatorQualified': 'クリエイター資格達成！自動昇格。',
     'profileUsageTitle': '利用状況',
+    'adminSelfModelTitle': '自前モデルを使う（管理者）',
+    'adminSelfModelNotConfigured': 'サーバーに自前モデルが設定されていません',
+    'adminSelfModelUnreachable': '自前モデルのPCがオフです。その間は通常のモデルで動きます',
+    'adminSelfModelModelMissing': 'PCはオンですが、モデルがまだダウンロードされていません',
+    'adminSelfModelReady': '{model} 準備完了。オンにするとゲームAIがこのモデルで動きます',
+    'adminSelfModelExtras': '画像 {image} · 音声 {voice}',
+    'adminSelfModelStateReady': '準備完了',
+    'adminSelfModelStateOff': 'オフ',
+    'adminSelfModelStateNotSet': '未設定',
     'profileUsageSubtitle': '1日のAI機能使用量',
     'profileTransactionsTitle': '取引履歴',
     'profileTransactionsSubtitle': 'コイン・ジェム・購入履歴',
@@ -6587,6 +6624,15 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PRO创作者',
     'profileCreatorQualified': '已达到创作者资格！自动晋升。',
     'profileUsageTitle': '使用情况',
+    'adminSelfModelTitle': '使用自有模型（管理员）',
+    'adminSelfModelNotConfigured': '服务器未配置自有模型',
+    'adminSelfModelUnreachable': '自有模型的电脑已关机，在此期间使用默认模型',
+    'adminSelfModelModelMissing': '电脑已开机，但模型尚未下载',
+    'adminSelfModelReady': '{model} 已就绪。开启后你的游戏 AI 将使用此模型',
+    'adminSelfModelExtras': '图像 {image} · 语音 {voice}',
+    'adminSelfModelStateReady': '已就绪',
+    'adminSelfModelStateOff': '已关闭',
+    'adminSelfModelStateNotSet': '未设置',
     'profileUsageSubtitle': '每日AI功能使用限额状态',
     'profileTransactionsTitle': '交易记录',
     'profileTransactionsSubtitle': '金币、宝石、购买记录',

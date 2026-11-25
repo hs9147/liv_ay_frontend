@@ -14,6 +14,7 @@ import 'core/app_globals.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/image_styles_provider.dart';
 import 'providers/locale_provider.dart';
+import 'providers/self_model_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/auth_screen.dart';
 import 'services/deep_link_service.dart';
@@ -66,6 +67,8 @@ class LivAyApp extends ConsumerWidget {
     ref.read(imageStylesProvider);
     final locale = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
+    // 어드민 '자체 모델 사용' 저장값을 앱 시작 때 ApiClient에 올린다
+    ref.read(selfModelProvider);
     return MaterialApp(
       title: 'Liv_ay',
       navigatorKey: navigatorKey,

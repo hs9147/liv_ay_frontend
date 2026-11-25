@@ -4,6 +4,7 @@ import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
+import '../widgets/admin_self_model_tile.dart';
 import '../widgets/common_app_bar_actions.dart';
 import 'linked_accounts_screen.dart';
 import 'profile_screen.dart';
@@ -103,6 +104,7 @@ class MypageMenu extends ConsumerWidget {
             ),
           ),
           Divider(color: context.colors.divider, height: 1),
+          const AdminSelfModelTile(),
           _buildMenuItem(
             context,
             icon: Icons.support_agent_outlined,

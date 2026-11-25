@@ -78,6 +78,19 @@ void main() {
     );
   });
 
+  test('어드민 자체 모델 설정이 켜졌을 때만 X-Livay-Self-Model 헤더가 붙는다', () async {
+    final adapter = _FakeAdapter((_) async => _json({}, 200));
+    final client = buildClient(adapter);
+    addTearDown(() => ApiClient.useSelfModel = false);
+
+    await client.get('/auth/me');
+    ApiClient.useSelfModel = true;
+    await client.post('/game/next', data: {});
+
+    expect(adapter.requests[0].headers.containsKey('X-Livay-Self-Model'), isFalse);
+    expect(adapter.requests[1].headers['X-Livay-Self-Model'], '1');
+  });
+
   test('Idempotency-Key는 AI 과금 POST 경로에만 주입된다', () async {
     final adapter = _FakeAdapter((_) async => _json({}, 200));
     final client = buildClient(adapter);

@@ -177,6 +177,10 @@ class ApiClient {
   final Dio _dio;
   final FirebaseAuth _auth;
 
+  /// 어드민 설정 '자체 모델 사용'. 켜져 있으면 요청마다 X-Livay-Self-Model: 1을 싣는다.
+  /// 서버는 어드민 요청에서만 이 헤더를 따른다(selfModelProvider가 값을 맞춘다).
+  static bool useSelfModel = false;
+
   // dio/auth는 테스트에서 모킹 주입용. 앱 코드는 인자 없이 생성한다.
   ApiClient({Dio? dio, FirebaseAuth? auth})
     : _dio =
@@ -202,6 +206,7 @@ class ApiClient {
           final token = await user.getIdToken();
           options.headers['Authorization'] = 'Bearer $token';
         }
+        if (useSelfModel) options.headers['X-Livay-Self-Model'] = '1';
         // ZIP/GLB 같은 바이너리 계약은 호출자가 지정한 MIME을 유지한다.
         options.headers.putIfAbsent(Headers.contentTypeHeader, () => 'application/json');
         if (options.method == 'POST' && _isIdempotentPath(options.path)) {
@@ -522,6 +527,10 @@ class ApiClient {
       await _post('/auth/claim-monthly-gem');
   Future<Map<String, dynamic>> getUsage() async => await _get('/auth/usage');
 
+  /// 자체 모델(Ollama) 상태. 어드민이 아니면 403(ApiException).
+  Future<Map<String, dynamic>> getSelfModelStatus() async =>
+      await _get('/admin/self-model');
+
   Future<List<String>> getTrendingSearches({int size = 100}) async {
     final res = await _get('/content/search/trending', query: {'size': size});
     return (res['queries'] as List?)?.cast<String>() ?? [];
@@ -638,6 +647,7 @@ class ApiClient {
     final request = http.Request('POST', url);
     request.headers['Content-Type'] = 'application/json';
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (useSelfModel) request.headers['X-Livay-Self-Model'] = '1';
     request.body = jsonEncode(data);
 
     final client = http.Client();
