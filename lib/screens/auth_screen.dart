@@ -48,9 +48,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   void initState() {
     super.initState();
     // 1. GoogleSignIn 초기화 (서버/웹 클라이언트 ID 등록)
-    GoogleSignIn.instance.initialize(
-      serverClientId: '131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com', // Firebase / GCP 웹 클라이언트 ID
-    );
+    // 웹은 구글 로그인 버튼이 없고, 웹 플러그인은 serverClientId가 아니라 clientId를 요구해
+    // 초기화하면 시작하자마자 예외가 난다. 그래서 모바일에서만 초기화한다.
+    if (!kIsWeb) {
+      GoogleSignIn.instance.initialize(
+        serverClientId: '131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com', // Firebase / GCP 웹 클라이언트 ID
+      );
+    }
     _initAutoLogin();
   }
 
