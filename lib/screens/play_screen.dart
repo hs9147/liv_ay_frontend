@@ -14,6 +14,7 @@ import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import '../widgets/media_gen_confirm.dart';
 import 'store_screen.dart';
 
 enum _Entry { start, resume, join }
@@ -249,33 +250,12 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
 
   // ── 장면 그림·영상 ─────────────────────────────────────
 
-  Future<bool> _confirmMedia(String cost, String title) async {
-    final l10n = AppLocalizations.of(context);
-    return await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(title),
-            content: Text(l10n.gameMediaGenConfirmContent(cost)),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.confirm),
-              ),
-            ],
-          ),
-        ) ??
-        false;
-  }
-
   Future<void> _generateMedia({required bool video}) async {
     final l10n = AppLocalizations.of(context);
-    if (!await _confirmMedia(
-      video ? '10💎' : '2💎',
-      video ? l10n.gameVideoGenTitle : l10n.gameImageGenTitle,
+    if (!await confirmMediaGen(
+      context,
+      cost: video ? '10💎' : '2💎',
+      title: video ? l10n.gameVideoGenTitle : l10n.gameImageGenTitle,
     ))
       return;
     setState(() => video ? _genVideo = true : _genImage = true);

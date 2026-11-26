@@ -11,6 +11,7 @@ import '../models/play.dart';
 import '../providers/image_styles_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/fullscreen_media_overlay.dart';
+import '../widgets/media_gen_confirm.dart';
 import 'store_screen.dart';
 
 /// 원문으로 만들기 — 원문을 올리면 서버가 원작 도서관을 짓는다.
@@ -115,6 +116,13 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
   /// 표지('cover') 또는 인물 초상화(character_id)를 그린다.
   Future<void> _draw(String target) async {
     final l10n = AppLocalizations.of(context);
+    final cover = target == 'cover';
+    if (!await confirmMediaGen(
+      context,
+      cost: '1💎',
+      title: cover ? l10n.canonCoverGenerate : l10n.canonPortraitRedraw,
+    )) return;
+    if (!mounted) return;
     setState(() => _drawing = target);
     try {
       final res = target == 'cover'
