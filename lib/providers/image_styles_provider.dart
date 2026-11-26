@@ -38,6 +38,8 @@ String styleLabel(AppLocalizations l10n, String? id) {
       return l10n.gameStyleSemiRealistic;
     case 'realistic':
       return l10n.gameStyleRealistic;
+    case 'real_anime':
+      return l10n.gameStyleRealAnime;
     case 'diorama':
       return l10n.gameStyleDiorama;
     case 'game_cg':

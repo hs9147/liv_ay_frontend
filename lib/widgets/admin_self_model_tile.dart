@@ -76,6 +76,7 @@ class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
   String _styleLabel(AppLocalizations l10n, String style) => switch (style) {
     'realistic' => l10n.gameStyleRealistic,
     'semi_realistic' => l10n.gameStyleSemiRealistic,
+    'real_anime' => l10n.gameStyleRealAnime,
     _ => l10n.gameStyleAnime,
   };
 

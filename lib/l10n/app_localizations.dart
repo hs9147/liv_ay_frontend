@@ -788,6 +788,7 @@ class AppLocalizations {
   String get gameStyleWebtoon => _t('gameStyleWebtoon');
   String get gameStyleSemiRealistic => _t('gameStyleSemiRealistic');
   String get gameStyleRealistic => _t('gameStyleRealistic');
+  String get gameStyleRealAnime => _t('gameStyleRealAnime');
   String get gameStyleComics => _t('gameStyleComics');
   String get gameStyleDiorama => _t('gameStyleDiorama');
   String get gameStyleGameCg => _t('gameStyleGameCg');
@@ -1948,6 +1949,7 @@ class AppLocalizations {
     'gameStyleWebtoon': '웹툰',
     'gameStyleSemiRealistic': '세미리얼',
     'gameStyleRealistic': '리얼',
+    'gameStyleRealAnime': '리얼애니',
     'gameStyleComics': '코믹스',
     'gameStyleDiorama': '회화',
     'gameStyleGameCg': '게임CG',
@@ -3546,6 +3548,7 @@ class AppLocalizations {
     'gameStyleWebtoon': 'Webtoon',
     'gameStyleSemiRealistic': 'Semi-Realistic',
     'gameStyleRealistic': 'Realistic',
+    'gameStyleRealAnime': 'Real anime',
     'gameStyleComics': 'Comics',
     'gameStyleDiorama': 'Painting',
     'gameStyleGameCg': 'Game CG',
@@ -5179,6 +5182,7 @@ class AppLocalizations {
     'gameStyleWebtoon': 'ウェブトゥーン',
     'gameStyleSemiRealistic': 'セミリアル',
     'gameStyleRealistic': 'リアル',
+    'gameStyleRealAnime': 'リアルアニメ',
     'gameStyleComics': 'アメコミ',
     'gameStyleDiorama': '絵画',
     'gameStyleGameCg': 'ゲームCG',
@@ -6771,6 +6775,7 @@ class AppLocalizations {
     'gameStyleWebtoon': '漫画',
     'gameStyleSemiRealistic': '半写实',
     'gameStyleRealistic': '写实',
+    'gameStyleRealAnime': '写实动漫',
     'gameStyleComics': '美式漫画',
     'gameStyleDiorama': '绘画',
     'gameStyleGameCg': '游戏CG',
