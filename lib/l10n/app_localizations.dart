@@ -700,6 +700,8 @@ class AppLocalizations {
   String get storeExchangeInvalidAmount => _t('storeExchangeInvalidAmount');
   String get storeExchangeSuccess => _t('storeExchangeSuccess');
   String get storeExchangeFailed => _t('storeExchangeFailed');
+  String storeExchangeConfirm(String gem, String coin) =>
+      _f('storeExchangeConfirm', {'gem': gem, 'coin': coin});
   String get storeNoProducts => _t('storeNoProducts');
   String get storeNoShopItems => _t('storeNoShopItems');
   String get storeShopItemOwned => _t('storeShopItemOwned');
@@ -1863,6 +1865,7 @@ class AppLocalizations {
     'storeExchangeInvalidAmount': '올바른 젬 수량을 입력해 주세요.',
     'storeExchangeSuccess': '교환 완료!',
     'storeExchangeFailed': '교환에 실패했습니다.',
+    'storeExchangeConfirm': '{gem} 젬을 코인 {coin}개로 교환합니다.\n교환한 젬은 되돌릴 수 없습니다.\n계속하시겠습니까?',
     'storeNoProducts': '현재 구매 가능한 상품이 없습니다.',
     'storeNoShopItems': '상품이 없습니다.',
     'storeShopItemOwned': '보유 중',
@@ -3453,6 +3456,7 @@ class AppLocalizations {
     'storeExchangeInvalidAmount': 'Please enter a valid gem amount.',
     'storeExchangeSuccess': 'Exchange complete!',
     'storeExchangeFailed': 'Exchange failed.',
+    'storeExchangeConfirm': 'Exchange {gem} gems for {coin} coins.\nExchanged gems cannot be returned.\nContinue?',
     'storeNoProducts': 'No products available.',
     'storeNoShopItems': 'No items available.',
     'storeShopItemOwned': 'Owned',
@@ -5088,6 +5092,7 @@ class AppLocalizations {
     'storeExchangeInvalidAmount': '有効なジェム数を入力してください。',
     'storeExchangeSuccess': '交換完了！',
     'storeExchangeFailed': '交換に失敗しました。',
+    'storeExchangeConfirm': '{gem}ジェムをコイン{coin}枚に交換します。\n交換したジェムは戻せません。\n続けますか？',
     'storeNoProducts': '利用可能な商品がありません。',
     'storeNoShopItems': '利用可能なアイテムがありません。',
     'storeShopItemOwned': '所持済み',
@@ -6676,6 +6681,7 @@ class AppLocalizations {
     'storeExchangeInvalidAmount': '请输入有效的宝石数量。',
     'storeExchangeSuccess': '兑换完成！',
     'storeExchangeFailed': '兑换失败。',
+    'storeExchangeConfirm': '将 {gem} 宝石兑换为 {coin} 金币。\n兑换后的宝石无法退回。\n是否继续？',
     'storeNoProducts': '暂无可用商品。',
     'storeNoShopItems': '暂无可用物品。',
     'storeShopItemOwned': '已拥有',

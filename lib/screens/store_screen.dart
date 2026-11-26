@@ -25,6 +25,7 @@ class StoreScreen extends ConsumerStatefulWidget {
 
 class _StoreScreenState extends ConsumerState<StoreScreen>
     with SingleTickerProviderStateMixin {
+  static const _gemToCoinRate = 50; // 서버 credit_engine의 교환 비율과 같다
   // 카테고리 탭(UI세트/효과음세트/BGM세트/캐릭터BGM/음성컨셉) 노출 여부
   static const bool _showCategoryTabs = false;
 
@@ -209,6 +210,26 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
       );
       return;
     }
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.colors.dialogBg,
+        title: Text(l10n.storeExchangeButton, style: TextStyle(color: ctx.colors.textPrimary)),
+        content: Text(
+          l10n.storeExchangeConfirm('$amount', '${amount * _gemToCoinRate}'),
+          style: TextStyle(color: ctx.colors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel, style: TextStyle(color: ctx.colors.textTertiary)),
+          ),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
     try {
       final res = await apiClient.convertGemToCoin(amount);
       _gemExchangeCtrl.clear();
