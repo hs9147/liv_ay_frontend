@@ -1,4 +1,5 @@
 import '../core/chapter_label.dart';
+import '../widgets/chapter_picker.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -452,7 +453,18 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
           child: Text(_status['overview'] as String, style: TextStyle(color: context.colors.textSecondary)),
         ),
       Row(children: [
-        Expanded(child: Text('${l10n.playStartChapter}: ${chapterLabel(l10n, start, chapters, chapterTitlesOf(_status))}')),
+        Expanded(
+          child: InkWell(
+            onTap: _busy
+                ? null
+                : () async {
+                    final picked = await pickChapter(context,
+                        current: start, chapters: chapters, titles: chapterTitlesOf(_status));
+                    if (picked != null && picked != start) await _setStart(picked);
+                  },
+            child: Text('${l10n.playStartChapter}: ${chapterLabel(l10n, start, chapters, chapterTitlesOf(_status))}'),
+          ),
+        ),
         IconButton(onPressed: start > 1 && !_busy ? () => _setStart(start - 1) : null, icon: const Icon(Icons.remove)),
         IconButton(
             onPressed: start < chapters && !_busy ? () => _setStart(start + 1) : null, icon: const Icon(Icons.add)),

@@ -1,4 +1,5 @@
 import '../core/chapter_label.dart';
+import '../widgets/chapter_picker.dart';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -513,8 +514,21 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  '${l10n.playStartChapter}: ${chapterLabel(l10n, _startChapter, _chapters, _chapterTitles)}',
+                child: InkWell(
+                  onTap: () async {
+                    final picked = await pickChapter(
+                      context,
+                      current: _startChapter,
+                      chapters: _chapters,
+                      titles: _chapterTitles,
+                    );
+                    if (picked != null && mounted) {
+                      setState(() => _startChapter = picked);
+                    }
+                  },
+                  child: Text(
+                    '${l10n.playStartChapter}: ${chapterLabel(l10n, _startChapter, _chapters, _chapterTitles)}',
+                  ),
                 ),
               ),
               IconButton(
