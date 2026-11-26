@@ -329,25 +329,25 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       child: Row(
         children: [
           PopupMenuButton<String>(
-            tooltip: styleLabel(l10n, _style),
+            tooltip: selectedStyleLabel(l10n, _style, styles),
             initialValue: _style,
             onSelected: (v) => setState(() => _style = v),
             itemBuilder: (_) => [
               for (final st
                   in (styles.isEmpty
-                      ? const [
+                      ? const <Map<String, dynamic>>[
                           {'id': 'anime'},
                         ]
                       : styles))
                 PopupMenuItem(
                   value: '${st['id']}',
-                  child: Text(styleLabel(l10n, '${st['id']}')),
+                  child: Text(styleItemLabel(l10n, st)),
                 ),
             ],
             child: Chip(
               avatar: const Icon(Icons.palette_outlined, size: 16),
               label: Text(
-                styleLabel(l10n, _style),
+                selectedStyleLabel(l10n, _style, styles),
                 style: const TextStyle(fontSize: 12),
               ),
             ),

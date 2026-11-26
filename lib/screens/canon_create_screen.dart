@@ -166,9 +166,9 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
                   Text(l10n.ugcCoverGenStyleLabel, style: TextStyle(color: ctx.colors.textSecondary, fontSize: 13)),
                   const SizedBox(height: 10),
                   Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final st in (styles.isEmpty ? const [{'id': 'anime'}] : styles))
+                    for (final st in (styles.isEmpty ? const <Map<String, dynamic>>[{'id': 'anime'}] : styles))
                       ChoiceChip(
-                        label: Text(styleLabel(l10n, '${st['id']}')),
+                        label: Text(styleItemLabel(l10n, st)),
                         selected: style == '${st['id']}',
                         selectedColor: ctx.colors.accent,
                         onSelected: (_) => setSheet(() => style = '${st['id']}'),
@@ -305,16 +305,16 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
   Widget _stylePicker(AppLocalizations l10n) {
     final styles = ref.watch(imageStylesProvider).value ?? const [];
     return PopupMenuButton<String>(
-      tooltip: styleLabel(l10n, _style),
+      tooltip: selectedStyleLabel(l10n, _style, styles),
       initialValue: _style,
       onSelected: (v) => setState(() => _style = v),
       itemBuilder: (_) => [
-        for (final st in (styles.isEmpty ? const [{'id': 'anime'}] : styles))
-          PopupMenuItem(value: '${st['id']}', child: Text(styleLabel(l10n, '${st['id']}'))),
+        for (final st in (styles.isEmpty ? const <Map<String, dynamic>>[{'id': 'anime'}] : styles))
+          PopupMenuItem(value: '${st['id']}', child: Text(styleItemLabel(l10n, st))),
       ],
       child: Chip(
         avatar: const Icon(Icons.palette_outlined, size: 16),
-        label: Text(styleLabel(l10n, _style), style: const TextStyle(fontSize: 12)),
+        label: Text(selectedStyleLabel(l10n, _style, styles), style: const TextStyle(fontSize: 12)),
       ),
     );
   }
