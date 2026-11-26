@@ -121,10 +121,10 @@ void main() {
     final client = buildClient(adapter);
 
     await client.post(
-        'https://liv-ay-media-api.run.app/api/v1/game/generate/image',
+        'https://liv-ay-media-api.run.app/api/v1/content/generate/cover',
         data: {});
     await client.post(
-        'https://liv-ay-media-api.run.app/api/v1/image/generate/character',
+        'https://liv-ay-media-api.run.app/api/v1/audio/bgm/generate',
         data: {});
     // 과금이 없는 미디어 경로에는 붙지 않는다 — 캐시할 이유가 없다.
     await client.post(

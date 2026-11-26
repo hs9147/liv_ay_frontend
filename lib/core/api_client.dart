@@ -42,7 +42,7 @@ extension ApiExceptionL10n on ApiException {
 // 같은 키로 즉시 1회 재시도해도 AI 재호출이나 과금 중복이 발생하지 않는다.
 /// 요청 경로에서 `/api/v1` 앞부분을 떼어 낸다.
 ///
-/// media 호출은 **절대 URL**이다(`https://…/api/v1/image/generate/character`) —
+/// media 호출은 **절대 URL**이다(`https://…/api/v1/content/generate/cover`) —
 /// Dio가 baseUrl 대신 그것을 쓰게 하려면 그래야 한다. 그러면 아래 경로 대조가
 /// 전부 빗나가고 **Idempotency-Key가 조용히 안 붙는다.** 그 순간 재시도 한 번에
 /// 보석이 두 번 빠지고, 요청은 둘 다 200이라 아무 데서도 실패가 안 난다.
@@ -56,10 +56,6 @@ bool _isIdempotentPath(String rawPath) {
   final path = _relativePath(rawPath);
   const exact = {
     '/play/turn',
-    '/game/generate/image',
-    '/game/generate/video',
-    '/image/generate/character',
-    '/image/generate/character/closeup',
     '/content/generate/cover',
     '/audio/bgm/generate',
   };
@@ -727,12 +723,6 @@ class ApiClient {
   // ==========================================
   Future<Map<String, dynamic>> getImageStyles() async =>
       await _mediaGet('/image/styles');
-  Future<Map<String, dynamic>> generateImage(
-    Map<String, dynamic> request,
-  ) async => await _mediaPost('/image/generate/character', data: request);
-  Future<Map<String, dynamic>> generateCharacterCloseup(
-    Map<String, dynamic> request,
-  ) async => await _mediaPost('/image/generate/character/closeup', data: request);
 
   // ==========================================
   // 4.5 BGM API
@@ -740,16 +730,6 @@ class ApiClient {
   Future<Map<String, dynamic>> getThemeBgmPrompt(
     String contentId,
   ) async => await _mediaPost('/audio/bgm/prompt/theme', data: {'content_id': contentId});
-
-  Future<Map<String, dynamic>> getCharacterBgmPrompt({
-    required String contentId,
-    required String characterId,
-    required String emotion,
-  }) async => await _mediaPost('/audio/bgm/prompt/character', data: {
-        'content_id': contentId,
-        'character_id': characterId,
-        'emotion': emotion,
-      });
 
   Future<Map<String, dynamic>> generateBgm({
     required String contentId,
