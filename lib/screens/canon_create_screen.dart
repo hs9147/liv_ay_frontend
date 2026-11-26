@@ -277,6 +277,31 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
     }
   }
 
+  /// 초상화를 크게 보여 주고, 원하면 다시 그린다.
+  Future<void> _previewPortrait(CanonCard c) async {
+    final l10n = AppLocalizations.of(context);
+    final redraw = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.cardBg,
+        title: Text(c.name),
+        content: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.network(_portraits[c.characterId]!, fit: BoxFit.contain),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.brush_outlined, size: 18),
+            label: Text('${l10n.canonPortraitRedraw} (1💎)'),
+          ),
+        ],
+      ),
+    );
+    if (redraw == true) await _draw(c.characterId);
+  }
+
   Widget _stylePicker(AppLocalizations l10n) {
     final styles = ref.watch(imageStylesProvider).value ?? const [];
     return PopupMenuButton<String>(
@@ -463,12 +488,24 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
       for (final c in _cards)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(
-            backgroundColor: context.colors.cardBg,
-            backgroundImage: (_portraits[c.characterId] ?? '').startsWith('http')
-                ? NetworkImage(_portraits[c.characterId]!)
-                : null,
-            child: (_portraits[c.characterId] ?? '').startsWith('http') ? null : Text(c.name.characters.first),
+          // 초상화가 비어 있으면 눌러서 그리고, 있으면 크게 보며 다시 그린다
+          leading: GestureDetector(
+            onTap: _drawing != null
+                ? null
+                : () => (_portraits[c.characterId] ?? '').startsWith('http')
+                    ? _previewPortrait(c)
+                    : _draw(c.characterId),
+            child: CircleAvatar(
+              backgroundColor: context.colors.cardBg,
+              backgroundImage: (_portraits[c.characterId] ?? '').startsWith('http')
+                  ? NetworkImage(_portraits[c.characterId]!)
+                  : null,
+              child: _drawing == c.characterId
+                  ? _spinner()
+                  : (_portraits[c.characterId] ?? '').startsWith('http')
+                      ? null
+                      : Text(c.name.characters.first),
+            ),
           ),
           title: Text(c.name + (c.aliases.isEmpty ? '' : ' (${c.aliases.take(3).join(', ')})'),
               style: TextStyle(color: context.colors.textPrimary)),
@@ -477,14 +514,7 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: context.colors.textTertiary, fontSize: 12)),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(
-              tooltip: '${l10n.canonPortraitRedraw} 1💎',
-              onPressed: _drawing != null ? null : () => _draw(c.characterId),
-              icon: _drawing == c.characterId ? _spinner() : const Icon(Icons.brush_outlined, size: 18),
-            ),
-            const Icon(Icons.edit, size: 18),
-          ]),
+          trailing: const Icon(Icons.edit, size: 18),
           onTap: () => _editCard(c),
         ),
     ];
