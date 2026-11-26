@@ -56,8 +56,6 @@ bool _isIdempotentPath(String rawPath) {
   final path = _relativePath(rawPath);
   const exact = {
     '/play/turn',
-    '/game/next',
-    '/game/hint',
     '/game/generate/image',
     '/game/generate/video',
     '/image/generate/character',
@@ -65,9 +63,7 @@ bool _isIdempotentPath(String rawPath) {
     '/content/generate/cover',
     '/audio/bgm/generate',
   };
-  if (exact.contains(path)) return true;
-  return path.startsWith('/multi/') &&
-      (path.endsWith('/next') || path.endsWith('/solo'));
+  return exact.contains(path);
 }
 
 // 멱등성 키에 uid를 접두해 유저 단위로 네임스페이스한다.
@@ -572,59 +568,6 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getContentDetail(String id) async =>
       await _get('/content/$id');
-  Future<Map<String, dynamic>> getMyContentDetail(String id) async =>
-      await _get('/content/me/$id');
-  Future<Map<String, dynamic>> saveContentDraft(
-    Map<String, dynamic> data,
-  ) async => await _post('/content/draft', data: data);
-  Future<Map<String, dynamic>> createContent(Map<String, dynamic> data) async =>
-      await _post('/content', data: data);
-  Future<void> saveContentSnapshot(String contentId) async =>
-      await _post('/content/$contentId/snapshot');
-  Future<Map<String, dynamic>> restoreContentSnapshot(String contentId) async =>
-      await _post('/content/$contentId/restore-snapshot');
-  Future<Map<String, dynamic>> deleteEpisode(
-    String contentId,
-    String episodeId,
-  ) async {
-    final res = await _dio.delete('/content/$contentId/episodes/$episodeId');
-    return res.data as Map<String, dynamic>;
-  }
-
-  Future<Map<String, dynamic>> extractContentStructure(
-    Map<String, dynamic> data,
-  ) async => await _post('/content/extract-structure', data: data);
-
-  /// 유료 추출 시작 (백그라운드) — 젬 2개 소모.
-  /// 서버가 즉시 content_id만 반환하고 연결을 닫으므로 Cloud Run 요청
-  /// timeout의 영향을 받지 않는다. 실제 진행 상황은 [pollExtractionProgress]로
-  /// 롱폴링 조회한다.
-  Future<String> startContentStructureExtraction(
-    Map<String, dynamic> data,
-  ) async {
-    final res = await _post('/content/extract-structure-async', data: data);
-    return res['content_id'] as String;
-  }
-
-  /// [startContentStructureExtraction]으로 시작한 추출의 진행 상황을 롱폴링으로
-  /// 조회한다. 서버가 값이 바뀌거나 완료될 때까지 최대한 연결을 유지하다가
-  /// 응답하므로, 매 호출 사이 대기 없이 바로 이어서 호출하면 된다. 이 호출이
-  /// 타임아웃되거나 실패해도 그냥 다시 호출하면 된다(멱등). result 또는 error를
-  /// 받을 때까지 호출자가 반복 호출해야 한다.
-  Future<Map<String, dynamic>> pollExtractionProgress(
-    String contentId, {
-    int sinceSeq = -1,
-  }) async {
-    final res = await _get(
-      '/content/$contentId/extraction/progress',
-      query: {'since_seq': sinceSeq},
-    );
-    return res as Map<String, dynamic>;
-  }
-
-  /// 진행 중인 상세 추출 취소 요청 (AI 호출 도중에는 다음 단계 경계에서 중단됨)
-  Future<void> cancelExtraction(String contentId) async =>
-      await _post('/content/$contentId/extraction/cancel');
 
   Stream<Map<String, dynamic>> generateEpisodeStream(
     Map<String, dynamic> data,
@@ -720,31 +663,12 @@ class ApiClient {
 
   Future<Map<String, dynamic>> evaluateContent(String id) async =>
       await _post('/content/$id/evaluate');
-  Future<Map<String, dynamic>> whatifEvents(String id, String changeRequest) async =>
-      await _post('/content/$id/whatif/events', data: {'change_request': changeRequest});
-  Future<Map<String, dynamic>> whatifStory(String id) async =>
-      await _post('/content/$id/whatif/story');
-  Future<Map<String, dynamic>> writeSequel(String id, String sequelRequest) async =>
-      await _post('/content/$id/sequel', data: {'sequel_request': sequelRequest});
+
   Future<Map<String, dynamic>> publishContent(String id) async =>
       await _post('/content/$id/publish');
   Future<Map<String, dynamic>> registerContent(String id) async =>
       await _post('/content/$id/register');
-  Future<Map<String, dynamic>> mergeCharacters(
-    String contentId, {
-    required String charAId,
-    required String charBId,
-  }) async => await _post(
-    '/content/$contentId/characters/merge',
-    data: {'char_a_id': charAId, 'char_b_id': charBId},
-  );
-  Future<List<Map<String, dynamic>>> getCharacterMergeCandidates(
-    String contentId,
-  ) async {
-    final res = await _get('/content/$contentId/characters/merge-candidates');
-    final list = (res as Map<String, dynamic>)['candidates'] as List? ?? [];
-    return list.cast<Map<String, dynamic>>();
-  }
+
   Future<Map<String, dynamic>> unpublishContent(String contentId) async {
     final resp = await _dio.post('/content/$contentId/unpublish');
     return resp.data as Map<String, dynamic>;
@@ -786,11 +710,6 @@ class ApiClient {
     return res as Map<String, dynamic>? ?? {};
   }
 
-  Future<Map<String, dynamic>> duplicateContent(String id) async {
-    final res = await _post('/content/$id/duplicate');
-    return res as Map<String, dynamic>? ?? {};
-  }
-
   Future<Map<String, dynamic>> updateContent(
     String contentId,
     Map<String, dynamic> data,
@@ -802,123 +721,6 @@ class ApiClient {
   // ==========================================
   // 3. Game API (핵심)
   // ==========================================
-  Future<Map<String, dynamic>> startGame(
-    String contentId,
-    int slot, {
-    bool isMyContent = false,
-  }) async {
-    return await _post(
-      '/game/start',
-      data: {
-        'content_id': contentId,
-        'slot': slot,
-        if (isMyContent) 'is_my_content': true,
-      },
-    );
-  }
-
-  Stream<Map<String, dynamic>> startGameStream(
-    String contentId,
-    int slot, {
-    bool isMyContent = false,
-  }) => _postEventStream('/game/start-stream', {
-    'content_id': contentId,
-    'slot': slot,
-    if (isMyContent) 'is_my_content': true,
-  });
-
-  /// 싱글플레이 시작 직후 이름 선택 반영 (nickname|character|custom, custom은 1젬).
-  Future<Map<String, dynamic>> setPlayerName(
-    String sessionId,
-    String nameChoice, {
-    String? customName,
-  }) async {
-    return await _post(
-      '/game/sessions/$sessionId/name',
-      data: {
-        'name_choice': nameChoice,
-        if (customName != null) 'custom_name': customName,
-      },
-    );
-  }
-
-  Future<Map<String, dynamic>> nextTurn(
-    String sessionId, {
-    int? choiceId,
-    String? customText,
-  }) async {
-    return await _post(
-      '/game/next',
-      data: {
-        'session_id': sessionId,
-        'choice_id': choiceId,
-        'custom_text': customText,
-      },
-    );
-  }
-
-  Stream<Map<String, dynamic>> nextTurnStream(
-    String sessionId, {
-    int? choiceId,
-    String? customText,
-  }) => _postEventStream('/game/next-stream', {
-    'session_id': sessionId,
-    'choice_id': choiceId,
-    'custom_text': customText,
-  });
-
-  Future<Map<String, dynamic>> getGameSessions() async =>
-      await _get('/game/sessions');
-  Future<Map<String, dynamic>> deleteGameSession(String sessionId) async =>
-      await _delete('/game/sessions/$sessionId');
-
-  Future<Map<String, dynamic>> generateSceneImage({
-    String sessionId = '',
-    String instanceId = '',
-    String partyId = '',
-    required String sceneId,
-    String style = 'anime',
-  }) async => await _mediaPost(
-    '/game/generate/image',
-    data: {
-      'session_id': sessionId,
-      'instance_id': instanceId,
-      'party_id': partyId,
-      'scene_id': sceneId,
-      'style': style,
-    },
-  );
-
-  Future<Map<String, dynamic>> generateSceneVideo({
-    String sessionId = '',
-    String instanceId = '',
-    String partyId = '',
-    required String sceneId,
-    String style = 'anime',
-  }) async => await _mediaPost(
-    '/game/generate/video',
-    // 키프레임과 Kling 생성이 순차 실행되어 운영 실측 69~75초가 걸린다.
-    // 전역 60초를 쓰면 서버 성공 전에 앱이 재시도해 중복 생성·과금이 발생한다.
-    receiveTimeout: const Duration(seconds: 330),
-    data: {
-      'session_id': sessionId,
-      'instance_id': instanceId,
-      'party_id': partyId,
-      'scene_id': sceneId,
-      'style': style,
-    },
-  );
-
-  Future<Map<String, dynamic>> getChoiceHint(
-    String sessionId,
-    int choiceId,
-  ) async => await _post(
-    '/game/hint',
-    data: {'session_id': sessionId, 'choice_id': choiceId},
-  );
-
-  Future<Map<String, dynamic>> endGame(String sessionId) async =>
-      await _post('/game/end', data: {'session_id': sessionId});
 
   // ==========================================
   // 4. Image API
@@ -1156,251 +958,18 @@ class ApiClient {
   // ==========================================
 
   // ── Room ──────────────────────────────────────────
-  Future<Map<String, dynamic>> createRoom(Map<String, dynamic> data) async =>
-      await _post('/multi/room/create', data: data);
-
-  Future<List<dynamic>> getPublicRooms(String contentId) async {
-    final res = await _get('/multi/room/content/$contentId');
-    return (res as Map?)?['rooms'] as List? ?? [];
-  }
-
-  Future<Map<String, dynamic>> getRoom(String instanceId) async =>
-      await _get('/multi/room/$instanceId');
-
-  Future<Map<String, dynamic>> getSoloScene(String instanceId) async =>
-      await _get('/multi/$instanceId/solo-scene');
-
-  Future<Map<String, dynamic>> joinRoomByCode(String roomCode) async =>
-      await _post('/multi/room/join/code/$roomCode');
-
-  /// 방 참가자용 콘텐츠 상세 (비공개 콘텐츠 우회 조회, 성인 콘텐츠는 403)
-  Future<Map<String, dynamic>> getRoomContent(String instanceId) async =>
-      await _get('/multi/room/$instanceId/content');
-
-  Future<Map<String, dynamic>> joinRoomById(String instanceId) async =>
-      await _post('/multi/room/$instanceId/join');
-
-  Future<Map<String, dynamic>> startMultiGame(String instanceId) async =>
-      await _post('/multi/room/$instanceId/start');
-
-  Stream<Map<String, dynamic>> startMultiGameStream(String instanceId) =>
-      _postEventStream('/multi/room/$instanceId/start-stream', {});
 
   // ── Party ──────────────────────────────────────────
-  Future<Map<String, dynamic>> createParty(String instanceId) async =>
-      await _post('/multi/$instanceId/party/create');
-
-  Future<Map<String, dynamic>> toggleReady(
-    String instanceId,
-    String partyId,
-  ) async => await _post('/multi/$instanceId/party/$partyId/ready');
-
-  Future<Map<String, dynamic>> requestJoinParty(
-    String instanceId,
-    String partyId,
-  ) async => await _post('/multi/$instanceId/party/$partyId/join');
-
-  Future<Map<String, dynamic>> leaveParty(
-    String instanceId,
-    String partyId,
-  ) async => await _post('/multi/$instanceId/party/$partyId/leave');
-
-  Future<Map<String, dynamic>> leaveRoom(String instanceId) async =>
-      await _post('/multi/room/$instanceId/leave');
-
-  Future<Map<String, dynamic>> endMultiGame(String instanceId) async =>
-      await _delete('/multi/room/$instanceId');
-
-  Future<Map<String, dynamic>> getMultiNotifications(String instanceId) async =>
-      await _get('/multi/room/$instanceId/notifications');
-
-  Future<Map<String, dynamic>> getMultiUnreadCounts(
-    List<String> instanceIds,
-  ) async => await _post(
-    '/multi/notifications/unread-counts',
-    data: {'instance_ids': instanceIds},
-  );
-
-  Future<Map<String, dynamic>> renameRoom(
-    String instanceId,
-    String name,
-  ) async => await _post('/multi/$instanceId/rename', data: {'name': name});
-
-  Future<Map<String, dynamic>> renameParty(
-    String instanceId,
-    String partyId,
-    String name,
-  ) async => await _post(
-    '/multi/$instanceId/party/$partyId/rename',
-    data: {'name': name},
-  );
-
-  Future<Map<String, dynamic>> kickFromParty(
-    String instanceId,
-    String partyId,
-    String targetUid,
-  ) async => await _post('/multi/$instanceId/party/$partyId/kick/$targetUid');
-
-  Future<Map<String, dynamic>> toggleSoloMode(
-    String instanceId,
-    String partyId,
-  ) async => await _post('/multi/$instanceId/party/$partyId/solo');
-
-  Future<Map<String, dynamic>> selectMultiCharacter(
-    String instanceId,
-    String partyId,
-    String characterId,
-  ) async => await _post(
-    '/multi/$instanceId/party/$partyId/character',
-    data: {'character_id': characterId},
-  );
 
   // ── Vote ──────────────────────────────────────────
-  Future<Map<String, dynamic>> proposeExpel(
-    String instanceId,
-    String partyId,
-    String targetUid,
-  ) async =>
-      await _post('/multi/$instanceId/party/$partyId/vote/expel/$targetUid');
-
-  Future<Map<String, dynamic>> respondToVote(
-    String instanceId,
-    String partyId,
-    String voteId,
-    String response,
-  ) async => await _post(
-    '/multi/$instanceId/party/$partyId/vote/$voteId',
-    data: {'response': response},
-  );
 
   // ── Game Action ──────────────────────────────────
-  Future<Map<String, dynamic>> submitMultiAction(
-    String instanceId,
-    String partyId, {
-    int? choiceId,
-    String? customText,
-  }) async {
-    final body = <String, dynamic>{};
-    if (choiceId != null) body['choice_id'] = choiceId;
-    if (customText != null && customText.isNotEmpty)
-      body['custom_text'] = customText;
-    return await _post(
-      '/multi/$instanceId/party/$partyId/next',
-      data: body,
-    );
-  }
-
-  Stream<Map<String, dynamic>> submitMultiActionStream(
-    String instanceId,
-    String partyId, {
-    int? choiceId,
-    String? customText,
-  }) {
-    final body = <String, dynamic>{};
-    if (choiceId != null) body['choice_id'] = choiceId;
-    if (customText != null && customText.isNotEmpty)
-      body['custom_text'] = customText;
-    return _postEventStream(
-      '/multi/$instanceId/party/$partyId/next-stream',
-      body,
-    );
-  }
-
-  Future<Map<String, dynamic>> processMultiTimeout(
-    String instanceId,
-    String partyId,
-  ) async => await _post('/multi/$instanceId/party/$partyId/timeout');
 
   // ── Chat ──────────────────────────────────────────
-  Future<Map<String, dynamic>> sendPartyChat(
-    String instanceId,
-    String partyId,
-    String content,
-  ) async => await _post(
-    '/multi/$instanceId/party/$partyId/chat',
-    data: {'content': content},
-  );
-
-  Future<List<dynamic>> getPartyChat(
-    String instanceId,
-    String partyId, {
-    int limit = 50,
-    String? beforeId,
-  }) async {
-    final res = await _get(
-      '/multi/$instanceId/party/$partyId/chat',
-      query: {'limit': limit, if (beforeId != null) 'before_id': beforeId},
-    );
-    return (res as Map?)?['messages'] as List? ?? [];
-  }
-
-  Future<Map<String, dynamic>> sendDm(
-    String instanceId,
-    String targetUid,
-    String content,
-  ) async => await _post(
-    '/multi/$instanceId/dm',
-    data: {'target_uid': targetUid, 'content': content},
-  );
-
-  Future<List<dynamic>> getDm(
-    String instanceId,
-    String targetUid, {
-    int limit = 50,
-  }) async {
-    final res = await _get(
-      '/multi/$instanceId/dm/$targetUid',
-      query: {'limit': limit},
-    );
-    return (res as Map?)?['messages'] as List? ?? [];
-  }
-
-  /// 플레이 중 채팅/DM을 Firestore 리스너로 실시간으로 이미 봤을 때, 목록을
-  /// 다시 불러오지 않고 읽음 시각만 갱신한다. channel: "party" | "dm"
-  Future<void> markMessagesRead(String instanceId, String channel) async {
-    await _post('/multi/$instanceId/messages/read', data: {'channel': channel});
-  }
 
   // ── Party Media ─────────────────────────────────────────
-  Future<Map<String, dynamic>> sharePartyMedia(
-    String instanceId,
-    String partyId, {
-    required String url,
-    required String type,
-    String thumbnailUrl = '',
-  }) async => await _post(
-    '/multi/$instanceId/party/$partyId/media',
-    data: {'url': url, 'type': type, 'thumbnail_url': thumbnailUrl},
-  );
-
-  Future<List<dynamic>> getPartyMedia(
-    String instanceId,
-    String partyId, {
-    int limit = 50,
-  }) async {
-    final res = await _get(
-      '/multi/$instanceId/party/$partyId/media',
-      query: {'limit': limit},
-    );
-    return (res as Map?)?['media'] as List? ?? [];
-  }
 
   // ── 사용자 신고 ─────────────────────────────────────────
-  Future<Map<String, dynamic>> reportMultiUser(
-    String instanceId,
-    String reportedUid, {
-    String messageType = 'party',
-    List<Map<String, dynamic>> conversation = const [],
-    String reason = '',
-  }) async => await _post(
-    '/multi/$instanceId/report',
-    data: {
-      'reported_uid': reportedUid,
-      'message_type': messageType,
-      'conversation': conversation,
-      'reason': reason,
-    },
-  );
 
   // ── 고객센터 문의/신고 ───────────────────────────────────
   Future<Map<String, dynamic>> createSupportInquiry(
@@ -1435,8 +1004,6 @@ class ApiClient {
   }
 
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
-  String roomStreamUrl(String instanceId) =>
-      '$baseUrl/multi/room/$instanceId/stream';
 
   // ── 원작 도서관(canon) ───────────────────────────────────
   /// 원문을 올려 새 콘텐츠를 만든다. 도서관은 서버가 백그라운드로 짓는다(status: building).

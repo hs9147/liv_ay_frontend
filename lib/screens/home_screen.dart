@@ -474,20 +474,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  /// 내 작품 플레이(테스트 플레이) — 콘텐츠 상세에서 max_players를 확인해
-  /// 2명 이상이면 멀티 로비로, 그 외에는 단일 플레이로 진입.
+  /// 내 작품 플레이(테스트 플레이) — 인원은 시작 화면에서 고른다
   Future<void> _handleMyWorkPlay(String contentId, String title) async {
-    String coverImageUrl = '';
-    try {
-      final detail = await apiClient.getMyContentDetail(contentId);
-      final maxPlayers = (detail['max_players'] as int?) ?? 1;
-      coverImageUrl = detail['thumbnail_url'] as String? ?? '';
-      if (maxPlayers > 1) {
-        await _startMultiGame(contentId, title);
-        return;
-      }
-    } catch (_) {}
-    await _startNewGame(contentId, isMyContent: true, coverImageUrl: coverImageUrl);
+    await _startNewGame(contentId, isMyContent: true);
   }
 
   /// 함께하기 — 시작 화면에서 인원을 2명 이상으로 고르면 초대 코드가 생긴다
@@ -638,58 +627,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(AppLocalizations.of(context).homeGameDeleteFailed),
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _deletingSessionId = null;
-        });
-      }
-    }
-  }
-
-  Future<void> _confirmDeleteMultiSession(String instanceId, String title) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.colors.cardBg,
-        title: Text(
-          AppLocalizations.of(context).homeGameDeleteTitle,
-          style: TextStyle(color: context.colors.textPrimary),
-        ),
-        content: Text(
-          AppLocalizations.of(context).homeGameDeleteConfirm(title),
-          style: TextStyle(color: context.colors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              AppLocalizations.of(context).cancel,
-              style: TextStyle(color: context.colors.textTertiary),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              AppLocalizations.of(context).delete,
-              style: TextStyle(color: context.colors.error),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    setState(() {
-      _deletingSessionId = instanceId;
-    });
-    try {
-      await apiClient.endMultiGame(instanceId);
-      if (mounted) ref.invalidate(gameSessionsProvider);
-    } catch (_) {
-      // 인스턴스가 이미 없는 경우에도 목록 새로고침
-      if (mounted) ref.invalidate(gameSessionsProvider);
     } finally {
       if (mounted) {
         setState(() {
@@ -1333,9 +1270,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             GestureDetector(
-              onTap: () => instanceId != null && instanceId.isNotEmpty
-                  ? _confirmDeleteMultiSession(instanceId, title)
-                  : _confirmDeleteSession(sessionId, title),
+              onTap: () => _confirmDeleteSession(sessionId, title),
               child: Padding(
                 padding: const EdgeInsets.all(4.0),
                 child: (_deletingSessionId == sessionId || (instanceId != null && _deletingSessionId == instanceId))

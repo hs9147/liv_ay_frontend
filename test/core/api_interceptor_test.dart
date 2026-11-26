@@ -85,7 +85,7 @@ void main() {
 
     await client.get('/auth/me');
     ApiClient.useSelfModel = true;
-    await client.post('/game/next', data: {});
+    await client.post('/play/turn', data: {});
 
     expect(adapter.requests[0].headers.containsKey('X-Livay-Self-Model'), isFalse);
     expect(adapter.requests[1].headers['X-Livay-Self-Model'], '1');
@@ -95,7 +95,7 @@ void main() {
     final adapter = _FakeAdapter((_) async => _json({}, 200));
     final client = buildClient(adapter);
 
-    await client.post('/game/next', data: {});
+    await client.post('/play/turn', data: {});
     await client.post('/auth/register', data: {});
     await client.post('/audio/bgm/generate', data: {});
 
@@ -135,21 +135,13 @@ void main() {
     expect(adapter.requests[2].headers['Idempotency-Key'], isNull);
   });
 
-  test('비디오 생성은 Cloud Run 제한보다 긴 전용 receive timeout을 쓴다', () async {
-    final adapter = _FakeAdapter(
-      (_) async => _json({
-        'video_url': 'https://media.test/video.mp4',
-        'thumbnail_url': 'https://media.test/thumb.webp',
-      }, 200),
-    );
+  test('초상화·목소리 생성은 긴 전용 receive timeout을 쓴다', () async {
+    final adapter = _FakeAdapter((_) async => _json({'status': 'ready'}, 200));
     final client = buildClient(adapter);
 
-    await client.generateSceneVideo(sceneId: 'scene-1');
+    await client.ensureCanonMedia('c1', 'ch1');
 
-    expect(
-      adapter.requests.single.receiveTimeout,
-      const Duration(seconds: 330),
-    );
+    expect(adapter.requests.single.receiveTimeout, const Duration(seconds: 180));
   });
 
   test('네트워크 오류 시 같은 Idempotency-Key로 1회 자동 재시도한다', () async {
@@ -161,7 +153,7 @@ void main() {
     });
     final client = buildClient(adapter);
 
-    final res = await client.post('/game/next', data: {});
+    final res = await client.post('/play/turn', data: {});
 
     expect(res.statusCode, 200);
     expect(adapter.requests, hasLength(2));

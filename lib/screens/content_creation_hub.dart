@@ -304,8 +304,6 @@ Future<void> _onNewContent() async {
                                     _confirmPublish(context, id, title);
                                   } else if (action == 'copy') {
                                     _copyLink(context, id, maxPlayers);
-                                  } else if (action == 'duplicate') {
-                                    _duplicateContent(context, id: id, title: title);
                                   } else if (action == 'delete') {
                                     _confirmAndDelete(context, id: id, title: title);
                                   }
@@ -333,12 +331,6 @@ Future<void> _onNewContent() async {
                                               color: menuCtx.colors.textPrimary)),
                                     ),
                                   PopupMenuItem(
-                                    value: 'duplicate',
-                                    child: Text(AppLocalizations.of(menuCtx).creatorMenuDuplicate,
-                                        style: TextStyle(
-                                            color: menuCtx.colors.textPrimary)),
-                                  ),
-                                  PopupMenuItem(
                                     value: 'delete',
                                     child: Text(AppLocalizations.of(menuCtx).creatorMenuDelete,
                                         style: TextStyle(
@@ -360,48 +352,6 @@ Future<void> _onNewContent() async {
         ],
       ),
     );
-  }
-
-  Future<void> _duplicateContent(
-    BuildContext context, {
-    required String id,
-    required String title,
-  }) async {
-    if (_slotUsed >= _slotMax) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: ctx.colors.cardBg,
-          title: Text(AppLocalizations.of(ctx).creatorDuplicateTitle, style: TextStyle(color: ctx.colors.textPrimary, fontWeight: FontWeight.bold)),
-          content: Text(
-            AppLocalizations.of(ctx).creatorDuplicateSlotFull('$_slotUsed', '$_slotMax'),
-            style: TextStyle(color: ctx.colors.textSecondary),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(ctx).confirm, style: TextStyle(color: ctx.colors.accent)),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
-    try {
-      await apiClient.duplicateContent(id);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).creatorDuplicateSuccess(title))),
-      );
-      _loadMyWorks();
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).creatorDuplicateFailed)),
-        );
-      }
-    }
   }
 
 void _confirmAndDelete(
