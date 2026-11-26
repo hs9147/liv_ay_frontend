@@ -69,8 +69,10 @@ bool _isIdempotentPath(String rawPath) {
 // 클라이언트에서 접두하는 게 저비용 해법이다(디버깅 시 키 추적성도 확보).
 String _generateIdempotencyKey(String? uid) {
   final rand = Random.secure();
-  final random =
-      List.generate(32, (_) => rand.nextInt(16).toRadixString(16)).join();
+  final random = List.generate(
+    32,
+    (_) => rand.nextInt(16).toRadixString(16),
+  ).join();
   return '${uid ?? 'anon'}:$random';
 }
 
@@ -94,7 +96,8 @@ bool _validateGameResponse(Map<String, dynamic>? response, String apiName) {
     case 'startMultiGame':
     case 'startMultiGameStream':
       // 게임 시작: session_id 또는 status 필수
-      if (!response.containsKey('session_id') && !response.containsKey('status')) {
+      if (!response.containsKey('session_id') &&
+          !response.containsKey('status')) {
         debugPrint('❌ [$apiName] Missing session_id or status');
         return false;
       }
@@ -109,7 +112,9 @@ bool _validateGameResponse(Map<String, dynamic>? response, String apiName) {
           !response.containsKey('queued') &&
           !response.containsKey('display_scene') &&
           !response.containsKey('scene')) {
-        debugPrint('❌ [$apiName] Missing required fields (waiting/queued/scene)');
+        debugPrint(
+          '❌ [$apiName] Missing required fields (waiting/queued/scene)',
+        );
         return false;
       }
       break;
@@ -199,7 +204,10 @@ class ApiClient {
         }
         if (useSelfModel) options.headers['X-Livay-Self-Model'] = '1';
         // ZIP/GLB 같은 바이너리 계약은 호출자가 지정한 MIME을 유지한다.
-        options.headers.putIfAbsent(Headers.contentTypeHeader, () => 'application/json');
+        options.headers.putIfAbsent(
+          Headers.contentTypeHeader,
+          () => 'application/json',
+        );
         if (options.method == 'POST' && _isIdempotentPath(options.path)) {
           final key =
               options.extra['idempotencyKey'] as String? ??
@@ -215,7 +223,6 @@ class ApiClient {
         if (requestOptions.method == 'POST' &&
             _isIdempotentPath(requestOptions.path) &&
             response.statusCode == 200) {
-
           // API 이름 추출 (디버깅용)
           final apiName = requestOptions.path.split('/').last;
           final responseData = response.data is Map<String, dynamic>
@@ -224,8 +231,11 @@ class ApiClient {
 
           // 응답 검증 실패 시 재시도 (1회만)
           final alreadyValidated = requestOptions.extra['validated'] == true;
-          if (!_validateGameResponse(responseData, apiName) && !alreadyValidated) {
-            debugPrint('⚠️ [$apiName] Response validation failed, retrying with same Idempotency-Key...');
+          if (!_validateGameResponse(responseData, apiName) &&
+              !alreadyValidated) {
+            debugPrint(
+              '⚠️ [$apiName] Response validation failed, retrying with same Idempotency-Key...',
+            );
             requestOptions.extra['validated'] = true;
 
             try {
@@ -242,7 +252,9 @@ class ApiClient {
                 debugPrint('✅ [$apiName] Retry successful, response validated');
                 return handler.resolve(retryResponse);
               } else {
-                debugPrint('❌ [$apiName] Retry validation failed, using original response');
+                debugPrint(
+                  '❌ [$apiName] Retry validation failed, using original response',
+                );
               }
             } catch (e) {
               debugPrint('❌ [$apiName] Retry failed: $e');
@@ -270,7 +282,8 @@ class ApiClient {
               // 재시도도 실패하면 아래의 기존 네트워크 오류 처리로 진행
             }
           }
-          final isTimeout = e.type == DioExceptionType.connectionTimeout ||
+          final isTimeout =
+              e.type == DioExceptionType.connectionTimeout ||
               e.type == DioExceptionType.receiveTimeout;
           final code = isTimeout ? 'CONNECTION_TIMEOUT' : 'NETWORK_UNAVAILABLE';
           final message = isTimeout ? '연결 시간이 초과되었습니다.' : '서버와 연결할 수 없습니다.';
@@ -302,7 +315,9 @@ class ApiClient {
         var data = e.response?.data;
         // 바이너리 GET의 오류 응답도 서버의 구조화된 JSON 오류를 보존한다.
         if (data is List<int>) {
-          try { data = jsonDecode(utf8.decode(data)); } catch (_) {}
+          try {
+            data = jsonDecode(utf8.decode(data));
+          } catch (_) {}
         }
         final rawDetail = data is Map ? data['detail'] : null;
 
@@ -593,8 +608,10 @@ class ApiClient {
       final streamedResponse = await client.send(request);
       if (streamedResponse.statusCode != 200) {
         final body = await streamedResponse.stream.bytesToString();
-        final (detail, code) =
-            _parseSseErrorDetail(body, streamedResponse.statusCode);
+        final (detail, code) = _parseSseErrorDetail(
+          body,
+          streamedResponse.statusCode,
+        );
         throw ApiException(streamedResponse.statusCode, detail, code: code);
       }
 
@@ -727,9 +744,11 @@ class ApiClient {
   // ==========================================
   // 4.5 BGM API
   // ==========================================
-  Future<Map<String, dynamic>> getThemeBgmPrompt(
-    String contentId,
-  ) async => await _mediaPost('/audio/bgm/prompt/theme', data: {'content_id': contentId});
+  Future<Map<String, dynamic>> getThemeBgmPrompt(String contentId) async =>
+      await _mediaPost(
+        '/audio/bgm/prompt/theme',
+        data: {'content_id': contentId},
+      );
 
   Future<Map<String, dynamic>> generateBgm({
     required String contentId,
@@ -738,15 +757,17 @@ class ApiClient {
     String? characterId,
     String? emotion,
     String? title,
-  }) async => await _mediaPost('/audio/bgm/generate', data: {
-        'content_id': contentId,
-        'bgm_type': bgmType,
-        'prompt': prompt,
-        if (characterId != null) 'character_id': characterId,
-        if (emotion != null) 'emotion': emotion,
-        if (title != null) 'title': title,
-      });
-
+  }) async => await _mediaPost(
+    '/audio/bgm/generate',
+    data: {
+      'content_id': contentId,
+      'bgm_type': bgmType,
+      'prompt': prompt,
+      if (characterId != null) 'character_id': characterId,
+      if (emotion != null) 'emotion': emotion,
+      if (title != null) 'title': title,
+    },
+  );
 
   // ==========================================
   // 5. Credit API
@@ -766,10 +787,7 @@ class ApiClient {
 
   // Toss Payments (웹 결제)
   Future<Map<String, dynamic>> tossPreparePayment(String productId) async {
-    return await _post(
-      '/credit/toss-prepare',
-      data: {'product_id': productId},
-    );
+    return await _post('/credit/toss-prepare', data: {'product_id': productId});
   }
 
   Future<Map<String, dynamic>> tossConfirmPayment(
@@ -779,23 +797,24 @@ class ApiClient {
   ) async {
     return await _post(
       '/credit/toss-confirm',
-      data: {
-        'order_id': orderId,
-        'payment_key': paymentKey,
-        'amount': amount,
-      },
+      data: {'order_id': orderId, 'payment_key': paymentKey, 'amount': amount},
     );
   }
 
   // 환불
-  Future<Map<String, dynamic>> refundGem(String orderId, {String? reason}) async {
+  Future<Map<String, dynamic>> refundGem(
+    String orderId, {
+    String? reason,
+  }) async {
     return await _post(
       '/credit/refund-gem',
       data: {'order_id': orderId, if (reason != null) 'reason': reason},
     );
   }
 
-  Future<Map<String, dynamic>> cancelSubscription({String? subscriptionId}) async {
+  Future<Map<String, dynamic>> cancelSubscription({
+    String? subscriptionId,
+  }) async {
     return await _post(
       '/credit/subscription/cancel',
       data: {if (subscriptionId != null) 'subscription_id': subscriptionId},
@@ -962,19 +981,23 @@ class ApiClient {
   );
 
   // ── 공지사항 조회 ───────────────────────────────────────
-  Future<Map<String, dynamic>> getNotices({int limit = 20, int offset = 0, String? lang}) async {
-    final res = await _get('/support/notices', query: {
-      'limit': limit,
-      'offset': offset,
-      if (lang != null) 'lang': lang,
-    });
+  Future<Map<String, dynamic>> getNotices({
+    int limit = 20,
+    int offset = 0,
+    String? lang,
+  }) async {
+    final res = await _get(
+      '/support/notices',
+      query: {'limit': limit, 'offset': offset, if (lang != null) 'lang': lang},
+    );
     return Map<String, dynamic>.from(res as Map);
   }
 
   Future<Map<String, dynamic>> getLatestNotice({String? lang}) async {
-    final res = await _get('/support/notices/latest', query: {
-      if (lang != null) 'lang': lang,
-    });
+    final res = await _get(
+      '/support/notices/latest',
+      query: {if (lang != null) 'lang': lang},
+    );
     return Map<String, dynamic>.from(res as Map);
   }
 
@@ -992,13 +1015,15 @@ class ApiClient {
     required String text,
     String synopsis = '',
     bool isAdult = false,
-  }) async =>
-      await _post('/canon/contents', data: {
-        'title': title,
-        'synopsis': synopsis,
-        'is_adult': isAdult,
-        'text': text,
-      });
+  }) async => await _post(
+    '/canon/contents',
+    data: {
+      'title': title,
+      'synopsis': synopsis,
+      'is_adult': isAdult,
+      'text': text,
+    },
+  );
 
   Future<Map<String, dynamic>> rebuildCanon(String contentId) async =>
       await _post('/canon/contents/$contentId/build');
@@ -1011,9 +1036,10 @@ class ApiClient {
     String q = '',
     int offset = 0,
     int limit = 50,
-  }) async =>
-      await _get('/canon/contents/$contentId/characters',
-          query: {'q': q, 'offset': offset, 'limit': limit});
+  }) async => await _get(
+    '/canon/contents/$contentId/characters',
+    query: {'q': q, 'offset': offset, 'limit': limit},
+  );
 
   Future<void> updateCanonCard(
     String contentId,
@@ -1021,10 +1047,13 @@ class ApiClient {
     String? description,
     String? faction,
   }) async {
-    await _dio.patch('/canon/contents/$contentId/characters/$characterId', data: {
-      if (description != null) 'description': description,
-      if (faction != null) 'faction': faction,
-    });
+    await _dio.patch(
+      '/canon/contents/$contentId/characters/$characterId',
+      data: {
+        if (description != null) 'description': description,
+        if (faction != null) 'faction': faction,
+      },
+    );
   }
 
   Future<void> updateCanonSettings(
@@ -1034,20 +1063,44 @@ class ApiClient {
     bool? isAdult,
     int? startChapter,
   }) async {
-    await _dio.patch('/canon/contents/$contentId/settings', data: {
-      if (title != null) 'title': title,
-      if (synopsis != null) 'synopsis': synopsis,
-      if (isAdult != null) 'is_adult': isAdult,
-      if (startChapter != null) 'start_chapter': startChapter,
-    });
+    await _dio.patch(
+      '/canon/contents/$contentId/settings',
+      data: {
+        if (title != null) 'title': title,
+        if (synopsis != null) 'synopsis': synopsis,
+        if (isAdult != null) 'is_adult': isAdult,
+        if (startChapter != null) 'start_chapter': startChapter,
+      },
+    );
   }
 
   /// 장면에 처음 나온 인물의 초상화·목소리를 만든다(이미 있으면 그대로 돌려준다).
   Future<Map<String, dynamic>> ensureCanonMedia(
-          String contentId, String characterId) async =>
-      await _mediaPost('/canon/media',
-          data: {'content_id': contentId, 'character_id': characterId},
-          receiveTimeout: const Duration(seconds: 180));
+    String contentId,
+    String characterId,
+  ) async => await _mediaPost(
+    '/canon/media',
+    data: {'content_id': contentId, 'character_id': characterId},
+    receiveTimeout: const Duration(seconds: 180),
+  );
+
+  /// 지금 장면 그림(2보석)·영상(10보석). 결과는 그 판의 장면 배경으로도 남는다.
+  Future<Map<String, dynamic>> generatePlaySceneImage(
+    String sessionId, {
+    String style = 'anime',
+  }) async => await _mediaPost(
+    '/play/sessions/$sessionId/scene-image',
+    data: {'style': style},
+    receiveTimeout: const Duration(seconds: 180),
+  );
+  Future<Map<String, dynamic>> generatePlaySceneVideo(
+    String sessionId, {
+    String style = 'anime',
+  }) async => await _mediaPost(
+    '/play/sessions/$sessionId/scene-video',
+    data: {'style': style},
+    receiveTimeout: const Duration(minutes: 6),
+  );
 
   // ── 플레이(원작 시점 + 자유플레이) ─────────────────────────
   Future<Map<String, dynamic>> playStart(
@@ -1056,32 +1109,45 @@ class ApiClient {
     String? protagonistName,
     int? startChapter,
     int maxPlayers = 1,
-  }) async =>
-      await _post('/play/start', data: {
-        'content_id': contentId,
-        if (protagonistId != null) 'protagonist_id': protagonistId,
-        if (protagonistName != null) 'protagonist_name': protagonistName,
-        if (startChapter != null) 'start_chapter': startChapter,
-        'max_players': maxPlayers,
-      });
+  }) async => await _post(
+    '/play/start',
+    data: {
+      'content_id': contentId,
+      if (protagonistId != null) 'protagonist_id': protagonistId,
+      if (protagonistName != null) 'protagonist_name': protagonistName,
+      if (startChapter != null) 'start_chapter': startChapter,
+      'max_players': maxPlayers,
+    },
+  );
 
   /// 선택지 번호(choice)나 자유 행동(text) 중 하나만 보낸다.
-  Future<Map<String, dynamic>> playTurn(String sessionId,
-          {int? choice, String? text}) async =>
-      await _post('/play/turn', data: {
-        'session_id': sessionId,
-        if (choice != null) 'choice': choice,
-        if (text != null) 'text': text,
-      });
+  Future<Map<String, dynamic>> playTurn(
+    String sessionId, {
+    int? choice,
+    String? text,
+  }) async => await _post(
+    '/play/turn',
+    data: {
+      'session_id': sessionId,
+      if (choice != null) 'choice': choice,
+      if (text != null) 'text': text,
+    },
+  );
 
-  Future<Map<String, dynamic>> playJoin(String sessionId,
-          {String? protagonistId, String? protagonistName}) async =>
-      await _post('/play/sessions/$sessionId/join', data: {
-        if (protagonistId != null) 'protagonist_id': protagonistId,
-        if (protagonistName != null) 'protagonist_name': protagonistName,
-      });
+  Future<Map<String, dynamic>> playJoin(
+    String sessionId, {
+    String? protagonistId,
+    String? protagonistName,
+  }) async => await _post(
+    '/play/sessions/$sessionId/join',
+    data: {
+      if (protagonistId != null) 'protagonist_id': protagonistId,
+      if (protagonistName != null) 'protagonist_name': protagonistName,
+    },
+  );
 
-  Future<Map<String, dynamic>> playSessions() async => await _get('/play/sessions');
+  Future<Map<String, dynamic>> playSessions() async =>
+      await _get('/play/sessions');
 
   Future<Map<String, dynamic>> playSession(String sessionId) async =>
       await _get('/play/sessions/$sessionId');

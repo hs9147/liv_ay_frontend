@@ -10,7 +10,10 @@ import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/play.dart';
+import '../providers/image_styles_provider.dart';
+import '../providers/user_provider.dart';
 import '../services/audio_manager.dart';
+import '../widgets/fullscreen_media_overlay.dart';
 import 'store_screen.dart';
 
 enum _Entry { start, resume, join }
@@ -25,14 +28,14 @@ class PlayScreen extends ConsumerStatefulWidget {
   final String? sessionId;
 
   const PlayScreen.start({super.key, required String this.contentId})
-      : _entry = _Entry.start,
-        sessionId = null;
+    : _entry = _Entry.start,
+      sessionId = null;
   const PlayScreen.resume({super.key, required String this.sessionId})
-      : _entry = _Entry.resume,
-        contentId = null;
+    : _entry = _Entry.resume,
+      contentId = null;
   const PlayScreen.join({super.key, required String this.sessionId})
-      : _entry = _Entry.join,
-        contentId = null;
+    : _entry = _Entry.join,
+      contentId = null;
 
   @override
   ConsumerState<PlayScreen> createState() => _PlayScreenState();
@@ -58,6 +61,12 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   final _actionCtrl = TextEditingController();
   bool _busy = false;
   String? _error;
+
+  // 장면 그림·영상
+  String _style = 'anime';
+  bool _genImage = false;
+  bool _genVideo = false;
+  String? _bgUrl;
 
   ApiClient get _api => ref.read(apiClientProvider);
   String? get _sessionId => _result?.sessionId ?? widget.sessionId;
@@ -86,7 +95,9 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       }
       String contentId = widget.contentId ?? '';
       if (widget._entry == _Entry.join) {
-        final s = await _api.playSession(widget.sessionId!).catchError((_) => <String, dynamic>{});
+        final s = await _api
+            .playSession(widget.sessionId!)
+            .catchError((_) => <String, dynamic>{});
         if (s['protagonist'] != null) {
           // 이미 참가한 판이면 바로 이어 간다
           await _loadSession();
@@ -98,7 +109,10 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       if (contentId.isEmpty) return;
       final st = await _api.getCanonStatus(contentId);
       _chapters = (st['chapters'] as num?)?.toInt() ?? 1;
-      _startChapter = ((st['start_chapter'] as num?)?.toInt() ?? 1).clamp(1, _chapters);
+      _startChapter = ((st['start_chapter'] as num?)?.toInt() ?? 1).clamp(
+        1,
+        _chapters,
+      );
       await _search('');
     });
   }
@@ -108,9 +122,11 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     if (contentId == null || contentId.isEmpty) return;
     final res = await _api.getCanonCharacters(contentId, q: q, limit: 30);
     if (!mounted) return;
-    setState(() => _cards = ((res['characters'] as List?) ?? [])
-        .map((e) => CanonCard.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList());
+    setState(
+      () => _cards = ((res['characters'] as List?) ?? [])
+          .map((e) => CanonCard.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+    );
   }
 
   Future<void> _loadSession() async {
@@ -135,7 +151,10 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       final err = e.error;
       if (!mounted) return;
       if (err is ApiException && err.statusCode == 402) {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StoreScreen()),
+        );
       } else if (err is ApiException && err.code == 'TURN_CONFLICT') {
         _error = AppLocalizations.of(context).playConflict;
         await _loadSession();
@@ -170,39 +189,49 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     final contentId = widget.contentId ?? _joinContentId ?? '';
     for (final cid in missing) {
       if (contentId.isEmpty) break;
-      _api.ensureCanonMedia(contentId, cid).then((m) {
-        if (!mounted || m['status'] != 'ready') return;
-        setState(() {
-          final p = _people[cid];
-          if (p == null) return;
-          p.imageUrl = m['image_url'] as String?;
-          p.voice = (m['voice'] as Map?)?.cast<String, dynamic>();
-        });
-      }).catchError((_) {});
+      _api
+          .ensureCanonMedia(contentId, cid)
+          .then((m) {
+            if (!mounted || m['status'] != 'ready') return;
+            setState(() {
+              final p = _people[cid];
+              if (p == null) return;
+              p.imageUrl = m['image_url'] as String?;
+              p.voice = (m['voice'] as Map?)?.cast<String, dynamic>();
+            });
+          })
+          .catchError((_) {});
     }
   }
 
   Future<void> _start() => _guard(() async {
-        final protagonistId = _asCanon ? _picked?.characterId : null;
-        final protagonistName = _asCanon ? null : _nameCtrl.text.trim();
-        if (widget._entry == _Entry.join) {
-          await _api.playJoin(widget.sessionId!,
-              protagonistId: protagonistId, protagonistName: protagonistName);
-          await _loadSession();
-          return;
-        }
-        _maxPlayers = _players;
-        _apply(await _api.playStart(widget.contentId!,
-            protagonistId: protagonistId,
-            protagonistName: protagonistName,
-            startChapter: _startChapter,
-            maxPlayers: _players));
-      });
+    final protagonistId = _asCanon ? _picked?.characterId : null;
+    final protagonistName = _asCanon ? null : _nameCtrl.text.trim();
+    if (widget._entry == _Entry.join) {
+      await _api.playJoin(
+        widget.sessionId!,
+        protagonistId: protagonistId,
+        protagonistName: protagonistName,
+      );
+      await _loadSession();
+      return;
+    }
+    _maxPlayers = _players;
+    _apply(
+      await _api.playStart(
+        widget.contentId!,
+        protagonistId: protagonistId,
+        protagonistName: protagonistName,
+        startChapter: _startChapter,
+        maxPlayers: _players,
+      ),
+    );
+  });
 
   Future<void> _turn({int? choice, String? text}) => _guard(() async {
-        _apply(await _api.playTurn(_sessionId!, choice: choice, text: text));
-        _actionCtrl.clear();
-      });
+    _apply(await _api.playTurn(_sessionId!, choice: choice, text: text));
+    _actionCtrl.clear();
+  });
 
   Future<void> _speak(PlayLine line) async {
     final voice = _people[line.characterId]?.voice ?? const {};
@@ -218,6 +247,149 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     } catch (_) {}
   }
 
+  // ── 장면 그림·영상 ─────────────────────────────────────
+
+  Future<bool> _confirmMedia(String cost, String title) async {
+    final l10n = AppLocalizations.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(title),
+            content: Text(l10n.gameMediaGenConfirmContent(cost)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.confirm),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<void> _generateMedia({required bool video}) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirmMedia(
+      video ? '10💎' : '2💎',
+      video ? l10n.gameVideoGenTitle : l10n.gameImageGenTitle,
+    ))
+      return;
+    setState(() => video ? _genVideo = true : _genImage = true);
+    try {
+      final res = video
+          ? await _api.generatePlaySceneVideo(_sessionId!, style: _style)
+          : await _api.generatePlaySceneImage(_sessionId!, style: _style);
+      if (!mounted) return;
+      final url = (res[video ? 'video_url' : 'image_url'] as String?) ?? '';
+      final thumb = (res['thumbnail_url'] as String?) ?? '';
+      setState(
+        () => _bgUrl = video
+            ? (thumb.isNotEmpty ? thumb : _bgUrl)
+            : (url.isNotEmpty ? url : _bgUrl),
+      );
+      final gem = (res['gem_balance'] as num?)?.toInt();
+      if (gem != null) ref.read(userProvider.notifier).updateBalance(gem: gem);
+      if (url.isNotEmpty) {
+        FullscreenMediaOverlay.show(
+          context: context,
+          url: url,
+          thumbnailUrl: thumb,
+          isVideo: video,
+          mediaId: res['media_id'] as String?,
+        );
+      }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final err = e.error;
+      if (err is ApiException && err.statusCode == 402) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StoreScreen()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              video ? l10n.gameVideoGenErrorContent : l10n.gameImageGenFailed,
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted)
+        setState(() => video ? _genVideo = false : _genImage = false);
+    }
+  }
+
+  Widget _mediaBar(AppLocalizations l10n) {
+    final styles = ref.watch(imageStylesProvider).value ?? const [];
+    final blocked = _busy || _genImage || _genVideo;
+    Widget button(
+      IconData icon,
+      String cost,
+      bool loading,
+      VoidCallback onTap,
+    ) => TextButton.icon(
+      onPressed: blocked ? null : onTap,
+      icon: loading
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(icon, size: 18),
+      label: Text(cost),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          PopupMenuButton<String>(
+            tooltip: styleLabel(l10n, _style),
+            initialValue: _style,
+            onSelected: (v) => setState(() => _style = v),
+            itemBuilder: (_) => [
+              for (final st
+                  in (styles.isEmpty
+                      ? const [
+                          {'id': 'anime'},
+                        ]
+                      : styles))
+                PopupMenuItem(
+                  value: '${st['id']}',
+                  child: Text(styleLabel(l10n, '${st['id']}')),
+                ),
+            ],
+            child: Chip(
+              avatar: const Icon(Icons.palette_outlined, size: 16),
+              label: Text(
+                styleLabel(l10n, _style),
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+          ),
+          const Spacer(),
+          button(
+            Icons.image_outlined,
+            '2💎',
+            _genImage,
+            () => _generateMedia(video: false),
+          ),
+          button(
+            Icons.movie_outlined,
+            '10💎',
+            _genVideo,
+            () => _generateMedia(video: true),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── 화면 ──────────────────────────────────────────────
 
   @override
@@ -227,7 +399,11 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: context.colors.appBarBg,
-        title: Text(r == null ? l10n.playStartTitle : l10n.playChapter(r.pointer, r.chapters)),
+        title: Text(
+          r == null
+              ? l10n.playStartTitle
+              : l10n.playChapter(r.pointer, r.chapters),
+        ),
         actions: [
           if (r != null && _maxPlayers > 1)
             IconButton(
@@ -235,8 +411,11 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
               icon: const Icon(Icons.group_add),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: r.sessionId));
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text('${l10n.playCodeCopied}: ${r.sessionId}')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('${l10n.playCodeCopied}: ${r.sessionId}'),
+                  ),
+                );
               },
             ),
           if (r != null)
@@ -254,9 +433,16 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(_error!, style: TextStyle(color: context.colors.error)),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: context.colors.error),
+                ),
               ),
-            Expanded(child: _settingUp ? _setup(l10n) : (r == null ? const SizedBox() : _scene(l10n, r))),
+            Expanded(
+              child: _settingUp
+                  ? _setup(l10n)
+                  : (r == null ? const SizedBox() : _scene(l10n, r)),
+            ),
           ],
         ),
       ),
@@ -270,8 +456,13 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         if (joining)
-          Text(l10n.playJoinTitle,
-              style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold)),
+          Text(
+            l10n.playJoinTitle,
+            style: TextStyle(
+              color: context.colors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         SegmentedButton<bool>(
           segments: [
             ButtonSegment(value: true, label: Text(l10n.playAsCanon)),
@@ -291,10 +482,16 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         if (_asCanon) ...[
           TextField(
             controller: _searchCtrl,
-            decoration: InputDecoration(hintText: l10n.playSearchHint, prefixIcon: const Icon(Icons.search)),
+            decoration: InputDecoration(
+              hintText: l10n.playSearchHint,
+              prefixIcon: const Icon(Icons.search),
+            ),
             onChanged: (q) {
               _searchDebounce?.cancel();
-              _searchDebounce = Timer(const Duration(milliseconds: 300), () => _search(q.trim()));
+              _searchDebounce = Timer(
+                const Duration(milliseconds: 300),
+                () => _search(q.trim()),
+              );
             },
           ),
           for (final c in _cards)
@@ -302,33 +499,67 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
               value: c.characterId,
               groupValue: _picked?.characterId,
               onChanged: (_) => setState(() => _picked = c),
-              title: Text(c.name + (c.aliases.isEmpty ? '' : ' (${c.aliases.take(3).join(', ')})'),
-                  style: TextStyle(color: context.colors.textPrimary)),
-              subtitle: Text([c.faction, c.description].where((s) => s.isNotEmpty).join(' · '),
-                  maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: context.colors.textTertiary, fontSize: 12)),
+              title: Text(
+                c.name +
+                    (c.aliases.isEmpty
+                        ? ''
+                        : ' (${c.aliases.take(3).join(', ')})'),
+                style: TextStyle(color: context.colors.textPrimary),
+              ),
+              subtitle: Text(
+                [
+                  c.faction,
+                  c.description,
+                ].where((s) => s.isNotEmpty).join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: context.colors.textTertiary,
+                  fontSize: 12,
+                ),
+              ),
             ),
         ],
         if (!joining) ...[
           const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: Text('${l10n.playStartChapter}: ${l10n.playChapter(_startChapter, _chapters)}')),
-            IconButton(
-                onPressed: _startChapter > 1 ? () => setState(() => _startChapter--) : null,
-                icon: const Icon(Icons.remove)),
-            IconButton(
-                onPressed: _startChapter < _chapters ? () => setState(() => _startChapter++) : null,
-                icon: const Icon(Icons.add)),
-          ]),
-          Row(children: [
-            Expanded(child: Text('${l10n.playTogether}: $_players')),
-            IconButton(
-                onPressed: _players > 1 ? () => setState(() => _players--) : null,
-                icon: const Icon(Icons.remove)),
-            IconButton(
-                onPressed: _players < 4 ? () => setState(() => _players++) : null,
-                icon: const Icon(Icons.add)),
-          ]),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${l10n.playStartChapter}: ${l10n.playChapter(_startChapter, _chapters)}',
+                ),
+              ),
+              IconButton(
+                onPressed: _startChapter > 1
+                    ? () => setState(() => _startChapter--)
+                    : null,
+                icon: const Icon(Icons.remove),
+              ),
+              IconButton(
+                onPressed: _startChapter < _chapters
+                    ? () => setState(() => _startChapter++)
+                    : null,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(child: Text('${l10n.playTogether}: $_players')),
+              IconButton(
+                onPressed: _players > 1
+                    ? () => setState(() => _players--)
+                    : null,
+                icon: const Icon(Icons.remove),
+              ),
+              IconButton(
+                onPressed: _players < 4
+                    ? () => setState(() => _players++)
+                    : null,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
         ],
         const SizedBox(height: 16),
         ElevatedButton(
@@ -344,16 +575,23 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: context.colors.cardBgElevated,
-      backgroundImage: (url != null && url.startsWith('http')) ? CachedNetworkImageProvider(url) : null,
+      backgroundImage: (url != null && url.startsWith('http'))
+          ? CachedNetworkImageProvider(url)
+          : null,
       child: (url == null || !url.startsWith('http'))
-          ? Text((p?.name ?? '?').characters.first, style: TextStyle(color: context.colors.textPrimary))
+          ? Text(
+              (p?.name ?? '?').characters.first,
+              style: TextStyle(color: context.colors.textPrimary),
+            )
           : null,
     );
   }
 
   Widget _scene(AppLocalizations l10n, PlayResult r) {
+    final bg = _bgUrl ?? r.scene.backgroundImageUrl;
     return Column(
       children: [
+        _mediaBar(l10n),
         if (r.present.isNotEmpty)
           SizedBox(
             height: 64,
@@ -365,7 +603,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: Tooltip(
-                      message: '${p.name} · ♥${p.stats['favor']} · ✓${p.stats['trust']}',
+                      message:
+                          '${p.name} · ♥${p.stats['favor']} · ✓${p.stats['trust']}',
                       child: _avatar(_people[p.characterId] ?? p, size: 44),
                     ),
                   ),
@@ -376,18 +615,48 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(r.scene.narration,
-                  style: TextStyle(color: context.colors.textPrimary, fontSize: 16, height: 1.6)),
+              if (bg != null && bg.startsWith('http'))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: CachedNetworkImage(imageUrl: bg, fit: BoxFit.cover),
+                  ),
+                ),
+              Text(
+                r.scene.narration,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
+                  fontSize: 16,
+                  height: 1.6,
+                ),
+              ),
               const SizedBox(height: 12),
               for (final d in r.scene.dialogue)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: _avatar(_people[d.characterId] ??
-                      PlayCharacter.fromJson({'character_id': d.characterId ?? '', 'name': d.speaker})),
-                  title: Text(d.speaker,
-                      style: TextStyle(color: context.colors.accent, fontWeight: FontWeight.bold)),
-                  subtitle: Text(d.text, style: TextStyle(color: context.colors.textPrimary)),
-                  trailing: IconButton(icon: const Icon(Icons.volume_up), onPressed: () => _speak(d)),
+                  leading: _avatar(
+                    _people[d.characterId] ??
+                        PlayCharacter.fromJson({
+                          'character_id': d.characterId ?? '',
+                          'name': d.speaker,
+                        }),
+                  ),
+                  title: Text(
+                    d.speaker,
+                    style: TextStyle(
+                      color: context.colors.accent,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    d.text,
+                    style: TextStyle(color: context.colors.textPrimary),
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.volume_up),
+                    onPressed: () => _speak(d),
+                  ),
                 ),
               const SizedBox(height: 12),
               for (var i = 0; i < r.scene.choices.length; i++)
@@ -403,26 +672,32 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _actionCtrl,
-                maxLength: 500,
-                decoration: InputDecoration(hintText: l10n.playFreeActionHint, counterText: ''),
-                onSubmitted: (v) => v.trim().isEmpty || _busy ? null : _turn(text: v.trim()),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _actionCtrl,
+                  maxLength: 500,
+                  decoration: InputDecoration(
+                    hintText: l10n.playFreeActionHint,
+                    counterText: '',
+                  ),
+                  onSubmitted: (v) =>
+                      v.trim().isEmpty || _busy ? null : _turn(text: v.trim()),
+                ),
               ),
-            ),
-            IconButton(
-              tooltip: l10n.playSend,
-              icon: const Icon(Icons.send),
-              onPressed: _busy
-                  ? null
-                  : () {
-                      final v = _actionCtrl.text.trim();
-                      if (v.isNotEmpty) _turn(text: v);
-                    },
-            ),
-          ]),
+              IconButton(
+                tooltip: l10n.playSend,
+                icon: const Icon(Icons.send),
+                onPressed: _busy
+                    ? null
+                    : () {
+                        final v = _actionCtrl.text.trim();
+                        if (v.isNotEmpty) _turn(text: v);
+                      },
+              ),
+            ],
+          ),
         ),
       ],
     );
