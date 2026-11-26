@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +18,7 @@ class AdminSelfModelTile extends ConsumerStatefulWidget {
 
 class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
   Map<String, dynamic>? _status;
+  bool _failed = false; // 어드민 여부와 상관없는 실패(네트워크·CORS 등)
 
   @override
   void initState() {
@@ -27,10 +29,28 @@ class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
   Future<void> _refresh() async {
     try {
       final st = await ref.read(apiClientProvider).getSelfModelStatus();
-      if (mounted) setState(() => _status = st);
-    } catch (_) {
-      // 어드민이 아니거나 서버가 이 기능을 모름: 칸을 숨긴다
-      if (mounted) setState(() => _status = null);
+      if (mounted) {
+        setState(() {
+          _status = st;
+          _failed = false;
+        });
+      }
+    } on DioException catch (e) {
+      final err = e.error;
+      final denied =
+          err is ApiException &&
+          (err.statusCode == 403 || err.statusCode == 404);
+      if (!mounted) return;
+      // 어드민이 아니거나 서버가 이 기능을 모르면 칸을 숨긴다. 그 밖의 실패로 숨기면
+      // 켜 둔 스위치를 끌 수 없게 되므로(2026-11-26 웹 CORS 실측) 실패 문구와 함께 남긴다.
+      setState(() {
+        if (denied) {
+          _status = null;
+          _failed = false;
+        } else {
+          _failed = true;
+        }
+      });
     }
   }
 
@@ -44,7 +64,9 @@ class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
   String _state(AppLocalizations l10n, Object? part) {
     final p = part is Map ? part : const {};
     if (p['configured'] != true) return l10n.adminSelfModelStateNotSet;
-    return p['reachable'] == true ? l10n.adminSelfModelStateReady : l10n.adminSelfModelStateOff;
+    return p['reachable'] == true
+        ? l10n.adminSelfModelStateReady
+        : l10n.adminSelfModelStateOff;
   }
 
   /// LLM 상태 한 줄 + 이미지·음성 상태 한 줄
@@ -53,24 +75,32 @@ class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
 
   @override
   Widget build(BuildContext context) {
-    final st = _status;
-    if (st == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final enabled = ref.watch(selfModelProvider);
+    final st = _status;
+    if (st == null && !(_failed && enabled)) return const SizedBox.shrink();
     return Column(
       children: [
         SwitchListTile(
           secondary: Icon(Icons.memory, color: context.colors.accent, size: 28),
           title: Text(
             l10n.adminSelfModelTitle,
-            style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: context.colors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           subtitle: Text(
-            _subtitle(l10n, st),
+            st == null || _failed
+                ? l10n.adminSelfModelStatusFailed
+                : _subtitle(l10n, st),
             style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
           ),
           value: enabled,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 8,
+          ),
           onChanged: (v) async {
             await ref.read(selfModelProvider.notifier).setEnabled(v);
             _refresh();

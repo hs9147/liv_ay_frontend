@@ -648,6 +648,7 @@ class AppLocalizations {
   String get adminSelfModelStateReady => _t('adminSelfModelStateReady');
   String get adminSelfModelStateOff => _t('adminSelfModelStateOff');
   String get adminSelfModelStateNotSet => _t('adminSelfModelStateNotSet');
+  String get adminSelfModelStatusFailed => _t('adminSelfModelStatusFailed');
   String get profileUsageSubtitle => _t('profileUsageSubtitle');
   String get profileTransactionsTitle => _t('profileTransactionsTitle');
   String get profileTransactionsSubtitle => _t('profileTransactionsSubtitle');
@@ -1813,6 +1814,7 @@ class AppLocalizations {
     'adminSelfModelStateReady': '준비됨',
     'adminSelfModelStateOff': '꺼짐',
     'adminSelfModelStateNotSet': '미설정',
+    'adminSelfModelStatusFailed': '상태를 불러오지 못했어요. 문제가 있으면 스위치를 끄세요',
     'profileUsageSubtitle': 'AI 기능 일일 한도 현황',
     'profileTransactionsTitle': '거래 내역',
     'profileTransactionsSubtitle': '코인, 젬, 구매 내역',
@@ -3398,6 +3400,7 @@ class AppLocalizations {
     'adminSelfModelStateReady': 'ready',
     'adminSelfModelStateOff': 'off',
     'adminSelfModelStateNotSet': 'not set',
+    'adminSelfModelStatusFailed': 'Could not load the status. Turn the switch off if something is wrong',
     'profileUsageSubtitle': 'Daily AI feature limit status',
     'profileTransactionsTitle': 'Transactions',
     'profileTransactionsSubtitle': 'Coins, gems, purchase history',
@@ -5029,6 +5032,7 @@ class AppLocalizations {
     'adminSelfModelStateReady': '準備完了',
     'adminSelfModelStateOff': 'オフ',
     'adminSelfModelStateNotSet': '未設定',
+    'adminSelfModelStatusFailed': '状態を読み込めませんでした。問題があればスイッチをオフにしてください',
     'profileUsageSubtitle': '1日のAI機能使用量',
     'profileTransactionsTitle': '取引履歴',
     'profileTransactionsSubtitle': 'コイン・ジェム・購入履歴',
@@ -6614,6 +6618,7 @@ class AppLocalizations {
     'adminSelfModelStateReady': '已就绪',
     'adminSelfModelStateOff': '已关闭',
     'adminSelfModelStateNotSet': '未设置',
+    'adminSelfModelStatusFailed': '无法加载状态。如有问题请关闭开关',
     'profileUsageSubtitle': '每日AI功能使用限额状态',
     'profileTransactionsTitle': '交易记录',
     'profileTransactionsSubtitle': '金币、宝石、购买记录',
