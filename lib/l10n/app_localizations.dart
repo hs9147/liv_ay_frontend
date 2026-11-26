@@ -650,6 +650,8 @@ class AppLocalizations {
   String get adminSelfModelStateOff => _t('adminSelfModelStateOff');
   String get adminSelfModelStateNotSet => _t('adminSelfModelStateNotSet');
   String get adminSelfModelStatusFailed => _t('adminSelfModelStatusFailed');
+  String adminSelfImageDefault(String name) => _f('adminSelfImageDefault', {'name': name});
+  String get adminSelfImageAdult => _t('adminSelfImageAdult');
   String get canonCover => _t('canonCover');
   String get canonCoverGenerate => _t('canonCoverGenerate');
   String get canonPortraitRedraw => _t('canonPortraitRedraw');
@@ -1822,6 +1824,8 @@ class AppLocalizations {
     'adminSelfModelStateOff': '꺼짐',
     'adminSelfModelStateNotSet': '미설정',
     'adminSelfModelStatusFailed': '상태를 불러오지 못했어요. 문제가 있으면 스위치를 끄세요',
+    'adminSelfImageDefault': '기본 ({name})',
+    'adminSelfImageAdult': '성인',
     'canonCover': '표지',
     'canonCoverGenerate': '표지 그리기',
     'canonPortraitRedraw': '초상화 다시 그리기',
@@ -3413,6 +3417,8 @@ class AppLocalizations {
     'adminSelfModelStateOff': 'off',
     'adminSelfModelStateNotSet': 'not set',
     'adminSelfModelStatusFailed': 'Could not load the status. Turn the switch off if something is wrong',
+    'adminSelfImageDefault': 'Default ({name})',
+    'adminSelfImageAdult': 'adult',
     'canonCover': 'Cover',
     'canonCoverGenerate': 'Draw cover',
     'canonPortraitRedraw': 'Redraw portrait',
@@ -5050,6 +5056,8 @@ class AppLocalizations {
     'adminSelfModelStateOff': 'オフ',
     'adminSelfModelStateNotSet': '未設定',
     'adminSelfModelStatusFailed': '状態を読み込めませんでした。問題があればスイッチをオフにしてください',
+    'adminSelfImageDefault': '既定 ({name})',
+    'adminSelfImageAdult': '成人向け',
     'canonCover': '表紙',
     'canonCoverGenerate': '表紙を描く',
     'canonPortraitRedraw': '肖像画を描き直す',
@@ -6641,6 +6649,8 @@ class AppLocalizations {
     'adminSelfModelStateOff': '已关闭',
     'adminSelfModelStateNotSet': '未设置',
     'adminSelfModelStatusFailed': '无法加载状态。如有问题请关闭开关',
+    'adminSelfImageDefault': '默认 ({name})',
+    'adminSelfImageAdult': '成人',
     'canonCover': '封面',
     'canonCoverGenerate': '绘制封面',
     'canonPortraitRedraw': '重绘肖像',

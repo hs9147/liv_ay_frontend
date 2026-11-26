@@ -69,6 +69,7 @@ class LivAyApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     // 어드민 '자체 모델 사용' 저장값을 앱 시작 때 ApiClient에 올린다
     ref.read(selfModelProvider);
+    ref.read(selfImageModelsProvider);
     return MaterialApp(
       title: 'Liv_ay',
       navigatorKey: navigatorKey,

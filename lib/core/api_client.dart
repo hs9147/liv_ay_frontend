@@ -178,6 +178,15 @@ class ApiClient {
   /// 서버는 어드민 요청에서만 이 헤더를 따른다(selfModelProvider가 값을 맞춘다).
   static bool useSelfModel = false;
 
+  /// 어드민이 고른 화풍별 자체 이미지 체크포인트(style → 이름). 자체 모델이 켜져 있을 때만
+  /// X-Livay-Self-Image-Model: anime=이름;realistic=이름 으로 싣는다. 성인 모델은 서버가
+  /// NSFW 필터를 해제한 어드민에게만 받아 준다.
+  static Map<String, String> selfImageModels = {};
+
+  static String? get _selfImageHeader => useSelfModel && selfImageModels.isNotEmpty
+      ? selfImageModels.entries.map((e) => '${e.key}=${e.value}').join(';')
+      : null;
+
   // dio/auth는 테스트에서 모킹 주입용. 앱 코드는 인자 없이 생성한다.
   ApiClient({Dio? dio, FirebaseAuth? auth})
     : _dio =
@@ -204,6 +213,8 @@ class ApiClient {
           options.headers['Authorization'] = 'Bearer $token';
         }
         if (useSelfModel) options.headers['X-Livay-Self-Model'] = '1';
+        final imageModels = _selfImageHeader;
+        if (imageModels != null) options.headers['X-Livay-Self-Image-Model'] = imageModels;
         // ZIP/GLB 같은 바이너리 계약은 호출자가 지정한 MIME을 유지한다.
         options.headers.putIfAbsent(
           Headers.contentTypeHeader,
@@ -602,6 +613,8 @@ class ApiClient {
     request.headers['Content-Type'] = 'application/json';
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     if (useSelfModel) request.headers['X-Livay-Self-Model'] = '1';
+    final imageModels = _selfImageHeader;
+    if (imageModels != null) request.headers['X-Livay-Self-Image-Model'] = imageModels;
     request.body = jsonEncode(data);
 
     final client = http.Client();

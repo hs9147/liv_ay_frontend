@@ -91,6 +91,24 @@ void main() {
     expect(adapter.requests[1].headers['X-Livay-Self-Model'], '1');
   });
 
+  test('고른 자체 이미지 모델은 자체 모델이 켜졌을 때만 헤더로 실린다', () async {
+    final adapter = _FakeAdapter((_) async => _json({}, 200));
+    final client = buildClient(adapter);
+    addTearDown(() {
+      ApiClient.useSelfModel = false;
+      ApiClient.selfImageModels = {};
+    });
+
+    ApiClient.selfImageModels = {'anime': 'NoobAI-XL-v1.1', 'realistic': 'asianRealism'};
+    await client.get('/auth/me');
+    ApiClient.useSelfModel = true;
+    await client.get('/auth/me');
+
+    expect(adapter.requests[0].headers.containsKey('X-Livay-Self-Image-Model'), isFalse);
+    expect(adapter.requests[1].headers['X-Livay-Self-Image-Model'],
+        'anime=NoobAI-XL-v1.1;realistic=asianRealism');
+  });
+
   test('Idempotency-Key는 AI 과금 POST 경로에만 주입된다', () async {
     final adapter = _FakeAdapter((_) async => _json({}, 200));
     final client = buildClient(adapter);

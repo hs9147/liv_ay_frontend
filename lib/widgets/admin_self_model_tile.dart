@@ -73,6 +73,74 @@ class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
   String _subtitle(AppLocalizations l10n, Map<String, dynamic> st) =>
       '${_llmLine(l10n, st)}\n${l10n.adminSelfModelExtras(_state(l10n, st['image']), _state(l10n, st['tts']))}';
 
+  String _styleLabel(AppLocalizations l10n, String style) => switch (style) {
+    'realistic' => l10n.gameStyleRealistic,
+    'semi_realistic' => l10n.gameStyleSemiRealistic,
+    _ => l10n.gameStyleAnime,
+  };
+
+  /// 자체 모델이 켜져 있을 때 화풍마다 그릴 체크포인트를 고르는 줄. 성인 모델은 서버가
+  /// NSFW 필터를 해제한 어드민에게만 목록에 싣는다.
+  List<Widget> _imageModelRows(AppLocalizations l10n, Map<String, dynamic> st) {
+    final image = st['image'];
+    final models = image is Map ? (image['models'] as List? ?? const []) : const [];
+    final chosen = ref.watch(selfImageModelsProvider);
+    return [
+      for (final m in models.whereType<Map>())
+        if ((m['choices'] as List? ?? const []).isNotEmpty)
+          _imageModelRow(l10n, m, chosen['${m['style']}']),
+    ];
+  }
+
+  Widget _imageModelRow(AppLocalizations l10n, Map m, String? current) {
+    final style = '${m['style']}';
+    final choices = (m['choices'] as List).whereType<Map>().toList();
+    final names = choices.map((c) => '${c['name']}').toSet();
+    final slot = '${m['name'] ?? ''}';
+    return Padding(
+      padding: const EdgeInsets.only(left: 68, right: 20, bottom: 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 64,
+            child: Text(
+              _styleLabel(l10n, style),
+              style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
+            ),
+          ),
+          Expanded(
+            child: DropdownButton<String?>(
+              // 고른 것이 목록에서 빠졌으면(성인 허용 해제 등) 기본으로 보인다 — 서버도 무시한다
+              value: names.contains(current) ? current : null,
+              isExpanded: true,
+              isDense: true,
+              underline: const SizedBox.shrink(),
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 13),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l10n.adminSelfImageDefault(slot.isEmpty ? '-' : slot),
+                      overflow: TextOverflow.ellipsis),
+                ),
+                for (final c in choices)
+                  DropdownMenuItem<String?>(
+                    value: '${c['name']}',
+                    child: Text(
+                      c['adult'] == true
+                          ? '${c['name']} · ${l10n.adminSelfImageAdult}'
+                          : '${c['name']}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (v) => ref.read(selfImageModelsProvider.notifier).choose(style, v),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -106,6 +174,7 @@ class _AdminSelfModelTileState extends ConsumerState<AdminSelfModelTile> {
             _refresh();
           },
         ),
+        if (enabled && st != null && !_failed) ..._imageModelRows(l10n, st),
         Divider(color: context.colors.divider, height: 1),
       ],
     );
