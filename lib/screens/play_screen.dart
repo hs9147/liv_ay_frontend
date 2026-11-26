@@ -1,3 +1,4 @@
+import '../core/chapter_label.dart';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -53,6 +54,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   int _startChapter = 1;
   int _players = 1;
   String? _joinContentId;
+  List<String> _chapterTitles = const [];
   Timer? _searchDebounce;
 
   // 진행
@@ -110,6 +112,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       if (contentId.isEmpty) return;
       final st = await _api.getCanonStatus(contentId);
       _chapters = (st['chapters'] as num?)?.toInt() ?? 1;
+      _chapterTitles = chapterTitlesOf(st);
       _startChapter = ((st['start_chapter'] as num?)?.toInt() ?? 1).clamp(
         1,
         _chapters,
@@ -138,6 +141,11 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       _maxPlayers = (s['max_players'] as num?)?.toInt() ?? 1;
       _result = PlayResult.fromJson({...s, 'scene': s['last_scene'] ?? {}});
     });
+    final contentId = _joinContentId ?? '';
+    if (_chapterTitles.isEmpty && contentId.isNotEmpty) {
+      final st = await _api.getCanonStatus(contentId).catchError((_) => <String, dynamic>{});
+      if (mounted) setState(() => _chapterTitles = chapterTitlesOf(st));
+    }
   }
 
   /// 에러를 화면 문구로 바꾸고, 코인 부족은 상점으로 보낸다.
@@ -382,7 +390,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         title: Text(
           r == null
               ? l10n.playStartTitle
-              : l10n.playChapter(r.pointer, r.chapters),
+              : chapterLabel(l10n, r.pointer, r.chapters, _chapterTitles),
         ),
         actions: [
           if (r != null && _maxPlayers > 1)
@@ -506,7 +514,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${l10n.playStartChapter}: ${l10n.playChapter(_startChapter, _chapters)}',
+                  '${l10n.playStartChapter}: ${chapterLabel(l10n, _startChapter, _chapters, _chapterTitles)}',
                 ),
               ),
               IconButton(
