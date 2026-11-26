@@ -592,6 +592,24 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     return Column(
       children: [
         _mediaBar(l10n),
+        if (r.scene.place.isNotEmpty || r.scene.time.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            child: Row(
+              children: [
+                Icon(Icons.place_outlined, size: 14, color: context.colors.textTertiary),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    [r.scene.place, r.scene.time].where((s) => s.isNotEmpty).join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (r.present.isNotEmpty)
           SizedBox(
             height: 64,

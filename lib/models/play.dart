@@ -18,9 +18,13 @@ class PlayScene {
   final String? backgroundImageUrl; // 장면 그림·영상 키프레임(만들었을 때만)
   final List<PlayLine> dialogue;
   final List<String> choices;
+  final String place; // 지금 장소(서버가 이어 받는다)
+  final String time; // 지금 때(계절·시간대·날씨)
 
   PlayScene.fromJson(Map<String, dynamic> j)
     : narration = j['narration'] as String? ?? '',
+      place = j['place'] as String? ?? '',
+      time = j['time'] as String? ?? '',
       backgroundImageUrl = j['background_image_url'] as String?,
       dialogue = ((j['dialogue'] as List?) ?? [])
           .map((e) => PlayLine.fromJson(Map<String, dynamic>.from(e as Map)))
