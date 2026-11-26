@@ -8,6 +8,10 @@ import '../core/api_client.dart';
 import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/play.dart';
+import '../providers/image_styles_provider.dart';
+import '../providers/user_provider.dart';
+import '../widgets/fullscreen_media_overlay.dart';
+import 'store_screen.dart';
 
 /// 원문으로 만들기 — 원문을 올리면 서버가 원작 도서관을 짓는다.
 /// 창작자는 인물 카드의 소개·소속과 시작 시점만 다듬는다.
@@ -32,6 +36,10 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
   bool _busy = false;
   String? _error;
   Timer? _poll;
+  String _style = 'anime';
+  String? _coverUrl;
+  Map<String, String> _portraits = {}; // character_id → 초상화
+  String? _drawing; // 지금 그리는 대상('cover' 또는 character_id)
 
   ApiClient get _api => ref.read(apiClientProvider);
 
@@ -98,7 +106,57 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
     setState(() => _cards = ((res['characters'] as List?) ?? [])
         .map((e) => CanonCard.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList());
+    try {
+      final p = await _api.getCanonPortraits(_contentId!, [for (final c in _cards) c.characterId]);
+      if (mounted) setState(() => _portraits = p);
+    } on DioException catch (_) {}
   }
+
+  /// 표지('cover') 또는 인물 초상화(character_id)를 그린다.
+  Future<void> _draw(String target) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _drawing = target);
+    try {
+      final res = target == 'cover'
+          ? await _api.generateCoverImage(_contentId!, style: _style)
+          : await _api.redrawCanonPortrait(_contentId!, target, style: _style);
+      if (!mounted) return;
+      final url = (res[target == 'cover' ? 'thumbnail_url' : 'image_url'] as String?) ?? '';
+      setState(() => target == 'cover' ? _coverUrl = url : _portraits[target] = url);
+      final gem = (res['gem_balance'] as num?)?.toInt();
+      if (gem != null) ref.read(userProvider.notifier).updateBalance(gem: gem);
+      if (url.startsWith('http')) FullscreenMediaOverlay.show(context: context, url: url, isVideo: false);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final err = e.error;
+      if (err is ApiException && err.statusCode == 402) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreScreen()));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.gameImageGenFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _drawing = null);
+    }
+  }
+
+  Widget _stylePicker(AppLocalizations l10n) {
+    final styles = ref.watch(imageStylesProvider).value ?? const [];
+    return PopupMenuButton<String>(
+      tooltip: styleLabel(l10n, _style),
+      initialValue: _style,
+      onSelected: (v) => setState(() => _style = v),
+      itemBuilder: (_) => [
+        for (final st in (styles.isEmpty ? const [{'id': 'anime'}] : styles))
+          PopupMenuItem(value: '${st['id']}', child: Text(styleLabel(l10n, '${st['id']}'))),
+      ],
+      child: Chip(
+        avatar: const Icon(Icons.palette_outlined, size: 16),
+        label: Text(styleLabel(l10n, _style), style: const TextStyle(fontSize: 12)),
+      ),
+    );
+  }
+
+  Widget _spinner() => const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
 
   Future<void> _editCard(CanonCard c) async {
     final l10n = AppLocalizations.of(context);
@@ -236,6 +294,28 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
             onPressed: start < chapters && !_busy ? () => _setStart(start + 1) : null, icon: const Icon(Icons.add)),
       ]),
       const Divider(),
+      Row(children: [
+        Text(l10n.canonCover, style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold)),
+        const Spacer(),
+        _stylePicker(l10n),
+      ]),
+      if (_coverUrl != null && _coverUrl!.startsWith('http'))
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(_coverUrl!, height: 180, fit: BoxFit.cover),
+          ),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: _drawing != null ? null : () => _draw('cover'),
+          icon: _drawing == 'cover' ? _spinner() : const Icon(Icons.image_outlined, size: 18),
+          label: Text('${l10n.canonCoverGenerate} 1💎'),
+        ),
+      ),
+      const Divider(),
       Text(l10n.canonCards, style: TextStyle(color: context.colors.textPrimary, fontWeight: FontWeight.bold)),
       TextField(
         controller: _search,
@@ -245,6 +325,13 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
       for (final c in _cards)
         ListTile(
           contentPadding: EdgeInsets.zero,
+          leading: CircleAvatar(
+            backgroundColor: context.colors.cardBg,
+            backgroundImage: (_portraits[c.characterId] ?? '').startsWith('http')
+                ? NetworkImage(_portraits[c.characterId]!)
+                : null,
+            child: (_portraits[c.characterId] ?? '').startsWith('http') ? null : Text(c.name.characters.first),
+          ),
           title: Text(c.name + (c.aliases.isEmpty ? '' : ' (${c.aliases.take(3).join(', ')})'),
               style: TextStyle(color: context.colors.textPrimary)),
           subtitle: Text(
@@ -252,7 +339,14 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: context.colors.textTertiary, fontSize: 12)),
-          trailing: const Icon(Icons.edit, size: 18),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              tooltip: '${l10n.canonPortraitRedraw} 1💎',
+              onPressed: _drawing != null ? null : () => _draw(c.characterId),
+              icon: _drawing == c.characterId ? _spinner() : const Icon(Icons.brush_outlined, size: 18),
+            ),
+            const Icon(Icons.edit, size: 18),
+          ]),
           onTap: () => _editCard(c),
         ),
     ];

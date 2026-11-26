@@ -57,6 +57,7 @@ bool _isIdempotentPath(String rawPath) {
   const exact = {
     '/play/turn',
     '/content/generate/cover',
+    '/canon/media/redraw',
     '/audio/bgm/generate',
   };
   return exact.contains(path);
@@ -1101,6 +1102,23 @@ class ApiClient {
     data: {'style': style},
     receiveTimeout: const Duration(minutes: 6),
   );
+
+  /// 작가가 인물 초상화를 화풍을 골라 다시 그린다(1💎).
+  Future<Map<String, dynamic>> redrawCanonPortrait(
+    String contentId,
+    String characterId, {
+    String style = 'anime',
+  }) async => await _mediaPost(
+    '/canon/media/redraw',
+    data: {'content_id': contentId, 'character_id': characterId, 'style': style},
+    receiveTimeout: const Duration(seconds: 180),
+  );
+
+  /// 창작 화면 인물 목록의 초상화(만든 것만). character_id → image_url
+  Future<Map<String, String>> getCanonPortraits(String contentId, List<String> ids) async {
+    final res = await _mediaGet('/canon/media/$contentId/portraits', query: {'ids': ids.join(',')});
+    return Map<String, String>.from((res as Map)['portraits'] as Map? ?? {});
+  }
 
   // ── 플레이(원작 시점 + 자유플레이) ─────────────────────────
   Future<Map<String, dynamic>> playStart(
