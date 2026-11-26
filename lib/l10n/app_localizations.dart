@@ -603,6 +603,7 @@ class AppLocalizations {
   String get profileCreatorQualified => _t('profileCreatorQualified');
   String get profileUsageTitle => _t('profileUsageTitle');
   String playChapter(int p, int c) => _t('playChapter').replaceAll('{p}', '$p').replaceAll('{c}', '$c');
+  String playChapterNo(int p) => _t('playChapterNo').replaceAll('{p}', '$p');
   String get playStartTitle => _t('playStartTitle');
   String get playAsCanon => _t('playAsCanon');
   String get playAsOriginal => _t('playAsOriginal');
@@ -1776,6 +1777,7 @@ class AppLocalizations {
     'profileCreatorQualified': '크리에이터 자격 달성! 자동 승급됩니다.',
     'profileUsageTitle': '사용량',
     'playChapter': '원작 {p}/{c}회',
+    'playChapterNo': '{p}화',
     'playStartTitle': '어떻게 시작할까요?',
     'playAsCanon': '원작 인물로',
     'playAsOriginal': '나만의 인물로',
@@ -3366,6 +3368,7 @@ class AppLocalizations {
     'profileCreatorQualified': 'Creator status achieved! Auto-promoted.',
     'profileUsageTitle': 'Usage',
     'playChapter': 'Chapter {p}/{c}',
+    'playChapterNo': 'Ep. {p}',
     'playStartTitle': 'How do you want to start?',
     'playAsCanon': 'As a canon character',
     'playAsOriginal': 'As my own character',
@@ -5002,6 +5005,7 @@ class AppLocalizations {
     'profileCreatorQualified': 'クリエイター資格達成！自動昇格。',
     'profileUsageTitle': '利用状況',
     'playChapter': '原作 {p}/{c}回',
+    'playChapterNo': '第{p}話',
     'playStartTitle': 'どう始めますか？',
     'playAsCanon': '原作の人物で',
     'playAsOriginal': '自分の人物で',
@@ -6592,6 +6596,7 @@ class AppLocalizations {
     'profileCreatorQualified': '已达到创作者资格！自动晋升。',
     'profileUsageTitle': '使用情况',
     'playChapter': '原作 第{p}/{c}回',
+    'playChapterNo': '第{p}话',
     'playStartTitle': '要怎么开始？',
     'playAsCanon': '以原作人物',
     'playAsOriginal': '以自创人物',
