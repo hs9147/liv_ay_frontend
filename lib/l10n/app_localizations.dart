@@ -605,6 +605,42 @@ class AppLocalizations {
   String get profileProCreatorGrade => _t('profileProCreatorGrade');
   String get profileCreatorQualified => _t('profileCreatorQualified');
   String get profileUsageTitle => _t('profileUsageTitle');
+  String playChapter(int p, int c) => _t('playChapter').replaceAll('{p}', '$p').replaceAll('{c}', '$c');
+  String get playStartTitle => _t('playStartTitle');
+  String get playAsCanon => _t('playAsCanon');
+  String get playAsOriginal => _t('playAsOriginal');
+  String get playNameHint => _t('playNameHint');
+  String get playSearchHint => _t('playSearchHint');
+  String get playStartChapter => _t('playStartChapter');
+  String get playTogether => _t('playTogether');
+  String get playStartButton => _t('playStartButton');
+  String get playFreeActionHint => _t('playFreeActionHint');
+  String get playSend => _t('playSend');
+  String get playInviteCode => _t('playInviteCode');
+  String get playCodeCopied => _t('playCodeCopied');
+  String get playJoinTitle => _t('playJoinTitle');
+  String get playJoinButton => _t('playJoinButton');
+  String get playConflict => _t('playConflict');
+  String get playNotReady => _t('playNotReady');
+  String get playFailed => _t('playFailed');
+  String get playRefresh => _t('playRefresh');
+  String get canonCreateTitle => _t('canonCreateTitle');
+  String get canonTitleHint => _t('canonTitleHint');
+  String get canonSynopsisHint => _t('canonSynopsisHint');
+  String get canonTextHint => _t('canonTextHint');
+  String get canonAdult => _t('canonAdult');
+  String get canonCreateButton => _t('canonCreateButton');
+  String get canonBuilding => _t('canonBuilding');
+  String canonReady(int chapters, int characters) =>
+      _t('canonReady').replaceAll('{chapters}', '$chapters').replaceAll('{characters}', '$characters');
+  String get canonFailed => _t('canonFailed');
+  String get canonRebuild => _t('canonRebuild');
+  String get canonCards => _t('canonCards');
+  String get canonFaction => _t('canonFaction');
+  String get canonDescription => _t('canonDescription');
+  String get canonSave => _t('canonSave');
+  String get canonSaved => _t('canonSaved');
+  String get canonMyWorks => _t('canonMyWorks');
   String get adminSelfModelTitle => _t('adminSelfModelTitle');
   String get adminSelfModelNotConfigured => _t('adminSelfModelNotConfigured');
   String get adminSelfModelUnreachable => _t('adminSelfModelUnreachable');
@@ -1784,6 +1820,41 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PRO 크리에이터',
     'profileCreatorQualified': '크리에이터 자격 달성! 자동 승급됩니다.',
     'profileUsageTitle': '사용량',
+    'playChapter': '원작 {p}/{c}회',
+    'playStartTitle': '어떻게 시작할까요?',
+    'playAsCanon': '원작 인물로',
+    'playAsOriginal': '나만의 인물로',
+    'playNameHint': '주인공 이름',
+    'playSearchHint': '인물 검색',
+    'playStartChapter': '시작 시점',
+    'playTogether': '함께하기 인원',
+    'playStartButton': '시작하기',
+    'playFreeActionHint': '직접 행동하기 (10코인)',
+    'playSend': '보내기',
+    'playInviteCode': '초대 코드',
+    'playCodeCopied': '초대 코드를 복사했어요',
+    'playJoinTitle': '함께할 주인공을 정해 주세요',
+    'playJoinButton': '참가하기',
+    'playConflict': '다른 사람이 먼저 행동했어요. 다시 해 주세요',
+    'playNotReady': '아직 원작 도서관을 짓는 중이에요',
+    'playFailed': '장면을 만들지 못했어요',
+    'playRefresh': '새로고침',
+    'canonCreateTitle': '원문으로 만들기',
+    'canonTitleHint': '제목',
+    'canonSynopsisHint': '소개 (선택)',
+    'canonTextHint': '원문을 붙여 넣어 주세요',
+    'canonAdult': '성인 콘텐츠',
+    'canonCreateButton': '도서관 짓기',
+    'canonBuilding': '원작 도서관을 짓는 중이에요. 원문 길이에 따라 몇 분에서 수십 분 걸려요',
+    'canonReady': '{chapters}회 · 인물 {characters}명',
+    'canonFailed': '도서관을 짓지 못했어요',
+    'canonRebuild': '다시 짓기',
+    'canonCards': '인물 카드',
+    'canonFaction': '소속',
+    'canonDescription': '소개',
+    'canonSave': '저장',
+    'canonSaved': '저장했어요',
+    'canonMyWorks': '내 원작',
     'adminSelfModelTitle': '자체 모델 사용 (어드민)',
     'adminSelfModelNotConfigured': '서버에 자체 모델이 설정돼 있지 않아요',
     'adminSelfModelUnreachable': '자체 모델 PC가 꺼져 있어요. 그동안은 평소 모델로 돌아요',
@@ -3382,6 +3453,41 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PRO Creator',
     'profileCreatorQualified': 'Creator status achieved! Auto-promoted.',
     'profileUsageTitle': 'Usage',
+    'playChapter': 'Chapter {p}/{c}',
+    'playStartTitle': 'How do you want to start?',
+    'playAsCanon': 'As a canon character',
+    'playAsOriginal': 'As my own character',
+    'playNameHint': 'Protagonist name',
+    'playSearchHint': 'Search characters',
+    'playStartChapter': 'Start chapter',
+    'playTogether': 'Players',
+    'playStartButton': 'Start',
+    'playFreeActionHint': 'Your own action (10 coins)',
+    'playSend': 'Send',
+    'playInviteCode': 'Invite code',
+    'playCodeCopied': 'Invite code copied',
+    'playJoinTitle': 'Choose your protagonist',
+    'playJoinButton': 'Join',
+    'playConflict': 'Someone acted first. Please try again',
+    'playNotReady': 'The story library is still being built',
+    'playFailed': 'Could not create the scene',
+    'playRefresh': 'Refresh',
+    'canonCreateTitle': 'Create from source text',
+    'canonTitleHint': 'Title',
+    'canonSynopsisHint': 'Synopsis (optional)',
+    'canonTextHint': 'Paste the source text',
+    'canonAdult': 'Adult content',
+    'canonCreateButton': 'Build library',
+    'canonBuilding': 'Building the library. This takes minutes to tens of minutes depending on length',
+    'canonReady': '{chapters} chapters · {characters} characters',
+    'canonFailed': 'Building the library failed',
+    'canonRebuild': 'Rebuild',
+    'canonCards': 'Character cards',
+    'canonFaction': 'Faction',
+    'canonDescription': 'Description',
+    'canonSave': 'Save',
+    'canonSaved': 'Saved',
+    'canonMyWorks': 'My works',
     'adminSelfModelTitle': 'Use self-hosted model (admin)',
     'adminSelfModelNotConfigured': 'No self-hosted model is configured on the server',
     'adminSelfModelUnreachable': 'The self-hosted model PC is off. The default model is used meanwhile',
@@ -5026,6 +5132,41 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PROクリエイター',
     'profileCreatorQualified': 'クリエイター資格達成！自動昇格。',
     'profileUsageTitle': '利用状況',
+    'playChapter': '原作 {p}/{c}回',
+    'playStartTitle': 'どう始めますか？',
+    'playAsCanon': '原作の人物で',
+    'playAsOriginal': '自分の人物で',
+    'playNameHint': '主人公の名前',
+    'playSearchHint': '人物を検索',
+    'playStartChapter': '開始時点',
+    'playTogether': '一緒に遊ぶ人数',
+    'playStartButton': '始める',
+    'playFreeActionHint': '自由に行動 (10コイン)',
+    'playSend': '送る',
+    'playInviteCode': '招待コード',
+    'playCodeCopied': '招待コードをコピーしました',
+    'playJoinTitle': '一緒に遊ぶ主人公を選んでください',
+    'playJoinButton': '参加する',
+    'playConflict': '他の人が先に行動しました。もう一度どうぞ',
+    'playNotReady': '原作ライブラリをまだ作成中です',
+    'playFailed': 'シーンを作れませんでした',
+    'playRefresh': '更新',
+    'canonCreateTitle': '原文から作る',
+    'canonTitleHint': 'タイトル',
+    'canonSynopsisHint': '紹介 (任意)',
+    'canonTextHint': '原文を貼り付けてください',
+    'canonAdult': '成人向けコンテンツ',
+    'canonCreateButton': 'ライブラリを作る',
+    'canonBuilding': 'ライブラリを作成中です。長さによって数分〜数十分かかります',
+    'canonReady': '{chapters}回 · 人物 {characters}人',
+    'canonFailed': 'ライブラリを作れませんでした',
+    'canonRebuild': '作り直す',
+    'canonCards': '人物カード',
+    'canonFaction': '所属',
+    'canonDescription': '紹介',
+    'canonSave': '保存',
+    'canonSaved': '保存しました',
+    'canonMyWorks': '自分の原作',
     'adminSelfModelTitle': '自前モデルを使う（管理者）',
     'adminSelfModelNotConfigured': 'サーバーに自前モデルが設定されていません',
     'adminSelfModelUnreachable': '自前モデルのPCがオフです。その間は通常のモデルで動きます',
@@ -6624,6 +6765,41 @@ class AppLocalizations {
     'profileProCreatorGrade': 'PRO创作者',
     'profileCreatorQualified': '已达到创作者资格！自动晋升。',
     'profileUsageTitle': '使用情况',
+    'playChapter': '原作 第{p}/{c}回',
+    'playStartTitle': '要怎么开始？',
+    'playAsCanon': '以原作人物',
+    'playAsOriginal': '以自创人物',
+    'playNameHint': '主角名字',
+    'playSearchHint': '搜索人物',
+    'playStartChapter': '开始时间点',
+    'playTogether': '一起游玩人数',
+    'playStartButton': '开始',
+    'playFreeActionHint': '自由行动 (10金币)',
+    'playSend': '发送',
+    'playInviteCode': '邀请码',
+    'playCodeCopied': '已复制邀请码',
+    'playJoinTitle': '请选择你的主角',
+    'playJoinButton': '加入',
+    'playConflict': '有人先行动了，请重试',
+    'playNotReady': '原作资料库仍在构建中',
+    'playFailed': '无法生成场景',
+    'playRefresh': '刷新',
+    'canonCreateTitle': '用原文创作',
+    'canonTitleHint': '标题',
+    'canonSynopsisHint': '简介 (可选)',
+    'canonTextHint': '请粘贴原文',
+    'canonAdult': '成人内容',
+    'canonCreateButton': '构建资料库',
+    'canonBuilding': '正在构建资料库，根据长度需要几分钟到几十分钟',
+    'canonReady': '{chapters}回 · 人物 {characters}人',
+    'canonFailed': '资料库构建失败',
+    'canonRebuild': '重新构建',
+    'canonCards': '人物卡片',
+    'canonFaction': '所属',
+    'canonDescription': '介绍',
+    'canonSave': '保存',
+    'canonSaved': '已保存',
+    'canonMyWorks': '我的原作',
     'adminSelfModelTitle': '使用自有模型（管理员）',
     'adminSelfModelNotConfigured': '服务器未配置自有模型',
     'adminSelfModelUnreachable': '自有模型的电脑已关机，在此期间使用默认模型',

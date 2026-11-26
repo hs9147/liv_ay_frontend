@@ -7,7 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../services/deep_link_service.dart';
 import '../widgets/common_app_bar_actions.dart';
-import 'ugc_creation_screen.dart';
+import 'canon_create_screen.dart';
 import '../core/app_colors.dart';
 
 class ContentCreationHubScreen extends ConsumerStatefulWidget {
@@ -99,7 +99,7 @@ Future<void> _onNewContent() async {
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const UGCCreationScreen()),
+      MaterialPageRoute(builder: (_) => const CanonCreateScreen()),
     ).then((_) => _loadMyWorks());
   }
 
@@ -349,7 +349,7 @@ Future<void> _onNewContent() async {
                               onTap: () => Navigator.push(
                                     ctx,
                                     MaterialPageRoute(
-                                      builder: (_) => UGCCreationScreen(contentId: id),
+                                      builder: (_) => CanonCreateScreen(contentId: id),
                                     ),
                                   ).then((_) => _loadMyWorks()),
                             );

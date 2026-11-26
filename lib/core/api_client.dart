@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -10,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_localizations.dart';
-import '../models/character_model3d.dart';
 
 // 커스텀 예외 클래스 (UI에서 캐치하기 위함)
 // code/params가 있으면 백엔드가 구조화된 에러(코드화된 detail)를 보낸 것으로,
@@ -57,6 +55,7 @@ String _relativePath(String path) {
 bool _isIdempotentPath(String rawPath) {
   final path = _relativePath(rawPath);
   const exact = {
+    '/play/turn',
     '/game/next',
     '/game/hint',
     '/game/generate/image',
@@ -1036,65 +1035,6 @@ class ApiClient {
   // ==========================================
   // 6. Media API
   // ==========================================
-  String _model3dJobId(String id) {
-    if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(id)) {
-      throw const FormatException('MODEL3D_NOT_FOUND');
-    }
-    return id;
-  }
-
-  Future<CharacterModel3DJob> getCharacterModel3D(String jobId, {CancelToken? cancelToken}) async {
-    final id = _model3dJobId(jobId);
-    final res = await _dio.get('$mediaBaseUrl/model3d/jobs/$id', cancelToken: cancelToken);
-    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
-  }
-
-  Future<CharacterModel3DJob> createCharacterModel3D({required String contentId,
-    required String characterId, int seed = 0, CancelToken? cancelToken}) async {
-    final res = await _dio.post('$mediaBaseUrl/model3d/characters',
-      data: {'content_id': contentId, 'character_id': characterId, 'resolution': 1024, 'seed': seed},
-      options: Options(receiveTimeout: const Duration(seconds: 270)), cancelToken: cancelToken);
-    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
-  }
-
-  Future<CharacterModel3DJob> advanceCharacterModel3D(String jobId, {CancelToken? cancelToken}) async {
-    final id = _model3dJobId(jobId);
-    final res = await _dio.post('$mediaBaseUrl/model3d/jobs/$id/advance',
-      options: Options(receiveTimeout: const Duration(seconds: 270)), cancelToken: cancelToken);
-    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
-  }
-
-  Future<Uint8List> downloadCharacterModel3D(String jobId, {CancelToken? cancelToken}) async {
-    final id = _model3dJobId(jobId);
-    final res = await _dio.get<List<int>>('$mediaBaseUrl/model3d/jobs/$id/model',
-      options: Options(responseType: ResponseType.bytes, receiveTimeout: const Duration(seconds: 90)),
-      cancelToken: cancelToken);
-    final bytes = Uint8List.fromList(res.data ?? []);
-    if (bytes.length < 20 || bytes.length > model3dMaxGlbBytes) {
-      throw const FormatException('MODEL3D_INVALID_GLB');
-    }
-    return bytes;
-  }
-
-  Future<CharacterModel3DJob> uploadCharacterModel3DRenders(CharacterModel3DJob job,
-      Uint8List zip, {CancelToken? cancelToken}) async {
-    final id = _model3dJobId(job.id);
-    if (!job.canRender || zip.isEmpty || zip.length > model3dMaxZipBytes) {
-      throw const FormatException('MODEL3D_INVALID_RENDER_BUNDLE');
-    }
-    final res = await _dio.put('$mediaBaseUrl/model3d/jobs/$id/renders', data: zip,
-      queryParameters: {'model_sha256': job.modelSha256, 'profile': job.profile},
-      options: Options(contentType: 'application/zip', receiveTimeout: const Duration(seconds: 270)),
-      cancelToken: cancelToken);
-    return CharacterModel3DJob.fromJson(Map<String, dynamic>.from(res.data));
-  }
-
-  Future<void> applyCharacterModel3D(String jobId, String frontView, {CancelToken? cancelToken}) async {
-    final id = _model3dJobId(jobId);
-    if (!model3dViews.contains(frontView)) throw const FormatException('MODEL3D_INVALID_VIEW');
-    await _dio.post('$mediaBaseUrl/model3d/jobs/$id/apply', data: {'front_view': frontView}, cancelToken: cancelToken);
-  }
-
   Future<Map<String, dynamic>> getMediaLibrary({String? type}) async {
     final res = await _mediaGet(
       '/media/library',
@@ -1497,6 +1437,110 @@ class ApiClient {
   // ── SSE 스트림 URL (클라이언트에서 직접 사용) ───────────
   String roomStreamUrl(String instanceId) =>
       '$baseUrl/multi/room/$instanceId/stream';
+
+  // ── 원작 도서관(canon) ───────────────────────────────────
+  /// 원문을 올려 새 콘텐츠를 만든다. 도서관은 서버가 백그라운드로 짓는다(status: building).
+  Future<Map<String, dynamic>> createCanonContent({
+    required String title,
+    required String text,
+    String synopsis = '',
+    bool isAdult = false,
+  }) async =>
+      await _post('/canon/contents', data: {
+        'title': title,
+        'synopsis': synopsis,
+        'is_adult': isAdult,
+        'text': text,
+      });
+
+  Future<Map<String, dynamic>> rebuildCanon(String contentId) async =>
+      await _post('/canon/contents/$contentId/build');
+
+  Future<Map<String, dynamic>> getCanonStatus(String contentId) async =>
+      await _get('/canon/contents/$contentId');
+
+  Future<Map<String, dynamic>> getCanonCharacters(
+    String contentId, {
+    String q = '',
+    int offset = 0,
+    int limit = 50,
+  }) async =>
+      await _get('/canon/contents/$contentId/characters',
+          query: {'q': q, 'offset': offset, 'limit': limit});
+
+  Future<void> updateCanonCard(
+    String contentId,
+    String characterId, {
+    String? description,
+    String? faction,
+  }) async {
+    await _dio.patch('/canon/contents/$contentId/characters/$characterId', data: {
+      if (description != null) 'description': description,
+      if (faction != null) 'faction': faction,
+    });
+  }
+
+  Future<void> updateCanonSettings(
+    String contentId, {
+    String? title,
+    String? synopsis,
+    bool? isAdult,
+    int? startChapter,
+  }) async {
+    await _dio.patch('/canon/contents/$contentId/settings', data: {
+      if (title != null) 'title': title,
+      if (synopsis != null) 'synopsis': synopsis,
+      if (isAdult != null) 'is_adult': isAdult,
+      if (startChapter != null) 'start_chapter': startChapter,
+    });
+  }
+
+  /// 장면에 처음 나온 인물의 초상화·목소리를 만든다(이미 있으면 그대로 돌려준다).
+  Future<Map<String, dynamic>> ensureCanonMedia(
+          String contentId, String characterId) async =>
+      await _mediaPost('/canon/media',
+          data: {'content_id': contentId, 'character_id': characterId},
+          receiveTimeout: const Duration(seconds: 180));
+
+  // ── 플레이(원작 시점 + 자유플레이) ─────────────────────────
+  Future<Map<String, dynamic>> playStart(
+    String contentId, {
+    String? protagonistId,
+    String? protagonistName,
+    int? startChapter,
+    int maxPlayers = 1,
+  }) async =>
+      await _post('/play/start', data: {
+        'content_id': contentId,
+        if (protagonistId != null) 'protagonist_id': protagonistId,
+        if (protagonistName != null) 'protagonist_name': protagonistName,
+        if (startChapter != null) 'start_chapter': startChapter,
+        'max_players': maxPlayers,
+      });
+
+  /// 선택지 번호(choice)나 자유 행동(text) 중 하나만 보낸다.
+  Future<Map<String, dynamic>> playTurn(String sessionId,
+          {int? choice, String? text}) async =>
+      await _post('/play/turn', data: {
+        'session_id': sessionId,
+        if (choice != null) 'choice': choice,
+        if (text != null) 'text': text,
+      });
+
+  Future<Map<String, dynamic>> playJoin(String sessionId,
+          {String? protagonistId, String? protagonistName}) async =>
+      await _post('/play/sessions/$sessionId/join', data: {
+        if (protagonistId != null) 'protagonist_id': protagonistId,
+        if (protagonistName != null) 'protagonist_name': protagonistName,
+      });
+
+  Future<Map<String, dynamic>> playSessions() async => await _get('/play/sessions');
+
+  Future<Map<String, dynamic>> playSession(String sessionId) async =>
+      await _get('/play/sessions/$sessionId');
+
+  Future<void> deletePlaySession(String sessionId) async =>
+      await _delete('/play/sessions/$sessionId');
 
   // ── TTS 합성 ─────────────────────────────────────────────
   /// tts_configs 항목의 text / voice_profile 을 그대로 넘겨 WAV 바이트를 반환.

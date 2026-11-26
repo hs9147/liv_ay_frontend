@@ -129,6 +129,24 @@
       "DELETE",
       "POST"
     ],
+    "/api/v1/canon/contents": [
+      "POST"
+    ],
+    "/api/v1/canon/contents/{content_id}": [
+      "GET"
+    ],
+    "/api/v1/canon/contents/{content_id}/build": [
+      "POST"
+    ],
+    "/api/v1/canon/contents/{content_id}/characters": [
+      "GET"
+    ],
+    "/api/v1/canon/contents/{content_id}/characters/{character_id}": [
+      "PATCH"
+    ],
+    "/api/v1/canon/contents/{content_id}/settings": [
+      "PATCH"
+    ],
     "/api/v1/content": [
       "POST"
     ],
@@ -391,6 +409,22 @@
     "/api/v1/multi/{instance_id}/solo-scene": [
       "GET"
     ],
+    "/api/v1/play/sessions": [
+      "GET"
+    ],
+    "/api/v1/play/sessions/{session_id}": [
+      "DELETE",
+      "GET"
+    ],
+    "/api/v1/play/sessions/{session_id}/join": [
+      "POST"
+    ],
+    "/api/v1/play/start": [
+      "POST"
+    ],
+    "/api/v1/play/turn": [
+      "POST"
+    ],
     "/api/v1/shop/items": [
       "GET"
     ],
@@ -439,6 +473,9 @@
       "GET"
     ],
     "/api/v1/audio/tts": [
+      "POST"
+    ],
+    "/api/v1/canon/media": [
       "POST"
     ],
     "/api/v1/content/generate/cover": [

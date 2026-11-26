@@ -7,7 +7,7 @@ import '../core/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../screens/store_screen.dart';
-import '../screens/ugc_creation_screen.dart';
+import '../screens/canon_create_screen.dart';
 
 /// 미션 목록 바텀시트. 일일 미션(출석·플레이·광고)과 달성 미션(첫 콘텐츠·
 /// 90점·전화 인증)의 진행/수령 상태를 보여주고, 수령 가능한 보상은 이 자리에서
@@ -133,7 +133,7 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
                 _tutorialRow(
                   l10n.missionFirstContentCreate,
                   'first_content_create',
-                  onGo: () => _navigate(const UGCCreationScreen()),
+                  onGo: () => _navigate(const CanonCreateScreen()),
                 ),
                 _tutorialRow(l10n.missionFirstImageGen, 'first_image_gen'),
                 _tutorialRow(l10n.missionFirstBgmGen, 'first_bgm_gen'),
@@ -142,12 +142,12 @@ class _MissionSheetState extends ConsumerState<_MissionSheet> {
                 _achievementRow(
                   l10n.missionFirstContent,
                   'first_content',
-                  onGo: () => _navigate(const UGCCreationScreen()),
+                  onGo: () => _navigate(const CanonCreateScreen()),
                 ),
                 _achievementRow(
                   l10n.missionViral90,
                   'viral_90',
-                  onGo: () => _navigate(const UGCCreationScreen()),
+                  onGo: () => _navigate(const CanonCreateScreen()),
                 ),
                 _achievementRow(l10n.missionPhoneVerify, 'phone_verify'),
               ],

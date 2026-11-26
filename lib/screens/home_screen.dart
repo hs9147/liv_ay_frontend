@@ -23,15 +23,10 @@ import '../services/deep_link_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/mission_sheet.dart';
 import '../widgets/common_app_bar_actions.dart';
-import '../widgets/game_starting_overlay.dart';
-import 'gameplay_screen.dart';
 import 'media_library_screen.dart';
-import 'multi_gameplay_screen.dart';
-import 'multi_lobby_screen.dart';
-import '../providers/multi_game_provider.dart';
 import 'report_screen.dart';
-import 'store_screen.dart';
-import 'ugc_creation_screen.dart';
+import 'canon_create_screen.dart';
+import 'play_screen.dart';
 import 'content_search_screen.dart';
 import 'notice_list_screen.dart';
 import 'notice_detail_screen.dart';
@@ -401,25 +396,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _openByContentLink(ContentLink link) async {
     if (!mounted) return;
-    if (link.mode == 'multi') {
-      await _startMultiGame(link.contentId, '');
-    } else {
-      await _startNewGame(link.contentId);
-    }
+    // 혼자든 함께든 시작 화면에서 인원을 고른다
+    await _startNewGame(link.contentId);
   }
 
   Future<void> _joinByDeepLink(String roomCode) async {
     if (!mounted) return;
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;
-    ref.read(multiGameProvider.notifier).reset();
-    // 참여 여부를 미리 확인하지 않고 로비 화면으로 바로 전환해, 참여 처리는
-    // MultiLobbyScreen 안에서(화면 전환 후) 로딩 표시와 함께 진행한다.
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => MultiLobbyScreen(contentId: '', roomCode: roomCode),
-      ),
+      MaterialPageRoute(builder: (_) => PlayScreen.join(sessionId: roomCode)),
     );
     await _fullRefresh();
   }
@@ -503,16 +490,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await _startNewGame(contentId, isMyContent: true, coverImageUrl: coverImageUrl);
   }
 
-  /// 멀티 세션 생성 (호스트) — 로비 화면에서 방 생성 처리
+  /// 함께하기 — 시작 화면에서 인원을 2명 이상으로 고르면 초대 코드가 생긴다
   Future<void> _startMultiGame(String contentId, String contentTitle) async {
-    if (!await ensureLoggedIn()) return;
-    if (!mounted) return;
-    ref.read(multiGameProvider.notifier).reset();
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => MultiLobbyScreen(contentId: contentId)),
-    );
-    await _fullRefresh();
+    await _startNewGame(contentId);
   }
 
   /// 방 코드 입력으로 참여 (참여자)
@@ -572,138 +552,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (roomCode == null || !mounted) return;
 
-    ref.read(multiGameProvider.notifier).reset();
-    // 참여 여부를 미리 확인하지 않고 로비 화면으로 바로 전환해, 참여 처리는
-    // MultiLobbyScreen 안에서(화면 전환 후) 로딩 표시와 함께 진행한다.
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => MultiLobbyScreen(contentId: '', roomCode: roomCode),
-      ),
+      MaterialPageRoute(builder: (_) => PlayScreen.join(sessionId: roomCode)),
     );
     await _fullRefresh();
   }
 
-  /// 싱글플레이 시작 시 부를 이름 선택 다이얼로그.
-  /// 기본 선택은 닉네임. "닫기"를 누르거나 뒤로가기로 닫으면 choice: 'cancel'을
-  /// 반환하며(barrierDismissible: false라 배경 탭으로는 안 닫힘), 호출부는 이때
-  /// 게임 시작 요청 자체를 보내지 않는다.
-  Future<({String choice, String? customName})> _showNameChoiceDialog(
-    String nickname,
-  ) async {
-    String selected = 'nickname';
-    final customCtrl = TextEditingController();
-    final result = await showDialog<({String choice, String? customName})>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: context.colors.cardBg,
-          title: Text(
-            AppLocalizations.of(context).homeNameChoiceTitle,
-            style: TextStyle(color: context.colors.textPrimary),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RadioListTile<String>(
-                contentPadding: EdgeInsets.zero,
-                value: 'nickname',
-                groupValue: selected,
-                activeColor: context.colors.accent,
-                onChanged: (v) =>
-                    setDialogState(() => selected = v ?? 'nickname'),
-                title: Text(
-                  nickname.isEmpty
-                      ? AppLocalizations.of(context).homeNameChoiceNickname
-                      : '${AppLocalizations.of(context).homeNameChoiceNickname} ($nickname)',
-                  style: TextStyle(color: context.colors.textPrimary),
-                ),
-              ),
-              RadioListTile<String>(
-                contentPadding: EdgeInsets.zero,
-                value: 'character',
-                groupValue: selected,
-                activeColor: context.colors.accent,
-                onChanged: (v) =>
-                    setDialogState(() => selected = v ?? 'character'),
-                title: Text(
-                  AppLocalizations.of(context).homeNameChoiceCharacter,
-                  style: TextStyle(color: context.colors.textPrimary),
-                ),
-              ),
-              RadioListTile<String>(
-                contentPadding: EdgeInsets.zero,
-                value: 'custom',
-                groupValue: selected,
-                activeColor: context.colors.accent,
-                onChanged: (v) =>
-                    setDialogState(() => selected = v ?? 'custom'),
-                title: Text(
-                  '${AppLocalizations.of(context).homeNameChoiceCustom} '
-                  '(${AppLocalizations.of(context).homeNameChoiceCustomGemNotice})',
-                  style: TextStyle(color: context.colors.textPrimary),
-                ),
-              ),
-              if (selected == 'custom')
-                Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 12, top: 4),
-                  child: TextField(
-                    controller: customCtrl,
-                    autofocus: true,
-                    maxLength: 20,
-                    style: TextStyle(color: context.colors.textPrimary),
-                    decoration: InputDecoration(
-                      hintText:
-                          AppLocalizations.of(context).homeNameChoiceCustomHint,
-                      hintStyle: TextStyle(color: context.colors.textDisabled),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx, (
-                  choice: 'cancel',
-                  customName: null as String?,
-                ));
-              },
-              child: Text(
-                AppLocalizations.of(context).close,
-                style: TextStyle(color: context.colors.textSecondary),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.accent,
-              ),
-              onPressed: () {
-                if (selected == 'custom' && customCtrl.text.trim().isEmpty) {
-                  return;
-                }
-                Navigator.pop(ctx, (
-                  choice: selected,
-                  customName:
-                      selected == 'custom' ? customCtrl.text.trim() : null,
-                ));
-              },
-              child: Text(
-                AppLocalizations.of(context).confirm,
-                style: TextStyle(color: context.colors.textPrimary),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    customCtrl.dispose();
-    return result ?? (choice: 'cancel', customName: null);
-  }
-
-  /// 새 게임 시작 — 항상 새 세션 생성
+  /// 새 게임 — 주인공·시작 시점·인원은 시작 화면에서 고른다
   Future<void> _startNewGame(
     String contentId, {
     bool isMyContent = false,
@@ -711,115 +567,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }) async {
     if (!await ensureLoggedIn()) return;
     if (!mounted) return;
-    bool startingScreenPushed = false;
-    try {
-      // 이름 선택을 먼저 확정한 뒤에만 게임 시작(세션 생성)을 호출한다.
-      // 팝업을 닫으면(취소) 아직 아무 요청도 나가지 않았으므로 되돌릴 것도 없다.
-      final nickname = ref.read(userProvider).nickname;
-      final nameChoice = await _showNameChoiceDialog(nickname);
-      if (nameChoice.choice == 'cancel') return;
-
-      // 이름 선택 직후 곧바로 화면 전환 — 커버 이미지 위에 첫 장면 준비 메시지를
-      // 보여주고, 실제 세션 생성/장면 생성은 그 뒤에서 진행한다.
-      if (!mounted) return;
-      startingScreenPushed = true;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => GameStartingScreen(coverImageUrl: coverImageUrl),
-        ),
-      ).ignore();
-
-      // REST API로 게임 시작
-      final result = await apiClient.startGame(
-        contentId,
-        1,
-        isMyContent: isMyContent,
-      );
-
-      final sessionId = result['session_id'] as String?;
-      var firstScene = result['first_scene'] as Map<String, dynamic>?;
-
-      if (sessionId == null || sessionId.isEmpty) {
-        throw Exception('Session ID not received');
-      }
-
-      if (!mounted) return;
-
-      // 기본값(닉네임)과 다른 이름을 선택한 경우에만 표시용 장면을 다시 반영한다.
-      if (nameChoice.choice != 'nickname') {
-        try {
-          final nameRes = await apiClient.setPlayerName(
-            sessionId,
-            nameChoice.choice,
-            customName: nameChoice.customName,
-          );
-          if (nameRes['first_scene'] is Map) {
-            firstScene = Map<String, dynamic>.from(nameRes['first_scene'] as Map);
-          }
-        } on DioException catch (e) {
-          if (!mounted) return;
-          if (e.error is ApiException &&
-              (e.error as ApiException).statusCode == 402) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  AppLocalizations.of(context).homeNameChoiceGemInsufficient,
-                ),
-              ),
-            );
-          }
-          // 이름 반영 실패는 게임 시작 자체를 막지 않고 기본 장면으로 계속 진행한다.
-        }
-      }
-
-      if (!mounted) return;
-      Navigator.pop(context); // 첫 장면 준비 화면 제거
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => GameplayScreen(
-            contentId: contentId,
-            sessionId: sessionId,
-            initialScene: firstScene,
-            isMyContent: isMyContent,
-          ),
-        ),
-      );
-      await _fullRefresh();
-    } on DioException catch (e) {
-      if (!mounted) return;
-      if (startingScreenPushed) Navigator.pop(context);
-      if (e.error is ApiException) {
-        final code = (e.error as ApiException).statusCode;
-        if (code == 402) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const StoreScreen()),
-          );
-          return;
-        }
-        if (code == 409) {
-          await _showSlotFullDialog(contentId);
-          return;
-        }
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            (e.error is ApiException)
-                ? (e.error as ApiException).localizedMessage(context)
-                : AppLocalizations.of(context).homeGameStartFailed,
-          ),
-        ),
-      );
-    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => PlayScreen.start(contentId: contentId)),
+    );
+    await _fullRefresh();
   }
 
-  /// 이어하기 — /start 재호출 없이 session_id로 직접 이동.
-  /// instanceId가 있으면 멀티플레이 세션. 이미 게임이 시작된 방(파티 확정)이면
-  /// 로비를 거치지 않고 바로 이전 플레이 장면으로 복귀하고, 아직 대기 중인
-  /// 방이면 로비로 이동한다.
+  /// 이어하기
   Future<void> _resumeWithSession(
     String sessionId,
     String contentId, {
@@ -829,180 +584,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     String? roomStatus,
     String? coverImageUrl,
   }) async {
-    if (instanceId != null && instanceId.isNotEmpty) {
-      ref.read(multiGameProvider.notifier).reset();
-      if (partyId != null && partyId.isNotEmpty && roomStatus != 'waiting') {
-        final joined = await ref
-            .read(multiGameProvider.notifier)
-            .joinRoomById(instanceId);
-        if (joined && mounted) {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => MultiGameplayScreen(
-                instanceId: instanceId,
-                partyId: partyId,
-                thumbnailUrl: coverImageUrl ?? '',
-              ),
-            ),
-          );
-          await _fullRefresh();
-          return;
-        }
-        // joinRoomById 실패 시 로비에서 오류를 보여주도록 폴백한다.
-      }
-      if (!mounted) return;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>
-              MultiLobbyScreen(contentId: contentId, instanceId: instanceId),
-        ),
-      );
-      await _fullRefresh();
-      return;
-    }
-
-    // 이어하기 로딩 화면 표시 (커버 이미지 없이)
-    bool startingScreenPushed = false;
-    if (mounted) {
-      startingScreenPushed = true;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const GameStartingScreen(
-            isResume: true,  // 이어하기 모드
-          ),
-        ),
-      ).ignore();
-    }
-
-    // 최소 1초 로딩 연출
-    await Future.delayed(const Duration(milliseconds: 1000));
-
-    if (startingScreenPushed && mounted) {
-      Navigator.pop(context); // 로딩 화면 닫기
-    }
-
-    if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => GameplayScreen(
-          contentId: contentId,
-          sessionId: sessionId,
-          isMyContent: isMyContent,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => PlayScreen.resume(sessionId: sessionId)),
     );
     await _fullRefresh();
-  }
-
-  Future<void> _showSlotFullDialog(String contentId) async {
-    List<Map<String, dynamic>> sessions = [];
-    try {
-      final res = await apiClient.getGameSessions();
-      final raw = res['sessions'] ?? res['data'] ?? res;
-      if (raw is List) {
-        sessions = raw.cast<Map<String, dynamic>>();
-      } else if (raw is Map) {
-        sessions = (raw.values.toList()).cast<Map<String, dynamic>>();
-      }
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).homeGameSessionsLoadFailed,
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (!mounted) return;
-    final selectedSessionId = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.colors.cardBg,
-        title: Text(
-          AppLocalizations.of(context).homeGameSlotFullTitle,
-          style: TextStyle(color: context.colors.textPrimary, fontSize: 16),
-        ),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context).homeGameSlotFullContent,
-                style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
-              ),
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ...sessions.map((session) {
-                        final sId = session['session_id'] as String? ?? '';
-                        final title =
-                            session['content_title'] as String? ??
-                            session['title'] as String? ??
-                            sId;
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            title,
-                            style: TextStyle(color: context.colors.textPrimary, fontSize: 14),
-                          ),
-                          subtitle: Text(
-                            '${AppLocalizations.of(context).homeGameSlotLabel} ${session['slot'] ?? '-'}',
-                            style: TextStyle(color: context.colors.textTertiary, fontSize: 12),
-                          ),
-                          trailing: Icon(
-                            Icons.delete_outline,
-                            color: context.colors.error,
-                          ),
-                          onTap: () => Navigator.pop(ctx, sId),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              AppLocalizations.of(context).cancel,
-              style: TextStyle(color: context.colors.textTertiary),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (selectedSessionId == null || !mounted) return;
-
-    try {
-      await apiClient.deleteGameSession(selectedSessionId);
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).homeGameStartFailed),
-        ),
-      );
-      return;
-    }
-
-    if (mounted) await _startNewGame(contentId);
   }
 
   Future<void> _confirmDeleteSession(String sessionId, String title) async {
@@ -1043,7 +629,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _deletingSessionId = sessionId;
     });
     try {
-      await apiClient.deleteGameSession(sessionId);
+      await apiClient.deletePlaySession(sessionId);
       if (mounted) ref.invalidate(gameSessionsProvider);
     } catch (_) {
       if (!mounted) return;
@@ -1554,8 +1140,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) {
     if (!isLoggedIn()) return const SizedBox.shrink();
     final maxSlots = ref.read(userProvider).gameSlotLimit;
-    final unreadAsync = ref.watch(multiUnreadCountsProvider);
-    final unreadCounts = unreadAsync.value ?? <String, int>{};
+    const unreadCounts = <String, int>{};
     return sessionsAsync.when(
       loading: () => _buildResumeLoading(),
       error: (_, _) => const SizedBox.shrink(),
@@ -2340,7 +1925,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => UGCCreationScreen(contentId: contentId),
+                      builder: (_) => CanonCreateScreen(contentId: contentId),
                     ),
                   ).then((_) => _loadRegisteredWorks()),
                   child: Container(

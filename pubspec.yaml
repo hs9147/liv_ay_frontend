@@ -24,7 +24,6 @@ dependencies:
   # 5.2.3에 고정: 이 버전의 firebase_core 제약이 ^4.10.0으로 지금 잠긴 버전과 정확히 맞는다.
   # (5.2.4는 core ^4.11, 5.2.6은 ^4.12.1을 요구 — core를 함께 올릴 때 같이 올릴 것.)
   firebase_crashlytics: 5.2.3
-  cloud_firestore: ^6.5.0
   firebase_messaging: ^16.0.0
 
   in_app_purchase: ^3.2.3
@@ -47,8 +46,6 @@ dependencies:
   http: ^1.2.2
   cached_network_image: ^3.4.1
   app_links: ^6.4.0
-  share_plus: ^13.1.0
-  webview_flutter: 4.14.1
 
 dev_dependencies:
   flutter_test:

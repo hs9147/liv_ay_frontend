@@ -70,28 +70,19 @@ final trendingContentsProvider = FutureProvider<List<ContentSummary>>((ref) asyn
   return result;
 });
 
-// 진행 중인 게임 세션 목록 Provider
+// 진행 중인 판 목록 Provider (/play/sessions). 홈 카드가 읽는 키로 맞춘다.
 final gameSessionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  final data = await ref.read(apiClientProvider).getGameSessions();
-  final raw = data['sessions'] ?? data['data'] ?? data;
-  if (raw is List) return raw.cast<Map<String, dynamic>>();
-  return [];
-});
-
-// 멀티 세션별 미확인 알림 수 Provider
-final multiUnreadCountsProvider = FutureProvider<Map<String, int>>((ref) async {
-  final sessions = await ref.watch(gameSessionsProvider.future);
-  final instanceIds = sessions
-      .where((s) {
-        final status = s['status'] as String? ?? s['room_status'] as String? ?? '';
-        return status != 'ended' && s['instance_id'] != null;
-      })
-      .map((s) => s['instance_id'] as String)
-      .toList();
-  if (instanceIds.isEmpty) return {};
-  final data = await ref.read(apiClientProvider).getMultiUnreadCounts(instanceIds);
-  final counts = data['counts'] as Map<String, dynamic>? ?? {};
-  return counts.map((k, v) => MapEntry(k, v as int? ?? 0));
+  final data = await ref.read(apiClientProvider).playSessions();
+  final raw = (data['sessions'] as List?) ?? const [];
+  return raw.whereType<Map>().map((e) {
+    final s = Map<String, dynamic>.from(e);
+    return {
+      ...s,
+      'turn_count': s['turn'] ?? 0,
+      'cover_image_url': s['thumbnail_url'],
+      'has_rated': true,
+    };
+  }).toList();
 });
 
 // 콘텐츠 키워드 검색 Provider
