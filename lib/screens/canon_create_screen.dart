@@ -113,20 +113,150 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
     } on DioException catch (_) {}
   }
 
+  static const _coverMaxChars = 4; // 서버 MAX_CHAR_REFS
+  static const _coverMaxCost = 3; // 서버 COVER_IMAGE_GEM_COST_MAX
+
+  /// 표지 비용: 초상화가 있는 인물(참조 그림)만 센다 — 서버 계산과 같다.
+  int _coverCost(Set<String> ids) =>
+      (ids.where((id) => (_portraits[id] ?? '').startsWith('http')).length + 1).clamp(1, _coverMaxCost);
+
+  /// 표지에 넣을 인물(최대 4명)과 화풍을 고른다. 버튼에 소요 보석이 보인다. 취소하면 null.
+  Future<({List<String> ids, String style})?> _coverSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final styles = ref.read(imageStylesProvider).value ?? const [];
+    final chars = [..._cards]
+      ..sort((a, b) => ((_portraits[a.characterId] ?? '').startsWith('http') ? 0 : 1)
+          .compareTo((_portraits[b.characterId] ?? '').startsWith('http') ? 0 : 1));
+    final selected = <String>{};
+    var style = _style;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.colors.cardBg,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.ugcCoverGenTitle,
+                      style: TextStyle(color: ctx.colors.textPrimary, fontSize: 17, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    Text(l10n.ugcCoverGenCharacters, style: TextStyle(color: ctx.colors.textSecondary, fontSize: 13)),
+                    const SizedBox(width: 6),
+                    Text(l10n.ugcCoverGenMaxChars,
+                        style: TextStyle(
+                            color: selected.length >= _coverMaxChars ? ctx.colors.accent : ctx.colors.textDisabled,
+                            fontSize: 11)),
+                  ]),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 10, runSpacing: 10, children: [
+                    for (final c in chars.take(40))
+                      _coverChar(ctx, c, selected, () => setSheet(() {
+                            if (!selected.remove(c.characterId) && selected.length < _coverMaxChars) {
+                              selected.add(c.characterId);
+                            }
+                          })),
+                  ]),
+                  const SizedBox(height: 16),
+                  Text(l10n.ugcCoverGenStyleLabel, style: TextStyle(color: ctx.colors.textSecondary, fontSize: 13)),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final st in (styles.isEmpty ? const [{'id': 'anime'}] : styles))
+                      ChoiceChip(
+                        label: Text(styleLabel(l10n, '${st['id']}')),
+                        selected: style == '${st['id']}',
+                        selectedColor: ctx.colors.accent,
+                        onSelected: (_) => setSheet(() => style = '${st['id']}'),
+                      ),
+                  ]),
+                  const SizedBox(height: 24),
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(l10n.cancel, style: TextStyle(color: ctx.colors.textTertiary)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.accent),
+                        child: Text('${l10n.ugcCoverGenGenerate} (💎${_coverCost(selected)})',
+                            style: TextStyle(color: ctx.colors.textPrimary)),
+                      ),
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (ok != true) return null;
+    setState(() => _style = style);
+    return (ids: selected.toList(), style: style);
+  }
+
+  Widget _coverChar(BuildContext ctx, CanonCard c, Set<String> selected, VoidCallback onTap) {
+    final on = selected.contains(c.characterId);
+    final can = on || selected.length < _coverMaxChars;
+    final url = _portraits[c.characterId] ?? '';
+    return GestureDetector(
+      onTap: can ? onTap : null,
+      child: Opacity(
+        opacity: can ? 1.0 : 0.4,
+        child: SizedBox(
+          width: 60,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: on ? ctx.colors.accent : ctx.colors.border, width: on ? 2.5 : 1),
+              ),
+              child: ClipOval(
+                child: url.startsWith('http')
+                    ? Image.network(url, fit: BoxFit.cover)
+                    : Center(child: Text(c.name.characters.first, style: TextStyle(color: ctx.colors.textSecondary))),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(c.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: on ? ctx.colors.textPrimary : ctx.colors.textTertiary, fontSize: 11)),
+          ]),
+        ),
+      ),
+    );
+  }
+
   /// 표지('cover') 또는 인물 초상화(character_id)를 그린다.
+  /// 표지는 인물·화풍 고르기 창이, 초상화는 확인 팝업이 소요 보석을 보여 준다.
   Future<void> _draw(String target) async {
     final l10n = AppLocalizations.of(context);
     final cover = target == 'cover';
-    if (!await confirmMediaGen(
-      context,
-      cost: '1💎',
-      title: cover ? l10n.canonCoverGenerate : l10n.canonPortraitRedraw,
-    )) return;
+    ({List<String> ids, String style})? pick;
+    if (cover) {
+      pick = await _coverSheet();
+      if (pick == null) return;
+    } else if (!await confirmMediaGen(context, cost: '1💎', title: l10n.canonPortraitRedraw)) {
+      return;
+    }
     if (!mounted) return;
     setState(() => _drawing = target);
     try {
-      final res = target == 'cover'
-          ? await _api.generateCoverImage(_contentId!, style: _style)
+      final res = cover
+          ? await _api.generateCoverImage(_contentId!, characterIds: pick!.ids, style: pick.style)
           : await _api.redrawCanonPortrait(_contentId!, target, style: _style);
       if (!mounted) return;
       final url = (res[target == 'cover' ? 'thumbnail_url' : 'image_url'] as String?) ?? '';
@@ -320,7 +450,7 @@ class _CanonCreateScreenState extends ConsumerState<CanonCreateScreen> {
         child: TextButton.icon(
           onPressed: _drawing != null ? null : () => _draw('cover'),
           icon: _drawing == 'cover' ? _spinner() : const Icon(Icons.image_outlined, size: 18),
-          label: Text('${l10n.canonCoverGenerate} 1💎'),
+          label: Text(l10n.canonCoverGenerate),
         ),
       ),
       const Divider(),
